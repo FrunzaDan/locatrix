@@ -42,7 +42,7 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
   `#indicator-` anchor → `?tab=indicators`), `category-page` (hero, maps, datasets, alias, unknown id, axe),
   `global-search` and `shell-nav` (palette), `performance` (waits for `#lx-search-trigger`). UX wave 4 (written, not
   run): tab links by `[data-testid="place-tabs"|"dataset-tabs"] a[data-tab]`; `place-versus`, `place-inside-maps`,
-  `my-places`; a phone test (arrows, swipe) in `dataset-overview`; `place-twins` exact names + Compare link.
+  `my-places`; UX waves 6–7 (not yet run): `place-distribution`, `place-changes`, `explore-swipe`, `find`, `share`; a phone test (arrows, swipe) in `dataset-overview`; `place-twins` exact names + Compare link.
 - Full run 2026-12-10 (waves 3–5): 286 desktop + 27 timing passed after fixes (search button and palette named by
   their text, key hints drawn from CSS; 24 px compact source and member links; tab-aware selectors); the timetable
   dossier test audits the dossier, 2 min timeout.
@@ -65,5 +65,9 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
   data 1,145 → 593 kB (build report only on Details); dashboard +9 requests (key figures read yearly files).
   Then tab panels built on first open (ADR-0078): place-uat ready 4.3 → 3.0 s (software WebGL; MapLibre's GPU setup
   is most of the rest, 0.3 s on a real GPU).
+- 2026-12-10 (after UX waves 6–7): map pages wait until no request starts for 2 s (`quiet`; God's Eye measured
+  381 or 737 kB gzip on one build, late boundary tiles): God's Eye data 847 kB budget, map pages +3–15 requests; JS
+  unchanged within 5 %. `audit()` scrolls to the top for axe and back (a control under the sticky bar failed
+  target-size).
 - Durations: full desktop 837 → 615 s (wave 22, ADR-0072), 10.1 min (2026-12-09); slowest specs are timetable,
   place-page, dark-mode, live and nearby (target ≤ 8 min not met).

@@ -1,11 +1,12 @@
-# Status (2026-12-09, after UX waves 3–5)
+# Status (2026-12-10, after UX waves 6–7)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`. What is next and what waits for the owner:
 `Documentation/Roadmap/roadmap.md`. Waves A (God's Eye console, ADR-0073), B (time and city transit, ADR-0074) and C (area and analyst, ADR-0075) are done
 after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) and wave 24 (the business sector, ADR-0077, [business-registers](business-registers.md))
 are done; the place page tabs (ADR-0078) and UX waves 3–5 (ADR-0079: dataset Overview, category pages, previews,
-search palette, inside maps, side by side, time on the map, phone layout, My places, page transitions) are done;
-nothing is running.
+search palette, inside maps, side by side, time on the map, phone layout, My places, page transitions) and UX waves
+6–7 (ADR-0080: among all places, what changed, swipe map, breaks and gaps on every series, Find places, share card
+and `/embed/chart`) are done; nothing is running.
 
 ## Snapshot
 
@@ -33,11 +34,10 @@ nothing is running.
 
 ## Last verified
 
-2026-12-09, after UX wave 5: `./build-test.sh --skip-e2e` passed: .NET 2229/2229; web 286 files / 2009 tests;
-format, lint, e2e types, translations clean; initial bundle 711.60 kB (695 kB warning). Not opened in a browser; e2e
-not run since the place page tabs (35 place specs passed then). Before a release: `./build-test.sh --full`; expect
-updated specs (dataset, category, palette, versus, inside maps, my places, phone) to need fixes and the dataset page
-performance budget to need `UPDATE_BUDGET=1`.
+2026-12-10, after UX wave 7: `./build-test.sh --skip-e2e` passed: .NET 2229/2229; web 308 files / 2140 tests;
+format, lint, e2e types, translations clean; initial bundle 713.73 kB (695 kB warning). Full e2e the same day:
+desktop 297 passed + 1 failed (place-distribution, fixed by restoring the scroll after axe; the 7 specs it touches
+then 17/17), timing 27/27; budget remeasured (`e2e-specs.md`).
 
 2026-12-09, after wave 24 (all five agents merged; RawStore short-body check; `StripForms` empty-name fix): full plain
 build 284 steps, 151 published, 133 partial, 0 failed, 673 s, peak 2.72 GB; `./build-test.sh --skip-e2e` passed:

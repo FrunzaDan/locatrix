@@ -248,6 +248,8 @@
               [series]="trendSeries()"
               [unit]="t.row.indicator.unit"
               [decimals]="t.row.indicator.decimals"
+              [resolution]="t.row.dataset.temporalResolution"
+              [periods]="t.row.dataset.periods"
               [height]="240"
             />
           } @placeholder {
@@ -290,6 +292,20 @@
       }
     </div>
   }
+
+  <!-- UX wave 6 distribution (ADR-0080): every place of the level on the map's value. -->
+  @if (mapValues().values.size > 0 && mapRow(); as m) {
+    <lx-place-distribution
+      [place]="place()"
+      [values]="mapValues().values"
+      [view]="m"
+      [period]="mapValues().period ?? ''"
+      [parent]="parent()"
+    />
+  }
+
+  <!-- UX wave 6 changes (ADR-0080): the largest moves between published periods. -->
+  <lx-place-changes [place]="place()" [sections]="sections()" />
 
   @if (trends().length > 0) {
     <lx-place-trend-tiles [tiles]="trends()" />
@@ -375,6 +391,7 @@
                     @if (m.row.series.length > 1) {
                       <lx-sparkline
                         [points]="m.row.series"
+                        [dataset]="m.row.dataset"
                         [unit]="m.row.indicator.unit"
                         [decimals]="m.row.indicator.decimals"
                         [width]="88"

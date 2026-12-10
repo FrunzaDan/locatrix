@@ -1,0 +1,62 @@
+@if (points().length > 0) {
+  <svg
+    aria-hidden="true"
+    focusable="false"
+    [attr.width]="width()"
+    [attr.height]="height()"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+  >
+    @for (b of breakTicks(); track b.x) {
+      <line
+        class="break"
+        [attr.x1]="b.x"
+        [attr.x2]="b.x"
+        [attr.y1]="pad - 2"
+        [attr.y2]="height() - pad + 2"
+        [attr.stroke]="ink().secondary"
+        stroke-width="1"
+        stroke-dasharray="2 2"
+      >
+        <title>{{ b.text }}</title>
+      </line>
+    }
+    @for (s of segments(); track $index) {
+      @if (s.line; as line) {
+        <polyline
+          class="trace"
+          pathLength="1"
+          [attr.points]="line"
+          fill="none"
+          [attr.stroke]="color()"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+      } @else if (s.dot; as d) {
+        <circle class="dot" [attr.cx]="d.x" [attr.cy]="d.y" r="1.5" [attr.fill]="color()" />
+      }
+    }
+    @for (f of flagged(); track f.x) {
+      <circle
+        class="flagged"
+        [attr.cx]="f.x"
+        [attr.cy]="f.y"
+        r="2.5"
+        [attr.fill]="ink().surface"
+        [attr.stroke]="color()"
+        stroke-width="1.5"
+      >
+        <title>{{ f.text }}</title>
+      </circle>
+    }
+    @if (last(); as end) {
+      <circle class="end" [attr.cx]="end.x" [attr.cy]="end.y" r="2.5" [attr.fill]="color()" />
+    }
+  </svg>
+  @if (notes()) {
+    @for (note of gapNotes(); track note) {
+      <span class="note lx-muted">{{ note }}</span>
+    }
+  }
+  <span class="lx-visually-hidden">{{ summary() }}</span>
+}

@@ -64,6 +64,16 @@ export class MapSpots {
   placeAt(map: MapLibreMap, point: { x: number; y: number }): string | undefined {
     return this.places.placeAt(map, point);
   }
+
+  /** The place drawn at a position once the map has settled (after any flight, its tiles loaded). */
+  settledPlace(map: MapLibreMap, position: readonly [number, number]): Promise<string | undefined> {
+    const read = (): string | undefined =>
+      this.placeAt(map, map.project([position[0], position[1]]));
+    if (!map.isMoving() && map.loaded() && map.areTilesLoaded()) {
+      return Promise.resolve(read());
+    }
+    return new Promise((resolve) => map.once('idle', () => resolve(read())));
+  }
 }
 
 /** A feature hit as the `featureSelected` output reports it. */

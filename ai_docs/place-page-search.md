@@ -19,7 +19,7 @@ The place page `/places/:id`, the place files in the web app, global search, pla
 - Category pages `/categories/<id>` (`features/category/README.md`): Overview card headings and each category tab's
   "All of <category> across the country" link there; the card foot still opens the tab.
 - Place page `/places/:id` (`features/place`, roadmap D1): reads the place file (`PlaceStore`, ADR-0037); values by
-  category with verdict, rank, percentile, band rank and `lx-sparkline` (inline SVG, summary in words), stand-outs (≥ 90 / ≤ 10
+  category with verdict, rank, percentile, band rank and `lx-sparkline` (`shared/charts/sparkline/`, inline SVG, summary in words, breaks and gaps marked), stand-outs (≥ 90 / ≤ 10
   percentile, ≥ 20 peers), neighbours, places inside, gaps, CSV + JSON; pure helpers `features/place/place-file.ts`; no file → notice + map links.
   Points nearby (`lx-place-nearby`, wave 17): card after Neighbours; a checkbox per GeoJSON point layer (wave 18 C):
   nothing loads until one is ticked, then that layer and the place's box (rail stations 65 kB gzip); its list code is `@defer`red; no card for a level without boundaries.
@@ -52,7 +52,11 @@ The place page `/places/:id`, the place files in the web app, global search, pla
   slide direction). Overview · Stands out · each category · Around · Data and sources; a panel is built when first opened or printed (`builtTabs`).
 - Overview (`overview/`, README there): map (`lx-place-overview-map`), At a glance, headline KPIs, Where it ranks
   (`lx-place-rank-plot`), In numbers, Fingerprint, trend + neighbour bars, Over time tiles, full bars, a card per
-  category; picks published values by stated rules, computes none. Loads one year for the map; the trend chart on viewport. Time under the map (UX wave 4): the period player
+  category; picks published values by stated rules; the only computed figure is What changed's % change (Explore's
+  formula, said so). UX wave 6 (ADR-0080): Among all places (`distribution/`, a beeswarm of every place on the map's
+  value, the place ringed, its parent's places orange, the rest grey; three places above and below as links) and What
+  changed (`changes/`, ≤ 8 largest moves between consecutive periods of the cards' key values, pairs across a break,
+  flag or gap left out and counted). Loads one year for the map; the trend chart on viewport. Time under the map (UX wave 4): the period player
   steps the map and neighbour bars. Around tab: small maps of the places inside (`inside-maps/`, a heavy level after
   "Show maps"); a Pin button in the header (My places, dashboard).
 - Side by side (UX wave 4, `features/place/versus/README.md`): `?vs=<id>` adds a tab after the Overview ("vs <name>")

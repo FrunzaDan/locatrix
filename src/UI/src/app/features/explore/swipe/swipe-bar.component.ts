@@ -1,0 +1,44 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
+import { MapLegendComponent } from '../../../shared/map/map-legend/map-legend.component';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { ExploreSelection } from '../explore-selection.service';
+import { ExploreValues } from '../explore-values.service';
+import { ExploreWords } from '../explore-words.service';
+import { ExploreSwipe } from './explore-swipe.service';
+import { SwipeChoice } from './swipe-state';
+
+/**
+ * Under the swipe map (ADR-0080): what the left side compares (two periods or two indicators), its period or
+ * indicator, "Stop comparing", and the legends: one for two periods (one colour scale over both), one per side for two
+ * indicators, each named by its side.
+ */
+@Component({
+  selector: 'lx-explore-swipe-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MatButton,
+    MatButtonToggleModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    IndicatorSelectComponent,
+    MapLegendComponent,
+    IconComponent,
+  ],
+  templateUrl: './swipe-bar.component.html',
+  styleUrl: './swipe-bar.component.scss',
+})
+export class SwipeBarComponent {
+  protected readonly swipe = inject(ExploreSwipe);
+  protected readonly selection = inject(ExploreSelection);
+  protected readonly values = inject(ExploreValues);
+  protected readonly words = inject(ExploreWords);
+
+  protected setMode(kind: SwipeChoice['kind']): void {
+    this.swipe.setMode(kind);
+  }
+}

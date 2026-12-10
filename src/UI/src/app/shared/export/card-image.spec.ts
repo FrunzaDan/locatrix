@@ -17,7 +17,7 @@ function card(): HTMLElement {
       <tbody><tr>
         <th><span>Residents</span><span> Computed by Locatrix: a / b</span></th>
         <td class="num">1,200 <span class="lx-visually-hidden">hidden</span></td>
-        <td><svg width="96" height="24"><polyline points="3,20 48,10 93,4" stroke="#123456"/><circle cx="93" cy="4" r="2.5"/></svg><span class="lx-visually-hidden">2015 → 2024</span></td>
+        <td><svg width="96" height="24"><polyline points="3,20 48,10" stroke="#123456"/><polyline points="70,8 93,4" stroke="#123456"/><circle class="end" cx="93" cy="4" r="2.5"/></svg><span class="lx-visually-hidden">2015 → 2024</span></td>
         <td class="map"><a href="#"><lx-icon>map</lx-icon></a></td>
       </tr></tbody>
     </table>`;
@@ -40,12 +40,17 @@ describe('readCard', () => {
     ]);
   });
 
-  it('reads a sparkline from its SVG', () => {
+  it('reads a sparkline from its SVG, one run per line so a break stays a break', () => {
     const spark = readCard(card()).tables[0].rows[0][2].spark;
-    expect(spark?.points).toEqual([
-      [3, 20],
-      [48, 10],
-      [93, 4],
+    expect(spark?.segments).toEqual([
+      [
+        [3, 20],
+        [48, 10],
+      ],
+      [
+        [70, 8],
+        [93, 4],
+      ],
     ]);
     expect(spark?.last).toEqual([93, 4]);
     expect(spark?.color).toBe('#123456');

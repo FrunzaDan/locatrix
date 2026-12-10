@@ -308,7 +308,11 @@ export class DatasetOverviewComponent {
     return new Map(
       dataset.indicators.map((i) => [
         i.id,
-        index ? index.series(i.id, country.id) : placeFileSeries(entry, i.id),
+        index
+          ? index
+              .series(i.id, country.id)
+              .map((p) => ({ ...p, flag: index.flag(i.id, country.id, p.period) ?? null }))
+          : placeFileSeries(entry, i.id),
       ]),
     );
   });

@@ -155,7 +155,7 @@ describe('PlacePageComponent', () => {
     expect(el.querySelector('lx-copy-link')).not.toBeNull();
     const map = [...el.querySelectorAll('a')].find((a) => text(a) === 'Show on map');
     expect(map?.getAttribute('href')).toBe('/gods-eye?place=XX1');
-    const explore = [...el.querySelectorAll('.header-actions a')].find(
+    const explore = [...el.querySelectorAll('lx-place-header-actions a')].find(
       (a) => text(a) === 'Explore',
     );
     expect(explore?.getAttribute('href')).toBe(
@@ -309,7 +309,10 @@ describe('PlacePageComponent', () => {
     );
     expect(el.querySelectorAll('lx-place-dataset lx-source-chip').length).toBeGreaterThan(0);
     expect(cells[3]).toContain('Better than 100% of regions');
-    expect(text(income.querySelector('lx-sparkline'))).toBe('2022: 900 EUR → 2024: 1,200 EUR');
+    // The sparkline in words: its ends, the year the annual series misses, the flagged value (ADR-0080 idea 3).
+    expect(text(income.querySelector('lx-sparkline .lx-visually-hidden'))).toBe(
+      '2022: 900 EUR → 2024: 1,200 EUR. No value for 2023. Source flag in 2024: provisional',
+    );
     expect(
       income
         .querySelector('a[aria-label="Show Income per person on the map"]')

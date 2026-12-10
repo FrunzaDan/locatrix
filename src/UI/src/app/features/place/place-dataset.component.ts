@@ -14,7 +14,7 @@ import { CompositionBarComponent } from '../../shared/ui/composition-bar/composi
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
-import { SparklineComponent } from './sparkline/sparkline.component';
+import { SparklineComponent } from '../../shared/charts/sparkline/sparkline.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';

@@ -162,6 +162,7 @@
               } @else if (r.row.series.length > 1) {
                 <lx-sparkline
                   [points]="r.row.series"
+                  [dataset]="r.row.dataset"
                   [unit]="r.row.indicator.unit"
                   [decimals]="r.row.indicator.decimals"
                 />

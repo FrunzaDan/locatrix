@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -36,6 +43,9 @@ import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
+import { ExploreSwipe } from './swipe/explore-swipe.service';
+import { SwipeBarComponent } from './swipe/swipe-bar.component';
+import { SwipeMapComponent } from './swipe/swipe-map.component';
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
@@ -46,7 +56,8 @@ import { ExploreWords } from './explore-words.service';
  * once the data has loaded the page judges the opening link (a notice for each part it could not use) and rewrites the
  * URL in place to what it shows, so "Copy link" reopens exactly this view. The main indicator's values are read only
  * through the value view (`shared/analytics/value-view.ts`, wave 11; `values`, `from`, `pop` in the URL): as published, or
- * computed and marked.
+ * computed and marked. "Compare" turns on the swipe map (`swipe/`, ADR-0080): a second map under a divider shows an
+ * earlier period or another indicator; `swipe` and `split` in the URL.
  */
 @Component({
   selector: 'lx-explore-page',
@@ -75,6 +86,8 @@ import { ExploreWords } from './explore-words.service';
     ValueViewControlComponent,
     PeriodPlayerComponent,
     ImageExportComponent,
+    SwipeMapComponent,
+    SwipeBarComponent,
   ],
   providers: [
     ExploreQuery,
@@ -86,6 +99,7 @@ import { ExploreWords } from './explore-words.service';
     ExplorePlacePanel,
     ExploreExport,
     ExploreLinkSync,
+    ExploreSwipe,
   ],
   templateUrl: './explore.component.html',
   styleUrl: './explore.component.scss',
@@ -108,6 +122,7 @@ export class ExploreComponent {
   private readonly placePanel = inject(ExplorePlacePanel);
   private readonly exports = inject(ExploreExport);
   private readonly linkSync = inject(ExploreLinkSync);
+  private readonly swipeState = inject(ExploreSwipe);
 
   /** Query params (router input binding). */
   readonly dataset = input<string>();
@@ -122,6 +137,9 @@ export class ExploreComponent {
   readonly values = input<string>();
   readonly from = input<string>();
   readonly pop = input<string>();
+  /** The swipe map (`swipe/swipe-state.ts`, ADR-0080): `swipe=<period>` or `swipe=<dataset>.<indicator>`, `split`. */
+  readonly swipe = input<string>();
+  readonly split = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
 
@@ -137,6 +155,8 @@ export class ExploreComponent {
       values: this.values,
       from: this.from,
       pop: this.pop,
+      swipe: this.swipe,
+      split: this.split,
     });
     this.layers.connect(this.map);
   }
@@ -234,6 +254,21 @@ export class ExploreComponent {
   protected readonly exportName = this.exports.exportName;
   protected readonly municipalityNotes = this.exports.municipalityNotes;
   protected readonly imageFooter = this.exports.imageFooter;
+
+  // ── The swipe map (ADR-0080) ──
+  protected readonly swipeOn = this.swipeState.on;
+  protected readonly canCompare = this.swipeState.canCompare;
+  /** The sources of both sides while comparing two indicators, else the indicator's. */
+  protected readonly creditSources = this.swipeState.sources;
+  /** The page map's colours: one scale over both periods while comparing two, else the page's. */
+  protected readonly mapScale = computed(() => this.swipeState.rightScale() ?? this.scale());
+  protected toggleSwipe(): void {
+    if (this.swipeState.on()) {
+      this.swipeState.stop();
+    } else {
+      this.swipeState.start();
+    }
+  }
 
   // ── The opening link ──
   protected readonly linkNotices = this.linkSync.linkNotices;

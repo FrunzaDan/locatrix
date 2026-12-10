@@ -1,12 +1,21 @@
 :host {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  column-gap: 6px;
   vertical-align: middle;
 }
 
 svg {
   display: block;
   overflow: visible;
+}
+
+/* "No value for 2020": a gap said in words under the line, where the caller gives it room. */
+.note {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 
 /* The line traces in once, left to right (oldest first), then its last point appears; none under reduced motion. */

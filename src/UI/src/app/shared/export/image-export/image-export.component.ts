@@ -278,13 +278,15 @@ function paintSpark(ctx: CanvasRenderingContext2D, x: number, y: number, spark: 
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.beginPath();
-  spark.points.forEach(([px, py], i) => {
-    if (i === 0) {
-      ctx.moveTo(x + px, y + py);
-    } else {
-      ctx.lineTo(x + px, y + py);
-    }
-  });
+  for (const segment of spark.segments) {
+    segment.forEach(([px, py], i) => {
+      if (i === 0) {
+        ctx.moveTo(x + px, y + py);
+      } else {
+        ctx.lineTo(x + px, y + py);
+      }
+    });
+  }
   ctx.stroke();
   if (spark.last) {
     ctx.beginPath();

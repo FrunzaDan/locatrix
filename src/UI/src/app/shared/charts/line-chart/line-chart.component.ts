@@ -11,6 +11,13 @@ import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../export/image-credits';
 import { FlaggedPoint, flagLegend, ValueFlag } from '../../analytics/flags';
+import {
+  expectedPeriods,
+  gapText,
+  SeriesShape,
+  seriesShape,
+} from '../../analytics/series-segments';
+import { TemporalResolution } from '../../../interfaces/catalog';
 import { formatCompact, formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
 import { bandNote } from '../../indicators/indicator-traits';
 import { ChartInk, themedColor } from '../../../core/theme/palette';
@@ -23,7 +30,10 @@ export interface LineSeries {
   readonly name: string;
   /** Categorical colour assigned by the caller to the entity (colour follows the entity, never its rank). */
   readonly color: string;
-  /** Points with the source's flag, if any: flagged points get a diamond and their flag in words in the tooltip. */
+  /**
+   * Points with the source's flag, if any: a flagged value gets a hollow point and its flag in words in the tooltip;
+   * a break flag splits the line there (ADR-0080 idea 3).
+   */
   readonly points: readonly FlaggedPoint[];
   /**
    * A band around the line (ADR-0041 amendment: the spread of a model ensemble), drawn as a light area in the
@@ -57,8 +67,11 @@ interface LegendSelectChanged {
 /**
  * Time-series line chart: 2px lines, axis crosshair tooltip, legend for ≥ 2 series and direct end labels
  * for ≤ 4 series. A single axis always (no dual axes). Values the source flags (ADR-0009 amendment) are marked with
- * a diamond, named in the tooltip and explained under the chart; a flag the catalog marks as a break in the time
- * series also draws a dashed vertical line at its period, labelled "Break in series" with the series it applies to.
+ * a hollow point, named in the tooltip and explained under the chart; a flag the catalog marks as a break in the time
+ * series instead splits the line (no joining segment) and draws a dashed vertical line at its period, labelled
+ * "Break in series" with the series it applies to. With `resolution`, a period the dataset's frequency expects but no
+ * series published is put on the axis, so a missing value is a gap (never a joined line), said under the chart
+ * ("No value for 2020"). The rules are `shared/analytics/series-segments.ts`'s (ADR-0080 idea 3).
  * A break line belongs to its series: hiding a series in the legend hides its break unless another shown series
  * carries the same break, and the label, tooltip and text under the chart name only the shown series.
  */
@@ -89,6 +102,10 @@ export class LineChartComponent implements ImageTarget {
   readonly unit = input('');
   readonly decimals = input(0);
   readonly height = input(280);
+  /** The dataset's frequency: which missing periods are gaps (none: only the published periods are on the axis). */
+  readonly resolution = input<TemporalResolution | null>(null);
+  /** The dataset's published periods (catalog `periods`): only these can be missing (elections are no gap). */
+  readonly periods = input<readonly string[] | null>(null);
 
   /** Names of the series hidden in the legend; new series (a new chart option) show them all again. */
   private readonly hidden = linkedSignal<readonly LineSeries[], ReadonlySet<string>>({
@@ -107,6 +124,16 @@ export class LineChartComponent implements ImageTarget {
     flagLegend(this.shown().flatMap((s) => s.points.map((p) => p.flag))),
   );
   protected readonly breakNotes = computed(() => this.breaks().map(breakNote));
+  /** "No value for 2020" per gap of the shown series (named when there are several series). */
+  protected readonly gapNotes = computed(() => {
+    const named = this.series().length > 1;
+    const resolution = this.resolution();
+    return this.shown().flatMap((s) =>
+      seriesShape(s.points, resolution, this.periods()).gaps.map((g) =>
+        named ? `${s.name}: ${gapText(g)}` : gapText(g),
+      ),
+    );
+  });
   /** "Shaded band: 10th–90th percentile of the models", once per label of the shown series' bands. */
   protected readonly bandNotes = computed(() => [
     ...new Set(this.shown().flatMap((s) => (s.band ? [bandNote(s.band)] : []))),
@@ -138,7 +165,8 @@ export class LineChartComponent implements ImageTarget {
     const series = this.series();
     const unit = this.unit();
     const decimals = this.decimals();
-    const periods = [...new Set(series.flatMap((s) => s.points.map((p) => p.period)))].sort();
+    const periods = expectedPeriods(series, this.resolution(), this.periods());
+    const shapes = series.map((s) => seriesShape(s.points, this.resolution(), this.periods()));
     const showLegend = series.length >= 2;
     const endLabels = series.length >= 2 && series.length <= 4;
     const flags: ReadonlyMap<string, ValueFlag>[] = series.map(
@@ -182,6 +210,8 @@ export class LineChartComponent implements ImageTarget {
           const period = list[0]?.axisValue ?? '';
           // The axis tooltip lists the shown series only: a break is named for those that carry it.
           const lines = list.filter((p) => p.seriesIndex < series.length);
+          // A line split at a break draws its later runs as another series: the value is read from the line's points.
+          const valueAt = (i: number) => series[i]?.points.find((x) => x.period === period)?.value;
           const listed = lines.flatMap((p) => series[p.seriesIndex] ?? []);
           // A shown line's band in words after the lines: "10th–90th percentile of the models: 1.2 – 2.3 °C".
           const bandRows = listed.flatMap((s) => {
@@ -204,7 +234,9 @@ export class LineChartComponent implements ImageTarget {
               ...lines.map((p) => ({
                 marker: p.marker,
                 name: p.seriesName,
-                value: typeof p.value === 'number' ? formatValue(p.value, unit, decimals) : '–',
+                value: ((v) => (v === undefined ? '–' : formatValue(v, unit, decimals)))(
+                  valueAt(p.seriesIndex),
+                ),
                 flag: flags[p.seriesIndex]?.get(period),
               })),
               ...bandRows,
@@ -228,34 +260,38 @@ export class LineChartComponent implements ImageTarget {
       },
       series: [
         ...series.map((s, i) => {
-          const byPeriod = new Map(s.points.map((p) => [p.period, p.value]));
-          const flagged = s.points.filter((p) => p.flag);
+          const runs = breakRuns(shapes[i], periods);
+          // Hollow points for the flagged values that are not breaks (a break draws its dashed line instead).
+          const flagged = s.points.filter((p) => p.flag && !p.flag.seriesBreak);
           const color = themedColor(s.color, theme);
+          const split = shapes[i].breaks.length > 0;
           return {
             id: s.id,
             name: s.name,
             type: 'line',
-            data: periods.map((p) => byPeriod.get(p) ?? null),
+            data: runs.even,
             connectNulls: false,
             showSymbol: false,
             symbolSize: 8,
             lineStyle: { width: 2, color },
             itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
-            emphasis: { focus: 'series' },
-            endLabel: endLabels
-              ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
-              : undefined,
+            // A split line is two ECharts series: focusing one would fade the other half of the same line.
+            emphasis: { focus: split ? 'none' : 'series' },
+            endLabel:
+              endLabels && !runs.endsOdd
+                ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
+                : undefined,
             // Push colliding end labels apart vertically instead of overprinting them.
             labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
-            // Flagged values: a diamond in the series' colour (shape, not colour, says "flagged").
+            // Flagged values: a hollow point ringed in the series' colour (shape, not colour, says "flagged").
             markPoint:
               flagged.length > 0
                 ? {
                     silent: true,
-                    symbol: 'diamond',
-                    symbolSize: 10,
+                    symbol: 'circle',
+                    symbolSize: 9,
                     label: { show: false },
-                    itemStyle: { color, borderColor: ink.surface, borderWidth: 1 },
+                    itemStyle: { color: ink.surface, borderColor: color, borderWidth: 2 },
                     data: flagged.map((p) => ({
                       name: p.flag?.label,
                       coord: [p.period, p.value],
@@ -268,9 +304,60 @@ export class LineChartComponent implements ImageTarget {
         // Bands after the lines (so the tooltip's series indexes stay the lines'): the low bound, invisible, and the
         // spread stacked on it as a light area in the line's colour.
         ...series.flatMap((s) => bandSeries(s, periods, themedColor(s.color, theme))),
+        // The runs after an odd number of breaks, as their line's twin (same name, so the legend hides both; left out
+        // of the tooltip, which reads the line's own points): two runs of one series are never joined.
+        ...series.flatMap((s, i) => {
+          if (shapes[i].breaks.length === 0) {
+            return [];
+          }
+          const runs = breakRuns(shapes[i], periods);
+          const color = themedColor(s.color, theme);
+          return [
+            {
+              id: `${s.id}:after-break`,
+              name: s.name,
+              type: 'line',
+              data: runs.odd,
+              connectNulls: false,
+              showSymbol: false,
+              symbolSize: 8,
+              lineStyle: { width: 2, color },
+              itemStyle: { color, borderColor: ink.surface, borderWidth: 2 },
+              emphasis: { focus: 'none' },
+              tooltip: { show: false },
+              endLabel:
+                endLabels && runs.endsOdd
+                  ? { show: true, formatter: '{a}', color: ink.secondary, fontSize: 11 }
+                  : undefined,
+              labelLayout: endLabels ? { moveOverlap: 'shiftY' } : undefined,
+            },
+          ];
+        }),
       ],
     };
   });
+}
+
+/**
+ * A line's values on the axis split by its breaks: `even` holds the runs before the first break, between the second
+ * and third…, `odd` the others, each null elsewhere, so no segment joins two runs. `endsOdd`: the last value is in
+ * `odd` (its end label goes there).
+ */
+function breakRuns(
+  shape: SeriesShape,
+  periods: readonly string[],
+): {
+  readonly even: (number | null)[];
+  readonly odd: (number | null)[];
+  readonly endsOdd: boolean;
+} {
+  const starts = shape.breaks.map((b) => b.period);
+  const run = (period: string) => starts.filter((s) => s <= period).length;
+  const byPeriod = new Map(shape.points.map((p) => [p.point.period, p.point.value]));
+  const even = periods.map((p) => (run(p) % 2 === 0 ? (byPeriod.get(p) ?? null) : null));
+  const odd = periods.map((p) => (run(p) % 2 === 1 ? (byPeriod.get(p) ?? null) : null));
+  const last = shape.points.at(-1)?.point.period;
+  return { even, odd, endsOdd: last !== undefined && run(last) % 2 === 1 };
 }
 
 /** The two stacked ECharts series that draw `s`'s band (none without one); named as the line so the legend hides both. */

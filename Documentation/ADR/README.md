@@ -83,5 +83,6 @@ Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backen
 | [0077](0077-business-registers-counted-per-place.md) | Business registers counted per place: ONRC trade register (registrations, states, age, foreign parent; closures from yearly snapshots), MF statements placed by ANAF seats, INS/Eurostat reference tables; counts and sums only, DPIA in Research 13 | Proposed (2026-12-09, wave 24) |
 | [0078](0078-place-page-tabs-and-overview.md) | Place page split into tabs named in the address (`?tab=`), an Overview first (map, key values by stated rules, where it ranks, trend); every panel in the page, inactive ones hidden | Proposed (2026-12-09) |
 | [0079](0079-ux-waves-3-to-5-joined-up-pages.md) | UX waves 3–5: dataset page tabs and Overview, category pages with small maps, place previews, search as a command palette; then county small maps, two places side by side, time on the Overview map, phone polish, My places; then page transitions | Proposed (2026-12-09) |
+| [0080](0080-ux-waves-6-7-context-explore-share.md) | UX waves 6–7: a place among all places and what changed on the Overview, a swipe map in Explore; breaks and gaps on every series, find places by conditions, a share card and chart embeds | Proposed (2026-12-10) |
 
 Template: Context → Options → Decision → Consequences.

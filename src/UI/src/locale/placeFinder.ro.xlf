@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeFinder" area (ADR-0026, ai_docs/i18n.md): ids start with "placeFinder.". Find places by criteria (UX wave 7, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeFinder.nav.find">
+      <notes>
+        <note category="description">Name of the page that finds places by conditions on their values, in the navigation</note>
+      </notes>
+      <segment>
+        <source>Find places</source>
+        <target>Găsește locuri</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.page.title">
+      <notes>
+        <note category="description">Title of the page that finds places by conditions on their values</note>
+      </notes>
+      <segment>
+        <source>Find places</source>
+        <target>Găsește locuri</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.title.page">
+      <notes>
+        <note category="description">Browser tab title of the page that finds places by conditions on their values</note>
+      </notes>
+      <segment>
+        <source>Find places · Locatrix</source>
+        <target>Găsește locuri · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.remove">
+      <notes>
+        <note category="description">Label of the button that removes a condition of a search; n is its number in the list</note>
+      </notes>
+      <segment>
+        <source>Remove condition <ph id="0" equiv="n" disp="n"/></source>
+        <target>Eliminați condiția <ph id="0" equiv="n"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.number">
+      <notes>
+        <note category="description">Label of the number field of a condition (above or below this number)</note>
+      </notes>
+      <segment>
+        <source>Number</source>
+        <target>Număr</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.indicator">
+      <notes>
+        <note category="description">Label of the indicator picker of a condition</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.test">
+      <notes>
+        <note category="description">Label of the test menu of a condition (above, below, in the highest tenth…)</note>
+      </notes>
+      <segment>
+        <source>Test</source>
+        <target>Test</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.loading">
+      <notes>
+        <note category="description">Under a condition while its values load</note>
+      </notes>
+      <segment>
+        <source>Loading the latest values…</source>
+        <target>Se încarcă ultimele valori…</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.error">
+      <notes>
+        <note category="description">Under a condition whose values could not be loaded</note>
+      </notes>
+      <segment>
+        <source>The values could not be loaded; no place can meet this condition.</source>
+        <target>Valorile nu au putut fi încărcate; niciun loc nu poate îndeplini această condiție.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.empty">
+      <notes>
+        <note category="description">Under a condition whose indicator has no value at the level</note>
+      </notes>
+      <segment>
+        <source>No published value at this level; no place can meet this condition.</source>
+        <target>Nicio valoare publicată la acest nivel; niciun loc nu poate îndeplini această condiție.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.latest">
+      <notes>
+        <note category="description">Under a condition, the period of the values tested</note>
+      </notes>
+      <segment>
+        <source>Latest period: <ph id="0" equiv="period" disp="period"/></source>
+        <target>Ultima perioadă: <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.noCountry">
+      <notes>
+        <note category="description">Under a condition comparing with the country&apos;s value when the source publishes none; country is its name, period the period</note>
+      </notes>
+      <segment>
+        <source>The value of <ph id="0" equiv="country" disp="country"/> is not published for <ph id="1" equiv="period" disp="period"/>; no place can meet this condition.</source>
+        <target>Valoarea pentru <ph id="0" equiv="country"/> nu este publicată pentru <ph id="1" equiv="period"/>; niciun loc nu poate îndeplini această condiție.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.countryValue">
+      <notes>
+        <note category="description">Under a condition, the country&apos;s published value it compares with; country is its name</note>
+      </notes>
+      <segment>
+        <source>value of <ph id="0" equiv="country" disp="country"/>: <ph id="1" equiv="value" disp="shown"/></source>
+        <target>valoarea pentru <ph id="0" equiv="country"/>: <ph id="1" equiv="value"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.parentValue">
+      <notes>
+        <note category="description">Under a condition, how each place is compared with the place it lies in; level e.g. county</note>
+      </notes>
+      <segment>
+        <source>each place against its <ph id="0" equiv="level" disp="level"/>’s published value</source>
+        <target>fiecare loc față de valoarea publicată a locului din care face parte (<ph id="0" equiv="level"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.topCut">
+      <notes>
+        <note category="description">Under a condition, where the highest tenth of the places&apos; values starts; count is how many places have a value</note>
+      </notes>
+      <segment>
+        <source>the highest tenth of <ph id="0" equiv="count" disp="count"/> values starts at <ph id="1" equiv="value" disp="shown"/></source>
+        <target>zecimea cea mai mare din <ph id="0" equiv="count"/> valori începe la <ph id="1" equiv="value"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.bottomCut">
+      <notes>
+        <note category="description">Under a condition, where the lowest tenth of the places&apos; values ends; count is how many places have a value</note>
+      </notes>
+      <segment>
+        <source>the lowest tenth of <ph id="0" equiv="count" disp="count"/> values ends at <ph id="1" equiv="value" disp="shown"/></source>
+        <target>zecimea cea mai mică din <ph id="0" equiv="count"/> valori se termină la <ph id="1" equiv="value"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.gaps">
+      <notes>
+        <note category="description">Under a condition, how many places&apos; values are coverage gaps (not measurements) and left out</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="gaps"/> coverage gaps left out</source>
+        <target>lacune de acoperire omise: <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.page.subtitle">
+      <notes>
+        <note category="description">Subtitle of the page that finds places by conditions on their values</note>
+      </notes>
+      <segment>
+        <source>Places that meet every condition on their published values, each at its latest period.</source>
+        <target>Locurile care îndeplinesc toate condițiile asupra valorilor publicate, fiecare la ultima sa perioadă.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.page.failed">
+      <notes>
+        <note category="description">Error when the catalog or the places of the Find places page fail to
+      load</note>
+      </notes>
+      <segment>
+        <source>The catalog could not be loaded.</source>
+        <target>Catalogul nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.heading">
+      <notes>
+        <note category="description">Heading of the conditions of a search</note>
+      </notes>
+      <segment>
+        <source> Conditions </source>
+        <target>Condiții</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.level">
+      <notes>
+        <note category="description">Label of the level picker of a search</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.and">
+      <notes>
+        <note category="description">Between two conditions of a search</note>
+      </notes>
+      <segment>
+        <source>and</source>
+        <target>și</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.empty.howTo">
+      <notes>
+        <note category="description">How to use the Find places page, shown before any condition</note>
+      </notes>
+      <segment>
+        <source> Add a condition: pick an indicator and a test (above or below a number, the country&apos;s value or each place&apos;s parent&apos;s value, or in the highest or lowest tenth). Add up to five; a place must meet all of them. </source>
+        <target>Adăugați o condiție: alegeți un indicator și un test (peste sau sub un număr, valoarea țării sau valoarea locului din care face parte fiecare loc, ori în zecimea cea mai mare sau cea mai mică). Puteți adăuga până la cinci; un loc trebuie să le îndeplinească pe toate.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.empty.examples">
+      <notes>
+        <note category="description">Before the example searches</note>
+      </notes>
+      <segment>
+        <source> For example: </source>
+        <target>De exemplu:</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.add">
+      <notes>
+        <note category="description">Button that adds a condition to a search</note>
+      </notes>
+      <segment>
+        <source>Add condition</source>
+        <target>Adăugați o condiție</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.clear">
+      <notes>
+        <note category="description">Button that removes every condition of a search</note>
+      </notes>
+      <segment>
+        <source>Clear</source>
+        <target>Ștergeți</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.max">
+      <notes>
+        <note category="description">Said when a search has five conditions</note>
+      </notes>
+      <segment>
+        <source>A search takes at most five conditions.</source>
+        <target>O căutare are cel mult cinci condiții.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.search.rule">
+      <notes>
+        <note category="description">What the Find places page leaves out and why</note>
+      </notes>
+      <segment>
+        <source> Sensitive values (census identity, elections, crime and justice), category codes and projections are not offered: they are never ranked or compared here. </source>
+        <target>Valorile sensibile (identitate la recensământ, alegeri, criminalitate și justiție), codurile de categorie și proiecțiile nu sunt oferite: aici nu sunt niciodată ierarhizate sau comparate.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.none">
+      <notes>
+        <note category="description">Said when no place meets every condition of a search</note>
+      </notes>
+      <segment>
+        <source>No place meets every condition.</source>
+        <target>Niciun loc nu îndeplinește toate condițiile.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.page.noLevels">
+      <notes>
+        <note category="description">Said when the catalog has no level with values on the Find places
+      page</note>
+      </notes>
+      <segment>
+        <source>No level of places has values to search.</source>
+        <target>Niciun nivel de locuri nu are valori în care să căutați.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.count">
+      <notes>
+        <note category="description">Count of the places meeting a search; n how many, total e.g. 3,181 municipalities</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> of <ph id="1" equiv="total" disp="total"/> meet every condition</source>
+        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="total"/> îndeplinesc toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.worst">
+      <notes>
+        <note category="description">Said when no place meets a search, naming the condition that leaves out the most places; met how many meet it alone, total how many places</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="condition" disp="line"/>” leaves out the most places: <ph id="1" equiv="met" disp="met"/> of <ph id="2" equiv="total" disp="total"/> meet it.</source>
+        <target>„<ph id="0" equiv="condition"/>” exclude cele mai multe locuri: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinesc.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.without">
+      <notes>
+        <note category="description">Said after the condition that leaves out the most places; count how many places would meet the other conditions</note>
+      </notes>
+      <segment>
+        <source>Without it, <ph id="0" equiv="count" disp="without"/> would meet the others.</source>
+        <target>Fără ea, <ph id="0" equiv="count"/> ar îndeplini celelalte condiții.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.csv.search">
+      <notes>
+        <note category="description">CSV note of the Find places download; places the level&apos;s plural, search the conditions in words</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> meeting every condition: <ph id="1" equiv="search" disp="search"/>. Each value is the indicator&apos;s latest published period at this level.</source>
+        <target><ph id="0" equiv="places"/> care îndeplinesc toate condițiile: <ph id="1" equiv="search"/>. Fiecare valoare este cea din ultima perioadă publicată a indicatorului la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.label">
+      <notes>
+        <note category="description">Accessible name of the list of places of the results map; places the level&apos;s plural</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/> and whether each meets every condition</source>
+        <target><ph id="0" equiv="places"/> și dacă fiecare îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.gt">
+      <notes>
+        <note category="description">Test of a condition on the Find places page, a value above a number the reader types</note>
+      </notes>
+      <segment>
+        <source>above</source>
+        <target>peste</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.lt">
+      <notes>
+        <note category="description">Test of a condition on the Find places page, a value below a number the reader types</note>
+      </notes>
+      <segment>
+        <source>below</source>
+        <target>sub</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.gtCountry">
+      <notes>
+        <note category="description">Test of a condition on the Find places page; country is the country&apos;s name</note>
+      </notes>
+      <segment>
+        <source>above the value of <ph id="0" equiv="country" disp="country"/></source>
+        <target>peste valoarea pentru <ph id="0" equiv="country"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.ltCountry">
+      <notes>
+        <note category="description">Test of a condition on the Find places page; country is the country&apos;s name</note>
+      </notes>
+      <segment>
+        <source>below the value of <ph id="0" equiv="country" disp="country"/></source>
+        <target>sub valoarea pentru <ph id="0" equiv="country"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.gtParent">
+      <notes>
+        <note category="description">Test of a condition on the Find places page, each place against the place it lies in; level is that place&apos;s level in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source>above the value of its <ph id="0" equiv="level" disp="parentLevel"/></source>
+        <target>peste valoarea locului din care face parte (<ph id="0" equiv="level"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.ltParent">
+      <notes>
+        <note category="description">Test of a condition on the Find places page, each place against the place it lies in; level is that place&apos;s level in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source>below the value of its <ph id="0" equiv="level" disp="parentLevel"/></source>
+        <target>sub valoarea locului din care face parte (<ph id="0" equiv="level"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.topBest">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator where higher is better (cited)</note>
+      </notes>
+      <segment>
+        <source>in the best tenth (highest values)</source>
+        <target>în cea mai bună zecime (valorile cele mai mari)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.topWorst">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator where lower is better (cited)</note>
+      </notes>
+      <segment>
+        <source>in the worst tenth (highest values)</source>
+        <target>în cea mai slabă zecime (valorile cele mai mari)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.top">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>in the highest tenth</source>
+        <target>în zecimea cu valorile cele mai mari</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.bottomBest">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator where lower is better (cited)</note>
+      </notes>
+      <segment>
+        <source>in the best tenth (lowest values)</source>
+        <target>în cea mai bună zecime (valorile cele mai mici)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.bottomWorst">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator where higher is better (cited)</note>
+      </notes>
+      <segment>
+        <source>in the worst tenth (lowest values)</source>
+        <target>în cea mai slabă zecime (valorile cele mai mici)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.op.bottom">
+      <notes>
+        <note category="description">Test of a condition on the Find places page for an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>in the lowest tenth</source>
+        <target>în zecimea cu valorile cele mai mici</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.lineValue">
+      <notes>
+        <note category="description">A condition of a search in one line; indicator is its name, test e.g. above, value the number with its unit</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> <ph id="1" equiv="test" disp="op"/> <ph id="2" equiv="value" disp="value"/></source>
+        <target><ph id="0" equiv="indicator"/> <ph id="1" equiv="test"/> <ph id="2" equiv="value"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.line">
+      <notes>
+        <note category="description">A condition of a search in one line; indicator is its name, test e.g. in the highest tenth</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> <ph id="1" equiv="test" disp="op"/></source>
+        <target><ph id="0" equiv="indicator"/> <ph id="1" equiv="test"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.condition.and">
+      <notes>
+        <note category="description">Joins the conditions of a search, between two of them</note>
+      </notes>
+      <segment>
+        <source>and</source>
+        <target>și</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.level">
+      <notes>
+        <note category="description">Notice of a Find places link whose level is unknown; level is the level shown instead</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” is not a level with values; showing <ph id="1" equiv="level" disp="level"/>.</source>
+        <target>„<ph id="0" equiv="text"/>” nu este un nivel cu valori; se afișează <ph id="1" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.part">
+      <notes>
+        <note category="description">Notice of a Find places link with a part that is not a condition</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” is not a condition; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>” nu este o condiție; a fost omisă.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.indicator">
+      <notes>
+        <note category="description">Notice of a Find places link naming an indicator the catalog does not have</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” is not an indicator of the catalog; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>” nu este un indicator din catalog; a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.notOffered">
+      <notes>
+        <note category="description">Notice of a Find places link naming an indicator that cannot be searched at the level; level is the level&apos;s plural in lower case</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” cannot be searched by <ph id="1" equiv="level" disp="level"/> (not published there, or sensitive, categorical or modelled); it was left out.</source>
+        <target>În „<ph id="0" equiv="text"/>” nu se poate căuta pe <ph id="1" equiv="level"/> (nu este publicat acolo sau este sensibil, categorial ori modelat); a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.op">
+      <notes>
+        <note category="description">Notice of a Find places link whose test is unknown or not published for the indicator</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>”: this test is unknown or cannot be made for this indicator; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>”: acest test este necunoscut sau nu se poate face pentru acest indicator; a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.value">
+      <notes>
+        <note category="description">Notice of a Find places link whose condition lacks a usable number</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” has no usable number; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>” nu are un număr utilizabil; a fost omisă.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.forbidden">
+      <notes>
+        <note category="description">Notice of a Find places link pairing crime counts with census identity or election values, which is never offered (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” cannot be combined with the other conditions; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>” nu poate fi combinat cu celelalte condiții; a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.notice.tooMany">
+      <notes>
+        <note category="description">Notice of a Find places link with more conditions than the page takes; max is 5, count how many were left out</note>
+      </notes>
+      <segment>
+        <source>A search takes at most <ph id="0" equiv="max" disp="max"/> conditions; <ph id="1" equiv="count" disp="count"/> more were left out.</source>
+        <target>O căutare are cel mult <ph id="0" equiv="max"/> condiții; alte <ph id="1" equiv="count"/> au fost omise.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.heavy">
+      <notes>
+        <note category="description">Beside the button that loads the results map of a level with a heavy boundary
+        file</note>
+      </notes>
+      <segment>
+        <source> The boundaries of this level are a large file, so they load only when asked. </source>
+        <target>Limitele acestui nivel sunt un fișier mare, așa că se încarcă doar la cerere.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.failed">
+      <notes>
+        <note category="description">Error when the boundaries of the results map fail to load</note>
+      </notes>
+      <segment>
+        <source>The boundaries could not be loaded.</source>
+        <target>Limitele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.keyMeets">
+      <notes>
+        <note category="description">Map key, places that meet every condition</note>
+      </notes>
+      <segment>
+        <source>Meets every condition</source>
+        <target>Îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.keyFails">
+      <notes>
+        <note category="description">Map key, places that fail a condition</note>
+      </notes>
+      <segment>
+        <source>Does not</source>
+        <target>Nu le îndeplinește</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.keyNoData">
+      <notes>
+        <note category="description">Map key, places with a value missing</note>
+      </notes>
+      <segment>
+        <source>A value missing</source>
+        <target>Lipsește o valoare</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.loading">
+      <notes>
+        <note category="description">Said while the results map loads</note>
+      </notes>
+      <segment>
+        <source>Loading the map…</source>
+        <target>Se încarcă harta…</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.showSized">
+      <notes>
+        <note category="description">Button that loads the map of a search&apos;s results on a level with a heavy boundary file; size e.g. 7.3 MB</note>
+      </notes>
+      <segment>
+        <source>Show map (<ph id="0" equiv="size" disp="size"/>)</source>
+        <target>Afișați harta (<ph id="0" equiv="size"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.show">
+      <notes>
+        <note category="description">Button that loads the map of a search&apos;s results on a level with a heavy boundary file of unknown size</note>
+      </notes>
+      <segment>
+        <source>Show map</source>
+        <target>Afișați harta</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.meets">
+      <notes>
+        <note category="description">Tooltip of a place on the results map that meets every condition</note>
+      </notes>
+      <segment>
+        <source>Meets every condition</source>
+        <target>Îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.map.fails">
+      <notes>
+        <note category="description">Tooltip of a place on the results map that fails a condition</note>
+      </notes>
+      <segment>
+        <source>Does not meet every condition</source>
+        <target>Nu îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.csv">
+      <notes>
+        <note category="description">Button that downloads the results table as CSV</note>
+      </notes>
+      <segment>
+        <source>Download CSV</source>
+        <target>Descărcați CSV</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.place">
+      <notes>
+        <note category="description">Heading of the place column of the results table</note>
+      </notes>
+      <segment>
+        <source>Place</source>
+        <target>Loc</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.more">
+      <notes>
+        <note category="description">Button under the results table that draws more rows; count how many</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="count" disp="count"/> more</source>
+        <target>Afișați încă <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.table">
+      <notes>
+        <note category="description">Accessible name of the scrolling results table of a search</note>
+      </notes>
+      <segment>
+        <source>Places meeting every condition</source>
+        <target>Locuri care îndeplinesc toate condițiile</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,165 @@
+<lx-page-header
+  title="Find places"
+  i18n-title="
+    Title of the page that finds places by conditions on their values@@placeFinder.page.title"
+  subtitle="Places that meet every condition on their published values, each at its latest period."
+  i18n-subtitle="
+    Subtitle of the page that finds places by conditions on their values@@placeFinder.page.subtitle"
+  icon="tune"
+/>
+
+<lx-link-notice [notices]="notices()" (dismissed)="notices.set([])" />
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="The catalog could not be loaded."
+    i18n-message="
+      Error when the catalog or the places of the Find places page fail to
+      load@@placeFinder.page.failed"
+  />
+} @else if (!ready()) {
+  <lx-view-state skeleton="cards" />
+} @else if (shownLevel(); as level) {
+  <section class="lx-card search" aria-labelledby="find-search">
+    <div class="search-head">
+      <h2 id="find-search" i18n="Heading of the conditions of a search@@placeFinder.search.heading">
+        Conditions
+      </h2>
+      <mat-form-field class="level" subscriptSizing="dynamic">
+        <mat-label i18n="Label of the level picker of a search@@placeFinder.search.level"
+          >Places</mat-label
+        >
+        <mat-select [value]="level" (valueChange)="setLevel($event)">
+          @for (l of levels(); track l) {
+            <mat-option [value]="l">{{ levelLabel(l) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (conditions().length > 0) {
+      <ol class="conditions" role="list">
+        @for (cond of conditions(); track $index; let i = $index) {
+          <li>
+            @if (i > 0) {
+              <span class="and" i18n="Between two conditions of a search@@placeFinder.search.and"
+                >and</span
+              >
+            }
+            <lx-find-condition
+              [condition]="cond"
+              [index]="i"
+              [option]="views()[i].option"
+              [groups]="views()[i].groups"
+              [ops]="views()[i].ops"
+              [load]="load(cond)"
+              [sources]="views()[i].sources"
+              [country]="country()"
+              [parentLevel]="parentWord()"
+              (changed)="updateCondition(i, $event)"
+              (removed)="removeCondition(i)"
+            />
+          </li>
+        }
+      </ol>
+    } @else {
+      <div class="how-to">
+        <p
+          i18n="
+            How to use the Find places page, shown before any condition@@placeFinder.empty.howTo"
+        >
+          Add a condition: pick an indicator and a test (above or below a number, the country's
+          value or each place's parent's value, or in the highest or lowest tenth). Add up to five;
+          a place must meet all of them.
+        </p>
+        @if (examples().length > 0) {
+          <p class="examples-head" i18n="Before the example searches@@placeFinder.empty.examples">
+            For example:
+          </p>
+          <ul class="examples">
+            @for (e of examples(); track e.text) {
+              <li>
+                <a [routerLink]="e.link.commands" [queryParams]="e.link.queryParams">{{
+                  e.text
+                }}</a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <button matButton="filled" type="button" [disabled]="!canAdd()" (click)="addCondition()">
+        <lx-icon name="add_circle" matButtonIcon />
+        <ng-container i18n="Button that adds a condition to a search@@placeFinder.search.add"
+          >Add condition</ng-container
+        >
+      </button>
+      @if (conditions().length > 0) {
+        <button matButton type="button" (click)="clear()">
+          <ng-container
+            i18n="Button that removes every condition of a search@@placeFinder.search.clear"
+            >Clear</ng-container
+          >
+        </button>
+      }
+      @if (conditions().length >= maxConditions) {
+        <span
+          class="lx-muted small"
+          i18n="Said when a search has five conditions@@placeFinder.search.max"
+          >A search takes at most five conditions.</span
+        >
+      }
+    </div>
+    <p
+      class="lx-muted small rule"
+      i18n="What the Find places page leaves out and why@@placeFinder.search.rule"
+    >
+      Sensitive values (census identity, elections, crime and justice), category codes and
+      projections are not offered: they are never ranked or compared here.
+    </p>
+  </section>
+
+  @if (searching()) {
+    <lx-view-state skeleton="table" />
+  } @else if (result(); as r) {
+    <section class="lx-card results lx-enter-fade" aria-labelledby="find-results">
+      <h2 id="find-results" class="count" aria-live="polite">{{ countText() }}</h2>
+      <p class="lx-muted small">{{ searchLine() }}</p>
+      @if (r.matches.length === 0) {
+        <p class="none">
+          <ng-container
+            i18n="Said when no place meets every condition of a search@@placeFinder.results.none"
+            >No place meets every condition.</ng-container
+          >
+          @if (noMatch(); as text) {
+            {{ text }}
+          }
+        </p>
+      }
+      <div class="layout">
+        <lx-find-map class="map" [level]="level" [outcomes]="r.outcomes" [label]="mapLabel()" />
+        @if (r.matches.length > 0) {
+          <lx-find-results
+            class="table"
+            [rows]="rows()"
+            [columns]="columns()"
+            [parentHeading]="parentHeading()"
+            [filename]="csvName()"
+            [notes]="csvNotes()"
+          />
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <lx-view-state
+    kind="empty"
+    message="No level of places has values to search."
+    i18n-message="
+      Said when the catalog has no level with values on the Find places
+      page@@placeFinder.page.noLevels"
+  />
+}

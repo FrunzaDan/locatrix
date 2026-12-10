@@ -1,0 +1,58 @@
+<div class="fields">
+  <lx-indicator-select
+    class="indicator"
+    [label]="indicatorLabel"
+    [groups]="groups()"
+    [value]="key()"
+    (valueChange)="pickIndicator($event)"
+  />
+  <mat-form-field class="op" subscriptSizing="dynamic">
+    <mat-label>{{ testLabel }}</mat-label>
+    <mat-select [value]="condition().op" (valueChange)="pickOp($event)">
+      @for (o of ops(); track o.op) {
+        <mat-option [value]="o.op">{{ o.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  @if (needsValue()) {
+    <mat-form-field class="value" subscriptSizing="dynamic">
+      <mat-label>{{ numberLabel }}</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="decimal"
+        step="any"
+        [value]="condition().value ?? ''"
+        (change)="setValue($any($event.target).value)"
+      />
+      @if (unit()) {
+        <span matTextSuffix class="unit">{{ unit() }}</span>
+      }
+    </mat-form-field>
+  }
+  <button
+    matIconButton
+    type="button"
+    class="remove"
+    [attr.aria-label]="removeLabel()"
+    (click)="removed.emit()"
+  >
+    <lx-icon name="close" />
+  </button>
+</div>
+<div class="facts">
+  <p class="line" [class.problem]="facts().kind === 'error'" aria-live="polite">
+    @if (facts().kind === 'error') {
+      <lx-icon name="warning" />
+    }
+    {{ facts().text }}
+  </p>
+  @if (option(); as o) {
+    <lx-source-chip
+      [sources]="sources()"
+      [datasetId]="o.dataset.id"
+      [indicatorId]="o.indicator.id"
+      [compact]="true"
+    />
+  }
+</div>

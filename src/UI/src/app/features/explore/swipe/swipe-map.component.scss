@@ -1,0 +1,108 @@
+// Over the page's map: only the clipped map, the pills' text and the divider take the pointer; the right side passes
+// through to the map underneath (a clip-path also clips where the element can be hit).
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.compare-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pill {
+  position: absolute;
+  top: 12px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lx-panel);
+  color: var(--lx-text);
+  box-shadow: 0 1px 3px var(--lx-shadow);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+
+  .state {
+    font-weight: 400;
+    color: var(--lx-text-secondary);
+  }
+}
+.pill.left {
+  // Never past the divider: an inline max-width follows the split.
+  left: 12px;
+}
+.pill.right {
+  margin-left: 12px;
+  max-width: 40%;
+}
+
+// The divider: a thin line and a round handle; a wider strip takes the pointer. No transition: it jumps to where it
+// is put, by pointer or key, with or without reduced motion.
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  margin-left: -12px;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 3;
+}
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--lx-surface);
+  box-shadow: 0 0 2px var(--lx-shadow);
+}
+.handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  border: 1px solid var(--lx-border);
+  box-shadow: 0 1px 4px var(--lx-shadow);
+
+  &:focus-visible {
+    outline: 3px solid var(--lx-accent);
+    outline-offset: 2px;
+  }
+}
+
+// Phone: a bigger handle for a finger.
+@media (pointer: coarse) {
+  .divider {
+    width: 44px;
+    margin-left: -22px;
+  }
+  .line {
+    left: 21px;
+  }
+  .handle {
+    width: 44px;
+    height: 44px;
+  }
+}

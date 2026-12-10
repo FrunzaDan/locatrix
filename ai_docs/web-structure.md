@@ -12,7 +12,7 @@ folders (ADR-0062, amending ADR-0014). It reads only the published artifacts.
   `stores/` (`CatalogStore`, `ContentStore`, `GeographyStore`, `PlaceStore`, `FreshnessStore`, `NavStateService`,
   `valueOf()`, `category-tree`, `whats-new`), `theme/` (`ThemeService`, `palette`), `i18n/` (`locale`, `format`, `collation`, `text`).
 - `shared/` (used by two or more pages): `ui/` (icon, view-state, source-chip, page-header, kpi-card, period-player,
-  geo-value-table, …), `map/` (choropleth-map, map-legend, nearby-points, basemap, map helpers), `charts/`,
+  geo-value-table, …), `map/` (choropleth-map, map-legend, nearby-points, basemap, map helpers), `charts/` (line-chart, sparkline, …),
   `indicators/` (indicator-select, -description, traits, concepts, search), `analytics/` (`ObservationStore`,
   `ObservationIndex`, stats, insights, value views, bivariate), `colour/`, `export/`, `url/` (app links, embed and
   Explore URL state), `live/` (live layers).

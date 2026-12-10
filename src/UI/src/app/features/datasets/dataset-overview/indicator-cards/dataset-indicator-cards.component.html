@@ -11,18 +11,16 @@
       >
       <span class="unit lx-muted">{{ c.unit }}</span>
       @if (c.spark; as s) {
-        <svg
+        <lx-sparkline
           class="spark"
-          [attr.viewBox]="'0 0 ' + width + ' ' + height"
-          [attr.width]="width"
-          [attr.height]="height"
-          aria-hidden="true"
-        >
-          <polyline [attr.points]="s.line" fill="none" [attr.stroke]="color()" stroke-width="2" />
-          @if (s.last; as l) {
-            <circle [attr.cx]="l.x" [attr.cy]="l.y" r="2.5" [attr.fill]="color()" />
-          }
-        </svg>
+          [points]="s"
+          [dataset]="dataset()"
+          [unit]="c.indicator.unit"
+          [decimals]="c.indicator.decimals"
+          [width]="width"
+          [height]="height"
+          [ends]="false"
+        />
       }
       @if (c.summary) {
         <span class="summary lx-num">{{ c.summary }}</span>

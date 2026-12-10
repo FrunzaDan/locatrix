@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, mapReady, published, test } from './fixtures';
 
@@ -22,10 +22,35 @@ function address(route: string): string {
   if (route === 'categories/:id') {
     return `categories/${published.catalog().categories![0].id}`;
   }
+  if (route === 'embed/chart') {
+    return embedChartAddress();
+  }
   if (route.includes(':')) {
     throw new Error(`smoke.spec.ts does not know how to open ${route}: add it to address()`);
   }
   return route;
+}
+
+/** `/embed/chart` for the first county and the first series of its place file with at least three values. */
+function embedChartAddress(): string {
+  const county = published.entities().find((e) => e.level === 'nuts3')!;
+  const places = join(__dirname, '..', 'public', 'data', 'places');
+  const file = readdirSync(places)
+    .map((country) => join(places, country, 'nuts3', `${county.id}.json`))
+    .find((f) => existsSync(f));
+  if (!file) {
+    return 'embed/chart';
+  }
+  const place = JSON.parse(readFileSync(file, 'utf8')) as {
+    datasets: { id: string; indicators: { id: string; values: (number | string | null)[] }[] }[];
+  };
+  for (const d of place.datasets) {
+    const i = d.indicators.find((x) => x.values.filter((v) => typeof v === 'number').length >= 3);
+    if (i) {
+      return `embed/chart?place=${county.id}&dataset=${d.id}&indicator=${i.id}`;
+    }
+  }
+  return 'embed/chart';
 }
 
 test('the route table has the pages', () => {

@@ -6,7 +6,6 @@ import {
   placeEnds,
   placeFileSeries,
   sortedPlaces,
-  sparkPath,
   spreadBins,
 } from './dataset-overview';
 
@@ -125,28 +124,13 @@ describe('dataset Overview helpers', () => {
   it('reads an indicator’s series from a place file, skipping periods without a value', () => {
     const entry = {
       periods: ['2022', '2023', '2024'],
-      indicators: [{ id: 'population', values: [10, null, 12] }],
+      indicators: [{ id: 'population', values: [10, null, 12], flags: [null, null, 'p'] }],
     };
     expect(placeFileSeries(entry, 'population')).toEqual([
-      { period: '2022', value: 10 },
-      { period: '2024', value: 12 },
+      { period: '2022', value: 10, flag: null },
+      { period: '2024', value: 12, flag: 'p' },
     ]);
     expect(placeFileSeries(entry, 'other')).toEqual([]);
     expect(placeFileSeries(undefined, 'population')).toEqual([]);
-  });
-
-  it('draws a sparkline across the box, lowest at the bottom', () => {
-    const path = sparkPath(
-      [
-        { period: '2022', value: 0 },
-        { period: '2023', value: 10 },
-      ],
-      100,
-      20,
-      0,
-    );
-    expect(path.line).toBe('0,20 100,0');
-    expect(path.last).toEqual({ x: 100, y: 0 });
-    expect(sparkPath([], 100, 20)).toEqual({ line: '', last: null });
   });
 });

@@ -183,7 +183,7 @@ export class ExploreValues {
    * drawn hatched (ADR-0027). The indicator's direction, and how the view's values pick their colour reference
    * (`ViewedValues.aggregation`).
    */
-  private readonly scaleIndicator = computed(() => {
+  readonly scaleIndicator = computed(() => {
     const indicator = this.selection.option()?.indicator;
     return indicator
       ? {

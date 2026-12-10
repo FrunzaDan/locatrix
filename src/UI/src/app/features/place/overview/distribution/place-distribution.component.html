@@ -1,0 +1,205 @@
+@if (shown()) {
+  <section
+    class="lx-card"
+    aria-labelledby="place-distribution-heading"
+    data-testid="place-distribution"
+  >
+    <div class="card-head">
+      <h2
+        id="place-distribution-heading"
+        i18n="
+          Heading of the strip that shows every place of a level as a dot on one
+          value@@placeDistribution.heading"
+      >
+        Among all places
+      </h2>
+      @if (period()) {
+        <span class="lx-muted small" aria-live="polite">{{ inPeriod() }}</span>
+      }
+    </div>
+    <p class="lx-card-subtitle">
+      <a [routerLink]="view().indicatorLink.commands" [fragment]="view().indicatorLink.fragment">{{
+        view().row.indicator.name
+      }}</a>
+      <span>{{ hint() }}</span>
+    </p>
+
+    <div class="frame" #frame>
+      @if (drawing(); as d) {
+        <svg
+          #strip
+          class="strip"
+          aria-hidden="true"
+          [attr.viewBox]="'0 0 ' + width() + ' ' + d.height"
+          [attr.height]="d.height"
+          (pointermove)="onMove($event)"
+          (pointerleave)="onLeave()"
+          (pointerdown)="onDown($event)"
+          (click)="onClick($event)"
+        >
+          <line
+            class="axis"
+            [attr.x1]="d.pad"
+            [attr.x2]="width() - d.pad"
+            [attr.y1]="d.axisY"
+            [attr.y2]="d.axisY"
+          />
+          @for (b of d.breaks; track b) {
+            <line
+              class="break"
+              [attr.x1]="b"
+              [attr.x2]="b"
+              [attr.y1]="d.axisY - d.half"
+              [attr.y2]="d.axisY + d.half"
+            />
+          }
+          @if (d.reference; as r) {
+            <line
+              class="ref"
+              [attr.x1]="r.x"
+              [attr.x2]="r.x"
+              [attr.y1]="14"
+              [attr.y2]="d.axisY + d.half"
+            />
+            <text class="ref-label" [attr.x]="r.x" y="10" [attr.text-anchor]="r.anchor">
+              {{ r.text }}
+            </text>
+          }
+          <g class="dots" [style.transform-origin]="'0 ' + d.axisY + 'px'">
+            @for (dot of d.dots; track dot.id) {
+              <circle
+                [class]="'dot ' + dot.group"
+                [attr.cx]="d.pad + dot.x"
+                [attr.cy]="d.axisY + dot.y"
+                [attr.r]="dot.group === 'other' ? d.radius : d.radius + 0.6"
+                [attr.fill]="dot.group === 'parent' ? parentColour() : null"
+              />
+            }
+          </g>
+          @if (d.me; as m) {
+            <circle class="me-ring" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="m.radius" />
+            <circle class="me" [attr.cx]="m.x" [attr.cy]="m.y" [attr.r]="m.radius - 3" />
+            <text class="me-label" [attr.x]="m.x" [attr.y]="m.labelY" [attr.text-anchor]="m.anchor">
+              {{ m.text }}
+            </text>
+          }
+          <text class="end" [attr.x]="d.pad" [attr.y]="d.height - 4" text-anchor="start">
+            {{ d.minText }}
+          </text>
+          <text class="end" [attr.x]="width() - d.pad" [attr.y]="d.height - 4" text-anchor="end">
+            {{ d.maxText }}
+          </text>
+        </svg>
+        @if (tip(); as t) {
+          <div class="tip" [style.left.px]="t.left" [style.top.px]="t.top">
+            @if (t.pinned) {
+              <a [routerLink]="t.link" [lxPlacePreview]="t.id">{{ t.name }}</a>
+            } @else {
+              <span>{{ t.name }}</span>
+            }
+            <span class="lx-num">{{ t.value }}</span>
+          </div>
+        }
+      }
+    </div>
+
+    <ul class="legend">
+      <li class="key me-key">
+        <span class="swatch me" aria-hidden="true"></span>
+        <ng-container
+          i18n="
+            Legend of the strip of every place: the place being
+            viewed@@placeDistribution.legend.place"
+          >This place</ng-container
+        >
+      </li>
+      @if (parent(); as up) {
+        <li class="key">
+          <span class="swatch" [style.background]="parentColour()" aria-hidden="true"></span>
+          <ng-container
+            i18n="
+              Legend of the strip of every place: places of the same parent; parent is its
+              name@@placeDistribution.legend.parent"
+            >Other places in
+            {{
+              up.name // i18n(ph="parent")
+            }}</ng-container
+          >
+        </li>
+      }
+      <li class="key">
+        <span class="swatch other" aria-hidden="true"></span>
+        <ng-container
+          i18n="
+            Legend of the strip of every place: every other place of the
+            level@@placeDistribution.legend.other"
+          >Every other place</ng-container
+        >
+      </li>
+      @if (drawing()?.reference; as r) {
+        <li class="key"><span class="swatch line" aria-hidden="true"></span>{{ r.text }}</li>
+      }
+    </ul>
+
+    @if (squeezed(); as note) {
+      <p class="lx-muted small">{{ note }}</p>
+    }
+
+    @if (crowdedNote(); as note) {
+      <p class="lx-muted small">{{ note }}</p>
+    }
+
+    @if (position(); as words) {
+      <p class="position" data-testid="place-distribution-position">{{ words }}</p>
+    }
+    @if (near(); as n) {
+      <div class="near" data-testid="place-distribution-near">
+        @if (n.above.length > 0) {
+          <div class="near-group">
+            <span
+              class="near-title"
+              i18n="
+                Before the places with the next higher values on the strip of every
+                place@@placeDistribution.near.above"
+              >Just above</span
+            >
+            <ul>
+              @for (p of n.above; track p.id) {
+                <li>
+                  <a [routerLink]="p.link" [lxPlacePreview]="p.id" lxMorph>{{ p.name }}</a>
+                  <span class="lx-num">{{ p.value }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+        @if (n.below.length > 0) {
+          <div class="near-group">
+            <span
+              class="near-title"
+              i18n="
+                Before the places with the next lower values on the strip of every
+                place@@placeDistribution.near.below"
+              >Just below</span
+            >
+            <ul>
+              @for (p of n.below; track p.id) {
+                <li>
+                  <a [routerLink]="p.link" [lxPlacePreview]="p.id" lxMorph>{{ p.name }}</a>
+                  <span class="lx-num">{{ p.value }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+
+    <lx-source-chip
+      [compact]="true"
+      [sources]="sources()"
+      [datasetId]="view().row.dataset.id"
+      [indicatorId]="view().row.indicator.id"
+    />
+  </section>
+}

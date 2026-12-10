@@ -1,0 +1,133 @@
+:host {
+  display: block;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.small {
+  font-size: 12px;
+}
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+// What changed: a vertical line, a year marker before each year's moves, a dot (the category's icon) per move.
+.timeline,
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline {
+  --dot: 28px;
+  position: relative;
+  margin-top: 12px;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: calc(var(--dot) / 2 - 1px);
+    width: 2px;
+    background: var(--lx-border);
+  }
+}
+.year-mark {
+  position: relative;
+  margin: 0 0 6px;
+  padding-left: calc(var(--dot) + 12px);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lx-text-secondary);
+  &::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--dot) / 2 - 5px);
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--lx-text-secondary);
+  }
+}
+.year + .year {
+  margin-top: 12px;
+}
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--dot) 1fr;
+  gap: 12px;
+  padding: 6px 0;
+}
+.dot {
+  display: inline-grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  border: 1px solid var(--lx-border);
+  background: var(--lx-surface);
+  color: var(--lx-accent);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lx-text);
+  overflow-wrap: anywhere;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+  }
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.ends {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.period {
+  color: var(--lx-text-secondary);
+}
+.value {
+  font-weight: 600;
+  color: var(--lx-text);
+}
+a.value:hover,
+a.value:focus-visible {
+  color: var(--lx-accent);
+}
+.arrow {
+  color: var(--lx-text-secondary);
+}
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.word {
+  font-weight: 400;
+}
+.left-out {
+  margin: 12px 0 0;
+}

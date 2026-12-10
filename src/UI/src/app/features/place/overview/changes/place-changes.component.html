@@ -1,0 +1,100 @@
+@if (changes().pairs > 0) {
+  <section class="lx-card" aria-labelledby="place-overview-changes" data-testid="place-changes">
+    <div class="card-head">
+      <h2
+        id="place-overview-changes"
+        i18n="
+          Heading of the timeline of a place's largest moves between two published
+          periods@@placeChanges.section.heading"
+      >
+        What changed
+      </h2>
+      @if (changes().moves.length > 0) {
+        <span class="lx-muted small">{{ shownText() }}</span>
+      }
+    </div>
+    <p class="lx-card-subtitle">{{ intro() }}</p>
+    @if (years().length > 0) {
+      <ol class="timeline">
+        @for (y of years(); track y.year) {
+          <li class="year">
+            <h3 class="year-mark lx-num">{{ y.year }}</h3>
+            <ol class="entries lx-stagger">
+              @for (e of y.entries; track e.key) {
+                <li class="entry" [style.--lx-i]="e.index" data-testid="place-change">
+                  <span class="dot" aria-hidden="true"
+                    ><lx-icon [name]="e.icon" [size]="16"
+                  /></span>
+                  <div class="body">
+                    <a
+                      class="name"
+                      [routerLink]="[]"
+                      [queryParams]="e.tab"
+                      queryParamsHandling="merge"
+                      [fragment]="e.fragment"
+                      data-testid="place-change-tab"
+                      >{{ e.name }}</a
+                    >
+                    <div class="line">
+                      <span class="ends">
+                        @for (end of [e.from, e.to]; track $index; let last = $last) {
+                          @if (last) {
+                            <lx-icon class="arrow" name="arrow_forward" [size]="14" />
+                            <span
+                              class="lx-visually-hidden"
+                              i18n="
+                                Read between the two published values of a move by screen readers,
+                                e.g. 2022: 100 to 2023: 120@@placeChanges.entry.to"
+                              >to</span
+                            >
+                          }
+                          <span class="end">
+                            <span class="period">{{ end.period }}</span>:
+                            @if (end.explore; as x) {
+                              <a
+                                class="value lx-num"
+                                [routerLink]="x.commands"
+                                [queryParams]="x.queryParams"
+                                [title]="end.exploreTitle"
+                                data-testid="place-change-explore"
+                                >{{ end.value }}</a
+                              >
+                            } @else {
+                              <span class="value lx-num">{{ end.value }}</span>
+                            }
+                          </span>
+                        }
+                      </span>
+                      <span class="change lx-num" [class]="e.tone">
+                        <lx-icon [name]="e.changeIcon" [size]="16" />
+                        {{ e.change }} <span class="word">{{ e.word }}</span>
+                      </span>
+                    </div>
+                    <lx-source-chip
+                      [compact]="true"
+                      [sources]="e.sources"
+                      [datasetId]="e.datasetId"
+                      [indicatorId]="e.indicatorId"
+                    />
+                  </div>
+                </li>
+              }
+            </ol>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p
+        class="lx-muted small"
+        i18n="
+          In the timeline of a place's moves when no pair of published values can be
+          shown@@placeChanges.section.none"
+      >
+        No move between two consecutive published periods can be shown here.
+      </p>
+    }
+    @if (leftOutText(); as left) {
+      <p class="lx-muted small left-out" data-testid="place-changes-left-out">{{ left }}</p>
+    }
+  </section>
+}

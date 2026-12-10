@@ -15,6 +15,7 @@ import { ExploreQuery } from './explore-query.service';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
+import { ExploreSwipe } from './swipe/explore-swipe.service';
 
 /**
  * Keeps the URL equal to the view shown: once the data has loaded the page judges the opening link (a notice for each
@@ -29,6 +30,7 @@ export class ExploreLinkSync {
   private readonly values = inject(ExploreValues);
   private readonly words = inject(ExploreWords);
   private readonly layers = inject(ExploreMap);
+  private readonly swipe = inject(ExploreSwipe);
 
   /** Parts of the opening link that could not be used, judged once its data has loaded; cleared when dismissed. */
   readonly linkNotices = signal<readonly string[]>([]);
@@ -66,11 +68,15 @@ export class ExploreLinkSync {
         tab: tabQuery(selection.tabShown()),
       });
       const values = valueViewQuery(this.values.valueView());
+      // The swipe map (ADR-0080): nothing while it is off, so links without it stay as they were.
+      const swipe = this.swipe.queryParams();
       // Also when the link changes, so a late echo of an earlier write is corrected to the view shown.
       link.place();
       link.period();
       link.category();
       link.tab();
+      link.swipe();
+      link.split();
       untracked(() => {
         if (!this.linkChecked) {
           this.linkChecked = true;
@@ -80,7 +86,7 @@ export class ExploreLinkSync {
             this.layers.pendingFit.set(place);
           }
         }
-        this.query.write({ ...params, ...values });
+        this.query.write({ ...params, ...values, ...swipe });
       });
     });
   }
@@ -193,6 +199,10 @@ export class ExploreLinkSync {
       this.values.viewOptions(),
       option?.indicator.name ?? '',
     );
-    return values ? [...notices, values] : notices;
+    if (values) {
+      notices.push(values);
+    }
+    const swipe = this.swipe.linkNotice();
+    return swipe ? [...notices, swipe] : notices;
   }
 }

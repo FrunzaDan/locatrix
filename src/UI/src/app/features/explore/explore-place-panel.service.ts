@@ -195,6 +195,8 @@ export class ExplorePlacePanel {
         this.selection.selectedPeriod() !== undefined ? (viewed?.flag(entity.id) ?? null) : null,
       inputs: viewed?.describe?.(entity.id) ?? null,
       series,
+      seriesResolution: option.dataset.temporalResolution,
+      seriesPeriods: option.dataset.periods,
       // The trend shows published values, in the indicator's unit, under a computed value (ADR-0030).
       ...(viewed?.computed
         ? { seriesUnit: { unit: option.indicator.unit, decimals: option.indicator.decimals } }

@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  padding: 12px 16px;
+  border-top: 1px solid var(--lx-border);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.pick {
+  flex: 0 1 180px;
+}
+.pick.wide {
+  flex: 1 1 260px;
+}
+
+.legends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+
+  &:empty {
+    display: none;
+  }
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.side-name {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lx-text-secondary);
+}
+.legend {
+  max-width: 300px;
+}
+
+// Phone: the choice, the picker and the button each take a row.
+@media (max-width: 760px) {
+  .controls > * {
+    flex: 1 1 100%;
+  }
+}

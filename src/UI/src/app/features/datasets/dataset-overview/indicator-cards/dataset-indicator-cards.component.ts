@@ -1,10 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { withKindLabel } from '../../../../core/data/indicator-kind';
 import { formatPeriod, formatValue, unitLabel } from '../../../../core/i18n/format';
-import { categoricalColor } from '../../../../core/theme/palette';
-import { COLOR_THEME } from '../../../../core/theme/theme.service';
 import { DatasetInfo, IndicatorDefinition } from '../../../../interfaces/catalog';
+import { SparklineComponent } from '../../../../shared/charts/sparkline/sparkline.component';
 import { isCategorical } from '../../../../shared/indicators/indicator-traits';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import {
@@ -15,7 +14,7 @@ import {
   indicatorAnchor,
 } from '../../../../shared/url/app-links';
 import { INDICATORS_TAB } from '../../dataset-detail/dataset-tabs';
-import { SeriesPoint, sparkPath } from '../dataset-overview';
+import { SeriesPoint } from '../dataset-overview';
 
 const SPARK_WIDTH = 120;
 const SPARK_HEIGHT = 32;
@@ -25,7 +24,8 @@ interface IndicatorCard {
   readonly indicator: IndicatorDefinition;
   readonly name: string;
   readonly unit: string;
-  readonly spark: { readonly line: string; readonly last: { x: number; y: number } | null } | null;
+  /** The series drawn (two values or more), with its flag codes; null: no sparkline. */
+  readonly spark: readonly SeriesPoint[] | null;
   /** "2015: 1,200 → 2024: 1,450" from the published series; null without one. */
   readonly summary: string | null;
   readonly explore: AppLink;
@@ -38,12 +38,13 @@ interface IndicatorCard {
  * "Indicators" on the dataset Overview (UX wave 3): a card per indicator with its unit, a sparkline of the country's
  * published series (`series`, from the country's place file or the dataset when it is one file; none for a
  * categorical indicator) with its first and latest value in words, links to its row in the Indicators tab, Explore,
- * God's Eye and Analytics compare, and a button that shows it on the Overview's map.
+ * God's Eye and Analytics compare, and a button that shows it on the Overview's map. The sparkline is `lx-sparkline`:
+ * it breaks at a series break, leaves a gap for a missing period and hollows a flagged value (ADR-0080 idea 3).
  */
 @Component({
   selector: 'lx-dataset-indicator-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, RouterLink, SparklineComponent],
   templateUrl: './dataset-indicator-cards.component.html',
   styleUrl: './dataset-indicator-cards.component.scss',
 })
@@ -58,8 +59,6 @@ export class DatasetIndicatorCardsComponent {
   /** "Show on the map" was pressed for an indicator id. */
   readonly mapIt = output<string>();
 
-  private readonly theme = inject(COLOR_THEME);
-  protected readonly color = computed(() => categoricalColor(0, this.theme()));
   protected readonly width = SPARK_WIDTH;
   protected readonly height = SPARK_HEIGHT;
 
@@ -73,7 +72,7 @@ export class DatasetIndicatorCardsComponent {
         indicator,
         name: withKindLabel(indicator.name, indicator),
         unit: unitLabel(indicator.unit),
-        spark: points.length > 1 ? sparkPath(points, SPARK_WIDTH, SPARK_HEIGHT) : null,
+        spark: points.length > 1 ? points : null,
         summary: points.length ? this.summary(points, indicator) : null,
         explore: exploreLink(ref),
         godsEye: godsEyeLink(ref),

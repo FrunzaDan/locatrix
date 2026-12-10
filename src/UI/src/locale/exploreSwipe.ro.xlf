@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "exploreSwipe" area (ADR-0026, ai_docs/i18n.md): ids start with "exploreSwipe.". Swipe map in Explore (UX wave 6, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="exploreSwipe.compare">
+      <notes>
+        <note category="description">Map toolbar button that shows a second map beside a divider, to
+              compare</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparați</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.exportOff">
+      <notes>
+        <note category="description">Why the map image cannot be downloaded while two maps are
+              compared</note>
+      </notes>
+      <segment>
+        <source>Stop comparing to download the map as an image.</source>
+        <target>Opriți comparația pentru a descărca harta ca imagine.</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.legend.shared">
+      <notes>
+        <note category="description">Title of the one map legend while two periods are compared side by side, e.g. Population, 2015 and 2024, one colour scale for both</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/>, <ph id="1" equiv="left" disp="left"/> and <ph id="2" equiv="right" disp="right"/>, one colour scale for both</source>
+        <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="left"/> și <ph id="2" equiv="right"/>, aceeași scală de culori pentru ambele</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.map.label">
+      <notes>
+        <note category="description">Accessible name of the second map, left of the divider; left is a period or an indicator name, level a level name in lower case</note>
+      </notes>
+      <segment>
+        <source>Comparison map of <ph id="0" equiv="left" disp="left"/> by <ph id="1" equiv="level" disp="level"/>, left of the divider</source>
+        <target>Harta de comparație pentru <ph id="0" equiv="left"/> pe <ph id="1" equiv="level"/>, la stânga separatorului</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.notice.period">
+      <notes>
+        <note category="description">Link notice; raw is the period from the link, current the period shown, instead the earlier period compared instead, e.g. 2015</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no period “<ph id="1" equiv="raw" disp="raw"/>” before <ph id="2" equiv="current" disp="period"/>; comparing with <ph id="3" equiv="instead" disp="instead"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu are perioada „<ph id="1" equiv="raw"/>” înainte de <ph id="2" equiv="current"/>; se compară cu <ph id="3" equiv="instead"/>.</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.notice.noEarlier">
+      <notes>
+        <note category="description">Link notice; the indicator shown has no period before the one shown, so the two maps are not compared</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no period before <ph id="1" equiv="current" disp="period"/> to compare with.</source>
+        <target><ph id="0" equiv="indicator"/> nu are nicio perioadă înainte de <ph id="1" equiv="current"/> cu care să fie comparat.</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.notice.indicator">
+      <notes>
+        <note category="description">Link notice; raw is the dataset.indicator from the link that cannot be shown beside the indicator shown</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="raw" disp="raw"/>” cannot be compared with <ph id="1" equiv="indicator" disp="name"/> on this map.</source>
+        <target>„<ph id="0" equiv="raw"/>” nu poate fi comparat cu <ph id="1" equiv="indicator"/> pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.mode.label">
+      <notes>
+        <note category="description">Accessible name of the choice between two periods and two indicators</note>
+      </notes>
+      <segment>
+        <source>What the two maps compare</source>
+        <target>Ce compară cele două hărți</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.mode.periods">
+      <notes>
+        <note category="description">Swipe map choice: an earlier period on the left</note>
+      </notes>
+      <segment>
+        <source>Two periods</source>
+        <target>Două perioade</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.mode.indicators">
+      <notes>
+        <note category="description">Swipe map choice: another indicator on the left</note>
+      </notes>
+      <segment>
+        <source>Two indicators</source>
+        <target>Doi indicatori</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.leftPeriod">
+      <notes>
+        <note category="description">Label of the earlier period shown left of the divider</note>
+      </notes>
+      <segment>
+        <source>Left: period</source>
+        <target>Stânga: perioada</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.leftIndicator">
+      <notes>
+        <note category="description">Label of the indicator shown left of the divider</note>
+      </notes>
+      <segment>
+        <source>Left: indicator</source>
+        <target>Stânga: indicatorul</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.stop">
+      <notes>
+        <note category="description">Button that ends the swipe comparison</note>
+      </notes>
+      <segment>
+        <source>Stop comparing</source>
+        <target>Opriți comparația</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.legend.left">
+      <notes>
+        <note category="description">Names the legend of the map left of the divider</note>
+      </notes>
+      <segment>
+        <source>Left</source>
+        <target>Stânga</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.legend.right">
+      <notes>
+        <note category="description">Names the legend of the map right of the divider</note>
+      </notes>
+      <segment>
+        <source>Right</source>
+        <target>Dreapta</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.pill.loading">
+      <notes>
+        <note category="description">On the left map&apos;s label while its values load</note>
+      </notes>
+      <segment>
+        <source>loading…</source>
+        <target>se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.pill.failed">
+      <notes>
+        <note category="description">On the left map&apos;s label when its values could not be loaded</note>
+      </notes>
+      <segment>
+        <source>could not be loaded</source>
+        <target>nu a putut fi încărcată</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.pill.empty">
+      <notes>
+        <note category="description">On the left map&apos;s label when no place of the level has a value</note>
+      </notes>
+      <segment>
+        <source>no values here</source>
+        <target>nicio valoare aici</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.divider.label">
+      <notes>
+        <note category="description">Accessible name of the divider that moves between the two compared
+      maps</note>
+      </notes>
+      <segment>
+        <source>Divider between the two maps</source>
+        <target>Separatorul dintre cele două hărți</target>
+      </segment>
+    </unit>
+    <unit id="exploreSwipe.divider.valueText">
+      <notes>
+        <note category="description">What a screen reader says for the divider between the two maps; percent is how far from the left edge it stands</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="percent" disp="percent"/> %: <ph id="1" equiv="left" disp="left"/> on the left, <ph id="2" equiv="right" disp="right"/> on the right</source>
+        <target><ph id="0" equiv="percent"/> %: <ph id="1" equiv="left"/> la stânga, <ph id="2" equiv="right"/> la dreapta</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

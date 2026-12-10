@@ -24,7 +24,7 @@
       {{ b.hint }}{{ last ? '' : ' · ' }}
     }
   </div>
-  @if (resetView()) {
+  @if (resetView() && controlsPosition() !== 'none') {
     <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
     <div class="maplibregl-ctrl maplibregl-ctrl-group reset-control" #resetControl>
       <button
@@ -41,23 +41,26 @@
       </button>
     </div>
   }
-  <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
-  <div class="maplibregl-ctrl maplibregl-ctrl-group keys-control" #keysControl>
-    <button
-      type="button"
-      class="keys-button"
-      aria-haspopup="dialog"
-      [attr.aria-expanded]="helpOpen()"
-      [attr.aria-controls]="helpOpen() ? helpId : null"
-      (click)="toggleHelp($event.currentTarget)"
-    >
-      <lx-icon name="keyboard" [size]="18" />
-      <ng-container
-        i18n="Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
-        >Keyboard</ng-container
+  @if (controlsPosition() !== 'none') {
+    <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->
+    <div class="maplibregl-ctrl maplibregl-ctrl-group keys-control" #keysControl>
+      <button
+        type="button"
+        class="keys-button"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="helpOpen()"
+        [attr.aria-controls]="helpOpen() ? helpId : null"
+        (click)="toggleHelp($event.currentTarget)"
       >
-    </button>
-  </div>
+        <lx-icon name="keyboard" [size]="18" />
+        <ng-container
+          i18n="
+            Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
+          >Keyboard</ng-container
+        >
+      </button>
+    </div>
+  }
   @if (helpOpen()) {
     <section
       class="keys-help"

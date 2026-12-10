@@ -34,6 +34,7 @@ import { mapImage, pulseRing } from './map-export';
 import { MapKeyboard } from './map-keyboard';
 import { drawingMode, MapSelection, mapPopup, registerPointer, unlessDrawing } from './map-pointer';
 import { addControls, applyFallbackTheme, createMap, fallbackStyle } from './map-setup';
+import { followPartner } from './map-partner';
 import { MapSpots } from './map-spots';
 import {
   FitPadding,
@@ -127,7 +128,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly rotatable = input(false);
   /** A small map inside a page: the wheel and one finger scroll the page, not the map (read once, at start). */
   readonly cooperativeGestures = input(false);
-  readonly controlsPosition = input<'top-right' | 'bottom-right'>('top-right');
+  /** Where the zoom and "Keyboard" controls go; 'none': none (a map under another's, Explore's swipe). */
+  readonly controlsPosition = input<'top-right' | 'bottom-right' | 'none'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
   /** The level's plural in a sentence ("counties"): the legend then ends with the values' distribution strip. */
@@ -198,6 +200,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   /** Clicks draw (`mapClicked`) instead of selecting a place or a feature (wave C). */
   readonly drawing = input(false);
   readonly resetRequested = output<void>();
+  /** A map sharing this one's camera both ways (Explore's swipe map, `map-partner.ts`); null: none. */
+  readonly cameraPartner = input<ChoroplethMapComponent | null>(null);
 
   private readonly mapNumber = nextMapId++;
   protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
@@ -284,6 +288,7 @@ export class ChoroplethMapComponent implements ImageTarget {
 
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
   private map?: MapLibreMap;
+  private readonly created = signal<MapLibreMap | null>(null); // for `cameraPartner`
   private currentStyle?: BasemapStyle;
   private styleReady = false;
   private usedFallback = false;
@@ -351,6 +356,7 @@ export class ChoroplethMapComponent implements ImageTarget {
       });
       this.keyboard.register(map, popup);
       this.map = map;
+      this.created.set(map);
 
       const resizeObserver = new ResizeObserver(() => map.resize());
       resizeObserver.observe(this.container().nativeElement);
@@ -379,6 +385,8 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.legendHover();
       this.sync();
     });
+
+    followPartner(this.created, () => this.cameraPartner()?.created());
 
     // Drawing (wave C): a crosshair at once, and no zoom on a double-click (it finishes a polygon or a measure).
     effect(() => drawingMode(this.map, this.drawing()));
@@ -449,16 +457,7 @@ export class ChoroplethMapComponent implements ImageTarget {
    * level drawn from tiles, whose polygons the page never holds).
    */
   placeAtPosition(position: MapPosition): Promise<string | undefined> {
-    const map = this.map;
-    if (!map) {
-      return Promise.resolve(undefined);
-    }
-    const read = (): string | undefined =>
-      this.spots.placeAt(map, map.project([position[0], position[1]]));
-    if (!map.isMoving() && map.loaded() && map.areTilesLoaded()) {
-      return Promise.resolve(read());
-    }
-    return new Promise((resolve) => map.once('idle', () => resolve(read())));
+    return this.map ? this.spots.settledPlace(this.map, position) : Promise.resolve(undefined);
   }
 
   fitBox(

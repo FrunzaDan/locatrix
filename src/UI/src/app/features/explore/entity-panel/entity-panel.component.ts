@@ -9,7 +9,12 @@ import {
 } from '../../../shared/charts/line-chart/line-chart.component';
 import { formatPeriod, formatRank, formatValue } from '../../../core/i18n/format';
 import { ColorScale, Verdict } from '../../../shared/colour/color-scale';
-import { IndicatorDirection, IndicatorRef, SourceInfo } from '../../../interfaces/catalog';
+import {
+  IndicatorDirection,
+  IndicatorRef,
+  SourceInfo,
+  TemporalResolution,
+} from '../../../interfaces/catalog';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { MatButton } from '@angular/material/button';
 import { otherPeriodWithValue } from './other-period';
@@ -52,6 +57,10 @@ export interface EntityDetail {
   /** A computed value's published inputs in words (`ViewedValues.describe`, ADR-0030). */
   readonly inputs?: string | null;
   readonly series: readonly LineSeries[];
+  /** The dataset's frequency: a period it expects but nobody published is a gap in the trend (ADR-0080 idea 3). */
+  readonly seriesResolution?: TemporalResolution;
+  /** The dataset's published periods: only these can be missing from the series. */
+  readonly seriesPeriods?: readonly string[];
   /** The unit of the published series when `value` is computed in another one (a % change); else `unit`. */
   readonly seriesUnit?: { readonly unit: string; readonly decimals: number };
 }

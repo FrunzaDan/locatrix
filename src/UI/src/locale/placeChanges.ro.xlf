@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeChanges" area (ADR-0026, ai_docs/i18n.md): ids start with "placeChanges.". What changed, a timeline on the Overview (UX wave 6, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeChanges.section.heading">
+      <notes>
+        <note category="description">Heading of the timeline of a place&apos;s largest moves between two published
+          periods</note>
+      </notes>
+      <segment>
+        <source> What changed </source>
+        <target> Ce s-a schimbat </target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.section.intro">
+      <notes>
+        <note category="description">What the timeline of a place&apos;s largest moves shows; place is its name; formula is (b − a) / a × 100</note>
+      </notes>
+      <segment>
+        <source>The largest moves of <ph id="0" equiv="place" disp="place"/>’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Locatrix as Explore’s change map computes it: <ph id="1" equiv="formula" disp="formula"/>.</source>
+        <target>Cele mai mari mișcări ale valorilor-cheie din <ph id="0" equiv="place"/> între două perioade publicate consecutive. Ambele valori sunt cele publicate; fiecare variație este variația % de la valoarea mai veche la cea mai nouă, calculată de Locatrix la fel ca harta de variație din Explorare: <ph id="1" equiv="formula"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.section.shown">
+      <notes>
+        <note category="description">Under the timeline of a place&apos;s largest moves, how many are shown of those that could be, e.g. 8 of 57</note>
+      </notes>
+      <segment>
+        <source>Moves shown: <ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="possible" disp="possible"/></source>
+        <target>Mișcări afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="possible"/></target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.section.none">
+      <notes>
+        <note category="description">In the timeline of a place&apos;s moves when no pair of published values can be
+          shown</note>
+      </notes>
+      <segment>
+        <source> No move between two consecutive published periods can be shown here. </source>
+        <target> Nicio mișcare între două perioade publicate consecutive nu poate fi afișată aici. </target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.entry.to">
+      <notes>
+        <note category="description">Read between the two published values of a move by screen readers, e.g.
+                                2022: 100 to 2023: 120</note>
+      </notes>
+      <segment>
+        <source>to</source>
+        <target>până la</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.entry.explore">
+      <notes>
+        <note category="description">Hover text of a published value in the timeline of a place&apos;s moves, a link to Explore at its period, e.g. Every place in 2023 in Explore</note>
+      </notes>
+      <segment>
+        <source>Every place in <ph id="0" equiv="period" disp="shown"/> in Explore</source>
+        <target>Toate locurile în <ph id="0" equiv="period"/> în Explorare</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.tone.better">
+      <notes>
+        <note category="description">After a computed change of a value with a cited better side, when it went the better way</note>
+      </notes>
+      <segment>
+        <source>better</source>
+        <target>mai bine</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.tone.worse">
+      <notes>
+        <note category="description">After a computed change of a value with a cited better side, when it went the worse way</note>
+      </notes>
+      <segment>
+        <source>worse</source>
+        <target>mai rău</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.tone.higher">
+      <notes>
+        <note category="description">After a computed change of a value without a better side, when it went up</note>
+      </notes>
+      <segment>
+        <source>higher</source>
+        <target>mai mare</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.tone.lower">
+      <notes>
+        <note category="description">After a computed change of a value without a better side, when it went down</note>
+      </notes>
+      <segment>
+        <source>lower</source>
+        <target>mai mic</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.tone.same">
+      <notes>
+        <note category="description">After a computed change of 0</note>
+      </notes>
+      <segment>
+        <source>no change</source>
+        <target>nicio variație</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.leftOut.breaks">
+      <notes>
+        <note category="description">Part of the line of pairs of values left out of a place&apos;s moves, e.g. 3 across a break in the series</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> across a break in the series</source>
+        <target><ph id="0" equiv="count"/> peste o întrerupere a seriei</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.leftOut.flagged">
+      <notes>
+        <note category="description">Part of the line of pairs of values left out of a place&apos;s moves, e.g. 2 with a flagged value (provisional, estimated…)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> with a flagged value</source>
+        <target><ph id="0" equiv="count"/> cu o valoare marcată</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.leftOut.gaps">
+      <notes>
+        <note category="description">Part of the line of pairs of values left out of a place&apos;s moves, e.g. 5 between periods that are not consecutive</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> between periods that are not consecutive</source>
+        <target><ph id="0" equiv="count"/> între perioade care nu sunt consecutive</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.leftOut.base">
+      <notes>
+        <note category="description">Part of the line of pairs of values left out of a place&apos;s moves, e.g. 1 from a value of 0 or below (no % change)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> from a value of 0 or below</source>
+        <target><ph id="0" equiv="count"/> de la o valoare de 0 sau mai mică</target>
+      </segment>
+    </unit>
+    <unit id="placeChanges.leftOut.line">
+      <notes>
+        <note category="description">Muted line under the timeline of a place&apos;s moves; list is the counts by reason, e.g. 3 across a break in the series; 2 with a flagged value</note>
+      </notes>
+      <segment>
+        <source>Pairs of values not shown: <ph id="0" equiv="list" disp="list"/>.</source>
+        <target>Perechi de valori neafișate: <ph id="0" equiv="list"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -119,6 +119,8 @@
             [series]="series()"
             [unit]="option()?.indicator?.unit ?? ''"
             [decimals]="option()?.indicator?.decimals ?? 0"
+            [resolution]="option()?.dataset?.temporalResolution ?? null"
+            [periods]="option()?.dataset?.periods ?? null"
             [height]="300"
           />
           <details class="ends">

@@ -1,0 +1,81 @@
+<div class="clip" [style.clip-path]="clip()">
+  <lx-choropleth-map
+    class="compare-map"
+    [boundaries]="layers.boundaryCollection()"
+    [values]="swipe.leftValues()"
+    [scale]="swipe.leftScale()"
+    [selectedId]="selection.selectedId()"
+    [bbox]="layers.bbox()"
+    [basemapStyle]="basemapStyle()"
+    [legendTitle]="swipe.leftTitle() || swipe.sharedTitle()"
+    [format]="swipe.leftFormat()"
+    [flagOf]="swipe.leftFlagOf()"
+    [direction]="swipe.leftDirection()"
+    [placeName]="placeName"
+    [legendPlaces]="words.placesNoun()"
+    [attribution]="swipe.attribution()"
+    [overlay]="layers.overlay()"
+    [outlineWidth]="selection.isFine() ? 0.4 : 1"
+    [ariaLabel]="swipe.mapLabel()"
+    [showLegend]="false"
+    controlsPosition="none"
+    [cameraPartner]="partner()"
+    (entitySelected)="selection.selectEntity($event)"
+    (placeRequested)="layers.selectFromTable($event)"
+    (boundaryTilesFailed)="layers.onBoundaryTilesFailed($event)"
+  />
+</div>
+
+<span class="pill left" [style.max-width]="leftPillWidth()" data-side="left">
+  {{ swipe.leftLabel() }}
+  @if (swipe.loading()) {
+    <span
+      class="state"
+      i18n="On the left map's label while its values load@@exploreSwipe.pill.loading"
+      >loading…</span
+    >
+  } @else if (swipe.failed()) {
+    <span
+      class="state"
+      i18n="On the left map's label when its values could not be loaded@@exploreSwipe.pill.failed"
+      >could not be loaded</span
+    >
+  } @else if (swipe.leftEmpty()) {
+    <span
+      class="state"
+      i18n="On the left map's label when no place of the level has a value@@exploreSwipe.pill.empty"
+      >no values here</span
+    >
+  }
+</span>
+<span class="pill right" [style.left.%]="swipe.split()" data-side="right">{{
+  swipe.rightLabel()
+}}</span>
+
+<div
+  class="divider"
+  [style.left.%]="swipe.split()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+>
+  <div class="line" aria-hidden="true"></div>
+  <div
+    class="handle"
+    role="slider"
+    tabindex="0"
+    aria-label="Divider between the two maps"
+    i18n-aria-label="
+      Accessible name of the divider that moves between the two compared
+      maps@@exploreSwipe.divider.label"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-orientation="horizontal"
+    [attr.aria-valuenow]="percent()"
+    [attr.aria-valuetext]="valueText()"
+    (keydown)="onKey($event)"
+  >
+    <lx-icon name="compare_arrows" [size]="18" />
+  </div>
+</div>

@@ -1,0 +1,65 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface);
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.indicator {
+  min-width: 0;
+}
+.op,
+.value {
+  width: 100%;
+}
+.fields:not(:has(.value)) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2.3fr) auto;
+}
+.unit {
+  padding-left: 4px;
+  color: var(--lx-text-secondary);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--lx-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  &.problem {
+    color: var(--lx-text);
+  }
+}
+// Phones: the fields stack, the remove button stays at the end of the indicator's row.
+@media (max-width: 720px) {
+  .fields,
+  .fields:not(:has(.value)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .indicator {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .op,
+  .value {
+    grid-column: 1 / -1;
+  }
+}

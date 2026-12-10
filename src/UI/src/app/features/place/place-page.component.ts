@@ -39,8 +39,7 @@ import { builtTabs, followTabChanges, openTabOfFragment, watchPrint } from './pl
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
 import { lowerFirst } from '../../core/i18n/text';
-import { PinPlaceComponent } from '../../shared/ui/pin-place/pin-place.component';
-import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
+import { PlaceHeaderActionsComponent } from './header-actions/place-header-actions.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
@@ -104,8 +103,7 @@ import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.
     RouterLink,
     MatButton,
     NgTemplateOutlet,
-    CopyLinkComponent,
-    PinPlaceComponent,
+    PlaceHeaderActionsComponent,
     DataDisclaimerComponent,
     IconComponent,
     PageHeaderComponent,

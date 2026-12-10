@@ -1,0 +1,135 @@
+<header class="head">
+  <h2 id="lx-share-title" i18n="Heading of the share dialog@@shareCard.dialog.title">
+    Share this place
+  </h2>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close"
+    i18n-aria-label="
+      Accessible name of the button that closes the share dialog@@shareCard.dialog.close"
+    (click)="close()"
+  >
+    <lx-icon name="close" />
+  </button>
+</header>
+
+<div class="body">
+  @if (loading()) {
+    <lx-view-state
+      kind="loading"
+      message="Making the card…"
+      i18n-message="
+        Shown in the share dialog while the place's values load@@shareCard.dialog.loading"
+    />
+  } @else if (failed()) {
+    <lx-view-state
+      kind="error"
+      message="The place's values could not be loaded, so there is no card to make."
+      i18n-message="
+        Error in the share dialog when the place file failed to load@@shareCard.dialog.failed"
+    />
+  } @else if (empty()) {
+    <p
+      i18n="
+        Shown in the share dialog when the place has no value for a card@@shareCard.dialog.empty"
+    >
+      This place has no values to put on a card. You can still copy its link.
+    </p>
+  } @else {
+    <section aria-labelledby="lx-share-card-h">
+      <h3
+        id="lx-share-card-h"
+        i18n="Heading of the card image part of the share dialog@@shareCard.dialog.cardHeading"
+      >
+        Card image
+      </h3>
+      <canvas
+        #canvas
+        class="card"
+        role="img"
+        [attr.aria-label]="cardLabel()"
+        [width]="size.width"
+        [height]="size.height"
+      ></canvas>
+      <div class="actions">
+        <button matButton="filled" type="button" (click)="download()">
+          <lx-icon name="download" matButtonIcon />
+          <ng-container
+            i18n="Button that downloads the share card as a PNG file@@shareCard.dialog.download"
+            >Download PNG</ng-container
+          >
+        </button>
+        @if (shareFiles) {
+          <button matButton="outlined" type="button" (click)="shareImage()">
+            <lx-icon name="share" matButtonIcon />
+            <ng-container
+              i18n="
+                Button that opens the system share sheet with the card
+                image@@shareCard.dialog.shareSheet"
+              >Share…</ng-container
+            >
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <section aria-labelledby="lx-share-link-h">
+    <h3
+      id="lx-share-link-h"
+      i18n="Heading of the link part of the share dialog@@shareCard.dialog.linkHeading"
+    >
+      Link
+    </h3>
+    <div class="actions">
+      <lx-copy-link />
+      <code class="address">{{ address() }}</code>
+    </div>
+  </section>
+
+  @if (snippet(); as code) {
+    <section aria-labelledby="lx-share-embed-h">
+      <h3
+        id="lx-share-embed-h"
+        i18n="Heading of the embed part of the share dialog@@shareCard.dialog.embedHeading"
+      >
+        Embed the trend chart
+      </h3>
+      @if (trendOptions().length > 1) {
+        <label class="field">
+          <span
+            i18n="
+              Label of the choice of indicator for the embedded chart@@shareCard.dialog.indicator"
+            >Indicator</span
+          >
+          <select (change)="pick($event)">
+            @for (o of trendOptions(); track o.index) {
+              <option [value]="o.index" [selected]="o.index === chosen()">{{ o.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label class="field">
+        <span i18n="Label of the box with the embed code@@shareCard.dialog.code">HTML code</span>
+        <textarea
+          readonly
+          rows="5"
+          [value]="code"
+          (focus)="$any($event.target).select()"
+        ></textarea>
+      </label>
+      <div class="actions">
+        <button matButton="outlined" type="button" (click)="copyEmbed()">
+          <lx-icon name="link" matButtonIcon />
+          <ng-container i18n="Button that copies the embed code@@shareCard.dialog.copyCode"
+            >Copy embed code</ng-container
+          >
+        </button>
+      </div>
+    </section>
+  }
+</div>
+<span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+  said()
+}}</span>

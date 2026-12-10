@@ -1,0 +1,101 @@
+<div class="controls">
+  <mat-button-toggle-group
+    class="mode"
+    [value]="swipe.mode()"
+    (change)="setMode($event.value)"
+    aria-label="What the two maps compare"
+    i18n-aria-label="
+      Accessible name of the choice between two periods and two indicators@@exploreSwipe.mode.label"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle
+      value="period"
+      [disabled]="swipe.earlier().length === 0"
+      i18n="Swipe map choice: an earlier period on the left@@exploreSwipe.mode.periods"
+      >Two periods</mat-button-toggle
+    >
+    <mat-button-toggle
+      value="indicator"
+      [disabled]="swipe.indicatorGroups().length === 0"
+      i18n="Swipe map choice: another indicator on the left@@exploreSwipe.mode.indicators"
+      >Two indicators</mat-button-toggle
+    >
+  </mat-button-toggle-group>
+
+  @if (swipe.mode() === 'period') {
+    <mat-form-field class="pick" subscriptSizing="dynamic">
+      <mat-label
+        i18n="Label of the earlier period shown left of the divider@@exploreSwipe.leftPeriod"
+        >Left: period</mat-label
+      >
+      <mat-select [value]="swipe.leftPeriod()" (valueChange)="swipe.setPeriod($event)">
+        @for (p of swipe.earlierOptions(); track p.value) {
+          <mat-option [value]="p.value">{{ p.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  } @else if (swipe.mode() === 'indicator') {
+    <lx-indicator-select
+      class="pick wide"
+      label="Left: indicator"
+      i18n-label="Label of the indicator shown left of the divider@@exploreSwipe.leftIndicator"
+      [groups]="swipe.indicatorGroups()"
+      [value]="swipe.compareKey()"
+      (valueChange)="swipe.setIndicator($event)"
+    />
+  }
+
+  <button matButton="outlined" type="button" class="stop" (click)="swipe.stop()">
+    <lx-icon name="close" matButtonIcon />
+    <ng-container i18n="Button that ends the swipe comparison@@exploreSwipe.stop"
+      >Stop comparing</ng-container
+    >
+  </button>
+</div>
+
+<div class="legends">
+  @if (swipe.rightScale(); as shared) {
+    <lx-map-legend
+      class="legend"
+      [scale]="shared"
+      [title]="swipe.sharedTitle()"
+      [format]="values.formatFn()"
+      [values]="values.shownValues()"
+      [places]="words.placesNoun()"
+      [direction]="selection.option()?.indicator?.direction"
+    />
+  } @else if (swipe.mode() === 'indicator') {
+    <div class="side">
+      <span
+        class="side-name"
+        i18n="Names the legend of the map left of the divider@@exploreSwipe.legend.left"
+        >Left</span
+      >
+      <lx-map-legend
+        class="legend"
+        [scale]="swipe.leftScale()"
+        [title]="swipe.leftTitle()"
+        [format]="swipe.leftFormat()"
+        [values]="swipe.leftValues()"
+        [places]="words.placesNoun()"
+        [direction]="swipe.leftDirection()"
+      />
+    </div>
+    <div class="side">
+      <span
+        class="side-name"
+        i18n="Names the legend of the map right of the divider@@exploreSwipe.legend.right"
+        >Right</span
+      >
+      <lx-map-legend
+        class="legend"
+        [scale]="values.scale()"
+        [title]="words.legendTitle()"
+        [format]="values.formatFn()"
+        [values]="values.shownValues()"
+        [places]="words.placesNoun()"
+        [direction]="selection.option()?.indicator?.direction"
+      />
+    </div>
+  }
+</div>

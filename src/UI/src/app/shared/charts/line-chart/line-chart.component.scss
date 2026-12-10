@@ -8,13 +8,14 @@
   margin: 4px 0 0;
   font-size: 12px;
 }
-.diamond {
+/* A flagged value's key: a hollow point as on the chart. */
+.hollow {
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 6px 1px 1px;
-  background: var(--lx-text-secondary);
-  transform: rotate(45deg);
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 0 1px;
+  border: 2px solid var(--lx-text-secondary);
+  border-radius: 50%;
 }
 .break {
   margin-left: 8px;
@@ -26,6 +27,11 @@
   height: 11px;
   margin: 0 6px -1px 0;
   border-left: 1px dashed var(--lx-text-secondary);
+}
+/* "No value for 2020": a missing period, a gap in the line. */
+.gap-note {
+  margin: 4px 0 0;
+  font-size: 12px;
 }
 /* The band's key: a light area as on the chart (ADR-0041 amendment). */
 .band-note {

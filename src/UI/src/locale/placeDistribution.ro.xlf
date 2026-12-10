@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeDistribution" area (ADR-0026, ai_docs/i18n.md): ids start with "placeDistribution.". Every place of the level on the Overview (UX wave 6, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeDistribution.heading">
+      <notes>
+        <note category="description">Heading of the strip that shows every place of a level as a dot on one value</note>
+      </notes>
+      <segment>
+        <source>Among all places</source>
+        <target>Între toate locurile</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.inPeriod">
+      <notes>
+        <note category="description">Beside the heading of the strip of every place; period is the map&apos;s period, e.g. 2023</note>
+      </notes>
+      <segment>
+        <source>in <ph id="0" equiv="period" disp="period"/></source>
+        <target>în <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.hint">
+      <notes>
+        <note category="description">After the indicator&apos;s name above the strip of every place; count is how many places have a dot</note>
+      </notes>
+      <segment>
+        <source>— one dot for each of <ph id="0" equiv="count" disp="count"/> places, on the value the map shows.</source>
+        <target>— câte un punct pentru fiecare dintre cele <ph id="0" equiv="count"/> locuri, pe valoarea de pe hartă.</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.legend.place">
+      <notes>
+        <note category="description">Legend of the strip of every place: the place being viewed</note>
+      </notes>
+      <segment>
+        <source>This place</source>
+        <target>Acest loc</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.legend.parent">
+      <notes>
+        <note category="description">Legend of the strip of every place: places of the same parent; parent is its name</note>
+      </notes>
+      <segment>
+        <source>Other places in <ph id="0" equiv="PARENT" disp="{{ up.name // i18n(ph=&quot;parent&quot;) }}"/></source>
+        <target>Alte locuri din <ph id="0" equiv="PARENT"/></target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.legend.other">
+      <notes>
+        <note category="description">Legend of the strip of every place: every other place of the level</note>
+      </notes>
+      <segment>
+        <source>Every other place</source>
+        <target>Toate celelalte locuri</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.near.above">
+      <notes>
+        <note category="description">Before the places with the next higher values on the strip of every place</note>
+      </notes>
+      <segment>
+        <source>Just above</source>
+        <target>Imediat deasupra</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.near.below">
+      <notes>
+        <note category="description">Before the places with the next lower values on the strip of every place</note>
+      </notes>
+      <segment>
+        <source>Just below</source>
+        <target>Imediat dedesubt</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.squeezed">
+      <notes>
+        <note category="description">Under the strip of every place when far-out values are squeezed at its ends; below and above are counts of places</note>
+      </notes>
+      <segment>
+        <source>Far-out values are squeezed at the ends of the strip (below: <ph id="0" equiv="below" disp="below"/>, above: <ph id="1" equiv="above" disp="above"/>).</source>
+        <target>Valorile foarte îndepărtate sunt comprimate la capetele benzii (sub: <ph id="0" equiv="below"/>, peste: <ph id="1" equiv="above"/>).</target>
+      </segment>
+    </unit>
+    <unit id="placeDistribution.crowded">
+      <notes>
+        <note category="description">Under the strip of every place when many places have nearly the same value, so dots overlap</note>
+      </notes>
+      <segment>
+        <source>Where many places have nearly the same value, dots overlap.</source>
+        <target>Unde multe locuri au aproape aceeași valoare, punctele se suprapun.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

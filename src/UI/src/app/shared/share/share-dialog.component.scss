@@ -1,0 +1,89 @@
+/* The dialog's panel: the CDK dialog places it; its size and look are here. */
+:host {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  box-shadow: 0 24px 64px var(--lx-shadow);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    animation: lx-pop var(--lx-motion-medium) var(--lx-ease-out) backwards;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid var(--lx-border);
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 20px;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+  }
+}
+
+.card {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  border: 1px solid var(--lx-border);
+  border-radius: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.address {
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  color: var(--lx-text-secondary);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+
+  select,
+  textarea {
+    font: inherit;
+    padding: 6px 8px;
+    color: var(--lx-text);
+    background: var(--lx-surface);
+    border: 1px solid var(--lx-border);
+    border-radius: 4px;
+  }
+
+  textarea {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    resize: vertical;
+  }
+}

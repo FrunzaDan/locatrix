@@ -57,13 +57,21 @@ describe('Gaps measures (wave 20b)', () => {
       },
       basis: 'rate',
       periods: [
-        { period: '2020', values: five, gaps: new Set(), gapLabels: [], seriesBreak: false },
+        {
+          period: '2020',
+          values: five,
+          gaps: new Set(),
+          gapLabels: [],
+          seriesBreak: false,
+          breakFlag: null,
+        },
         {
           period: '2021',
           values: six,
           gaps: new Set(['g']),
           gapLabels: ['none mapped'],
           seriesBreak: true,
+          breakFlag: { code: 'b', label: 'break', described: true, seriesBreak: true },
         },
       ],
       spreads: [periodSpread('2020', five, 'rate'), periodSpread('2021', six, 'rate')],

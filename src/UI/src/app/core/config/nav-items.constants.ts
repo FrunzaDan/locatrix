@@ -35,6 +35,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'database',
   },
   {
+    path: '/find',
+    shortcutKey: 'f',
+    label: $localize`:Name of the page that finds places by conditions on their values, in the navigation@@placeFinder.nav.find:Find places`,
+    icon: 'tune',
+  },
+  {
     path: '/analytics',
     shortcutKey: 'a',
     label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,

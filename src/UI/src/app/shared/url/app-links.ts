@@ -33,6 +33,11 @@ export function categoryLink(categoryId: string): AppLink {
   return { commands: ['/categories', categoryId] };
 }
 
+/** Find places by conditions on their values: `/find` (UX wave 7, ADR-0080); the conditions go in the query. */
+export function findLink(query?: Readonly<Record<string, string>>): AppLink {
+  return query ? { commands: ['/find'], queryParams: query } : { commands: ['/find'] };
+}
+
 /** The id of an indicator's section on its dataset page (`#indicator-<id>`), for in-page links and scrolling. */
 export function indicatorAnchor(indicatorId: string): string {
   return `indicator-${indicatorId}`;

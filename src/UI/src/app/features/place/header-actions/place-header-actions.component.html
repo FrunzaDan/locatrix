@@ -1,0 +1,16 @@
+<a matButton="filled" routerLink="/gods-eye" [queryParams]="mapQuery()">
+  <lx-icon name="public" matButtonIcon />
+  <ng-container i18n="Button that opens the place on the full-screen map@@placePage.page.showOnMap"
+    >Show on map</ng-container
+  >
+</a>
+<a matButton="outlined" routerLink="/explore" [queryParams]="exploreQuery()">
+  <lx-icon name="map" matButtonIcon />
+  <ng-container i18n="Button that opens the place on the Explore page@@placePage.page.explore"
+    >Explore</ng-container
+  >
+</a>
+<lx-copy-link />
+<lx-pin-place [placeId]="placeId()" />
+<!-- UX wave 7 share (ADR-0080) -->
+<lx-share-place [placeId]="placeId()" />

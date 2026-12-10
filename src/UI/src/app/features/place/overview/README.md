@@ -1,7 +1,7 @@
 # Place page: Overview tab
 
 The place page's default tab (2026-12-09; tabs: `../place-tabs.ts`, ADR-0078). Everything here is a value the
-category tabs show in full; nothing is computed, only picked.
+category tabs show in full; only the % change of What changed is computed (Explore's formula), and it says so.
 
 ## place-overview
 
@@ -23,7 +23,10 @@ Child sections (each its own component for the style budget):
 - `neighbour-bars/` "Next to its neighbours": the map's value for the place and its neighbours as bars
   (`neighbourBars()`, from the map's `valuesShown` output, so nothing is fetched twice).
 - `trend-tiles/` "Over time": key values with the longest series (`trendTiles()`, ≥ 3 points): first and latest
-  value, a sparkline, and an arrow for the direction only.
+  value (each with its `lx-value-flag`), a sparkline, and an arrow for the direction only. The sparkline
+  (`shared/charts/sparkline/`, ADR-0080 idea 3) breaks at a `seriesBreak` flag with a dashed tick, leaves a gap for a
+  period the dataset's frequency expects (said under it: "No value for 2020"), and hollows another flagged value.
+- `changes/` "What changed" (UX wave 6, ADR-0080): see its section below.
 - On a phone (≤ 600 px, UX wave 4): In numbers in two columns, Over time one sideways row snapping per tile (a swipe
   there scrolls the row, never changes tab), Fingerprint rows tighter.
 
@@ -82,3 +85,47 @@ listen to `valuesShown`) and the legend follow. Pure helpers in `place-overview-
   Keys: Space, left and right arrows. Reduced motion: no play, steps only (the player's own rule).
 - Pauses on a hidden browser tab (the player) and when the map is scrolled out of view (`IntersectionObserver`
   -> the player's `suspended` input). Messages: area `overviewTime`.
+
+## distribution (UX wave 6, ADR-0080, area `placeDistribution`)
+
+`lx-place-distribution` (`distribution/`, pure layout in `place-distribution.ts`): "Among all places", every place of the
+level as a dot on the value the map shows (the map's `valuesShown`: its period, so "Map it" and the time player move it).
+Inputs: `place`, `values`, `view` (the map's row), `period` (raw, "2023"), `parent` (`{ id, name }`).
+
+- A beeswarm in one `<svg>` (`aria-hidden`), one `<circle>` per place, no per-dot component. `stackDots` takes dots in
+  order of x and gives each the free spot nearest the axis, looked up in a grid of cells one diameter wide (O(n log n);
+  3,200 places in about 100 ms). The radius shrinks to a floor; if dots still cannot clear each other inside the height
+  cap (120 px each side, 76 px on a phone), they overlap and the card says so. x comes from `stripLayout`, so far-out
+  values sit in the squeezed ends after a dashed break, with a line in words.
+- The place: a larger ringed dot in the brand colour with its name; its parent's places in `categoricalColor(1)`; every
+  other place a quiet grey (the map above says better or worse, so the strip keeps its colours for "this place" and
+  "its parent's places"). The legend names all three. The reference line is `indicatorReference` as the map's scale
+  (the country's value of a rate when the map shows the place file's latest period, else the average of the places).
+- Pointer: `nearestDot` (binary search on x, reach 8 px, 14 px for a finger) names the place in a tip; a click opens its
+  page (`placeLink`, Overview is the default tab). Touch: the first tap names, the tip then links.
+- Keyboard and screen readers: the position in words (`percentileWords`) and `nearestPlaces`, three places just above
+  and below with `PlacePreviewDirective` links. Ranked values only (`isRanked`), at least three places.
+
+## What changed (UX wave 6, ADR-0080, area `placeChanges`)
+
+`lx-place-changes` (`changes/`, pure picks in `changes/place-changes.ts`): a vertical timeline of the place's largest
+moves between two consecutive published periods, after the neighbour bars. Inputs: `place`, `sections`.
+
+- Candidates: the key values the category cards show (`keyMetrics`, this year as the page passes it), in page order.
+  Every pair of neighbouring published values of a series is a possible move; left out and counted, in this order: the
+  later value's flag marks a `seriesBreak`, either value has any other flag, the periods are not consecutive in the
+  dataset's `temporalResolution` (`consecutivePeriods`, `shared/analytics/period-steps.ts`; 2023 → 2024, 2024-2025 → 2025-2026, Q4 → Q1, Dec → Jan; a snapshot never), the
+  earlier value is 0 or below. One muted line says the counts ("Pairs of values not shown: 3 across a break …").
+- The change: Explore's change map formula (`percentChange`, (b − a) / a × 100, `CHANGE_DECIMALS`), for every unit
+  (rates too); the intro says once that it is computed from the two published values, which are shown with their
+  periods and formatted as everywhere (`formatValue`).
+- Picked: largest |% change|, at most 8, at most 2 per dataset, ties in page order (the newer pair of a row first).
+  Each value's newest move ranks as if 1.25 times its size (`LATEST_BONUS`), so a recent move beats an older one of
+  about the same size; the change shown is never altered. Shown newest first under year markers (the later period's
+  year; within a year by the end of the period), ties in page order.
+- An entry: the category icon on the line, the indicator name linking to its tab at the dataset (`?tab=<category>`,
+  `#place-ds-<dataset>`), both values linking to Explore at their period (`exploreLink`; plain text where the level has
+  no map), the change with an arrow and a word, and a compact `lx-source-chip`. Colour: with a better side
+  (`hasBetterSide`) green better / red worse; without, green higher / ochre lower, never red (`lx-verdict-*`).
+- Not shown when the key values have no pair of published values; with pairs but none shown, one line says so.
+  Entries stagger in once (`lx-stagger`); none under reduced motion. e2e: `e2e/place-changes.spec.ts`.

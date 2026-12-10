@@ -10,7 +10,7 @@
 ></div>
 @if (flagLegend(); as legend) {
   <p class="flag-legend lx-muted">
-    <span class="diamond" aria-hidden="true"></span
+    <span class="hollow" aria-hidden="true"></span
     ><span
       i18n="
         Under a trend chart, then e.g. p = provisional; e = estimated@@places.lineChart.flagLegend"
@@ -23,6 +23,9 @@
       <span class="break"><span class="dash" aria-hidden="true"></span>{{ note }}.</span>
     }
   </p>
+}
+@for (note of gapNotes(); track note) {
+  <p class="gap-note lx-muted">{{ note }}</p>
 }
 @for (note of bandNotes(); track note) {
   <p class="band-note lx-muted"><span class="band-swatch" aria-hidden="true"></span>{{ note }}</p>

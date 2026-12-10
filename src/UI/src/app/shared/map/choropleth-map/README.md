@@ -21,6 +21,7 @@ outputs. Concepts: `ai_docs/web-map.md`; layout rules: ADR-0062.
 - `map-keyboard.ts`: Keyboard and the live region: centre mark, Enter/Space, N/P, Escape, ?, page keys (a page key that claims a map key, e.g. Enter while drawing, replaces it).
 - `place-text.ts`: Words about a place (value, flag, better/worse, rank) and the N/P order.
 - `map-camera.ts`: Camera flights and the reported view.
+- `map-partner.ts`: Two maps with one camera (`cameraPartner`, Explore's swipe map): every move copied both ways, no echo.
 - `map-export.ts`: PNG of the map with its credits; the pulse ring of a live event.
 
 ## Rules

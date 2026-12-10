@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "shareCard" area (ADR-0026, ai_docs/i18n.md): ids start with "shareCard.". Share card and chart embeds (UX wave 7, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="shareCard.title.embedChart">
+      <notes>
+        <note category="description">Browser tab title of the chart made to be framed by other sites</note>
+      </notes>
+      <segment>
+        <source>Chart · Locatrix</source>
+        <target>Grafic · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.loading">
+      <notes>
+        <note category="description">Over the embedded chart while it loads</note>
+      </notes>
+      <segment>
+        <source>Loading the chart…</source>
+        <target>Se încarcă graficul…</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.viewOn">
+      <notes>
+        <note category="description">Link from the embedded chart to the place on the app; opens in a new tab</note>
+      </notes>
+      <segment>
+        <source>View on <ph id="0" equiv="APP" disp="{{
+        appName // i18n(ph=&quot;app&quot;)
+      }}"/> (opens in a new tab)</source>
+        <target>Vezi pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.noParams">
+      <notes>
+        <note category="description">Message in the embedded chart when its address lacks a place, dataset or indicator</note>
+      </notes>
+      <segment>
+        <source>This chart needs a place, a dataset and an indicator in its address.</source>
+        <target>Acest grafic are nevoie în adresă de o localitate, un set de date și un indicator.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.noPlace">
+      <notes>
+        <note category="description">Message in the embedded chart when the place is unknown</note>
+      </notes>
+      <segment>
+        <source>There is no such place.</source>
+        <target>Nu există o asemenea localitate.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.failed">
+      <notes>
+        <note category="description">Message in the embedded chart when the place's values failed to load</note>
+      </notes>
+      <segment>
+        <source>The values could not be loaded.</source>
+        <target>Valorile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.noIndicator">
+      <notes>
+        <note category="description">Message in the embedded chart when the place has no values of that indicator</note>
+      </notes>
+      <segment>
+        <source>This place has no values of that indicator.</source>
+        <target>Această localitate nu are valori pentru acest indicator.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.noLine">
+      <notes>
+        <note category="description">Message in the embedded chart when the indicator has fewer than two values to draw</note>
+      </notes>
+      <segment>
+        <source>This indicator has no series of values to draw for this place.</source>
+        <target>Acest indicator nu are o serie de valori de desenat pentru această localitate.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.title">
+      <notes>
+        <note category="description">Heading of the share dialog</note>
+      </notes>
+      <segment>
+        <source>Share this place</source>
+        <target>Distribuie această localitate</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.close">
+      <notes>
+        <note category="description">Accessible name of the button that closes the share dialog</note>
+      </notes>
+      <segment>
+        <source>Close</source>
+        <target>Închide</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.loading">
+      <notes>
+        <note category="description">Shown in the share dialog while the place's values load</note>
+      </notes>
+      <segment>
+        <source>Making the card…</source>
+        <target>Se pregătește cardul…</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.failed">
+      <notes>
+        <note category="description">Error in the share dialog when the place file failed to load</note>
+      </notes>
+      <segment>
+        <source>The place's values could not be loaded, so there is no card to make.</source>
+        <target>Valorile localității nu au putut fi încărcate, deci nu se poate face un card.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.empty">
+      <notes>
+        <note category="description">Shown in the share dialog when the place has no value for a card</note>
+      </notes>
+      <segment>
+        <source>This place has no values to put on a card. You can still copy its link.</source>
+        <target>Această localitate nu are valori de pus pe un card. Îi poți totuși copia linkul.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.cardHeading">
+      <notes>
+        <note category="description">Heading of the card image part of the share dialog</note>
+      </notes>
+      <segment>
+        <source>Card image</source>
+        <target>Imaginea cardului</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.download">
+      <notes>
+        <note category="description">Button that downloads the share card as a PNG file</note>
+      </notes>
+      <segment>
+        <source>Download PNG</source>
+        <target>Descarcă PNG</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.shareSheet">
+      <notes>
+        <note category="description">Button that opens the system share sheet with the card image</note>
+      </notes>
+      <segment>
+        <source>Share…</source>
+        <target>Distribuie…</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.linkHeading">
+      <notes>
+        <note category="description">Heading of the link part of the share dialog</note>
+      </notes>
+      <segment>
+        <source>Link</source>
+        <target>Link</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.embedHeading">
+      <notes>
+        <note category="description">Heading of the embed part of the share dialog</note>
+      </notes>
+      <segment>
+        <source>Embed the trend chart</source>
+        <target>Încorporează graficul de evoluție</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.indicator">
+      <notes>
+        <note category="description">Label of the choice of indicator for the embedded chart</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.code">
+      <notes>
+        <note category="description">Label of the box with the embed code</note>
+      </notes>
+      <segment>
+        <source>HTML code</source>
+        <target>Cod HTML</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.dialog.copyCode">
+      <notes>
+        <note category="description">Button that copies the embed code</note>
+      </notes>
+      <segment>
+        <source>Copy embed code</source>
+        <target>Copiază codul de încorporare</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.card.subtitle">
+      <notes>
+        <note category="description">Second line of the share card; level is the place's level name, parent the name of the place it lies in</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="level" disp="level"/> in <ph id="1" equiv="parent" disp="parent"/></source>
+        <target><ph id="0" equiv="level"/> în <ph id="1" equiv="parent"/></target>
+      </segment>
+    </unit>
+    <unit id="shareCard.card.sources">
+      <notes>
+        <note category="description">Sources line of the share card; list is the sources with their licences</note>
+      </notes>
+      <segment>
+        <source>Sources: <ph id="0" equiv="list" disp="list"/>. Not affiliated with the data publishers.</source>
+        <target>Surse: <ph id="0" equiv="list"/>. Fără afiliere cu editorii datelor.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.embed.frameTitle">
+      <notes>
+        <note category="description">Accessible name of the framed trend chart in the embed code; indicator and place are names</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="place" disp="place"/>, a chart from <ph id="2" equiv="app" disp="app"/></source>
+        <target><ph id="0" equiv="indicator"/> în <ph id="1" equiv="place"/>, un grafic de la <ph id="2" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="shareCard.said.noImage">
+      <notes>
+        <note category="description">Said when the share card image could not be made</note>
+      </notes>
+      <segment>
+        <source>The image could not be made.</source>
+        <target>Imaginea nu a putut fi creată.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.said.downloaded">
+      <notes>
+        <note category="description">Said after the share card image was downloaded</note>
+      </notes>
+      <segment>
+        <source>Image downloaded.</source>
+        <target>Imagine descărcată.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.said.shareFailed">
+      <notes>
+        <note category="description">Said when the system share sheet failed</note>
+      </notes>
+      <segment>
+        <source>Sharing did not work. Download the image instead.</source>
+        <target>Distribuirea nu a funcționat. Descarcă imaginea.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.said.embedCopied">
+      <notes>
+        <note category="description">Said and shown after the embed code was copied</note>
+      </notes>
+      <segment>
+        <source>Embed code copied</source>
+        <target>Cod de încorporare copiat</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.said.embedNotCopied">
+      <notes>
+        <note category="description">Said and shown when the embed code could not be copied; the code is in the box above</note>
+      </notes>
+      <segment>
+        <source>The code could not be copied. Select it in the box and copy it by hand.</source>
+        <target>Codul nu a putut fi copiat. Selectează-l în casetă și copiază-l manual.</target>
+      </segment>
+    </unit>
+    <unit id="shareCard.button.share">
+      <notes>
+        <note category="description">Button on a place page that opens the share dialog</note>
+      </notes>
+      <segment>
+        <source>Share</source>
+        <target>Distribuie</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

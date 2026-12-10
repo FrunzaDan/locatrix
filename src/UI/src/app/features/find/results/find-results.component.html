@@ -1,0 +1,79 @@
+<div class="toolbar">
+  <button matButton="outlined" type="button" (click)="exportCsv()">
+    <lx-icon name="download" matButtonIcon />
+    <ng-container i18n="Button that downloads the results table as CSV@@placeFinder.results.csv"
+      >Download CSV</ng-container
+    >
+  </button>
+</div>
+<div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="regionLabel">
+  <table class="lx-table">
+    <thead>
+      <tr>
+        <th scope="col" [attr.aria-sort]="sortState('name')">
+          <button type="button" class="sort" (click)="sortBy('name')">
+            <ng-container
+              i18n="Heading of the place column of the results table@@placeFinder.results.place"
+              >Place</ng-container
+            >
+            <lx-icon
+              class="arrow"
+              [name]="sortState('name') === 'descending' ? 'arrow_downward' : 'arrow_upward'"
+            />
+          </button>
+        </th>
+        @if (parentHeading()) {
+          <th scope="col" [attr.aria-sort]="sortState('parent')">
+            <button type="button" class="sort" (click)="sortBy('parent')">
+              {{ parentHeading() }}
+              <lx-icon
+                class="arrow"
+                [name]="sortState('parent') === 'descending' ? 'arrow_downward' : 'arrow_upward'"
+              />
+            </button>
+          </th>
+        }
+        @for (c of columns(); track $index; let i = $index) {
+          <th scope="col" class="num" [attr.aria-sort]="sortState(i)" [attr.title]="c.label">
+            <button type="button" class="sort" (click)="sortBy(i)">
+              <span class="head">
+                <span>{{ c.name }}</span>
+                <span class="period">{{ c.period }}</span>
+              </span>
+              <lx-icon
+                class="arrow"
+                [name]="sortState(i) === 'ascending' ? 'arrow_upward' : 'arrow_downward'"
+              />
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody #body>
+      @for (row of visible(); track row.id) {
+        <tr>
+          <th scope="row">
+            <a [routerLink]="link(row.id).commands" [lxPlacePreview]="row.id">{{ row.name }}</a>
+          </th>
+          @if (parentHeading()) {
+            <td>{{ row.parentName }}</td>
+          }
+          @for (c of columns(); track $index; let i = $index) {
+            <td class="num">
+              <span class="lx-num">{{ cell(row, i) }}</span>
+              @if (row.flags[i]; as flag) {
+                <lx-value-flag [flag]="flag" />
+              }
+              @if (c.parent && parentCell(row, i); as p) {
+                <span class="parent-value">{{ parentHeading() }}: {{ p }}</span>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (more() > 0) {
+  <button matButton type="button" class="more" (click)="showMore()">{{ moreLabel() }}</button>
+}

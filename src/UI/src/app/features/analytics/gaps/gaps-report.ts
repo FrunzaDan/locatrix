@@ -2,7 +2,7 @@ import { DatasetInfo, IndicatorDefinition } from '../../../interfaces/catalog';
 import { formatPeriod } from '../../../core/i18n/format';
 import { kindLabel } from '../../../core/data/indicator-kind';
 import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
-import { valueFlag } from '../../../shared/analytics/flags';
+import { ValueFlag, valueFlag } from '../../../shared/analytics/flags';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import {
   CatchUp,
@@ -40,6 +40,8 @@ export interface PeriodValues {
   readonly gapLabels: readonly string[];
   /** Whether a value of the period carries a flag the catalog marks as a break in the series. */
   readonly seriesBreak: boolean;
+  /** That break flag (the first by code), so the measure's line breaks there with its words; null when none. */
+  readonly breakFlag: ValueFlag | null;
 }
 
 /** Every period's values of one indicator at the places, coverage gaps left out (ADR-0027), breaks noted. */
@@ -56,12 +58,18 @@ export function periodValues(
     const codes = new Set(
       [...raw.keys()].flatMap((id) => index.flag(indicatorId, id, period) ?? []),
     );
+    const breakFlag =
+      [...codes]
+        .sort()
+        .map((c) => valueFlag(dataset, c))
+        .find((f) => f?.seriesBreak) ?? null;
     return {
       period,
       values: split.measured,
       gaps: split.gaps,
       gapLabels: split.labels,
-      seriesBreak: [...codes].some((c) => valueFlag(dataset, c)?.seriesBreak),
+      seriesBreak: breakFlag !== null,
+      breakFlag,
     };
   });
 }

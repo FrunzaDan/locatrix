@@ -99,6 +99,8 @@
     [series]="detail().series"
     [unit]="detail().seriesUnit?.unit ?? unit()"
     [decimals]="detail().seriesUnit?.decimals ?? decimals()"
+    [resolution]="detail().seriesResolution ?? null"
+    [periods]="detail().seriesPeriods ?? null"
     [height]="220"
   />
 }

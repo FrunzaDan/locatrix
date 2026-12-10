@@ -31,6 +31,19 @@ Change, difference, per inhabitant, per km²: [web-value-views](web-value-views.
 - `/embed/map` (`features/embed`, rendered outside the shell by `App`/`isEmbedUrl`): Explore's parameters incl.
   the value view, map, legend, credits, compact disclaimer, absolute "View on" link; no cookies or tracking. Snippet
   (`shared/url/embed.ts`) on About, "Embed a map". Host: only `/<lang>/embed/*` may be framed (roadmap workstream E).
+- `/embed/chart` (UX wave 7, `features/embed/embed-chart*`): one place's series of one indicator (`place`, `dataset`,
+  `indicator`, `theme`), credits, disclaimer, absolute link; its code and the share card come from `lx-share-place`
+  in the place header (`shared/share/`, README: a 1200×630 canvas card, ≤ 4 values with period and source, PNG or
+  the system share sheet).
+- Find places (`/find`, UX wave 7, `features/find/README.md`): one level, ≤ 5 conditions joined with "and" on each
+  indicator's latest period (a number, the country's or the parent's value, highest/lowest tenth); no sensitive,
+  categorical or modelled indicator; `?level=&c=<ds>.<ind>:<op>[:<n>],…`; count, SVG map (tiled levels after "Show
+  map"), sortable table, CSV with credits; loads one year file per indicator.
+
+Swipe map (UX wave 6, ADR-0080, `features/explore/swipe/`): Compare puts a second map over Explore's, clipped at a
+divider (`role=slider`), cameras linked (`cameraPartner`), destroyed when stopped. Two periods on one scale, or two
+indicators each on its own (same level and period, never an `isForbiddenPair`); only the left year is loaded;
+`swipe=<period>|<dataset>.<indicator>` and `split` in the URL; image export off while comparing.
 
 Explore remembers the query it last wrote (`written`, `fromOutside`), so the router's late echo doesn't undo a quicker
 change (N then P); its URL also holds `category` and `tab=uat` (defaults left out, bad values give a notice).

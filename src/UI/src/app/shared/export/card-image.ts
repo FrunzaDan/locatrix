@@ -1,9 +1,12 @@
 import { CHART_INK } from '../../core/theme/palette';
 import { FOOTER_METRICS, FooterStyle, MeasureText, wrapText } from './image-credits';
 
-/** A small line read off a sparkline's SVG (coordinates in the SVG's own box). */
+/**
+ * A small line read off a sparkline's SVG (coordinates in the SVG's own box): one run of points per polyline, so a
+ * break or a gap in the series stays a break in the image (ADR-0080 idea 3).
+ */
 export interface CardSpark {
-  readonly points: readonly (readonly [number, number])[];
+  readonly segments: readonly (readonly (readonly [number, number])[])[];
   readonly last: readonly [number, number] | null;
   readonly width: number;
   readonly height: number;
@@ -74,17 +77,20 @@ function readSpark(cell: Element): CardSpark | undefined {
   if (!svg) {
     return undefined;
   }
-  const poly = svg.querySelector('polyline')?.getAttribute('points') ?? '';
-  const points = poly
-    .split(/\s+/)
-    .filter((p) => p.includes(','))
-    .map((p) => p.split(',').map(Number))
-    .filter((p): p is [number, number] => p.length === 2 && p.every((n) => Number.isFinite(n)));
-  const circle = svg.querySelector('circle');
+  const segments = [...svg.querySelectorAll('polyline')]
+    .map((poly) =>
+      (poly.getAttribute('points') ?? '')
+        .split(/\s+/)
+        .filter((p) => p.includes(','))
+        .map((p) => p.split(',').map(Number))
+        .filter((p): p is [number, number] => p.length === 2 && p.every((n) => Number.isFinite(n))),
+    )
+    .filter((points) => points.length > 0);
+  const circle = svg.querySelector('circle.end');
   const cx = Number(circle?.getAttribute('cx'));
   const cy = Number(circle?.getAttribute('cy'));
   return {
-    points,
+    segments,
     last: circle && Number.isFinite(cx) && Number.isFinite(cy) ? [cx, cy] : null,
     width: Number(svg.getAttribute('width')) || 96,
     height: Number(svg.getAttribute('height')) || 24,

@@ -2,10 +2,10 @@
   "comment": "Measured 2026-12-10 by e2e/performance.spec.ts on a fresh Chromium context against the production build (no cache, uncompressed e2e server, gzip computed with node zlib). Bytes and request counts: measurement + 15 %. Times: measurement x 2 with a 15 s floor for ready and 3 s for DOMContentLoaded (they vary with machine load; they catch a collapse, not a 10 % change). Regenerate: UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts",
   "pages": {
     "dashboard": {
-      "comment": "Measured 2026-12-10: 47 requests, JS 844232 B (253842 gzip), data 3591028 B (410688 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 56 ms, ready 354 ms.",
+      "comment": "Measured 2026-12-10: 50 requests, JS 844695 B (254160 gzip), data 3591028 B (410688 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 55 ms, ready 291 ms.",
       "budget": {
-        "jsRaw": 970867,
-        "jsGzip": 291919,
+        "jsRaw": 971400,
+        "jsGzip": 292284,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 4129683,
@@ -13,16 +13,16 @@
         "catalogRaw": 892896,
         "catalogGzip": 106241,
         "otherRaw": 18992,
-        "requests": 55,
+        "requests": 58,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "explore": {
-      "comment": "Measured 2026-12-10: 57 requests, JS 2961838 B (851611 gzip), data 2251776 B (293887 gzip), of which catalog 776746 B (92613 gzip), DOMContentLoaded 59 ms, ready 1314 ms.",
+      "comment": "Measured 2026-12-10: 65 requests, JS 2988350 B (860091 gzip), data 2251776 B (293887 gzip), of which catalog 776746 B (92613 gzip), DOMContentLoaded 55 ms, ready 1271 ms.",
       "budget": {
-        "jsRaw": 3406114,
-        "jsGzip": 979353,
+        "jsRaw": 3436603,
+        "jsGzip": 989105,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 2589543,
@@ -30,20 +30,71 @@
         "catalogRaw": 893258,
         "catalogGzip": 106505,
         "otherRaw": 18992,
-        "requests": 66,
+        "requests": 75,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "gods-eye": {
-      "comment": "Measured 2026-12-10: 55 requests, JS 3308576 B (948738 gzip), data 2706310 B (381154 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 58 ms, ready 1782 ms.",
+      "comment": "Measured 2026-12-10: 68 requests, JS 3310573 B (950549 gzip), data 3061899 B (736743 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 58 ms, ready 1348 ms.",
       "budget": {
-        "jsRaw": 3804863,
-        "jsGzip": 1091049,
+        "jsRaw": 3807159,
+        "jsGzip": 1093132,
         "cssRaw": 115907,
         "cssGzip": 18510,
-        "dataRaw": 3112257,
-        "dataGzip": 438328,
+        "dataRaw": 3521184,
+        "dataGzip": 847255,
+        "catalogRaw": 892896,
+        "catalogGzip": 106241,
+        "otherRaw": 18992,
+        "requests": 79,
+        "domContentLoadedMs": 3000,
+        "readyMs": 15000
+      }
+    },
+    "gods-eye-trains": {
+      "comment": "Measured 2026-12-10: 69 requests, JS 3310573 B (950549 gzip), data 5103069 B (1010450 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 52 ms, ready 2553 ms.",
+      "budget": {
+        "jsRaw": 3807159,
+        "jsGzip": 1093132,
+        "cssRaw": 115907,
+        "cssGzip": 18510,
+        "dataRaw": 5868530,
+        "dataGzip": 1162018,
+        "catalogRaw": 892896,
+        "catalogGzip": 106241,
+        "otherRaw": 18992,
+        "requests": 80,
+        "domContentLoadedMs": 3000,
+        "readyMs": 15000
+      }
+    },
+    "place-uat": {
+      "comment": "Measured 2026-12-10: 74 requests, JS 3118212 B (901453 gzip), data 3259001 B (669002 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 54 ms, ready 3416 ms.",
+      "budget": {
+        "jsRaw": 3585944,
+        "jsGzip": 1036671,
+        "cssRaw": 115907,
+        "cssGzip": 18510,
+        "dataRaw": 3747852,
+        "dataGzip": 769353,
+        "catalogRaw": 892896,
+        "catalogGzip": 106241,
+        "otherRaw": 18992,
+        "requests": 86,
+        "domContentLoadedMs": 3000,
+        "readyMs": 15000
+      }
+    },
+    "analytics-compare": {
+      "comment": "Measured 2026-12-10: 55 requests, JS 2057276 B (620711 gzip), data 1712483 B (164552 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 50 ms, ready 320 ms.",
+      "budget": {
+        "jsRaw": 2365868,
+        "jsGzip": 713818,
+        "cssRaw": 115907,
+        "cssGzip": 18510,
+        "dataRaw": 1969356,
+        "dataGzip": 189235,
         "catalogRaw": 892896,
         "catalogGzip": 106241,
         "otherRaw": 18992,
@@ -52,62 +103,11 @@
         "readyMs": 15000
       }
     },
-    "gods-eye-trains": {
-      "comment": "Measured 2026-12-10: 62 requests, JS 3308576 B (948738 gzip), data 5103069 B (1010450 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 59 ms, ready 2506 ms.",
-      "budget": {
-        "jsRaw": 3804863,
-        "jsGzip": 1091049,
-        "cssRaw": 115907,
-        "cssGzip": 18510,
-        "dataRaw": 5868530,
-        "dataGzip": 1162018,
-        "catalogRaw": 892896,
-        "catalogGzip": 106241,
-        "otherRaw": 18992,
-        "requests": 72,
-        "domContentLoadedMs": 3000,
-        "readyMs": 15000
-      }
-    },
-    "place-uat": {
-      "comment": "Measured 2026-12-10: 65 requests, JS 3068734 B (884327 gzip), data 3259001 B (669002 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 80 ms, ready 3042 ms.",
-      "budget": {
-        "jsRaw": 3529045,
-        "jsGzip": 1016977,
-        "cssRaw": 115907,
-        "cssGzip": 18510,
-        "dataRaw": 3747852,
-        "dataGzip": 769353,
-        "catalogRaw": 892896,
-        "catalogGzip": 106241,
-        "otherRaw": 18992,
-        "requests": 75,
-        "domContentLoadedMs": 3000,
-        "readyMs": 15000
-      }
-    },
-    "analytics-compare": {
-      "comment": "Measured 2026-12-10: 47 requests, JS 2051706 B (617445 gzip), data 1712483 B (164552 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 57 ms, ready 318 ms.",
-      "budget": {
-        "jsRaw": 2359462,
-        "jsGzip": 710062,
-        "cssRaw": 115907,
-        "cssGzip": 18510,
-        "dataRaw": 1969356,
-        "dataGzip": 189235,
-        "catalogRaw": 892896,
-        "catalogGzip": 106241,
-        "otherRaw": 18992,
-        "requests": 55,
-        "domContentLoadedMs": 3000,
-        "readyMs": 15000
-      }
-    },
     "analytics-3d": {
-      "comment": "Measured 2026-12-10: 51 requests, JS 3257491 B (987556 gzip), data 1979023 B (206997 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 56 ms, ready 1917 ms.",
+      "comment": "Measured 2026-12-10: 59 requests, JS 3263061 B (990821 gzip), data 1979023 B (206997 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 58 ms, ready 1690 ms.",
       "budget": {
-        "jsRaw": 3746115,
-        "jsGzip": 1135690,
+        "jsRaw": 3752521,
+        "jsGzip": 1139445,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 2275877,
@@ -115,16 +115,16 @@
         "catalogRaw": 892896,
         "catalogGzip": 106241,
         "otherRaw": 18992,
-        "requests": 59,
+        "requests": 68,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "datasets": {
-      "comment": "Measured 2026-12-10: 22 requests, JS 790255 B (234160 gzip), data 6548404 B (654423 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 59 ms, ready 547 ms.",
+      "comment": "Measured 2026-12-10: 22 requests, JS 790386 B (233814 gzip), data 6548404 B (654423 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 57 ms, ready 459 ms.",
       "budget": {
-        "jsRaw": 908794,
-        "jsGzip": 269284,
+        "jsRaw": 908944,
+        "jsGzip": 268887,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 7530665,
@@ -138,10 +138,10 @@
       }
     },
     "dataset-detail": {
-      "comment": "Measured 2026-12-10: 51 requests, JS 2743394 B (790688 gzip), data 3451234 B (593609 gzip), of which catalog 1834549 B (247442 gzip), DOMContentLoaded 55 ms, ready 1385 ms.",
+      "comment": "Measured 2026-12-10: 57 requests, JS 2751655 B (794271 gzip), data 3451234 B (593609 gzip), of which catalog 1834549 B (247442 gzip), DOMContentLoaded 55 ms, ready 1496 ms.",
       "budget": {
-        "jsRaw": 3154904,
-        "jsGzip": 909292,
+        "jsRaw": 3164404,
+        "jsGzip": 913412,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 3968920,
@@ -149,16 +149,16 @@
         "catalogRaw": 2109732,
         "catalogGzip": 284559,
         "otherRaw": 18992,
-        "requests": 59,
+        "requests": 66,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "dashboard-ro": {
-      "comment": "Measured 2026-12-10: 48 requests, JS 848119 B (256358 gzip), data 4092576 B (516334 gzip), of which catalog 1277979 B (198029 gzip), DOMContentLoaded 59 ms, ready 342 ms.",
+      "comment": "Measured 2026-12-10: 51 requests, JS 848593 B (256750 gzip), data 4092576 B (516334 gzip), of which catalog 1277979 B (198029 gzip), DOMContentLoaded 61 ms, ready 349 ms.",
       "budget": {
-        "jsRaw": 975337,
-        "jsGzip": 294812,
+        "jsRaw": 975882,
+        "jsGzip": 295263,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 4706463,
@@ -166,16 +166,16 @@
         "catalogRaw": 1469676,
         "catalogGzip": 227734,
         "otherRaw": 18992,
-        "requests": 56,
+        "requests": 59,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "explore-ro": {
-      "comment": "Measured 2026-12-10: 59 requests, JS 2967297 B (855294 gzip), data 2753643 B (399770 gzip), of which catalog 1278613 B (198496 gzip), DOMContentLoaded 58 ms, ready 1437 ms.",
+      "comment": "Measured 2026-12-10: 67 requests, JS 2993987 B (863961 gzip), data 2753643 B (399770 gzip), of which catalog 1278613 B (198496 gzip), DOMContentLoaded 55 ms, ready 1460 ms.",
       "budget": {
-        "jsRaw": 3412392,
-        "jsGzip": 983589,
+        "jsRaw": 3443086,
+        "jsGzip": 993556,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 3166690,
@@ -183,16 +183,16 @@
         "catalogRaw": 1470405,
         "catalogGzip": 228271,
         "otherRaw": 18992,
-        "requests": 68,
+        "requests": 78,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "dataset-detail-ro": {
-      "comment": "Measured 2026-12-10: 53 requests, JS 2748610 B (794082 gzip), data 5077457 B (914143 gzip), of which catalog 3460772 B (567976 gzip), DOMContentLoaded 57 ms, ready 986 ms.",
+      "comment": "Measured 2026-12-10: 59 requests, JS 2756921 B (797767 gzip), data 5077457 B (914143 gzip), of which catalog 3460772 B (567976 gzip), DOMContentLoaded 57 ms, ready 1383 ms.",
       "budget": {
-        "jsRaw": 3160902,
-        "jsGzip": 913195,
+        "jsRaw": 3170460,
+        "jsGzip": 917433,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 5839076,
@@ -200,16 +200,16 @@
         "catalogRaw": 3979888,
         "catalogGzip": 653173,
         "otherRaw": 18992,
-        "requests": 61,
+        "requests": 68,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "about": {
-      "comment": "Measured 2026-12-10: 22 requests, JS 715773 B (212248 gzip), data 1836377 B (248095 gzip), of which catalog 1834549 B (247442 gzip), DOMContentLoaded 52 ms, ready 301 ms.",
+      "comment": "Measured 2026-12-10: 22 requests, JS 715924 B (211916 gzip), data 1836377 B (248095 gzip), of which catalog 1834549 B (247442 gzip), DOMContentLoaded 57 ms, ready 362 ms.",
       "budget": {
-        "jsRaw": 823139,
-        "jsGzip": 244086,
+        "jsRaw": 823313,
+        "jsGzip": 243704,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 2111834,
@@ -223,10 +223,10 @@
       }
     },
     "gods-eye-live": {
-      "comment": "Measured 2026-12-10: 62 requests, JS 3308576 B (948738 gzip), data 3061899 B (736743 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 50 ms, ready 1884 ms.",
+      "comment": "Measured 2026-12-10: 69 requests, JS 3310573 B (950549 gzip), data 3061899 B (736743 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 55 ms, ready 1811 ms.",
       "budget": {
-        "jsRaw": 3804863,
-        "jsGzip": 1091049,
+        "jsRaw": 3807159,
+        "jsGzip": 1093132,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 3521184,
@@ -234,16 +234,16 @@
         "catalogRaw": 892896,
         "catalogGzip": 106241,
         "otherRaw": 20067,
-        "requests": 72,
+        "requests": 80,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }
     },
     "embed-map": {
-      "comment": "Measured 2026-12-10: 34 requests, JS 2505488 B (719206 gzip), data 2591253 B (309341 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 47 ms, ready 471 ms.",
+      "comment": "Measured 2026-12-10: 37 requests, JS 2506630 B (719732 gzip), data 2591253 B (309341 gzip), of which catalog 776431 B (92383 gzip), DOMContentLoaded 46 ms, ready 452 ms.",
       "budget": {
-        "jsRaw": 2881312,
-        "jsGzip": 827087,
+        "jsRaw": 2882625,
+        "jsGzip": 827692,
         "cssRaw": 115907,
         "cssGzip": 18510,
         "dataRaw": 2979941,
@@ -251,7 +251,7 @@
         "catalogRaw": 892896,
         "catalogGzip": 106241,
         "otherRaw": 18992,
-        "requests": 40,
+        "requests": 43,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }

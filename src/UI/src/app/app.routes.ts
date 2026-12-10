@@ -58,6 +58,12 @@ export const routes: Routes = [
       import('./features/place/place-page.component').then((m) => m.PlacePageComponent),
   },
   {
+    path: 'find',
+    title: $localize`:Browser tab title of the page that finds places by conditions on their values@@placeFinder.title.page:Find places · Locatrix`,
+    loadComponent: () =>
+      import('./features/find/find-page.component').then((m) => m.FindPageComponent),
+  },
+  {
     path: 'analytics',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
@@ -81,6 +87,12 @@ export const routes: Routes = [
     title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Locatrix`,
     loadComponent: () =>
       import('./features/embed/embed-map.component').then((m) => m.EmbedMapComponent),
+  },
+  {
+    path: 'embed/chart',
+    title: $localize`:Browser tab title of the chart made to be framed by other sites@@shareCard.title.embedChart:Chart · Locatrix`,
+    loadComponent: () =>
+      import('./features/embed/embed-chart.component').then((m) => m.EmbedChartComponent),
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

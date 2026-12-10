@@ -133,29 +133,35 @@
           Error when the dataset's values failed to load@@places.explore.observationsFailed"
       />
     } @else {
-      <lx-choropleth-map
-        class="map"
-        [boundaries]="boundaryCollection()"
-        [values]="shownValues()"
-        [scale]="scale()"
-        [selectedId]="selectedId()"
-        [bbox]="bbox()"
-        [basemapStyle]="basemapStyle()"
-        [legendTitle]="legendTitle()"
-        [valueNote]="kindNote()"
-        [format]="formatFn()"
-        [flagOf]="flagOf()"
-        [direction]="option()?.indicator?.direction"
-        [placeName]="placeName"
-        [legendPlaces]="placesNoun()"
-        [attribution]="boundaryAttribution()"
-        [overlay]="overlay()"
-        [outlineWidth]="isFine() ? 0.4 : 1"
-        [ariaLabel]="mapLabel()"
-        (entitySelected)="selectEntity($event)"
-        (placeRequested)="selectFromTable($event)"
-        (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
-      />
+      <div class="map-stack">
+        <lx-choropleth-map
+          class="map"
+          [boundaries]="boundaryCollection()"
+          [values]="shownValues()"
+          [scale]="mapScale()"
+          [showLegend]="!swipeOn()"
+          [selectedId]="selectedId()"
+          [bbox]="bbox()"
+          [basemapStyle]="basemapStyle()"
+          [legendTitle]="legendTitle()"
+          [valueNote]="kindNote()"
+          [format]="formatFn()"
+          [flagOf]="flagOf()"
+          [direction]="option()?.indicator?.direction"
+          [placeName]="placeName"
+          [legendPlaces]="placesNoun()"
+          [attribution]="boundaryAttribution()"
+          [overlay]="overlay()"
+          [outlineWidth]="isFine() ? 0.4 : 1"
+          [ariaLabel]="mapLabel()"
+          (entitySelected)="selectEntity($event)"
+          (placeRequested)="selectFromTable($event)"
+          (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
+        />
+        @if (swipeOn()) {
+          <lx-explore-swipe-map [partner]="map() ?? null" [basemapStyle]="basemapStyle()" />
+        }
+      </div>
       @if (
         outline.isLoading() || index.isLoading() || viewExtra.isLoading() || boundaries.isLoading()
       ) {
@@ -164,10 +170,42 @@
         </div>
       }
     }
+    @if (swipeOn()) {
+      <lx-explore-swipe-bar />
+    }
     @if (option(); as o) {
       <footer class="map-footer">
-        <lx-source-attribution [sources]="sources()" />
-        <lx-image-export [target]="map()" [footer]="imageFooter()" [fileName]="exportName()" />
+        <lx-source-attribution [sources]="creditSources()" />
+        <button
+          matButton="outlined"
+          type="button"
+          class="compare"
+          [attr.aria-pressed]="swipeOn()"
+          [disabled]="!swipeOn() && !canCompare()"
+          (click)="toggleSwipe()"
+        >
+          <lx-icon name="compare_arrows" matButtonIcon />
+          <ng-container
+            i18n="
+              Map toolbar button that shows a second map beside a divider, to
+              compare@@exploreSwipe.compare"
+            >Compare</ng-container
+          >
+        </button>
+        <lx-image-export
+          [target]="swipeOn() ? null : map()"
+          [footer]="imageFooter()"
+          [fileName]="exportName()"
+        />
+        @if (swipeOn()) {
+          <span
+            class="export-note lx-muted"
+            i18n="
+              Why the map image cannot be downloaded while two maps are
+              compared@@exploreSwipe.exportOff"
+            >Stop comparing to download the map as an image.</span
+          >
+        }
         <a
           [routerLink]="datasetPage().commands"
           [fragment]="datasetPage().fragment"

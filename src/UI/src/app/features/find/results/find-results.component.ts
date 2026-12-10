@@ -1,0 +1,102 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { RouterLink } from '@angular/router';
+import { formatNumber } from '../../../core/i18n/format';
+import { ContentStore } from '../../../core/stores/content-store.service';
+import { downloadCsv } from '../../../shared/export/export';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { settle } from '../../../shared/ui/motion';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
+import { placeLink } from '../../../shared/url/app-links';
+import { FindSortKey, sortRows } from '../find-conditions';
+import { FindColumn, findCsv, FindRow, ROWS_PER_PAGE } from './find-table';
+
+/**
+ * The table of the places meeting a search (UX wave 7, ADR-0080): the place (a link with its preview card), its parent,
+ * and each condition's published value with its unit and source flag (and the parent's value for a test against it).
+ * Sortable by any column (a button in each heading, `aria-sort`), 50 rows at a time, and a CSV of every row with the
+ * search in words and the credits as `#` notes.
+ */
+@Component({
+  selector: 'lx-find-results',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent, MatButtonModule, PlacePreviewDirective, RouterLink, ValueFlagComponent],
+  templateUrl: './find-results.component.html',
+  styleUrl: './find-results.component.scss',
+})
+export class FindResultsComponent {
+  readonly rows = input.required<readonly FindRow[]>();
+  readonly columns = input.required<readonly FindColumn[]>();
+  /** The heading of the parent column ("County"); empty: no parent column. */
+  readonly parentHeading = input('');
+  /** The CSV's file name and its `#` notes (the search in words, the credits). */
+  readonly filename = input.required<string>();
+  readonly notes = input.required<readonly string[]>();
+
+  private readonly content = inject(ContentStore);
+  private readonly body = viewChild<ElementRef<HTMLElement>>('body');
+
+  protected readonly sortKey = signal<FindSortKey>('name');
+  protected readonly descending = signal(false);
+  /** How many rows are drawn; back to one page when the rows change. */
+  protected readonly shown = linkedSignal({ source: this.rows, computation: () => ROWS_PER_PAGE });
+
+  protected readonly sorted = computed(() =>
+    sortRows(this.rows(), this.sortKey(), this.descending(), this.content.byName()),
+  );
+  protected readonly visible = computed(() => this.sorted().slice(0, this.shown()));
+  protected readonly more = computed(() =>
+    Math.min(ROWS_PER_PAGE, this.rows().length - this.shown()),
+  );
+  protected readonly moreLabel = computed(() => {
+    const count = formatNumber(this.more());
+    return $localize`:Button under the results table that draws more rows; count how many@@placeFinder.results.more:Show ${count}:count: more`;
+  });
+  protected readonly link = placeLink;
+  protected readonly regionLabel = $localize`:Accessible name of the scrolling results table of a search@@placeFinder.results.table:Places meeting every condition`;
+
+  protected sortState(key: FindSortKey): 'ascending' | 'descending' | 'none' {
+    return this.sortKey() === key ? (this.descending() ? 'descending' : 'ascending') : 'none';
+  }
+
+  /** A heading's button: the same column again turns the order; a value column starts with the highest. */
+  protected sortBy(key: FindSortKey): void {
+    if (this.sortKey() === key) {
+      this.descending.update((d) => !d);
+    } else {
+      this.sortKey.set(key);
+      this.descending.set(typeof key === 'number');
+    }
+    settle(this.body()?.nativeElement);
+  }
+
+  protected showMore(): void {
+    this.shown.update((n) => n + ROWS_PER_PAGE);
+  }
+
+  protected cell(row: FindRow, index: number): string {
+    const value = row.values[index];
+    return value === undefined ? '–' : this.columns()[index].format(value);
+  }
+
+  protected parentCell(row: FindRow, index: number): string | null {
+    const value = row.parentValues[index];
+    return value === undefined ? null : this.columns()[index].format(value);
+  }
+
+  protected exportCsv(): void {
+    const table = findCsv(this.sorted(), this.columns());
+    downloadCsv(this.filename(), table.header, table.rows, this.notes());
+  }
+}

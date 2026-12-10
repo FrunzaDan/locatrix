@@ -10,6 +10,10 @@ const p = valueFlag(dataset, 'p');
 
 interface MarkedSeries {
   readonly id?: string;
+  readonly name?: string;
+  readonly data?: (number | null)[];
+  readonly endLabel?: unknown;
+  readonly tooltip?: { readonly show: boolean };
   readonly markPoint?: { readonly symbol: string; readonly data: { coord: unknown[] }[] };
   readonly markLine?: {
     readonly label?: { readonly formatter: string };
@@ -18,6 +22,7 @@ interface MarkedSeries {
 }
 interface ChartOption {
   readonly series: MarkedSeries[];
+  readonly xAxis: { readonly data: string[] };
   readonly tooltip: { formatter: (params: unknown[]) => string };
 }
 /** The component's protected members these specs drive (the chart itself never loads in jsdom). */
@@ -27,7 +32,7 @@ interface ChartInternals {
   legendChanged: (event: { selected: Record<string, boolean> }) => void;
 }
 
-function render(series: LineSeries[]) {
+function render(series: LineSeries[], resolution: 'annual' | null = null) {
   TestBed.configureTestingModule({
     // Charts never load in tests (jsdom has no canvas); the option is what the chart is given.
     providers: [provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) })],
@@ -35,6 +40,7 @@ function render(series: LineSeries[]) {
   const fixture = TestBed.createComponent(LineChartComponent);
   fixture.componentRef.setInput('series', series);
   fixture.componentRef.setInput('unit', 'persons');
+  fixture.componentRef.setInput('resolution', resolution);
   fixture.detectChanges();
   const chart = fixture.componentInstance as unknown as ChartInternals;
   const el = fixture.nativeElement as HTMLElement;
@@ -94,15 +100,13 @@ describe('LineChartComponent source flags', () => {
     ],
   };
 
-  it('marks flagged points with a diamond and draws the break once, from the flags', () => {
+  it('marks flagged points with a hollow point and draws the break once, from the flags', () => {
     const { option } = render([country, north, south]);
     expect(option.series[0].markPoint).toBeUndefined();
-    expect(option.series[1].markPoint?.symbol).toBe('diamond');
-    expect(option.series[1].markPoint?.data.map((d) => d.coord)).toEqual([
-      ['2023', 95],
-      ['2024', 100],
-    ]);
-    expect(option.series[2].markPoint?.data.map((d) => d.coord)).toEqual([['2023', 190]]);
+    expect(option.series[1].markPoint?.symbol).toBe('circle');
+    // The break flag draws its dashed line, not a point.
+    expect(option.series[1].markPoint?.data.map((d) => d.coord)).toEqual([['2024', 100]]);
+    expect(option.series[2].markPoint).toBeUndefined();
     expect(option.series[0].markLine).toBeUndefined();
     expect(option.series[1].markLine?.label?.formatter).toBe('{b}');
     expect(option.series[1].markLine?.data).toEqual([
@@ -231,6 +235,71 @@ describe('LineChartComponent model band (ADR-0041 amendment)', () => {
       ],
     },
   };
+
+  it('splits a line at a break in its middle: no segment joins the two runs', () => {
+    const east: LineSeries = {
+      id: 'XX3',
+      name: 'East',
+      color: '#123456',
+      points: [
+        { period: '2021', value: 10 },
+        { period: '2022', value: 11 },
+        { period: '2023', value: 20, flag: b },
+        { period: '2024', value: 21 },
+      ],
+    };
+    const { option } = render([east]);
+    expect(option.series[0].data).toEqual([10, 11, null, null]);
+    const twin = option.series.find((s) => s.id === 'XX3:after-break')!;
+    expect(twin.name).toBe('East');
+    expect(twin.data).toEqual([null, null, 20, 21]);
+    expect(twin.tooltip?.show).toBe(false);
+    // The tooltip reads the line's own value at a period drawn by its twin.
+    const html = option.tooltip.formatter([
+      {
+        seriesIndex: 0,
+        dataIndex: 2,
+        marker: '',
+        seriesName: 'East',
+        value: null,
+        axisValue: '2023',
+      },
+    ]);
+    expect(html).toContain('East&nbsp;&nbsp;<b>20 people</b> (break in time series)');
+  });
+
+  it('puts a missing period on the axis as a gap and says it under the chart', () => {
+    const west: LineSeries = {
+      id: 'XX4',
+      name: 'West',
+      color: '#123456',
+      points: [
+        { period: '2019', value: 1 },
+        { period: '2020', value: 2 },
+        { period: '2022', value: 4 },
+      ],
+    };
+    const { option, el } = render([west], 'annual');
+    expect(option.xAxis.data).toEqual(['2019', '2020', '2021', '2022']);
+    expect(option.series[0].data).toEqual([1, 2, null, 4]);
+    expect(el.querySelector('.gap-note')?.textContent?.trim()).toBe('No value for 2021');
+  });
+
+  it('expects no period without a resolution: only the published ones on the axis', () => {
+    const { option, el } = render([
+      {
+        id: 'XX4',
+        name: 'West',
+        color: '#123456',
+        points: [
+          { period: '2019', value: 1 },
+          { period: '2022', value: 4 },
+        ],
+      },
+    ]);
+    expect(option.xAxis.data).toEqual(['2019', '2022']);
+    expect(el.querySelector('.gap-note')).toBeNull();
+  });
 
   it('draws the band as a stacked area after the line, says its label in the tooltip and under the chart', () => {
     const { option, el } = render([median]);

@@ -1,0 +1,48 @@
+<main class="embed">
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  } @else if (series().length === 0) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the chart…"
+      i18n-message="Over the embedded chart while it loads@@shareCard.embed.loading"
+    />
+  } @else {
+    <header class="head">
+      <h1>{{ title() }}</h1>
+      <p class="sub">{{ row()?.indicator?.unit }} · {{ range() }}</p>
+    </header>
+    <div class="chart">
+      <lx-line-chart
+        [series]="series()"
+        [unit]="row()?.indicator?.unit ?? ''"
+        [decimals]="row()?.indicator?.decimals ?? 0"
+        [height]="260"
+      />
+    </div>
+  }
+  <footer class="credits">
+    @if (series().length > 0) {
+      <div class="sources">
+        <lx-source-attribution [sources]="sources()" />
+      </div>
+    }
+    <lx-data-disclaimer [compact]="true" [aboutLink]="false" />
+    @if (placeUrl(); as url) {
+      <a
+        class="view-link"
+        [href]="url"
+        target="_blank"
+        rel="noopener"
+        i18n="
+          Link from the embedded chart to the place on the app; opens in a new
+          tab@@shareCard.embed.viewOn"
+        >View on
+        {{
+          appName // i18n(ph="app")
+        }}
+        (opens in a new tab)</a
+      >
+    }
+  </footer>
+</main>

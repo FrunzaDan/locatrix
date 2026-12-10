@@ -51,7 +51,8 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
 - Dark mode (ADR-0040): the self-hosted basemap switches flavor (`DARK_FLAVOR`: white → black, light → dark; same
   archive); the public fallback style stays light. Map colours go through `themedColor`; a switch re-colours in place
   (`applyTheme`, view kept). N/P step from the last requested place until the page passes it back (`stepRequested`).
-- Feature layer options: `opacityBy` (a 0–1 property), `outlined` (rings), `dashed`, `noCard` (tooltip only);
+- Feature layer options: `opacityBy` (a 0–1 property), `outlined` (rings), `dashed`, `noCard` (tooltip only); map inputs
+  `cameraPartner` (two maps, one camera, `map-partner.ts`) and `controlsPosition: 'none'`;
   `pulse(lng, lat, color)` grows one ring per new live event (none under reduced motion); `extraKeys`/`extraKey` add
   page keys to the help; a change of `data` alone goes through `setData` (`onlyDataChanged`).
 - Needless work (UX wave): `sync()` sets every place's feature-state (colour, value) only when boundaries, values,

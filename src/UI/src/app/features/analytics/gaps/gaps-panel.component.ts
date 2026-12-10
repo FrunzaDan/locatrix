@@ -228,9 +228,13 @@ export class GapsPanelComponent {
     if (!m) {
       return [];
     }
+    // A break in the indicator's series breaks the measure's line there, with the flag's words (ADR-0080 idea 3).
+    const breaks = new Map(this.periodValues().map((p) => [p.period, p.breakFlag]));
     const points = this.spreads().flatMap((s) => {
       const value = measureValue(s, m);
-      return value === null ? [] : [{ period: s.period, value }];
+      return value === null
+        ? []
+        : [{ period: s.period, value, flag: breaks.get(s.period) ?? null }];
     });
     return points.length > 0 ? [{ id: m, name: this.label(m), color: CATEGORICAL[0], points }] : [];
   });

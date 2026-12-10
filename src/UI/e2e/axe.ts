@@ -28,6 +28,13 @@ export async function audit(page: Page, ...within: Locator[]): Promise<void> {
       await frame();
     }
   });
+  // At the top of the page nothing has scrolled under the sticky top bar, which axe would count as a covered target;
+  // the reader's scroll is put back afterwards, so the test goes on where it was.
+  const scrolled = await page.evaluate(() => {
+    const at = { x: window.scrollX, y: window.scrollY };
+    window.scrollTo(0, 0);
+    return at;
+  });
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   if (within.length > 0) {
     const scope = 'data-lx-axe-scope';
@@ -50,6 +57,7 @@ export async function audit(page: Page, ...within: Locator[]): Promise<void> {
     builder = builder.include(`[${scope}]`);
   }
   const result = await builder.analyze();
+  await page.evaluate(({ x, y }) => window.scrollTo(x, y), scrolled);
   const summary = result.violations.map(
     (v) =>
       `${v.id} (${v.impact}): ${v.help}\n` +

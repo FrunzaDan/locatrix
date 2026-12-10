@@ -551,3 +551,18 @@ everywhere", transition animations), then "a bit more info on the overview", the
   elements, ready 4.3 → 3.0 s in the budget). Gate `./build-test.sh --full` passed (e2e desktop 287 + 2 skipped).
 - Data release (owner's word, 2026-12-10): `data-2026-12-10T05-35-48Z` (6,308 files, 417 MB archive, checked by
   unpacking it identical to the local data and by the uploaded file's SHA-256), pointer `data-bundle.json` updated.
+
+## UX waves 6–7 (2026-12-10): a place among all places, what changed, swipe, breaks, find, share (ADR-0080)
+
+- Owner: "do the first two waves only" of ten new ideas (1, 2, 4; then 3, 6, 8), wave 7 chained after wave 6.
+- Wave 6: Among all places (`overview/distribution/`, beeswarm SVG on the map's value), What changed
+  (`overview/changes/`, ≤ 8 moves of the cards' key values, pairs across breaks/flags/gaps counted), swipe map in
+  Explore (`explore/swipe/`, two synced maps, `swipe=`/`split=`; shared map: `cameraPartner`, `controlsPosition: 'none'`).
+- Wave 7: breaks, gaps and flags on every series (`shared/analytics/series-segments.ts`, `period-steps.ts`;
+  sparkline moved to `shared/charts/sparkline/`); Find places `/find` (`features/find/`); share card and
+  `/embed/chart` (`shared/share/`). Phase 0 moved the place header buttons to `place/header-actions/`.
+- Main session: a gap only for a period the dataset publishes (15 "annual" datasets publish some years: elections
+  4 of 13), and What changed takes election-to-election pairs as moves.
+- Merges: 1 conflict (Overview README). Gates `./build-test.sh --skip-e2e`: wave 6 .NET 2229/2229, web 294 / 2065;
+  wave 7 .NET 2229/2229, web 308 files / 2140 tests; initial bundle 711.6 → 713.7 kB. Not opened in a browser; the
+  five new e2e specs written, not run. Choices assumed: roadmap O23.

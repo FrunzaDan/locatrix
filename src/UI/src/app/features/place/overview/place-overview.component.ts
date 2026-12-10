@@ -28,7 +28,7 @@ import { KpiCardComponent } from '../../../shared/ui/kpi-card/kpi-card.component
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
 import { reducedMotion } from '../../../shared/ui/motion';
-import { SparklineComponent } from '../sparkline/sparkline.component';
+import { SparklineComponent } from '../../../shared/charts/sparkline/sparkline.component';
 import { ChildPlace } from '../place-children-table.component';
 import { RowView } from '../place-dataset.component';
 import { SectionView, StandOutView } from '../place-page.views';
@@ -47,6 +47,8 @@ import { PlaceOverviewMapComponent } from './place-overview-map.component';
 import { RankPlotComponent, RankPlotRow } from './rank-plot.component';
 import { PlaceFingerprintComponent } from './fingerprint/place-fingerprint.component';
 import { PlaceNeighbourBarsComponent } from './neighbour-bars/place-neighbour-bars.component';
+import { PlaceDistributionComponent } from './distribution/place-distribution.component';
+import { PlaceChangesComponent } from './changes/place-changes.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
@@ -87,6 +89,8 @@ const STAND_OUTS_SHOWN = 4;
     LineChartComponent,
     PlaceFingerprintComponent,
     PlaceNeighbourBarsComponent,
+    PlaceDistributionComponent,
+    PlaceChangesComponent,
     PlaceOverviewMapComponent,
     PlaceStatStripComponent,
     PlaceTrendTilesComponent,
@@ -189,7 +193,7 @@ export class PlaceOverviewComponent {
   });
   protected readonly trends = computed(() => trendTiles(this.highlights()));
   /** The map's values (every place of the level), for the neighbours chart; empty until the map has them. */
-  private readonly mapValues = signal<{
+  protected readonly mapValues = signal<{
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
   }>({ period: null, values: new Map() });

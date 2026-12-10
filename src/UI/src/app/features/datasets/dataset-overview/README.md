@@ -38,10 +38,11 @@ budget:
 - `coverage/` "Coverage": level × period cells shaded by the share of the level's places with a value
   (`coverageGrid`); cells of years not loaded are outlined ("published, not counted"); each level links to Explore
   at that level (a one-place level to its page).
-- `indicator-cards/` "Its indicators": per indicator its unit, a sparkline of the country's series (from the
+- `indicator-cards/` "Its indicators": per indicator its unit, a sparkline (`lx-sparkline`: breaks, gaps and flagged
+  values marked, ADR-0080 idea 3) of the country's series with its flag codes (from the
   loaded index for a one-file dataset, else the country's place file; none for categorical), first → latest value,
   links to its row (`?tab=indicators#indicator-<id>`), Explore, God's Eye, Compare, and "Map it". On a phone
   (≤ 600 px) the cards are one sideways row snapping per card.
 
 Pure helpers with tests: `dataset-overview.ts` (`keyIndicator`, `sortedPlaces`, `placeEnds`, `spreadBins`,
-`categoryCounts`, `coverageGrid`, `placeFileSeries`, `sparkPath`).
+`categoryCounts`, `coverageGrid`, `placeFileSeries`).

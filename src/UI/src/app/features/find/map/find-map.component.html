@@ -1,0 +1,63 @@
+@if (!wanted()) {
+  <div class="ask">
+    <button matButton="outlined" type="button" (click)="show()">
+      <lx-icon name="map" matButtonIcon />
+      {{ showLabel() }}
+    </button>
+    <p
+      class="lx-muted small"
+      i18n="
+        Beside the button that loads the results map of a level with a heavy boundary
+        file@@placeFinder.map.heavy"
+    >
+      The boundaries of this level are a large file, so they load only when asked.
+    </p>
+  </div>
+} @else if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="The boundaries could not be loaded."
+    i18n-message="Error when the boundaries of the results map fail to load@@placeFinder.map.failed"
+  />
+} @else if (features().length > 0) {
+  <lx-small-map
+    class="lx-enter-fade"
+    [features]="features()"
+    [values]="values()"
+    [scale]="scale"
+    [format]="format"
+    [label]="label()"
+    [linkOf]="linkOf"
+  />
+  <ul class="key" aria-hidden="true">
+    <li>
+      <span class="swatch" [style.background]="swatches().match"></span>
+      <ng-container i18n="Map key, places that meet every condition@@placeFinder.map.keyMeets"
+        >Meets every condition</ng-container
+      >
+    </li>
+    <li>
+      <span class="swatch" [style.background]="swatches().other"></span>
+      <ng-container i18n="Map key, places that fail a condition@@placeFinder.map.keyFails"
+        >Does not</ng-container
+      >
+    </li>
+    <li>
+      <span class="swatch" [style.background]="swatches().none"></span>
+      <ng-container i18n="Map key, places with a value missing@@placeFinder.map.keyNoData"
+        >A value missing</ng-container
+      >
+    </li>
+  </ul>
+  @if (sources().length > 0) {
+    <lx-source-chip [sources]="sources()" [compact]="true" />
+  }
+} @else if (loading()) {
+  <div class="lx-skeleton placeholder" aria-hidden="true"></div>
+  <span
+    class="lx-visually-hidden"
+    role="status"
+    i18n="Said while the results map loads@@placeFinder.map.loading"
+    >Loading the map…</span
+  >
+}

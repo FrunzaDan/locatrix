@@ -170,10 +170,11 @@ export function coverageGrid<L extends string>(
   return { periods, rows };
 }
 
-/** A point of a sparkline. */
+/** A point of a sparkline, with the source's flag code (`lx-sparkline` reads its words from the dataset). */
 export interface SeriesPoint {
   readonly period: string;
   readonly value: number;
+  readonly flag?: string | null;
 }
 
 /** An indicator's series in a place file's dataset entry, oldest first, periods without a value left out. */
@@ -187,33 +188,8 @@ export function placeFileSeries(
   }
   return entry.periods.flatMap((period, i) => {
     const value = indicator.values[i];
-    return value === null || value === undefined ? [] : [{ period, value }];
+    return value === null || value === undefined
+      ? []
+      : [{ period, value, flag: indicator.flags?.[i] ?? null }];
   });
-}
-
-/** Points of a sparkline in a `width` × `height` box (padding `pad`): equal steps across, the range up the height. */
-export function sparkPath(
-  points: readonly SeriesPoint[],
-  width: number,
-  height: number,
-  pad = 3,
-): { readonly line: string; readonly last: { readonly x: number; readonly y: number } | null } {
-  if (points.length === 0) {
-    return { line: '', last: null };
-  }
-  const values = points.map((p) => p.value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const w = width - 2 * pad;
-  const h = height - 2 * pad;
-  const step = points.length > 1 ? w / (points.length - 1) : 0;
-  const coords = points.map((p, i) => ({
-    x: round(pad + (points.length > 1 ? i * step : w / 2)),
-    y: round(pad + (max === min ? h / 2 : h - ((p.value - min) / (max - min)) * h)),
-  }));
-  return { line: coords.map((c) => `${c.x},${c.y}`).join(' '), last: coords.at(-1) ?? null };
-}
-
-function round(n: number): number {
-  return Math.round(n * 10) / 10;
 }

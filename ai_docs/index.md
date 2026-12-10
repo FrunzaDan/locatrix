@@ -51,7 +51,7 @@ Web (Angular):
   wave A (ADR-0073): counts in view, view summary, grouped layer rows, status strip, command box and keys, nearby from a point.
   [gods-eye-time](gods-eye-time.md) — wave B (ADR-0074): timeline bar, event feed, scheduled city transit (`transit/`), following a vehicle.
   [gods-eye-analyst](gods-eye-analyst.md) — wave C (ADR-0075): draw an area → report, measure, watch list, questions, feature search index.
-- [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard with My places, dataset page tabs and Overview (waves 11–13, UX 3–4).
+- [web-views](web-views.md) — play through time, PNG downloads, print, `/embed/map`, dashboard with My places, dataset page tabs and Overview, `/embed/chart` and share card, Find places `/find` (waves 11–13, UX 3–7).
 - [web-value-views](web-value-views.md) — values computed in the browser: change, difference, per inhabitant, per km².
 - [indicator-kind](indicator-kind.md) — observed vs modelled indicators: specs, place files, labels, what skips them.
 - [analytics-links](analytics-links.md) — the `links` step (ADR-0058): pairs tested per level, rules, families, caps, controls, within check, `links.json`.

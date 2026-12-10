@@ -175,6 +175,8 @@
       [series]="series()"
       [unit]="lineUnit()"
       [decimals]="lineDecimals()"
+      [resolution]="option()?.dataset?.temporalResolution ?? null"
+      [periods]="option()?.dataset?.periods ?? null"
       [height]="280"
     />
   }

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "seriesBreaks" area (ADR-0026, ai_docs/i18n.md): ids start with "seriesBreaks.". Breaks, gaps and flags marked on every series (UX wave 7, ADR-0080). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="seriesBreaks.text.break">
+      <notes>
+        <note category="description">A break in a drawn time series, in words; period is when it starts, label the source&apos;s flag label</note>
+      </notes>
+      <segment>
+        <source>Break in the series in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
+        <target>Întrerupere a seriei în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.text.gapOne">
+      <notes>
+        <note category="description">A period with no published value between two published ones, under or beside a drawn series</note>
+      </notes>
+      <segment>
+        <source>No value for <ph id="0" equiv="period" disp="first"/></source>
+        <target>Nicio valoare pentru <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.text.gapFew">
+      <notes>
+        <note category="description">Several periods with no published value in a drawn series, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source>No value for <ph id="0" equiv="count" disp="n"/> periods (<ph id="1" equiv="first" disp="first"/> to <ph id="2" equiv="last" disp="last"/>)</source>
+        <target>Nicio valoare pentru <ph id="0" equiv="count"/> perioade (<ph id="1" equiv="first"/> – <ph id="2" equiv="last"/>)</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.text.gapOther">
+      <notes>
+        <note category="description">Several periods with no published value in a drawn series, plural form &quot;other&quot; (English 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source>No value for <ph id="0" equiv="count" disp="n"/> periods (<ph id="1" equiv="first" disp="first"/> to <ph id="2" equiv="last" disp="last"/>)</source>
+        <target>Nicio valoare pentru <ph id="0" equiv="count"/> de perioade (<ph id="1" equiv="first"/> – <ph id="2" equiv="last"/>)</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.text.flagged">
+      <notes>
+        <note category="description">A value of a drawn series that its source flags (provisional, estimated…), in words</note>
+      </notes>
+      <segment>
+        <source>Source flag in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
+        <target>Marcajul sursei în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

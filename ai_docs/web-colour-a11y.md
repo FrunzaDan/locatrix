@@ -12,10 +12,13 @@ How values are coloured (better or worse against a reference), source flags and 
   the rest then take only `BESIDE_OWN_SLOTS` (orange, pink, violet).
 - Source flags (ADR-0009 amendment): `ObservationIndex.flag()`, `shared/analytics/flags.ts` (`valueFlag`, `flagLookup`, legend) and
   `lx-value-flag` (word + code on hover, neutral colours) in tables, map tooltips (`flagOf`), dossier, entity panel, CSVs,
-  compare table and KPI cards. Trend charts take `flaggedSeries()` points: flagged values get a diamond (`markPoint`) and
-  their word in the tooltip (`shared/charts/trend-chart.ts`), a legend under the chart; a catalog flag with `seriesBreak` draws
-  a dashed "Break in series: <places>" `markLine` at its period (`seriesBreaks()`, `placedBreaks()`), never a
-  hard-coded code or year; it follows the legend (first visible series with the break; `[merge]` keeps the legend).
+  compare table and KPI cards. Every drawn series follows `shared/analytics/series-segments.ts` (UX wave 7, ADR-0080):
+  a `seriesBreak` flag splits the line (no joining segment; a dashed tick, or the `markLine` "Break in series" on
+  `lx-line-chart`) and says "Break in the series in <period>: <label>"; a period the frequency expects between two
+  published ones (`missingPeriods`, `period-steps.ts`) is a gap that keeps its room on the axis ("No value for 2020"),
+  but only a period the dataset publishes for some place (catalog `periods`: elections are no gap); another flagged
+  value is a hollow point with its word. `lx-sparkline` (`shared/charts/sparkline/`) and `lx-line-chart`
+  (`resolution`, `periods` inputs; runs after a break as a twin series `<id>:after-break`). Never a hard-coded code.
 - Coverage gaps (ADR-0027, `shared/analytics/coverage-gaps.ts`): a flag with `coverageGap` ("none mapped in OpenStreetMap") keeps its
   value and flag but is left out of colour classes (`splitCoverageGaps` → `withCoverageGaps` → `ColorScale.gap`), ranks
   (`rankAt(…, gapCodes)`), verdicts and correlations; the map hatches it (`GAP_LAYER`, `hatchImage()`), the legend names it.

@@ -123,6 +123,11 @@ async function measure(
     await page.locator('#lx-search-trigger').waitFor({ state: 'attached', timeout: 10_000 });
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
   }
+  // A map fetches more boundary tiles once its camera settles, sometimes after network idle (God's Eye measured
+  // 381,154 or 736,743 B on one build): wait until no request has started for 2 s, so the settled view always counts.
+  if (await page.locator('canvas.maplibregl-canvas').count()) {
+    await quiet(page, 2_000, 10_000);
+  }
   const domContentLoadedMs = await page.evaluate(() => {
     const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
     return Math.round(entry.domContentLoadedEventEnd);
@@ -266,6 +271,18 @@ const CASES: PageCase[] = [
     ready: mapReady,
   },
 ];
+
+/** Waits until no request has started for `calm` ms (at most `limit` ms in all). */
+async function quiet(page: Page, calm: number, limit: number): Promise<void> {
+  let last = Date.now();
+  const onRequest = () => (last = Date.now());
+  page.on('request', onRequest);
+  const end = Date.now() + limit;
+  while (Date.now() - last < calm && Date.now() < end) {
+    await page.waitForTimeout(250);
+  }
+  page.off('request', onRequest);
+}
 
 test.describe('performance budget', () => {
   // One worker runs them in order, so the last test can write the budget file from every measurement.

@@ -97,21 +97,25 @@ export function createMap(start: MapStart): MapLibreMap {
 
 /**
  * The zoom buttons (with the compass when rotatable) in `position`, then the page's own controls (rendered by the
- * template: "Reset view", "Keyboard") under them, in order. Without rotation, touch and keys cannot rotate either.
+ * template: "Reset view", "Keyboard") under them, in order; none at 'none'. Without rotation, touch and keys cannot
+ * rotate either.
  */
 export function addControls(
   map: MapLibreMap,
   rotatable: boolean,
-  position: 'top-right' | 'bottom-right',
+  position: 'top-right' | 'bottom-right' | 'none',
   below: readonly (HTMLElement | undefined)[],
 ): void {
-  map.addControl(
-    new NavigationControl({ showCompass: rotatable, visualizePitch: rotatable }),
-    position,
-  );
-  for (const control of below) {
-    if (control) {
-      map.addControl({ onAdd: () => control, onRemove: () => control.remove() }, position);
+  // 'none': a map without controls (Explore's swipe map under the page's map, whose controls move both).
+  if (position !== 'none') {
+    map.addControl(
+      new NavigationControl({ showCompass: rotatable, visualizePitch: rotatable }),
+      position,
+    );
+    for (const control of below) {
+      if (control) {
+        map.addControl({ onAdd: () => control, onRemove: () => control.remove() }, position);
+      }
     }
   }
   if (!rotatable) {

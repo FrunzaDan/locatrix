@@ -17,6 +17,9 @@ export interface ExploreLink {
   readonly values: Signal<string | undefined>;
   readonly from: Signal<string | undefined>;
   readonly pop: Signal<string | undefined>;
+  /** The swipe map (`swipe/swipe-state.ts`, ADR-0080): `swipe=<period>` or `swipe=<dataset>.<indicator>`, `split`. */
+  readonly swipe: Signal<string | undefined>;
+  readonly split: Signal<string | undefined>;
 }
 
 /**
