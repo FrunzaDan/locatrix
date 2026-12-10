@@ -1,0 +1,108 @@
+@if (rows().length > 0 || incoming().length > 0) {
+  <section class="saved-views" aria-labelledby="saved-views-heading">
+    <div class="head">
+      <h2
+        id="saved-views-heading"
+        class="section-heading"
+        i18n="
+          Heading of the dashboard's section of the views the reader
+          saved@@savedViews.section.heading"
+      >
+        Saved views
+      </h2>
+      @if (rows().length > 0) {
+        <button matButton type="button" (click)="copyAll()">
+          <lx-icon name="link" matButtonIcon />
+          <ng-container
+            i18n="Button that copies one link holding every saved view@@savedViews.section.copyAll"
+            >Copy link to all</ng-container
+          >
+        </button>
+      }
+    </div>
+    @if (incoming().length > 0) {
+      <div class="incoming lx-card" role="region" aria-labelledby="saved-views-incoming">
+        <p id="saved-views-incoming">
+          <ng-container
+            i18n="
+              The dashboard was opened with a link holding saved views; the placeholder is a list of
+              names@@savedViews.section.incoming"
+            >Saved views in this link: {{ incomingNames() }}.</ng-container
+          >
+        </p>
+        <div class="buttons">
+          <button matButton="filled" type="button" (click)="addIncoming()">
+            <lx-icon name="bookmark" matButtonIcon />
+            <ng-container
+              i18n="
+                Button that adds the views of a shared link to the reader's saved
+                views@@savedViews.section.add"
+              >Add to my saved views</ng-container
+            >
+          </button>
+          <button
+            matButton
+            type="button"
+            (click)="dropIncoming()"
+            i18n="Button that ignores the views of a shared link@@savedViews.section.notNow"
+          >
+            Not now
+          </button>
+        </div>
+      </div>
+    }
+    @if (rows().length > 0) {
+      <ul class="views lx-stagger">
+        @for (r of rows(); track r.id; let i = $index) {
+          <li class="view" [style.--lx-i]="i" [attr.data-saved-view]="r.id">
+            <lx-icon class="page-icon" [name]="r.icon" />
+            <span class="text">
+              <a class="name" [routerLink]="r.link">{{ r.name }}</a>
+              <span class="where lx-muted">{{ r.page }} · {{ r.saved }}</span>
+            </span>
+            <span class="actions">
+              <button
+                matIconButton
+                type="button"
+                [disabled]="r.first"
+                [attr.aria-label]="upLabel(r.name)"
+                (click)="move(r.id, -1)"
+              >
+                <lx-icon name="arrow_upward" />
+              </button>
+              <button
+                matIconButton
+                type="button"
+                [disabled]="r.last"
+                [attr.aria-label]="downLabel(r.name)"
+                (click)="move(r.id, 1)"
+              >
+                <lx-icon name="arrow_downward" />
+              </button>
+              <button
+                matIconButton
+                type="button"
+                aria-haspopup="dialog"
+                [attr.aria-label]="renameLabel(r.name)"
+                (click)="rename(r)"
+              >
+                <lx-icon name="edit" />
+              </button>
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="removeLabel(r.name)"
+                (click)="remove(r)"
+              >
+                <lx-icon name="delete" />
+              </button>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+    <span class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{
+      said()
+    }}</span>
+  </section>
+}

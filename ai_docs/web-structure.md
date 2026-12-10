@@ -62,4 +62,6 @@ folders (ADR-0062, amending ADR-0014). It reads only the published artifacts.
 - Theme (D12, ADR-0040): `ThemeService` (system/light/dark, `lx-theme`; `data-theme` on `<html>` set before first
   paint; light while printing; `overrideWith` for the embed). Drawing code reads `COLOR_THEME`, colours from
   `core/theme/palette.ts`; CSS colours are `--lx-*` `light-dark()` tokens in `styles.scss`, never a hex.
+- First download (`main`, 695 kB warning, 720 kB error): it holds the one copy of `@angular/core`/`forms`, so a lazy
+  page using a feature `main` lacks (`afterRenderEffect`, `ngModel`) grows `main`; compare `--stats-json` inputs.
 - Analytics defaults: axes and compare start from `CatalogStore.featured()`, then `rankedFirst` (`featuredFirst`).

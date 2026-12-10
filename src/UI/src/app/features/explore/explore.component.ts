@@ -19,6 +19,7 @@ import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
+import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
 import { EntityPanelComponent } from './entity-panel/entity-panel.component';
 import { GeoValueTableComponent } from '../../shared/ui/geo-value-table/geo-value-table.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -46,6 +47,7 @@ import { ExploreWords } from './explore-words.service';
 import { ExploreSwipe } from './swipe/explore-swipe.service';
 import { SwipeBarComponent } from './swipe/swipe-bar.component';
 import { SwipeMapComponent } from './swipe/swipe-map.component';
+import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.component';
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
@@ -64,6 +66,8 @@ import { SwipeMapComponent } from './swipe/swipe-map.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CopyLinkComponent,
+    ExploreTopBottomComponent,
+    SaveViewComponent,
     LinkNoticeComponent,
     RouterLink,
     MatButton,
@@ -213,6 +217,19 @@ export class ExploreComponent {
   protected readonly levelNoun = this.words.levelNoun;
   protected readonly placesLabel = this.words.placesLabel;
   protected readonly placesNoun = this.words.placesNoun;
+  /** The name "Save view" offers: indicator, level and period. */
+  protected readonly saveName = computed(() => {
+    const o = this.option();
+    return o
+      ? [o.indicator.name, this.selection.levelName(this.mapLevel()), this.periodLabel()]
+          .filter(Boolean)
+          .join(', ')
+      : '';
+  });
+  /** What the top and bottom chart ranks: its moves are only counted while this stays (idea 7). */
+  protected readonly rankingKey = computed(
+    () => `${this.indicatorKey() ?? ''}|${this.mapLevel() ?? ''}|${this.viewed()?.label ?? ''}`,
+  );
   protected readonly fineNoun = this.words.fineNoun;
   protected readonly fineNounOne = this.words.fineNounOne;
   protected readonly subtitle = this.words.subtitle;

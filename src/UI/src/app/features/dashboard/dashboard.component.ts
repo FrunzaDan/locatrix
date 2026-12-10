@@ -12,6 +12,7 @@ import { isRanked } from '../../shared/indicators/indicator-traits';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { BarListComponent, BarListItem } from './bar-list/bar-list.component';
 import { MyPlacesSectionComponent } from './my-places/my-places-section.component';
+import { SavedViewsSectionComponent } from './saved-views/saved-views-section.component';
 import { DataChecksTileComponent } from './data-checks-tile/data-checks-tile.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { GeoLevel } from '../../interfaces/geography';
@@ -97,6 +98,7 @@ import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transit
     IconComponent,
     DataChecksTileComponent,
     MyPlacesSectionComponent,
+    SavedViewsSectionComponent,
     SourceChipComponent,
   ],
   templateUrl: './dashboard.component.html',

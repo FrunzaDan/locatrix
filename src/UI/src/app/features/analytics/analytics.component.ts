@@ -14,6 +14,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
+import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { ComparePanelComponent } from './compare/compare-panel.component';
@@ -67,6 +68,7 @@ function tabNotice(requested: string, shown: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CopyLinkComponent,
+    SaveViewComponent,
     MatTabsModule,
     IconComponent,
     LinkNoticeComponent,

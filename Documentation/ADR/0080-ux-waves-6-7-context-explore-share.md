@@ -52,3 +52,24 @@ level or dataset id; every new text translated; keyboard use and axe pass; no ne
 
 - New route `/find` and `/embed/chart`; new Overview sections; Explore gains a second map only while swiping.
 - Waves gated with `./build-test.sh --skip-e2e` (owner's standing choice); agents update e2e specs, the owner runs them.
+
+## Amendment 2026-12-10: ideas 7 and 9 (top and bottom, saved views)
+
+Owner: "build the cheap quick wins ones" of the ideas left (5, 7, 9, 10); 7 and 9 reuse what is there, 5 (linked
+scatter and map) needs the analytics guardrails and 10 (offline) a service worker, so both wait.
+
+- *Top and bottom* in Explore (`features/explore/top-bottom/`): the five highest (or best) and five lowest (or worst)
+  ranked places of the map level as grey bars on one scale (from zero, or from the lowest value when one is negative,
+  said in words), each a place link; the ranking table's own rows and ranks (no gaps, nothing for an unranked
+  indicator). Explore's period player steps it: bars slide to their new rank and length (FLIP with the Web Animations
+  API; none under reduced motion), and a grey arrow says how many ranks each moved since the period shown before
+  (forgotten when the indicator, level or value view changes). Nothing new is loaded.
+- *Saved views* (`core/stores/saved-views.service.ts`, `shared/ui/save-view/`, `features/dashboard/saved-views/`):
+  "Save view" on Explore, Analytics and Find places keeps the address under a name in `localStorage` (≤ 20, like My
+  places); the dashboard lists them (move, rename, remove) and copies one link holding all
+  (`/dashboard?views=<base64url of [[name, url], …]>`), which offers them to another browser and adds only on a
+  click. Only `/explore`, `/analytics` and `/find` addresses are kept or accepted, so a link cannot send anyone
+  elsewhere.
+- Lazy pages must not use an Angular feature the first download lacks (`afterRenderEffect`, `ngModel`): `main` holds
+  one copy of `@angular/core` and `@angular/forms`, and it grew 12 kB until both were replaced
+  (`effect` + `afterNextRender`, a plain `input` event).

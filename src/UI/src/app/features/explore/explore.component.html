@@ -79,6 +79,7 @@
     </mat-button-toggle-group>
   }
   <div class="actions">
+    <lx-save-view [compact]="true" [name]="saveName()" />
     <lx-copy-link [compact]="true" />
     <button
       matButton="outlined"
@@ -314,6 +315,15 @@
     }
   </aside>
 </div>
+
+<lx-explore-top-bottom
+  [rows]="rankingRows()"
+  [period]="selectedPeriod() ?? null"
+  [rankingKey]="rankingKey()"
+  [rankOrder]="rankOrder()"
+  [format]="formatFn()"
+  [placesNoun]="placesNoun()"
+/>
 
 <section
   class="lx-card tables"

@@ -1,0 +1,66 @@
+<form class="dialog" (submit)="submit($event)">
+  <h2 id="lx-save-view-title">
+    @if (existing) {
+      <ng-container
+        i18n="Title of the dialog that renames a saved view@@savedViews.dialog.renameTitle"
+        >Rename saved view</ng-container
+      >
+    } @else {
+      <ng-container
+        i18n="Title of the dialog that names a view before saving it@@savedViews.dialog.title"
+        >Save view</ng-container
+      >
+    }
+  </h2>
+  <p
+    class="lx-muted"
+    i18n="
+      Explanation in the Save view dialog: where the view is kept and
+      listed@@savedViews.dialog.where"
+  >
+    Kept in this browser only and listed on the dashboard, under Saved views.
+  </p>
+  <mat-form-field appearance="outline" class="field">
+    <mat-label i18n="Label of the name field in the Save view dialog@@savedViews.dialog.name"
+      >Name</mat-label
+    >
+    <input
+      matInput
+      name="name"
+      [attr.maxlength]="maxLength"
+      [value]="name()"
+      (input)="typed($event)"
+      autocomplete="off"
+    />
+  </mat-form-field>
+  @if (problem(); as p) {
+    <p class="problem" role="alert">{{ p }}</p>
+  }
+  <div class="buttons">
+    <a
+      matButton
+      routerLink="/dashboard"
+      fragment="saved-views-heading"
+      (click)="close()"
+      i18n="
+        Link in the Save view dialog to the dashboard's list of saved views@@savedViews.dialog.list"
+      >See saved views</a
+    >
+    <span class="space"></span>
+    <button
+      matButton
+      type="button"
+      (click)="close()"
+      i18n="Button that closes the Save view dialog without saving@@savedViews.dialog.cancel"
+    >
+      Cancel
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      i18n="Button that saves the view under the name given@@savedViews.dialog.save"
+    >
+      Save
+    </button>
+  </div>
+</form>

@@ -65,6 +65,8 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
   data 1,145 → 593 kB (build report only on Details); dashboard +9 requests (key figures read yearly files).
   Then tab panels built on first open (ADR-0078): place-uat ready 4.3 → 3.0 s (software WebGL; MapLibre's GPU setup
   is most of the rest, 0.3 s on a real GPU).
+- 2026-12-10 (top and bottom, saved views): `explore-top-bottom` (two lists of 5, moves after Next period, axe,
+  link to the place) and `saved-views` (save on Explore, dashboard list, axe, reopen, shared link in a new context).
 - 2026-12-10 (after UX waves 6–7): map pages wait until no request starts for 2 s (`quiet`; God's Eye measured
   381 or 737 kB gzip on one build, late boundary tiles): God's Eye data 847 kB budget, map pages +3–15 requests; JS
   unchanged within 5 %. `audit()` scrolls to the top for axe and back (a control under the sticky bar failed

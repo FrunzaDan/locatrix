@@ -1,0 +1,71 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideFakeData } from '../../../testing/fake-data-source';
+import { GeoValueRow } from '../../../shared/ui/geo-value-table/geo-value-table.component';
+import { ExploreTopBottomComponent } from './explore-top-bottom.component';
+
+function rows(values: readonly number[]): GeoValueRow[] {
+  const order = [...values.keys()].sort((a, b) => values[b] - values[a]);
+  return values.map((value, i) => ({
+    id: `XX${i}`,
+    name: `Place ${i}`,
+    value,
+    rank: order.indexOf(i) + 1,
+  }));
+}
+
+async function render(values: readonly number[]) {
+  TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+  const fixture = TestBed.createComponent(ExploreTopBottomComponent);
+  fixture.componentRef.setInput('rows', rows(values));
+  fixture.componentRef.setInput('period', '2020');
+  fixture.componentRef.setInput('rankingKey', 'pop|nuts3|');
+  fixture.componentRef.setInput('format', (v: number) => `${v} people`);
+  fixture.componentRef.setInput('placesNoun', 'counties');
+  await fixture.whenStable();
+  const el = fixture.nativeElement as HTMLElement;
+  return { fixture, el, text: () => el.textContent?.replace(/\s+/g, ' ') ?? '' };
+}
+
+describe('ExploreTopBottomComponent', () => {
+  it('lists the top five and bottom five places as links to their pages, with values', async () => {
+    const { el, text } = await render([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const lists = el.querySelectorAll('ol');
+    expect(lists.length).toBe(2);
+    expect(lists[0].querySelectorAll('li').length).toBe(5);
+    expect(lists[1].querySelectorAll('li').length).toBe(5);
+    const first = lists[0].querySelector('a')!;
+    expect(first.textContent?.trim()).toBe('Place 11');
+    expect(first.getAttribute('href')).toBe('/places/XX11');
+    expect(text()).toContain('12 counties ranked, 2020');
+    expect(text()).toContain('Highest');
+    expect(text()).toContain('12 people');
+  });
+
+  it('says how many ranks each place moved once another period is shown', async () => {
+    const { fixture, el, text } = await render([1, 2, 3]);
+    expect(el.querySelector('.move')).toBeNull();
+    fixture.componentRef.setInput('rows', rows([3, 2, 1]));
+    fixture.componentRef.setInput('period', '2021');
+    await fixture.whenStable();
+    expect(text()).toContain('Up 2 since 2020');
+    expect(text()).toContain('Down 2 since 2020');
+    expect(text()).toContain('Same rank as in 2020');
+    expect(text()).toContain('arrows show ranks moved since 2020');
+  });
+
+  it('forgets the moves when another indicator is ranked', async () => {
+    const { fixture, el } = await render([1, 2, 3]);
+    fixture.componentRef.setInput('period', '2021');
+    await fixture.whenStable();
+    expect(el.querySelector('.move')).not.toBeNull();
+    fixture.componentRef.setInput('rankingKey', 'gdp|nuts3|');
+    await fixture.whenStable();
+    expect(el.querySelector('.move')).toBeNull();
+  });
+
+  it('shows nothing when fewer than two places are ranked', async () => {
+    const { el } = await render([5]);
+    expect(el.querySelector('section')).toBeNull();
+  });
+});

@@ -6,7 +6,9 @@
   i18n-subtitle="
     Subtitle of the page that finds places by conditions on their values@@placeFinder.page.subtitle"
   icon="tune"
-/>
+>
+  <lx-save-view [name]="saveName()" />
+</lx-page-header>
 
 <lx-link-notice [notices]="notices()" (dismissed)="notices.set([])" />
 

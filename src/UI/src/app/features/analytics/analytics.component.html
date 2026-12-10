@@ -10,7 +10,10 @@
   <lx-link-notice class="link-notice" [notices]="notices()" (dismissed)="dismissNotices()" />
   <div class="tabs">
     <!-- On the tab row, at its right: the tabs and the panels' controls are all in the link. -->
-    <lx-copy-link class="copy-link" />
+    <div class="copy-link">
+      <lx-save-view [compact]="true" [name]="tabLabel(activeTab())" />
+      <lx-copy-link />
+    </div>
     <mat-tab-group
       animationDuration="0ms"
       mat-stretch-tabs="false"

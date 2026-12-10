@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "exploreRace" area (ADR-0026, ai_docs/i18n.md): ids start with "exploreRace.". Top and bottom chart in Explore (idea 7, 2026-12-10). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="exploreRace.fromLowest">
+      <notes>
+        <note category="description">Note under the top and bottom chart when some values are negative</note>
+      </notes>
+      <segment>
+        <source> Some values are negative, so bars start at the lowest value, not at zero. </source>
+        <target>Unele valori sunt negative, așa că barele pornesc de la cea mai mică valoare, nu de la zero.</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.heading">
+      <notes>
+        <note category="description">Heading of Explore&apos;s chart of the highest and lowest ranked places</note>
+      </notes>
+      <segment>
+        <source> Top and bottom </source>
+        <target>Primele și ultimele</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.heading.best">
+      <notes>
+        <note category="description">Heading of the list of the best ranked places in Explore&apos;s top and bottom chart</note>
+      </notes>
+      <segment>
+        <source>Best</source>
+        <target>Cele mai bune</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.heading.highest">
+      <notes>
+        <note category="description">Heading of the list of the highest ranked places in Explore&apos;s top and bottom chart</note>
+      </notes>
+      <segment>
+        <source>Highest</source>
+        <target>Cele mai mari</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.heading.lowest">
+      <notes>
+        <note category="description">Heading of the list of the lowest ranked places in Explore&apos;s top and bottom chart</note>
+      </notes>
+      <segment>
+        <source>Lowest</source>
+        <target>Cele mai mici</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.heading.worst">
+      <notes>
+        <note category="description">Heading of the list of the worst ranked places in Explore&apos;s top and bottom chart</note>
+      </notes>
+      <segment>
+        <source>Worst</source>
+        <target>Cele mai slabe</target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.move.down">
+      <notes>
+        <note category="description">A place moved down some ranks since the period shown before; placeholders are a number and a period</note>
+      </notes>
+      <segment>
+        <source>Down <ph id="0" equiv="count" disp="formatNumber(n)"/> since <ph id="1" equiv="period" disp="since"/></source>
+        <target>Coboară <ph id="0" equiv="count"/> locuri față de <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.move.same">
+      <notes>
+        <note category="description">A place&apos;s rank did not change since the period shown before; the placeholder is a period</note>
+      </notes>
+      <segment>
+        <source>Same rank as in <ph id="0" equiv="period" disp="since"/></source>
+        <target>Același loc ca în <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.move.up">
+      <notes>
+        <note category="description">A place moved up some ranks since the period shown before; placeholders are a number and a period</note>
+      </notes>
+      <segment>
+        <source>Up <ph id="0" equiv="count" disp="formatNumber(n)"/> since <ph id="1" equiv="period" disp="since"/></source>
+        <target>Urcă <ph id="0" equiv="count"/> locuri față de <ph id="1" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.since">
+      <notes>
+        <note category="description">Under the top and bottom chart: ranks moved are counted from the period shown before;
+              the placeholder is a period</note>
+      </notes>
+      <segment>
+        <source>arrows show ranks moved since <ph id="0" equiv="INTERPOLATION" disp="{{ since }}"/></source>
+        <target>săgețile arată locurile urcate sau coborâte în clasament față de <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="exploreRace.subtitle">
+      <notes>
+        <note category="description">Under the top and bottom chart: how many places are ranked and when; placeholders are a
+            number, a plural noun such as counties and a period</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatRank(e.total) }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ placesNoun() }}"/> ranked, <ph id="2" equiv="INTERPOLATION_2" disp="{{ periodText() }}"/></source>
+        <target><ph id="0" equiv="INTERPOLATION"/> <ph id="1" equiv="INTERPOLATION_1"/> clasate, <ph id="2" equiv="INTERPOLATION_2"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

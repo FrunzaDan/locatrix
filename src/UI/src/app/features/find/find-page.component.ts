@@ -21,6 +21,7 @@ import { valueOf } from '../../core/stores/resource-value';
 import { IndicatorOption, indicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
@@ -66,6 +67,7 @@ const NO_VALUES: IndicatorValues = {
   selector: 'lx-find-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SaveViewComponent,
     FindConditionComponent,
     FindMapComponent,
     FindResultsComponent,
@@ -267,6 +269,13 @@ export class FindPageComponent {
   protected readonly searchLine = computed(() =>
     joinedWithAnd(this.conditions().map((c) => this.lineOf(c))),
   );
+  /** The name "Save view" offers: the level and the conditions. */
+  protected readonly saveName = computed(() => {
+    const level = this.shownLevel();
+    return [level ? this.catalog.levelName(level) : '', this.searchLine()]
+      .filter(Boolean)
+      .join(': ');
+  });
 
   // Results: the table's columns and rows, the CSV's notes.
   protected readonly columns = computed<FindColumn[]>(() =>

@@ -1,0 +1,86 @@
+@if (ends(); as e) {
+  <section class="lx-card race" aria-labelledby="explore-race-heading">
+    <div class="head">
+      <h2
+        id="explore-race-heading"
+        i18n="
+          Heading of Explore's chart of the highest and lowest ranked places@@exploreRace.heading"
+      >
+        Top and bottom
+      </h2>
+      <p class="lx-muted small">
+        <ng-container
+          i18n="
+            Under the top and bottom chart: how many places are ranked and when; placeholders are a
+            number, a plural noun such as counties and a period@@exploreRace.subtitle"
+          >{{ formatRank(e.total) }} {{ placesNoun() }} ranked, {{ periodText() }}</ng-container
+        >
+        @if (sincePeriod(); as since) {
+          ·
+          <ng-container
+            i18n="
+              Under the top and bottom chart: ranks moved are counted from the period shown before;
+              the placeholder is a period@@exploreRace.since"
+            >arrows show ranks moved since {{ since }}</ng-container
+          >
+        }
+      </p>
+    </div>
+    <div class="lists" [class.one]="e.bottom.length === 0">
+      <ng-container
+        *ngTemplateOutlet="list; context: { bars: e.top, heading: topHeading(), name: 'top' }"
+      />
+      @if (e.bottom.length > 0) {
+        <ng-container
+          *ngTemplateOutlet="
+            list;
+            context: { bars: e.bottom, heading: bottomHeading(), name: 'bottom' }
+          "
+        />
+      }
+    </div>
+    @if (!e.fromZero) {
+      <p
+        class="lx-muted small"
+        i18n="
+          Note under the top and bottom chart when some values are negative@@exploreRace.fromLowest"
+      >
+        Some values are negative, so bars start at the lowest value, not at zero.
+      </p>
+    }
+  </section>
+}
+
+<ng-template #list let-bars="bars" let-heading="heading" let-name="name">
+  <div class="list">
+    <h3>{{ heading }}</h3>
+    <ol [attr.data-list]="name">
+      @for (b of bars; track b.id) {
+        <li [attr.data-bar]="b.id" [attr.data-share]="b.share">
+          <span class="rank">{{ formatRank(b.rank) }}</span>
+          <a class="name" [routerLink]="placeLink(b.id).commands" [lxPlacePreview]="b.id">{{
+            b.name
+          }}</a>
+          <span class="track" aria-hidden="true"
+            ><span class="fill" [style.transform]="'scaleX(' + b.share + ')'"></span
+          ></span>
+          <span class="value">{{ format()(b.value) }}</span>
+          @if (sincePeriod() && b.move !== null) {
+            <span
+              class="move"
+              [class.up]="b.move > 0"
+              [class.down]="b.move < 0"
+              [attr.title]="moveText(b)"
+              ><span aria-hidden="true">{{
+                b.move > 0 ? '▲' + b.move : b.move < 0 ? '▼' + -b.move : '='
+              }}</span
+              ><span class="lx-visually-hidden">{{ moveText(b) }}</span></span
+            >
+          } @else if (sincePeriod()) {
+            <span class="move"></span>
+          }
+        </li>
+      }
+    </ol>
+  </div>
+</ng-template>

@@ -45,6 +45,10 @@ divider (`role=slider`), cameras linked (`cameraPartner`), destroyed when stoppe
 indicators each on its own (same level and period, never an `isForbiddenPair`); only the left year is loaded;
 `swipe=<period>|<dataset>.<indicator>` and `split` in the URL; image export off while comparing.
 
+Top and bottom (2026-12-10, ADR-0080 amendment, `features/explore/top-bottom/`): under Explore's map, the 5 best/highest and
+5 worst/lowest ranked places of the level as grey bars (the ranking table's rows), place links; the period player
+slides them (FLIP, not under reduced motion) and grey arrows give ranks moved since the period shown before.
+
 Explore remembers the query it last wrote (`written`, `fromOutside`), so the router's late echo doesn't undo a quicker
 change (N then P); its URL also holds `category` and `tab=uat` (defaults left out, bad values give a notice).
 
@@ -54,6 +58,9 @@ change (N then P); its URL also holds `category` and `tab=uat` (defaults left ou
   level, a "New data since your last visit" dot from `changelog.json` days after the place's last-seen build day for
   datasets with values at its level, move up/down, unpin); no pins: a hint with a search button (Ctrl+K). Category
   tile headings open `/categories/<id>`, their counts the filtered dataset list (UX wave 3).
+- Saved views (2026-12-10, `dashboard/saved-views/`, `core/stores/saved-views.service.ts`, `shared/ui/save-view/`): "Save view"
+  on Explore, Analytics, Find keeps the address under a name (`localStorage`, ≤ 20, only those three paths); the
+  dashboard lists, moves, renames, removes, and copies `/dashboard?views=<base64url>`, which offers its views.
 - Category tiles (datasets, indicators, latest period; "Datasets and places" per level; link to `datasets?category=<id>`), biggest
   movers (featured indicators at the coarse map level, `moverPeriods`: latest vs the one before, a month or quarter vs
   a year earlier; `percentChanges`, "(computed)", better/worse only with a direction),

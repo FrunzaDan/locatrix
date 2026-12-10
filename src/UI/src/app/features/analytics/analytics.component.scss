@@ -12,6 +12,9 @@
   position: relative;
 }
 .copy-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   position: absolute;
   // Above the tab header, whose label row spans the full width.
   z-index: 2;

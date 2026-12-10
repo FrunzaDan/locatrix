@@ -566,3 +566,15 @@ everywhere", transition animations), then "a bit more info on the overview", the
 - Merges: 1 conflict (Overview README). Gates `./build-test.sh --skip-e2e`: wave 6 .NET 2229/2229, web 294 / 2065;
   wave 7 .NET 2229/2229, web 308 files / 2140 tests; initial bundle 711.6 → 713.7 kB. Not opened in a browser; the
   five new e2e specs written, not run. Choices assumed: roadmap O23.
+
+## Top and bottom, saved views (2026-12-10, ADR-0080 amendment)
+
+- Owner: "build the cheap quick wins ones" of ideas 5, 7, 9 and 10: 7 and 9 built in the main session; 5 (linked
+  scatter and map) and 10 (offline) wait.
+- Explore's top and bottom chart (`explore/top-bottom/`): 5 + 5 ranked places as bars, place links, slides with the
+  period player, ranks moved since the period shown before.
+- Saved views: "Save view" on Explore, Analytics and Find places; a dashboard section (move, rename, remove, one
+  link for all that another browser can add from).
+- `main` had grown 12 kB from `afterRenderEffect` and `ngModel` in lazy code; both replaced (713.73 → 713.97 kB).
+- Checks: `./build-test.sh --skip-e2e` .NET 2229/2229, web 313 files / 2171 tests; browser tests desktop 300 passed,
+  2 skipped, timing 27/27 (two new specs: `explore-top-bottom`, `saved-views`). Choices assumed: roadmap O24.

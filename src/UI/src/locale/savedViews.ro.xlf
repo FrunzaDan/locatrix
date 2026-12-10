@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "savedViews" area (ADR-0026, ai_docs/i18n.md): ids start with "savedViews.". Saved views: the Save view button and the dashboard section (idea 9, 2026-12-10). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="savedViews.button.save">
+      <notes>
+        <note category="description">Button that saves the view shown (its address) under a name, for the dashboard</note>
+      </notes>
+      <segment>
+        <source>Save view</source>
+        <target>Salvați vederea</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.button.saved">
+      <notes>
+        <note category="description">Button showing the view shown is saved; clicking it renames the saved view</note>
+      </notes>
+      <segment>
+        <source>Saved view</source>
+        <target>Vedere salvată</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.cancel">
+      <notes>
+        <note category="description">Button that closes the Save view dialog without saving</note>
+      </notes>
+      <segment>
+        <source> Cancel </source>
+        <target>Anulați</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.full">
+      <notes>
+        <note category="description">Error in the Save view dialog when the most views are saved; the placeholder is a number</note>
+      </notes>
+      <segment>
+        <source>You have saved <ph id="0" equiv="count" disp="SAVED_VIEWS_LIMIT"/> views, the most kept. Remove one on the dashboard first.</source>
+        <target>Ați salvat <ph id="0" equiv="count"/> vederi, numărul maxim. Ștergeți mai întâi una din panoul principal.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.list">
+      <notes>
+        <note category="description">Link in the Save view dialog to the dashboard&apos;s list of saved views</note>
+      </notes>
+      <segment>
+        <source>See saved views</source>
+        <target>Vedeți vederile salvate</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.name">
+      <notes>
+        <note category="description">Label of the name field in the Save view dialog</note>
+      </notes>
+      <segment>
+        <source>Name</source>
+        <target>Nume</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.nameNeeded">
+      <notes>
+        <note category="description">Error in the Save view dialog when the name is empty</note>
+      </notes>
+      <segment>
+        <source>Give the view a name.</source>
+        <target>Dați un nume vederii.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.refused">
+      <notes>
+        <note category="description">Error in the Save view dialog when this page cannot be saved</note>
+      </notes>
+      <segment>
+        <source>This page&apos;s view cannot be saved.</source>
+        <target>Vederea acestei pagini nu poate fi salvată.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.renameTitle">
+      <notes>
+        <note category="description">Title of the dialog that renames a saved view</note>
+      </notes>
+      <segment>
+        <source>Rename saved view</source>
+        <target>Redenumiți vederea salvată</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.renamed">
+      <notes>
+        <note category="description">Short message after a saved view was renamed</note>
+      </notes>
+      <segment>
+        <source>Saved view renamed</source>
+        <target>Vederea salvată a fost redenumită</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.save">
+      <notes>
+        <note category="description">Button that saves the view under the name given</note>
+      </notes>
+      <segment>
+        <source> Save </source>
+        <target>Salvați</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.saved">
+      <notes>
+        <note category="description">Short message after a view was saved; it is listed on the dashboard</note>
+      </notes>
+      <segment>
+        <source>View saved. It is on the dashboard.</source>
+        <target>Vederea a fost salvată. O găsiți în panoul principal.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.title">
+      <notes>
+        <note category="description">Title of the dialog that names a view before saving it</note>
+      </notes>
+      <segment>
+        <source>Save view</source>
+        <target>Salvați vederea</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.dialog.where">
+      <notes>
+        <note category="description">Explanation in the Save view dialog: where the view is kept and listed</note>
+      </notes>
+      <segment>
+        <source> Kept in this browser only and listed on the dashboard, under Saved views. </source>
+        <target>Păstrată doar în acest browser și listată în panoul principal, la Vederi salvate.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.add">
+      <notes>
+        <note category="description">Button that adds the views of a shared link to the reader&apos;s saved views</note>
+      </notes>
+      <segment>
+        <source>Add to my saved views</source>
+        <target>Adăugați la vederile mele salvate</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.added">
+      <notes>
+        <note category="description">Said after views from a shared link were added; the placeholder is a number</note>
+      </notes>
+      <segment>
+        <source>Added <ph id="0" equiv="count" disp="formatNumber(added)"/> views.</source>
+        <target>Au fost adăugate <ph id="0" equiv="count"/> vederi.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.copied">
+      <notes>
+        <note category="description">Short message after the link holding every saved view was copied</note>
+      </notes>
+      <segment>
+        <source>Link to your saved views copied</source>
+        <target>Linkul către vederile salvate a fost copiat</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.copyAll">
+      <notes>
+        <note category="description">Button that copies one link holding every saved view</note>
+      </notes>
+      <segment>
+        <source>Copy link to all</source>
+        <target>Copiați linkul către toate</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.down">
+      <notes>
+        <note category="description">Button that moves a saved view down the list; the placeholder is its name</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="name" disp="name"/> down</source>
+        <target>Mutați <ph id="0" equiv="name"/> mai jos</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.heading">
+      <notes>
+        <note category="description">Heading of the dashboard&apos;s section of the views the reader saved</note>
+      </notes>
+      <segment>
+        <source> Saved views </source>
+        <target>Vederi salvate</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.incoming">
+      <notes>
+        <note category="description">The dashboard was opened with a link holding saved views; the placeholder is a list of names</note>
+      </notes>
+      <segment>
+        <source>Saved views in this link: <ph id="0" equiv="INTERPOLATION" disp="{{ incomingNames() }}"/>.</source>
+        <target>Vederi salvate în acest link: <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.notCopied">
+      <notes>
+        <note category="description">Short message when the browser refused to copy the link of the saved views</note>
+      </notes>
+      <segment>
+        <source>The link could not be copied</source>
+        <target>Linkul nu a putut fi copiat</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.notNow">
+      <notes>
+        <note category="description">Button that ignores the views of a shared link</note>
+      </notes>
+      <segment>
+        <source> Not now </source>
+        <target>Nu acum</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.remove">
+      <notes>
+        <note category="description">Button that removes a saved view; the placeholder is its name</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="name" disp="name"/></source>
+        <target>Ștergeți <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.removed">
+      <notes>
+        <note category="description">Said after a saved view was removed; the placeholder is its name</note>
+      </notes>
+      <segment>
+        <source>Removed <ph id="0" equiv="name" disp="row.name"/>.</source>
+        <target><ph id="0" equiv="name"/> a fost ștearsă.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.rename">
+      <notes>
+        <note category="description">Button that renames a saved view; the placeholder is its name</note>
+      </notes>
+      <segment>
+        <source>Rename <ph id="0" equiv="name" disp="name"/></source>
+        <target>Redenumiți <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.up">
+      <notes>
+        <note category="description">Button that moves a saved view up the list; the placeholder is its name</note>
+      </notes>
+      <segment>
+        <source>Move <ph id="0" equiv="name" disp="name"/> up</source>
+        <target>Mutați <ph id="0" equiv="name"/> mai sus</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>
