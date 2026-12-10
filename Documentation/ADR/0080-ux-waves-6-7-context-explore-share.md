@@ -73,3 +73,15 @@ scatter and map) needs the analytics guardrails and 10 (offline) a service worke
 - Lazy pages must not use an Angular feature the first download lacks (`afterRenderEffect`, `ngModel`): `main` holds
   one copy of `@angular/core` and `@angular/forms`, and it grew 12 kB until both were replaced
   (`effect` + `afterNextRender`, a plain `input` event).
+
+## Amendment 2026-12-10: idea 5 (pick out places on the correlation chart)
+
+Owner: "implement idea 5". Under the 2D correlation chart, "Pick out places" (`correlation/linked/`,
+`CorrelationLink` in the panel's providers): a box drawn on the chart (our own overlay mapped to dots with
+`convertToPixel`, not ECharts' brush, which a redraw resets), or quick selections (above or below the chart's own
+trend, as the residual map measures; the highest fifth on X or Y, ⌈n/5⌉ with ties). Picked dots keep their colour
+with a ring, the others fade; the picked places are named A–Z as links (first 24), with the medians of both axes for
+them and for all places; "Show them on a map" (loads when opened) draws them blue on grey, never a better/worse
+colour, and a click on a place adds or removes it. Kept while indicators change, forgotten with the level; not in
+the 3D tab. Off for sensitive X or Y (ADR-0048: places are not singled out across the board, as the residual map
+already rules), with a sentence saying so. Nothing is concluded: medians beside medians, no sentence about them.

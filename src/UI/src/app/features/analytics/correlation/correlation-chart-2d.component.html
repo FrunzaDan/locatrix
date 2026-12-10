@@ -17,5 +17,8 @@
     [labelled]="f.labelled"
     [logX]="f.logX"
     [logY]="f.logY"
+    [selected]="link.selectedIds()"
+    [boxing]="link.allowed() && link.boxing()"
+    (boxed)="link.boxed($event.ids, $event.add)"
   />
 }

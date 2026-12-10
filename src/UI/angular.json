@@ -120,6 +120,7 @@
               "src/locale/exploreSwipe.ro.xlf",
               "src/locale/exploreRace.ro.xlf",
               "src/locale/savedViews.ro.xlf",
+              "src/locale/linkedMap.ro.xlf",
               "src/locale/seriesBreaks.ro.xlf",
               "src/locale/placeFinder.ro.xlf",
               "src/locale/shareCard.ro.xlf"

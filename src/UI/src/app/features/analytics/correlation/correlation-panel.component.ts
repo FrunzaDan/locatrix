@@ -1,3 +1,5 @@
+import { CorrelationLinkedComponent } from './linked/correlation-linked.component';
+import { CorrelationLink } from './linked/correlation-link.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -62,8 +64,10 @@ import { CorrelationExport } from './correlation-export.service';
     CorrelationChart,
     CorrelationNotices,
     CorrelationExport,
+    CorrelationLink,
   ],
   imports: [
+    CorrelationLinkedComponent,
     CorrelationGalleryComponent,
     CorrelationControlsComponent,
     CorrelationCasesComponent,

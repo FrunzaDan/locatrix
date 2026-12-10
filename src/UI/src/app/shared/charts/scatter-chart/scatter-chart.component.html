@@ -1,8 +1,31 @@
-<div
-  echarts
-  class="chart"
-  [options]="options()"
-  [theme]="echartsTheme()"
-  (chartInit)="chart.set($event)"
-  [style.height.px]="height()"
-></div>
+<div class="frame" [style.height.px]="height()">
+  <div
+    echarts
+    class="chart"
+    [options]="options()"
+    [theme]="echartsTheme()"
+    (chartInit)="chart.set($event)"
+    [style.height.px]="height()"
+  ></div>
+  @if (boxing()) {
+    <!-- Pointer only: the selection's buttons and the map give the same choices by keyboard. -->
+    <div
+      class="box-layer"
+      aria-hidden="true"
+      (pointerdown)="boxStart($event)"
+      (pointermove)="boxMove($event)"
+      (pointerup)="boxEnd($event)"
+      (pointercancel)="boxCancel()"
+    >
+      @if (boxStyle(); as b) {
+        <div
+          class="box"
+          [style.left.px]="b.left"
+          [style.top.px]="b.top"
+          [style.width.px]="b.width"
+          [style.height.px]="b.height"
+        ></div>
+      }
+    </div>
+  }
+</div>

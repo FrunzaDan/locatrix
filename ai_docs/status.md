@@ -6,7 +6,7 @@ after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) and wave 24 (the business s
 are done; the place page tabs (ADR-0078) and UX waves 3–5 (ADR-0079: dataset Overview, category pages, previews,
 search palette, inside maps, side by side, time on the map, phone layout, My places, page transitions) and UX waves
 6–7 (ADR-0080: among all places, what changed, swipe map, breaks and gaps on every series, Find places, share card
-and `/embed/chart`) are done, then Explore's top and bottom chart and saved views (ADR-0080 amendment); nothing is running.
+and `/embed/chart`) are done, then Explore's top and bottom chart, saved views and picking out places on the correlation chart (ADR-0080 amendments); nothing is running.
 
 ## Snapshot
 
@@ -33,6 +33,10 @@ and `/embed/chart`) are done, then Explore's top and bottom chart and saved view
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian builds.
 
 ## Last verified
+
+2026-12-10, after picking out places on the correlation chart (ADR-0080 amendment): `./build-test.sh --skip-e2e`
+passed: .NET 2229/2229; web 315 files / 2183 tests; format, lint, e2e types, translations clean; initial bundle
+713.97 kB. Browser tests (the affected run took the whole suite): desktop 302 passed, 2 skipped; timing 27/27.
 
 2026-12-10, after top and bottom and saved views (ADR-0080 amendment): `./build-test.sh --skip-e2e` passed: .NET
 2229/2229; web 313 files / 2171 tests; format, lint, e2e types, translations clean; initial bundle 713.97 kB. Browser

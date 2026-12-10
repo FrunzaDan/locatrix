@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "linkedMap" area (ADR-0026, ai_docs/i18n.md): ids start with "linkedMap.". Pick out places on the 2D correlation chart and its map (idea 5, 2026-12-10). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="linkedMap.boundariesFailed">
+      <notes>
+        <note category="description">Shown instead of the linked map when the boundaries could not be
+                loaded</note>
+      </notes>
+      <segment>
+        <source> The boundaries could not be loaded; the names above are the same places. </source>
+        <target>Limitele nu au putut fi încărcate; numele de mai sus sunt aceleași locuri.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.box">
+      <notes>
+        <note category="description">Toggle that lets the reader draw a box on the correlation chart</note>
+      </notes>
+      <segment>
+        <source>Draw a box</source>
+        <target>Trasați un dreptunghi</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.boxHint">
+      <notes>
+        <note category="description">Hint while the reader can draw a box on the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Drag on the chart to draw a box around dots. Hold Shift to add to what is picked out. Esc stops. </source>
+        <target>Trageți pe grafic un dreptunghi în jurul punctelor. Țineți apăsat Shift pentru a adăuga la cele evidențiate. Esc oprește.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.clear">
+      <notes>
+        <note category="description">Button that clears the places picked out on the correlation chart</note>
+      </notes>
+      <segment>
+        <source>Clear</source>
+        <target>Ștergeți</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.heading">
+      <notes>
+        <note category="description">Heading of the tools that pick out places of the correlation chart</note>
+      </notes>
+      <segment>
+        <source> Pick out places </source>
+        <target>Evidențiați locuri</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.legend.label">
+      <notes>
+        <note category="description">Accessible name of the linked map&apos;s legend</note>
+      </notes>
+      <segment>
+        <source>Map colours</source>
+        <target>Culorile hărții</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.map.label">
+      <notes>
+        <note category="description">Accessible name of the linked map of the correlation chart; the placeholder is a plural noun such as counties</note>
+      </notes>
+      <segment>
+        <source>Map of the <ph id="0" equiv="places" disp="this.levelNoun()"/> picked out on the chart</source>
+        <target>Harta <ph id="0" equiv="places"/> evidențiate în grafic</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.mapHint">
+      <notes>
+        <note category="description">Under the linked map: clicking a place adds or removes it</note>
+      </notes>
+      <segment>
+        <source> Click a place to pick it out or to remove it; the chart follows. </source>
+        <target>Faceți clic pe un loc pentru a-l evidenția sau a-l scoate; graficul urmează.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.medians.all">
+      <notes>
+        <note category="description">Column of all places in the medians table</note>
+      </notes>
+      <segment>
+        <source> All places </source>
+        <target>Toate locurile</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.medians.axis">
+      <notes>
+        <note category="description">Column of the axis in the medians table</note>
+      </notes>
+      <segment>
+        <source> Median </source>
+        <target>Mediană</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.medians.caption">
+      <notes>
+        <note category="description">Caption of the table of medians of the picked places</note>
+      </notes>
+      <segment>
+        <source> Medians of the places picked out and of all places on the chart </source>
+        <target>Medianele locurilor evidențiate și ale tuturor locurilor din grafic</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.medians.picked">
+      <notes>
+        <note category="description">Column of the picked places in the medians table</note>
+      </notes>
+      <segment>
+        <source> Picked out </source>
+        <target>Evidențiate</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.names.more">
+      <notes>
+        <note category="description">After the names of the picked places when not all are named; the placeholder is a number</note>
+      </notes>
+      <segment>
+        <source>and <ph id="0" equiv="count" disp="formatNumber(more)"/> more</source>
+        <target>și încă <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.offSensitive">
+      <notes>
+        <note category="description">Under the correlation chart when an axis is sensitive data (ADR-0048), instead of the tools
+      that pick out places</note>
+      </notes>
+      <segment>
+        <source> Picking out places is off for sensitive data: places are not singled out across the board. </source>
+        <target>Evidențierea locurilor este oprită pentru datele sensibile: locurile nu sunt scoase în evidență pe toată harta.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.preset.above">
+      <notes>
+        <note category="description">Picks out the places above the chart&apos;s trend line</note>
+      </notes>
+      <segment>
+        <source> Above the trend </source>
+        <target>Peste linia de tendință</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.preset.below">
+      <notes>
+        <note category="description">Picks out the places below the chart&apos;s trend line</note>
+      </notes>
+      <segment>
+        <source> Below the trend </source>
+        <target>Sub linia de tendință</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.preset.topX">
+      <notes>
+        <note category="description">Picks out the fifth of places with the highest X values</note>
+      </notes>
+      <segment>
+        <source> Highest fifth on X </source>
+        <target>Cea mai mare cincime pe X</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.preset.topY">
+      <notes>
+        <note category="description">Picks out the fifth of places with the highest Y values</note>
+      </notes>
+      <segment>
+        <source> Highest fifth on Y </source>
+        <target>Cea mai mare cincime pe Y</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.status.none">
+      <notes>
+        <note category="description">Nothing of the correlation chart is picked out yet</note>
+      </notes>
+      <segment>
+        <source>No place picked out.</source>
+        <target>Niciun loc evidențiat.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.status.some">
+      <notes>
+        <note category="description">How many places of the correlation chart are picked out; placeholders are two numbers and a plural noun such as counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="formatNumber(s.count)"/> of <ph id="1" equiv="total" disp="total"/> <ph id="2" equiv="places" disp="this.levelNoun()"/> picked out.</source>
+        <target><ph id="0" equiv="count"/> din <ph id="1" equiv="total"/> <ph id="2" equiv="places"/> evidențiate.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.summary">
+      <notes>
+        <note category="description">Opens the map of the places picked out on the correlation chart</note>
+      </notes>
+      <segment>
+        <source>Show them on a map</source>
+        <target>Arătați-le pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.tooltip.noValue">
+      <notes>
+        <note category="description">Tooltip of a place of the linked map without both values</note>
+      </notes>
+      <segment>
+        <source>Not on the chart: no value for both indicators.</source>
+        <target>Nu apare în grafic: nu are valoare pentru ambii indicatori.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.legend.noValue">
+      <notes>
+        <note category="description">Legend entry of the linked map for places without both values</note>
+      </notes>
+      <segment>
+        <source>No value for both indicators</source>
+        <target>Fără valoare pentru ambii indicatori</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.legend.notPicked">
+      <notes>
+        <note category="description">Legend entry of the linked map for the places on the chart not picked out</note>
+      </notes>
+      <segment>
+        <source>On the chart, not picked out</source>
+        <target>În grafic, neevidențiate</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.legend.picked">
+      <notes>
+        <note category="description">Legend entry of the linked map for the places picked out on the chart</note>
+      </notes>
+      <segment>
+        <source>Picked out</source>
+        <target>Evidențiate</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.tooltip.notPicked">
+      <notes>
+        <note category="description">Tooltip of a place not picked out on the linked map, which a click adds</note>
+      </notes>
+      <segment>
+        <source>Click to pick it out.</source>
+        <target>Faceți clic pentru a-l evidenția.</target>
+      </segment>
+    </unit>
+    <unit id="linkedMap.tooltip.picked">
+      <notes>
+        <note category="description">Tooltip of a place picked out on the linked map, which a click removes</note>
+      </notes>
+      <segment>
+        <source>Picked out. Click to remove it.</source>
+        <target>Evidențiat. Faceți clic pentru a-l scoate.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

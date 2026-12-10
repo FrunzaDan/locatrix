@@ -54,6 +54,10 @@ downloads: [web-analytics](web-analytics.md).
   inside each parent place (`parentLevelOf`/`ancestorAt`, groups ≥ `MIN_GROUP_SIZE` 8), `readWithinGroups`: chip "Same
   sign in 18 of 21 counties" when |r| ≥ 0.1 and ≥ 2 groups; one reading sentence only when most groups have the
   opposite sign; each group's r in the chart's CSV. Specs: `correlation-residuals.component.spec.ts`, `e2e/correlation-residuals.spec.ts`.
+- Pick out places (2026-12-10, ADR-0080 amendment, `correlation/linked/`, area `linkedMap`): 2D only; a box drawn on
+  the chart (`lx-scatter-chart` `boxing`/`boxed`, own overlay + `convertToPixel`; Shift adds), above/below the trend
+  (`residualsFromTrend`), highest fifth on X/Y; `selected` fades the other dots; names A–Z, medians picked vs all; a
+  map on demand (blue/grey), a click toggles a place. Kept across indicators, reset by the level; off for sensitive.
 - Wave 19 (Q): theme `hard-questions` („Întrebări dificile”, icon `help` via `THEME_OWN_ICONS`), 11 examples (7 2D, 4 3D
   with a control as Z: money vs need, doctors vs age, hospital distance vs infant mortality, old cars, domestic
   violence, turnout vs transfers, exams vs GDP and pupils per teacher); pointed titles, each with a "places, not

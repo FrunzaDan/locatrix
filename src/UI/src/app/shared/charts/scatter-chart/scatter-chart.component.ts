@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
 import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../export/image-credits';
@@ -76,6 +84,77 @@ export class ScatterChartComponent implements ImageTarget {
   /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
   readonly logX = input(false);
   readonly logY = input(false);
+  /**
+   * Ids of the places picked out (idea 5: the linked map): their dots keep their colour with a ring, the others fade.
+   * Empty or null: no dot is picked out.
+   */
+  readonly selected = input<readonly string[] | null>(null);
+  /** Dragging on the chart draws a box that selects the dots inside it (tooltips are off meanwhile). */
+  readonly boxing = input(false);
+  /** The places inside a box drawn on the chart; `add` when Shift was held. */
+  readonly boxed = output<{ readonly ids: readonly string[]; readonly add: boolean }>();
+
+  /** The box being drawn, in the chart's pixels. */
+  protected readonly box = signal<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  protected readonly boxStyle = computed(() => {
+    const b = this.box();
+    return b
+      ? {
+          left: Math.min(b.x0, b.x1),
+          top: Math.min(b.y0, b.y1),
+          width: Math.abs(b.x1 - b.x0),
+          height: Math.abs(b.y1 - b.y0),
+        }
+      : null;
+  });
+
+  protected boxStart(event: PointerEvent): void {
+    const at = this.local(event);
+    (event.target as Element).setPointerCapture?.(event.pointerId);
+    this.box.set({ x0: at.x, y0: at.y, x1: at.x, y1: at.y });
+  }
+
+  protected boxMove(event: PointerEvent): void {
+    const b = this.box();
+    if (b) {
+      const at = this.local(event);
+      this.box.set({ ...b, x1: at.x, y1: at.y });
+    }
+  }
+
+  protected boxEnd(event: PointerEvent): void {
+    const b = this.box();
+    this.box.set(null);
+    const chart = this.chart();
+    // A click without a drag selects nothing (it would clear the selection by accident).
+    if (!b || !chart || (Math.abs(b.x1 - b.x0) < 4 && Math.abs(b.y1 - b.y0) < 4)) {
+      return;
+    }
+    const left = Math.min(b.x0, b.x1);
+    const right = Math.max(b.x0, b.x1);
+    const top = Math.min(b.y0, b.y1);
+    const bottom = Math.max(b.y0, b.y1);
+    const ids = this.points()
+      .filter((p) => {
+        const at = chart.convertToPixel({ seriesIndex: 0 }, [p.x, p.y]) as unknown;
+        if (!Array.isArray(at)) {
+          return false;
+        }
+        const [px, py] = at as [number, number];
+        return px >= left && px <= right && py >= top && py <= bottom;
+      })
+      .map((p) => p.id);
+    this.boxed.emit({ ids, add: event.shiftKey });
+  }
+
+  protected boxCancel(): void {
+    this.box.set(null);
+  }
+
+  private local(event: PointerEvent): { x: number; y: number } {
+    const rect = (event.currentTarget as Element).getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
 
   protected readonly options = computed<EChartsCoreOption>(() => {
     const x = this.x();
@@ -89,6 +168,8 @@ export class ScatterChartComponent implements ImageTarget {
     const ring = theme === 'dark' ? 'rgba(239, 239, 239, 0.45)' : 'rgba(25, 25, 25, 0.35)';
     const unsizedRing = theme === 'dark' ? 'rgba(239, 239, 239, 0.8)' : 'rgba(25, 25, 25, 0.7)';
     const labelled = new Set(this.labelled());
+    const picked = new Set(this.selected() ?? []);
+    const picking = picked.size > 0;
     const trend = this.trend();
     const logX = this.logX();
     const logY = this.logY();
@@ -214,7 +295,25 @@ export class ScatterChartComponent implements ImageTarget {
                   },
                 }
               : {}),
-            ...(labelled.has(p.id)
+            // Picked out (idea 5): a ring in the main ink on the picked dots, the others faded.
+            ...(picking && picked.has(p.id)
+              ? {
+                  itemStyle: {
+                    ...(p.color ? { color: themedColor(p.color, theme) } : {}),
+                    borderColor: chrome.ink.primary,
+                    borderWidth: 2,
+                    opacity: 1,
+                  },
+                }
+              : picking
+                ? {
+                    itemStyle: {
+                      ...(p.color ? { color: themedColor(p.color, theme) } : {}),
+                      opacity: 0.18,
+                    },
+                  }
+                : {}),
+            ...(labelled.has(p.id) && !(picking && !picked.has(p.id))
               ? {
                   label: {
                     show: true,

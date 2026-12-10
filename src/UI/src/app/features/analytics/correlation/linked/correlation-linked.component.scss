@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hint,
+.status,
+.off {
+  margin: 6px 0 0;
+}
+.medians {
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  th,
+  td {
+    padding: 2px 12px 2px 0;
+    text-align: left;
+  }
+  thead th {
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+  tbody th {
+    font-weight: 400;
+  }
+}
+.names {
+  margin: 8px 0 0;
+  line-height: 1.8;
+  a {
+    // At least 24 px tall: a tap target (WCAG 2.2 target size).
+    display: inline-block;
+    min-height: 24px;
+  }
+}
+.map-fold {
+  margin-top: 10px;
+  > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--lx-accent);
+    border-radius: 4px;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--lx-accent);
+      outline-offset: 2px;
+    }
+  }
+  &[open] .chevron {
+    transform: rotate(180deg);
+  }
+}
+.legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+.swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--lx-border);
+}
+.map {
+  display: block;
+  height: 380px;
+  margin-top: 8px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  overflow: hidden;
+}

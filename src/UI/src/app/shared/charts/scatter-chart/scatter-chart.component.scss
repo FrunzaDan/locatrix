@@ -1,6 +1,22 @@
 :host {
   display: block;
 }
+.frame {
+  position: relative;
+}
 .chart {
   width: 100%;
+}
+// Drawing a box over the chart (idea 5): the layer takes the pointer, so the chart's tooltips rest meanwhile.
+.box-layer {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+.box {
+  position: absolute;
+  border: 1px dashed var(--lx-text);
+  background: color-mix(in srgb, var(--lx-accent) 14%, transparent);
+  pointer-events: none;
 }

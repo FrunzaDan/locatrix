@@ -578,3 +578,11 @@ everywhere", transition animations), then "a bit more info on the overview", the
 - `main` had grown 12 kB from `afterRenderEffect` and `ngModel` in lazy code; both replaced (713.73 → 713.97 kB).
 - Checks: `./build-test.sh --skip-e2e` .NET 2229/2229, web 313 files / 2171 tests; browser tests desktop 300 passed,
   2 skipped, timing 27/27 (two new specs: `explore-top-bottom`, `saved-views`). Choices assumed: roadmap O24.
+
+## Pick out places on the correlation chart (2026-12-10, ADR-0080 amendment)
+
+- Owner: "implement idea 5". Under the 2D chart: draw a box, above/below the trend, highest fifth on X or Y; picked
+  dots ringed, the rest faded; names as links, medians picked vs all; a map on demand where a click adds or removes a
+  place. Off for sensitive data. Box drawn by our own overlay (ECharts' brush resets on each redraw).
+- Checks: `./build-test.sh --skip-e2e` .NET 2229/2229, web 315 files / 2183 tests, initial bundle 713.97 kB (no
+  change); browser tests desktop 302 passed, 2 skipped, timing 27/27 (new spec `correlation-linked`). Choices assumed: roadmap O25.

@@ -1,0 +1,202 @@
+@if (link.allowed()) {
+  <section class="linked" aria-labelledby="corr-linked-heading">
+    <div class="bar">
+      <h3
+        id="corr-linked-heading"
+        i18n="Heading of the tools that pick out places of the correlation chart@@linkedMap.heading"
+      >
+        Pick out places
+      </h3>
+      <div class="buttons" role="group" aria-labelledby="corr-linked-heading">
+        <button
+          matButton="outlined"
+          type="button"
+          [attr.aria-pressed]="link.boxing()"
+          (click)="link.boxing.set(!link.boxing())"
+        >
+          <lx-icon name="pentagon" matButtonIcon />
+          <ng-container
+            i18n="Toggle that lets the reader draw a box on the correlation chart@@linkedMap.box"
+            >Draw a box</ng-container
+          >
+        </button>
+        @if (link.hasTrend()) {
+          <button
+            matButton
+            type="button"
+            (click)="preset('above')"
+            i18n="Picks out the places above the chart's trend line@@linkedMap.preset.above"
+          >
+            Above the trend
+          </button>
+          <button
+            matButton
+            type="button"
+            (click)="preset('below')"
+            i18n="Picks out the places below the chart's trend line@@linkedMap.preset.below"
+          >
+            Below the trend
+          </button>
+        }
+        <button
+          matButton
+          type="button"
+          (click)="preset('topX')"
+          i18n="Picks out the fifth of places with the highest X values@@linkedMap.preset.topX"
+        >
+          Highest fifth on X
+        </button>
+        <button
+          matButton
+          type="button"
+          (click)="preset('topY')"
+          i18n="Picks out the fifth of places with the highest Y values@@linkedMap.preset.topY"
+        >
+          Highest fifth on Y
+        </button>
+        @if (link.summary()) {
+          <button matButton type="button" (click)="link.clear()">
+            <lx-icon name="close" matButtonIcon />
+            <ng-container
+              i18n="
+                Button that clears the places picked out on the correlation chart@@linkedMap.clear"
+              >Clear</ng-container
+            >
+          </button>
+        }
+      </div>
+    </div>
+    @if (link.boxing()) {
+      <p
+        class="hint lx-muted"
+        i18n="Hint while the reader can draw a box on the correlation chart@@linkedMap.boxHint"
+      >
+        Drag on the chart to draw a box around dots. Hold Shift to add to what is picked out. Esc
+        stops.
+      </p>
+    }
+    <p class="status" role="status" aria-live="polite">{{ status() }}</p>
+
+    @if (link.summary(); as s) {
+      <table class="medians">
+        <caption
+          class="lx-visually-hidden"
+          i18n="Caption of the table of medians of the picked places@@linkedMap.medians.caption"
+        >
+          Medians of the places picked out and of all places on the chart
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" i18n="Column of the axis in the medians table@@linkedMap.medians.axis">
+              Median
+            </th>
+            <th
+              scope="col"
+              i18n="Column of the picked places in the medians table@@linkedMap.medians.picked"
+            >
+              Picked out
+            </th>
+            <th scope="col" i18n="Column of all places in the medians table@@linkedMap.medians.all">
+              All places
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{{ xAxis().label }}</th>
+            <td>{{ formatX(s.x.selected) }}</td>
+            <td>{{ formatX(s.x.all) }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ yAxis().label }}</th>
+            <td>{{ formatY(s.y.selected) }}</td>
+            <td>{{ formatY(s.y.all) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="names">
+        @for (p of named().shown; track p.id; let last = $last) {
+          <a [routerLink]="placeCommands(p.id)" [lxPlacePreview]="p.id">{{ p.name }}</a>{{
+            last ? '' : ','
+          }}
+        }
+        @if (moreText()) {
+          {{ moreText() }}
+        }
+      </p>
+    }
+
+    @if (hasBoundaries()) {
+      <details class="map-fold" [open]="link.mapOpen()" (toggle)="toggled($event)">
+        <summary>
+          <lx-icon name="map" [size]="16" />
+          <span
+            i18n="
+              Opens the map of the places picked out on the correlation chart@@linkedMap.summary"
+            >Show them on a map</span
+          >
+          <lx-icon name="expand_more" class="chevron" [size]="16" />
+        </summary>
+        @if (link.mapOpen()) {
+          <ul
+            class="legend"
+            aria-label="Map colours"
+            i18n-aria-label="Accessible name of the linked map's legend@@linkedMap.legend.label"
+          >
+            @for (entry of legend(); track entry.label) {
+              <li>
+                <span class="swatch" [style.background]="entry.color" aria-hidden="true"></span>
+                {{ entry.label }}
+              </li>
+            }
+          </ul>
+          <p
+            class="hint lx-muted"
+            i18n="Under the linked map: clicking a place adds or removes it@@linkedMap.mapHint"
+          >
+            Click a place to pick it out or to remove it; the chart follows.
+          </p>
+          @if (boundariesFailed()) {
+            <p
+              class="lx-muted"
+              role="status"
+              i18n="
+                Shown instead of the linked map when the boundaries could not be
+                loaded@@linkedMap.boundariesFailed"
+            >
+              The boundaries could not be loaded; the names above are the same places.
+            </p>
+          } @else {
+            @defer (on immediate) {
+              <lx-choropleth-map
+                class="map"
+                [boundaries]="boundaries()"
+                [values]="mapValues()"
+                [scale]="mapScale"
+                [bbox]="bbox()"
+                [basemapStyle]="null"
+                [showLegend]="false"
+                [describePlace]="describePlace()"
+                [placeName]="placeName"
+                [attribution]="attribution()"
+                [ariaLabel]="mapLabel()"
+                (entitySelected)="link.toggle($event)"
+              />
+            } @placeholder {
+              <div class="map map-placeholder"></div>
+            }
+          }
+        }
+      </details>
+    }
+  </section>
+} @else if (link.sensitive() && !is3d()) {
+  <p
+    class="off lx-muted"
+    i18n="
+      Under the correlation chart when an axis is sensitive data (ADR-0048), instead of the tools
+      that pick out places@@linkedMap.offSensitive"
+  >
+    Picking out places is off for sensitive data: places are not singled out across the board.
+  </p>
+}

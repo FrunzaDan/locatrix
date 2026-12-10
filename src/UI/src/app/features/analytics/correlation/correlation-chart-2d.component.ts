@@ -3,6 +3,7 @@ import { ScatterChartComponent } from '../../../shared/charts/scatter-chart/scat
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
 import { CorrelationChart } from './correlation-chart.service';
 import { CorrelationExport } from './correlation-export.service';
+import { CorrelationLink } from './linked/correlation-link.service';
 
 /**
  * The 2D scatter of the correlation panel and its image download. Draws the panel's held frame
@@ -19,6 +20,7 @@ import { CorrelationExport } from './correlation-export.service';
 export class CorrelationChart2dComponent {
   private readonly chart = inject(CorrelationChart);
 
+  protected readonly link = inject(CorrelationLink);
   protected readonly chartFrame = this.chart.chartFrame;
   protected readonly holding = this.chart.holding;
   protected readonly imageFooter = inject(CorrelationExport).imageFooter;

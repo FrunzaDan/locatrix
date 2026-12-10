@@ -13,7 +13,11 @@ interface ScatterDatum {
   readonly value: [number, number];
   readonly symbolSize?: number;
   readonly details?: string[];
-  readonly itemStyle?: { readonly borderType?: string };
+  readonly itemStyle?: {
+    readonly borderType?: string;
+    readonly opacity?: number;
+    readonly borderWidth?: number;
+  };
 }
 interface ChartOption {
   readonly xAxis: { readonly type: string };
@@ -142,5 +146,18 @@ describe('ScatterChartComponent', () => {
     } finally {
       vi.stubGlobal('matchMedia', undefined);
     }
+  });
+
+  it('picks out the selected dots with a ring and fades the others (idea 5)', () => {
+    const option = render(points, { selected: ['b'] });
+    const [a, b] = option.series[0].data as ScatterDatum[];
+    expect(a.itemStyle?.opacity).toBe(0.18);
+    expect(b.itemStyle?.opacity).toBe(1);
+    expect(b.itemStyle?.borderWidth).toBe(2);
+  });
+
+  it('fades nothing when nothing is selected', () => {
+    const plain = render(points, { selected: [] }).series[0].data as ScatterDatum[];
+    expect(plain[0].itemStyle?.opacity).toBeUndefined();
   });
 });
