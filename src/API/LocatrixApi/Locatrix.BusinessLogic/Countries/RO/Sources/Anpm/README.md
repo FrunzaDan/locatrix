@@ -2,9 +2,8 @@
 
 ## What it is
 
-The environment agency's air-quality stations and measurements. `AirQualityStationsOverlayBuilder` publishes the
-stations; `AirQualityMeasurements` reads the measurement files and `AirQualitySummaries` computes the yearly values by the EU
-Directive's rules (Annex IV and VII).
+The environment agency's air-quality stations; yearly values computed by the EU Directive's rules (Annex IV and VII)
+in `AirQualitySummaries`.
 
 ## Sources
 
@@ -16,13 +15,13 @@ Overlay `ro-air-quality-stations`.
 
 ## Known source defects
 
-- ANPM's measurement D names people: only station facts are published.
-- E1a: validity 1/2/3; a mean only with 90 % capture; bad or repeated values are reported, never averaged.
-- Ozone (`OzoneOf`): Annex VII 8-hour means and the summer-month rule, not the 90 % rule; times as written (+02:00).
-- CO is in mg.m-3 (`UnitOf`). SO2, CO and benzene use the 90 % rule; `Daily8HourMaxima` serves ozone and CO.
-- BaP, As, Cd, Ni (ng.m-3) and Pb: sampled days only, unsampled days are -1. `SampledSummary` counts valid days per
-  calendar year against the Annex IV time coverage by assessment type.
+- Measurement D names people: only station facts are published.
+- E1a validity 1/2/3; a mean needs 90 % capture; bad or repeated values are reported, never averaged.
+- Ozone: Annex VII 8-hour means and the summer-month rule; times as written (+02:00). CO is mg.m-3. SO2, CO and
+  benzene use the 90 % rule.
+- BaP, As, Cd, Ni (ng.m-3) and Pb: sampled days only, unsampled = -1; valid days counted per year against Annex IV
+  coverage by assessment type.
 
 ## Adding to it
 
-A new pollutant: its unit and rule in `AirQualitySummaries`; the station fields stay in the overlay builder.
+A new pollutant: its unit and rule in `AirQualitySummaries`.

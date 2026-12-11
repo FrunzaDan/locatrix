@@ -2,28 +2,24 @@
 
 ## What it is
 
-Reads Eurostat's JSON-stat API for regional tables (NUTS 2 and NUTS 3) and builds one dataset per spec file of kind
-`eurostat-regional`. `EurostatRegionalBuilder` fetches, `JsonStatReader` parses, `EurostatFlags` turns Eurostat status
-codes into Locatrix flags. Its module class registers the builder and the kind.
+Eurostat's JSON-stat API for NUTS 2 and NUTS 3 tables: `EurostatRegionalBuilder` builds one dataset per spec of kind
+`eurostat-regional`; `JsonStatReader` parses; `EurostatFlags` maps status codes to flags.
 
 ## Sources
 
-- `eurostat` (`eurostat.source.json`) - European Commission, Eurostat - `eurostat-reuse` (commercial use allowed).
+- `eurostat` - European Commission, Eurostat - `eurostat-reuse` (commercial use allowed).
 
 ## Builds
 
-One dataset per spec of kind `eurostat-regional` (19 today, e.g. `ro-gdp-nuts3`, `ro-population-nuts3`,
-`ro-life-expectancy-nuts2`). List them: `grep -l '"kind": "eurostat-regional"' Countries/*/Specs/*/*.json`.
+22 specs of kind `eurostat-regional` (e.g. `ro-gdp-nuts3`, `ro-population-nuts3`, `ro-life-expectancy-nuts2`).
 
 ## Known source defects
 
-- JSON-stat `status` becomes `Observation.Flag`; labels come from `extension.status.label` into
-  `DatasetDraft.FlagLabels`. The publisher lists them in the catalog and warns `source.flag_unknown` for a code without
-  a label (kept, not dropped).
-- Codes the source defines as a series break (`DatasetDraft.SeriesBreakFlags`; Eurostat `b`) get `seriesBreak: true`.
-- Eurostat's employment by sector ends one year before its total, so some shares have no value for the last year (noted
-  in the spec).
+- JSON-stat `status` becomes the flag, labelled from `extension.status.label`; a code without a label is kept and
+  warned (`source.flag_unknown`).
+- Eurostat `b` is a series break (`seriesBreak: true`).
+- Employment by sector ends one year before its total, so some shares lack the last year (noted in the spec).
 
 ## Adding to it
 
-A new table: add a spec file of kind `eurostat-regional` in the country's `Specs/<category>/`. New code needs no folder.
+A new table: a spec file of kind `eurostat-regional`. No code.

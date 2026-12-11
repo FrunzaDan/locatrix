@@ -20,6 +20,3 @@ pointer `data-bundle.json` pins it. `build.sh` and `run.sh` fetch it when the fo
 2. `gh release create data-<version> <dir>/locatrix-data-<version>.tar.gz <dir>/data-bundle.json --title "Data <version>"`.
 3. Put the asset's download URL in the pointer's `url`, copy the pointer to the repo root `data-bundle.json`, commit it.
 4. CI and fresh clones: `tools/data/fetch.sh data-bundle.json` (build.sh and run.sh do it when the data is missing).
-
-Switching (once, 2026-12-05): `git rm -r --cached src/UI/public/data` (the files stay on disk; `.gitignore` already lists
-the folder), then commit with the pointer. History keeps what was committed before.

@@ -26,8 +26,8 @@ asks. (Compacted 2026-12-05; the full note with the request text is in git histo
   (OGL-ROU-1.0, with the C1 sentence). Done 2026-12-02.
 - Values are published unaltered; derived values show their formula (ADR-0012).
 - After the phone call (2026-12-08) the public-institution sources with a blank licence keep "licence not stated" and
-  commercial use "unconfirmed", and their credit adds "public information, reusable with credit (Law 179/2022)": `aep-prezenta`, `mdlpa-local-budgets-site`, `gtfs-tpbi`.
-  CESTRIN and SITUR join the next wave on the same terms.
+  commercial use "unconfirmed", and their credit adds "public information, reusable with credit (Law 179/2022)"
+  (e.g. `aep-prezenta`, `mdlpa-local-budgets-site`, `gtfs-tpbi`, the CESTRIN and SITUR sources).
 
 ## Confirmed by INS by phone (2026-12-08)
 An INS statistician phoned the owner about the reuse request. She said TEMPO-Online is free to use as long as the
@@ -38,8 +38,7 @@ a written reply, store it outside the repo.
 
 ## Sources
 - INS statistician, phone call to the owner, 2026-12-08 (above): the main evidence for the decision.
-- The owner's earlier evidence (2026-12-02): an AI search summary that INS public data may be reused free of charge,
-  commercial use included, with exact citation. It is not a primary source, and the phone call has replaced it.
+- The owner's earlier evidence (2026-12-02), an AI search summary, is not a primary source; the phone call replaced it.
 - INS packages: https://data.gov.ro/api/3/action/package_show?id=baza-de-date-statistice-tempo (verified 2026-12-02).
 - ANOFM licences: https://data.gov.ro/api/3/action/package_search?fq=organization:agentia-nationala-pentru-ocuparea-fortei-de-munca.
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode.en.

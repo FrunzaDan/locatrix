@@ -1,16 +1,14 @@
 # correlation-panel
 
 The Analytics correlation tabs (2D and 3D): `lx-correlation-panel` and its parts. What they show and why:
-`ai_docs/web-correlation.md`. Split by concern in modularity wave M3 (ADR-0062); no behaviour, text or look changed.
+`ai_docs/web-correlation.md`. Split by concern in ADR-0062.
 
 ## Wiring
 
-- `correlation-panel.component`: the inputs (query parameters), the layout, the view states, and the resolved
-  state sent to the page (`stateChange`, with the notices). It provides the services below and calls
-  `CorrelationSelection.connect()` with its inputs; its children inject the services (they live only in this panel).
-- `correlation-model.ts`: shared types (`CorrelationParams`, `AxisKey`, `AxisValues`, `CorrelationPoint`) and helpers.
-
-## Services (one instance per panel, `providers` of the panel)
+- `correlation-panel.component` holds the inputs (query parameters), layout and view states, and sends the resolved
+  state to the page (`stateChange`, with notices). It provides the services below (one instance per panel) and calls
+  `CorrelationSelection.connect()` with its inputs; its children inject them.
+- Shared types and helpers: `correlation-model.ts`.
 
 | Service                | Concern                                                                                   |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
@@ -22,14 +20,12 @@ The Analytics correlation tabs (2D and 3D): `lx-correlation-panel` and its parts
 | `CorrelationNotices`   | why parts of the link were not used                                                       |
 | `CorrelationExport`    | CSV, image footer, residual CSV notes                                                     |
 
-## Children
+## Sub-folders
 
-- `lx-correlation-controls` (axes, options, level), `lx-correlation-cases` (stepper and case box),
-  `lx-correlation-stats` (chips, association, caveats; the host is the `.stats` column).
-- `lx-correlation-chart-2d`, `lx-correlation-chart-3d` (lazy echarts-gl inside `lx-scatter3d-chart`),
-  `lx-correlation-dot-key`, `lx-correlation-extremes`.
-- `lx-correlation-reading` (residuals, reading, lag table, explainer), `lx-correlation-table` (table and CSV).
-- Input-only parts: `lx-correlation-gallery`, `lx-correlation-stat`, `lx-correlation-residuals`.
+- `linked/`: "Pick out places" under the 2D chart (`CorrelationLink`: box, above/below trend, highest fifth, map
+  clicks). Kept across indicator changes, cleared on a level change; off for 3D and for sensitive data (ADR-0048).
+- `matrix/`: the matrix of many pairs on the 2D tab (`cview` in the URL, owned by the page; `MatrixModel`: at most 12
+  indicators, a level and a year).
 
-Specs: the panel is tested through Analytics (`analytics/*.spec.ts`) and the e2e specs `correlation-*`,
-`analytics-*`, `image-export`; texts in `correlation-texts.ts`, `gallery-texts.ts`, `residual-texts.ts`.
+Specs: through Analytics (`analytics/*.spec.ts`) and e2e `correlation-*`, `analytics-*`, `image-export`. Texts:
+`correlation-texts.ts`, `gallery-texts.ts`, `residual-texts.ts`, `matrix/matrix-texts.ts`.

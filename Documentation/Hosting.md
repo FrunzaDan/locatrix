@@ -18,7 +18,7 @@ This page lists what the host must do, how to check it, and sample configuration
 | A missing file with an extension (data, JS, tiles) is a 404, not the index page | A missing artifact must fail loudly |
 | Range requests answer 206 with `Content-Range` | PMTiles archives are read by byte range (ADR-0016) |
 | `.pmtiles` is never compressed by the host | Range on compressed bytes breaks |
-| `catalog.json`, JS and CSS are compressed (br or gzip) | Size: `catalog.json` is about 1.8 MB |
+| `catalog.json`, JS and CSS are compressed (br or gzip) | Size: `catalog.json` is about 0.8 MB |
 | Hashed JS/CSS: `Cache-Control: public, max-age=31536000, immutable` | The file name changes with the content |
 | `index.html` files: `Cache-Control: no-cache` | They name the hashed files |
 | Data files (`data/**`, the basemap): `Cache-Control: no-cache` (revalidate with the ETag) | Their names are not versioned (the version is inside the file, `ai_docs/database.md`), so a long lifetime would serve stale data. Versioned names would need the app to change |

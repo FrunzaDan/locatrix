@@ -1,22 +1,19 @@
-# Pipeline steps made from packs and builders (ADR-0059)
+# Core/Pipeline/Steps: steps made from packs and builders (ADR-0059)
 
-The runner (`../PipelineRunner.cs`) makes these steps from the registered country packs and builders, sorts every step
-by `PipelinePhase` and runs the phases in order. Each implements `IPipelineStep`; what they share (keep or run by
-fingerprint, a throw failing the step only, publishing a dataset, the report entry) is in `../StepExecutor.cs`, and the
-run's state (previous build, geographies, boundary levels, datasets, overlays, place files) in `../StepContext.cs`.
+`../PipelineRunner.cs` makes these steps, sorts them by `PipelinePhase` and runs the phases in order. Shared step
+logic (keep or run by fingerprint, a throw fails the step only, publishing, report entry) is in `../StepExecutor.cs`;
+run state in `../StepContext.cs`.
 
 | Step | Phase | One per | Not selected (`--only`) |
 |---|---|---|---|
 | `GeographyStep` | Geography | pack | always runs; a failure stops the build |
 | `BoundaryLevelStep` | Boundaries | pack and level | always considered; kept by `BoundaryInputs` |
-| `DatasetStep` | Datasets | `IDatasetBuilder` | skipped; its entry is carried over after Derived |
+| `DatasetStep` | Datasets | `IDatasetBuilder` | skipped; entry carried over after Derived |
 | `OverlayStep` | Overlays | `IOverlayBuilder` | skipped; carried over after Derived |
-| `DerivedStep` | Derived | `IDerivedDatasetBuilder` (build order) | skipped unless a dependent; carried over |
-| `PlacesStep` | Places | pack (calls the `IPlaceFilesWriter`) | its report step is carried |
+| `DerivedStep` | Derived | `IDerivedDatasetBuilder` | skipped unless a dependent; carried over |
+| `PlacesStep` | Places | pack (`IPlaceFilesWriter`) | report entry carried |
 | `CatalogTextsStep` | CatalogTexts | run | always runs |
 
-Steps with their own module (`Products/Checks/ChecksStep.cs`, `Products/Links/LinksStep.cs`,
-`Countries/RO/Sources/Parliament/RepresentationStep.cs`, `Countries/RO/Sources/Infofer/TimetablesStep.cs`) are
-registered as `IPipelineStep` services by their module's `Register` (`Core/Modules`) and use
-`StepExecutor.KeepOrRunAsync`. A new step of that kind: implement `IPipelineStep`, register it in its module.
-Each step's code hash is its module's (`StepCode.HashOf`: the builder's or step's type gives the module). Map: `ai_docs/modules.md`.
+Module steps (`ChecksStep`, `LinksStep`, `RepresentationStep`, `TimetablesStep`, ...) are `IPipelineStep` services
+registered by their module and use `StepExecutor.KeepOrRunAsync`. Each step's code hash is its module's
+(`StepCode.HashOf`).

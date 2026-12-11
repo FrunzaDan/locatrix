@@ -2,8 +2,7 @@
 
 ## What it is
 
-Hospital beds and health units per county from the health ministry and INSP workbooks (.xls and .xlsx), using
-`Sources/Ckan` `CountySeries`. `HospitalBedsCountyBuilder` and `HealthUnitsHistoryBuilder` build them.
+Hospital beds and health units per county from health ministry and INSP workbooks (`CountySeries`).
 
 ## Sources
 
@@ -12,15 +11,14 @@ Hospital beds and health units per county from the health ministry and INSP work
 
 ## Builds
 
-`ro-ms-hospital-beds-county`, `ro-health-units-history`; ratio `ro-ms-hospital-beds-per-1000` in `Products/Ratios`.
+`ro-ms-hospital-beds-county`, `ro-health-units-history`; ratio `ro-ms-hospital-beds-per-1000`.
 
 ## Known source defects
 
-- 2020-2022 beds come from INSP's `unitati-cu-paturi` workbook: three year blocks (`YearBlocks`).
-- Yearbook signs follow INS's legend (`HealthUnitsHistoryBuilder.Signs`): "-" not applicable, "..." not available. They
-  are no value, never 0, and reported per sign.
-- Ratios come in pairs (per resident and per inhabitant by domicile); see [Sources/Ckan](../../../../Sources/Ckan/README.md).
+- 2020-2022 beds come from INSP's `unitati-cu-paturi` workbook in three year blocks.
+- Yearbook signs: "-" not applicable, "..." not available: no value, never 0, reported per sign.
+- Ratios come in pairs; see [Ckan](../../../../Sources/Ckan/README.md).
 
 ## Adding to it
 
-A new year: `CountySeries` finds the package; a new layout: a block rule in the builder.
+A new layout: a block rule in the builder.

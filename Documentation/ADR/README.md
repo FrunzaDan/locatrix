@@ -1,88 +1,87 @@
 # Architecture Decision Records
 
-Paths moved by ADR-0059 (2026-12-06): ADRs written before it name the old backend folders (`Datasets/`, `Overlays/`,
-`Derived/`, `Places/`, `Pipeline/`, `Publishing/`, …). The current place of each module is in `ai_docs/modules.md`.
+Format: Status, Context, Decision, Consequences; later changes as dated amendments. ADRs are never renumbered or
+deleted (ids are cited in code). Paths in ADRs before ADR-0059 (2026-12-06) name the old folders; the current place of
+each module is in `ai_docs/modules.md`. There is no ADR-0067.
 
-| ADR | Title | Status |
+| ADR | Decision | Status |
 |---|---|---|
-| [0001](0001-staged-architecture-static-data-pipeline.md) | Staged architecture: .NET data pipeline + static artifacts first, API + PostGIS later | Accepted |
-| [0002](0002-dotnet-for-data-processing.md) | .NET 10 for data processing (no Python) | Accepted |
-| [0003](0003-canonical-geographic-identifiers.md) | Canonical geographic identifiers (NUTS / LAU / SIRUTA crosswalk) | Accepted |
-| [0004](0004-boundary-data-source.md) | ANCPI-derived boundaries; GISCO not used in production | Accepted |
-| [0005](0005-ui-component-library-primeng.md) | PrimeNG as UI component library | Superseded by 0010 |
-| [0006](0006-maplibre-for-maps.md) | MapLibre GL JS for maps, OpenFreeMap basemap | Accepted |
+| [0001](0001-staged-architecture-static-data-pipeline.md) | Static data pipeline first; API + PostGIS at explicit triggers | Accepted |
+| [0002](0002-dotnet-for-data-processing.md) | .NET 10 for data processing, no Python | Accepted |
+| [0003](0003-canonical-geographic-identifiers.md) | Canonical geographic ids (NUTS / LAU / SIRUTA crosswalk) | Accepted |
+| [0004](0004-boundary-data-source.md) | ANCPI-derived boundaries; GISCO never published | Accepted |
+| [0005](0005-ui-component-library-primeng.md) | PrimeNG as UI library | Superseded by 0010 |
+| [0006](0006-maplibre-for-maps.md) | MapLibre GL JS for maps | Accepted |
 | [0007](0007-echarts-for-charts.md) | Apache ECharts for charts | Accepted |
 | [0008](0008-signals-no-ngrx.md) | Angular Signals + RxJS, no NgRx | Accepted |
-| [0009](0009-published-artifact-contract.md) | Versioned published artifact contract | Accepted |
+| [0009](0009-published-artifact-contract.md) | Versioned published artifact contract (flags, yearly parts, credits) | Accepted |
 | [0010](0010-angular-material-instead-of-primeng.md) | Angular Material + CDK instead of PrimeNG (licensing) | Accepted |
-| [0011](0011-uat-boundaries-from-ancpi-feature-service.md) | Municipality (UAT) boundaries from the ANCPI feature service, simplified as a coverage | Accepted |
-| [0012](0012-derived-datasets.md) | Derived datasets (ratios) computed from published datasets | Accepted |
-| [0013](0013-map-overlays.md) | Map overlays (stations, events, areas) as a second artifact type | Accepted |
-| [0014](0014-sibling-repository-layout.md) | Repository layout and layering of the sibling repositories | Accepted |
-| [0015](0015-better-or-worse-colours.md) | Map colours say better or worse than the national value | Accepted |
-| [0016](0016-vector-tiles-pmtiles.md) | Vector tiles as PMTiles archives, written by the .NET pipeline | Accepted |
-| [0017](0017-filegdb-reader-risk-zones.md) | Read the IGSU natural risk zones (Esri FileGDB) with a minimal .NET reader | Accepted (owner, 2026-12-02) |
-| [0018](0018-openstreetmap-odbl-artifacts.md) | OpenStreetMap data as a separate ODbL artifact (own PBF reader, artifact `licence`) | Accepted (owner, 2026-12-02) |
-| [0019](0019-self-hosted-basemap.md) | Self-hosted basemap (Protomaps extract in .NET), host set by configuration | Accepted (owner, 2026-12-02) |
-| [0020](0020-publishing-aggregates-of-personal-records.md) | Publishing aggregates of personal records (totals only, 10-candidate threshold, secondary suppression) | Accepted (owner, 2026-12-03) |
-| [0021](0021-local-budget-execution.md) | Local budget execution: per-year layouts, CC BY / OGL editions, ROL→RON, line ids, UAT vs county council, cited renames | Accepted (owner, 2026-12-03) |
-| [0022](0022-population-grid-per-uat.md) | Census population grid per municipality and as a map layer: EPSG:3035 in .NET, border cells shared by area, EU density thresholds only, ordered (neutral) classes | Accepted (2026-12-03) |
-| [0023](0023-uat-ids-from-siruta-code-former-ids.md) | UAT ids built from the SIRUTA code (not the LAU column); former ids kept on the entity (`formerIds`) so old links open their place | Accepted (2026-12-03) |
-| [0024](0024-keyboard-and-screen-reader-maps.md) | Keyboard and screen reader use of the maps: canvas as one tab stop, Enter / N / P keys, live region, table alternatives; amended 2026-12-04: one key list, "Map keys" help and `?` | Accepted (2026-12-03) |
-| [0025](0025-download-credits.md) | Credits in every download: table first then `#` note rows in CSVs, top-level credit members in JSON/GeoJSON, own licence first, same disclaimer text; amended 2026-12-04: the published observation files, yearly parts and overlay GeoJSON carry the same members (English) | Accepted (2026-12-03) |
-| [0026](0026-localisation.md) | Localisation: compile-time `$localize`, one build per language (`/en/`, `/ro/`), XLIFF 2 per area, data served once, root page for `/` and old links, locale formats, map labels per language | Accepted (owner, 2026-12-03) |
-| [0027](0027-coverage-gap-flags.md) | Coverage gaps ("none mapped in OpenStreetMap"): the 0 is kept with a catalog flag marked `coverageGap`, carried to named ratios, left out of colour classes and ranks, drawn hatched | Accepted (2026-12-03) |
-| [0028](0028-three-indicator-correlation.md) | Correlation (2D) and (3D) tabs sharing `x/y/level`, `z/zperiod` for the third indicator, a written reading (trend, R², ρ, influential places, partial r), echarts-gl from its dist bundle on its own ECharts instance, lazy, WebGL fallback | Accepted (2026-12-03) |
-| [0029](0029-catalog-texts-per-language.md) | Catalog texts per language: one translation table (`catalog.texts`, keyed by the English) written by the pipeline from embedded configuration (exact texts and patterns, origin marked), applied when the app loads the catalog; level plurals and counts, categories and featured indicators in the catalog | Accepted (2026-12-03) |
-| [0030](0030-values-computed-in-the-browser.md) | Values computed in the browser (now the % change between two periods): published inputs only, a fixed formula, marked "computed" in label, tooltip, reading and CSV (inputs, formula, periods), input flags carried, places left out counted; amendment: change maps, per capita, per km², fixed scale when playing | Accepted (owner, 2026-12-04; amended 2026-12-04) |
-| [0031](0031-dataset-spec-files.md) | Datasets of a known kind (TEMPO locality matrix, Eurostat regional table, ratio; OSM count via ADR-0036; TEMPO county matrix and point count, wave 14 amendment) are JSON spec files in `Countries/<CC>/Specs/<category>/`, one generic builder per `kind`, read strictly and checked at start-up (a bad file stops the build before any download), named period rules, Romanian inline next to the English, a JSON Schema for editors | Accepted (owner, 2026-12-04) |
-| [0032](0032-country-packs.md) | Country packs: `ICountryPack` per country (geography loader, aliases, boundary sources, level words, featured, categories, catalog entry, spec and translation folders) in `Countries/<CC>/`; the pipeline loops over the packs and names no country | Accepted (2026-12-04) |
-| [0033](0033-artifact-json-schemas.md) | One machine-checked artifact contract: JSON Schemas in `schema/` generated from `Locatrix.Domain` (`locatrix schema`, hand-written parts for rows, credits, GeoJSON), every published file validated in the .NET tests, TypeScript types generated from the schemas and the hand-written interfaces checked against them at compile time | Accepted (2026-12-04) |
-| [0034](0034-dependents-freshness-streaming.md) | Builds: `--only` rebuilds the derived datasets that read the ids (transitively; `--no-dependents`), boundaries kept when code, geography and source files hash the same, `build --changed[=strict]` from the sources' own dates (CKAN, Eurostat, TEMPO, Last-Modified; unknown rebuilds unless strict) recorded in the build report only, streaming raw store with an idle timeout; amended 2026-12-04: `changelog.json` (added/changed/removed per build, seeded from the version dates), "Last changed"/"Last checked" and the dashboard's "Recently changed" | Accepted (2026-12-04) |
-| [0035](0035-development-regions-nuts2.md) | Development regions (NUTS 2) as a third boundary level: entities from the counties' NUTS codes, polygons dissolved from the simplified county coverage (no new source), Eurostat specs with per-indicator `filters` and `allowNegative`; the app keeps the two finest levels as the drill-down pair and maps coarser levels where a dataset has values | Accepted (2026-12-04) |
-| [0036](0036-osm-counts-and-distance.md) | OpenStreetMap counts as `osm-count` spec files (tags declared, nested elements merged on request), facility point layers, and the population-weighted straight-line distance from the census grid to the nearest hospital and pharmacy (not travel time; ODbL) | Accepted (2026-12-04) |
-| [0037](0037-place-files.md) | Place files: `places/<CC>/<level>/<id>.json` per place with every dataset's series, each indicator's latest value with rank (direction, gaps out, ties share), percentile, population-band rank, country value and peers' mean, neighbours and missing datasets; a pipeline step that is a dependent of every dataset (amends ADR-0009) | Accepted (2026-12-04; 449 MB, committed with the data) |
-| [0038](0038-step-fingerprints-and-flood-cache.md) | Step fingerprints: every step records the hash of its code group (compile-time file hashes), geography, spec, input dataset versions and cached source files; a plain `build` keeps unchanged steps (`keptSince`), `--force` runs all, rare steps (flood, protected areas) decided by their package under `--changed`; the flood analysis cached on disk under `data/raw` keyed by its own code, the zip and the geography (amends ADR-0034, ADR-0017) | Accepted (2026-12-04) |
-| [0039](0039-data-bundle.md) | Data bundle outside git: `public/data` as one reproducible `.tar.gz` per build (release asset first, object storage as the alternative) with a committed pointer (`data-bundle.json`: SHA-256, size, file count, URL), `tools/data/` pack, fetch and refresh scripts, the owner's switch steps, tests on the fetched bundle | Accepted (owner, 2026-12-05; code side switched) |
-| [0040](0040-dark-mode.md) | Dark mode: theme from `color-scheme` (M3 `theme-type: color-scheme`, `--lx-*` `light-dark()` pairs, `data-theme` on `<html>` set before first paint, print light); `ThemeService` (system/light/dark in `localStorage` `lx-theme`, embed `theme=`), `COLOR_THEME` for drawing code; dark palette sets ≥ 3:1 on #191919, drawn through `themedColor`; basemap dark flavors | Accepted (owner, 2026-12-04) |
-| [0041](0041-indicator-kind-observed-modelled.md) | Indicator kind: optional `kind` (observed / modelled) and `scenario` on each indicator; modelled values ranked only within their scenario and period, left out of movers, KPIs and stand-outs, no % change, default period the one holding the build year, labelled "Modelled (scenario)" everywhere | Accepted (owner, 2026-12-04, wave 13); amended 2026-12-04 (wave 15): the model band (`band`) |
-| [0042](0042-two-source-checks.md) | Two-source checks: declared per country (`checks.json`), a `checks` step that is a dependent of its inputs, findings in `checks.json` and the build report (b-above-a, a-only, b-only, summary), shown on Data operations and a dashboard tile, never as a value or rank | Accepted (owner, 2026-12-04, wave 13) |
-| [0043](0043-scenes-as-content.md) | God's Eye scenes as country content: `scenes.json` per pack with a structured view and ask-only texts, every id checked by the build (bad scenes left out and reported), published as `catalog.scenes` | Accepted (owner, 2026-12-04, wave 13) |
-| [0044](0044-catalog-split.md) | Catalog split: compact core `catalog.json` (`schemaVersion` 2; 3 since wave 14), `catalog-details.json` on demand, `catalog-texts/<lang>.json` + `<lang>.details.json` per language; targets ≤ 40 % (English) and ≤ 55 % (Romanian) of today's gzip bytes; amended after wave 13: indicator descriptions move to the details; amended for wave 15: a descriptions file per language for Explore | Accepted (owner, 2026-12-04, wave 13; amendment: owner's "go with your recommendations") |
-| [0045](0045-point-counts-and-overlay-kinds.md) | Point counts per place (`point-count` spec over a published overlay, per year, declared filters, zero rule `none-recorded` or `coverage-gap`), overlays by year (`OverlayInfo.Time`, `otime=`), line overlays (`OverlayGeometry.Line`) | Accepted (owner, 2026-12-04, as implemented in wave 14) |
-| [0046](0046-public-money-and-name-matching.md) | Public money that is not spending: `moneyBasis` (allocated, contracted, paid, executed) on every money indicator with its caveat, cumulative lists as dated snapshots, never summed across bases; one country-pack matcher (county + name + type, villages rolled up, CUI via the MF list) reporting every non-exact match | Proposed (2026-12-04, wave 15) |
-| [0047](0047-category-hierarchy.md) | Category hierarchy: optional `parent` (one level) and `aliases` on categories; new ids public-money, climate, hazards, land, heritage, society, civic, safety; the moves; `administration` becomes an alias (amends ADR-0029) | Proposed (2026-12-04, wave 15) |
-| [0048](0048-sensitive-indicators.md) | Sensitive indicators (`sensitivity`: identity, civic, justice): neutral colours, no direction, ranks, movers or stand-outs, fixed notes, never combined with party data; category values (`categories`); parts of a whole (`partOf`, full bars); county-only values on UAT pages labelled; the elected officials' record artifact (`representation/<CC>.json`, no personal details) | Proposed (2026-12-04, wave 15) |
-| [0049](0049-large-source-files.md) | Large source files: read only as streams, resumed downloads, reduced tables cached under `data/raw/_computed` by SHA-256 and code hash, attributes only when the place code is per row (APIA), big raw files listed in the report (amends ADR-0038) | Accepted as implemented (wave 15, L) |
-| [0050](0050-live-layers-in-a-static-site.md) | Live layers in a static site: browser-direct only when CORS-open, keyless and display allowed (USGS quakes first), `catalog.live[]`, never a published value, chip and states, polling and battery rules, History/Now | Proposed (2026-12-05, wave 16) |
-| [0051](0051-scheduled-movement-from-timetables.md) | Scheduled movement from published timetables: `timetables/<CC>.json`, a 24 h clock on straight dashed segments, next departures, never called live | Proposed (2026-12-05, wave 16) |
-| [0052](0052-webcam-discovery.md) | Webcam discovery and health check: design and a discovery report only this wave | Proposed (2026-12-05, wave 16) |
-| [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger; M2 trigger 3 reworded (proposal for the owner) | Proposed (2026-12-05, wave 16) |
-| [0054](0054-static-gtfs-per-uat.md) | Static GTFS as a spec kind: feeds listed in a spec, stops placed in UATs, stops, routes and weekday departures per UAT; no feed = no data | Proposed (2026-12-05, plan 05b) |
-| [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files: sums, ranges, coverage, repeated periods; warnings by default; amended wave 21: code builders declare checks (`IDeclaresChecks`), `gtfs-static` and `points` have them | Proposed (2026-12-05, plan 05b) |
-| [0056](0056-sources-links-and-collapsible-navigation.md) | A source line (`lx-source-chip`) and links onward (`utils/app-links.ts`) on every value; a collapsible icon-rail sidebar remembered in `localStorage` | Proposed (2026-12-05, plan 05c) |
-| [0057](0057-indicator-concepts-and-cited-references.md) | Indicator `concept` (population, area) so value views find denominators in the catalog; a cited `reference` (target or limit) maps compare with, amber before it applies | Proposed (2026-12-05, wave 18) |
-| [0058](0058-links-found-by-the-build.md) | Links found by the build: every allowed indicator pair per level tested, the strongest published in `links.json` with partial ρ under size and wealth controls and a within-group sign check | Proposed (2026-12-06, wave 19) |
-| [0059](0059-pipeline-modules-and-vertical-slices.md) | Pipeline modules: provider folders as vertical slices, a country-neutral `Core/`, `IPipelineModule` and `IPipelineStep`, code hash per module, boundaries as ratchet architecture tests (no country outside its pack, ≤ 600 lines) | Accepted (owner, 2026-12-06) |
-| [0060](0060-spec-kind-registry-and-sources-as-data.md) | Spec-kind registry (`ISpecKind`, `SpecFileChecker`, no default kind) and sources as `*.source.json` data files | Accepted (owner, 2026-12-06) |
-| [0061](0061-generic-table-and-points-kinds.md) | Generic `table` and `points` spec kinds for new data without code, with a closed schema (no expressions or joins; R-14) | Accepted (owner, 2026-12-06) |
-| [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders (`core/`, `shared/`, `features/`) and import boundaries and file size enforced by ESLint | Accepted (owner, 2026-12-06) |
-| [0063](0063-artifact-contract-v4.md) | Contract v4: geo codes as scheme/value, `schemaVersion` on every artifact, `<cc>-` ids with `formerIds`, country content published as data | Accepted (owner, 2026-12-06) |
-| [0064](0064-data-partitioning-measured.md) | Data partitioning measured: place files stay whole, one bundle; revisit triggers | Accepted (main session under the owner's go, 2026-12-06) |
-| [0065](0065-contract-v4-amended-before-release.md) | Contract v4 amended before release: example texts per language, no catalog `featured` (content KPIs instead) | Proposed (2026-12-06, wave 20) |
-| [0066](0066-twins-places-that-started-alike.md) | Twins: a build step finds each place's nearest places at a start year on a pack-declared basis; the place page shows their paths | Proposed (2026-12-06, wave 20b) |
-| [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM daily climate grids (NetCDF-4/HDF5, 198 files, ~5–7 GB) read with the managed MIT reader PureHDF after a one-year spike, reduced to yearly per-UAT values | Accepted (wave 21 C, 2026-12-07: spike passed, `ro-climate-uat` built) |
-| [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT from the 100 m raster (own minimal GeoTIFF reader or LibTiff.NET), once the EEA services answer again (503) | Proposed (2026-12-06, wave 20b) |
-| [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a released contract version: optional, absence = none, same `schemaVersion`; first use the Gaps examples | Accepted (owner's go for wave 22, 2026-12-07) |
-| [0071](0071-build-speed-cache-keys-keep-and-comment-insensitive-hashes.md) | Build speed: compute caches keyed by analysis version, own files and used packages (golden tests); `build --keep`; comment-insensitive code hashes | Proposed (2026-12-07, wave 22) |
-| [0072](0072-tiered-e2e-gate.md) | Tiered e2e gate: smoke + affected (data via `changelog.json`) by default, `--full` before a release or deploy | Proposed (2026-12-07, wave 22) |
-| [0073](0073-gods-eye-console.md) | God's Eye as a console: map bounds and pointer outputs, counts in view, view summary, grouped layer rows, status strip, command box, nearby from a feature | Proposed (2026-12-07, wave A) |
-| [0074](0074-gods-eye-time-transit-follow.md) | God's Eye time: one timeline bar, an event feed, scheduled city transit (`transit/<CC>/`), following a vehicle with smooth motion (amends ADR-0051) | Proposed (2026-12-07, wave B) |
-| [0075](0075-gods-eye-area-pins-analyst.md) | God's Eye area and analyst: area report, measure, watch list (`pins=`), analyst questions in the command box, a search index of overlay features (`search/<CC>/`) | Proposed (2026-12-07, wave C) |
-| [0076](0076-road-lines-and-registers-counted-per-place.md) | Road lines measured per place (CESTRIN road programme: overlay, km per county and UAT) and register lists counted per place (SITUR: counts only, no names) | Proposed (2026-12-08, wave 23) |
-| [0077](0077-business-registers-counted-per-place.md) | Business registers counted per place: ONRC trade register (registrations, states, age, foreign parent; closures from yearly snapshots), MF statements placed by ANAF seats, INS/Eurostat reference tables; counts and sums only, DPIA in Research 13 | Proposed (2026-12-09, wave 24) |
-| [0078](0078-place-page-tabs-and-overview.md) | Place page split into tabs named in the address (`?tab=`), an Overview first (map, key values by stated rules, where it ranks, trend); every panel in the page, inactive ones hidden | Proposed (2026-12-09) |
-| [0079](0079-ux-waves-3-to-5-joined-up-pages.md) | UX waves 3–5: dataset page tabs and Overview, category pages with small maps, place previews, search as a command palette; then county small maps, two places side by side, time on the Overview map, phone polish, My places; then page transitions | Proposed (2026-12-09) |
-| [0080](0080-ux-waves-6-7-context-explore-share.md) | UX waves 6–7: a place among all places and what changed on the Overview, a swipe map in Explore; breaks and gaps on every series, find places by conditions, a share card and chart embeds | Proposed (2026-12-10) |
-
-Template: Context → Options → Decision → Consequences.
+| [0011](0011-uat-boundaries-from-ancpi-feature-service.md) | UAT boundaries from the ANCPI feature service, simplified as a coverage | Accepted |
+| [0012](0012-derived-datasets.md) | Derived datasets (ratios) from published datasets | Accepted |
+| [0013](0013-map-overlays.md) | Map overlays as a second artifact type | Accepted |
+| [0014](0014-sibling-repository-layout.md) | Repository layout shared with the sibling repositories | Accepted |
+| [0015](0015-better-or-worse-colours.md) | Map colours say better or worse than a reference | Accepted |
+| [0016](0016-vector-tiles-pmtiles.md) | Vector tiles as PMTiles, written in .NET | Accepted |
+| [0017](0017-filegdb-reader-risk-zones.md) | Own minimal FileGDB reader for the IGSU risk zones | Accepted |
+| [0018](0018-openstreetmap-odbl-artifacts.md) | OpenStreetMap data as separate ODbL artifacts | Accepted |
+| [0019](0019-self-hosted-basemap.md) | Self-hosted basemap (Protomaps extract), host by configuration | Accepted |
+| [0020](0020-publishing-aggregates-of-personal-records.md) | Aggregates of personal records: totals only, minimum 10, secondary suppression | Accepted |
+| [0021](0021-local-budget-execution.md) | Local budget execution: layouts per year, ROL→RON, cited renames | Accepted |
+| [0022](0022-population-grid-per-uat.md) | Census population grid per UAT (EPSG:3035, cells shared by area) | Accepted |
+| [0023](0023-uat-ids-from-siruta-code-former-ids.md) | UAT ids from the SIRUTA code; `formerIds` keep old links | Accepted |
+| [0024](0024-keyboard-and-screen-reader-maps.md) | Keyboard and screen reader use of the maps | Accepted |
+| [0025](0025-download-credits.md) | Credits in every download and published file | Accepted |
+| [0026](0026-localisation.md) | Localisation: compile-time `$localize`, one build per language, data once | Accepted |
+| [0027](0027-coverage-gap-flags.md) | Coverage-gap flags ("none mapped") kept out of classes and ranks | Accepted |
+| [0028](0028-three-indicator-correlation.md) | Correlation 2D/3D tabs, written reading, echarts-gl | Accepted |
+| [0029](0029-catalog-texts-per-language.md) | Catalog texts per language in one translation table | Accepted |
+| [0030](0030-values-computed-in-the-browser.md) | Values computed in the browser, always marked "computed" | Accepted |
+| [0031](0031-dataset-spec-files.md) | Datasets of a known kind as JSON spec files, checked at start-up | Accepted |
+| [0032](0032-country-packs.md) | Country packs (`ICountryPack`); generic code names no country | Accepted |
+| [0033](0033-artifact-json-schemas.md) | JSON Schemas generated from Locatrix.Domain, every file validated | Accepted |
+| [0034](0034-dependents-freshness-streaming.md) | Dependents, `build --changed`, streaming raw store, changelog | Accepted |
+| [0035](0035-development-regions-nuts2.md) | Development regions (NUTS 2) dissolved from counties | Accepted |
+| [0036](0036-osm-counts-and-distance.md) | `osm-count` specs, facility layers, straight-line distance to care | Accepted |
+| [0037](0037-place-files.md) | One place file per place with series and ranks | Accepted |
+| [0038](0038-step-fingerprints-and-flood-cache.md) | Step fingerprints keep unchanged steps; flood analysis cached | Accepted |
+| [0039](0039-data-bundle.md) | Data bundle outside git (release asset + pointer) | Accepted |
+| [0040](0040-dark-mode.md) | Dark mode via `color-scheme` and themed palette | Accepted |
+| [0041](0041-indicator-kind-observed-modelled.md) | Indicator kind: observed or modelled, scenarios | Accepted |
+| [0042](0042-two-source-checks.md) | Two-source checks, never shown as values | Accepted |
+| [0043](0043-scenes-as-content.md) | God's Eye scenes as country content | Accepted |
+| [0044](0044-catalog-split.md) | Catalog split: core, texts per language, details on demand | Accepted |
+| [0045](0045-point-counts-and-overlay-kinds.md) | Point counts per place, overlays by year, line overlays | Accepted |
+| [0046](0046-public-money-and-name-matching.md) | Public money bases (`moneyBasis`); one name/CUI matcher | Proposed |
+| [0047](0047-category-hierarchy.md) | Category hierarchy and aliases | Proposed |
+| [0048](0048-sensitive-indicators.md) | Sensitive indicators, category values, parts of a whole | Proposed |
+| [0049](0049-large-source-files.md) | Large source files streamed, reduced once, cached | Accepted |
+| [0050](0050-live-layers-in-a-static-site.md) | Live layers in a static site (browser-direct only) | Proposed |
+| [0051](0051-scheduled-movement-from-timetables.md) | Scheduled movement from published timetables | Proposed |
+| [0052](0052-webcam-discovery.md) | Webcam discovery and health check (design only) | Proposed |
+| [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger | Proposed |
+| [0054](0054-static-gtfs-per-uat.md) | Static GTFS as a spec kind, counted per UAT | Proposed |
+| [0055](0055-declared-checks-in-spec-files.md) | Declared checks in spec files | Proposed |
+| [0056](0056-sources-links-and-collapsible-navigation.md) | A source and a link onward on every value; collapsible sidebar | Proposed |
+| [0057](0057-indicator-concepts-and-cited-references.md) | Indicator concepts and cited reference values | Proposed |
+| [0058](0058-links-found-by-the-build.md) | Links between indicators found by the build | Proposed |
+| [0059](0059-pipeline-modules-and-vertical-slices.md) | Pipeline modules as vertical slices, country-neutral Core | Accepted |
+| [0060](0060-spec-kind-registry-and-sources-as-data.md) | Spec-kind registry; sources as data files | Accepted |
+| [0061](0061-generic-table-and-points-kinds.md) | Generic `table` and `points` spec kinds | Accepted |
+| [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders and import boundaries (ESLint) | Accepted |
+| [0063](0063-artifact-contract-v4.md) | Artifact contract v4 | Accepted |
+| [0064](0064-data-partitioning-measured.md) | Data partitioning measured, not adopted | Accepted |
+| [0065](0065-contract-v4-amended-before-release.md) | Contract v4 amended before release | Proposed |
+| [0066](0066-twins-places-that-started-alike.md) | Twins: places that started alike | Proposed |
+| [0068](0068-netcdf-reader-anm-climate-grids.md) | ANM climate grids (NetCDF-4) via PureHDF, per UAT | Accepted |
+| [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT | Proposed |
+| [0070](0070-additive-optional-members-within-a-contract-version.md) | Additive optional members within a contract version | Accepted |
+| [0071](0071-build-speed-cache-keys-keep-and-comment-insensitive-hashes.md) | Build speed: cache keys, `--keep`, comment-insensitive hashes | Proposed |
+| [0072](0072-tiered-e2e-gate.md) | Tiered e2e gate: smoke + affected, full before release | Proposed |
+| [0073](0073-gods-eye-console.md) | God's Eye as a console | Proposed |
+| [0074](0074-gods-eye-time-transit-follow.md) | God's Eye time, transit, following a vehicle | Proposed |
+| [0075](0075-gods-eye-area-pins-analyst.md) | God's Eye area report, pins, analyst questions | Proposed |
+| [0076](0076-road-lines-and-registers-counted-per-place.md) | Road lines and register lists counted per place | Proposed |
+| [0077](0077-business-registers-counted-per-place.md) | Business registers counted per place | Proposed |
+| [0078](0078-place-page-tabs-and-overview.md) | Place page tabs with an Overview first | Proposed |
+| [0079](0079-ux-waves-3-to-5-joined-up-pages.md) | UX waves 3–5: joined-up pages | Proposed |
+| [0080](0080-ux-waves-6-7-context-explore-share.md) | UX waves 6–7: context, swipe maps, sharing | Proposed |

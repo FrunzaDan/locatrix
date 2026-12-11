@@ -1,28 +1,12 @@
 # Products/Twins: places that started alike
 
-## What it is
-
-`TwinsStep` (ADR-0066): for each country and level its pack declares a basis for (`ICountryPack.TwinBasis`, a Core
-record `TwinBasisLevel`), every place's 5 nearest places of the same level at the start year. Each basis indicator is
-read at its published period nearest the start year (within the tolerance, with values for at least half the places),
-turned into a percentile rank among the places with every basis value (`TwinFinder`), and places are compared by
-Euclidean distance over those ranks; ties by id. `TwinBasisRules` refuses sensitive, modelled and categorical entries
-and caps the basis at 6. The rules are in `ai_docs/twins.md`.
-
-## Sources
-
-None of its own. It reads published datasets only.
-
-## Builds
-
-The report step `twins` (`--only twins`, or `--only <basis dataset>`) and `twins/<CC>/<level>.json`.
+`TwinsStep` (ADR-0066, `--only twins`): for each level the pack gives a basis for (`TwinBasis`), every place's 5
+nearest places of the same level at the start year, by Euclidean distance over percentile ranks of the basis
+indicators (`TwinFinder`). `TwinBasisRules` refuses sensitive, modelled and categorical entries and caps the basis at
+6. Writes `twins/<CC>/<level>.json`. No source of its own. Rules: `ai_docs/twins.md`.
 
 ## Known source defects
 
-- RO lau: the local budgets have no own revenue per inhabitant for 2015–2023, so the wealth control limits the start
-  year to 2014 or earlier.
+- RO lau: local budgets lack own revenue per inhabitant for 2015–2023, so the start year is 2014 or earlier.
 
-## Adding to it
-
-A new basis or level: the pack's `TwinBasis`. A new rule: `TwinBasisRules` or `TwinFinder`, with a unit test. The step
-registers in the module class.
+Adding: a basis in the pack's `TwinBasis`; a rule in `TwinBasisRules` or `TwinFinder`, with a unit test.

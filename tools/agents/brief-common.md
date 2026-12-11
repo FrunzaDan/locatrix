@@ -8,7 +8,7 @@ row, the owner questions — all **assumed** at the recommendation, the owner ma
 Protocol: `ai_docs/agent-waves.md`.
 
 Paths (absolute, always):
-- Your clone: `WAVE/<you>` where WAVE = `/private/tmp/claude-501/s/036862815305/scratchpad/waveN`.
+- Your clone: `WAVE/<you>` where WAVE = `<session scratchpad>/waveN`.
 - Read-only: `WAVE/base`, the real repo `/Users/danfrunza/Projects/Git/locatrix`, the other agents' clones.
 
 Read first (in your clone): `CLAUDE.md`, `ai_docs/index.md`, `ai_docs/agent-waves.md`, the plan, the ADRs your brief

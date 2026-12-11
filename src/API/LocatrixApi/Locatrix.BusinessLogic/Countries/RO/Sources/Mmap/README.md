@@ -2,8 +2,7 @@
 
 ## What it is
 
-The environment ministry's protected-area boundaries. `ProtectedAreasSource` reads them once;
-`ProtectedAreasOverlayBuilder` publishes the polygons and `ProtectedAreaShareBuilder` the share of each UAT covered.
+The environment ministry's protected-area boundaries, as polygons and as the share of each UAT covered.
 
 ## Sources
 
@@ -11,12 +10,12 @@ The environment ministry's protected-area boundaries. `ProtectedAreasSource` rea
 
 ## Builds
 
-Overlay `ro-protected-areas` and dataset `ro-protected-area-share` (UAT, uses ANCPI polygons).
+Overlay `ro-protected-areas`, dataset `ro-protected-area-share`.
 
 ## Known source defects
 
-None recorded yet. Add them here when the validation catches one.
+None recorded yet.
 
 ## Adding to it
 
-Another designation layer: read it through `ProtectedAreasSource` and add a builder here.
+Another designation layer: read it through `ProtectedAreasSource`.

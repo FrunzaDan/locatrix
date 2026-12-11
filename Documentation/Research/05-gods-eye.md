@@ -1,43 +1,24 @@
-# God's Eye: one zoomable map for every dataset (research, 2026-12-02)
+# God's Eye: verified source facts for the one zoomable map (2026-12-02)
 
-Status: **built** (phases A–D: county and UAT fills, overlays, PMTiles, population grid, flood zones, OSM points, the
-self-hosted basemap; ADRs 0011, 0013, 0016–0019, 0022). How it works now: `ai_docs/gods-eye.md`. Compacted 2026-12-05:
-the zoom ladder, combination ideas, architecture notes and phase plan (all built) are in git history; kept here are the
-verified source facts the code cites (§4.1–4.4, §9) and what is still open (§4 table, §8). "Verified" means checked
-against the live service on that date.
+Built (ADRs 0011, 0013, 0016–0019, 0022; how it works now: `ai_docs/gods-eye.md`). This note keeps the verified
+source facts the code cites (§4.1–4.4, §9) and what is still open (§4 table, §8). "Verified" means checked against the
+live service on that date. Section numbers are cited from code: do not renumber.
 
-## 1. Rules
-- Every value on the map comes from a cited source through the pipeline; combined values are derived in the pipeline
-  with a written formula, both sources cited. Layers come from the catalog, not code. Each layer shows its source,
-  licence and date; source problems go to the build report.
+## 2. Basemap sources
+- `tile.openstreetmap.org` is not for apps: its policy (verified) is best effort, no SLA, may block apps "without
+  notice", and warns commercial services that access may be withdrawn. OpenFreeMap (OSM vector tiles, no key, style
+  verified HTTP 200; `positron` has buildings from zoom 12) can still be configured as an external style, with no SLA
+  (risk R-06); the default is the self-hosted Protomaps extract (§9.2, ADR-0019).
+- Satellite option: EOX Sentinel-2 cloudless. Only the **2016** mosaic is CC BY 4.0 (commercial use OK); 2018 and later
+  are CC BY-NC-SA and the EOX WMTS is free for non-commercial use only. Not built.
 
-## 2. Basemap: OpenStreetMap, but not from tile.openstreetmap.org
+## 4. Candidate datasets not built (the built ones are in the catalog)
 
-- Keep the current basemap: **OpenFreeMap** (OSM data, vector tiles, no key, verified HTTP 200 for the style).
-  It already draws roads, place names and buildings (verified: `positron`, our current style, has a building
-  layer from zoom 12; `liberty` has buildings from 13 and 3D buildings from 14), so we don't host any of that.
-- Don't use `tile.openstreetmap.org` for the app. Its policy (verified) is best effort with no SLA, it may
-  block apps "without notice", and it warns commercial services that access may be withdrawn.
-- Production: self-host a Romania extract as a single PMTiles file. The Protomaps daily planet build exists
-  (verified: `20261202.pmtiles`, 140 GB, v4.15.2); `pmtiles extract` with a bounding box cuts the country out.
-  The extract size is not measured yet. This was already planned as the fix for risk R-06.
-- Optional satellite toggle: EOX Sentinel-2 cloudless. Only the **2016** mosaic is CC BY 4.0 (commercial use OK);
-  2018 and later years are CC BY-NC-SA, and the EOX WMTS is free for non-commercial use only. → 2016 or nothing.
-
-
-## 4. Candidate datasets not built (2026-12-02 list; the built ones are in the catalog)
-
-| Dataset | Publisher, where | Join key | Format, size | Licence | Layer | Notes |
-|---|---|---|---|---|---|---|
-| Contracted health providers (pharmacies, clinics, home care…) | CNAS, `lista-furnizori` | *to confirm* (address text expected) | XLS, as of 31.03.2024 | CC BY 4.0 | Count per UAT | Columns not inspected; 2024 data |
-| Daily gridded weather 1961– | ANM, `date-meteorologice-zilnice-gridate` (opendata.meteoromania.ro) | Grid | NetCDF per year and variable | CC BY 4.0 | Climate raster; averages per UAT | Needs a NetCDF reader (§6) |
-| Overture Places | Overture Maps Foundation | Coordinates | GeoParquet | CDLA-Permissive-2.0 | Points (alternative to OSM POIs) | No share-alike (docs). Overture Buildings are ODbL |
-| GHS-POP R2023A, 100 m | EC JRC (GHSL) | Grid | GeoTIFF | *to confirm* (catalogue lists no access limitation) | Population grid, finer | Licence not readable from the catalogue |
-| Property transactions, Bucharest sectors 2, 4, 6 | Local tax offices, data.gov.ro | Street name | XLSX/CSV | CC BY 4.0 | — | **Skip**: sector 6 file (verified) has street, zone, areas and year built, **no price** |
-
-
-Since built as well: hospital accreditation (`ro-anmcs-accredited-share`), beds (`ro-beds-per-hospital`), turnout per UAT
-(AEP), OSM points (§9.1). Still open: Census 2021 per UAT beyond what is built, ONRC companies (DPIA, O9), CORINE.
+| Dataset | Publisher, where | Format | Licence | Notes |
+|---|---|---|---|---|
+| Overture Places | Overture Maps Foundation | GeoParquet | CDLA-Permissive-2.0 | Alternative to OSM POIs, no share-alike (docs). Overture Buildings are ODbL |
+| GHS-POP / BUILT-S / SMOD (GHSL) | EC JRC, https://human-settlement.emergency.copernicus.eu/download.php | GeoTIFF grids | CC BY 4.0: "The GHSL data are provided under the Creative Commons Attribution 4.0 International (CC BY 4.0) license." (`/faq.php`, read 2026-12-04) | Finer population and built-up grids; zonal stats per UAT |
+| Property transactions, Bucharest sectors 2, 4, 6 | Local tax offices, data.gov.ro | XLSX/CSV | CC BY 4.0 | **Skip**: the sector 6 file (verified) has street, zone, areas and year built, **no price** |
 
 ### 4.1 ANCPI UAT boundaries (verified)
 - `https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1`,
@@ -169,73 +150,52 @@ Since built as well: hospital accreditation (`ro-anmcs-accredited-share`), beds 
 - **Reuse confirmed, commercial included.** Attribution: "Source: Eurostat, Census 2021 population grid (1 km), © European
   Union, CC BY 4.0", plus "processed by Locatrix" (cells summed to UATs, or projected and classed for the map).
 
-## 8. To confirm before building
-- INFP catalogue access and terms (it would add the historical events left out above).
-- ~~GISCO 2021 grid~~ (§4.4: CC BY 4.0) and GHSL licence text.
-- CNAS provider file and INSP beds file: columns, geography.
-- ~~Content of the risk-zone FileGDB~~ (§4.3). IGSU: is there a newer edition, and an open format or WFS?
-- ~~PMTiles tooling~~ (ADR-0016: written in .NET); ~~GDAL bindings licence~~ (ADR-0017, option 1).
-- ~~Self-hosted basemap extract size~~ (§9.2: 0.65 GB to zoom 14, 1.26 GB to zoom 15, bounding box); hosting.
-- OSM completeness for pharmacies and stops against an official list before any "per 1,000" ratio (§9.1).
+## 8. Still to confirm
+- INFP catalogue access and terms (it would add the historical earthquakes left out in §4.2).
+- IGSU: a newer edition of the risk zones, or an open format or WFS.
+- Basemap host for production (ADR-0019 "Hosting").
 
-## 9. Phase D preparation (wave 2, verified 2026-12-02)
+## 9. Phase D facts (verified 2026-12-02)
 
-### 9.1 OSM POIs (owner decision: OSM via Geofabrik, separate ODbL artifact)
-- Input: `romania-latest.osm.pbf` 334,556,644 bytes (redirects to a dated file, data to 2026-12-01). Geofabrik also
-  publishes `romania-latest-free.gpkg.zip` (724,544,208 bytes) that the existing GeoPackage/SQLite reader could open,
-  but its simplified classes are documented only in a PDF not read here (*to confirm*); reading tags from the PBF is clearer.
-- .NET readers: **OsmSharp** (MIT; deps protobuf-net 3.1.25 Apache-2.0, System.Text.Json). Last stable 6.2.0 (2019);
-  active prereleases, latest 7.0.0-pre028 (2026-10-20, net6.0). Or our own PBF reader (protobuf blocks + zlib; we already
-  write protobuf in `MvtEncoder`). Points only need nodes; POIs mapped as areas (ways) need node coordinates for a centroid.
-- Counts in Romania (Geofabrik taginfo, data to 2026-11-30): pharmacy 4,103 (3,930 nodes); bus_stop 12,572;
-  public_transport=platform 14,966; railway=station 1,156; tram_stop 1,348; school 4,746 (3,264 ways); kindergarten 1,498;
-  hospital 944; clinic 1,285; doctors 814. The official school network has 17,433 units, so OSM is far from complete for schools.
-- First layers: **pharmacies** and **public transport stops**. Leave schools to the official dataset: the OSMF horizontal-
-  layers guideline says mixing OSM and non-OSM data for one feature type (gap filling) brings share-alike onto both.
-- Size: about 30,000 points for those layers (*estimate*); measured: 4,067 + 16,855 points, 1.4 + 5.3 MB GeoJSON raw (0.15 + 0.54 MB gzipped).
-- ODbL duties for the published artifact: it is a Derivative Database (4.4: only under ODbL); keep the licence or its URI
-  with it (4.2); offer the whole derived database in machine-readable form for free (4.6: the downloadable GeoJSON
-  does that); attribution "© OpenStreetMap contributors, ODbL" linking openstreetmap.org/copyright, visible on the map and
-  in the file's metadata (OSMF attribution guideline). Per-UAT counts from OSM are derived data too: publish them only
-  inside the ODbL artifact, never mixed into INS ratios.
+### 9.1 OSM points (ADR-0018)
+- Input `romania-latest.osm.pbf` (Geofabrik), 334,556,644 bytes, header replication timestamp 2026-12-01T20:58:13Z
+  (osmium 1.16.0), read by our own PBF reader (OsmSharp, MIT, was the alternative). The first download took 4 min 28 s
+  (about 1.25 MB/s), close to `RawStore`'s 5-minute timeout.
+- Counts against Geofabrik taginfo (data to 2026-11-30): `amenity=pharmacy` 4,103 (3,930 nodes, 173 ways) = taginfo;
+  `highway=bus_stop` 12,574 vs 12,572 and `public_transport=platform` 14,972 vs 14,966 (one day newer data);
+  `railway=tram_stop` 1,348 and `railway=station` 1,156 equal. Taginfo also: school 4,746, kindergarten 1,498, hospital
+  944, clinic 1,285, doctors 814; the official school network has 17,433 units, so OSM is far from complete for schools.
+- Published: **4,067 pharmacies** (36 outside every UAT polygon: the extract boundary is buffered into Bulgaria,
+  Serbia, Hungary and Ukraine), 169 of them mapped as areas; **16,855 stops** from 28,001 elements (10,128 stop
+  positions and train/metro platforms left out as parts of a stop, 789 platforms or station areas left out as
+  duplicates of a stop node, 229 outside the UATs): bus/trolleybus 12,679, tram 1,439, train 1,963, metro 64, bus
+  stations 710. Operators withheld as possible personal names: 106 (pharmacies), 105 (stops).
+- Spot checks against api.openstreetmap.org (2026-12-02): node 286688343 (Help Net, 24/7, 44.4227211 N 26.034874 E),
+  way 31602290 (Farmacia Dona, Suceava; point inside the 4-node building outline), node 583423 (tram stop Șoseaua Ștefan
+  cel Mare, STB) all match.
+- `ro-osm-pharmacies-per-10k` (population by domicile 1 Jan 2026; national 1.88): Alba Iulia 37 → 4.9908, Cluj-Napoca
+  157 → 4.8329, Slobozia (RO_100549) 1 → 4.6147, each recomputed by an independent script (ray casting).
+- ODbL duties: the artifact is a Derivative Database (4.4: only under ODbL); keep the licence or its URI with it (4.2);
+  offer the whole derived database in machine-readable form (4.6: the downloadable GeoJSON); attribution "©
+  OpenStreetMap contributors, ODbL" linking openstreetmap.org/copyright, on the map and in the file. Per-UAT counts
+  from OSM are derived data too: published only inside the ODbL artifact, never mixed into INS ratios. Schools stay with
+  the official dataset: the OSMF horizontal-layers guideline says gap-filling one feature type from OSM and non-OSM
+  data brings share-alike onto both.
 
-**Built (2026-12-02, ADR-0018).** Input: `romania-latest.osm.pbf` (334,556,644 bytes, header replication timestamp
-2026-12-01T20:58:13Z, osmium 1.16.0), read by our own PBF reader (no OsmSharp). Counts in the extract against taginfo
-(data to 2026-11-30): `amenity=pharmacy` 4,103 (3,930 nodes, 173 ways, 0 relations) = taginfo 4,103; `highway=bus_stop`
-12,574 vs 12,572 and `public_transport=platform` 14,972 vs 14,966 (one day newer data); `railway=tram_stop` 1,348 and
-`railway=station` 1,156 equal. Published: **4,067 pharmacies** (36 lie outside every UAT polygon, in Bulgaria, Serbia,
-Hungary and Ukraine: the extract boundary is buffered), 169 of them mapped as areas; **16,855 stops** from 28,001
-elements read: 10,128 stop positions and train/metro platforms left out (parts of a stop or station), 789 platforms
-or station areas left out as duplicates of a stop node, 229 outside the UATs; bus/trolleybus 12,679, tram 1,439, train
-1,963, metro 64, bus stations 710. Operators withheld as possible personal names: 106 (pharmacies), 105 (stops).
-Spot checks against api.openstreetmap.org (2026-12-02): node 286688343 (Help Net, 24/7, 44.4227211 N 26.034874 E),
-way 31602290 (Farmacia Dona, Suceava; published point inside the 4-node building outline), node 583423 (tram stop
-Șoseaua Ștefan cel Mare, STB) all match. Dataset `ro-osm-pharmacies` (pharmacies in 752 of 3,181 UATs) and ratio
-`ro-osm-pharmacies-per-10k` (population by domicile 1 Jan 2026; national 1.88 per 10,000): Alba Iulia 37 → 4.9908,
-Cluj-Napoca 157 → 4.8329, Slobozia (RO_100549) 1 → 4.6147, each recomputed by an independent script (ray casting in
-the published UAT polygons). First download: 4 min 28 s (about 1.25 MB/s), close to `RawStore`'s 5-minute timeout.
-
-### 9.2 Self-hosted basemap (approved; host not chosen)
-- **Built 2026-12-02 (ADR-0019)**: `Locatrix.Cli basemap` extracts in .NET (no Go CLI); with the country clip from zoom 10
-  (25 km margin) the zoom 0–15 archive is **896 MB** (539,759 tiles); "Hosting the basemap" in ADR-0019 lists what a host needs.
+### 9.2 Self-hosted basemap (ADR-0019)
 - Source: Protomaps daily planet build (`build.protomaps.com/<yyyymmdd>.pmtiles`, 140 GB, v4.15.2, zoom 0–15). Docs
-  discourage hotlinking the builds; copy the extract to our own storage.
+  discourage hotlinking the builds: copy the extract to our own storage.
 - Size, measured by reading the planet's directories over HTTP (all 720,943 tiles of the box found; tile ids
-  cross-checked with the `pmtiles` JS reader) for the box 20.2,43.6,29.8,48.3: to zoom 13 **365 MB**, zoom 14 **653 MB**,
-  zoom 15 **1,264 MB**. The box includes parts of neighbouring countries and the Black Sea; `--region=<GeoJSON>` with
-  Romania's outline would cut it (not measured).
-- Buildings: a central Bucharest tile has 38 buildings at zoom 14 and 2,331 at zoom 15 (with `height`, `min_height`), so
-  the 3D "Detailed" view needs zoom 15. Command (run once): `pmtiles extract https://build.protomaps.com/<date>.pmtiles
-  romania.pmtiles --bbox=20.2,43.6,29.8,48.3 --maxzoom=15` (CLI: one Go binary, BSD-3, ADR-0016).
+  cross-checked with the `pmtiles` JS reader) for the box 20.2,43.6,29.8,48.3: to zoom 13 **365 MB**, zoom 14
+  **653 MB**, zoom 15 **1,264 MB**. Built by `Locatrix.Cli basemap` in .NET with the country clip from zoom 10 (25 km
+  margin): zoom 0–15 is **896 MB** (539,759 tiles).
+- Buildings: a central Bucharest tile has 38 buildings at zoom 14 and 2,331 at zoom 15 (with `height`, `min_height`),
+  so the 3D "Detailed" view needs zoom 15.
 - Licences: tiles are an ODbL Produced Work of OSM ("© OpenStreetMap" visible on the map); Natural Earth public domain;
   landcover from ESA WorldCover CC BY 4.0 if the `landcover` layer is shown; styles BSD-3 code and CC0 design
-  (`@protomaps/basemaps` 5.7.2, npm, BSD-3-Clause); fonts (Noto Sans PBF glyphs) SIL OFL; sprites from MIT tangrams/icons.
-  A modified style or tiles must not be called "Protomaps".
-- App changes: a self-hosted `style.json` per basemap (Light, Detailed) with source `pmtiles://<host>/romania.pmtiles`
-  (protocol already registered), `glyphs` and `sprite` pointing to our copy of `basemaps-assets`; generate the layers with
-  `@protomaps/basemaps` (`layers('protomaps', namedFlavor('light'), {lang})`) or commit the generated JSON. The current
-  code puts data under the first `symbol` layer, which still works; the Detailed style needs a `fill-extrusion` layer on
-  `buildings`; attribution string set on the source. Host must answer Range with 206 and not re-compress (ADR-0016).
+  (`@protomaps/basemaps` 5.7.2, BSD-3-Clause); fonts (Noto Sans glyphs) SIL OFL; sprites from MIT tangrams/icons. A
+  modified style or tiles must not be called "Protomaps". The host must answer Range with 206 and not re-compress
+  (ADR-0016).
 
 ## Sources
 - https://data.gov.ro/api/3/action/package_search (verified, all data.gov.ro packages above)
@@ -244,7 +204,6 @@ the published UAT polygons). First download: 4 min 28 s (about 1.25 MB/s), close
 - https://build-metadata.protomaps.dev/builds.json (verified)
 - https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md and `LICENSE` (read 2026-12-02: spec public domain/CC0, code BSD-3)
 - https://github.com/mapbox/vector-tile-spec/tree/master/2.1 (MVT 2.1 encoding)
-- https://download.geofabrik.de/europe/romania.html (verified size and date)
 - https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits (read 2026-12-02)
 - https://www.isc.ac.uk/iscgem/download.php (ISC-GEM licence, read 2026-12-02)
 - https://data.gov.ro/dataset/arii-naturale-protejate-romania · …/climatologie-statii · …/calitate-aer-metode-de-evaluare
@@ -265,7 +224,7 @@ the published UAT polygons). First download: 4 min 28 s (about 1.25 MB/s), close
 - https://ec.europa.eu/eurostat/web/gisco/geodata/population-distribution (2021 grid licence; GEOSTAT exceptions)
 - https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V3.zip (`read.me` and RO SDMX metadata read by Range)
 - https://ec.europa.eu/eurostat/help/copyright-notice
-- https://download.geofabrik.de/europe/romania.html · https://taginfo.geofabrik.de/europe:romania/ (API, tag counts)
+- https://download.geofabrik.de/europe/romania.html (verified size and date) · https://taginfo.geofabrik.de/europe:romania/ (API, tag counts)
 - https://github.com/OsmSharp/core (LICENSE.md MIT) · NuGet `OsmSharp` versions
 - https://opendatacommons.org/licenses/odbl/1-0/ · https://osmfoundation.org/wiki/Licence/Attribution_Guidelines
 - https://osmfoundation.org/wiki/Licence/Community_Guidelines/Horizontal_Map_Layers_-_Guideline

@@ -1,31 +1,21 @@
-# Pipeline modules (ADR-0059)
+# Core/Modules: pipeline modules (ADR-0059)
 
-A module is a folder of `Locatrix.BusinessLogic` with one class implementing `IPipelineModule`: a provider
-(`Sources/<P>/`), a country's publisher (`Countries/<CC>/Sources/<P>/`), a product (`Products/<P>/`) or a country
-pack (`Countries/<CC>/`). `PipelineModules.All` lists them, one sorted line each; the DI file calls `Register` on each.
+A module is a folder with one `IPipelineModule` class: a provider (`Sources/<P>/`), a country publisher
+(`Countries/<CC>/Sources/<P>/`), a product (`Products/<P>/`) or a country pack (`Countries/<CC>/`).
+`PipelineModules.All` lists them, one sorted line each.
 
 | Member | What |
 |---|---|
-| `Name` | the class name without "Module" |
-| `Folder` | its folder, equal to its namespace; it owns subfolders that are not modules themselves |
-| `Uses` | folders of the other modules whose code its steps run (kept minimal and true) |
-| `Kinds` | its spec kinds; `SpecKindRegistry.All` is every module's, sorted |
-| `Register` | kind builders (`SpecKindRegistry.AddBuilders`), other builders, sources, steps; Core seams it fills |
-| `CheckInputs` | optional: checks its specs against what the pipeline can build, at start-up (ratios) |
-| `SpecSources` | optional: sources declared in its spec files, listed by `SourceRegistry.All` (GTFS feeds) |
+| `Name`, `Folder` | class name without "Module"; its folder (= namespace), owning non-module subfolders |
+| `Uses` | other module folders whose code its steps run (minimal and true) |
+| `Kinds` | its spec kinds (`SpecKindRegistry.All` collects them) |
+| `Register` | builders, sources, steps, and the Core seams it fills |
+| `CheckInputs`, `SpecSources` | optional: start-up spec checks (ratios); sources declared in spec files (GTFS) |
 
-## Adding a source
-1. A folder with its builders and `<id>.source.json` files, namespace = folder.
-2. `<Name>Module.cs` in it; `Uses` lists every other module folder its files use (not the packs' shared ones).
-3. One line in `PipelineModules.All`.
+Code hash (ADR-0038): `Core/Pipeline/StepCode` hashes the shared code (`Core/`, Domain, DataAccess, project and DI
+files, the packs and what they use) plus the step's module and its `Uses`, followed through. `PipelineModules.cs` is
+not hashed.
 
-## Code hash (ADR-0038, per module)
-`Core/Pipeline/StepCode`: a step's hash covers the shared code (`Core/`, Domain, DataAccess, props, project file, DI
-file, the country packs' own code and the modules a pack uses) plus its module and the modules it uses, followed
-through. The step finds its module from its builder's or its own type. `PipelineModules.cs` is not hashed: a new
-line rebuilds nothing else.
-
-## Rules (`Locatrix.Tests/Architecture/ModuleBoundaryTests`)
-Namespaces follow folders; `Core/` uses no module (empty ratchet lists since wave 20: Core defines the seams, such as
-`IDerivedDatasetBuilder`, `IOverlayCountBuilder`, `IPlaceFilesWriter`, the link records, and modules implement them); a
-module uses only the modules in its `Uses`; every module folder and every registered builder belongs to a listed module.
+Rules (`Locatrix.Tests/Architecture/ModuleBoundaryTests`): namespaces follow folders; `Core/` uses no module; a module
+uses only its `Uses`; every module folder and registered builder belongs to a listed module. How to add one:
+[modules](../../../../../../ai_docs/modules.md).

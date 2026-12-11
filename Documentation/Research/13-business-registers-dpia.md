@@ -1,8 +1,7 @@
 # 13 — Business registers: sources and data-protection assessment (DPIA)
 
-Research date: **2026-12-09** (wave 24). The owner asked for "the business sector: ONRC, companies, numbers,
-statistics, map, new, old, opened, closed companies, correlations". Roadmap O9 said "ONRC aggregates after a DPIA";
-this note is that assessment, written before any code. **Assumed** until the owner reviews it (O19 rule).
+Research date **2026-12-09** (wave 24). The data-protection assessment roadmap O9 asked for before ONRC aggregates;
+built under ADR-0077 (counts and sums per place only). The owner may overturn any rule marked "assumed" below.
 
 ## Sources checked (2026-12-09, CKAN `package_show`/`package_search`, headers read from the files)
 
@@ -27,8 +26,8 @@ onrc.ro (its own monthly statistics) was under maintenance on 2026-12-09.
   their seat is often the home address. ANAF rows add phone and fax numbers.
 - **Representatives.** `OD_REPREZENTANTI_*` are lists of persons (names, roles).
 - **Company finances.** Per-company statements are public by law (mfinante.gov.ro shows them per CUI); companies are
-  not natural persons. Sole traders do not file these statements (to be confirmed per file by the agent; any PF/PFA
-  row found is counted only in totals and reported).
+  not natural persons. Sole traders do not file these statements (any PF/PFA row found is counted only in totals and
+  reported).
 
 ## Assessment
 
@@ -49,7 +48,7 @@ onrc.ro (its own monthly statistics) was under maintenance on 2026-12-09.
 - Residual risks accepted: raw files on the build machine (same as today); seat ≠ place of activity (a statement's
   turnover and employees count where the seat is: Bucharest and county seats are inflated, stated in every note).
 
-## Decision (assumed, ADR-0077)
+## Decision (ADR-0077; assumed until the owner reviews it)
 
 Use ONRC, MF statements and ANAF identification as **counts and sums per place only**, under the rules above. The
 owner may overturn any of: no threshold; ANAF's deregistration date as "closed"; today's seat for every past year.

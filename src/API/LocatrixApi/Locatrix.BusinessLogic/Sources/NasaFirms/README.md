@@ -2,8 +2,8 @@
 
 ## What it is
 
-NASA FIRMS active-fire detections for one country: `FirmsDetections` reads the yearly CSVs,
-`FirmsOverlayBuilder` publishes the points and the per-UAT count.
+NASA FIRMS active-fire detections: `FirmsDetections` reads the yearly CSVs (paths, filters); `FirmsOverlayBuilder`
+publishes the points.
 
 ## Sources
 
@@ -11,16 +11,16 @@ NASA FIRMS active-fire detections for one country: `FirmsDetections` reads the y
 
 ## Builds
 
-`<cc>-firms-fire-detections` (overlay, `ro-…`; ADR-0063) and `ro-fire-detections-uat` (spec of kind `point-count`, see `Products/PointCounts`).
+`ro-firms-fire-detections` (overlay) and `ro-fire-detections-uat` (`point-count` spec).
 
 ## Known source defects
 
-- Yearly per-country CSVs (VIIRS 2012+, MODIS 2001+). The path is not a documented API.
-- 2000 MODIS starts in November: skipped.
+- Yearly per-country CSVs (VIIRS 2012+, MODIS 2001+); the path is not a documented API. MODIS 2000 starts in November:
+  skipped.
 - Low-confidence detections and non-vegetation types are left out (counted).
-- They are detections, never "fires": agricultural burning is included.
+- Detections, never "fires": agricultural burning is included.
 - The NASA licence page answers 403 to tools; the quote is kept from Research 07.
 
 ## Adding to it
 
-Read `FirmsDetections` first: it holds the file paths and filters; a new filter belongs there.
+A new filter goes in `FirmsDetections`.
