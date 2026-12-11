@@ -292,7 +292,8 @@ nav .pill:not(.ready) ~ a.active {
   }
   /* Keeps the search's room until it has loaded (lx-global-search: 360 px field; a 40 px button when small). */
   .search-slot {
-    width: min(360px, 36vw);
+    flex: 0 1 min(360px, 36vw);
+    min-width: 40px;
     height: 40px;
   }
   .menu {
@@ -313,6 +314,7 @@ nav .pill:not(.ready) ~ a.active {
     border: 1px solid var(--lx-border);
     background: var(--lx-surface);
     font-size: 13px;
+    white-space: nowrap;
     color: var(--lx-text-secondary);
     text-decoration: none;
     &.link:hover {
@@ -377,7 +379,7 @@ nav .pill:not(.ready) ~ a.active {
     padding: 0 12px;
     gap: 8px;
     .search-slot {
-      width: 40px;
+      flex-basis: 40px;
     }
     .chip.country {
       display: none;
@@ -469,6 +471,8 @@ nav .pill:not(.ready) ~ a.active {
 .footer .disclaimer {
   color: var(--lx-nav-muted);
   font-size: 11px;
+  /* No single word ("is.") left alone on the last line. */
+  text-wrap: pretty;
 }
 
 /* Skip link (WCAG 2.4.1): the first tab stop, shown when focused. */

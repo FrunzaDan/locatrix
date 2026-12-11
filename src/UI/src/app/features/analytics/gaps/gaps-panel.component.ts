@@ -66,6 +66,7 @@ import {
 import { GapsWeighting } from './gaps-weighting.service';
 import { applyWeighting } from './gaps-weights';
 import { LorenzChartComponent } from './lorenz-chart.component';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * Analytics "Gaps" tab (wave 20b, agent A1; plan question 6): one ranked indicator at one level, every period. Per
@@ -85,6 +86,7 @@ import { LorenzChartComponent } from './lorenz-chart.component';
   selector: 'lx-gaps-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     GapsGalleryComponent,
     IconComponent,
     ImageExportComponent,

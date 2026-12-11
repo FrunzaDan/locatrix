@@ -51,8 +51,14 @@ thead th {
   font-weight: 600;
   color: var(--lx-text-secondary);
 }
+// A long group name ("Grupul parlamentar al Partidului Social Democrat") wraps to two or three lines, not eight.
+td.group {
+  min-width: 14em;
+}
 tbody th.name {
   font-weight: 500;
+  // The table scrolls sideways on a phone: without a floor a name breaks into three short lines.
+  min-width: 10em;
   // A 24 px target even when a long name wraps or the rows sit close (WCAG 2.5.8).
   a {
     display: inline-block;

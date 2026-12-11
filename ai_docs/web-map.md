@@ -21,7 +21,8 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   `uat`/`municipality`; the card links the place page.
 - Lines (ADR-0045): width from `style.sizeBy`; 3 px hover slack (`shared/map/line-layer.ts`). Overlays by year:
   `lx-overlay-time`, `otime=<id>:<year>` for non-latest years.
-- Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data.
+- Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
+  on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
 - Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with rows
   or another chart. Legend entries count their places and `highlight` dims the others.
 - Options: `opacityBy`, `outlined`, `dashed`, `noCard`, `cameraPartner` (two maps, one camera), `pulse()`,

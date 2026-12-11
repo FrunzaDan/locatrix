@@ -54,6 +54,7 @@ import {
   residualSideText,
   signed,
 } from './residual-texts';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * "Above or below the trend" under the 2D correlation chart (wave 19, agent R): a collapsible map of the level's places
@@ -66,6 +67,7 @@ import {
   selector: 'lx-correlation-residuals',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     ChoroplethMapComponent,
     IconComponent,
     MatButton,

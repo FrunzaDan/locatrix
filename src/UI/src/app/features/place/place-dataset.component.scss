@@ -43,6 +43,15 @@
     font-weight: 500;
     min-width: 180px;
   }
+  // A range such as 2021-2050 breaks between its digits in the narrowest column.
+  .period {
+    white-space: nowrap;
+  }
+  // The rank cell holds a rank, a percentile and a band rank in words: without a floor the table (it scrolls
+  // sideways on a phone) squeezes it to a column of three-word lines.
+  .rank {
+    min-width: 160px;
+  }
   .num {
     text-align: right;
     white-space: nowrap;

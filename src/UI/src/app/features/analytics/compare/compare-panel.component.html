@@ -284,7 +284,13 @@
     </div>
   }
   @if (showRanks() && history().length > 0) {
-    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
+    <div
+      class="table-wrap"
+      lxScrollHint
+      tabindex="0"
+      role="region"
+      aria-labelledby="compare-table-heading"
+    >
       <table>
         <thead>
           <tr>
@@ -326,7 +332,13 @@
     </div>
   } @else if (!showRanks()) {
     <!-- Scrolls with many periods: focusable so keyboard users can scroll it (WCAG 2.1.1). -->
-    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-table-heading">
+    <div
+      class="table-wrap"
+      lxScrollHint
+      tabindex="0"
+      role="region"
+      aria-labelledby="compare-table-heading"
+    >
       <table>
         <thead>
           <tr>

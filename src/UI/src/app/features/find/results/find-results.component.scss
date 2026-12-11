@@ -43,6 +43,10 @@ tbody th {
 td.num {
   white-space: nowrap;
 }
+// A hyphenated county name ("Caraș-Severin") stays whole instead of breaking after the hyphen.
+td.parent {
+  white-space: nowrap;
+}
 .sort {
   display: inline-flex;
   align-items: center;

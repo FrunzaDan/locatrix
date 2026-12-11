@@ -17,6 +17,7 @@ import { ViewStateComponent } from '../../shared/ui/view-state/view-state.compon
 import { formatDate, formatNumber, formatTime } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { valueOf } from '../../core/stores/resource-value';
+import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
   const next = new Set(set);
@@ -68,6 +69,7 @@ function severityCount(severity: string, count: number): string {
   selector: 'lx-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     NewTabLinkComponent,
     MatButton,
     IconComponent,

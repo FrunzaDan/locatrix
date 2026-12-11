@@ -18,7 +18,7 @@ import { ValueFlagComponent } from '../value-flag/value-flag.component';
   imports: [IconComponent, ValueFlagComponent, RouterLink],
   templateUrl: './kpi-card.component.html',
   styleUrl: './kpi-card.component.scss',
-  host: { '[class.linked]': '!!link()' },
+  host: { '[class.linked]': '!!link()', '[class.long]': 'value().length > 12' },
 })
 export class KpiCardComponent {
   readonly label = input.required<string>();

@@ -144,6 +144,40 @@ a {
   color: var(--lx-accent);
 }
 
+/*
+ * A box that scrolls sideways (`lxScrollHint`): while there is more past an edge, the content fades out over the last
+ * 40px at that edge, so a wide table on a phone says it scrolls. A focus ring would be masked too: a keyboard-focused
+ * box drops the fade and shows its ring.
+ */
+.lx-scroll-hint {
+  --lx-scroll-fade-start: 0px;
+  --lx-scroll-fade-end: 0px;
+  &.lx-scroll-more-start {
+    --lx-scroll-fade-start: 40px;
+  }
+  &.lx-scroll-more-end {
+    --lx-scroll-fade-end: 40px;
+  }
+  &:is(.lx-scroll-more-start, .lx-scroll-more-end):not(:focus-visible) {
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.08),
+      black var(--lx-scroll-fade-start),
+      black calc(100% - var(--lx-scroll-fade-end)),
+      rgb(0 0 0 / 0.08)
+    );
+  }
+}
+
+/* Codes and keys in the system's monospace face, not the browser's default Courier, a step smaller than text. */
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.92em;
+}
+
 /* Card surface used by feature pages. */
 .lx-card {
   background: var(--lx-surface);
@@ -815,6 +849,16 @@ html .mat-mdc-chip .mat-mdc-chip-focus-overlay,
 }
 .mat-mdc-icon-button lx-icon {
   transition: transform var(--lx-motion-fast) var(--lx-ease-spring);
+}
+/*
+ * An icon button is a block with a text line box: an inline icon would sit on the baseline, ~4px below the centre.
+ * The icon fills the content box as a flex box instead, so it is centred whatever the button's size.
+ */
+.mat-mdc-icon-button > lx-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
 }
 /*
  * Icons beside words: thin outlined Material Symbols (`lx-icon`), decorative and never alone (the words carry the

@@ -61,8 +61,13 @@ path {
 .ends {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   font-variant-numeric: tabular-nums;
   margin-top: 2px;
+  /* The maximum sits under the right end of the strip, also when it wraps. */
+  span:last-child {
+    text-align: right;
+  }
 }
 .note {
   margin: 2px 0 0;

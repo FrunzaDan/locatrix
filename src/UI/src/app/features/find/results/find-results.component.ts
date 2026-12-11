@@ -21,6 +21,7 @@ import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.com
 import { placeLink } from '../../../shared/url/app-links';
 import { FindSortKey, sortRows } from '../find-conditions';
 import { FindColumn, findCsv, FindRow, ROWS_PER_PAGE } from './find-table';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * The table of the places meeting a search (UX wave 7, ADR-0080): the place (a link with its preview card), its parent,
@@ -31,7 +32,14 @@ import { FindColumn, findCsv, FindRow, ROWS_PER_PAGE } from './find-table';
 @Component({
   selector: 'lx-find-results',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, MatButtonModule, PlacePreviewDirective, RouterLink, ValueFlagComponent],
+  imports: [
+    ScrollHintDirective,
+    IconComponent,
+    MatButtonModule,
+    PlacePreviewDirective,
+    RouterLink,
+    ValueFlagComponent,
+  ],
   templateUrl: './find-results.component.html',
   styleUrl: './find-results.component.scss',
 })

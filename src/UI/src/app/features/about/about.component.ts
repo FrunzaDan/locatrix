@@ -46,6 +46,7 @@ import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.c
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * Words that mark a provenance note about values withheld for privacy, in the catalog's source language (English):
@@ -65,6 +66,7 @@ const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that 
   selector: 'lx-about-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     RouterLink,
     MatButton,
     IconComponent,

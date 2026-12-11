@@ -4,6 +4,10 @@
 }
 mat-form-field {
   width: 100%;
+  /* In a narrow field a long name ends in "…" (shown whole in the list), not cut mid-letter at the arrow. */
+  input {
+    text-overflow: ellipsis;
+  }
 }
 
 .lx-indicator-select-search {

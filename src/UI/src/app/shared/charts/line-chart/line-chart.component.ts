@@ -18,7 +18,13 @@ import {
   seriesShape,
 } from '../../analytics/series-segments';
 import { TemporalResolution } from '../../../interfaces/catalog';
-import { formatCompact, formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
+import {
+  formatCompact,
+  formatNumber,
+  formatPeriod,
+  formatValue,
+  formatAxisNumber,
+} from '../../../core/i18n/format';
 import { bandNote } from '../../indicators/indicator-traits';
 import { ChartInk, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
@@ -424,6 +430,7 @@ function breakMarkLines(
   });
 }
 
+/** A y tick: below 1,000 with the tick's own decimals (a Gini axis reads 0.22, 0.24, never 0.2, 0.2); above, compact. */
 function compactAxis(value: number): string {
-  return formatCompact(value, 1);
+  return Math.abs(value) < 1000 ? formatAxisNumber(value) : formatCompact(value, 1);
 }

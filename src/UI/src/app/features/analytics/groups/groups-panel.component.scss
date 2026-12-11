@@ -130,7 +130,29 @@
   max-height: 480px;
   overflow-y: auto;
 }
-.num {
+// These are plain tables (the shared .lx-table styles mat-table only): without padding and alignment the headings
+// centre over left-aligned cells and a text cell touches the number before it.
+.groups-table,
+.within-table,
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--lx-divider);
+  }
+  th[scope='col'] {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+}
+.num,
+.groups-table .num,
+.within-table .num,
+.table-scroll table .num {
   text-align: right;
 }
 .swatch {
@@ -178,4 +200,22 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: 4px;
+}
+
+// On a phone the switch buttons share the row and each label wraps inside its button, so a longer (Romanian) label is
+// never cut at the card's edge.
+@media (max-width: 600px) {
+  .values-toggle,
+  .level-toggle {
+    max-width: 100%;
+    ::ng-deep .mat-button-toggle {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    ::ng-deep .mat-button-toggle-label-content {
+      white-space: normal;
+      line-height: 1.25;
+      padding-block: 8px;
+    }
+  }
 }

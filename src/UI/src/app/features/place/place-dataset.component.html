@@ -1,6 +1,6 @@
 @let v = view();
 @if (v.rows.length > 0) {
-  <div class="table-scroll">
+  <div class="table-scroll" lxScrollHint>
     <table class="values-table">
       <caption>
         <a [routerLink]="['/datasets', v.dataset.id]">{{ v.dataset.title }}</a>
@@ -128,7 +128,7 @@
                 />
               }
             </td>
-            <td>{{ r.period }}</td>
+            <td class="period">{{ r.period }}</td>
             <td>
               @if (r.comparison; as cmp) {
                 <span class="verdict">
@@ -149,7 +149,7 @@
                 –
               }
             </td>
-            <td>
+            <td class="rank">
               @if (r.rank) {
                 <div>{{ r.rank }}</div>
                 @if (r.percentile) {

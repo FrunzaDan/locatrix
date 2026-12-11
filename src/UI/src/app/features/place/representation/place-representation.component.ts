@@ -27,6 +27,7 @@ import {
   placeRepresentation,
   readDate,
 } from './representation';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * The deputies and senators elected in the place's constituency (ADR-0048, `representation/<CC>.json`): on a county page
@@ -38,7 +39,7 @@ import {
 @Component({
   selector: 'lx-place-representation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, IconComponent],
+  imports: [ScrollHintDirective, NgTemplateOutlet, IconComponent],
   templateUrl: './place-representation.component.html',
   styleUrl: './place-representation.component.scss',
 })

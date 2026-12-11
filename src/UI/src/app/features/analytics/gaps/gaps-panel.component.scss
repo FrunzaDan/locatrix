@@ -26,6 +26,8 @@
 }
 .measure-toggle {
   flex-wrap: wrap;
+  // A pill of 100 px radius turns into an oval when the options wrap (Romanian, narrow cards): keep the corners tame.
+  --mat-button-toggle-shape: 20px;
 }
 .hint {
   margin: 0;
@@ -121,6 +123,26 @@
 }
 .table-scroll {
   overflow-x: auto;
+}
+// A plain table (the shared .lx-table styles mat-table only): own padding and alignment, so headings sit over their
+// cells instead of centring over left-aligned ones.
+.gaps-table {
+  width: 100%;
+  border-collapse: collapse;
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--lx-divider);
+  }
+  th[scope='col'] {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lx-text-secondary);
+  }
+  .num {
+    text-align: right;
+  }
 }
 .num {
   text-align: right;

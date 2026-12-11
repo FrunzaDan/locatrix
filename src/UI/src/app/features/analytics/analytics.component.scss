@@ -9,22 +9,46 @@
   }
 }
 .tabs {
-  position: relative;
+  // One grid row holds the tab header and the buttons: the header takes what the buttons leave (its labels page with
+  // their arrows), so no width is assumed for the buttons. The group's own box is dropped so its header and body
+  // become grid items.
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
+}
+.tabs mat-tab-group {
+  display: contents;
 }
 .copy-link {
   display: flex;
   align-items: center;
   gap: 4px;
-  position: absolute;
-  // Above the tab header, whose label row spans the full width.
-  z-index: 2;
-  top: 4px;
-  right: 0;
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 4px;
+}
+.tabs ::ng-deep .mat-mdc-tab-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+.tabs ::ng-deep .mat-mdc-tab-body-wrapper {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 @media (max-width: 599px) {
+  .tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .copy-link {
-    position: static;
-    margin-bottom: 8px;
+    grid-column: 1;
+    margin: 0 0 8px;
+  }
+  .tabs ::ng-deep .mat-mdc-tab-header {
+    grid-row: 2;
+  }
+  .tabs ::ng-deep .mat-mdc-tab-body-wrapper {
+    grid-row: 3;
   }
 }
 

@@ -1,3 +1,7 @@
+/* With no notice the host is empty but still a flex item of the page: it would add a second gap under the header. */
+:host:empty {
+  display: none;
+}
 .link-notice {
   display: flex;
   align-items: flex-start;

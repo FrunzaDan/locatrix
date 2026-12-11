@@ -49,6 +49,7 @@ import { defaultTwinIndicator, pathSource, placeTwins, twinColors } from './twin
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { VersusLinkComponent } from '../versus/versus-link/versus-link.component';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** One basis column of the table: the indicator and the period the build used. */
 interface BasisColumn {
@@ -69,6 +70,7 @@ interface BasisColumn {
   selector: 'lx-place-twins',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     MorphLinkDirective,
     PlacePreviewDirective,
     RouterLink,

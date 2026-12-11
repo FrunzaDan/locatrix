@@ -38,6 +38,7 @@ import { PanelUrlReport } from '../../analytics-url-state';
 import { MatrixModel } from './matrix-model.service';
 import { cellWords, matrixNotes } from './matrix-texts';
 import { MatrixUrlState } from './matrix-url-state';
+import { ScrollHintDirective } from '../../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** One cell as the template draws it. */
 interface CellView {
@@ -63,6 +64,7 @@ interface CellView {
   selector: 'lx-matrix-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     IconComponent,
     MatButton,
     MatFormFieldModule,

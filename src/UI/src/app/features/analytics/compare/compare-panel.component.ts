@@ -22,7 +22,7 @@ import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
 import { PlaceArtifact } from '../../../interfaces/place';
-import { parseIndicatorKey } from '../../../interfaces/catalog';
+import { IndicatorOption, parseIndicatorKey } from '../../../interfaces/catalog';
 import {
   LineChartComponent,
   LineSeries,
@@ -36,7 +36,6 @@ import {
   rankChartLabel,
   rankNote,
 } from './compare-words';
-import { IndicatorOption } from '../../../interfaces/catalog';
 import { compareSeries } from './compare-series';
 import { colourSlots, entityOptions } from './compare-places';
 import { compareRankHistory, peersByLevel } from './compare-ranks';
@@ -99,6 +98,7 @@ import {
   RankPoint,
 } from '../../../shared/analytics/rank-history';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** The two views of the comparison chart. */
 type CompareView = 'values' | 'ranks';
@@ -111,6 +111,7 @@ type CompareView = 'values' | 'ranks';
   selector: 'lx-compare-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     PlacePreviewDirective,
     ImageExportComponent,
     MatAutocompleteModule,

@@ -24,6 +24,9 @@ fieldset {
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   align-items: start;
+  // A card stretched to its taller neighbour (the Z axis lists several sources) keeps its rows together, so the
+  // indicator, period and options still line up across X, Y and Z.
+  align-content: start;
   min-width: 0;
 }
 /* The selects show their whole value: it wraps to a second line instead of being cut. */
@@ -132,7 +135,10 @@ fieldset.options .lag-field ::ng-deep .mdc-floating-label:not(.mdc-floating-labe
   white-space: normal;
   text-overflow: clip;
   line-height: 1.25;
-  max-width: calc(100% - 48px);
+  /* A percentage max-width would resolve against the notch piece (only as wide as the floated label), so the label
+     wrapped at half the field; the field is min(100%, 420px) wide, minus the arrow and padding. */
+  width: max-content;
+  max-width: min(372px, calc(100vw - 150px));
   top: 50%;
   transform: translateY(-50%);
 }

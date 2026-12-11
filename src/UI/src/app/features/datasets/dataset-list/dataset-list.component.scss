@@ -6,7 +6,7 @@
   margin-bottom: 20px;
 }
 .filters .search {
-  flex: 1 1 320px;
+  flex: 1 1 240px;
   max-width: 480px;
 }
 .prefix {
@@ -88,6 +88,13 @@ dd {
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--lx-border);
+
+  // The date keeps one line; a long source name wraps instead of squeezing it to three lines.
+  > span:last-child {
+    flex: none;
+    white-space: nowrap;
+    text-align: end;
+  }
 }
 
 .disclaimer {

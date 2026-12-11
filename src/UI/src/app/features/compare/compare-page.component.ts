@@ -35,6 +35,7 @@ import { compareLink, datasetLink, placeLink } from '../../shared/url/app-links'
 import { ComparePickerComponent } from './compare-picker/compare-picker.component';
 import { MAX_PLACES, readPlaces, withoutPlace, withPlace } from './compare-places';
 import { compareCategories, CompareRow, RowNote } from './compare-rows';
+import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** The letter that stands for each place in the tables, in order. */
 const LETTERS = ['A', 'B', 'C'] as const;
@@ -59,6 +60,7 @@ interface PlaceHead {
   selector: 'lx-compare-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     ComparePickerComponent,
     IconComponent,
     ValueDetailsButtonComponent,

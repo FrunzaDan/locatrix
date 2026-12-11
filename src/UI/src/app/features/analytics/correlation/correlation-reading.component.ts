@@ -8,6 +8,7 @@ import { CorrelationData } from './correlation-data.service';
 import { CorrelationReading } from './correlation-reading.service';
 import { CorrelationChart } from './correlation-chart.service';
 import { CorrelationExport } from './correlation-export.service';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * Under the correlation chart: "Above or below the trend" (2D, wave 19), "Reading this chart" in sentences (with the
@@ -17,7 +18,7 @@ import { CorrelationExport } from './correlation-export.service';
 @Component({
   selector: 'lx-correlation-reading',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CorrelationResidualsComponent, IconComponent],
+  imports: [ScrollHintDirective, CorrelationResidualsComponent, IconComponent],
   templateUrl: './correlation-reading.component.html',
   styleUrl: './correlation-reading.component.scss',
 })

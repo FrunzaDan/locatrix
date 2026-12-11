@@ -6,7 +6,7 @@
     >
   </button>
 </div>
-<div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="regionLabel">
+<div class="table-scroll" lxScrollHint tabindex="0" role="region" [attr.aria-label]="regionLabel">
   <table class="lx-table">
     <thead>
       <tr>
@@ -56,7 +56,7 @@
             <a [routerLink]="link(row.id).commands" [lxPlacePreview]="row.id">{{ row.name }}</a>
           </th>
           @if (parentHeading()) {
-            <td>{{ row.parentName }}</td>
+            <td class="parent">{{ row.parentName }}</td>
           }
           @for (c of columns(); track $index; let i = $index) {
             <td class="num">

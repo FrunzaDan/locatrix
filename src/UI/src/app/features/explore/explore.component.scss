@@ -13,7 +13,7 @@
     max-width: 220px;
   }
   .indicator {
-    flex: 2 1 240px;
+    flex: 2 1 300px;
   }
   .period {
     flex: 1 1 140px;
@@ -26,8 +26,19 @@
     flex: 1 1 200px;
     max-width: 380px;
   }
+  // Never wider than the card: at 390 px the three level names would poke out of it, so the names wrap instead.
   .level-toggle {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .level-toggle ::ng-deep .mat-button-toggle {
+    min-width: 0;
+  }
+  .level-toggle ::ng-deep .mat-button-toggle-label-content {
+    padding: 0 12px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
   }
   .actions {
     flex: 0 0 auto;

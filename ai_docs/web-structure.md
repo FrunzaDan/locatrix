@@ -38,7 +38,11 @@ folders (ADR-0062). It reads only the published artifacts.
 - Layout (ADR-0081): the shell column is `minmax(0, 1fr)`; `.content` has `overflow-x: clip` and `position: relative`
   as a safety net only: `e2e/layout-overflow.spec.ts` (`@smoke`, en, 1440/1024/390) ignores it and fails on anything
   past the column's edge outside a scroll box. `lx-value-flag` wraps; compact `lx-source-chip` is `max-width: 100%`;
-  a hidden `<table>` goes inside a `.lx-visually-hidden` div (tables ignore the 1 px width).
+  a hidden `<table>` goes inside a `.lx-visually-hidden` div (tables ignore the 1 px width). An icon-only
+  `matIconButton` holds a bare `lx-icon` (no `matButtonIcon`): `styles.scss` centres it; an empty host that is a
+  flex item hides itself (`:host:empty`), or it adds a second gap.
+  A box that scrolls sideways (table wrappers) carries `lxScrollHint` (`shared/ui/scroll-hint/`): its content
+  fades at an edge with more past it (mask in `styles.scss`; none while it fits or has keyboard focus).
 - Lists never squeeze a name: `lx-bar-list` puts row flags on their own line and says flags common to all rows once
   ("All values:", `sharedFlags`); place names wrap to two lines with a `title`, never a one-line ellipsis.
   `lx-sparkline [fluid]` draws at the element's width; the composition key drops the shared title (`legendLabels`).

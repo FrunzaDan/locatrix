@@ -48,6 +48,7 @@ import {
 } from '../../../core/i18n/paginator-intl';
 import { PlacePreviewDirective } from '../../place-preview/place-preview.directive';
 import { ValueDetailsButtonComponent } from '../../value-details/value-details-button.component';
+import { ScrollHintDirective } from '../scroll-hint/scroll-hint.directive';
 
 export interface GeoValueRow {
   readonly id: string;
@@ -93,6 +94,7 @@ export interface SecondValue {
   selector: 'lx-geo-value-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     PlacePreviewDirective,
     MatTableModule,
     MatSort,

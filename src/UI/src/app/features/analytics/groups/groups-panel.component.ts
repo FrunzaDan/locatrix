@@ -58,6 +58,7 @@ import { groupsNotes } from './groups-notes';
 import { CAPITA, GroupsSelection } from './groups-selection.service';
 import { AS_PUBLISHED, COUNT_SHORT, overlapChip, overlapText } from './groups-texts';
 import { GroupsValues } from './groups-values.service';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * Analytics "Groups" tab (wave 19, agent G): one indicator at one level and period, its places split into groups by
@@ -74,6 +75,7 @@ import { GroupsValues } from './groups-values.service';
   selector: 'lx-groups-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     IconComponent,
     ImageExportComponent,
     IndicatorSelectComponent,

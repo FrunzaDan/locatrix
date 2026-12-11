@@ -81,6 +81,7 @@ import {
   OVERVIEW_TAB,
   SOURCES_TAB,
 } from './dataset-tabs';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 const CSV_HEADER = [
   'indicator',
@@ -103,6 +104,7 @@ const CSV_HEADER = [
   selector: 'lx-dataset-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     NewTabLinkComponent,
     CopyLinkComponent,
     RouterLink,

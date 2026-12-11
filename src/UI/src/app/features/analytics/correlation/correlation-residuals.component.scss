@@ -107,7 +107,9 @@ th[scope='row'] a {
   min-height: 24px;
   line-height: 24px;
 }
-.num {
+.num,
+thead th.num {
+  // `thead th` (and a global .lx-table th rule) win over a bare .num: the headings of number columns must sit right.
   text-align: right;
 }
 .attribution {

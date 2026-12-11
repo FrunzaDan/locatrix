@@ -19,6 +19,7 @@ import { SparklineComponent } from '../../shared/charts/sparkline/sparkline.comp
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
+import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** How a value compares with its reference, in words and an icon (never colour alone, ADR-0015). */
 export interface Comparison {
@@ -95,6 +96,7 @@ export interface DatasetView {
   selector: 'lx-place-dataset',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ScrollHintDirective,
     PlacePreviewDirective,
     CompositionBarComponent,
     IconComponent,

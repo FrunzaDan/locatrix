@@ -73,7 +73,7 @@ export interface MapStart {
 export function createMap(start: MapStart): MapLibreMap {
   registerWorker();
   const view = start.view;
-  return new MapLibreMap({
+  const map = new MapLibreMap({
     container: start.container,
     style: start.style ?? fallbackStyle(start.theme),
     ...(view
@@ -93,7 +93,32 @@ export function createMap(start: MapStart): MapLibreMap {
     pitchWithRotate: start.rotatable,
     cooperativeGestures: start.cooperative ?? false,
   });
+  // The compact credits open themselves on a map wider than 640 px, and a long credits line covers whatever sits at
+  // the bottom (a status strip, a layer panel). The credits must show when the map appears (OSMF attribution
+  // guidelines; CC BY sources): on maps narrower than OPEN_CREDITS_FROM they stay open for CREDITS_OPEN_MS after the
+  // map has loaded, or until the first move by the pointer, then fold to the (i) button, one click away.
+  if (start.container.clientWidth < OPEN_CREDITS_FROM) {
+    const fold = (): void => {
+      start.container
+        .querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
+        ?.classList.remove('maplibregl-compact-show');
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    map.once('load', () => (timer = setTimeout(fold, CREDITS_OPEN_MS)));
+    map.on('movestart', (e) => {
+      if (e.originalEvent) {
+        fold();
+      }
+    });
+    map.once('remove', () => clearTimeout(timer));
+  }
+  return map;
 }
+
+/** The map width, in px, from which the credits stay open. */
+const OPEN_CREDITS_FROM = 1200;
+/** How long the credits stay open on a narrower map after it has loaded. */
+const CREDITS_OPEN_MS = 6000;
 
 /**
  * The zoom buttons (with the compass when rotatable) in `position`, then the page's own controls (rendered by the

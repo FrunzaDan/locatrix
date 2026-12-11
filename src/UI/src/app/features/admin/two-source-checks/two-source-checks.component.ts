@@ -29,6 +29,7 @@ import {
 import { SourceInfo } from '../../../interfaces/catalog';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /** Rows a test's table shows before "Show all". */
 const FIRST_ROWS = 20;
@@ -65,7 +66,14 @@ interface FindingView {
 @Component({
   selector: 'lx-two-source-checks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, MatButton, RouterLink, SourceChipComponent, ViewStateComponent],
+  imports: [
+    ScrollHintDirective,
+    IconComponent,
+    MatButton,
+    RouterLink,
+    SourceChipComponent,
+    ViewStateComponent,
+  ],
   templateUrl: './two-source-checks.component.html',
   styleUrl: './two-source-checks.component.scss',
 })

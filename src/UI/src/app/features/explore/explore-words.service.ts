@@ -25,7 +25,7 @@ export class ExploreWords {
   readonly levelHint = computed(() => {
     const options = this.selection.levelOptions();
     const level = listInWords(
-      options.filter((l) => !l.disabled).map((l) => this.selection.levelName(l.id).toLowerCase()),
+      options.filter((l) => !l.disabled).map((l) => lowerFirst(this.selection.levelName(l.id))),
     );
     return options.some((l) => l.disabled) && level
       ? $localize`:Under the level switch when the finer level is greyed out; level is the coarse level in lower case, e.g. county@@places.explore.levelHint:This dataset is published by ${level}:level: only.`

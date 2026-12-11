@@ -19,6 +19,7 @@ import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
 import { CorrelationChart } from './correlation-chart.service';
 import { CorrelationExport } from './correlation-export.service';
+import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
  * "Table view" under the correlation chart: the places with their values on each axis, sortable, linked to the
@@ -27,7 +28,15 @@ import { CorrelationExport } from './correlation-export.service';
 @Component({
   selector: 'lx-correlation-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, MatSort, MatSortHeader, MatTableModule, RouterLink, IconComponent],
+  imports: [
+    ScrollHintDirective,
+    MatButton,
+    MatSort,
+    MatSortHeader,
+    MatTableModule,
+    RouterLink,
+    IconComponent,
+  ],
   templateUrl: './correlation-table.component.html',
   styleUrl: './correlation-table.component.scss',
 })

@@ -141,10 +141,10 @@ h2 {
   dd {
     margin: 2px 0 0;
   }
+  // Inline, not inline-flex: a licence name that wraps would otherwise leave its open-in-new icon at the far edge.
   a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
+    display: inline;
+    line-height: 24px;
   }
 }
 

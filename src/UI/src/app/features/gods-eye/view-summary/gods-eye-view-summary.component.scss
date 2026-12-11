@@ -12,7 +12,9 @@
   right: var(--lx-map-controls-right, 56px);
   // Keeps the map attribution (a licence requirement) visible below the panel.
   bottom: 40px;
-  width: 360px;
+  // On a middle-width screen the room left of the layer panel (300 px + gaps) and the controls is under 360 px: narrow
+  // the panel there instead of letting it cover the layer panel.
+  width: clamp(240px, calc(100% - 324px - var(--lx-map-controls-right, 56px)), 360px);
   overflow: auto;
   padding: 14px 16px;
   display: flex;

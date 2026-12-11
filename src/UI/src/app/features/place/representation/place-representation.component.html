@@ -99,7 +99,7 @@
       >Legislature {{ years(item) }}</ng-container
     >
   </h4>
-  <div class="table-wrap">
+  <div class="table-wrap" lxScrollHint>
     <table>
       <thead>
         <tr>
@@ -165,7 +165,7 @@
               }
             </td>
             @if (item.hasGroup) {
-              <td>
+              <td class="group">
                 @if (m.group) {
                   <span class="chip">{{ m.group }}</span>
                 } @else {

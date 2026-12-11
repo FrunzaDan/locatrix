@@ -153,6 +153,10 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  /* The tile fills its grid cell, so a row of tiles has one height. */
+  > lx-kpi-card {
+    flex: 1;
+  }
 }
 .kpi-source {
   display: flex;

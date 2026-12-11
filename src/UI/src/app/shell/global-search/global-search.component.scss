@@ -1,7 +1,9 @@
 :host {
   display: flex;
   align-items: center;
-  min-width: 0;
+  /* Up to 360 px, but it gives way to the chips beside it (long labels in Romanian) instead of sitting under them. */
+  flex: 0 1 min(360px, 36vw);
+  min-width: 40px;
 }
 
 /* The search button, drawn like the field it opens (the top bar's 40 px height). */
@@ -9,7 +11,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(360px, 36vw);
+  width: 100%;
   height: 40px;
   padding: 0 8px 0 12px;
   border: 1px solid var(--lx-border);
@@ -71,6 +73,9 @@ kbd {
 
 /* Small screens: a 40 px search button. */
 @media (max-width: 600px) {
+  :host {
+    flex-basis: 40px;
+  }
   .trigger {
     width: 40px;
     justify-content: center;

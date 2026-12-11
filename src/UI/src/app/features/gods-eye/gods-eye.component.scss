@@ -108,7 +108,7 @@
   position: absolute;
   z-index: 1;
   left: 12px;
-  bottom: 28px;
+  bottom: 40px;
   max-width: 320px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -171,12 +171,30 @@
   right: var(--lx-map-controls-right, 56px);
   // Keeps the map attribution (a licence requirement) visible below the panel.
   bottom: 40px;
-  width: 360px;
+  // On a middle-width screen the room left of the layer panel (300 px + gaps) and the controls is under 360 px: narrow
+  // the panel there instead of letting it cover the layer panel.
+  width: clamp(240px, calc(100% - 324px - var(--lx-map-controls-right, 56px)), 360px);
 }
 
 @media (max-width: 960px) {
   :host {
     height: calc(100dvh - 116px);
+  }
+  // The dossier sheet takes the width: the legend and the timeline would peek out around or sit under it.
+  .floating-legend:has(~ .dossier),
+  .dossier ~ lx-gods-eye-timeline {
+    display: none;
+  }
+  // The map's buttons scroll sideways instead of running off the map; a fade on the right hints at the rest.
+  .open-panel {
+    // Stops short of the zoom buttons.
+    right: 56px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    > * {
+      flex: none;
+    }
   }
   .table-panel {
     left: 8px;

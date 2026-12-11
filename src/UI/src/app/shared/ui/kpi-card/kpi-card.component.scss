@@ -49,6 +49,11 @@
   letter-spacing: -0.02em;
   color: var(--lx-text);
   line-height: 1.1;
+  /* A value that carries its unit in words ("33.1 enterprises per 1,000 inhabitants") is smaller, not a tower. */
+  :host(.long) & {
+    font-size: 20px;
+    line-height: 1.25;
+  }
 }
 .delta {
   display: flex;

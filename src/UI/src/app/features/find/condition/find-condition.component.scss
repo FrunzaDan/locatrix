@@ -11,7 +11,8 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
   gap: 8px;
-  align-items: center;
+  // Start, not centre: the number's unit hint hangs below its field and must not push the other fields off the row.
+  align-items: start;
 }
 .indicator {
   min-width: 0;
@@ -23,8 +24,12 @@
 .fields:not(:has(.value)) {
   grid-template-columns: minmax(0, 2fr) minmax(0, 2.3fr) auto;
 }
+.remove {
+  margin-top: 4px; // centres the 40 px button on the 48 px field
+}
 .unit {
-  padding-left: 4px;
+  // A hint under the number, not a suffix beside it: a long unit ("people aged 65+ per 100 aged 0–14") squeezed the
+  // number out of its field.
   color: var(--lx-text-secondary);
 }
 .facts {
