@@ -64,7 +64,7 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
 
   it('holds the counts and computed shares in a table for screen readers, and credits the source', async () => {
     const { el } = await render();
-    const table = el.querySelector('table.lx-visually-hidden')!;
+    const table = el.querySelector('.lx-visually-hidden table')!;
     expect(table.querySelector('caption')?.textContent?.trim()).toBe('Ethnicity, census 2021');
     expect([...table.querySelectorAll('thead th')].map((t) => t.textContent?.trim())).toEqual([
       'Part',

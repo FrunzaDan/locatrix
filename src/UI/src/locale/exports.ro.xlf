@@ -11,6 +11,15 @@
         <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="period"/>: <ph id="2" equiv="places"/></target>
       </segment>
     </unit>
+    <unit id="exports.image.correlation3dAxes">
+      <notes>
+        <note category="description">Footer line of a downloaded 3D correlation chart naming the indicator on each axis</note>
+      </notes>
+      <segment>
+        <source>Across: <ph id="0" equiv="across" disp="across"/> · Up: <ph id="1" equiv="up" disp="up"/> · Depth: <ph id="2" equiv="depth" disp="depth"/></source>
+        <target>Orizontal: <ph id="0" equiv="across"/> · Vertical: <ph id="1" equiv="up"/> · În adâncime: <ph id="2" equiv="depth"/></target>
+      </segment>
+    </unit>
     <unit id="exports.image.correlation3dTitle">
       <notes>
         <note category="description">Title in the footer of a downloaded 3D correlation chart; three indicators with their periods, then the level such as county</note>

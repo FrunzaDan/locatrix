@@ -6,7 +6,7 @@ import {
   testDetails,
   testOverlay,
 } from '../../testing/fake-data-source';
-import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
+import { localiseCatalog, localisedUnitForms, localiseDetails, TextTable } from './catalog-text';
 
 /** A catalog as the pipeline publishes it for a two-language app (English texts; the Romanian table in `RO`). */
 function bilingualCatalog(): Catalog {
@@ -168,6 +168,34 @@ describe('localiseCatalog (ADR-0029)', () => {
   it('leaves a catalog without translations as it is', () => {
     const catalog = testCatalog();
     expect(localiseCatalog(catalog, {})).toEqual(catalog);
+  });
+
+  it("gives the language's unit forms keyed by the unit as shown, never the English ones", () => {
+    const catalog: Catalog = {
+      ...bilingualCatalog(),
+      unitForms: { 'EUR per inhabitant': { one: 'EUR per inhabitant (one)' } },
+    };
+    const roForms = {
+      'EUR per inhabitant': { one: 'EUR pe locuitor (unu)', few: 'EUR pe locuitor' },
+    };
+    const ro = localiseCatalog(catalog, RO, roForms);
+    expect(ro.datasets[0].indicators[1].unit).toBe('EUR pe locuitor');
+    expect(ro.unitForms).toEqual({ 'EUR pe locuitor': roForms['EUR per inhabitant'] });
+    expect(localiseCatalog(catalog, RO).unitForms).toBeUndefined();
+    expect(localiseCatalog(catalog, undefined).unitForms).toBe(catalog.unitForms);
+  });
+});
+
+describe('localisedUnitForms', () => {
+  it('keys the forms by the translated unit, an untranslated or app-worded unit by itself, the first of a shared text', () => {
+    const forms = {
+      stations: { one: 'stație', few: 'stații', other: 'de stații' },
+      stops: { one: 'stație (stop)', few: 'stații', other: 'de stații' },
+      lei: { one: 'leu', few: 'lei', other: 'de lei' },
+    };
+    const table: TextTable = { stations: 'stații', stops: 'stații' };
+    expect(localisedUnitForms(forms, table)).toEqual({ stații: forms.stations, lei: forms.lei });
+    expect(localisedUnitForms(undefined, table)).toBeUndefined();
   });
 });
 

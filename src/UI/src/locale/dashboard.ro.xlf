@@ -203,5 +203,14 @@
         <target>Seturi de date și localități</target>
       </segment>
     </unit>
+    <unit id="dashboard.barList.allValues">
+      <notes>
+        <note category="description">Before the one source flag all values of a list share</note>
+      </notes>
+      <segment>
+        <source>All values:</source>
+        <target>Toate valorile:</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

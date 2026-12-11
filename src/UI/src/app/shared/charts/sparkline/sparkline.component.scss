@@ -6,6 +6,11 @@
   vertical-align: middle;
 }
 
+:host(.fluid) {
+  display: flex;
+  width: 100%;
+}
+
 svg {
   display: block;
   overflow: visible;

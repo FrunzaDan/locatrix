@@ -133,6 +133,18 @@
   }
 }
 
+/* The parts of the cards of a row line up (head, rose, fell, note, source): each card spans five rows of the grid. */
+.mover-cards article.mover {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.mover-cards .card-head {
+  align-self: start;
+}
+
 .newest {
   margin-bottom: 20px;
 }

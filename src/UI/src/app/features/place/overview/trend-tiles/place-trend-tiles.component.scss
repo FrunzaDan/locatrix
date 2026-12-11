@@ -68,7 +68,13 @@ a.tile-value:focus-visible {
   text-decoration: underline;
 }
 .tile-spark {
+  display: flex;
+  width: 100%;
+}
+.tile-flag {
   display: block;
+  min-width: 0;
+  font-size: 11px;
 }
 .tile-ends {
   display: flex;

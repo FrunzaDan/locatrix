@@ -76,6 +76,40 @@ public class CatalogFilesTests
     }
 
     [Fact]
+    public void Writes_the_unit_forms_in_the_core_and_the_core_texts_only_and_reads_them_back()
+    {
+        var forms = new Dictionary<string, IReadOnlyDictionary<string, string>> { ["units"] = new Dictionary<string, string> { ["one"] = "unit" } };
+        var ro = new Dictionary<string, IReadOnlyDictionary<string, string>>
+        {
+            ["units"] = new Dictionary<string, string> { ["one"] = "unitate", ["few"] = "unități", ["other"] = "de unități" },
+        };
+        var catalog = Catalog() with
+        {
+            UnitForms = forms,
+            LanguageUnitForms = new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>> { ["ro"] = ro },
+        };
+
+        var files = CatalogFiles.Serialize(catalog);
+
+        Assert.Contains("\"unitForms\":{\"units\":{\"one\":\"unit\"}}", Text(files, "catalog.json"), StringComparison.Ordinal);
+        Assert.Equal(ro["units"], JsonSerializer.Deserialize<CatalogTexts>(Bytes(files, "catalog-texts/ro.json"), Web)!.UnitForms!["units"]);
+        Assert.DoesNotContain("unitForms", Text(files, "catalog-texts/ro.details.json"), StringComparison.Ordinal);
+        // Without forms (older data, or none) the member is left out, not written as null.
+        Assert.DoesNotContain("unitForms", Text(CatalogFiles.Serialize(Catalog()), "catalog.json"), StringComparison.Ordinal);
+        Assert.DoesNotContain("unitForms", Text(CatalogFiles.Serialize(Catalog()), "catalog-texts/ro.json"), StringComparison.Ordinal);
+
+        var store = new MemoryStore();
+        foreach (var (path, bytes) in files)
+        {
+            store.Write(path, bytes);
+        }
+
+        var read = CatalogFiles.Read(store.Read, store.List)!;
+        Assert.Equal("unit", read.UnitForms!["units"]["one"]);
+        Assert.Equal("de unități", read.LanguageUnitForms!["ro"]["units"]["other"]);
+    }
+
+    [Fact]
     public void Reads_the_single_file_of_schema_version_1_once()
     {
         const string legacy = """

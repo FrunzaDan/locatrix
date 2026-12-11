@@ -40,23 +40,20 @@
           [ends]="false"
           [unit]="t.view.row.indicator.unit"
           [decimals]="t.view.row.indicator.decimals"
+          [fluid]="true"
           [width]="220"
           [height]="44"
         />
         <span class="tile-ends">
-          <span
-            >{{ periodOf(t.first.period) }}: {{ formatOf(t.view, t.first.value) }}
-            @if (flagAt(t.view, t.first.period); as f) {
-              <lx-value-flag [flag]="f" />
-            }
-          </span>
-          <span
-            >{{ periodOf(t.last.period) }}: {{ formatOf(t.view, t.last.value) }}
-            @if (flagAt(t.view, t.last.period); as f) {
-              <lx-value-flag [flag]="f" />
-            }
-          </span>
+          <span>{{ periodOf(t.first.period) }}: {{ formatOf(t.view, t.first.value) }}</span>
+          <span>{{ periodOf(t.last.period) }}: {{ formatOf(t.view, t.last.value) }}</span>
         </span>
+        @if (flagAt(t.view, t.first.period); as f) {
+          <span class="tile-flag"><lx-value-flag [flag]="f" /></span>
+        }
+        @if (flagAt(t.view, t.last.period); as f) {
+          <span class="tile-flag"><lx-value-flag [flag]="f" /></span>
+        }
       </li>
     }
   </ul>

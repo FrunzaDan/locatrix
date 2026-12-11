@@ -57,3 +57,8 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
   share card.
 - **ADR-0080 amendments** (2026-12-10): top and bottom chart, saved views, picking places on the correlation chart,
   richer hovers.
+- **Layout wave** (2026-12-11, ADR-0081): no page scrolls sideways (flag chips wrap, hidden tables wrapped, content
+  column clipped, `layout-overflow.spec.ts` smoke check); names never squeezed (shared flags said once, two-line
+  names, aligned mover cards); period player, correlation controls, trend tiles, composition key; 2D chart names
+  places where room allows (`label-placement.ts`), 3D names ≤ 5 places, an axis key and the shared hover card; count
+  units take plural forms from the pipeline (`unitForms`, "de" from 20 kept). Data release `data-2026-12-11T07-09-54Z`.

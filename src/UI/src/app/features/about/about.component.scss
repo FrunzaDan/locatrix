@@ -45,7 +45,10 @@ section {
     font-weight: 600;
   }
 }
+/* Positioned, so a visually hidden span inside a cell is cut here and cannot widen the page. */
 .table-scroll {
+  position: relative;
+  max-width: 100%;
   overflow-x: auto;
   margin: 8px 0 12px;
 }
@@ -179,7 +182,14 @@ details {
   font-size: 13px;
 }
 
+.sections code {
+  overflow-wrap: anywhere;
+}
+.snippet code {
+  overflow-wrap: normal;
+}
 .snippet {
+  max-width: 100%;
   overflow-x: auto;
   margin: 0 0 12px;
   padding: 12px;

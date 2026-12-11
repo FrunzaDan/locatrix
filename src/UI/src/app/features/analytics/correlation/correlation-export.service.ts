@@ -82,7 +82,11 @@ export class CorrelationExport {
             : $localize`:Title in the footer of a downloaded correlation chart; two indicators with their periods, then the level such as county@@exports.image.correlationTitle:${x}:x: against ${y}:y:, by ${noun}:level:`,
       computed: changed.length > 0,
       notes: changed,
-      caveats: this.reading.axisNotes(),
+      // The 3D chart writes its axis names under the canvas (ADR-0081), so the image says which axis is which.
+      caveats: [
+        ...(is3d ? [axisKey3d(this.data.xAxis(), this.data.yAxis(), this.data.zAxis())] : []),
+        ...this.reading.axisNotes(),
+      ],
       attributions: [
         ...new Set(
           this.data
@@ -261,4 +265,12 @@ export class CorrelationExport {
     const base = change.nonPositiveBase;
     return $localize`:CSV note on an axis showing a % change computed by Locatrix (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100@@data.correlationPanel.csv.computed:${name}:axis: axis: computed by Locatrix from published values, not published by the source: % change of ${indicator}:indicator: (${key}:key:) from ${change.from}:from: (a) to ${change.to}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:; left out: ${missing}:missing: places with a value in only one period, ${base}:base: places with a ${change.from}:from: value of 0 or below`;
   }
+}
+
+/** The 3D chart's axis key as one footer line: "Across: X · Up: Y · Depth: Z". */
+function axisKey3d(x: AxisSpec, y: AxisSpec, z: AxisSpec): string {
+  const across = x.label;
+  const up = y.label;
+  const depth = z.label;
+  return $localize`:Footer line of a downloaded 3D correlation chart naming the indicator on each axis@@exports.image.correlation3dAxes:Across: ${across}:across: · Up: ${up}:up: · Depth: ${depth}:depth:`;
 }

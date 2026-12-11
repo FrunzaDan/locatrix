@@ -41,7 +41,8 @@ public static class CatalogFiles
 
     /// <summary>
     /// Every file of the catalog with its bytes, the core last (written last, so a core never names a build whose
-    /// other files are not written yet): the texts of each language of <see cref="PublishedCatalog.Texts"/>, each
+    /// other files are not written yet): the texts of each language of <see cref="PublishedCatalog.Texts"/> (the core part
+    /// with the language's <see cref="PublishedCatalog.LanguageUnitForms"/>), each
     /// dataset's descriptions (English, then each language's differing translations, an empty table when none differ),
     /// the details, the core. All carry the catalog's <see cref="PublishedCatalog.GeneratedAt"/>.
     /// </summary>
@@ -53,7 +54,8 @@ public static class CatalogFiles
         {
             var (core, details) = CatalogLocaliser.Split(catalog, table);
             files.Add((TextsPath(language, CatalogTextsPart.Core), Bytes(new CatalogTexts(
-                catalog.SchemaVersion, catalog.GeneratedAt, language, CatalogTextsPart.Core, core))));
+                catalog.SchemaVersion, catalog.GeneratedAt, language, CatalogTextsPart.Core, core,
+                catalog.LanguageUnitForms?.GetValueOrDefault(language)))));
             files.Add((TextsPath(language, CatalogTextsPart.Details), Bytes(new CatalogTexts(
                 catalog.SchemaVersion, catalog.GeneratedAt, language, CatalogTextsPart.Details, details))));
         }
@@ -115,12 +117,18 @@ public static class CatalogFiles
 
         var details = read(Details) is { } detailBytes ? JsonSerializer.Deserialize<CatalogDetails>(detailBytes, Options) : null;
         var texts = new SortedDictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
+        var unitForms = new SortedDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>(StringComparer.Ordinal);
         foreach (var path in list(TextsFolder).Order(StringComparer.Ordinal))
         {
             if (!path.EndsWith(".json", StringComparison.Ordinal) || read(path) is not { } textBytes
                 || JsonSerializer.Deserialize<CatalogTexts>(textBytes, Options) is not { } file)
             {
                 continue;
+            }
+
+            if (file.UnitForms is { Count: > 0 } forms)
+            {
+                unitForms[file.Language] = forms;
             }
 
             var table = texts.TryGetValue(file.Language, out var existing)
@@ -138,7 +146,9 @@ public static class CatalogFiles
             (details?.Datasets ?? []).ToDictionary(d => d.Id, StringComparer.Ordinal),
             (details?.Overlays ?? []).ToDictionary(o => o.Id, StringComparer.Ordinal),
             texts.Count > 0 ? texts : null,
-            catalog.SchemaVersion < 3 ? CoreDescriptions(JsonNode.Parse(coreBytes)!.AsObject()) : null);
+            catalog.SchemaVersion < 3 ? CoreDescriptions(JsonNode.Parse(coreBytes)!.AsObject()) : null)
+            with
+        { LanguageUnitForms = unitForms.Count > 0 ? unitForms : null };
     }
 
     /// <summary>A catalog of schema version 1: one file, the texts and full provenance inside.</summary>

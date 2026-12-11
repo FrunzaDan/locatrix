@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -18,6 +20,19 @@ import { HoverCardModel, hoverCardHtml, shareOf } from '../../hover-card/hover-c
 import { PARENT_NAME } from '../../hover-card/parent-name';
 import type { LinearFit } from '../../analytics/stats';
 import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
+import { LabelSpot, PlacedDot, placeLabels } from '../label-placement';
+import {
+  dotRadius,
+  HALO,
+  LABEL_FONT_SIZE,
+  LABEL_GAP,
+  labelFont,
+  labelOption,
+  NO_SPOTS,
+  plotRect,
+  sameSpots,
+  textWidth,
+} from './scatter-labels';
 
 export interface ScatterPoint {
   readonly id: string;
@@ -45,7 +60,8 @@ export interface AxisSpec {
 /**
  * Single-series scatter (one hue, or each point in its rating colour with the words in its tooltip), 10px markers with a
  * white ring (or each its own size), per-point tooltip with both values. Optionally a dashed trend line across the X
- * range, the names of some places written next to their markers, and log axes (`logX`/`logY`: the trend is then given
+ * range, the names of some places written next to their markers where there is room (`labelOrder`, `labelled`; see
+ * {@link placeLabels}: placed again once the dots have settled and on every resize), and log axes (`logX`/`logY`: the trend is then given
  * in the plotted values, log10 of the data on a log axis, and drawn straight in the plot).
  */
 @Component({
@@ -82,8 +98,14 @@ export class ScatterChartComponent implements ImageTarget {
    * (template `line: 'identity'`). The trend input is then ignored.
    */
   readonly identity = input(false);
-  /** Ids of the points whose name is written on the chart (e.g. the places far from the trend). */
+  /** Ids of the points whose name is always written on the chart (e.g. the places far from the trend), in bold. */
   readonly labelled = input<readonly string[]>([]);
+  /**
+   * Ids of the points whose name may be written, most wanted first (`labelOrder`): each is named only where its name fits
+   * inside the plot without covering another name or dot. Empty: only `labelled`. No other point is ever named (the
+   * sensitive-data rule, ADR-0048, lives in the order).
+   */
+  readonly labelOrder = input<readonly string[]>([]);
   /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
   readonly logX = input(false);
   readonly logY = input(false);
@@ -108,7 +130,28 @@ export class ScatterChartComponent implements ImageTarget {
   /** The places inside a box drawn on the chart; `add` when Shift was held. */
   readonly boxed = output<{ readonly ids: readonly string[]; readonly add: boolean }>();
 
+  /**
+   * Where each name is written, from the last placement ({@link placeLabels}); `NO_SPOTS` until the chart has drawn the
+   * current points, so a new case moves its dots without names and the names appear where the dots settle.
+   */
+  private readonly spots = linkedSignal<unknown, ReadonlyMap<string, LabelSpot>>({
+    source: () => [
+      this.points(),
+      this.labelled(),
+      this.labelOrder(),
+      this.selected(),
+      this.logX(),
+      this.logY(),
+      this.height(),
+    ],
+    computation: () => NO_SPOTS,
+  });
+  /** The chart size the spots were placed for, so a render that moved nothing (a hover) places nothing. */
+  private placedFor = '';
+  private placeFrame = 0;
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.placeFrame));
     effect(() => {
       const chart = this.chart();
       const focus = this.focus();
@@ -125,6 +168,57 @@ export class ScatterChartComponent implements ImageTarget {
         }
       }
     });
+  }
+
+  /** After a render has settled (ECharts' `finished`): place the names again in the next frame, if anything moved. */
+  protected labelsSoon(): void {
+    if (typeof requestAnimationFrame !== 'function') {
+      return;
+    }
+    cancelAnimationFrame(this.placeFrame);
+    this.placeFrame = requestAnimationFrame(() => this.placeNames());
+  }
+
+  private placeNames(): void {
+    const chart = this.chart();
+    if (!chart || chart.isDisposed()) {
+      return;
+    }
+    const size = `${chart.getWidth()}x${chart.getHeight()}`;
+    if (this.spots() !== NO_SPOTS && size === this.placedFor) {
+      return;
+    }
+    const plot = plotRect(chart);
+    if (!plot) {
+      return;
+    }
+    const points = this.points();
+    const picked = new Set(this.selected() ?? []);
+    const mayName = (id: string) => picked.size === 0 || picked.has(id);
+    const labelled = this.labelled().filter(mayName);
+    const order = [...labelled, ...this.labelOrder().filter(mayName)];
+    const names = new Map(points.map((p) => [p.id, p.name]));
+    const strong = new Set(labelled);
+    const dots: PlacedDot[] = [];
+    for (const p of points) {
+      const at = chart.convertToPixel({ seriesIndex: 0 }, [p.x, p.y]) as unknown;
+      if (Array.isArray(at) && Number.isFinite(at[0]) && Number.isFinite(at[1])) {
+        dots.push({ id: p.id, x: at[0] as number, y: at[1] as number, r: dotRadius(p) });
+      }
+    }
+    const spots = placeLabels(dots, order, {
+      plot,
+      forced: labelled,
+      gap: LABEL_GAP,
+      measure: (id) => ({
+        width: textWidth(names.get(id) ?? '', labelFont(strong.has(id))) + HALO,
+        height: LABEL_FONT_SIZE + HALO,
+      }),
+    });
+    this.placedFor = size;
+    if (!sameSpots(spots, this.spots())) {
+      this.spots.set(spots);
+    }
   }
 
   /** The box being drawn, in the chart's pixels. */
@@ -227,12 +321,13 @@ export class ScatterChartComponent implements ImageTarget {
     const points = this.points();
     const theme = this.theme();
     const chrome = chartChrome(theme);
-    // The trend line and place labels: secondary ink, so they never compete with the markers.
+    // The trend line: secondary ink, so it never competes with the markers.
     const trendColor = chrome.ink.secondary;
     // A ring in the opposite ink: light ratings (yellow, light green) need an edge on white, dark ones on #191919.
     const ring = theme === 'dark' ? 'rgba(239, 239, 239, 0.45)' : 'rgba(25, 25, 25, 0.35)';
     const unsizedRing = theme === 'dark' ? 'rgba(239, 239, 239, 0.8)' : 'rgba(25, 25, 25, 0.7)';
     const labelled = new Set(this.labelled());
+    const spots = this.spots();
     const picked = new Set(this.selected() ?? []);
     const picking = picked.size > 0;
     const trend = this.trend();
@@ -306,7 +401,8 @@ export class ScatterChartComponent implements ImageTarget {
         name: x.label,
         nameLocation: 'middle',
         nameGap: 28,
-        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
+        // A narrow chart drops the tick labels that would run into each other ("10,00020,000").
+        axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber, hideOverlap: true },
       },
       yAxis: {
         ...chrome.valueAxisBase,
@@ -343,7 +439,6 @@ export class ScatterChartComponent implements ImageTarget {
           blur: { itemStyle: { opacity: 0.3 } },
           animationDelay: (i: number) => Math.min(i, 80) * 8,
           z: 2,
-          labelLayout: { hideOverlap: true },
           data: points.map((p) => ({
             id: p.id,
             groupId: p.id,
@@ -382,16 +477,8 @@ export class ScatterChartComponent implements ImageTarget {
                     },
                   }
                 : {}),
-            ...(labelled.has(p.id) && !(picking && !picked.has(p.id))
-              ? {
-                  label: {
-                    show: true,
-                    position: 'right',
-                    formatter: '{b}',
-                    color: trendColor,
-                    fontSize: 11,
-                  },
-                }
+            ...(spots.has(p.id) && !(picking && !picked.has(p.id))
+              ? { label: labelOption(spots.get(p.id)!.side, p, labelled.has(p.id), chrome) }
               : {}),
           })),
         },

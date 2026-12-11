@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { PARENT_NAME } from '../../hover-card/parent-name';
+import { chartChrome } from '../chart-theme';
+import { labelOption } from './scatter-labels';
 import {
   identityLine,
   MOVE_MS,
@@ -14,6 +16,7 @@ interface ScatterDatum {
   readonly value: [number, number];
   readonly symbolSize?: number;
   readonly details?: string[];
+  readonly label?: unknown;
   readonly itemStyle?: {
     readonly borderType?: string;
     readonly opacity?: number;
@@ -28,6 +31,7 @@ interface ChartOption {
     readonly type: string;
     readonly data: (ScatterDatum | number[])[];
     readonly universalTransition?: { readonly enabled: boolean };
+    readonly labelLayout?: unknown;
     readonly animationDurationUpdate?: number;
   }[];
   readonly tooltip: { formatter: (p: { data: ScatterDatum & { name: string } }) => string };
@@ -164,5 +168,35 @@ describe('ScatterChartComponent', () => {
   it('fades nothing when nothing is selected', () => {
     const plain = render(points, { selected: [] }).series[0].data as ScatterDatum[];
     expect(plain[0].itemStyle?.opacity).toBeUndefined();
+  });
+
+  it('writes no name before the chart has placed them, and leaves overlap to its own placement', () => {
+    const option = render(points, { labelled: ['a'], labelOrder: ['a', 'b'] });
+    const data = option.series[0].data as ScatterDatum[];
+    expect(data.map((d) => d.label)).toEqual([undefined, undefined]);
+    // ECharts' hideOverlap ranks by dot size and ignores dots: replaced by placeLabels.
+    expect(option.series[0].labelLayout).toBeUndefined();
+  });
+
+  it('writes a name on its side with a halo in the surface colour, the reading’s names in bold', () => {
+    const chrome = chartChrome('light');
+    const right = labelOption('right', points[0], true, chrome);
+    expect(right).toMatchObject({
+      show: true,
+      position: 'right',
+      distance: 4,
+      color: chrome.ink.primary,
+      fontWeight: 600,
+      fontSize: 11,
+      textBorderColor: chrome.ink.surface,
+      textBorderWidth: 3,
+    });
+    const corner = labelOption('topLeft', points[0], false, chrome);
+    expect(corner).toMatchObject({ align: 'right', verticalAlign: 'bottom', fontWeight: 400 });
+    expect(corner['color']).toBe(chrome.ink.secondary);
+    // The 10 px dot with its ring (r = 6): the corner starts where the 45° ray leaves it, 4 px out.
+    const [x, y] = corner['position'] as number[];
+    expect(x).toBeCloseTo(6 - 6 * Math.SQRT1_2 - 4, 6);
+    expect(y).toBeCloseTo(x, 6);
   });
 });

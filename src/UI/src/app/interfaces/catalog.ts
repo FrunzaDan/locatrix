@@ -23,6 +23,14 @@ import type {
 } from './generated/artifacts';
 import { GeoLevel } from './geography';
 import type { PlaceFiles } from './place';
+import type { UnitForms } from './catalog-texts';
+
+export type {
+  CatalogDescriptions,
+  CatalogTexts,
+  IndicatorDescriptions,
+  UnitForms,
+} from './catalog-texts';
 
 export type {
   Aggregation,
@@ -57,6 +65,12 @@ export interface Catalog {
   readonly scenes?: readonly SceneInfo[];
   /** Live layers (ADR-0050): feeds the browser fetches itself, never published values; absent when there are none. */
   readonly live?: readonly LiveLayerInfo[];
+  /**
+   * How a count is written with its unit (ADR-0029, ADR-0070): unit text → CLDR plural category → form (`{"units":
+   * {"one": "unit"}}`). Published keyed by the English unit with English forms; `localiseCatalog` keys it by the unit
+   * text the build shows, with that language's forms (`CatalogTexts.unitForms`). Absent when none (older data).
+   */
+  readonly unitForms?: UnitForms;
 }
 
 /**
@@ -382,36 +396,6 @@ export interface CatalogEntryDetails {
 export interface IndicatorDetails {
   readonly id: string;
   readonly description: string;
-}
-
-/**
- * `catalog-descriptions/<dataset id>.json` and `<dataset id>.<language>.json` (ADR-0044, wave 15 amendment): one
- * dataset's indicator descriptions in English (`language` null), or a language's translations that differ from them.
- * Read through `LocatrixDataSource.descriptions()`, which joins both; same `generatedAt` as the catalog of its build.
- */
-export interface CatalogDescriptions {
-  readonly schemaVersion: number;
-  readonly generatedAt: string;
-  readonly datasetId: string;
-  readonly language: string | null;
-  /** Indicator id → description. */
-  readonly descriptions: Readonly<Record<string, string>>;
-}
-
-/** One dataset's indicator descriptions in the build's language: indicator id → description. */
-export type IndicatorDescriptions = Readonly<Record<string, string>>;
-
-/**
- * `catalog-texts/<language>.json` (part `core`) and `<language>.details.json` (part `details`), ADR-0029 and ADR-0044:
- * English text → translation, only those that differ; any other text is shown in English. Loaded only off English;
- * `core/data/catalog-text.ts` applies them, so components only ever see texts in the build's language.
- */
-export interface CatalogTexts {
-  readonly schemaVersion: number;
-  readonly generatedAt: string;
-  readonly language: string;
-  readonly part: CatalogTextsPart;
-  readonly texts: Readonly<Record<string, string>>;
 }
 
 export interface DatasetInfo {

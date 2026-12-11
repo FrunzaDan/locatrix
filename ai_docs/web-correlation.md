@@ -26,4 +26,12 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 - Matrix (`correlation/matrix/`): ≤ 12 indicators, Spearman ρ from n ≥ 10, forbidden pairs "×", blue/orange by
   sign (never better/worse), a cell opens 2D.
 - Pick out places (2D, `correlation/linked/`): box, above/below trend, top fifth; a linked map; off for sensitive.
-- Hover: dots show the shared hover card; the colour key's sides focus their dots.
+- Hover: dots show the shared hover card (2D and 3D; 3D `cardOf3d`, no position bars when any axis is sensitive); the
+  colour key's sides focus their dots.
+- Names (ADR-0081): `label-order.ts` orders the places (reading's places, ends of each axis, most set apart; sensitive:
+  the reading's only) → `CorrelationChart.labelOrder`. 2D: `shared/charts/label-placement.ts` (`placeLabels`) after
+  each settled render and on resize: a name only inside the plot, covering no name or dot, ≤ 1 per 9,000 px² (≤ 40);
+  the reading's places always, in bold; halo in the surface colour. 3D (`label-pick-3d.ts`): ≤ 5 names (3 under
+  600 px) ≥ 0.18 apart in the unit box; hover label = name. 3D axis names are an HTML key under the chart (Across /
+  Up / Depth; echarts-gl writes X/Y/Z for an empty name, so it is ' '); the image footer repeats the key.
+- Controls: one column per axis (indicator, period, mode and log, source chip); selects wrap instead of cutting.

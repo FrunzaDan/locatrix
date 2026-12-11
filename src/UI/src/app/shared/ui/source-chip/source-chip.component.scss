@@ -9,6 +9,9 @@
 }
 /* Compact: one line, cut with an ellipsis rather than wrapped under a tile. */
 :host(.compact) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

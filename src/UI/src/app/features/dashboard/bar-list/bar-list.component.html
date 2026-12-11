@@ -1,26 +1,45 @@
+@if (shared().length > 0) {
+  <p class="shared-flags">
+    <span
+      class="shared-lead"
+      i18n="Before the one source flag all values of a list share@@dashboard.barList.allValues"
+      >All values:</span
+    >
+    @for (flag of shared(); track flag.code + flag.label) {
+      <lx-value-flag [flag]="flag" />
+    }
+  </p>
+}
 <ol class="lx-stagger">
   @for (item of items(); track item.id; let i = $index) {
-    <li [style.--lx-i]="i">
+    <li [style.--lx-i]="i" [class.has-flags]="rowFlags(item).length > 0">
       <span class="rank">{{ i + 1 }}</span>
       @if (item.link; as l) {
         <a
           class="label"
+          [attr.title]="item.label"
           [routerLink]="l.commands"
           [queryParams]="l.queryParams"
           [fragment]="l.fragment"
           >{{ item.label }}</a
         >
       } @else {
-        <span class="label">{{ item.label }}</span>
+        <span class="label" [attr.title]="item.label">{{ item.label }}</span>
       }
       <span class="value">
         @for (d of [item.display]; track d) {
           <span class="text">{{ d }}</span>
         }
-        @for (flag of item.flags ?? []; track flag.code + flag.label) {
-          <lx-value-flag [flag]="flag" />
-        }
       </span>
+      @if (rowFlags(item); as flags) {
+        @if (flags.length > 0) {
+          <span class="flags">
+            @for (flag of flags; track flag.code + flag.label) {
+              <lx-value-flag [flag]="flag" />
+            }
+          </span>
+        }
+      }
       <span class="mark">
         @if (item.rating; as rating) {
           @if (rating.icon; as icon) {

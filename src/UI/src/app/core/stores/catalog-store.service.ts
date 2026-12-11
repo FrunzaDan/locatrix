@@ -24,6 +24,8 @@ import { valueOf } from './resource-value';
 import { ContentStore } from './content-store.service';
 import { featuredOf } from './country-content';
 import { lowerFirst } from '../i18n/text';
+import { registerUnitForms } from '../i18n/unit-forms';
+import { tap } from 'rxjs';
 
 export type { IndicatorOption } from '../../interfaces/catalog';
 
@@ -47,7 +49,11 @@ export class CatalogStore {
   private readonly config = inject(APP_CONFIG);
   private readonly content = inject(ContentStore);
 
-  readonly resource = rxResource({ stream: () => this.dataSource.catalog() });
+  /** The catalog; its unit forms are registered for `formatValue` before anyone reads it (`unit-forms.ts`). */
+  readonly resource = rxResource({
+    stream: () =>
+      this.dataSource.catalog().pipe(tap((catalog) => registerUnitForms(catalog.unitForms))),
+  });
 
   private readonly loaded = computed(() => valueOf(this.resource));
   /**

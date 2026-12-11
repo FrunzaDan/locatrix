@@ -38,6 +38,7 @@ import { CorrelationData } from './correlation-data.service';
 import { CorrelationExamples } from './correlation-examples.service';
 import { CorrelationReading } from './correlation-reading.service';
 import { DotGroup, dotGroups } from './correlation-dot-groups';
+import { labelOrder } from './label-order';
 
 /** Everything the 2D chart draws (held while the next case loads). */
 export interface ChartFrame {
@@ -47,6 +48,8 @@ export interface ChartFrame {
   readonly trend: LinearFit | null;
   readonly identity: boolean;
   readonly labelled: readonly string[];
+  /** Every place in the order the chart tries to write its name (`labelOrder`): `labelled` first. */
+  readonly labelOrder: readonly string[];
   readonly logX: boolean;
   readonly logY: boolean;
 }
@@ -302,6 +305,20 @@ export class CorrelationChart {
     return flags.length > 0 ? flags.map((f) => f.label).join('; ') : null;
   }
 
+  /**
+   * The order in which the 2D and 3D charts try to write place names where they have room (`label-order.ts`): the
+   * places the reading names first; on sensitive data only those (ADR-0048).
+   */
+  readonly labelOrder = computed(() => {
+    const options = [
+      this.selection.xOption(),
+      this.selection.yOption(),
+      ...(this.selection.is3d() ? [this.selection.zOption()] : []),
+    ];
+    const sensitive = options.some((o) => isSensitive(o?.indicator));
+    return labelOrder(this.data.plotted(), this.reading.labelledIds(), sensitive);
+  });
+
   // ---- Cases that move (analytics wave) ----
 
   /** What the 2D chart draws, once its places are known. */
@@ -315,6 +332,7 @@ export class CorrelationChart {
           trend: this.examples.identity() ? null : (this.reading.reading()?.fit ?? null),
           identity: this.examples.identity(),
           labelled: this.reading.labelledIds(),
+          labelOrder: this.labelOrder(),
           logX: this.data.logOn().x,
           logY: this.data.logOn().y,
         },

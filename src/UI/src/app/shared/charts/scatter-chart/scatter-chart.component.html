@@ -5,6 +5,7 @@
     [options]="options()"
     [theme]="echartsTheme()"
     (chartInit)="chart.set($event)"
+    (chartFinished)="labelsSoon()"
     [style.height.px]="height()"
   ></div>
   @if (boxing()) {

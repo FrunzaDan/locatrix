@@ -199,7 +199,10 @@ export class StaticDataSource extends LocatrixDataSource {
             ? throwError(() => mixedBuilds(textsFile(texts.language, 'core')))
             : this.loadCore(true);
         }
-        return of({ catalog: localiseCatalog(catalog, texts?.texts), texts: texts?.texts });
+        return of({
+          catalog: localiseCatalog(catalog, texts?.texts, texts?.unitForms),
+          texts: texts?.texts,
+        });
       }),
     );
   }

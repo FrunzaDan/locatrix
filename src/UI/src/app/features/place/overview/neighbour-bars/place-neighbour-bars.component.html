@@ -28,11 +28,16 @@
     @for (b of bars(); track b.id; let i = $index) {
       <li class="bar-row" [class.me]="b.isPlace" [style.--lx-i]="i">
         @if (b.isPlace) {
-          <strong class="bar-name">{{ b.name }}</strong>
+          <strong class="bar-name" [attr.title]="b.name">{{ b.name }}</strong>
         } @else {
-          <a class="bar-name" [routerLink]="['/places', b.id]" [lxPlacePreview]="b.id" lxMorph>{{
-            b.name
-          }}</a>
+          <a
+            class="bar-name"
+            [attr.title]="b.name"
+            [routerLink]="['/places', b.id]"
+            [lxPlacePreview]="b.id"
+            lxMorph
+            >{{ b.name }}</a
+          >
         }
         <span class="bar-track" aria-hidden="true">
           <span class="bar-fill" [style.transform]="'scaleX(' + b.share + ')'"></span>

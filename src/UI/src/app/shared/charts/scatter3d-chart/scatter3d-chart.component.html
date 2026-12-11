@@ -19,8 +19,34 @@
     class="chart"
     [options]="options()"
     (chartInit)="onChartInit($event)"
-    [style.height.px]="height()"
+    [style.height.px]="canvasHeight()"
   ></div>
+  <p class="key">
+    <span
+      ><span
+        class="lx-muted"
+        i18n="Which axis a name belongs to, 3D chart key@@data.scatter3d.keyAcross"
+        >Across:</span
+      >
+      {{ x().label }}</span
+    >
+    <span
+      ><span
+        class="lx-muted"
+        i18n="Which axis a name belongs to, 3D chart key@@data.scatter3d.keyUp"
+        >Up:</span
+      >
+      {{ y().label }}</span
+    >
+    <span
+      ><span
+        class="lx-muted"
+        i18n="Which axis a name belongs to, 3D chart key@@data.scatter3d.keyDepth"
+        >Depth:</span
+      >
+      {{ z().label }}</span
+    >
+  </p>
   <p class="hint lx-muted">
     <lx-icon name="touch_app" [size]="16" />
     <span i18n="How to move the 3D chart@@data.scatter3d.hint"

@@ -235,6 +235,13 @@ export interface CatalogTexts {
   readonly part: CatalogTextsPart;
   /** English text as written in the catalog → that text in the language; only texts that differ. */
   readonly texts: Readonly<Record<string, string>>;
+  /**
+   * Part `core` only: how a count is written with its unit in the language (ADR-0029, optional per ADR-0070): English
+   * unit as the catalog writes it ("units") → the language's CLDR plural category → the translated unit's form for it
+   * (Romanian `{"one":"unitate","few":"unități","other":"de unități"}`: "1 unitate", "2 unități", "26 de unități"). A
+   * unit without an entry is written with its translated text. Absent when none, and in older files.
+   */
+  readonly unitForms?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /**
@@ -1626,6 +1633,13 @@ export interface PublishedCatalog {
   readonly categories?: readonly CategoryInfo[];
   readonly scenes?: readonly SceneInfo[];
   readonly live?: readonly LiveLayerInfo[];
+  /**
+   * How a count is written with its unit in English (ADR-0029, an optional member per ADR-0070): unit as an indicator
+   * or overlay property writes it ("units") → CLDR plural category → the unit's form for that category
+   * (`{"one":"unit"}`: "1 unit"). A category without a form, and a unit without an entry, are written with the unit's
+   * own text. Only units that count things (`Localisation/unit-forms.json`); absent when none, and in older catalogs.
+   */
+  readonly unitForms?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /**

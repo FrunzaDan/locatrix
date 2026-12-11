@@ -151,7 +151,7 @@ describe('PeriodPlayerComponent', () => {
     const view = render({ period: '2022' });
     const timeline = () => view.root.querySelector<HTMLElement>('.timeline');
     expect(timeline()!.getAttribute('aria-hidden')).toBe('true');
-    const at = () => timeline()!.querySelector<HTMLElement>('.at')!.style.transform;
+    const at = () => timeline()!.querySelector<HTMLElement>('.at')!.style.left;
     const before = at();
     view.click('forward');
     expect(at()).not.toBe(before);

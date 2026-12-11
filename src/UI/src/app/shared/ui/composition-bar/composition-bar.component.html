@@ -30,52 +30,54 @@
     }
   </p>
   <ul class="key">
-    @for (s of segments(); track s.id) {
+    @for (s of segments(); track s.id; let i = $index) {
       <li [class.active]="active() === s.id">
         <span class="swatch" [style.background]="s.color" aria-hidden="true"></span>
-        <span class="label">{{ s.label }}</span>
+        <span class="label" [attr.title]="s.label">{{ keyLabels()[i] }}</span>
         <span class="amount lx-num">{{ s.amount }}</span>
       </li>
     }
   </ul>
-  <table class="lx-visually-hidden">
-    <caption>
-      {{
-        caption()
-      }}
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col" i18n="Heading of a full bar's table: the part@@traits.composition.part">
-          Part
-        </th>
-        <th scope="col" i18n="Heading of a full bar's table: the count@@traits.composition.count">
-          Count
-        </th>
-        @if (hasShares()) {
-          <th
-            scope="col"
-            i18n="
-              Heading of a full bar's table: the share of the total, computed by
-              Locatrix@@traits.composition.share"
-          >
-            Share of the total (computed)
-          </th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (s of segments(); track s.id) {
+  <div class="lx-visually-hidden">
+    <table>
+      <caption>
+        {{
+          caption()
+        }}
+      </caption>
+      <thead>
         <tr>
-          <th scope="row">{{ s.label }}</th>
-          <td>{{ s.count }}</td>
+          <th scope="col" i18n="Heading of a full bar's table: the part@@traits.composition.part">
+            Part
+          </th>
+          <th scope="col" i18n="Heading of a full bar's table: the count@@traits.composition.count">
+            Count
+          </th>
           @if (hasShares()) {
-            <td>{{ s.shareText ?? '–' }}</td>
+            <th
+              scope="col"
+              i18n="
+                Heading of a full bar's table: the share of the total, computed by
+                Locatrix@@traits.composition.share"
+            >
+              Share of the total (computed)
+            </th>
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (s of segments(); track s.id) {
+          <tr>
+            <th scope="row">{{ s.label }}</th>
+            <td>{{ s.count }}</td>
+            @if (hasShares()) {
+              <td>{{ s.shareText ?? '–' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
   @if (totalText(); as total) {
     <p
       class="note lx-muted"

@@ -21,7 +21,8 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
 
 - Every step is an `IPipelineStep` (`Id`, `Phase`, `DependsOn`, `ExecuteAsync(StepContext)`); `PipelinePhase` is the
   order: Geography, Boundaries, Datasets, Overlays, Derived (ratios, point counts), Places, Checks, Links (+ twins,
-  search index), Representation, Timetables (+ transit), Content, CatalogTexts.
+  search index), Representation, Timetables (+ transit), Content, CatalogTexts (also checks
+  `Core/Localisation/unit-forms.json`: `unit-forms.unknown`, `.mismatch`, `.ambiguous` warnings, a count info line).
   `PipelineRunner` resolves the selection and writes report and catalog; `StepExecutor` keeps or runs by fingerprint.
 - A throw fails only that step (`build.failed`; a dataset stays stale); the run still writes report and catalog.
   Non-finite values are dropped (`observation.non-finite`); no rows is `build.empty`.

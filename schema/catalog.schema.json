@@ -1048,6 +1048,16 @@
           "items": {
             "$ref": "#/$defs/LiveLayerInfo"
           }
+        },
+        "unitForms": {
+          "description": "How a count is written with its unit in English (ADR-0029, an optional member per ADR-0070): unit as an indicator or overlay property writes it (\"units\") → CLDR plural category → the unit's form for that category (`{\"one\":\"unit\"}`: \"1 unit\"). A category without a form, and a unit without an entry, are written with the unit's own text. Only units that count things (`Localisation/unit-forms.json`); absent when none, and in older catalogs.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         }
       },
       "required": [

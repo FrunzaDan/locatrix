@@ -74,6 +74,33 @@
         <target>Graficul 3D nu a putut fi încărcat. Tabelul de mai jos conține toate valorile.</target>
       </segment>
     </unit>
+    <unit id="data.scatter3d.keyAcross">
+      <notes>
+        <note category="description">Which axis a name belongs to, 3D chart key</note>
+      </notes>
+      <segment>
+        <source>Across:</source>
+        <target>Orizontal:</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.keyUp">
+      <notes>
+        <note category="description">Which axis a name belongs to, 3D chart key</note>
+      </notes>
+      <segment>
+        <source>Up:</source>
+        <target>Vertical:</target>
+      </segment>
+    </unit>
+    <unit id="data.scatter3d.keyDepth">
+      <notes>
+        <note category="description">Which axis a name belongs to, 3D chart key</note>
+      </notes>
+      <segment>
+        <source>Depth:</source>
+        <target>În adâncime:</target>
+      </segment>
+    </unit>
     <unit id="data.scatter3d.hint">
       <notes>
         <note category="description">How to move the 3D chart</note>

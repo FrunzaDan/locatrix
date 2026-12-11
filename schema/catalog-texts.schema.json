@@ -29,6 +29,16 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "unitForms": {
+          "description": "Part `core` only: how a count is written with its unit in the language (ADR-0029, optional per ADR-0070): English unit as the catalog writes it (\"units\") → the language's CLDR plural category → the translated unit's form for it (Romanian `{\"one\":\"unitate\",\"few\":\"unități\",\"other\":\"de unități\"}`: \"1 unitate\", \"2 unități\", \"26 de unități\"). A unit without an entry is written with its translated text. Absent when none, and in older files.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         }
       },
       "required": [

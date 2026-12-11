@@ -2,7 +2,8 @@
  * Number, unit, period and date formatting on screen. Single place to change locale behaviour: every value follows
  * the build's language (`formatLocale()`, ADR-0026). Downloads never use these: files keep machine formats.
  */
-import { formatLocale, pluralCategory } from './locale';
+import { formatLocale, writtenPluralCategory } from './locale';
+import { registeredUnitForms, unitForm } from './unit-forms';
 
 const NONE = '–';
 
@@ -18,7 +19,9 @@ export function formatNumber(value: number | null | undefined, decimals = 0): st
 
 /**
  * Formats a value with its catalog unit: "3.20 %", "48,900 EUR per inhabitant", "555,957 people" (ro: "555.957 de
- * persoane", the plural form chosen by the value).
+ * persoane"). A count unit takes the plural form of the number as written (`writtenPluralCategory`): "1
+ * unit", "26 units" (ro "1 unitate", "2 unități", "26 de unități", "2,5 unități"), from the catalog's unit forms
+ * (`unit-forms.ts`); a unit without forms is written as its catalog text.
  */
 export function formatValue(value: number | null | undefined, unit: string, decimals = 0): string {
   const n = formatNumber(value, decimals);
@@ -26,18 +29,21 @@ export function formatValue(value: number | null | undefined, unit: string, deci
     return n;
   }
   if (unit === 'persons') {
-    return countOfPeople(value, n);
+    return countOfPeople(value, n, decimals);
   }
-  return unit === 'percent' ? `${n} %` : `${n} ${unitLabel(unit)}`.trim();
+  if (unit === 'percent') {
+    return `${n} %`;
+  }
+  return `${n} ${unitForm(registeredUnitForms(), unit, writtenPluralCategory(value, decimals))}`.trim();
 }
 
 /**
  * A count of people in the plural form of the language: `$localize` has no ICU plurals in code, so the category
- * (`pluralCategory`) picks one message per form. English: one / other; Romanian: one (1 persoană), few (2–19:
- * 2 persoane) and other (20 de persoane).
+ * (`writtenPluralCategory`, of the number as written) picks one message per form. English: one / other; Romanian: one (1
+ * persoană), few (2–19, decimals: 2 persoane) and other (20 de persoane).
  */
-function countOfPeople(value: number, n: string): string {
-  switch (pluralCategory(value)) {
+function countOfPeople(value: number, n: string, decimals: number): string {
+  switch (writtenPluralCategory(value, decimals)) {
     case 'one':
       return $localize`:A count of people, plural form "one" (English and Romanian 1)@@core.format.peopleOne:${n}:count: person`;
     case 'few':

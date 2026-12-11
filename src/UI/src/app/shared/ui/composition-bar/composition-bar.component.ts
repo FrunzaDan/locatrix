@@ -8,6 +8,7 @@ import {
 import { formatNumber, formatPercent } from '../../../core/i18n/format';
 import { categoryValueColor, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { legendLabels } from './legend-labels';
 import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 
 /** A segment as drawn: its colour and the words said for it. */
@@ -85,6 +86,14 @@ export class CompositionBarComponent {
     const total = this.total();
     return total === null ? null : formatNumber(total, this.decimals());
   });
+
+  /** The key's labels without the heading they all start with (the full label stays in the table and tooltips). */
+  protected readonly keyLabels = computed(() =>
+    legendLabels(
+      this.segments().map((s) => s.label),
+      this.caption(),
+    ),
+  );
 
   protected readonly hasShares = computed(() => this.segments().some((s) => s.share !== null));
 

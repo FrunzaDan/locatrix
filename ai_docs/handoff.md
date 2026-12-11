@@ -6,9 +6,11 @@
 
 ## Where it stopped
 
-- All work through the richer hovers is committed (`3c5b9a47`); state and issues in [status](status.md).
-- The local data matches the pinned bundle `data-2026-12-10T05-35-48Z`; a new release only on the owner's word.
-- Open owner items (roadmap): ADRs 0071–0080 still "proposed", the IGSU flood package (warns from
+- The layout wave (ADR-0081) is done but uncommitted, except the data pointer (`82ed549`, not pushed); state and
+  issues in [status](status.md).
+- The local data matches the pinned bundle `data-2026-12-11T07-09-54Z` (released 2026-12-11 on the owner's word);
+  a new release only on the owner's word.
+- Open owner items (roadmap): ADRs 0071–0081 still "proposed", the IGSU flood package (warns from
   2026-12-26), a host (O8), review of Research 13 (business DPIA).
 
 ## Owner rules (standing; newest decisions win)

@@ -66,9 +66,13 @@
           (focusout)="hovered.emit(null)"
         >
           <span class="rank">{{ formatRank(b.rank) }}</span>
-          <a class="name" [routerLink]="placeLink(b.id).commands" [lxPlacePreview]="b.id">{{
-            b.name
-          }}</a>
+          <a
+            class="name"
+            [attr.title]="b.name"
+            [routerLink]="placeLink(b.id).commands"
+            [lxPlacePreview]="b.id"
+            >{{ b.name }}</a
+          >
           <span class="track" aria-hidden="true"
             ><span class="fill" [style.transform]="'scaleX(' + b.share + ')'"></span
           ></span>

@@ -211,7 +211,7 @@
       }
       <div class="mover-cards">
         @for (m of movers(); track m.key) {
-          <article class="lx-card">
+          <article class="lx-card mover">
             <header class="card-head">
               <div>
                 <h3>{{ m.title }}</h3>
@@ -229,18 +229,22 @@
                 <lx-icon name="arrow_forward" />
               </a>
             </header>
-            @if (m.up.length > 0) {
-              <h4 i18n="Biggest movers, the places whose value rose most@@dashboard.movers.rose">
-                Rose most
-              </h4>
-              <lx-bar-list [items]="m.up" />
-            }
-            @if (m.down.length > 0) {
-              <h4 i18n="Biggest movers, the places whose value fell most@@dashboard.movers.fell">
-                Fell most
-              </h4>
-              <lx-bar-list [items]="m.down" />
-            }
+            <div class="mover-up">
+              @if (m.up.length > 0) {
+                <h4 i18n="Biggest movers, the places whose value rose most@@dashboard.movers.rose">
+                  Rose most
+                </h4>
+                <lx-bar-list [items]="m.up" />
+              }
+            </div>
+            <div class="mover-down">
+              @if (m.down.length > 0) {
+                <h4 i18n="Biggest movers, the places whose value fell most@@dashboard.movers.fell">
+                  Fell most
+                </h4>
+                <lx-bar-list [items]="m.down" />
+              }
+            </div>
             <p class="lx-muted note">
               <ng-container
                 i18n="

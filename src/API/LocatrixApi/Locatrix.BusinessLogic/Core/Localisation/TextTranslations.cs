@@ -87,14 +87,18 @@ public sealed partial class TextTranslations
 
     private static readonly Lazy<IReadOnlyList<TextTranslations>> LazyEmbedded = new(LoadEmbedded);
 
-    private const string ResourcePrefix = "Locatrix.BusinessLogic.Localisation.";
+    internal const string ResourcePrefix = "Locatrix.BusinessLogic.Localisation.";
 
-    /// <summary>"ro/budgets.json" (the folder separator depends on the machine that built the assembly) → "ro.budgets.json".</summary>
+    /// <summary>
+    /// "ro/budgets.json" (the folder separator depends on the machine that built the assembly) → "ro.budgets.json". Only
+    /// files in a language's folder: <c>Localisation/unit-forms.json</c> beside them is <see cref="UnitFormTable"/>'s.
+    /// </summary>
     private static IEnumerable<(string Name, string Resource)> EmbeddedResourceNames() =>
         typeof(TextTranslations).Assembly.GetManifestResourceNames()
             .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal) && n.EndsWith(".json", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal)
-            .Select(n => (n[ResourcePrefix.Length..].Replace('\\', '.').Replace('/', '.'), n));
+            .Select(n => (Name: n[ResourcePrefix.Length..].Replace('\\', '.').Replace('/', '.'), Resource: n))
+            .Where(n => n.Name.Count(c => c == '.') >= 2);
 
     private static List<TextTranslations> LoadEmbedded()
     {

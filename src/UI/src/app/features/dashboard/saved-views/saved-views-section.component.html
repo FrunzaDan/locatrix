@@ -57,7 +57,7 @@
           <li class="view" [style.--lx-i]="i" [attr.data-saved-view]="r.id">
             <lx-icon class="page-icon" [name]="r.icon" />
             <span class="text">
-              <a class="name" [routerLink]="r.link">{{ r.name }}</a>
+              <a class="name" [attr.title]="r.name" [routerLink]="r.link">{{ r.name }}</a>
               <span class="where lx-muted">{{ r.page }} · {{ r.saved }}</span>
             </span>
             <span class="actions">

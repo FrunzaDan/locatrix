@@ -63,12 +63,19 @@ public sealed record CatalogDescriptions(
 /// <param name="Language">The language code ("ro").</param>
 /// <param name="Part">One of <see cref="CatalogTextsPart"/> values.</param>
 /// <param name="Texts">English text as written in the catalog → that text in the language; only texts that differ.</param>
+/// <param name="UnitForms">
+/// Part <c>core</c> only: how a count is written with its unit in the language (ADR-0029, optional per ADR-0070): English
+/// unit as the catalog writes it ("units") → the language's CLDR plural category → the translated unit's form for it
+/// (Romanian <c>{"one":"unitate","few":"unități","other":"de unități"}</c>: "1 unitate", "2 unități", "26 de unități"). A
+/// unit without an entry is written with its translated text. Absent when none, and in older files.
+/// </param>
 public sealed record CatalogTexts(
     int SchemaVersion,
     DateTimeOffset GeneratedAt,
     string Language,
     string Part,
-    IReadOnlyDictionary<string, string> Texts);
+    IReadOnlyDictionary<string, string> Texts,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? UnitForms = null);
 
 /// <summary>Which file's texts a <see cref="CatalogTexts"/> translates.</summary>
 public static class CatalogTextsPart

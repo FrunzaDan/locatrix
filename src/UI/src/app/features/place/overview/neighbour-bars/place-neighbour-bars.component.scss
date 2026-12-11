@@ -36,9 +36,12 @@ h2 {
   animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
 }
 .bar-name {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--lx-text);
 }
 a.bar-name {

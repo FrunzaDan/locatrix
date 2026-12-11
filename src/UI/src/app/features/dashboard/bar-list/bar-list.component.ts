@@ -5,6 +5,7 @@ import { ValueFlag } from '../../../shared/analytics/flags';
 import { Verdict } from '../../../shared/colour/color-scale';
 import { IconName } from '../../../core/config/icons.constants';
 import { AppLink } from '../../../shared/url/app-links';
+import { sharedFlags } from './shared-flags';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
@@ -53,6 +54,11 @@ export class BarListComponent {
 
   protected barColor(rating: BarListItem['rating']): string {
     return rating ? themedColor(rating.color, this.theme()) : this.color();
+  }
+  /** Flags all items share: said once above the list, not on every row. */
+  protected readonly shared = computed(() => sharedFlags(this.items()));
+  protected rowFlags(item: BarListItem): readonly ValueFlag[] {
+    return this.shared().length > 0 ? [] : (item.flags ?? []);
   }
   private readonly max = computed(() => Math.max(0, ...this.items().map((i) => i.value)));
 

@@ -1,7 +1,7 @@
 :host {
   --nav-w: var(--lx-sidebar-width);
   display: grid;
-  grid-template-columns: var(--nav-w) 1fr;
+  grid-template-columns: var(--nav-w) minmax(0, 1fr);
   min-height: 100vh;
   transition: grid-template-columns var(--lx-motion-medium) var(--lx-ease-out);
 }
@@ -408,6 +408,11 @@ nav .pill:not(.ready) ~ a.active {
 }
 
 .content {
+  /* Safety net (ADR-0081): nothing spills sideways and drags the page. `clip`, not `hidden`: no scroll box, so the
+   sticky bars keep working. The e2e layout-overflow spec ignores this clip, so a new offender is still found. */
+  overflow-x: clip;
+  /* The containing block of absolutely placed hidden text (`.lx-visually-hidden`), so the clip also cuts it. */
+  position: relative;
   padding: 28px 24px 48px;
   max-width: 1480px;
   width: 100%;
@@ -420,7 +425,7 @@ nav .pill:not(.ready) ~ a.active {
 
 @media (max-width: 960px) {
   :host {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sidebar {

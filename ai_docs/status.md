@@ -1,13 +1,13 @@
 # Status (2026-12-11)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`; next and owner decisions:
-`Documentation/Roadmap/roadmap.md`. Everything up to the richer hovers (commit `3c5b9a47`) is committed; no wave is running.
+`Documentation/Roadmap/roadmap.md`. The layout wave (ADR-0081, 2026-12-11) is uncommitted except the data pointer (`82ed549`); no wave is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last full plain build (2026-12-09): 284 steps, 0 failed, 673 s, peak 2.72 GB.
-- Data (`src/UI/public/data`, 2.4 GB, bundle `data-2026-12-10T05-35-48Z`, matching the local data): 244 datasets,
+  fingerprint. Last full plain build (2026-12-11): 284 steps, 0 failed, 631 s, peak 3.05 GB.
+- Data (`src/UI/public/data`, 2.4 GB, bundle `data-2026-12-11T07-09-54Z`, matching the local data): 244 datasets,
   2,099 indicators, 26 overlays, 96 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, twins, checks, content and examples, MPs, rail timetables, 28 city GTFS feeds, feature search index,
   two live earthquake layers (browser-direct).
@@ -17,9 +17,9 @@ Current state only. Done work: `Documentation/Roadmap/history.md`; next and owne
 
 ## Last verified
 
-2026-12-10, after picking out places on the correlation chart: `./build-test.sh --skip-e2e` passed (.NET 2229; web
-315 files / 2183 tests; initial bundle 713.97 kB, over the 695 kB warning); browser tests 302 passed, 2 skipped;
-timing 27/27. The hover work after it was not recorded here.
+2026-12-11, after the layout wave: `./build-test.sh --skip-e2e` passed (.NET 2240; web 328 files / 2247 tests;
+initial bundle 716.20 kB, over the 695 kB warning). Browser: only `e2e/layout-overflow.spec.ts` (3 passed on the
+production build); the full suite was not run. No page wider than the window on 9 pages × 5 widths × en/ro.
 
 ## Known issues
 
@@ -42,5 +42,10 @@ timing 27/27. The hover work after it was not recorded here.
 - Map and UI: small UATs vanish below zoom 4; image download CORS notice untested on a real basemap host; "Show
   departures" shows for every place; the 3D quarter turn uses echarts-gl private members; relative dates use the
   browser clock; links residual table prints "%" for percentage points.
-- e2e: full desktop ~10 min (target 8); big-page axe can pass 60 s under load.
+- e2e: full desktop ~10 min (target 8); big-page axe can pass 60 s under load. The full suite has not run since the
+  layout wave (ADR-0081) and the data release `data-2026-12-11T07-09-54Z`.
+- Layout wave: the 3D chart's hover card and hover label were never seen live (headless WebGL picking does not fire);
+  `place-overview.component.scss` 7.84 kB (6 kB budget warning); 72 of 148 units have no plural forms by design
+  (symbols, rates, shares, "million …"; ro "milioane lei" would need catalog rewording); Romanian unit forms await
+  the native review (O1).
 - Hosting: no host chosen (O8); `E2E_BASE_URL` untested.

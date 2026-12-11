@@ -101,41 +101,44 @@
         downloads mark these values as computed by {{ appName }}.
       </p>
       @if (derivedLevels().length > 0) {
-        <table class="lx-table plain">
-          <caption i18n="Caption of the table of computed levels@@about.page.derivedCaption">
-            Indicators with values computed from smaller areas, by level
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" i18n="Column: a geographic level@@about.page.levelColumn">Level</th>
-              <th
-                scope="col"
-                class="num"
-                i18n="Column: indicators whose values at the level are sums@@about.page.sumsColumn"
-              >
-                Sums of smaller areas
-              </th>
-              <th
-                scope="col"
-                class="num"
-                i18n="
-                  Column: rates and shares worked out from the sums of their
-                  parts@@about.page.ratesColumn"
-              >
-                Rates and shares from smaller areas
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of derivedLevels(); track row.level) {
+        <div class="table-scroll">
+          <table class="lx-table plain">
+            <caption i18n="Caption of the table of computed levels@@about.page.derivedCaption">
+              Indicators with values computed from smaller areas, by level
+            </caption>
+            <thead>
               <tr>
-                <th scope="row">{{ catalog.levelName(row.level) }}</th>
-                <td class="num lx-num">{{ number(row.sums) }}</td>
-                <td class="num lx-num">{{ number(row.rates) }}</td>
+                <th scope="col" i18n="Column: a geographic level@@about.page.levelColumn">Level</th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="
+                    Column: indicators whose values at the level are sums@@about.page.sumsColumn"
+                >
+                  Sums of smaller areas
+                </th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="
+                    Column: rates and shares worked out from the sums of their
+                    parts@@about.page.ratesColumn"
+                >
+                  Rates and shares from smaller areas
+                </th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (row of derivedLevels(); track row.level) {
+                <tr>
+                  <th scope="row">{{ catalog.levelName(row.level) }}</th>
+                  <td class="num lx-num">{{ number(row.sums) }}</td>
+                  <td class="num lx-num">{{ number(row.rates) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       }
 
       <h3 i18n="Subheading: indicators computed with a formula@@about.page.formulasHeading">

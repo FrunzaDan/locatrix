@@ -22,8 +22,30 @@ export function formatLocale(): string {
 /**
  * The plural category of a number in the build's language ('one', 'few', 'other', …), for texts in code: pick one
  * `$localize` message per category (templates use ICU plurals instead). Romanian: one (1), few (0, 2–19 and
- * 101–119…), other (20 and up: "20 de locuri").
+ * 101–119…), other (20 and up: "20 de locuri"). For a number written with `formatNumber(value, decimals)`, use
+ * {@link writtenPluralCategory}.
  */
 export function pluralCategory(value: number): Intl.LDMLPluralRule {
-  return new Intl.PluralRules(formatLocale()).select(value);
+  return pluralCategoryIn(formatLocale(), value);
+}
+
+/**
+ * The plural category of the number as `formatNumber(value, decimals)` writes it: 1 with one decimal is "1.0 units"
+ * (other; Romanian "1,0 unități", few: any number with decimals), 0.6 with none is "1 unit" (one).
+ */
+export function writtenPluralCategory(value: number, decimals: number): Intl.LDMLPluralRule {
+  return pluralCategoryIn(formatLocale(), value, decimals);
+}
+
+/** The plural category in a given locale, of the number as written with `decimals` when given (pure, for tests). */
+export function pluralCategoryIn(
+  locale: string,
+  value: number,
+  decimals?: number,
+): Intl.LDMLPluralRule {
+  const digits =
+    decimals === undefined
+      ? {}
+      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+  return new Intl.PluralRules(locale, digits).select(value);
 }

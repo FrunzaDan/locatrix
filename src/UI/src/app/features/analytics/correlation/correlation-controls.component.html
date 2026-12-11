@@ -7,14 +7,6 @@
         [value]="a.indicator"
         (valueChange)="setIndicator(a.key, $event)"
       />
-      @if (axisOption(a.key); as o) {
-        <lx-source-chip
-          class="axis-source"
-          [sources]="axisSources(a.key)"
-          [datasetId]="o.dataset.id"
-          [indicatorId]="o.indicator.id"
-        />
-      }
       <mat-form-field>
         @if (a.change) {
           <mat-label
@@ -92,13 +84,29 @@
           >Log scale</mat-checkbox
         >
       </div>
-      @if (a.changeHint) {
-        <p class="option-hint lx-muted" [id]="'correlation-change-hint-' + a.key">
-          {{ a.changeHint }}
-        </p>
-      }
-      @if (a.logHint) {
-        <p class="option-hint lx-muted" [id]="'correlation-log-hint-' + a.key">{{ a.logHint }}</p>
+      <div class="axis-source-row">
+        @if (axisOption(a.key); as o) {
+          <lx-source-chip
+            class="axis-source"
+            [sources]="axisSources(a.key)"
+            [datasetId]="o.dataset.id"
+            [indicatorId]="o.indicator.id"
+          />
+        }
+      </div>
+      @if (a.changeHint || a.logHint) {
+        <div class="axis-hints">
+          @if (a.changeHint) {
+            <p class="option-hint lx-muted" [id]="'correlation-change-hint-' + a.key">
+              {{ a.changeHint }}
+            </p>
+          }
+          @if (a.logHint) {
+            <p class="option-hint lx-muted" [id]="'correlation-log-hint-' + a.key">
+              {{ a.logHint }}
+            </p>
+          }
+        </div>
       }
     </fieldset>
   }

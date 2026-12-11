@@ -4,7 +4,12 @@
 .controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  column-gap: 16px;
+  row-gap: 0;
+  margin-bottom: 16px;
+}
+/* The source chip comes last in an axis, so the indicator, period and options line up across X, Y and Z. */
+.controls > * {
   margin-bottom: 16px;
 }
 .controls.three {
@@ -16,9 +21,20 @@ fieldset {
   padding: 10px 14px 14px;
   margin: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  align-items: center;
+  align-items: start;
+  min-width: 0;
+}
+/* The selects show their whole value: it wraps to a second line instead of being cut. */
+fieldset ::ng-deep .mat-mdc-select-value-text,
+fieldset ::ng-deep .mat-mdc-select-min-line {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+fieldset ::ng-deep .mat-mdc-select-value {
+  white-space: normal;
 }
 legend {
   font-size: 12px;
@@ -36,6 +52,21 @@ fieldset.levels {
   align-items: center;
   gap: 4px 12px;
 }
+// On a phone the three levels share the row: each name wraps inside its button, so the last one is never cut.
+@media (max-width: 600px) {
+  .level-toggle {
+    max-width: 100%;
+    ::ng-deep .mat-button-toggle {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    ::ng-deep .mat-button-toggle-label-content {
+      white-space: normal;
+      line-height: 1.25;
+      padding-block: 8px;
+    }
+  }
+}
 .level-hint {
   margin: 0;
   font-size: 12px;
@@ -46,9 +77,10 @@ fieldset.levels {
     grid-template-columns: 1fr;
   }
 }
-.axis-options,
-.option-hint {
-  grid-column: 1 / -1;
+.axis-hints {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 .axis-options {
   display: flex;
@@ -71,7 +103,7 @@ fieldset.options {
   gap: 4px 16px;
 }
 fieldset.options .lag-field {
-  width: 280px;
+  width: min(100%, 420px);
 }
 fieldset.options .option-hint {
   flex-basis: 100%;
@@ -82,7 +114,22 @@ fieldset.options .option-hint {
   font-size: 12px;
 }
 
+.axis-source-row {
+  min-width: 0;
+}
 .axis-source {
-  margin: -4px 0 8px;
+  display: block;
+  min-width: 0;
+  margin: -4px 0 0;
   font-size: 12px;
+}
+
+/* The lag select's long label is its resting text: it wraps (two lines fit the field) instead of being cut. */
+fieldset.options .lag-field ::ng-deep .mdc-floating-label:not(.mdc-floating-label--float-above) {
+  white-space: normal;
+  text-overflow: clip;
+  line-height: 1.25;
+  max-width: calc(100% - 48px);
+  top: 50%;
+  transform: translateY(-50%);
 }

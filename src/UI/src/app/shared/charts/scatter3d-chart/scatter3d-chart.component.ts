@@ -15,6 +15,10 @@ import { formatAxisNumber, formatValue } from '../../../core/i18n/format';
 import { categoricalColor, FONT_FAMILY, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { chartChrome, chartMotion, prefersReducedMotion } from '../chart-theme';
+import { maxLabels, pickLabels } from '../label-pick-3d';
+import { hoverCardHtml } from '../../hover-card/hover-card';
+import { PARENT_NAME } from '../../hover-card/parent-name';
+import { cardOf3d, extentsOf3d } from './scatter3d-card';
 import { AxisSpec } from '../scatter-chart/scatter-chart.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import {
@@ -77,10 +81,22 @@ export class Scatter3dChartComponent implements ImageTarget {
   /** The theme drawn (D12): the options follow it, so a switch redraws the chart. */
   private readonly theme = inject(COLOR_THEME);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly parentName = inject(PARENT_NAME);
+
+  /** The chart's width in px (fewer names on a narrow one); set when drawn and when the window resizes. */
+  private readonly width = signal(typeof window === 'undefined' ? 1024 : window.innerWidth);
 
   /** The chart is drawn: keep it (image download) and, the first time, give it its quarter turn. */
   protected onChartInit(chart: ECharts): void {
     this.chart.set(chart);
+    this.width.set(chart.getWidth() || this.width());
+    const resized = (): void => {
+      if (!chart.isDisposed()) {
+        this.width.set(chart.getWidth() || this.width());
+      }
+    };
+    window.addEventListener('resize', resized);
+    this.destroyRef.onDestroy(() => window.removeEventListener('resize', resized));
     if (!turnPlayed && !prefersReducedMotion()) {
       turnPlayed = true;
       this.quarterTurn(chart);
@@ -163,11 +179,20 @@ export class Scatter3dChartComponent implements ImageTarget {
   readonly x = input.required<AxisSpec>();
   readonly y = input.required<AxisSpec>();
   readonly z = input.required<AxisSpec>();
+  /** Place ids in the order their names are tried (best first); only some are written, where they do not crowd. */
+  /** Show where each value falls among the plotted ones in the hover card (off for sensitive data, ADR-0048). */
+  readonly positions = input(true);
+  readonly labelled = input<readonly string[]>([]);
   readonly height = input(420);
   /** Log scale (base 10) on an axis; every value on it must be above 0 (the panel checks). */
   readonly logX = input(false);
   readonly logY = input(false);
   readonly logZ = input(false);
+
+  /** The canvas height: shorter on a narrow screen, where the box is small. */
+  protected readonly canvasHeight = computed(() =>
+    this.width() < 600 ? Math.min(this.height(), 270) : this.height(),
+  );
 
   protected readonly webGl = hasWebGl();
   /** Registers the 3D series on the shared ECharts instance before the chart is first drawn. */
@@ -183,49 +208,103 @@ export class Scatter3dChartComponent implements ImageTarget {
     const theme = this.theme();
     const chrome = chartChrome(theme);
     const ink = chrome.ink;
-    const axis = (spec: AxisSpec, log: boolean) => ({
+    const fx = (v: number) => formatValue(v, x.unit, x.decimals);
+    const fy = (v: number) => formatValue(v, y.unit, y.decimals);
+    const fz = (v: number) => formatValue(v, z.unit, z.decimals);
+    const extents = this.positions()
+      ? extentsOf3d(this.points().map((p) => ({ values: [p.x, p.y, p.z] as const })))
+      : null;
+    const narrow = this.width() < 600;
+    const axis = (spec: AxisSpec, log: boolean, dropFirst = false) => ({
       type: log ? 'log' : 'value',
       ...(log ? { logBase: 10 } : {}),
-      name: spec.label,
+      // No name in the chart (the three are written in a key under it; they clipped at the canvas edge). A space, not
+      // '': echarts-gl writes its own X, Y or Z for an empty name.
+      name: ' ',
       scale: true,
       nameTextStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 11 },
       axisLabel: {
+        margin: 6,
         textStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 10 },
-        formatter: formatAxisNumber,
+        // The depth axis starts at the same corner as the across axis: write that first number once.
+        formatter: (value: number, index: number) =>
+          dropFirst && index === 0 ? '' : formatAxisNumber(value),
       },
       axisLine: { lineStyle: { color: ink.axis } },
       splitLine: { lineStyle: { color: ink.grid } },
+    });
+    const named = new Set(
+      pickLabels(
+        this.points().map((p) => ({ id: p.id, x: p.x, y: p.y, z: p.z })),
+        this.labelled(),
+        { x: this.logX(), y: this.logY(), z: this.logZ() },
+        maxLabels(this.width(), this.points().length),
+      ),
+    );
+    // The place name next to a dot: ink on the card colour, so it reads over the grid lines in both themes.
+    const nameLabel = (show: boolean) => ({
+      show,
+      formatter: '{b}',
+      position: 'right',
+      distance: 6,
+      textStyle: {
+        color: ink.primary,
+        fontFamily: FONT_FAMILY,
+        fontSize: 11,
+        backgroundColor: ink.surface,
+        padding: [1, 4],
+        borderRadius: 3,
+        opacity: 0.92,
+      },
     });
     return {
       ...chartMotion(),
       textStyle: chrome.textStyle,
       tooltip: {
         ...chrome.tooltipBase,
+        // Inside the chart, so the card stays on screen on a narrow one.
+        confine: true,
+        // The hover card, as on the 2D chart; built from text nodes, so its HTML is already escaped.
         formatter: (p: {
           data: {
+            id: string;
             name: string;
             value: [number, number, number];
             note?: string;
             details?: string[];
           };
         }) =>
-          `<strong>${escapeHtml(p.data.name)}</strong>` +
-          `<br>${escapeHtml(x.label)}: ${formatValue(p.data.value[0], x.unit, x.decimals)}` +
-          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[2], y.unit, y.decimals)}` +
-          `<br>${escapeHtml(z.label)}: ${formatValue(p.data.value[1], z.unit, z.decimals)}` +
-          (p.data.details ?? []).map((d) => `<br>${escapeHtml(d)}`).join('') +
-          (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
+          hoverCardHtml(
+            cardOf3d(
+              {
+                name: p.data.name,
+                parent: this.parentName(p.data.id) ?? null,
+                // echarts-gl value order: x, depth (our z), up (our y); the card lists across, up, depth.
+                values: [p.data.value[0], p.data.value[2], p.data.value[1]],
+                details: p.data.details,
+                note: p.data.note,
+              },
+              [
+                { label: x.label, format: fx, log: this.logX() },
+                { label: y.label, format: fy, log: this.logY() },
+                { label: z.label, format: fz, log: this.logZ() },
+              ],
+              extents,
+            ),
+          ),
       },
       // echarts-gl: x across, y in depth, z up. Our Y (the outcome) goes up, our Z in depth.
       xAxis3D: axis(x, this.logX()),
-      yAxis3D: axis(z, this.logZ()),
+      yAxis3D: axis(z, this.logZ(), true),
       zAxis3D: axis(y, this.logY()),
       grid3D: {
         boxWidth: 100,
         boxDepth: 100,
-        boxHeight: 80,
+        boxHeight: 90,
         viewControl: {
-          distance: 200,
+          // Closer than the default (200) so the box fills the canvas; further on a narrow one so a turn stays in view.
+          distance: narrow ? 215 : 190,
+          center: [0, narrow ? -2 : -6, 0],
           alpha: 18,
           beta: 35,
           autoRotate: false,
@@ -246,9 +325,13 @@ export class Scatter3dChartComponent implements ImageTarget {
             borderColor: ink.surface,
           },
           // Dots carry rating colours: the hovered one turns ink, never another rating colour.
-          emphasis: { itemStyle: { color: ink.primary } },
+          // Hovering writes the place name, never echarts-gl's default raw value.
+          label: nameLabel(false),
+          emphasis: { itemStyle: { color: ink.primary }, label: nameLabel(true) },
           data: this.points().map((p) => ({
+            id: p.id,
             name: p.name,
+            ...(named.has(p.id) ? { label: nameLabel(true) } : {}),
             value: [p.x, p.z, p.y],
             ...(p.note ? { note: p.note } : {}),
             ...(p.details?.length ? { details: p.details } : {}),
@@ -258,11 +341,4 @@ export class Scatter3dChartComponent implements ImageTarget {
       ],
     };
   });
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
-  );
 }

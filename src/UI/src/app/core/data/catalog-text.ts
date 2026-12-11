@@ -8,6 +8,7 @@ import {
   Licence,
   OverlayInfo,
   SourceInfo,
+  UnitForms,
 } from '../../interfaces/catalog';
 
 /**
@@ -23,13 +24,21 @@ export type TextTable = Readonly<Record<string, string>>;
  * The catalog with its texts translated by `table` (ADR-0029; the core part of `catalog-texts/<language>.json`,
  * ADR-0044): every text field the app shows is replaced by its translation, looked up by the English text; a text
  * without one stays English. The same fields as the pipeline's `CatalogLocaliser.CoreTexts`. Ids, codes, paths, dates
- * and the per-language level counts are untouched. Without a table (English) the catalog is returned as it is.
+ * and the per-language level counts are untouched. The unit forms become the language's (`unitForms`, that file's
+ * forms by English unit) keyed by the unit text shown ({@link localisedUnitForms}). Without a table (English) the
+ * catalog is returned as it is.
  */
-export function localiseCatalog(catalog: Catalog, table: TextTable | undefined): Catalog {
+export function localiseCatalog(
+  catalog: Catalog,
+  table: TextTable | undefined,
+  unitForms?: UnitForms,
+): Catalog {
   if (!table) {
     return catalog;
   }
   const t = (text: string): string => table[text] ?? text;
+  // The English forms never reach another language: its own replace them, or none (the unit's text is written).
+  const forms = localisedUnitForms(unitForms, table);
   const licence = (l: Licence): Licence => ({ ...l, name: t(l.name) });
 
   const country = (c: CountryInfo): CountryInfo => ({
@@ -112,6 +121,7 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
 
   return {
     ...catalog,
+    unitForms: forms,
     countries: catalog.countries.map(country),
     sources: catalog.sources.map(source),
     datasets: catalog.datasets.map(dataset),
@@ -134,6 +144,27 @@ export function localiseCatalog(catalog: Catalog, table: TextTable | undefined):
       ? {}
       : { live: catalog.live.map((l) => ({ ...l, title: t(l.title) })) }),
   };
+}
+
+/**
+ * A language's unit forms (`CatalogTexts.unitForms`, by English unit) keyed by the unit text the language shows, as
+ * `localiseCatalog` translates `IndicatorDefinition.unit`, so `formatValue` finds them by the unit it is given. Two
+ * units shown with one text keep the first's forms (the pipeline leaves such units out when their forms differ).
+ * Undefined without forms: the units are then written as their text, and never with the English forms.
+ */
+export function localisedUnitForms(
+  forms: UnitForms | undefined,
+  table: TextTable,
+): UnitForms | undefined {
+  if (!forms) {
+    return undefined;
+  }
+  const shown: Record<string, Readonly<Record<string, string>>> = {};
+  for (const [unit, own] of Object.entries(forms)) {
+    const text = APP_FORMATTED_UNITS.has(unit) ? unit : (table[unit] ?? unit);
+    shown[text] ??= own;
+  }
+  return shown;
 }
 
 /**

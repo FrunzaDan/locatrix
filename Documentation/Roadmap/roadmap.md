@@ -74,7 +74,7 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Options |
 |---|---|---|
-| O1 | Romanian review | A native speaker before release; "de" after 20+ decided then |
+| O1 | Romanian review | A native speaker before release; "de" after 20+ kept for counts (owner 2026-12-11: "it matches persons") |
 | O2 | A ratio inherits an input's flag | Opt-in per ratio (`CarriedFlags`, today) / always / never |
 | O3 | OSM sums at county/country level | Flag as "lower bound", keep "none mapped" out of ranks / leave |
 | O4 | Basemap/OSM leftovers (2026-12-02) | Clip margin, stops as tiles, ODbL line in Analytics CSVs, operator names |

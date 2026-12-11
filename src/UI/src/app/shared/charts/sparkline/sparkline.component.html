@@ -2,9 +2,9 @@
   <svg
     aria-hidden="true"
     focusable="false"
-    [attr.width]="width()"
+    [attr.width]="drawWidth()"
     [attr.height]="height()"
-    [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+    [attr.viewBox]="'0 0 ' + drawWidth() + ' ' + height()"
   >
     @for (b of breakTicks(); track b.x) {
       <line

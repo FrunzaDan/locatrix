@@ -19,4 +19,6 @@ How the C# artifact records become JSON Schemas and TS interfaces, and how they 
   `type`). C# readers accept 4 and contract 3, and throw on others; the web checks every file
   (`core/data/contract-version.ts`) and shows a refused one via `lx-view-state`.
 - Additive optional members within a version (ADR-0070): absent = none, optional in the schema, `schemaVersion`
-  unchanged (e.g. `gaps` in examples, `CountryInfo.transit`, `CountryInfo.searchIndex`). Breaking changes bump it.
+  unchanged (e.g. `gaps` in examples, `CountryInfo.transit`, `CountryInfo.searchIndex`, `unitForms` in
+  `catalog.json` (English forms) and in the core `catalog-texts/<lang>.json` (that language's), keyed by the English
+  unit). Breaking changes bump it.

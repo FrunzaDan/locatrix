@@ -1,4 +1,5 @@
 import { formatDelta, formatPeriod, formatRank, formatUtcDate, formatValue } from './format';
+import { registerUnitForms } from './unit-forms';
 
 describe('formatUtcDate', () => {
   afterEach(() => {
@@ -39,6 +40,47 @@ describe('format', () => {
     expect(formatValue(555957, 'persons')).toBe('555,957 people');
     expect(formatValue(1, 'persons')).toBe('1 person');
     expect(formatValue(undefined, 'persons')).toBe('–');
+  });
+
+  it('counts people by the number as written: "1.0 people"', () => {
+    expect(formatValue(1, 'persons', 1)).toBe('1.0 people');
+    expect(formatValue(0.6, 'persons')).toBe('1 person');
+  });
+
+  describe("with the catalog's unit forms", () => {
+    afterEach(() => {
+      registerUnitForms(undefined);
+      $localize.locale = undefined;
+    });
+
+    it('writes English counts in the singular for 1 only', () => {
+      registerUnitForms({ units: { one: 'unit' }, lei: { one: 'leu' } });
+      expect(formatValue(1, 'units')).toBe('1 unit');
+      expect(formatValue(2, 'units')).toBe('2 units');
+      expect(formatValue(26, 'units')).toBe('26 units');
+      expect(formatValue(1, 'units', 1)).toBe('1.0 units');
+      expect(formatValue(1, 'lei')).toBe('1 leu');
+      expect(formatValue(1, 'km')).toBe('1 km');
+    });
+
+    it('writes Romanian one, few and other ("de" from 20) by the number as written', () => {
+      $localize.locale = 'ro';
+      registerUnitForms({ unități: { one: 'unitate', few: 'unități', other: 'de unități' } });
+      expect(formatValue(1, 'unități')).toBe('1 unitate');
+      expect(formatValue(2, 'unități')).toBe('2 unități');
+      expect(formatValue(19, 'unități')).toBe('19 unități');
+      expect(formatValue(20, 'unități')).toBe('20 de unități');
+      expect(formatValue(101, 'unități')).toBe('101 unități');
+      expect(formatValue(1234, 'unități')).toBe('1.234 de unități');
+      expect(formatValue(2.5, 'unități', 1)).toBe('2,5 unități');
+      expect(formatValue(1, 'unități', 1)).toBe('1,0 unități');
+      expect(formatValue(20, 'lei')).toBe('20 lei');
+    });
+
+    it('writes every unit as its text without forms (data published before them)', () => {
+      expect(formatValue(1, 'units')).toBe('1 units');
+      expect(formatValue(26, 'units')).toBe('26 units');
+    });
   });
 
   it('formats ranks with English ordinals and says what rank 1 is', () => {

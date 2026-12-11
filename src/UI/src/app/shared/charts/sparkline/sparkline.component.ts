@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { formatPeriod, formatValue } from '../../../core/i18n/format';
 import { categoricalColor, chartInk } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
@@ -41,6 +51,7 @@ export type SparkDataset = Pick<DatasetInfo, 'flags' | 'temporalResolution'> &
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sparkline.component.html',
   styleUrl: './sparkline.component.scss',
+  host: { '[class.fluid]': 'fluid()' },
 })
 export class SparklineComponent {
   /** Oldest first. */
@@ -49,12 +60,42 @@ export class SparklineComponent {
   readonly dataset = input<SparkDataset | null>(null);
   readonly unit = input('');
   readonly decimals = input(0);
+  /** Width in pixels; with `fluid` it is the width until the element's own width is measured. */
   readonly width = input(96);
+  /**
+   * Fill the width of the element (its parent's room) instead of `width`: the line is drawn at the measured width,
+   * so strokes and dots keep their size (nothing is scaled).
+   */
+  readonly fluid = input(false);
   readonly height = input(24);
   /** Say the gaps in a muted line under the line (where there is room). */
   readonly notes = input(false);
   /** Say the first and the last value in the hidden text (off where the page prints them next to it). */
   readonly ends = input(true);
+
+  private readonly measured = signal(0);
+  /** The width drawn: the measured one when fluid, else the input. */
+  protected readonly drawWidth = computed(() =>
+    this.fluid() && this.measured() > 0 ? this.measured() : this.width(),
+  );
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(() => {
+        const w = Math.floor(host.clientWidth);
+        if (w > 0 && w !== this.measured()) {
+          this.measured.set(w);
+        }
+      });
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 
   /** The first categorical slot of the theme drawn (D12). */
   private readonly theme = inject(COLOR_THEME);
@@ -77,7 +118,7 @@ export class SparklineComponent {
   /** x of a slot: equal steps across the expected periods (a missing one keeps its room). */
   private readonly xOf = computed(() => {
     const slots = this.shape().slots;
-    const w = this.width() - 2 * this.pad;
+    const w = this.drawWidth() - 2 * this.pad;
     const step = slots > 1 ? w / (slots - 1) : 0;
     return (slot: number) => round(this.pad + (slots > 1 ? slot * step : w / 2));
   });

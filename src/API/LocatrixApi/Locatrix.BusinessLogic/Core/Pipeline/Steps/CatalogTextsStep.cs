@@ -10,9 +10,9 @@ namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
 
 /// <summary>
 /// The catalog and its texts (ADR-0029): each country's entry (with the files of every <see cref="ICountryFileStep"/>),
-/// category names, God's Eye scenes (ADR-0043), live layers, and every text in the other
-/// languages, over the whole catalog (entries kept from the previous build included). Its own report step; the runner
-/// publishes the catalog it leaves in the context.
+/// category names, God's Eye scenes (ADR-0043), live layers, every text in the other languages and the plural forms of
+/// the count units (<see cref="UnitFormTable"/>), over the whole catalog (entries kept from the previous build
+/// included). Its own report step; the runner publishes the catalog it leaves in the context.
 /// </summary>
 public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFiles) : IPipelineStep
 {
@@ -59,6 +59,18 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
             // A broken translation file fails this step only: the catalog is published in English.
             issues.Error(IssueCodes.BuildFailed, ex.Message);
             context.Logger.LogError(ex, "Catalog translations could not be read.");
+        }
+
+        try
+        {
+            // How counts are written with their unit in each language ("1 unit", "26 de unități"); without the table the
+            // units are written as their catalog text, as before.
+            catalog = UnitFormTable.Embedded.Apply(catalog, TextTranslations.Embedded, issues);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException or KeyNotFoundException)
+        {
+            issues.Error(IssueCodes.BuildFailed, $"{UnitFormTable.FileName}: {ex.Message}");
+            context.Logger.LogError(ex, "Unit plural forms could not be read.");
         }
 
         context.Catalog = catalog;

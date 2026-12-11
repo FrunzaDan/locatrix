@@ -1,16 +1,21 @@
 :host {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
   gap: 3px;
   margin-left: 6px;
   padding: 0 6px 0 4px;
-  border-radius: 999px;
+  /* A pill when it is one line; a long label wraps inside its container (ADR-0081) and keeps soft corners. */
+  border-radius: 8px;
   background: var(--lx-chip);
   color: var(--lx-chip-text);
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   vertical-align: middle;
   cursor: help;
   animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
@@ -18,4 +23,9 @@
 }
 :host(:hover) {
   background: var(--lx-row-hover);
+}
+/* The icon stays on the first line, centred on it. */
+lx-icon {
+  flex: none;
+  margin-top: 2px;
 }

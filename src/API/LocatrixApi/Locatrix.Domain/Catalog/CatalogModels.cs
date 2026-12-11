@@ -18,6 +18,17 @@ namespace Locatrix.Domain.Catalog;
 /// report. Null when no language has translations. Published per language in <c>catalog-texts/</c>, split into the
 /// texts of <c>catalog.json</c> and those of <c>catalog-details.json</c>.
 /// </param>
+/// <param name="UnitForms">
+/// How a count is written with its unit in English (ADR-0029, an optional member per ADR-0070): unit as an indicator or
+/// overlay property writes it ("units") → CLDR plural category → the unit's form for that category
+/// (<c>{"one":"unit"}</c>: "1 unit"). A category without a form, and a unit without an entry, are written with the unit's
+/// own text. Only units that count things (<c>Localisation/unit-forms.json</c>); absent when none, and in older catalogs.
+/// </param>
+/// <param name="LanguageUnitForms">
+/// In memory only, like <see cref="Texts"/>: the same forms in the other languages, language code → English unit →
+/// that language's plural category → form (Romanian <c>{"one":"unitate","few":"unități","other":"de unități"}</c>).
+/// Published in each language's core texts file (<see cref="CatalogTexts.UnitForms"/>).
+/// </param>
 public sealed record PublishedCatalog(
     int SchemaVersion,
     DateTimeOffset GeneratedAt,
@@ -28,7 +39,9 @@ public sealed record PublishedCatalog(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<CategoryInfo>? Categories = null,
     [property: JsonIgnore] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SceneInfo>? Scenes = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<LiveLayerInfo>? Live = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<LiveLayerInfo>? Live = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? UnitForms = null,
+    [property: JsonIgnore] IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>>? LanguageUnitForms = null)
 {
     /// <summary>
     /// <see cref="ContractVersion.Current"/> (4, ADR-0063: one version for every artifact kind). 3 since the ADR-0044

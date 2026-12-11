@@ -3,6 +3,8 @@
 }
 .player {
   position: relative;
+  /* The controls' top margin stays inside, so the timeline (absolute, at the top) sits above them. */
+  display: flow-root;
 }
 
 /* Fewer than two periods: no flex item, no gap in the page's filter row. */
@@ -14,7 +16,7 @@
  * The status line under the controls takes one line; the same height above them keeps the buttons and the speed
  * select level with the other form fields of a row that centres its items (Explore's filter bar).
  */
-$status-line: 16px;
+$status-line: 24px;
 
 .controls {
   margin-top: $status-line;
@@ -27,9 +29,9 @@ $status-line: 16px;
 /* Progress of the loading or the play: a hairline that grows (transform only), in the accent. */
 .progress,
 .timeline {
-  /* In the empty line above the buttons, so it never moves them. */
+  /* In the empty line above the buttons (clear of the speed select's floating label), so it never moves them. */
   position: absolute;
-  top: 6px;
+  top: 8px;
   left: 8px;
   right: 8px;
   height: 3px;
@@ -55,9 +57,12 @@ $status-line: 16px;
   }
 }
 .at {
+  /* A zero-width marker at `left: share %`, so it never reaches past the track's right end. */
   position: absolute;
-  inset: 0;
-  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+  top: 0;
+  bottom: 0;
+  width: 0;
+  transition: left var(--lx-motion-medium) var(--lx-ease-out);
 
   &::before {
     content: '';
@@ -87,5 +92,7 @@ $status-line: 16px;
   min-height: $status-line;
   margin: 0;
   font-size: 0.8125rem;
-  line-height: $status-line;
+  line-height: 16px;
+  padding-top: 8px;
+  box-sizing: border-box;
 }
