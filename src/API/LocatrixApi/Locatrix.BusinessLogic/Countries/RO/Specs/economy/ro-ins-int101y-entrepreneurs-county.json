@@ -44,7 +44,8 @@
         "ro": "întreprinzători"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "INT101Y",
@@ -63,7 +64,8 @@
         "ro": "întreprinzători"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

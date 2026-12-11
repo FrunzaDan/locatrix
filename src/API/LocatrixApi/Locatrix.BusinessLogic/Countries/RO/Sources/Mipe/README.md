@@ -13,6 +13,11 @@ SMIS code, columns by header text, places by name (ADR-0046). Each indicator nam
 
 `ro-eu-projects` (UAT, county, country; snapshot `2025-08`) and `ro-eu-projects-poim-county`.
 
+Records behind `eu_projects` (ADR-0083, `MipeProjectsBuilder.Items.cs`): one per placed project, `Ref` = SMIS code,
+fields programme, status, EU funds (`amountLei`), start – end. Never the beneficiary (owner): a company's project
+(beneficiary type BP, IMM, privat, întreprindere…) has no title, nor has a title naming a beneficiary or partner (other
+than the place's UAT) or a company form (SRL, SC X, SA, PFA, I.I.). Money indicators have no records.
+
 ## Known source defects
 
 - Latest files: 31.08.2025 for POR, POIM, POC, POCU, POAT; 31.12.2024 for POCA, POAD.

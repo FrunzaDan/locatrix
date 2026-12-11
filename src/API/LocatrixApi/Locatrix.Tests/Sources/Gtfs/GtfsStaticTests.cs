@@ -46,6 +46,39 @@ public class GtfsStaticTests
     }
 
     [Fact]
+    public void Each_uats_stops_are_listed_behind_its_stop_count_and_add_up_to_it()
+    {
+        var geography = TestGeography.Create();
+        GtfsPlacedStop[] placed =
+        [
+            new("gtfs-ro-iasi", new GtfsStopService("7", "Piața Unirii", 47.165551, 27.580803, 2, new HashSet<string>(StringComparer.Ordinal) { "1" }, ["SCTP Iasi"]), "RO_1017"),
+            Stop("gtfs-ro-iasi", "54", 0, "RO_1017", "2"),
+            new("b", new GtfsStopService("s1", "", 45, 25, 3, new HashSet<string>(StringComparer.Ordinal) { "1" }), "RO_179132"),
+        ];
+
+        var items = GtfsStaticBuilder.StopItems(placed, "2026");
+
+        Assert.Equal(["RO_1017", "RO_179132"], items.Select(e => e.Place));
+        Assert.All(items, e => Assert.Equal(GtfsStaticBuilder.Stops.Id, e.Indicator));
+        var unirii = items[0].Items[0];
+        Assert.Equal(("Piața Unirii", "gtfs-ro-iasi:7"), (unirii.Name, unirii.Ref));
+        Assert.Equal("SCTP Iasi", unirii.Fields![Domain.Items.ItemFields.Operator]);
+        Assert.Null(items[0].Items[1].Fields); // no agency known
+        Assert.Null(items[1].Items[0].Name); // the feed gives no name
+
+        // Only the stop count has records; the writer finds them adding up to every UAT's value.
+        var observations = GtfsStaticBuilder.Aggregate(placed, geography, "2026");
+        var draft = new BusinessLogic.Core.Pipeline.DatasetDraft("ro-city-transit", "Transit", "", Categories.Transport, [], [], TemporalResolution.Snapshot, "Every build",
+            [GtfsStaticBuilder.Stops, GtfsStaticBuilder.Routes, GtfsStaticBuilder.DeparturesPerWeekday], [], DateTimeOffset.UnixEpoch, null, []);
+        var issues = new BusinessLogic.Core.Pipeline.IssueLog();
+        var published = BusinessLogic.Core.Publishing.ItemsWriter.Check(draft, observations, items, geography, issues);
+        Assert.Equal(3, published!.Count);
+        Assert.Equal([GtfsStaticBuilder.Stops.Id], published.Indicators);
+        Assert.Empty(issues.Issues);
+        Assert.True(Assert.Single(DatasetSpecs.Embedded.Of<GtfsStaticSpec>()).Items);
+    }
+
+    [Fact]
     public void No_stop_no_observation()
     {
         Assert.Empty(GtfsStaticBuilder.Aggregate([], TestGeography.Create(), "2026"));

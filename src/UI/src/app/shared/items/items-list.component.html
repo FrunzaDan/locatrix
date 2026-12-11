@@ -1,0 +1,115 @@
+@if (shownCount() > 10 || filter()) {
+  <label class="filter">
+    <lx-icon name="search" [size]="18" />
+    <span
+      class="lx-visually-hidden"
+      i18n="Label of the field that filters the list behind a count@@items.dialog.filter"
+      >Filter the list</span
+    >
+    <input
+      type="search"
+      autocomplete="off"
+      [value]="filter()"
+      (input)="onFilter($event)"
+      placeholder="Filter by name, type or address…"
+      i18n-placeholder="
+        Placeholder of the field that filters the list behind a
+        count@@items.dialog.filterPlaceholder"
+      data-testid="items-filter"
+    />
+  </label>
+}
+@if (shownCount() === 0) {
+  <p
+    class="lx-muted"
+    i18n="The list behind a count has no record, or none matches the filter@@items.dialog.none"
+  >
+    No record to show.
+  </p>
+}
+<div class="groups">
+  @for (g of visible(); track g.id) {
+    <section class="group" [attr.aria-label]="g.name">
+      @if (manyPlaces()) {
+        <h4>
+          <a [routerLink]="placeLink(g.id).commands" [lxPlacePreview]="g.id">{{ g.name }}</a>
+          <span class="lx-muted count">{{ g.items.length }}</span>
+        </h4>
+      }
+      <ol class="items">
+        @for (it of g.items; track it.key) {
+          <li class="item" data-testid="items-item">
+            <div class="name">
+              <span [class]="it.described ? 'described' : 'strong'">{{ it.title }}</span>
+              @if (it.weight) {
+                <span
+                  class="weight"
+                  i18n="
+                    How much one record adds to the count (its rooms, its train calls); WEIGHT a
+                    number@@items.dialog.weight"
+                  >counts {{ it.weight }}</span
+                >
+              }
+            </div>
+            @if (it.fields.length > 0) {
+              <dl class="fields">
+                @for (f of it.fields; track f.id) {
+                  <div>
+                    <dt>{{ f.label }}</dt>
+                    <dd>
+                      @if (f.href) {
+                        <a [href]="f.href" target="_blank" rel="noopener noreferrer">{{
+                          f.text
+                        }}</a>
+                      } @else {
+                        {{ f.text }}
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+            }
+            @if (it.url || it.ref) {
+              <p class="refs lx-muted">
+                @if (it.ref) {
+                  <span
+                    i18n="
+                      The source's own id of a record in the list behind a count; REF the
+                      id@@items.dialog.ref"
+                    >Source id {{ it.ref }}</span
+                  >
+                }
+                @if (it.url) {
+                  <a [href]="it.url" target="_blank" rel="noopener noreferrer"
+                    ><span
+                      i18n="
+                        Link to a record at its source, in the list behind a
+                        count@@items.dialog.atSource"
+                      >At the source</span
+                    >
+                    <lx-icon name="open_in_new" [size]="14"
+                  /></a>
+                }
+              </p>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>
+@if (hidden() > 0) {
+  <button
+    type="button"
+    class="more"
+    (click)="showAll.set(true)"
+    i18n="
+      Button that draws the rest of a long list behind a count; COUNT how many
+      more@@items.dialog.showAll"
+  >
+    Show {{ hidden() }} more
+  </button>
+}
+<div class="credit">
+  <lx-source-chip [sources]="sources()" [datasetId]="datasetId()" [indicatorId]="indicatorId()" />
+</div>

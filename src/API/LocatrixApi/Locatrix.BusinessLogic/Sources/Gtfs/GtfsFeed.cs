@@ -11,7 +11,12 @@ namespace Locatrix.BusinessLogic.Sources.Gtfs;
 /// trips leaving it on a Monday–Friday of the feed's calendar; <see cref="Routes"/> are the ids of the routes whose
 /// trips call there on at least one day.
 /// </summary>
-public sealed record GtfsStopService(string Key, string Name, double Latitude, double Longitude, double DeparturesPerWeekday, IReadOnlySet<string> Routes);
+/// <param name="Agencies">
+/// The names of the agencies (<c>agency.txt</c>) whose routes call there, in name order: a route's <c>agency_id</c>, or
+/// the feed's one agency; empty when the feed names none.
+/// </param>
+public sealed record GtfsStopService(
+    string Key, string Name, double Latitude, double Longitude, double DeparturesPerWeekday, IReadOnlySet<string> Routes, IReadOnlyList<string>? Agencies = null);
 
 /// <summary>
 /// One static GTFS feed read for counting: its calendar (first and last date of <c>calendar.txt</c> and
@@ -59,10 +64,26 @@ public static class GtfsFeed
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
 
         var stops = ReadStops(archive);
+        var agencies = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var row in Rows(archive, "agency.txt", isRequired: false))
+        {
+            if ((row.Optional("agency_name") ?? "").Trim() is { Length: > 0 } agencyName)
+            {
+                agencies.TryAdd((row.Optional("agency_id") ?? "").Trim(), agencyName);
+            }
+        }
+
         var routes = new HashSet<string>(StringComparer.Ordinal);
+        var agencyOf = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var row in Rows(archive, "routes.txt", isRequired: true, "route_id"))
         {
             routes.Add(row["route_id"]);
+            var agencyId = (row.Optional("agency_id") ?? "").Trim();
+            var agency = agencies.TryGetValue(agencyId, out var named) ? named : agencies.Count == 1 ? agencies.Values.First() : null;
+            if (agency is not null)
+            {
+                agencyOf.TryAdd(row["route_id"], agency);
+            }
         }
 
         var calendars = ReadCalendar(archive);
@@ -175,7 +196,8 @@ public static class GtfsFeed
 
             // Sums of shares: clear float noise (a stop only ever the last call ends at 0, not -1e-17).
             var value = Math.Max(0, Math.Round(departures.GetValueOrDefault(key), 9, MidpointRounding.AwayFromZero));
-            result.Add(new GtfsStopService(key, point.Value.Name, point.Value.Latitude, point.Value.Longitude, value, routesHere));
+            var operators = routesHere.Select(r => agencyOf.GetValueOrDefault(r)).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+            result.Add(new GtfsStopService(key, point.Value.Name, point.Value.Latitude, point.Value.Longitude, value, routesHere, operators));
         }
 
         return new GtfsFeedService(

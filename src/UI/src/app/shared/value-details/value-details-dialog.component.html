@@ -1,0 +1,407 @@
+<div class="dialog">
+  <div class="head">
+    <h2 id="lx-value-details-title">{{ title() }}</h2>
+    <button
+      type="button"
+      mat-icon-button
+      [attr.aria-label]="closeLabel"
+      [title]="closeLabel"
+      (click)="close()"
+    >
+      <lx-icon name="close" [size]="20" />
+    </button>
+  </div>
+
+  <section class="part" aria-labelledby="lx-value-details-value">
+    <h3 id="lx-value-details-value">
+      <lx-icon name="numbers" [size]="18" /><span
+        i18n="
+          Heading of the first part of a value's details: the value
+          itself@@valueDetails.value.heading"
+        >The value</span
+      >
+    </h3>
+    <p class="value">
+      <span class="lx-num" data-testid="value-details-value">{{ value() }}</span>
+      @if (flag(); as f) {
+        <lx-value-flag [flag]="f" />
+      }
+    </p>
+    <dl class="facts">
+      <div>
+        <dt i18n="In a value's details, the place the value is of@@valueDetails.value.place">
+          Place
+        </dt>
+        <dd>
+          <a [routerLink]="placePage.commands" (click)="close()">{{ placeName() }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt i18n="In a value's details, the period the value is of@@valueDetails.value.period">
+          Period
+        </dt>
+        <dd>{{ period }}</dd>
+      </div>
+      @if (rank(); as r) {
+        <div>
+          <dt
+            i18n="In a value's details, the value's rank among the places@@valueDetails.value.rank"
+          >
+            Rank
+          </dt>
+          <dd data-testid="value-details-rank">
+            {{ r.rank }}
+            @if (r.percentile) {
+              <span class="lx-muted"> · {{ r.percentile }}</span>
+            }
+          </dd>
+        </div>
+      }
+      @if (flagText(); as text) {
+        <div>
+          <dt
+            i18n="
+              In a value's details, the source's status flag on the value@@valueDetails.value.flag"
+          >
+            Flag
+          </dt>
+          <dd>
+            {{ text }}
+            @if (flag()?.coverageGap) {
+              <span
+                class="lx-muted"
+                i18n="
+                  In a value's details, after a flag that marks a coverage gap
+                  (ADR-0027)@@valueDetails.value.gap"
+                >Not a measured value: it has no rank and is left out of the map's colour
+                classes.</span
+              >
+            }
+          </dd>
+        </div>
+      }
+      @if (kind(); as k) {
+        <div>
+          <dt
+            i18n="
+              In a value's details, whether the value is measured or
+              modelled@@valueDetails.value.kind"
+          >
+            Kind
+          </dt>
+          <dd>{{ k }}</dd>
+        </div>
+      }
+      <div>
+        <dt
+          i18n="
+            In a value's details, who made the value, the source or
+            Locatrix@@valueDetails.value.madeBy"
+        >
+          Made by
+        </dt>
+        <dd data-testid="value-details-maker">
+          @switch (maker()) {
+            @case ('formula') {
+              <ng-container
+                i18n="
+                  In a value's details, a value the app computed with a formula; APP the app's name,
+                  FORMULA the formula in words@@valueDetails.value.formula"
+                >Computed by
+                {{
+                  appName  // i18n(ph="app")
+                }}:
+                {{
+                  option()?.indicator?.formula // i18n(ph="formula")
+                }}</ng-container
+              >
+            }
+            @case ('sum') {
+              <ng-container
+                i18n="
+                  In a value's details, a value the app added up from smaller areas; APP the app's
+                  name@@valueDetails.value.sum"
+                >Computed by
+                {{
+                  appName // i18n(ph="app")
+                }}
+                by adding up the values of the smaller areas inside the place</ng-container
+              >
+            }
+            @default {
+              <ng-container
+                i18n="
+                  In a value's details, a value the source published as it
+                  is@@valueDetails.value.source"
+                >Published by the source</ng-container
+              >
+            }
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="part" aria-labelledby="lx-value-details-meaning">
+    <h3 id="lx-value-details-meaning">
+      <lx-icon name="description" [size]="18" /><span
+        i18n="
+          Heading of the second part of a value's details: what the indicator
+          measures@@valueDetails.meaning.heading"
+        >What it measures</span
+      >
+    </h3>
+    @if (description(); as d) {
+      <p>{{ d }}</p>
+    } @else if (descriptionLoading()) {
+      <lx-view-state skeleton="lines" />
+    }
+    @if (direction(); as dir) {
+      <p data-testid="value-details-direction">{{ dir }}</p>
+    }
+    @for (n of traitNotes(); track n) {
+      <p class="lx-muted">{{ n }}</p>
+    }
+    @if (notes().length > 0) {
+      <h4 i18n="In a value's details, heading of the dataset's notes@@valueDetails.meaning.notes">
+        Notes on the dataset
+      </h4>
+      <ul class="notes">
+        @for (n of notes(); track $index) {
+          <li>{{ n }}</li>
+        }
+      </ul>
+    } @else if (detailsFailed()) {
+      <p
+        class="lx-muted"
+        role="status"
+        i18n="
+          In a value's details, when the dataset's notes and source pages could not be
+          loaded@@valueDetails.meaning.detailsFailed"
+      >
+        The dataset's notes and source pages could not be loaded.
+      </p>
+    }
+  </section>
+
+  @if (whichOnes(); as w) {
+    <section class="part" aria-labelledby="lx-value-details-which">
+      <h3 id="lx-value-details-which">
+        <lx-icon name="fact_check" [size]="18" /><span
+          i18n="
+            Heading of the part of a value's details that lists the things a count is made of, e.g.
+            which museums@@valueDetails.which.heading"
+          >Which ones</span
+        >
+      </h3>
+      @if (w.kind === 'totals') {
+        <p data-testid="value-details-totals">
+          <ng-container
+            i18n="
+              In a value's details, a count with no list of the things it counts (the source gives
+              only totals, or Locatrix shows only totals)@@valueDetails.which.totals"
+            >Only the total for each place is published here, not a list of what it
+            counts.</ng-container
+          >
+          @if (table(); as t) {
+            @if (t.url) {
+              <a [href]="t.url" target="_blank" rel="noopener noreferrer"
+                >{{ tableLabel(t.code) }}<lx-icon name="open_in_new" [size]="14"
+              /></a>
+            }
+          }
+        </p>
+      } @else if (itemsFailed()) {
+        <lx-view-state
+          kind="error"
+          message="The list could not be loaded."
+          i18n-message="
+            Error in a value's details when the list behind a count fails to
+            load@@valueDetails.which.failed"
+        />
+      } @else if (itemsLoading() || !list()) {
+        <lx-view-state skeleton="lines" />
+      } @else if (list(); as l) {
+        @if (l.own) {
+          <p class="summary" data-testid="value-details-summary">{{ ownSummary() }}</p>
+        } @else if (relatedText(); as r) {
+          <p class="summary" data-testid="value-details-related">{{ r.totalOnly }} {{ r.other }}</p>
+          @if (table(); as t) {
+            @if (t.url) {
+              <p>
+                <a [href]="t.url" target="_blank" rel="noopener noreferrer"
+                  >{{ tableLabel(t.code) }}<lx-icon name="open_in_new" [size]="14"
+                /></a>
+              </p>
+            }
+          }
+        }
+        @if (l.selection; as s) {
+          <lx-items-list [selection]="s" [datasetId]="l.datasetId" [indicatorId]="l.indicatorId" />
+        }
+      }
+    </section>
+  }
+
+  <section class="part" aria-labelledby="lx-value-details-sources">
+    <h3 id="lx-value-details-sources">
+      <lx-icon name="database" [size]="18" /><span
+        i18n="
+          Heading of the last part of a value's details: its sources@@valueDetails.sources.heading"
+        >Sources</span
+      >
+    </h3>
+    <ul class="sources">
+      @for (s of sources(); track s.id) {
+        <li data-testid="value-details-source">
+          <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="strong">{{
+            s.name
+          }}</a>
+          <span class="lx-muted"> · {{ s.publisher }}</span>
+          <div class="small">
+            <ng-container
+              i18n="In a value's details, before a source's licence@@valueDetails.sources.licence"
+              >Licence:</ng-container
+            >
+            <a [href]="s.licence.url" target="_blank" rel="noopener noreferrer">{{
+              s.licence.name
+            }}</a>
+            ·
+            <a
+              [routerLink]="s.about.commands"
+              [fragment]="s.about.fragment"
+              (click)="close()"
+              i18n="
+                In a value's details, link to the source's entry on the About
+                page@@valueDetails.sources.about"
+              >About this source</a
+            >
+          </div>
+          <div class="small lx-muted">{{ s.attribution }}</div>
+        </li>
+      }
+    </ul>
+    @if (option()?.dataset?.licence; as lic) {
+      <p class="small">
+        <ng-container
+          i18n="
+            In a value's details, the dataset's own licence (OpenStreetMap data,
+            ODbL)@@valueDetails.sources.datasetLicence"
+          >The dataset's own licence:</ng-container
+        >
+        <a [href]="lic.url" target="_blank" rel="noopener noreferrer">{{ lic.name }}</a>
+      </p>
+    }
+    <dl class="facts">
+      @if (table(); as t) {
+        <div>
+          <dt
+            i18n="
+              In a value's details, the source's own table the value comes
+              from@@valueDetails.sources.table"
+          >
+            Source table
+          </dt>
+          <dd data-testid="value-details-table">
+            @if (t.url) {
+              <a [href]="t.url" target="_blank" rel="noopener noreferrer"
+                >{{ t.code }}<lx-icon name="open_in_new" [size]="14"
+              /></a>
+            } @else {
+              {{ t.code }}
+            }
+          </dd>
+        </div>
+      }
+      @if (sourceUrls().length > 0) {
+        <div>
+          <dt
+            i18n="
+              In a value's details, the source pages the dataset was read
+              from@@valueDetails.sources.urls"
+          >
+            Read from
+          </dt>
+          <dd>
+            <ul class="urls">
+              @for (u of sourceUrls(); track u) {
+                <li>
+                  <a [href]="u" target="_blank" rel="noopener noreferrer">{{ u }}</a>
+                </li>
+              }
+            </ul>
+            @if (moreUrls() > 0) {
+              <a
+                [routerLink]="downloads.commands"
+                (click)="close()"
+                i18n="
+                  In a value's details, link to the rest of the dataset's source pages; COUNT how
+                  many more@@valueDetails.sources.moreUrls"
+                >{{ moreUrls() }} more on the dataset page</a
+              >
+            }
+          </dd>
+        </div>
+      }
+      <div>
+        <dt
+          i18n="
+            In a value's details, when the source was downloaded@@valueDetails.sources.retrieved"
+        >
+          Retrieved
+        </dt>
+        <dd>{{ retrieved() }}</dd>
+      </div>
+      @if (sourceUpdated(); as u) {
+        <div>
+          <dt
+            i18n="
+              In a value's details, when the source last changed its
+              data@@valueDetails.sources.updated"
+          >
+            Source last updated
+          </dt>
+          <dd>{{ u }}</dd>
+        </div>
+      }
+      <div>
+        <dt
+          i18n="
+            In a value's details, the version of the published dataset@@valueDetails.sources.version"
+        >
+          Dataset version
+        </dt>
+        <dd class="lx-num">{{ option()?.dataset?.version }}</dd>
+      </div>
+    </dl>
+    <nav
+      class="onward"
+      aria-label="More about this value"
+      i18n-aria-label="
+        Accessible name of the links at the end of a value's details@@valueDetails.sources.onward"
+    >
+      <a [routerLink]="datasetPage.commands" [fragment]="datasetPage.fragment" (click)="close()"
+        ><lx-icon name="dataset" [size]="16" /><ng-container
+          i18n="In a value's details, link to the dataset's page@@valueDetails.sources.datasetPage"
+          >Dataset page</ng-container
+        ></a
+      >
+      <a [routerLink]="overTime.commands" [queryParams]="overTime.queryParams" (click)="close()"
+        ><lx-icon name="show_chart" [size]="16" /><ng-container
+          i18n="
+            In a value's details, link to the place's values over time in
+            Analytics@@valueDetails.sources.overTime"
+          >Over time</ng-container
+        ></a
+      >
+      <a [routerLink]="downloads.commands" (click)="close()"
+        ><lx-icon name="download" [size]="16" /><ng-container
+          i18n="
+            In a value's details, link to the dataset page's downloads (CSV,
+            JSON)@@valueDetails.sources.download"
+          >Download the data (CSV)</ng-container
+        ></a
+      >
+    </nav>
+  </section>
+</div>

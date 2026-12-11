@@ -17,6 +17,15 @@ const first = (level: string): string => {
   return entity.id;
 };
 
+/** The first `count` places of a level, joined with commas. */
+const firstOf = (level: string, count: number): string =>
+  published
+    .entities()
+    .filter((e) => e.level === level)
+    .slice(0, count)
+    .map((e) => e.id)
+    .join(',');
+
 const pages = (): { name: string; path: string }[] => [
   { name: 'dashboard', path: 'dashboard' },
   { name: 'place (county)', path: `places/${first('nuts3')}` },
@@ -27,6 +36,7 @@ const pages = (): { name: string; path: string }[] => [
   { name: 'datasets', path: 'datasets' },
   { name: 'about', path: 'about' },
   { name: 'find', path: 'find' },
+  { name: 'compare', path: `compare?places=${firstOf('lau', 3)}` },
 ];
 
 /** Elements that reach more than 1 px past the content column's right edge, outside every scroll box. */

@@ -20,6 +20,8 @@ The education ministry's school network (SIIIR), exam results reduced to totals 
 - Files: XLSX, CSV (UTF-16 with `;`, tab, or comma with split decimal commas) and ODS.
 - SIIIR gives the network of the exam's school year (nearest year as fallback). A school in no UAT goes to its county
   by the SIIIR prefix (an observed rule, re-checked each build).
+- School network records (ADR-0083): one per counted unit, under each indicator that counts it: long name, the PJ an
+  AR unit belongs to, status, ownership, locality, street and number; `Ref` = SIIIR code. Phones and e-mails not read.
 - Baccalaureate sessions 1 and 2 are separate indicators, never added.
 - Bac 2015 session 2 gives internal school numbers, linked to SIIIR through session 1 candidate codes and published
   only if one-to-one (not so far: `exam.school_code_map`).

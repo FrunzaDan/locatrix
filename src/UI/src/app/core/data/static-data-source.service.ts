@@ -36,6 +36,7 @@ import {
   ObservationsManifest,
   ObservationsYearPart,
 } from '../../interfaces/observations';
+import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TwinsArtifact } from '../../interfaces/twins';
@@ -353,6 +354,34 @@ export class StaticDataSource extends LocatrixDataSource {
 
   changelog(): Observable<Changelog> {
     return this.get<Changelog>('changelog.json', PREVIOUS_VERSION.own);
+  }
+
+  override items(
+    datasetId: string,
+    indicatorId: string,
+    parts: readonly string[],
+  ): Observable<Pick<ItemsArtifact, 'entries'>> {
+    return this.catalog().pipe(
+      switchMap((catalog) => {
+        const items = catalog.datasets.find((d) => d.id === datasetId)?.items;
+        const published = new Set(items?.parts[indicatorId] ?? []);
+        const wanted = parts.filter((part) => published.has(part));
+        if (!items) {
+          return throwError(() => new Error(`${datasetId}: no records published`));
+        }
+        if (wanted.length === 0) {
+          return of({ entries: [] });
+        }
+        return forkJoin(
+          wanted.map((part) =>
+            this.get<ItemsArtifact>(
+              `${items.path}${indicatorId}.${part}.json`,
+              PREVIOUS_VERSION.newKind,
+            ),
+          ),
+        ).pipe(map((files) => ({ entries: files.flatMap((f) => f.entries) })));
+      }),
+    );
   }
 
   override checks(): Observable<ChecksArtifact> {

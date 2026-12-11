@@ -10,6 +10,8 @@ INS's TEMPO online statistics. `TempoClient` fetches matrices (retries HTTP 5xx 
 
 `ro-population-uat` (POP107D, from 1992), `ro-population-age-uat`, and every `tempo-locality` (34) and `tempo-county`
 (21) spec; ratios such as `ro-population-age-structure`.
+Every indicator names its matrix as `table` (ADR-0084) with the classic interface's page for it
+(`TempoClient.Table`; the newer interface on port 8077 has no link to one matrix).
 
 ## Known source defects
 

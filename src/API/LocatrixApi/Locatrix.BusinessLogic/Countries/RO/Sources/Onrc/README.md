@@ -24,6 +24,9 @@ their county and the country, never spread (`geo.unmatched`). Closures come from
 left out), `ro-onrc-register-stock`; ratios `ro-onrc-firms-per-1000`, `-registrations-per-1000`, `-sole-trader-share`,
 `-closures-per-1000`, `-closures-per-100-firms`.
 
+Every firm count carries a listing without a related list (ADR-0084; owner 2026-12-11: totals only for ONRC): the
+web app says no list is shown. No firm's name, code or address is published (ADR-0077).
+
 ## Known source defects
 
 Measured on `firme-03-12-2026` and the snapshots of 2014-02-03 to 2026-12-03 (84 on data.gov.ro since 2013-10-21):

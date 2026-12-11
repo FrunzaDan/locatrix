@@ -83,6 +83,7 @@
         [valueNote]="valueState.viewed()?.label ?? null"
         [inputColumns]="valueState.viewed()?.csvColumns ?? []"
         [second]="tableView.tableSecond()"
+        [details]="tableView.details()"
         (rowSelected)="selection.goToPlace($event)"
       />
       @for (t of tableView.overlayTables(); track t.info.id) {

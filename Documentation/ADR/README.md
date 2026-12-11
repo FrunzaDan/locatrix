@@ -87,3 +87,5 @@ each module is in `ai_docs/modules.md`. There is no ADR-0067.
 | [0080](0080-ux-waves-6-7-context-explore-share.md) | UX waves 6–7: context, swipe maps, sharing | Proposed |
 | [0081](0081-no-sideways-scroll-and-labels-where-room-allows.md) | No sideways scroll, names never squeezed, chart labels where room allows | Proposed |
 | [0082](0082-icons-everywhere-in-two-tables.md) | Icons beside words everywhere, in two tables | Proposed |
+| [0083](0083-records-behind-counts.md) | The records behind a count, one click away | Proposed |
+| [0084](0084-every-value-has-details.md) | Every value opens its details, its source table and, for counts, which ones | Proposed |

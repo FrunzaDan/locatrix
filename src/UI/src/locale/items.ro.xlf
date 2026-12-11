@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "items" area (ADR-0026, ai_docs/i18n.md): ids start with "items.". The list of the
+     records behind a count (ADR-0083): "Which ones?", its dialog and the names of the records' fields. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="items.field.kind">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, what the record is (its profile, type)</note>
+      </notes>
+      <segment>
+        <source>Type</source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="items.field.category">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its classification or star rating</note>
+      </notes>
+      <segment>
+        <source>Category</source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="items.field.address">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its address</note>
+      </notes>
+      <segment>
+        <source>Address</source>
+        <target>Adresă</target>
+      </segment>
+    </unit>
+    <unit id="items.field.locality">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, the village or town it is in</note>
+      </notes>
+      <segment>
+        <source>Locality</source>
+        <target>Localitate</target>
+      </segment>
+    </unit>
+    <unit id="items.field.operator">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, the body it belongs or reports to</note>
+      </notes>
+      <segment>
+        <source>Run by</source>
+        <target>Administrat de</target>
+      </segment>
+    </unit>
+    <unit id="items.field.denomination">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, a place of worship&apos;s religious denomination</note>
+      </notes>
+      <segment>
+        <source>Denomination</source>
+        <target>Confesiune</target>
+      </segment>
+    </unit>
+    <unit id="items.field.programme">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, the funding programme of a project</note>
+      </notes>
+      <segment>
+        <source>Programme</source>
+        <target>Program</target>
+      </segment>
+    </unit>
+    <unit id="items.field.status">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its status at the source</note>
+      </notes>
+      <segment>
+        <source>Status</source>
+        <target>Stare</target>
+      </segment>
+    </unit>
+    <unit id="items.field.date">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its date</note>
+      </notes>
+      <segment>
+        <source>Date</source>
+        <target>Data</target>
+      </segment>
+    </unit>
+    <unit id="items.field.period">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, a span of time</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="items.field.magnitude">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, an earthquake&apos;s magnitude</note>
+      </notes>
+      <segment>
+        <source>Magnitude</source>
+        <target>Magnitudine</target>
+      </segment>
+    </unit>
+    <unit id="items.field.depthKm">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, an earthquake&apos;s depth in kilometres</note>
+      </notes>
+      <segment>
+        <source>Depth (km)</source>
+        <target>Adâncime (km)</target>
+      </segment>
+    </unit>
+    <unit id="items.field.amountLei">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, an amount of money in lei</note>
+      </notes>
+      <segment>
+        <source>Amount (lei)</source>
+        <target>Sumă (lei)</target>
+      </segment>
+    </unit>
+    <unit id="items.field.capacity">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its capacity (rooms, places)</note>
+      </notes>
+      <segment>
+        <source>Capacity</source>
+        <target>Capacitate</target>
+      </segment>
+    </unit>
+    <unit id="items.field.length">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, a length</note>
+      </notes>
+      <segment>
+        <source>Length</source>
+        <target>Lungime</target>
+      </segment>
+    </unit>
+    <unit id="items.field.website">
+      <notes>
+        <note category="description">Name of a record&apos;s field in a list behind a count, its own website</note>
+      </notes>
+      <segment>
+        <source>Website</source>
+        <target>Site web</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.filter">
+      <notes>
+        <note category="description">Label of the field that filters the list behind a count</note>
+      </notes>
+      <segment>
+        <source>Filter the list</source>
+        <target>Filtrați lista</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.filterPlaceholder">
+      <notes>
+        <note category="description">Placeholder of the field that filters the list behind a
+            count</note>
+      </notes>
+      <segment>
+        <source>Filter by name, type or address…</source>
+        <target>Filtrați după nume, tip sau adresă…</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.none">
+      <notes>
+        <note category="description">The list behind a count has no record, or none matches the filter</note>
+      </notes>
+      <segment>
+        <source> No record to show. </source>
+        <target> Nicio înregistrare de afișat. </target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.unnamed">
+      <notes>
+        <note category="description">A record in the list behind a count that the source gives no name for (or
+                        whose name is a person&apos;s)</note>
+      </notes>
+      <segment>
+        <source>No name published</source>
+        <target>Niciun nume publicat</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.weight">
+      <notes>
+        <note category="description">How much one record adds to the count (its rooms, its train calls); WEIGHT a
+                        number</note>
+      </notes>
+      <segment>
+        <source>counts <ph id="0" equiv="INTERPOLATION" disp="{{ it.weight }}"/></source>
+        <target>contează <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.ref">
+      <notes>
+        <note category="description">The source&apos;s own id of a record in the list behind a count; REF the
+                          id</note>
+      </notes>
+      <segment>
+        <source>Source id <ph id="0" equiv="INTERPOLATION" disp="{{ it.ref }}"/></source>
+        <target>Cod la sursă <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.atSource">
+      <notes>
+        <note category="description">Link to a record at its source, in the list behind a
+                            count</note>
+      </notes>
+      <segment>
+        <source>At the source</source>
+        <target>La sursă</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.showAll">
+      <notes>
+        <note category="description">Button that draws the rest of a long list behind a count; COUNT how many
+          more</note>
+      </notes>
+      <segment>
+        <source> Show <ph id="0" equiv="INTERPOLATION" disp="{{ hidden() }}"/> more </source>
+        <target> Afișați încă <ph id="0" equiv="INTERPOLATION"/> </target>
+      </segment>
+    </unit>
+    <unit id="items.title.magnitudeDate">
+      <notes>
+        <note category="description">Title of a record without a name in the list behind a count, an earthquake; MAGNITUDE e.g. 4.2, DATE its date and UTC time, e.g. 4 Mar 1977 at 19 h 21</note>
+      </notes>
+      <segment>
+        <source>Magnitude <ph id="0" equiv="magnitude" disp="magnitude"/>, <ph id="1" equiv="date" disp="date"/></source>
+        <target>Magnitudine <ph id="0" equiv="magnitude"/>, <ph id="1" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="items.title.magnitude">
+      <notes>
+        <note category="description">Title of a record without a name or date in the list behind a count, an earthquake; MAGNITUDE e.g. 4.2</note>
+      </notes>
+      <segment>
+        <source>Magnitude <ph id="0" equiv="magnitude" disp="magnitude"/></source>
+        <target>Magnitudine <ph id="0" equiv="magnitude"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

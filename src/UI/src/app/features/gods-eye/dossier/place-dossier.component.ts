@@ -46,6 +46,7 @@ import {
   traitNotes,
 } from '../../../shared/indicators/indicator-traits';
 import { CompositionBarComponent } from '../../../shared/ui/composition-bar/composition-bar.component';
+import { ValueDetailsButtonComponent } from '../../../shared/value-details/value-details-button.component';
 
 export interface DossierPlace {
   readonly id: string;
@@ -105,6 +106,7 @@ export interface DossierGroup extends ProfileGroup {
     ValueFlagComponent,
     ViewStateComponent,
     CompositionBarComponent,
+    ValueDetailsButtonComponent,
   ],
   templateUrl: './place-dossier.component.html',
   styleUrl: './place-dossier.component.scss',

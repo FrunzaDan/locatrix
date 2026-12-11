@@ -717,3 +717,25 @@ Never downloaded: `OD_REPREZENTANTI_LEGALI`, `OD_REPREZENTANTI_IF`; `OD_CAEN_AUT
 - `ro-onrc-register-stock` 1,381,138 → 2,047,419 (2013–2026). Against Eurostat enterprise deaths (RO 2014–2019: 65,242;
   66,147; 68,645; 68,425; 76,475; 85,651): ONRC removals of all forms are 1.07–1.58 times those, of companies only
   0.53–0.97 times. A death is an active enterprise that stops; a removal is a legal act, often years later.
+
+### C (the items wave (2026-12-11))
+- No new source: records behind counts (ADR-0083) from sources already used. Licences as recorded: Anghel Saligny list
+  (`mdlpa-programmes`, CC BY 4.0), PNDL I/II lists (`mdlpa-programmes-ogl`, OGL-ROU-1.0), PNRR chargers
+  (`pnrr-ev-chargers`, CC BY 4.0), MIPE contracted projects (`mipe-projects`, OGL-ROU-1.0); all allow commercial use.
+- Columns read for the records: allocation lists' objective title ("Denumire(a) obiectiv(ului) de investiții"),
+  Saligny's "ID", the years of the lei column; MIPE's "Titlu proiect", "Stadiu proiect", start and end dates, and (never
+  published) beneficiary, partners and "Tip beneficiar", used only to leave out titles that would name a beneficiary.
+- MIPE 31.08.2025 lists: 12,498 placed projects, 7,380 without a title (company projects by beneficiary type; titles
+  naming a beneficiary or a company form). Dates come as date cells (month first) or text (day first), written ISO.
+
+### G (the details wave (2026-12-11, second))
+- No new source: source tables and "totals only" listings (ADR-0084) for sources already used.
+- TEMPO deep link (checked 2026-12-11, one request at a time): the newer interface
+  (`http://statistici.insse.ro:8077/tempo-online/`, an Angular app) has one route `pages/tables/insse-table` with no
+  matrix parameter, so no link to one table; the classic interface opens one matrix's query page by code:
+  `http://statistici.insse.ro/tempoins/index.jsp?page=tempo3&lang=ro&ind=TUR101C` (HTTP 200, "TUR101C - Structuri de
+  primire turistica…", years to 2026) and `…&lang=en&ind=INT101O` ("INT101O - Active enterprises…", years to 2025).
+  HTTP only (HTTPS does not answer). Licence as recorded: INS reuse terms (Research 06).
+- Eurostat data browser `https://ec.europa.eu/eurostat/databrowser/view/<code>/default/table`: HTTP 200 for
+  `bd_hgnace2_r3` and `demo_r_pjanaggr3` (2026-12-11; the page is an app, so the dissemination API was asked too: it
+  knows `bd_hgnace2_r3`). Licence as recorded: Eurostat reuse, commercial use allowed with "Source: Eurostat".

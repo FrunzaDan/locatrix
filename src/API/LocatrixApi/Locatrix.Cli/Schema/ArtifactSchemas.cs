@@ -5,6 +5,7 @@ using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Content;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 using Locatrix.Domain.Places;
 using Locatrix.Domain.Representation;
@@ -39,6 +40,7 @@ public static class ArtifactSchemas
     public const string Observations = "observations.schema.json";
     public const string ObservationsManifest = "observations-manifest.schema.json";
     public const string ObservationsYear = "observations-year.schema.json";
+    public const string ItemsFile = "items.schema.json";
     public const string OverlayFeatures = "overlay-features.schema.json";
     public const string BuildReportFile = "build-report.schema.json";
     public const string BuildInputsFile = "build-inputs.schema.json";
@@ -100,6 +102,9 @@ public static class ArtifactSchemas
             Document(ObservationsYear, "Locatrix observations of one year (datasets/<id>/years/<yyyy>.json)",
                 "One year of a dataset published per year: the rows of that year, without the dataset's version (ADR-0009, 2026-12-03 amendment).",
                 omitsNull: true, docs, YearPart),
+            Document(ItemsFile, "Locatrix records behind counts (datasets/<id>/items.json)",
+                "The records a dataset's counts are made of (ADR-0083): per indicator, place and period, each record's name as the source writes it (never a person's), a few fields, a link and a weight; each list's weights add up to the published value. After the credits.",
+                omitsNull: true, docs, ItemsDocument),
             Document(OverlayFeatures, "Locatrix overlay (overlays/<id>/features.geojson)",
                 "An overlay as an RFC 7946 FeatureCollection with its credits as foreign members; every feature has an id, a name and only the overlay's declared properties (ADR-0013, ADR-0025).",
                 omitsNull: true, docs, OverlayCollection),
@@ -211,6 +216,7 @@ public static class ArtifactSchemas
         [(typeof(DatasetInfo), nameof(DatasetInfo.Periods))] = Items(Period),
         [(typeof(DatasetInfo), nameof(DatasetInfo.Status))] = Value(Status),
         [(typeof(DatasetInfo), nameof(DatasetInfo.Version))] = Value(Version),
+        [(typeof(CountedItem), nameof(CountedItem.Fields))] = Keys(b => b.EnumRef("ItemField", typeof(ItemFields))),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Aggregation))] = Value(b => b.EnumRef(nameof(Aggregation), typeof(Aggregation))),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.DerivedLevels))] = Items(GeoLevel),
         [(typeof(IndicatorDefinition), nameof(IndicatorDefinition.Direction))] = Value(b => b.EnumRef(nameof(IndicatorDirection), typeof(IndicatorDirection))),
@@ -404,6 +410,11 @@ public static class ArtifactSchemas
         "One year's rows of a dataset published per year; every period starts with `year`.",
         [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("year", Year(b), true)],
         [("columns", Columns(b), true), ("rows", Rows(b), true)]));
+
+    private static JsonObject ItemsDocument(SchemaBuilder b) => b.Ref("ItemsArtifact", () => WithCredits(b,
+        "A dataset's records behind its counts.",
+        [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("version", Version(b), true)],
+        [("entries", new JsonObject { ["type"] = "array", ["items"] = b.Ref(typeof(ItemEntry)) }, true)]));
 
     private static JsonObject DatasetId() => new() { ["description"] = "The dataset's id in the catalog.", ["type"] = "string" };
 

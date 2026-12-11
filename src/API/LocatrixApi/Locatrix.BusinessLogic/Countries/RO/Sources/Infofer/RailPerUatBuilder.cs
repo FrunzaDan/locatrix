@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 using NetTopologySuite.Geometries;
 
@@ -51,7 +52,9 @@ public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuil
                 RailStations.StopsUrl);
         }
 
-        var observations = PerUat(placed.Where(p => p.Uat is not null).Select(p => (p.Uat!, p.Station)), context.Geography, network.Period);
+        var inUats = placed.Where(p => p.Uat is not null).Select(p => (p.Uat!, p.Station)).ToList();
+        var observations = PerUat(inUats, context.Geography, network.Period);
+        var items = Items(inUats, network.Period);
         observations.AddRange(LevelSums.Derive(observations, context.Geography, context.Issues, context.Country.StatisticsOffice));
 
         var draft = new DatasetDraft(
@@ -71,8 +74,9 @@ public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuil
                 .. RailStationsOverlayBuilder.Notes(network),
                 string.Create(CultureInfo.InvariantCulture, $"The period {network.Period} is the timetable year."),
                 "Each station is placed in a UAT by Locatrix with ANCPI's UAT polygons; a UAT with no station has 0 (the timetables cover the operators' whole network). County and national values are sums of the UATs (derived by Locatrix).",
+                "Each count lists its stations as the timetables name them, with the operators whose trains call there; the train calls of a municipality list the same stations, each weighted by its calls on an average weekday.",
             ]);
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     /// <summary>Both indicators for every UAT of the geography (0 where no station lies), in the timetable year.</summary>
@@ -91,5 +95,45 @@ public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuil
         }
 
         return observations;
+    }
+
+    /// <summary>
+    /// The stations behind the counts (ADR-0083), at the UAT: one record per station for <c>rail_stations</c> (weight 1),
+    /// and for <c>rail_train_calls_weekday</c> the same stations weighted by their calls on an average weekday, so the
+    /// weights add up to the published value; a station with no weekday call has no record there. Name as the timetable
+    /// writes it, its kind mark ("Hm.", "h."), the operators calling there; <c>Ref</c> is the timetable's station code.
+    /// </summary>
+    public static List<ItemEntry> Items(IEnumerable<(string Uat, RailStationService Station)> stations, string period)
+    {
+        ArgumentNullException.ThrowIfNull(stations);
+        var entries = new List<ItemEntry>();
+        foreach (var group in stations.GroupBy(s => s.Uat, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var ordered = group.Select(g => g.Station).OrderBy(s => s.Code, StringComparer.Ordinal).ToList();
+            entries.Add(new ItemEntry(Stations.Id, group.Key, period, [.. ordered.Select(s => Item(s, null))]));
+            var withCalls = ordered.Where(s => s.TrainsPerWeekday > 0).ToList();
+            if (withCalls.Count > 0)
+            {
+                entries.Add(new ItemEntry(CallsPerWeekday.Id, group.Key, period, [.. withCalls.Select(s => Item(s, s.TrainsPerWeekday))]));
+            }
+        }
+
+        return entries;
+    }
+
+    private static CountedItem Item(RailStationService station, double? weight)
+    {
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (RailStations.KindMark(station.Name) is { } kind)
+        {
+            fields[ItemFields.Kind] = kind;
+        }
+
+        if (station.Operators.Count > 0)
+        {
+            fields[ItemFields.Operator] = string.Join(", ", station.Operators);
+        }
+
+        return new CountedItem(station.Name, fields.Count > 0 ? fields : null, Ref: station.Code, Weight: weight);
     }
 }

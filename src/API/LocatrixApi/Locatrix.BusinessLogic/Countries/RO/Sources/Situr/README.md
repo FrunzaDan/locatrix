@@ -3,8 +3,10 @@
 ## What it is
 
 SITUR (se.situr.gov.ro), the register of classified accommodation, food service, travel agencies, information
-centres, guides, ski slopes and resorts, with daily XLSX exports. Counted per place (ADR-0076); names, e-mails and
-operators are never published. Every UAT gets a value (0 where none, unflagged: it is the legal list); counties and
+centres, guides, ski slopes and resorts, with daily XLSX exports. Counted per place (ADR-0076); e-mails, web addresses and registration or tax numbers are never published.
+Records behind the counts (ADR-0083, `SiturItems`): accommodation units and bed places, agencies, ski slopes, resorts and
+the struck-off/withdrawn lists, one record per entry (weight = bed places or metres for those two); a name and operator
+only when the operator's name carries a company form or is a public body (never PFA/II/IF, never only a given name). Every UAT gets a value (0 where none, unflagged: it is the legal list); counties and
 country are sums of UATs, so unplaced rows are in no value. Places by `UatNameMatcher.Resolve`, never another county
 (`situr.placement`, `geo.fuzzy_match`, `geo.unmatched`).
 

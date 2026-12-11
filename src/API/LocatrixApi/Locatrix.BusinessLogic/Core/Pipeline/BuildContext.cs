@@ -3,6 +3,7 @@ using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Core.Pipeline;
@@ -56,7 +57,11 @@ public sealed class BuildContext(IRawStore raw, GeographyReference geography, Is
 }
 
 /// <summary>Result of a dataset builder: metadata (without version/paths, filled by the publisher) and observations.</summary>
-public sealed record DatasetBuildOutput(DatasetDraft Dataset, IReadOnlyList<Observation> Observations);
+/// <param name="Items">
+/// The records the counts are made of (ADR-0083), at the level the builder counts at: each entry's weights must add up
+/// to its value (<c>Publishing/ItemsWriter</c>). Null when the source publishes only numbers.
+/// </param>
+public sealed record DatasetBuildOutput(DatasetDraft Dataset, IReadOnlyList<Observation> Observations, IReadOnlyList<ItemEntry>? Items = null);
 
 /// <summary>Dataset metadata as known to the builder.</summary>
 /// <param name="FlagLabels">The source's label for each status flag code its values may carry (ADR-0009 amendment).</param>

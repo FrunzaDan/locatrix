@@ -1,5 +1,9 @@
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Sources.Ckan;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Mdlpa;
@@ -166,4 +170,79 @@ public class MdlpaAllocationListTests
     [InlineData("SECTORUL 5", 5)]
     [InlineData("Alba Iulia", null)]
     public void Reads_bucharest_sectors(string name, int? sector) => Assert.Equal(sector, MdlpaFiles.Sector(name));
+
+    [Fact]
+    public void Reads_each_objectives_title_the_lists_id_and_the_years_of_its_lei_column()
+    {
+        var saligny = MdlpaFiles.ReadListSheet("ALBA", CountyFixtures.Rows(SalignyAlba))!;
+        var pndl = MdlpaFiles.ReadListSheet("AB", CountyFixtures.Rows(PndlAlba))!;
+
+        Assert.Equal("Modernizare străzi în Oraşul Abrud, judeţul Alba", saligny.Rows[0].Title);
+        Assert.Equal("993", saligny.Rows[0].Id);
+        Assert.Equal("2022-2028", saligny.Years);
+        Assert.Equal("Canalizare ape pluviale Cartier Gh. Doja în municipiul Aiud", pndl.Rows[0].Title);
+        Assert.Null(pndl.Rows[0].Id);
+        Assert.Equal("2015-2019", pndl.Years);
+    }
+
+    [Fact]
+    public void Gives_a_record_per_objective_on_a_uat_that_adds_up_to_its_count_and_its_lei__and_a_county_council_s_at_its_county()
+    {
+        var context = CountyFixtures.Context();
+        var ledger = new MdlpaLedger(context);
+        var items = new MdlpaAllocationItems();
+        var sheets = new[] { SalignyAlba, SalignyBucharest }.Select((s, i) => MdlpaFiles.ReadListSheet(i == 0 ? "ALBA" : "BUCUREȘTI", CountyFixtures.Rows(s))!).ToList();
+        var indicators = MdlpaSalignyAllocationsBuilder.Indicators;
+
+        MdlpaAllocationLists.Place(context, ledger, sheets, "2022-11", indicators, "Anghel Saligny list", items);
+        var observations = MdlpaAllocationLists.Observations(ledger, indicators);
+        var entries = items.Entries(observations, context);
+
+        var aiud = Assert.Single(entries, e => e.Indicator == "saligny_objectives" && e.Place == "RO_1213");
+        Assert.Equal(2, aiud.Items.Count);
+        var first = aiud.Items[0];
+        Assert.Equal("Modernizare drumuri de legătură la DJ 107I - Transalpina de Apuseni-Municipiul Aiud – Partea de Sud", first.Name);
+        Assert.Equal("3152", first.Ref);
+        Assert.Null(first.Weight);
+        Assert.Equal("9002711.54", first.Fields![ItemFields.AmountLei]);
+        Assert.Equal("Anghel Saligny", first.Fields[ItemFields.Programme]);
+        Assert.Equal("2022-2028", first.Fields[ItemFields.Period]);
+        // The lei list weighs each objective by its lei, two decimals as the list shows them (18235446.090000004 in the file).
+        var albaIulia = Assert.Single(entries, e => e.Indicator == "saligny_allocated" && e.Place == "RO_1017");
+        Assert.Equal([13979968.19, 18235446.09, 3837322.87], albaIulia.Items.Select(i => i.Weight!.Value));
+        // Bucharest's sectors are added up into Bucharest; each record says which sector the list names.
+        var bucharest = Assert.Single(entries, e => e.Indicator == "saligny_objectives" && e.Place == "RO_179132");
+        Assert.Equal("București Sector 1", bucharest.Items[0].Fields![ItemFields.Locality]);
+        // Abrud is on no place. The county council's objectives are records at its county, weighted by their lei.
+        var council = Assert.Single(entries, e => e.Indicator == "saligny_objectives_county_council");
+        Assert.Equal("RO121", council.Place);
+        Assert.Single(council.Items);
+        var councilLei = Assert.Single(entries, e => e.Indicator == "saligny_allocated_county_council");
+        Assert.Equal(137097206.51, councilLei.Items.Sum(i => i.Weight ?? 1), 2);
+        Assert.Equal(16, entries.Sum(e => e.Items.Count));
+
+        var draft = new DatasetDraft("ro-saligny-allocations", "Test", "", Categories.PublicMoney, [], [], TemporalResolution.Snapshot, "", indicators.All, [], DateTimeOffset.UnixEpoch, null, []);
+        var checkedItems = ItemsWriter.Check(draft, observations, entries, context.Geography, context.Issues);
+        Assert.NotNull(checkedItems);
+        Assert.Equal(["saligny_allocated", "saligny_objectives", "saligny_allocated_county_council", "saligny_objectives_county_council"], checkedItems.Indicators);
+        Assert.DoesNotContain(context.Issues.Issues, i => i.Code == IssueCodes.ItemsMismatch);
+    }
+
+    [Fact]
+    public void An_objective_with_negative_lei_leaves_the_lei_indicator_without_records_and_keeps_the_count()
+    {
+        var context = CountyFixtures.Context();
+        var ledger = new MdlpaLedger(context);
+        var items = new MdlpaAllocationItems();
+        var sheet = new MdlpaListSheet("ALBA", "ALBA", [new MdlpaListRow("Aiud", "municipiu", 100.5, "A"), new MdlpaListRow("Aiud", "municipiu", -20, "B")], null, 0);
+        var indicators = MdlpaSalignyAllocationsBuilder.Indicators;
+
+        MdlpaAllocationLists.Place(context, ledger, [sheet], "2022-11", indicators, "test", items);
+        var entries = items.Entries(MdlpaAllocationLists.Observations(ledger, indicators), context);
+
+        var entry = Assert.Single(entries);
+        Assert.Equal("saligny_objectives", entry.Indicator);
+        Assert.Equal(2, entry.Items.Count);
+        Assert.Contains(context.Issues.Issues, i => i.Code == "items.not_given" && i.Message.StartsWith("saligny_allocated: an objective has negative lei", StringComparison.Ordinal));
+    }
 }

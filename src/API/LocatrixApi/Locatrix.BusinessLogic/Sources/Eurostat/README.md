@@ -13,6 +13,9 @@ Eurostat's JSON-stat API for NUTS 2 and NUTS 3 tables: `EurostatRegionalBuilder`
 
 22 specs of kind `eurostat-regional` (e.g. `ro-gdp-nuts3`, `ro-population-nuts3`, `ro-life-expectancy-nuts2`).
 
+Every indicator names its dataset code as `table` (ADR-0084) with its data browser page
+(`EurostatRegionalBuilder.Table`).
+
 ## Known source defects
 
 - JSON-stat `status` becomes the flag, labelled from `extension.status.label`; a code without a label is kept and

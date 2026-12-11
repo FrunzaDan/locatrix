@@ -45,7 +45,8 @@
         "ro": "instituții"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "ART103D",
@@ -64,7 +65,8 @@
         "ro": "instituții"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "ART103D",
@@ -83,7 +85,8 @@
         "ro": "instituții"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "checks": {

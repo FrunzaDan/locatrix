@@ -1,6 +1,7 @@
 using System.Text;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Common;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Infofer;
@@ -309,4 +310,38 @@ public sealed class RailTimetableTests
         Assert.Equal(0, observations.Single(o => o.GeoId == "RO_1213" && o.IndicatorId == RailPerUatBuilder.Stations.Id).Value);
         Assert.All(observations, o => Assert.Equal("2026-2027", o.Period));
     }
+
+    [Fact]
+    public void Lists_the_stations_behind_both_counts_with_weights_that_add_up_to_the_values()
+    {
+        var geography = TestGeography.Create();
+        var station = new RailStationService("23038", "Alba Iulia", ["SNTFC"], 120, 61.2, null);
+        var halt = new RailStationService("23002", "Bărăbanț Hm.", ["SNTFC", "Softrans S.R.L."], 30, 14.5, null);
+        var weekendOnly = new RailStationService("23099", "Vințu h.", ["SNTFC"], 4, 0, null);
+        var placed = new[] { ("RO_1017", station), ("RO_1017", halt), ("RO_1017", weekendOnly) };
+
+        var observations = RailPerUatBuilder.PerUat(placed, geography, "2026-2027");
+        var entries = RailPerUatBuilder.Items(placed, "2026-2027");
+
+        var stations = entries.Single(e => e.Indicator == RailPerUatBuilder.Stations.Id);
+        var calls = entries.Single(e => e.Indicator == RailPerUatBuilder.CallsPerWeekday.Id);
+        Assert.Equal(["23002", "23038", "23099"], stations.Items.Select(i => i.Ref));
+        Assert.Equal(["23002", "23038"], calls.Items.Select(i => i.Ref));
+        Assert.Equal(observations.Single(o => o.GeoId == "RO_1017" && o.IndicatorId == RailPerUatBuilder.Stations.Id).Value, stations.Items.Sum(i => i.Weight ?? 1));
+        Assert.Equal(observations.Single(o => o.GeoId == "RO_1017" && o.IndicatorId == RailPerUatBuilder.CallsPerWeekday.Id).Value, calls.Items.Sum(i => i.Weight ?? 1), 6);
+        Assert.Equal("Hm.", stations.Items[0].Fields![ItemFields.Kind]);
+        Assert.Equal("SNTFC, Softrans S.R.L.", stations.Items[0].Fields![ItemFields.Operator]);
+        Assert.Null(stations.Items[1].Fields!.GetValueOrDefault(ItemFields.Kind));
+        Assert.All(entries, e => Assert.Equal("RO_1017", e.Place));
+    }
+
+    [Theory]
+    [InlineData("Sibiu Triaj Hm.", "Hm.")]
+    [InlineData("Brașov h.", "h.")]
+    [InlineData("Atelier Zona h. (Tj.)", "h.")]
+    [InlineData("Sibiu h.(203)", "h.")]
+    [InlineData("Sadu", null)]
+    [InlineData("Cisnădie", null)]
+    public void Reads_the_kind_mark_a_timetable_name_ends_with(string name, string? expected) =>
+        Assert.Equal(expected, RailStations.KindMark(name));
 }

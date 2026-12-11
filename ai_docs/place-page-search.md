@@ -17,7 +17,8 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
   sparkline; parts of a whole as one composition bar; unranked rows get no rank or comparison; an ancestor's value
   shown as "<County>’s value", never compared. "Two sources" lists the place's `checks.json` findings.
 - Around: neighbours, small maps of the places inside, points nearby (nothing loads until a layer is ticked).
-- Side by side (`?vs=<id>`, `features/place/versus/README.md`): same level only; nothing computed.
+- Side by side (`?vs=<id>`, `features/place/versus/README.md`): same level only; nothing computed; "Add a third place"
+  opens [web-compare](web-compare.md).
 - Twins: [twins](twins.md). Sources: `lx-source-chip` under every value block; links onward via `shared/url/app-links.ts`.
 - Print: `@media print` + a `.print-only` colophon; `checks.json` loads on `beforeprint` and Ctrl/Cmd+P.
 - Search palette (ADR-0079, `shell/global-search/README.md`): `/`, Ctrl+K / ⌘K; groups On this page, places,

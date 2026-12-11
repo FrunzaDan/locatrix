@@ -22,7 +22,11 @@ contracted-provider lists.
 - Income: a county mean only if every class and specialty is consistent (min <= mean <= max); a table repeating the
   previous quarter in every row is dropped.
 - Providers: lists dated 31.03 only; type from the resource name; county from `CAS-XX` checked against the house name;
-  providers = distinct fiscal codes; names never read. No UAT level (addresses are free text).
+  providers = distinct fiscal codes. No UAT level (addresses are free text).
+- Records behind the provider counts (ADR-0083), at county level: one per fiscal code with the list's type (2025,
+  2026). Name and fiscal code only for a legal entity (`HealthProviderNames`): a practice named after its doctor (CMI,
+  DR., CABINET, MED. GEN.), a sole trader, an SCM or a name with a common given name has neither. 2024 lists have no
+  type column, so a nameless 2024 record is empty. A company named after a surname alone cannot be told apart.
 
 ## Adding to it
 

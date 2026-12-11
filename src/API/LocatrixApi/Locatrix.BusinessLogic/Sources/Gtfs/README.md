@@ -47,6 +47,9 @@ Tegaltrans (Galați–Târgu Bujor) and Navrom Bac: not city transport.
 - Calendars ending in 2026 (Sinaia, Transbus Buzău and Odorheiu Secuiesc 2026-12-30, Galați Transurb 2026-12-31):
   afterwards `gtfs.expired`, left out.
 - Calendars that start years back (Sibiu 2023, Transbus 2019) are averaged over the whole span.
+- Records (ADR-0083, spec `"items": true`): the stops behind each UAT's `transit_stops`, named as in `stops.txt`,
+  `Ref` = source id + stop key, `operator` = the `agency.txt` names of the routes calling there. Routes (a county
+  counts a route once) and departures (averages) have no list.
 - Hand checks need ANCPI's full polygons; `boundaries-lau.geojson` is simplified (±2 stops at borders).
 
 ## Adding to it

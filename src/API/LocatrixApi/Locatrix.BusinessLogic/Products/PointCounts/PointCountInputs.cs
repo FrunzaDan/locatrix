@@ -86,8 +86,15 @@ public sealed record PointCountIndicator(
     public bool Matches(IReadOnlyDictionary<string, object?> properties) => Filters.All(f => f.Matches(properties));
 }
 
+/// <summary>
+/// How a <c>point-count</c> spec lists the points behind its counts (ADR-0083): the point's name or not, the property
+/// holding its page, and record field id → overlay property.
+/// </summary>
+public sealed record PointCountItems(bool Name, string? Url, IReadOnlyDictionary<string, string> Fields);
+
 /// <summary>A <c>point-count</c> spec file as loaded (ADR-0045): texts in English.</summary>
 /// <param name="File">The spec file's path, for start-up problems.</param>
+/// <param name="Items">The records behind the counts; null: only the counts.</param>
 public sealed record PointCountSpec(
     string DatasetId,
     string Title,
@@ -103,7 +110,8 @@ public sealed record PointCountSpec(
     int? ToYear,
     IReadOnlyList<PointCountIndicator> Indicators,
     IReadOnlyList<string> Notes,
-    string File)
+    string File,
+    PointCountItems? Items = null)
 {
     public PointCountIndicator Indicator(string id) => Indicators.Single(i => i.Definition.Id == id);
 }

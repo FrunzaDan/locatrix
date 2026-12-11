@@ -14,6 +14,7 @@ import { BIVARIATE } from '../../core/theme/palette';
 import { valueOf } from '../../core/stores/resource-value';
 import { FeatureTableRow } from './feature-table/feature-table.component';
 import {
+  GeoValueDetails,
   GeoValueRow,
   SecondValue,
 } from '../../shared/ui/geo-value-table/geo-value-table.component';
@@ -64,6 +65,18 @@ export class GodsEyeTable {
   readonly placeName = (id: string): string | undefined => this.geography.entity(id)?.name;
   /** What rank 1 means for the mapped indicator (ADR-0015). */
   readonly rankOrder = computed(() => rankOrder(this.choice.option()?.indicator.direction));
+
+  /**
+   * What the table's "Details" buttons open (ADR-0084): the mapped indicator in the period shown, only for published
+   * values on a one-indicator map (never a value view's or a two-indicator map's).
+   */
+  readonly details = computed<GeoValueDetails | null>(() => {
+    const option = this.choice.option();
+    const period = this.values.selectedPeriod();
+    return option && period && !this.bivariate.classes() && this.values.viewed()?.computed === false
+      ? { datasetId: option.dataset.id, indicatorId: option.indicator.id, period }
+      : null;
+  });
 
   /** Every place of the filled level with the mapped value, its rank and the source's flag (built only when shown). */
   readonly tableRows = computed<GeoValueRow[]>(() => {

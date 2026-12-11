@@ -41,7 +41,13 @@
         "ro": "spitale"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-osm-health-facilities",
+          "indicator": "hospitals"
+        }
+      }
     },
     {
       "matrix": "SAN101B",
@@ -60,7 +66,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -79,7 +86,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -98,7 +106,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -117,7 +126,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -136,7 +146,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -155,7 +166,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -174,7 +186,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -193,7 +206,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -212,7 +226,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -231,7 +246,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -250,7 +266,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -269,7 +286,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -288,7 +306,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -307,7 +326,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -326,7 +346,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -345,7 +366,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -364,7 +386,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -383,7 +406,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -402,7 +426,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -421,7 +446,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -440,7 +466,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -459,7 +486,8 @@
         "ro": "cabinete"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -478,7 +506,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -497,7 +526,8 @@
         "ro": "cabinete"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -516,7 +546,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -535,7 +566,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -554,7 +586,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -573,7 +606,13 @@
         "ro": "farmacii"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-osm-pharmacies",
+          "indicator": "pharmacies"
+        }
+      }
     },
     {
       "matrix": "SAN101B",
@@ -592,7 +631,8 @@
         "ro": "puncte farmaceutice"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -611,7 +651,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -630,7 +671,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -649,7 +691,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -668,7 +711,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -687,7 +731,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SAN101B",
@@ -706,7 +751,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

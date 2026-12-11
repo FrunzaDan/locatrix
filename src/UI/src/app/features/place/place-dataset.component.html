@@ -115,6 +115,18 @@
               @if (r.flag; as flag) {
                 <lx-value-flag [flag]="flag" />
               }
+              @if (r.place; as p) {
+                <lx-value-details
+                  class="details"
+                  [datasetId]="v.dataset.id"
+                  [indicatorId]="r.row.indicator.id"
+                  [placeId]="p.id"
+                  [placeName]="p.name"
+                  [period]="r.latest?.period"
+                  [value]="r.latest?.value"
+                  [flag]="r.latest?.flag"
+                />
+              }
             </td>
             <td>{{ r.period }}</td>
             <td>

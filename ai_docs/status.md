@@ -12,14 +12,25 @@ Current state only. Done work: `Documentation/Roadmap/history.md`; next and owne
   files, links, twins, checks, content and examples, MPs, rail timetables, 28 city GTFS feeds, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
-  Analytics (compare, correlation 2D/3D, Groups, Links found, Gaps), About, Data operations, embeds, search palette.
+  Compare (up to three places), Analytics (compare, correlation 2D/3D, Groups, Links found, Gaps), About, Data
+  operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
 
-2026-12-11, after the icons wave (ADR-0082): `./build-test.sh --skip-e2e` passed (.NET 2240; web 329 files / 2251
-tests; i18n 2631/2631; initial bundle 707.60 kB, over the 695 kB warning, down from 716.20 kB). No e2e and no browser
-check since the layout wave's `layout-overflow.spec.ts` run.
+2026-12-11, after the details wave ([value-details](value-details.md), ADR-0084; [items](items.md) split per county):
+`./build-test.sh --skip-e2e` passed (.NET 2412; web 339 files / 2306 tests; i18n 2741/2741; e2e skipped, **no browser
+check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 files (99.7 MB, largest 1.64 MB);
+844 indicators link their source table; 189 counts say "totals only", 12 with a related list. Build report: 0
+`items.mismatch`, 0 `items.related-missing`, 0 untranslated texts.
+
+Before that, 2026-12-11, after the "which ones?" wave ([items](items.md), ADR-0083): `./build-test.sh --skip-e2e` passed (.NET
+2348; web 337 files / 2293 tests; i18n 2705/2705; e2e skipped, **no browser check**; initial bundle 708.44 kB). 20
+datasets publish `items.json` (209,184 records, 43.6 MB, loaded on click); build report 0 `items.mismatch`.
+
+Before that, 2026-12-11, after the Compare page (`/compare`, [web-compare](web-compare.md)): `./build-test.sh` passed (.NET 2240;
+web 332 files / 2267 tests; i18n 2671/2671; e2e smoke + affected and timing passed, `layout-overflow` with the Compare
+page; initial bundle 708.15 kB, over the 695 kB warning).
 
 ## Known issues
 

@@ -3,10 +3,12 @@ using Locatrix.BusinessLogic.Core.Formats;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Text;
+using Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
@@ -22,8 +24,11 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anmcs;
 /// <item>2023–2025, the list of hospitals placed in an accreditation category ("Categoria de acreditare": "II - ACREDITAT CU
 /// RECOMANDĂRI", "a III-a acreditat cu rezerve", …), numbered rows grouped under competence-class headings.</item>
 /// </list>
-/// Only the county and the status are read; names serve the duplicate check and are never published. Addresses are free
-/// text (a third to half without a locality) and the 2023–2025 lists have none, so there is no municipality level.
+/// The county and the status place a hospital in a count. For the list behind each count (ADR-0083) the hospital's name
+/// (an establishment's; a company named after a doctor is shown without it, <see cref="HealthProviderNames"/>), its
+/// category or status as written, and what the list adds (2018–2022: ANMCS code, type, address, supervising authority,
+/// website; 2023–2025: the period of the category) are kept; e-mail addresses are never read. Addresses are free text (a
+/// third to half without a locality) and the 2023–2025 lists have none, so there is no municipality level.
 /// </summary>
 public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomaniaSpecific
 {
@@ -79,6 +84,7 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
             .OrderBy(p => p.Name, StringComparer.Ordinal)
             .ToList();
         var observations = new List<Observation>();
+        var items = new List<ItemEntry>();
         var urls = new List<string>();
         var sources = new SortedSet<string>(StringComparer.Ordinal);
         var retrievedAt = DateTimeOffset.MinValue;
@@ -120,7 +126,7 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
             updated = string.CompareOrdinal(package.MetadataModified, updated) > 0 ? package.MetadataModified : updated;
             var sheet = XlsReader.ReadSheets(file.ReadAllBytes()).FirstOrDefault(s => HeaderRow(s.Rows) >= 0)
                 ?? throw new InvalidDataException($"Accreditation list {period} ({package.Name}): no sheet with a 'Nr. crt.' header.");
-            observations.AddRange(ReadList(sheet.Rows, period, context));
+            observations.AddRange(ReadList(sheet.Rows, period, context, items));
         }
 
         if (observations.Count == 0)
@@ -142,9 +148,10 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
                 "A hospital is counted in the county the list gives; a hospital listed twice in the same county is counted twice, as listed, and reported. The national value is the sum of the counties.",
                 "The 2018 status \"V\" (no words) is counted as category V. The 2018 list is under OGL-ROU-1.0, the others under CC BY 4.0.",
                 "There is no municipality level: the addresses are free text, often without the locality, and the 2023–2025 lists have none.",
+                "Each county's count lists its hospitals as ANMCS names them, with the category or status, and (2018–2022) the ANMCS code, type, address, supervising authority and website, or (2023–2025) the period of the category. A private company named after a doctor is listed without its name.",
             ]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     private static SourceInfo? SourceOf(string? ckanLicence) =>
@@ -230,9 +237,12 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
 
     /// <summary>
     /// Counts one list (rows as <see cref="XlsReader"/> returns them) per county and category, plus the national sums.
-    /// Every county gets a value for every indicator the list's layout has (0 when it has no such hospital). Public for tests.
+    /// Every county gets a value for every indicator the list's layout has (0 when it has no such hospital). With
+    /// <paramref name="items"/>, the hospitals behind every county's counts are added to it (ADR-0083): one record per
+    /// counted row, under its category (or in process) and, for a category, under the hospitals with a category.
+    /// Public for tests.
     /// </summary>
-    public static List<Observation> ReadList(IReadOnlyList<string[]> rows, string period, BuildContext context)
+    public static List<Observation> ReadList(IReadOnlyList<string[]> rows, string period, BuildContext context, List<ItemEntry>? items = null)
     {
         var header = HeaderRow(rows);
         if (header < 0)
@@ -250,6 +260,15 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
         {
             throw new InvalidDataException($"Accreditation list {period}: columns name / county / 'Acreditare ciclul II' or 'Categoria de acreditare' not found.");
         }
+
+        var extra = new ExtraColumns(
+            columns.FindIndex(c => Key(c) == "COD A N M C S"),
+            columns.FindIndex(c => Key(c).StartsWith("TIP USP IN FUNCTIE DE SPECIFICUL", StringComparison.Ordinal)),
+            columns.FindIndex(c => Key(c).StartsWith("ADRESA COMPLETA", StringComparison.Ordinal)),
+            columns.FindIndex(c => Key(c) == "AUTORITATEA TUTELARA"),
+            columns.FindIndex(c => Key(c) is "SITE OFICIAL" or "WEBSITE"),
+            columns.FindIndex(c => Key(c).StartsWith("PERIOADA DE INCADRARE", StringComparison.Ordinal)));
+        var records = new Dictionary<(string Geo, string Indicator), List<CountedItem>>();
 
         var counties = context.Geography.Matcher.Entities.Where(e => e.Level == GeoLevels.Nuts3).Select(e => e.Id).ToList();
         var counts = new Dictionary<(string Geo, string Indicator), int>();
@@ -295,6 +314,12 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
 
             bare += status.BareNumeral ? 1 : 0;
             counts[(geoId, indicator)] = counts.GetValueOrDefault((geoId, indicator)) + 1;
+            var item = Item(row, nameColumn, statusColumn, status.Kind, extra);
+            AddRecord(geoId, indicator, item);
+            if (status.Kind == StatusKind.Category)
+            {
+                AddRecord(geoId, Categorised.Id, item);
+            }
             var name = (geoId, NameNormalizer.Key(Cell(nameColumn)));
             names[name] = names.GetValueOrDefault(name) + 1;
         }
@@ -316,7 +341,43 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
             result.Add(new Observation(indicator, country, period, result.Where(o => o.IndicatorId == indicator && o.Period == period).Sum(o => o.Value)));
         }
 
+        items?.AddRange(records.Select(r => new ItemEntry(r.Key.Indicator, r.Key.Geo, period, r.Value)));
         return result;
+
+        void AddRecord(string geo, string indicator, CountedItem item) =>
+            (records.TryGetValue((geo, indicator), out var list) ? list : records[(geo, indicator)] = []).Add(item);
+    }
+
+    /// <summary>The columns of a list read only for the list behind a count; -1 where the layout has none.</summary>
+    public sealed record ExtraColumns(int Code, int Type, int Address, int Authority, int Website, int Validity);
+
+    /// <summary>
+    /// A hospital as the list behind a count shows it: its name (<see cref="HealthProviderNames"/>, a list of
+    /// establishments), the status cell as written (a category under <c>category</c>, anything else under <c>status</c>),
+    /// its type, address, supervising authority (only a public body, never a private owner) and website, the period of its category,
+    /// and its ANMCS code as <c>Ref</c>. Public for tests.
+    /// </summary>
+    public static CountedItem Item(string[] row, int nameColumn, int statusColumn, StatusKind kind, ExtraColumns extra)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        ArgumentNullException.ThrowIfNull(extra);
+        string? Cell(int column) => column >= 0 && column < row.Length && row[column].ReplaceLineEndings(" ").Trim() is { Length: > 0 } text && text != "-" ? text : null;
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        void Set(string field, string? value)
+        {
+            if (value is not null)
+            {
+                fields[field] = value;
+            }
+        }
+
+        Set(kind == StatusKind.Category ? ItemFields.Category : ItemFields.Status, Cell(statusColumn));
+        Set(ItemFields.Kind, Cell(extra.Type));
+        Set(ItemFields.Address, Cell(extra.Address));
+        Set(ItemFields.Operator, HealthProviderNames.PublicBody(Cell(extra.Authority)));
+        Set(ItemFields.Period, Cell(extra.Validity));
+        Set(ItemFields.Website, Cell(extra.Website));
+        return new CountedItem(HealthProviderNames.Published(Cell(nameColumn), establishments: true), fields.Count > 0 ? fields : null, Ref: Cell(extra.Code));
     }
 
     private static void ReportList(BuildContext context, string period, List<int> numbers, Dictionary<(string Geo, string Name), int> names, int withdrawn, int bare, List<string> unknown)

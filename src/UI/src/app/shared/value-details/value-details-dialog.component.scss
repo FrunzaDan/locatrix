@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 48px);
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  background: var(--lx-panel-solid);
+  color: var(--lx-text);
+  border-radius: var(--lx-radius);
+  box-shadow: var(--lx-shadow);
+  overflow-wrap: anywhere;
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lx-divider);
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 15px;
+    lx-icon {
+      color: var(--lx-text-secondary);
+    }
+  }
+  h4 {
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  .lx-num {
+    font-size: 22px;
+    font-weight: 600;
+  }
+}
+// Each fact's name beside its value; on a phone above it, so a long name never squeezes the value (ADR-0081).
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+  div {
+    display: contents;
+  }
+  dt {
+    color: var(--lx-text-secondary);
+  }
+  dd {
+    margin: 0;
+    min-width: 0;
+  }
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+    div:not(:first-child) dt {
+      margin-top: 6px;
+    }
+  }
+}
+.summary {
+  color: var(--lx-text-secondary);
+}
+.notes,
+.sources,
+.urls {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sources {
+  list-style: none;
+  padding: 0;
+  font-size: 14px;
+}
+.urls {
+  gap: 2px;
+  padding-inline-start: 16px;
+}
+.strong {
+  font-weight: 600;
+}
+.small {
+  font-size: 13px;
+}
+a lx-icon {
+  margin-inline-start: 2px;
+  vertical-align: -2px;
+}
+.onward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 4px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    lx-icon {
+      margin: 0;
+    }
+  }
+}

@@ -36,7 +36,13 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-school-network",
+          "indicator": "education_units_legal_entities"
+        }
+      }
     },
     {
       "matrix": "SCL101C",
@@ -55,7 +61,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -74,7 +81,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -93,7 +101,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -112,7 +121,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -131,7 +141,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -150,7 +161,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -169,7 +181,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -188,7 +201,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -207,7 +221,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -226,7 +241,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -245,7 +261,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL101C",
@@ -264,7 +281,8 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

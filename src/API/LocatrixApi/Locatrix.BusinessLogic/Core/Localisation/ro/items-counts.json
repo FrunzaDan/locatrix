@@ -1,0 +1,10 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the notes of the counts that list their records (ADR-0083): the osm-count datasets (schools, kindergartens, hospitals, pharmacies, fuel and charging stations), the point counts (monuments on Wikidata, earthquakes) and the city transit stops.",
+  "texts": {
+    "The list behind each count names the elements counted, as mapped in OpenStreetMap: their name, the tag they were counted by, their operator, address and website. A name that reads as a person's (a doctor's practice, a sole trader) is left out; the element keeps its tag and address.": "Lista din spatele fiecărei valori numește elementele numărate, așa cum sunt cartografiate în OpenStreetMap: numele lor, eticheta după care au fost numărate, operatorul, adresa și site-ul. Un nume care pare al unei persoane (un cabinet medical, o persoană fizică autorizată) este omis; elementul își păstrează eticheta și adresa.",
+    "The list behind each municipality's count gives the points counted, with what the map layer says about each of them and a link to its source.": "Lista din spatele valorii fiecărui UAT dă punctele numărate, cu ce spune stratul de hartă despre fiecare și o legătură către sursa lui.",
+    "The list behind each municipality's stop count gives the stops counted, by their name in the timetable, with the agencies whose routes call there. Routes and departures have no list.": "Lista din spatele numărului de stații al fiecărui UAT dă stațiile numărate, cu numele lor din orar și operatorii ale căror linii opresc acolo. Liniile și plecările nu au listă."
+  }
+}

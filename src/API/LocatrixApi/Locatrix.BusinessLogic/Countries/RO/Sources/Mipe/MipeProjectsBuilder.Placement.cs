@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
@@ -82,11 +83,14 @@ public sealed partial class MipeProjectsBuilder
     /// <summary>
     /// Places every programme's projects and returns the observations of the three indicators (UAT, county, country).
     /// Every project lands in exactly one <see cref="Fate"/>; the build report gets a line per programme with the counts and
-    /// sums of each, which add up to the file's rows (duplicates by SMIS are the file's own repeats, kept out). Public for tests.
+    /// sums of each, which add up to the file's rows (duplicates by SMIS are the file's own repeats, kept out). With
+    /// <paramref name="items"/>, adds the records behind the project counts: one per placed project (<see cref="Item"/>).
+    /// Public for tests.
     /// </summary>
-    public static List<Observation> Place(IReadOnlyList<ProgrammeFile> files, string period, BuildContext context, UatLocalities? localities = null)
+    public static List<Observation> Place(IReadOnlyList<ProgrammeFile> files, string period, BuildContext context, UatLocalities? localities = null, List<ItemEntry>? items = null)
     {
         var perUat = new Dictionary<string, (int Projects, double Funds, double Paid)>(StringComparer.Ordinal);
+        var records = new SortedDictionary<string, List<CountedItem>>(StringComparer.Ordinal);
         var fuzzy = new HashSet<string>(StringComparer.Ordinal);
         foreach (var file in files)
         {
@@ -109,6 +113,12 @@ public sealed partial class MipeProjectsBuilder
                 {
                     var current = perUat.GetValueOrDefault(uat.Id);
                     perUat[uat.Id] = (current.Projects + 1, current.Funds + row.EuFunds, current.Paid + row.Paid);
+                    if (!records.TryGetValue(uat.Id, out var list))
+                    {
+                        records[uat.Id] = list = [];
+                    }
+
+                    list.Add(Item(file.Programme, row, uat));
                 }
             }
 
@@ -134,6 +144,16 @@ public sealed partial class MipeProjectsBuilder
         observations.Add(new Observation(Projects.Id, country, period, perUat.Values.Sum(v => v.Projects)));
         observations.Add(new Observation(Funds.Id, country, period, perUat.Values.Sum(v => v.Funds)));
         observations.Add(new Observation(Paid.Id, country, period, perUat.Values.Sum(v => v.Paid)));
+        if (items is not null)
+        {
+            items.AddRange(records.Select(r => new ItemEntry(Projects.Id, r.Key, period, r.Value)));
+            var all = records.Values.Sum(l => l.Count);
+            var nameless = records.Values.Sum(l => l.Count(i => i.Name is null));
+            context.Issues.Info("items.not_given",
+                string.Create(CultureInfo.InvariantCulture, $"{Projects.Id}: {all:N0} project records; {nameless:N0} have no title (a company's project, or a title that names a beneficiary or partner or holds a company form: beneficiaries are never shown). {Funds.Id} and {Paid.Id} have no record list (each project's EU funds are a field of its record)."),
+                Projects.Id);
+        }
+
         if (fuzzy.Count > 0)
         {
             context.Issues.Info(IssueCodes.GeoFuzzyMatch, $"{fuzzy.Count} localities matched through the renamed-UAT list: {string.Join("; ", fuzzy.OrderBy(f => f, StringComparer.Ordinal).Take(20))}.", period);

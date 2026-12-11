@@ -269,6 +269,15 @@ public class OnrcTests
         Assert.Equal(new DateOnly(2026, 12, 3), snapshot);
     }
 
+    [Fact]
+    public void Every_firm_count_says_its_firms_are_not_listed_and_the_median_has_no_listing()
+    {
+        // ADR-0084, owner 2026-12-11: ONRC firms are shown as totals only, never with a list (no related list either).
+        var indicators = OnrcDatasets.All.SelectMany(d => d.Indicators).Concat(OnrcHistoryDatasets.All.SelectMany(d => d.Indicators)).ToList();
+        Assert.All(indicators.Where(i => i.Aggregation == Locatrix.Domain.Catalog.Aggregation.Sum), i => Assert.Equal(new Locatrix.Domain.Catalog.IndicatorListing(), i.Listing));
+        Assert.Null(OnrcDatasets.MedianAgeIndicator.Listing);
+    }
+
     [Theory]
     [InlineData(1991, 4, 19, 35)]
     [InlineData(2025, 12, 3, 1)]

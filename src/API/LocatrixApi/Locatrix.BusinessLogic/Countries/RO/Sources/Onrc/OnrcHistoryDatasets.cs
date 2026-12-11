@@ -197,6 +197,7 @@ public static class OnrcHistoryDatasets
         return result;
     }
 
+    /// <summary>A count of firms, published without a list of its firms (ADR-0084; as <see cref="OnrcDatasets"/>).</summary>
     private static IndicatorDefinition Count(string id, string name, string description) =>
-        new(id, name, description, "firms", Aggregation.Sum, 0, OnrcDatasets.DerivedLevels);
+        new(id, name, description, "firms", Aggregation.Sum, 0, OnrcDatasets.DerivedLevels, Listing: new IndicatorListing());
 }

@@ -5,6 +5,7 @@ import { IconName } from '../../core/config/icons.constants';
 import { DatasetInfo, SourceInfo } from '../../interfaces/catalog';
 import { PlaceLatest } from '../../interfaces/place';
 import { AppLink } from '../../shared/url/app-links';
+import { ValueDetailsButtonComponent } from '../../shared/value-details/value-details-button.component';
 import { ValueFlag } from '../../shared/analytics/flags';
 import { CompositionPart } from '../../shared/indicators/indicator-traits';
 import { kindLabel } from '../../core/data/indicator-kind';
@@ -60,6 +61,11 @@ export interface RowView {
   readonly labels: string | null;
   /** The ancestor whose value this is (ADR-0048 lower levels); null when it is the place's own. */
   readonly from: AncestorPlace | null;
+  /**
+   * The place whose value the row shows (an ancestor's for its value), for the value's "Details" button (ADR-0084);
+   * null without a place.
+   */
+  readonly place: { readonly id: string; readonly name: string } | null;
 }
 
 /** A full bar of a total's parts (ADR-0048), as `lx-composition-bar` takes it. */
@@ -92,6 +98,7 @@ export interface DatasetView {
     PlacePreviewDirective,
     CompositionBarComponent,
     IconComponent,
+    ValueDetailsButtonComponent,
     RouterLink,
     SourceAttributionComponent,
     SourceChipComponent,

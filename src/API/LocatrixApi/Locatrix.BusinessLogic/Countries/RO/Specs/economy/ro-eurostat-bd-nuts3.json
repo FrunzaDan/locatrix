@@ -47,7 +47,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "V11920",
@@ -65,7 +66,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "V11930",
@@ -83,7 +85,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "V11943",
@@ -101,7 +104,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "V11960",
@@ -119,7 +123,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "V16911",

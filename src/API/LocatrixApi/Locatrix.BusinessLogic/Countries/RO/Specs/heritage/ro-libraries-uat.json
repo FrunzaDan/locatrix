@@ -35,7 +35,8 @@
         "ro": "biblioteci"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "ART101B",
@@ -54,7 +55,8 @@
         "ro": "biblioteci"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

@@ -31,7 +31,8 @@
     "Railway station positions (data.gov.ro GTFS exporter, cfr.webgis.ro)": "Pozițiile gărilor (exportatorul GTFS data.gov.ro, cfr.webgis.ro)",
     "Vasile Coțovanu": "Vasile Coțovanu",
     "MIT License": "Licența MIT",
-    "Station positions: data.gov.ro GTFS exporter (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, MIT License": "Pozițiile stațiilor: exportatorul GTFS data.gov.ro (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, licența MIT"
+    "Station positions: data.gov.ro GTFS exporter (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, MIT License": "Pozițiile stațiilor: exportatorul GTFS data.gov.ro (https://github.com/vasile/data.gov.ro-gtfs-exporter), Copyright (c) 2007-2025 Vasile Coțovanu, licența MIT",
+    "Each count lists its stations as the timetables name them, with the operators whose trains call there; the train calls of a municipality list the same stations, each weighted by its calls on an average weekday.": "Fiecare număr își listează stațiile cu denumirea din mersul trenurilor, cu operatorii ale căror trenuri opresc acolo; opririle de trenuri ale unei localități listează aceleași stații, fiecare ponderată cu opririle sale într-o zi lucrătoare medie."
   },
   "patterns": {
     "Timetable {period}, valid from {from} to {to}, of the operators: {operators}. Operators without a timetable for this year on data.gov.ro are not included.": "Mersul trenurilor {period}, valabil între {from} și {to}, al operatorilor: {operators}. Operatorii fără mers al trenurilor pentru acest an pe data.gov.ro nu sunt incluși.",

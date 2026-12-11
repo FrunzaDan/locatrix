@@ -4,7 +4,10 @@ import { splitCoverageGaps } from '../../shared/analytics/coverage-gaps';
 import { rankMap, rankValues } from '../../shared/analytics/insights';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { valueOf } from '../../core/stores/resource-value';
-import { GeoValueRow } from '../../shared/ui/geo-value-table/geo-value-table.component';
+import {
+  GeoValueDetails,
+  GeoValueRow,
+} from '../../shared/ui/geo-value-table/geo-value-table.component';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 
@@ -35,6 +38,18 @@ export class ExploreRankings {
       flag: viewed.flag(c.id),
     }));
   });
+
+  /** What the tables' "Details" buttons open (ADR-0084): only published values, never a value view's. */
+  readonly details = computed<GeoValueDetails | null>(() => {
+    const option = this.selection.option();
+    const period = this.selection.selectedPeriod();
+    return option && period && this.values.viewed()?.computed === false
+      ? { datasetId: option.dataset.id, indicatorId: option.indicator.id, period }
+      : null;
+  });
+  readonly uatDetails = computed<GeoValueDetails | null>(() =>
+    this.uatView()?.computed === false ? this.details() : null,
+  );
 
   /** The fine places inside the selected county and their values in the view shown (the drill-down table). */
   readonly uatViewed = computed(() => {

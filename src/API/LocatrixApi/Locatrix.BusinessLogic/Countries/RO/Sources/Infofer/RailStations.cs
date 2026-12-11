@@ -300,6 +300,18 @@ public static partial class RailStations
         return string.Join(' ', words);
     }
 
+    /// <summary>
+    /// The word a timetable name ends with to say what the stop is, as written ("Sibiu Triaj Hm." → "Hm.", "Brașov h." →
+    /// "h."); null for a name without one. The exporter's own <c>type</c> says only whether the stop is accessible.
+    /// </summary>
+    public static string? KindMark(string name)
+    {
+        var words = BracketRegex().Replace(name ?? "", " ").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.Length > 1 && words[^1].Contains('.', StringComparison.Ordinal) && KindWords.Contains(NameNormalizer.Key(words[^1]))
+            ? words[^1]
+            : null;
+    }
+
     private static readonly HashSet<string> KindWords = new(StringComparer.Ordinal)
     {
         "H", "HC", "HCV", "HM", "PO", "P", "O", "PM", "M", "MAC", "GR", "A", "B",

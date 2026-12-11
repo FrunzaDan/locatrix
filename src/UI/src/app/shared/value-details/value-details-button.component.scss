@@ -1,0 +1,31 @@
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+// A small icon button beside a value: 24 px target, the value's own line kept.
+.details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--lx-accent);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--lx-motion-fast) var(--lx-ease-out),
+    border-color var(--lx-motion-fast) var(--lx-ease-out);
+  &:hover,
+  &:focus-visible {
+    background: var(--lx-accent-soft);
+    border-color: var(--lx-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}

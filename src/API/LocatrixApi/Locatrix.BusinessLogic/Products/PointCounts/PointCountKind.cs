@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 using Microsoft.Extensions.DependencyInjection;
 using static Locatrix.BusinessLogic.Core.Specs.DatasetSpecLoader;
 
@@ -77,9 +78,23 @@ public sealed partial class PointCountKind : SpecKind<PointCountSpecFile, PointC
             indicators.Add(new PointCountIndicator(definition, i.Counted.One, i.Counted.Other, filters, i.FromYear, i.ToYear));
         }
 
+        PointCountItems? items = null;
+        if (file.Items is { } listed)
+        {
+            var fields = listed.Fields ?? new Dictionary<string, string>();
+            foreach (var (field, property) in fields)
+            {
+                check.That(ItemFields.All.Contains(field, StringComparer.Ordinal), $"items: '{field}' is not a record field; known: {string.Join(", ", ItemFields.All)}.");
+                check.That(!string.IsNullOrWhiteSpace(property), $"items: the field '{field}' names no property.");
+            }
+
+            check.That(listed.Url is null || !string.IsNullOrWhiteSpace(listed.Url), "items: 'url' is empty; leave it out for records without a link.");
+            items = new PointCountItems(listed.Name, listed.Url, fields);
+        }
+
         var spec = new PointCountSpec(
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags, file.Overlay,
-            file.DateProperty, file.SnapshotPeriod, file.Zero, zeroLabel, file.FromYear, file.ToYear, indicators, notes, check.FilePath);
+            file.DateProperty, file.SnapshotPeriod, file.Zero, zeroLabel, file.FromYear, file.ToYear, indicators, notes, check.FilePath, items);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], null);
     }
 
@@ -110,6 +125,7 @@ public sealed partial class PointCountKind : SpecKind<PointCountSpecFile, PointC
 /// <param name="ZeroLabel">The flag's label of a <c>coverage-gap</c> zero ("none recorded on Wikidata"); refused with <c>none-recorded</c>.</param>
 /// <param name="FromYear">The first year counted; absent: the first year of a matching feature.</param>
 /// <param name="ToYear">The last year counted; absent: the last year that ended before the overlay's source was read.</param>
+/// <param name="Items">Publish the points behind each UAT's count (ADR-0083); absent: only the counts.</param>
 public sealed record PointCountSpecFile(
     string Kind,
     string Id,
@@ -126,7 +142,17 @@ public sealed record PointCountSpecFile(
     LocalisedText? ZeroLabel = null,
     int? FromYear = null,
     int? ToYear = null,
+    PointCountItemsSpecFile? Items = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
+
+/// <summary>
+/// The records behind the counts (ADR-0083): one per counted point, its <c>id</c> as the record's reference. Absent: only
+/// the counts (fire detections stay so, owner 2026-12-11).
+/// </summary>
+/// <param name="Name">Whether the point's <c>name</c> is the record's name (a monument's label); false for points whose name is only a description.</param>
+/// <param name="Url">A <c>url</c> property of the overlay: the record's page at its source (a Wikidata item, a USGS event page).</param>
+/// <param name="Fields">Record field id (<see cref="ItemFields"/>) → the overlay property whose value it shows, as published.</param>
+public sealed record PointCountItemsSpecFile(bool Name = false, string? Url = null, IReadOnlyDictionary<string, string>? Fields = null);
 
 /// <summary>One count: the overlay's features that pass every filter of <see cref="Filters"/> (none: every feature).</summary>
 /// <param name="Counted">The English words for one and several counted features, used in the build report.</param>

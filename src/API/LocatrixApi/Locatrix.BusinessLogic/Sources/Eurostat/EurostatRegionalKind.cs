@@ -74,7 +74,7 @@ public sealed partial class EurostatRegionalKind : SpecKind<EurostatRegionalSpec
 
         var indicators = file.Indicators
             .Select(i => new EurostatIndicator(i.Code, i.Filters ?? new Dictionary<string, string>(),
-                check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference) },
+                check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = EurostatRegionalBuilder.Table(file.EurostatCode), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) },
                 i.AllowNegative,
                 i.SeriesBreaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"indicator {i.Id} seriesBreaks {b.Year} label"))).ToList()))
             .ToList();
@@ -146,4 +146,5 @@ public sealed record EurostatIndicatorSpecFile(
     string? MoneyBasis = null,
     IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null,
     string? Concept = null,
-    CitedReferenceSpecFile? Reference = null);
+    CitedReferenceSpecFile? Reference = null,
+    IndicatorListingSpecFile? Listing = null);

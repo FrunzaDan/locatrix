@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
@@ -70,7 +71,8 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
 
         context.RowsRead += sheet.Rows.Count;
         var file = new MipeProjectsBuilder.ProgrammeFile(Programme, pick.CutOff, pick.Url, sheet);
-        var observations = Place(file, context);
+        var items = new List<ItemEntry>();
+        var observations = Place(file, context, items);
         var draft = new DatasetDraft(
             DatasetId,
             "EU large-infrastructure projects (POIM 2014–2020) per county where they are carried out (MIPE)",
@@ -86,7 +88,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
                 "Counts and money, neither better nor worse.",
             ]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     private sealed class Sum
@@ -116,13 +118,16 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
     /// <summary>
     /// Counts the list's projects (each SMIS code once) per county and gives the observations of the three indicators per
     /// county and for the country (the counties' sum). Every project lands in one fate; the report line gives each with its
-    /// counts and sums, and an error is logged when counties + reported differ from the list's total. Public for tests.
+    /// counts and sums, and an error is logged when counties + reported differ from the list's total. With
+    /// <paramref name="items"/>, adds the project count's records (ADR-0083) at each county: one per project, named by its
+    /// title unless that names a beneficiary (<see cref="MipeProjectsBuilder.Item"/>). Public for tests.
     /// </summary>
-    public static List<Observation> Place(MipeProjectsBuilder.ProgrammeFile file, BuildContext context)
+    public static List<Observation> Place(MipeProjectsBuilder.ProgrammeFile file, BuildContext context, List<ItemEntry>? items = null)
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(context);
         var perCounty = new Dictionary<string, Sum>(StringComparer.Ordinal);
+        var records = new SortedDictionary<string, List<CountedItem>>(StringComparer.Ordinal);
         var fates = new Dictionary<MipeProjectsBuilder.Fate, Sum>();
         var all = new Sum();
         var repeated = new Sum();
@@ -141,6 +146,15 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
             if (county is not null)
             {
                 (perCounty.TryGetValue(county.Id, out var c) ? c : perCounty[county.Id] = new Sum()).Add(row);
+                if (items is not null)
+                {
+                    if (!records.TryGetValue(county.Id, out var list))
+                    {
+                        records[county.Id] = list = [];
+                    }
+
+                    list.Add(MipeProjectsBuilder.Item(Programme, row, county));
+                }
             }
         }
 
@@ -158,6 +172,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
         observations.Add(new Observation(Funds.Id, country, period, perCounty.Values.Sum(v => v.Funds)));
         observations.Add(new Observation(Paid.Id, country, period, perCounty.Values.Sum(v => v.Paid)));
         Report(file, perCounty.Count, fates, all, repeated, context.Issues);
+        items?.AddRange(records.Select(r => new ItemEntry(Projects.Id, r.Key, period, r.Value)));
         return observations;
     }
 

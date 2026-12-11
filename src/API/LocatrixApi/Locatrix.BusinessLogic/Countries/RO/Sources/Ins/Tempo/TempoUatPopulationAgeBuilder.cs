@@ -240,7 +240,7 @@ public sealed partial class TempoUatPopulationAgeBuilder(TempoClient tempo, stri
             "Population by domicile on 1 January in INS's 5-year age groups (0–4 to 85 and over), and the numbers of men and women, for every municipality, town and commune (UAT), from 1992, with INS's county and national totals.",
             Categories.Demographics, ["population", "age", "ageing", "sex", "uat"],
             [SourceRegistry.InsTempo.Id, SirutaRegister.Source.Id], TemporalResolution.Annual, "Annual",
-            cells.Select(c => c.Indicator).ToList(), [$"{TempoClient.BaseUrl}/matrix/{Matrix}"], retrievedAt, ToIsoDate(matrix.LastUpdate),
+            cells.Select(c => c.Indicator with { Table = TempoClient.Table(Matrix) }).ToList(), [$"{TempoClient.BaseUrl}/matrix/{Matrix}"], retrievedAt, ToIsoDate(matrix.LastUpdate),
             [
                 $"INS TEMPO matrix {Matrix}: {matrix.MatrixName.Trim()}",
                 "UATs are joined by the SIRUTA code in TEMPO's locality labels. County and national values are INS's own totals; Locatrix checks that the municipalities add up to them.",

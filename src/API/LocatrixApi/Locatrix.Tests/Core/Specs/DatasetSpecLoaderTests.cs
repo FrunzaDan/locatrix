@@ -287,6 +287,59 @@ public class DatasetSpecLoaderTests
     }
 
     [Fact]
+    public void Reads_a_listing_and_gives_every_tempo_indicator_its_matrix_as_source_table()
+    {
+        // ADR-0084: absent publishes no listing; {} says the source gives only totals; related names another list.
+        var plain = Load((TempoPath, Tempo)).Of<TempoLocalitySpec>().Single().Indicators.Single().Definition;
+        Assert.Null(plain.Listing);
+        Assert.Equal(new SourceTable("LOC104B", "http://statistici.insse.ro/tempoins/index.jsp?page=tempo3&lang=ro&ind=LOC104B"), plain.Table);
+        var totals = Load((TempoPath, Edit(Tempo, o => o["indicators"]![0]!["listing"] = new JsonObject())))
+            .Of<TempoLocalitySpec>().Single().Indicators.Single().Definition;
+        Assert.Equal(new IndicatorListing(), totals.Listing);
+        var related = Load((TempoPath, Edit(Tempo, o => o["indicators"]![0]!["listing"] = JsonNode.Parse("""{ "related": { "dataset": "ro-register", "indicator": "dwellings" } }"""))))
+            .Of<TempoLocalitySpec>().Single().Indicators.Single().Definition;
+        Assert.Equal(new RelatedItems("ro-register", "dwellings"), related.Listing?.Related);
+
+        Assert.Contains("'listing' is for counts of things (aggregation sum), not for 'none'",
+            Problem(TempoPath, Edit(Tempo, o =>
+            {
+                o["indicators"]![0]!["aggregation"] = "none";
+                o["indicators"]![0]!["listing"] = new JsonObject();
+            })), StringComparison.Ordinal);
+        Assert.Contains("'listing' is for counts of things, not money",
+            Problem(TempoPath, Edit(Tempo, o =>
+            {
+                o["indicators"]![0]!["moneyBasis"] = "paid";
+                o["indicators"]![0]!["listing"] = new JsonObject();
+            })), StringComparison.Ordinal);
+        Assert.Contains("'listing.related.dataset' 'Register' is not a dataset id",
+            Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["listing"] = JsonNode.Parse("""{ "related": { "dataset": "Register", "indicator": "dwellings" } }"""))),
+            StringComparison.Ordinal);
+        Assert.Contains(TempoPath, Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["listing"] = JsonNode.Parse("""{ "related": { "dataset": "ro-register" } }"""))), StringComparison.Ordinal);
+        Assert.Contains(TempoPath, Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["listing"] = JsonNode.Parse("""{ "list": true }"""))), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Every_committed_tempo_and_eurostat_indicator_names_its_source_table()
+    {
+        var specs = DatasetSpecs.Embedded;
+        foreach (var indicator in specs.Of<TempoLocalitySpec>().SelectMany(s => s.Indicators).Concat(specs.Of<TempoCountySpec>().SelectMany(s => s.Indicators)))
+        {
+            Assert.Equal(TempoClient.Table(indicator.Matrix), indicator.Definition.Table);
+        }
+
+        foreach (var spec in specs.Of<EurostatDatasetSpec>())
+        {
+            Assert.All(spec.Indicators, i => Assert.Equal(
+                new SourceTable(spec.EurostatCode, $"https://ec.europa.eu/eurostat/databrowser/view/{spec.EurostatCode}/default/table"), i.Definition.Table));
+        }
+
+        // Counts of things whose source gives only totals carry a listing (ADR-0084); the accommodation counts name SITUR's register.
+        var accommodation = specs.Of<TempoLocalitySpec>().Single(s => s.DatasetId == "ro-accommodation-uat").Indicators.Select(i => i.Definition).ToList();
+        Assert.All(accommodation, i => Assert.Equal("ro-situr-accommodation", i.Listing?.Related?.Dataset));
+    }
+
+    [Fact]
     public void Rejects_a_tempo_matrix_mixing_indicators_with_and_without_a_category()
     {
         var problem = Problem(TempoPath, Edit(Tempo, o =>

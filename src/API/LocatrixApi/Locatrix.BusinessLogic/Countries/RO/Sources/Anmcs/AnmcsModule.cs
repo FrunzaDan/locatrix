@@ -14,7 +14,7 @@ public sealed class AnmcsModule : IPipelineModule
 
     public string Folder => "Countries/RO/Sources/Anmcs";
 
-    public IReadOnlyList<string> Uses { get; } = [];
+    public IReadOnlyList<string> Uses { get; } = ["Countries/RO/Sources/Cnas"];
 
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {

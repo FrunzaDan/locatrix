@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Text;
+using Locatrix.Domain.Items;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 
@@ -7,12 +8,14 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 /// array of the names lists use for it) and how a row's county and candidate locality names are read.
 /// </summary>
 /// <param name="DuplicateKey">For lists where a repeated row is one entry (resorts): the key of a row; null: every row counts.</param>
+/// <param name="Item">The record a row is in the list behind a count (ADR-0083); null: the list has no records.</param>
 public sealed record SiturList(
     string Type,
     string What,
     IReadOnlyList<string[]> Columns,
     Func<SiturRow, (string County, IReadOnlyList<string> Candidates)> Locate,
-    Func<SiturRow, string>? DuplicateKey = null)
+    Func<SiturRow, string>? DuplicateKey = null,
+    Func<SiturRow, CountedItem>? Item = null)
 {
     /// <summary>The export's address.</summary>
     public string Url => SiturLists.ExportUrl + Type;
@@ -29,7 +32,9 @@ public sealed record SiturList(
 /// The SITUR lists Locatrix reads (ADR-0076). Every list with a county or locality column is read; the list of tourist
 /// guides (<c>listaGhizi</c>: name, certificate number, date, type) has neither, so guides are not counted per place, and
 /// <c>rootaccounts</c> is a login page, not a list. Names, operators, e-mails, web addresses, registration and
-/// authorisation numbers are read with the row but never published: only counts and sums per place are.
+/// authorisation numbers are read with the row; the records behind a count (ADR-0083) show a unit's name and operator
+/// only when the operator is a legal entity (<see cref="SiturItems"/>); registration and tax numbers, e-mails and web
+/// addresses are never published, the licence or certificate number is the record's reference.
 /// </summary>
 public static class SiturLists
 {
@@ -61,28 +66,34 @@ public static class SiturLists
 
     public static readonly SiturList InformationCentres = new(
         "listaCentreInformare", "accredited national and local tourist information and promotion centres", [["Adresă"]],
-        row => SiturPlacer.CentreAddress(row["Adresă"]));
+        row => SiturPlacer.CentreAddress(row["Adresă"]),
+        Item: SiturItems.Centre);
 
     public static readonly SiturList SkiSlopes = new(
         "listaPartii", "approved ski slopes", [County, ["Amplasare"], ["Lungime (metri)"], ["Grad de dificultate"]],
-        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Amplasare"])));
+        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Amplasare"])),
+        Item: SiturItems.Slope);
 
     public static readonly SiturList Resorts = new(
         "listaStatiuni", "localities certified as tourist resorts of national or local interest", [["Denumire"], ["Tip"], County],
         row => (row["Județ"], SiturPlacer.ResortCandidates(row["Denumire"])),
-        row => $"{NameNormalizer.Key(row["Județ"])}|{NameNormalizer.Key(row["Denumire"])}|{NameNormalizer.Key(row["Tip"])}");
+        row => $"{NameNormalizer.Key(row["Județ"])}|{NameNormalizer.Key(row["Denumire"])}|{NameNormalizer.Key(row["Tip"])}",
+        SiturItems.Resort);
 
     private static SiturList AccommodationList(string type, string what) => new(
         type, what, [["Tip unitate"], ["Tip categorie", "Categorie"], ["Număr spații"], ["Număr locuri"], ["Localitate componentă"], ["Localitate"], ["Județ"]],
-        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Localitate"], row["Localitate componentă"])));
+        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Localitate"], row["Localitate componentă"])),
+        Item: SiturItems.Accommodation);
 
     private static SiturList FoodList(string type, string what) => new(
         type, what, [["Tip structură"], Locality, County],
-        row => (First(row, County), SiturPlacer.LocalityCandidates(First(row, Locality))));
+        row => (First(row, County), SiturPlacer.LocalityCandidates(First(row, Locality))),
+        Item: SiturItems.FoodUnit);
 
     private static SiturList AgencyList(string type, string what) => new(
         type, what, [["Tip agenție"], ["Localitate"], ["Județ"]],
-        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Localitate"])));
+        row => (row["Județ"], SiturPlacer.LocalityCandidates(row["Localitate"])),
+        Item: SiturItems.Agency);
 
     /// <summary>The first non-blank cell of the columns a list may name one way or another.</summary>
     private static string First(SiturRow row, string[] columns) => columns.Select(c => row[c]).FirstOrDefault(v => v.Length > 0) ?? "";

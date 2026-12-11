@@ -2,6 +2,7 @@ using System.Text;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Common;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Inp;
@@ -15,6 +16,8 @@ public class InpMuseumsTests
           xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
           <edm:Agent rdf:about="Muzee#7000200">
             <skos:prefLabel xml:lang="ro">Muzeul de Istorie Aiud</skos:prefLabel>
+            <edm:isRelatedTo>url: http://www.muzeulaiud.ro</edm:isRelatedTo>
+            <edm:isRelatedTo xml:lang="ro">subordonare: Consiliul Local Aiud</edm:isRelatedTo>
             <skos:note xml:lang="ro">profil general: Istorie</skos:note>
             <skos:note xml:lang="ro">sediu: Piața Consiliul Europei nr. 24, Aiud, jud. Alba, CP 515200</skos:note>
           </edm:Agent>
@@ -43,13 +46,18 @@ public class InpMuseumsTests
         """;
 
     [Fact]
-    public void Reads_one_record_per_agent_with_its_collapsed_seat_and_no_name()
+    public void Reads_one_record_per_agent_with_its_collapsed_seat_name_profile_and_body()
     {
         var museums = InpMuseumsBuilder.Parse(Encoding.UTF8.GetBytes(Xml));
 
         Assert.Equal(7, museums.Count);
         Assert.Equal("Muzee#7000200", museums[0].Id);
         Assert.Equal("Piața Consiliul Europei nr. 24, Aiud, jud. Alba, CP 515200", museums[0].Address);
+        Assert.Equal("Muzeul de Istorie Aiud", museums[0].Name);
+        Assert.Equal("Istorie", museums[0].Profile);
+        Assert.Equal("Consiliul Local Aiud", museums[0].ReportsTo);
+        Assert.Equal("http://www.muzeulaiud.ro", museums[0].Website);
+        Assert.Null(museums[1].Name);
         Assert.Equal("Strada Mihai Viteazu nr. 12 - 14, Alba Iulia, jud. Alba, CP 510010", museums[2].Address);
         Assert.Null(museums[6].Address);
     }
@@ -76,16 +84,36 @@ public class InpMuseumsTests
         var issues = new IssueLog();
         var context = new BuildContext(null!, TestGeography.Create(), issues);
 
-        var counts = InpMuseumsBuilder.Place(InpMuseumsBuilder.Parse(Encoding.UTF8.GetBytes(Xml)), context, "2025");
+        var placed = InpMuseumsBuilder.Place(InpMuseumsBuilder.Parse(Encoding.UTF8.GetBytes(Xml)), context, "2025");
 
-        Assert.Equal(2, counts["RO_1213"]);
-        Assert.Equal(1, counts["RO_1017"]);
-        Assert.Equal(2, counts["RO_179132"]);
-        Assert.Equal(3, counts.Count);
+        Assert.Equal(2, placed["RO_1213"].Count);
+        Assert.Single(placed["RO_1017"]);
+        Assert.Equal(2, placed["RO_179132"].Count);
+        Assert.Equal(3, placed.Count);
+        Assert.Equal(["Muzee#7000200", "Muzee#7000300"], placed["RO_1213"].Select(m => m.Id));
         var warning = Assert.Single(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched);
         Assert.Contains("Muzee#9", warning.Message, StringComparison.Ordinal);
         Assert.Contains("Muzee#10", warning.Message, StringComparison.Ordinal);
         Assert.Contains("2 museum records match no UAT", warning.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_museum_is_listed_with_its_name_profile_body_address_website_and_guide_id()
+    {
+        var museums = InpMuseumsBuilder.Parse(Encoding.UTF8.GetBytes(Xml));
+
+        var item = InpMuseumsBuilder.Item(museums[0]);
+        var bare = InpMuseumsBuilder.Item(museums[1]);
+
+        Assert.Equal("Muzeul de Istorie Aiud", item.Name);
+        Assert.Equal("7000200", item.Ref);
+        Assert.Equal("Istorie", item.Fields![ItemFields.Kind]);
+        Assert.Equal("Consiliul Local Aiud", item.Fields[ItemFields.Operator]);
+        Assert.Equal("http://www.muzeulaiud.ro", item.Fields[ItemFields.Website]);
+        Assert.StartsWith("Piața Consiliul Europei", item.Fields[ItemFields.Address], StringComparison.Ordinal);
+        Assert.Null(item.Weight);
+        Assert.Null(bare.Name);
+        Assert.Equal(ItemFields.Address, Assert.Single(bare.Fields!.Keys));
     }
 
     [Fact]

@@ -36,7 +36,13 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "accommodation_units_5_places"
+        }
+      }
     },
     {
       "matrix": "TUR101C",
@@ -55,7 +61,13 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "accommodation_units_hotels"
+        }
+      }
     },
     {
       "matrix": "TUR101C",
@@ -74,7 +86,13 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "accommodation_units_guesthouses"
+        }
+      }
     },
     {
       "matrix": "TUR101C",
@@ -93,7 +111,13 @@
         "ro": "unități"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "accommodation_units_farm_guesthouses"
+        }
+      }
     },
     {
       "matrix": "TUR102C",
@@ -112,7 +136,13 @@
         "ro": "locuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "bed_places"
+        }
+      }
     },
     {
       "matrix": "TUR102C",
@@ -131,7 +161,13 @@
         "ro": "locuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "bed_places_hotels"
+        }
+      }
     },
     {
       "matrix": "TUR102C",
@@ -150,7 +186,13 @@
         "ro": "locuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "bed_places_guesthouses"
+        }
+      }
     },
     {
       "matrix": "TUR102C",
@@ -169,7 +211,13 @@
         "ro": "locuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {
+        "related": {
+          "dataset": "ro-situr-accommodation",
+          "indicator": "bed_places_farm_guesthouses"
+        }
+      }
     }
   ],
   "notes": [

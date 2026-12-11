@@ -1,7 +1,10 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Sources.Ckan;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Mipe;
@@ -193,6 +196,25 @@ public class MipeProjectsTests
         Assert.DoesNotContain(context.Issues.Issues, i => i.Severity == IssueSeverity.Error);
     }
 
+    [Fact]
+    public void Poim_gives_a_record_per_county_project_that_adds_up_to_the_county_count()
+    {
+        var context = CountyFixtures.Context();
+        var items = new List<ItemEntry>();
+
+        var observations = MipePoimCountyBuilder.Place(File("POIM", PoimCounties, "2025-08-31"), context, items);
+
+        var alba = Assert.Single(items);
+        Assert.Equal(("eu_poim_projects", "RO121", "2025-08"), (alba.Indicator, alba.Place, alba.Period));
+        Assert.Equal(["106374", "106678"], alba.Items.Select(i => i.Ref));
+        Assert.All(alba.Items, i => Assert.Equal("POIM", i.Fields![ItemFields.Programme]));
+        Assert.Equal("58588056.88", alba.Items[0].Fields![ItemFields.AmountLei]);
+        var draft = new DatasetDraft("ro-eu-projects-poim-county", "Test", "", Categories.PublicMoney, [], [], TemporalResolution.Snapshot, "",
+            [MipePoimCountyBuilder.Projects, MipePoimCountyBuilder.Funds, MipePoimCountyBuilder.Paid], [], DateTimeOffset.UnixEpoch, null, []);
+        Assert.NotNull(ItemsWriter.Check(draft, observations, items, context.Geography, context.Issues));
+        Assert.DoesNotContain(context.Issues.Issues, i => i.Code == IssueCodes.ItemsMismatch);
+    }
+
     [Theory]
     [InlineData("Alba", "Placed", "RO121")]
     [InlineData("RO", "National", null)]
@@ -205,6 +227,98 @@ public class MipeProjectsTests
         Assert.Equal(fate, got.ToString());
         Assert.Equal(county, entity?.Id);
     }
+
+    // Real rows of the POR list of 31.08.2025 (read 2026-12-11) with the columns the records use: three SMEs' projects (one
+    // title names another company, one names none, one its own firm), the municipality's own project (its name in the title
+    // is the place's) and a parish's project. Dates as the reader gives them: date cells month first with a time, text day
+    // first.
+    private const string PorTitles = """
+        |LISTA PROIECTELOR CONTRACTATE - PROGRAMUL OPERATIONAL REGIONAL||||||||||
+        Cod SMIS|Titlu proiect|Denumire beneficiar|Data de începere a proiectului|Data de finalizare a proiectului|Județ|Localitate|Tip beneficiar|Valoarea ELIGIBILĂ a proiectului (LEI)|Stadiu proiect (în implementare/ reziliat/ finalizat)|Plăţi către beneficiari (lei)|
+        108848|„Diversificarea activităţii Mercur Event SRL”|SC Venus Impact SRL|03/06/2018 00:00:00|12/31/2019 00:00:00|ALBA|ALBA IULIA|IMM|740808.25|FINALIZAT|704711.3899999999|124360.84
+        108357|„Construire service auto şi împrejmuire”|SC Spedtrans Marina SRL|03/05/2018 00:00:00|11/30/2019 00:00:00|ALBA|ALBA IULIA|IMM|754837.62|REZILIAT|26748.54|4720.34
+        131260|Diversificarea activitatii societatii FIRMAMENTUM SRL prin achizitionarea de utilaje de ultima generatie|SC FIRMAMENTUM SRL|01.06.2019|05/31/2021 00:00:00|ALBA|ALBA IULIA|IMM|807383.88|finalizat|807383.079606|142479.368754
+        121926|Transport public ecologic in municipiul Aiud|UAT MUNICIPIUL AIUD|01.10.2016|12/31/2023 00:00:00|ALBA|AIUD|UAT|35112454.32|etapizat|31316048.62|4789513.320
+        117819|Reabilitarea și introducerea în circuitul turistic a Bisericii Reformate Aiud|Parohia  Reformată  Aiud|06/15/2017 00:00:00|12/31/2023 00:00:00|ALBA|AIUD|unitate de cult|13774335|finalizat|14415939.660000002|2543989.329999999
+        """;
+
+    [Fact]
+    public void Gives_a_record_per_placed_project_with_its_title_unless_it_is_a_companys_or_names_a_beneficiary()
+    {
+        var context = CountyFixtures.Context();
+        var items = new List<ItemEntry>();
+
+        var observations = MipeProjectsBuilder.Place([File("POR", PorTitles, "2025-08-31")], "2025-08", context, null, items);
+
+        var albaIulia = Assert.Single(items, e => e.Place == "RO_1017");
+        Assert.Equal("eu_projects", albaIulia.Indicator);
+        // SMEs' projects never show their title, even one that names no firm ("Construire service auto şi împrejmuire").
+        Assert.Equal([null, null, null], albaIulia.Items.Select(i => i.Name));
+        var service = albaIulia.Items[1];
+        Assert.Equal("108357", service.Ref);
+        Assert.Null(service.Weight);
+        Assert.Equal(new Dictionary<string, string>
+        {
+            [ItemFields.Programme] = "POR",
+            [ItemFields.AmountLei] = "754837.62",
+            [ItemFields.Status] = "REZILIAT",
+            [ItemFields.Period] = "2018-03-05 – 2019-11-30",
+        }, service.Fields);
+        Assert.Equal("2019-06-01 – 2021-05-31", albaIulia.Items[2].Fields![ItemFields.Period]);
+        var aiud = Assert.Single(items, e => e.Place == "RO_1213");
+        Assert.Equal(["Transport public ecologic in municipiul Aiud", "Reabilitarea și introducerea în circuitul turistic a Bisericii Reformate Aiud"], aiud.Items.Select(i => i.Name));
+        // No record anywhere holds a beneficiary.
+        Assert.DoesNotContain(items.SelectMany(e => e.Items), i => (i.Name ?? "").Contains("Venus", StringComparison.Ordinal) || (i.Fields ?? new Dictionary<string, string>()).Values.Any(v => v.Contains("SC ", StringComparison.Ordinal)));
+        Assert.Contains(context.Issues.Issues, i => i.Code == "items.not_given" && i.Message.Contains("5 project records; 3 have no title", StringComparison.Ordinal));
+
+        var draft = new DatasetDraft("ro-eu-projects", "Test", "", Categories.PublicMoney, [], [], TemporalResolution.Snapshot, "",
+            [MipeProjectsBuilder.Projects, MipeProjectsBuilder.Funds, MipeProjectsBuilder.Paid], [], DateTimeOffset.UnixEpoch, null, []);
+        Assert.NotNull(ItemsWriter.Check(draft, observations, items, context.Geography, context.Issues));
+        Assert.DoesNotContain(context.Issues.Issues, i => i.Code == IssueCodes.ItemsMismatch);
+    }
+
+    // Real beneficiary types of the POR, POC, POCU and POCA lists.
+    [Theory]
+    [InlineData("BP", true)]
+    [InlineData("IMM", true)]
+    [InlineData("Microîntreprindere", true)]
+    [InlineData("PRIVAT", true)]
+    [InlineData("Privat + Public", true)]
+    [InlineData("întreprindere mijlocie", true)]
+    [InlineData("SRL", true)]
+    [InlineData("L: organism neguvernamental nonprofit (persoana juridica de drept privat", false)]
+    [InlineData("APL", false)]
+    [InlineData("unitate de cult", false)]
+    [InlineData("", false)]
+    public void Tells_a_companys_project_by_its_beneficiary_type(string type, bool company) =>
+        Assert.Equal(company, MipeProjectsBuilder.IsCompany(type));
+
+    // Real titles and beneficiaries (with partners where the list has them) of the POR, POCA and POCU lists.
+    [Theory]
+    [InlineData("Dezvoltarea firmei SC DAVID MODE SRL", "David Mode SRL Focsani Vrancea", "Focșani", false)]
+    [InlineData("CRESTEREA COMPETITIVITATII SOCIETATII EDIFIQ GROUP RESIDENCE SRL CISNADIE,JUD SIBIU", "EDIFIQ GROUP RESIDENCE SRL", "Cisnădie", false)]
+    [InlineData("RESTAURAREA, CONSERVAREA PATRIMONIULUI CULTURAL LA MANASTIREA BOGDANA", "MANASTIREA BOGDANA", "Rădăuți", false)]
+    [InlineData("ACHIZITIA LINIEI DE CALCAT IN CADRUL SPALATORIEI DE ARTICOLE TEXTILE DETINUTA DE SC BUDU COM MIXTSRL", "", null, false)]
+    [InlineData("Investitii in activitati productive la SC OLTINA SA", "", null, false)]
+    [InlineData("Dezvoltarea activității de producție oțet alimentar în cadrul Vinalcool Argeș SA", "", null, false)]
+    [InlineData("VREAU SA INVAT DE MIC! – Cresterea participarii la invatamantul anteprescolar in Comuna Semlac Judetul Arad", "", null, true)]
+    [InlineData("Îmbunătăţirea eficienţei energetice în sectorul rezidenţial prin reabilitarea termică a blocurilor de locuinţe situate pe străzile: str.Maslinului nr.11 sc.A,B,", "", null, true)]
+    [InlineData("Centrul de servicii Ocna Sibiului", "Parteneriatul dintre UAT ORAȘUL OCNA SIBIULUI și ASOCIAȚIA A.S. 2001 Alba Iulia", "Ocna Sibiului", true)]
+    [InlineData("Lucrari de reparatii, conservare și introducere în circuit turistic la ansamblul Bisericii Evanghelice Fortificate din Cisnădie", "Parohia Evanghelică C.A.Cisnădie", "Cisnădie", true)]
+    [InlineData("Reabilitare si dotare cu aparatura medicala a ambulatoriului integrat de specialitate din cadrul Spitalului Orasenesc Cisnadie", "UAT ORAȘUL CISNĂDIE", "Cisnădie", true)]
+    [InlineData("CONSTRUIRE SI DOTARE GRADINITA IN LOCALITATEA GOLAIESTI COMUNA, GOLAIESTI,JUDETUL IASI", "COMUNA GOLAIESTI", "Golăiești", true)]
+    [InlineData("Ecoturism și dezvoltare locală în comuna Tazlău", "ASOCIAȚIA ”ECO TRAVEL”; ASOCIAȚIA \"CENTRUL DE RESURSE RE-START”", "Tazlău", true)]
+    [InlineData("Asistență tehnică acordată OIR POSDRU Regiunea Bucureşti-Ilfov realizarea functiei de help-desk", "L: ORGANISMUL INTERMEDIAR REGIONAL PENTRU PROGRAMUL OPERATIONAL SECTORIAL PENTRU DEZVOLTAREA RESURSELOR UMANE - REGIUNEA BUCURESTI - ILFOV CUI 20806019 ; PARTENERI:- ", "București", true)]
+    public void Shows_a_title_only_when_it_names_no_beneficiary_partner_or_company(string title, string beneficiaries, string? place, bool shown) =>
+        Assert.Equal(shown ? title : null, MipeProjectsBuilder.ShownTitle(title, beneficiaries, place));
+
+    [Theory]
+    [InlineData("03/06/2018 00:00:00", "2018-03-06")]
+    [InlineData("01.06.2019", "2019-06-01")]
+    [InlineData("30/06/2019", "2019-06-30")]
+    [InlineData("31.02.2019", "31.02.2019")]
+    [InlineData("reziliat", "reziliat")]
+    public void Writes_list_dates_as_iso(string text, string expected) => Assert.Equal(expected, MipeProjectsBuilder.DateText(text));
 
     private static MipeProjectsBuilder.ProgrammeFile File(string programme, string sheet, string cutOff) =>
         new(programme, new MipeProjectsBuilder.CutOff(cutOff, cutOff[..7]), "https://x/" + programme,

@@ -184,6 +184,13 @@ public static class IssueCodes
     public const string DuplicateObservation = "duplicate.observation";
     /// <summary>The observations were large enough to be published as one file per year (ADR-0009, 2026-12-03 amendment).</summary>
     public const string ObservationsSplit = "observations.split";
+    /// <summary>A dataset's records do not add up to its published counts; the records were not published (ADR-0083).</summary>
+    public const string ItemsMismatch = "items.mismatch";
+    /// <summary>A dataset's records were published (ADR-0083): how many, for which indicators, the file's size.</summary>
+    public const string ItemsPublished = "items.published";
+
+    /// <summary>An indicator's related list (ADR-0084) names a dataset or indicator without published records: dropped.</summary>
+    public const string ItemsRelatedMissing = "items.related-missing";
     /// <summary>An artifact names a source the registry does not have, so its file's credits cannot list it (ADR-0025 amendment).</summary>
     public const string CreditsSourceUnknown = "credits.source_unknown";
     public const string BuildFailed = "build.failed";

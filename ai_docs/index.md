@@ -33,6 +33,8 @@ Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-
 [gods-eye](gods-eye.md), [console](gods-eye-console.md), [time](gods-eye-time.md), [analyst](gods-eye-analyst.md) ·
 [web-views](web-views.md) (player, images, embeds, Find, dashboard) · [web-value-views](web-value-views.md) ·
 [web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) ·
+[web-compare](web-compare.md) (`/compare`, up to three places) ·
+[items](items.md) (records behind counts, "which ones?", ADR-0083) · [value-details](value-details.md) (ADR-0084) ·
 [web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-colour-a11y](web-colour-a11y.md) ·
 [web-motion](web-motion.md) · [place-page-search](place-page-search.md) · [i18n](i18n.md).
 

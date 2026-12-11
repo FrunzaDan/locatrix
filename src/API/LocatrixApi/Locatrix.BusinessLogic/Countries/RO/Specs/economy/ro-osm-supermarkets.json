@@ -21,6 +21,7 @@
   "indicators": [
     {
       "id": "supermarkets",
+      "items": true,
       "name": {
         "en": "Supermarkets mapped in OpenStreetMap",
         "ro": "Supermarketuri cartografiate în OpenStreetMap"

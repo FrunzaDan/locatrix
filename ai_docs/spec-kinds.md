@@ -14,6 +14,11 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 
 ## Kinds
 
+- Every `tempo-*` and `eurostat-regional` indicator gets `table` (ADR-0084): the TEMPO matrix with its classic-interface
+  page (`TempoClient.Table`, `…/tempoins/index.jsp?page=tempo3&lang=ro&ind=<code>`) or the Eurostat code with its data
+  browser page. Optional `listing` (`{}` or `{"related": {"dataset", "indicator"}}`) on a summed count that is not money
+  marks a count whose source gives only totals (`SpecFileChecker.ListingOf`); the catalog drops a related list that is
+  not published (`items.related-missing`).
 - `tempo-locality` / `tempo-county`: TEMPO matrices by locality or county. `tempo-county` sums regions from complete
   counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
   dimension per file). `yearOption: "Anul"` reads only yearly options of a mixed period dimension. Only the first

@@ -16,6 +16,11 @@ Allocated: `ro-saligny-allocations` (list 2022-11), `ro-pndl-allocations` (PNDL 
 payment date: `ro-saligny-payments`, `ro-pndl-payments`, `ro-pnrr-mdlpa-payments`. `ro-pnrr-ev-chargers`. Allocations
 and payments are never added; county councils are a county indicator.
 
+Records behind the values (ADR-0083, `items.json`): allocations, one per objective on a UAT (title, programme, lei,
+years, Saligny's ID), counted once for `*_objectives` and weighed by its lei for `*_allocated`
+(`MdlpaAllocationItems`); chargers, one per beneficiary row with stations, weighed by them. County councils' indicators
+get none (records are given at UAT level only); objectives and beneficiaries on no place have none.
+
 ## Known source defects
 
 - Package slugs are arbitrary: found by organisation `mdrap` plus title; licence checked per package. Hidden PNRR

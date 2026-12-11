@@ -79,6 +79,12 @@ li.active {
   font-weight: 600;
   white-space: nowrap;
 }
+/* The value with its "which ones" button after it (ADR-0083), kept on one line. */
+.num-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .row-meta {
   font-size: 12px;
   margin-top: 2px;

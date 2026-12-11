@@ -22,6 +22,7 @@ import {
   ObservationsManifest,
   ObservationsYearPart,
 } from '../../interfaces/observations';
+import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
@@ -73,6 +74,20 @@ export abstract class LocatrixDataSource {
    */
   place(countryCode: string, level: GeoLevel, placeId: string): Observable<PlaceArtifact> {
     return throwError(() => new Error(`${countryCode}: no place file for ${level} ${placeId}`));
+  }
+  /**
+   * The records of one indicator behind a dataset's counts (ADR-0083), read from the files of the given parts only
+   * (`DatasetItems.parts`, chosen with `itemParts`) and joined; no entries when none of the parts has a file, an
+   * error where the dataset publishes no records.
+   */
+  items(
+    datasetId: string,
+    indicatorId: string,
+    parts: readonly string[],
+  ): Observable<Pick<ItemsArtifact, 'entries'>> {
+    return throwError(
+      () => new Error(`${datasetId}/${indicatorId} (${parts.length} parts): no records published`),
+    );
   }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;
   abstract buildReport(): Observable<BuildReport>;

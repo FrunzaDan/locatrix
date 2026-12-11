@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -539,6 +539,31 @@ export type CorrelationTheme =
   | 'hard-questions';
 
 /**
+ * One record a count was made of (ADR-0083): a museum of the museum guide, a school mapped in OpenStreetMap, an
+ * investment objective. Published in `datasets/<id>/items.json` so a count can say which ones it counted. Only what
+ * the source publishes, as it writes it. Names are those of institutions, establishments, companies, projects or
+ * monuments, never a person's (owner, 2026-12-11): a record whose name is a person's has no name.
+ */
+export interface CountedItem {
+  /** The record's name as the source writes it; null when the source gives none or it is a person's. */
+  readonly name?: string;
+  /**
+   * More of the record, by field id (ItemFields): its type, address, date and so on, as the source writes them. Null
+   * when there are none.
+   */
+  readonly fields?: Readonly<Partial<Record<ItemField, string>>>;
+  /** A link to the record at its source (an OpenStreetMap element, a Wikidata item); null when none. */
+  readonly url?: string;
+  /** The source's own identifier or code of the record; null when it has none. */
+  readonly ref?: string;
+  /**
+   * How much the record adds to the count, when that is not 1: the rooms of an establishment counted in rooms, a
+   * station's train calls. Null means 1.
+   */
+  readonly weight?: number;
+}
+
+/**
  * `content/<CC>.json`: a country's dashboard and level words, read by the dashboard and every page that names a
  * level. Small: the example questions are in their own file (CountryContentArtifact.Examples), loaded by Analytics
  * only.
@@ -672,6 +697,28 @@ export interface DatasetInfo {
    * still open it, the web app rewriting them to Id. Null (omitted) when it has none.
    */
   readonly formerIds?: readonly string[];
+  /**
+   * The records the dataset's counts are made of (ADR-0083: which museums, which schools), published beside its
+   * observations; null (omitted) when the source publishes only the numbers.
+   */
+  readonly items?: DatasetItems;
+}
+
+/**
+ * Where a dataset's records are published (ADR-0083): the catalog entry's `items`, absent when the dataset has none
+ * (a count whose source publishes only the number). The records are split into one file per indicator and part, so a
+ * click loads only what one place needs: a part is the parent of the finest places with records (a town's county) or,
+ * for records given at a coarser level, that place itself.
+ */
+export interface DatasetItems {
+  /** The folder, relative to the catalog: `datasets/<id>/items/`; a part's file is `<Path><indicator>.<part>.json`. */
+  readonly path: string;
+  /** The indicators whose values the records make up, in the dataset's order. */
+  readonly indicators: readonly string[];
+  /** How many records the files hold in all. */
+  readonly count: number;
+  /** For each indicator, the ids of the parts it has a file for, sorted. */
+  readonly parts: Readonly<Record<string, readonly string[]>>;
 }
 
 /**
@@ -927,6 +974,8 @@ export interface IndicatorDefinition {
    * Null otherwise.
    */
   readonly reference?: CitedReference;
+  readonly table?: SourceTable;
+  readonly listing?: IndicatorListing;
 }
 
 /** An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment). */
@@ -962,6 +1011,17 @@ export interface IndicatorLink {
 }
 
 /**
+ * Marks an indicator that counts things (units, hospitals, firms) whose own source publishes only the totals, not
+ * which ones (ADR-0084). The web app then says so beside the count instead of offering a list; when another source
+ * lists the same kind of thing, IndicatorListing.Related names that list, shown as that source's, with its own count.
+ * An indicator whose dataset lists its records (DatasetInfo.Items) needs no listing.
+ */
+export interface IndicatorListing {
+  /** Another dataset's itemised indicator of the same kind of thing; checked when the catalog is put together. */
+  readonly related?: RelatedItems;
+}
+
+/**
  * What the lei of a money indicator are (ADR-0046); never added across bases. `allocated`: A programme's assigned
  * sum, often over several years; not paid. `contracted`: Contract value at signing; spent over the contract's years,
  * not payments. `paid`: Payments made in the period. `executed`: Budget execution: money actually spent or received
@@ -984,6 +1044,73 @@ export interface InputFile {
 }
 
 export type IssueSeverity = 'info' | 'warning' | 'error';
+
+/**
+ * The records one published value counts: an indicator's value for one place in one period equals the sum of its
+ * items' weights (each 1 unless given), checked before the file is published (ADR-0083).
+ */
+export interface ItemEntry {
+  /** The indicator's id in the dataset. */
+  readonly indicator: string;
+  /** The place's canonical id: the level the dataset counts at (a UAT); higher levels are sums of it. */
+  readonly place: string;
+  /** The period of the value. */
+  readonly period: string;
+  /** The records, in the source's order. */
+  readonly items: readonly CountedItem[];
+}
+
+/**
+ * The ids of a record's fields (CountedItem.Fields). A closed list, so the web app names each field in every
+ * language; a builder that needs another adds it here and to the web app's labels (`shared/items/item-fields.ts`).
+ * `kind`: What the record is, in the source's words ("Artă religioasă", "amenity=school", "Biserică"). `address`: The
+ * address as the source writes it. `locality`: The locality (village, town) within the place, when the source names
+ * it apart from the address. `date`: A date or a date and time, ISO 8601 ("2024-03-05", "2024-03-05T14:02:11Z").
+ * `magnitude`: An earthquake's magnitude, as published. `depthKm`: A depth in kilometres, as published. `operator`:
+ * The body the record belongs to or reports to (a museum's "subordonare", a network's operator). `denomination`: A
+ * religious denomination, as the source writes it. `programme`: A programme or call a project belongs to. `status`:
+ * The record's status in the source ("contracted", "radiată"). `amountLei`: An amount of money in lei, as published
+ * (a plain number, decimal point). `category`: A classification, category or star rating, as the source writes it.
+ * `capacity`: A capacity (rooms, places, beds), as published. `website`: The record's own website (not the source's
+ * page about it, which is CountedItem.Url). `period`: A period of time ("1990–2017", "2014-2020"). `length`: A length
+ * in kilometres or metres, as published with its unit.
+ */
+export type ItemField =
+  | 'kind'
+  | 'address'
+  | 'locality'
+  | 'date'
+  | 'magnitude'
+  | 'depthKm'
+  | 'operator'
+  | 'denomination'
+  | 'programme'
+  | 'status'
+  | 'amountLei'
+  | 'category'
+  | 'capacity'
+  | 'website'
+  | 'period'
+  | 'length';
+
+/** A dataset's records behind its counts. */
+export interface ItemsArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** The dataset's id in the catalog. */
+  readonly datasetId: string;
+  readonly version: Version;
+  /** Every required attribution of the sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The artifact's own licence (ODbL for OpenStreetMap data, ADR-0018); null when each source's applies. */
+  readonly licence?: LicenceRef;
+  /** Each source once, in the order the artifact names them. */
+  readonly sources: readonly CreditSource[];
+  /** What the file holds (one entry: the dataset or the layer), with the values the pipeline computed. */
+  readonly contents: readonly CreditContent[];
+  /** The data disclaimer the web app shows under the sources and writes into every download. */
+  readonly disclaimer: string;
+  readonly entries: readonly ItemEntry[];
+}
 
 /** One legislature of one chamber. */
 export interface Legislature {
@@ -1648,6 +1775,14 @@ export interface PublishedCatalog {
  */
 export type RankingMode = 'value' | 'growth' | 'decline';
 
+/** An indicator of another dataset whose records list the same kind of thing (ADR-0084). */
+export interface RelatedItems {
+  /** The dataset id; its catalog entry must list Indicator in its items. */
+  readonly dataset: string;
+  /** The indicator id in that dataset. */
+  readonly indicator: string;
+}
+
 /**
  * `representation/<CC>.json` (ADR-0048): the members of a country's chamber of deputies per legislature and
  * constituency, as the chamber's own site publishes them, with the official counters. Names are the members' official
@@ -1808,6 +1943,17 @@ export interface SourceInfo {
   readonly url: string;
   readonly licence: Licence;
   readonly attribution: string;
+}
+
+/**
+ * The source's own table a value comes from (ADR-0084): a TEMPO matrix, a Eurostat dataset, a data.gov.ro resource,
+ * so the web app can link a value to the exact table it was read from, not only to the publisher's home page.
+ */
+export interface SourceTable {
+  /** The source's code or name for the table ("TUR101C", "demo_r_pjanaggr3"). */
+  readonly code: string;
+  /** A page where people can open that table; null when the source has no link to one table. */
+  readonly url?: string;
 }
 
 export interface SourceVersion {

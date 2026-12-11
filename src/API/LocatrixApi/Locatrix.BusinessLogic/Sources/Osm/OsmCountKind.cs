@@ -51,7 +51,7 @@ public sealed partial class OsmCountKind : SpecKind<OsmCountSpecFile, OsmCountSp
                     $"indicator {i.Id}: the tag {pair} must be named in its description or in the notes.");
             }
 
-            indicators.Add(new OsmCountIndicator(definition with { DerivedLevels = OsmCountBuilder.DerivedLevels }, i.Counted.One, i.Counted.Other, filter));
+            indicators.Add(new OsmCountIndicator(definition with { DerivedLevels = OsmCountBuilder.DerivedLevels }, i.Counted.One, i.Counted.Other, filter, i.Items));
         }
 
         var spec = new OsmCountSpec(
@@ -97,6 +97,10 @@ public sealed record OsmCountSpecFile(
 /// <param name="Counted">The English words for one and several counted elements, used in the build report.</param>
 /// <param name="Match">Conditions, any of which selects an element; a condition is tag key → accepted values, all keys required.</param>
 /// <param name="Except">Conditions that leave a selected element out (same form).</param>
+/// <param name="Items">
+/// Publish the elements behind each UAT's count (ADR-0083): name, tag, operator, address, website, as mapped; a name that
+/// reads as a person's is left out (<see cref="OsmCountItems"/>). Absent: only the count.
+/// </param>
 public sealed record OsmCountIndicatorSpecFile(
     string Id,
     LocalisedText Name,
@@ -106,4 +110,5 @@ public sealed record OsmCountIndicatorSpecFile(
     IReadOnlyList<IReadOnlyDictionary<string, IReadOnlyList<string>>> Match,
     IReadOnlyList<IReadOnlyDictionary<string, IReadOnlyList<string>>>? Except = null,
     string? Kind = null,
-    string? Scenario = null);
+    string? Scenario = null,
+    bool Items = false);

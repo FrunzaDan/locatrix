@@ -21,6 +21,7 @@
   "indicators": [
     {
       "id": "schools",
+      "items": true,
       "name": {
         "en": "Schools mapped in OpenStreetMap",
         "ro": "Școli cartografiate în OpenStreetMap"
@@ -47,6 +48,7 @@
     },
     {
       "id": "kindergartens",
+      "items": true,
       "name": {
         "en": "Kindergartens mapped in OpenStreetMap",
         "ro": "Grădinițe cartografiate în OpenStreetMap"

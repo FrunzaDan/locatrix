@@ -1,10 +1,15 @@
 using System.Text.Json.Serialization;
+using Locatrix.Domain.Items;
 
 namespace Locatrix.Domain.Catalog;
 
 /// <param name="Licence">
 /// The licence of the published artifact itself, when it is not simply each source's own: a derived database that
 /// must be shared under its input's share-alike licence (ODbL for OpenStreetMap data, ADR-0018). Null otherwise.
+/// </param>
+/// <param name="Items">
+/// The records the dataset's counts are made of (ADR-0083: which museums, which schools), published beside its
+/// observations; null (omitted) when the source publishes only the numbers.
 /// </param>
 /// <param name="FormerIds">
 /// The ids the dataset was published under before (ADR-0063, as places' former ids in ADR-0023): links naming one
@@ -31,7 +36,8 @@ public sealed record DatasetInfo(
     Provenance Provenance,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ObservationFlag>? Flags = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DatasetItems? Items = null);
 
 /// <summary>
 /// A status flag the source attaches to some of a dataset's values (ADR-0009, 2026-12-02 amendment). Listed once per
@@ -119,7 +125,34 @@ public sealed record IndicatorDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorBand? Band = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? MoneyBasis = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Concept = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CitedReference? Reference = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CitedReference? Reference = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SourceTable? Table = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorListing? Listing = null);
+
+/// <summary>
+/// The source's own table a value comes from (ADR-0084): a TEMPO matrix, a Eurostat dataset, a data.gov.ro resource, so
+/// the web app can link a value to the exact table it was read from, not only to the publisher's home page.
+/// </summary>
+/// <param name="Code">The source's code or name for the table ("TUR101C", "demo_r_pjanaggr3").</param>
+/// <param name="Url">A page where people can open that table; null when the source has no link to one table.</param>
+public sealed record SourceTable(
+    string Code,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Url = null);
+
+/// <summary>
+/// Marks an indicator that counts things (units, hospitals, firms) whose own source publishes only the totals, not
+/// which ones (ADR-0084). The web app then says so beside the count instead of offering a list; when another source
+/// lists the same kind of thing, <see cref="Related"/> names that list, shown as that source's, with its own count.
+/// An indicator whose dataset lists its records (<see cref="DatasetInfo.Items"/>) needs no listing.
+/// </summary>
+/// <param name="Related">Another dataset's itemised indicator of the same kind of thing; checked when the catalog is put together.</param>
+public sealed record IndicatorListing(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RelatedItems? Related = null);
+
+/// <summary>An indicator of another dataset whose records list the same kind of thing (ADR-0084).</summary>
+/// <param name="Dataset">The dataset id; its catalog entry must list <paramref name="Indicator"/> in its items.</param>
+/// <param name="Indicator">The indicator id in that dataset.</param>
+public sealed record RelatedItems(string Dataset, string Indicator);
 
 /// <summary>
 /// A cited value an indicator is measured against (ADR-0057): a target or a limit from a law, a plan or an

@@ -54,6 +54,12 @@ public sealed class EurostatRegionalBuilder(EurostatDatasetSpec spec) : IDataset
 {
     private const string ApiBase = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data";
 
+    /// <summary>
+    /// The source table of a value read from the Eurostat dataset <paramref name="code"/> (ADR-0084), with its page in
+    /// Eurostat's data browser (verified 2026-12-11 for bd_hgnace2_r3 and demo_r_pjanaggr3).
+    /// </summary>
+    public static SourceTable Table(string code) => new(code, $"https://ec.europa.eu/eurostat/databrowser/view/{code}/default/table");
+
     public string DatasetId => spec.DatasetId;
 
     public IReadOnlyCollection<string> IndicatorIds => [.. spec.Indicators.Select(i => i.Definition.Id)];

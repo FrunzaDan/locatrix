@@ -16,6 +16,12 @@ Repertory (RAN) as a layer and a count.
 `ro-inp-museums`, `ro-inp-worship-places`; overlay `ro-ran-archaeological-sites` (926 points, no tiles);
 `ro-ran-sites-uat` (all 27,502 records by SIRUTA) and ratio `ro-ran-sites-per-100km2`.
 
+## Lists behind the counts (ADR-0083)
+
+`ro-inp-worship-places` lists 17,070 places (name, type, cult, locality, street address, dating; `Ref` = record
+number); `ro-ran-sites-uat` lists 27,502 sites (name, type, period, locality, link to the RAN record; `Ref` = RAN
+code). Parish, clergy, legal regime, descriptions, discoverers and contributors are never read.
+
 ## Known source defects
 
 - Museum guide: no SIRUTA or coordinates; the UAT is found by name (the commune after "com.", else the locality

@@ -18,8 +18,13 @@ public sealed partial class MipeProjectsBuilder
 
     public sealed record ProgrammeFile(string Programme, CutOff CutOff, string Url, ProgrammeSheet Sheet);
 
-    /// <summary>One project row of a list.</summary>
-    public sealed record ProjectRow(string Smis, string County, string Locality, double EuFunds, double Paid);
+    /// <summary>
+    /// One project row of a list. <paramref name="Beneficiary"/> (with the partners, where the list names them) and
+    /// <paramref name="BeneficiaryType"/> are read only to keep a title that names a beneficiary out of the records
+    /// (<see cref="ShownTitle"/>, <see cref="IsCompany"/>); they are never published.
+    /// </summary>
+    public sealed record ProjectRow(string Smis, string County, string Locality, double EuFunds, double Paid,
+        string Title = "", string Beneficiary = "", string Status = "", string Start = "", string End = "", string BeneficiaryType = "");
 
     /// <summary>One list read: its data rows (all rows with a SMIS code), whether it has a locality column, and the file's own cut-off line.</summary>
     public sealed record ProgrammeSheet(IReadOnlyList<ProjectRow> Rows, bool HasLocality, string? Header, int NonDataRows);
@@ -107,8 +112,9 @@ public sealed partial class MipeProjectsBuilder
     /// Reads the data sheet of a list: the sheet whose Romanian header row has a "Județ" column. Columns are found by their
     /// header text because the layout differs between programmes: SMIS code, county, locality (none in POIM), the first
     /// "Valoarea eligibilă" column (the EU funds) and the payments column (EU funds paid, the next column the national
-    /// contribution paid). A data row has a SMIS code of 4 digits or more; header, numbering and "total" rows are not data.
-    /// Public for tests.
+    /// contribution paid); for the records behind the counts (ADR-0083) also the title, status, start and end dates, and the
+    /// beneficiary, partners and beneficiary type (read only to keep beneficiaries out of the records). A data row has a SMIS
+    /// code of 4 digits or more; header, numbering and "total" rows are not data. Public for tests.
     /// </summary>
     public static ProgrammeSheet ReadWorkbook(string programme, byte[] workbook, IssueLog issues)
     {
@@ -147,6 +153,13 @@ public sealed partial class MipeProjectsBuilder
         var smis = Find(k => k.Contains("SMIS", StringComparison.Ordinal));
         var eu = Find(k => k.StartsWith("VALOAREA ELIGIBIL", StringComparison.Ordinal));
         var paid = Find(k => k.StartsWith("PLATI", StringComparison.Ordinal));
+        var title = Find(k => k.StartsWith("TITLU PROIECT", StringComparison.Ordinal));
+        var beneficiary = Find(k => k.StartsWith("DENUMIRE BENEFICIAR", StringComparison.Ordinal));
+        var partners = Find(k => k.StartsWith("DENUMIRE PARTENERI", StringComparison.Ordinal));
+        var status = Find(k => k.StartsWith("STADIU", StringComparison.Ordinal));
+        var start = Find(k => k.StartsWith("DATA DE INCEPERE", StringComparison.Ordinal));
+        var end = Find(k => k.StartsWith("DATA DE FINALIZARE", StringComparison.Ordinal));
+        var type = Find(k => k.StartsWith("TIP BENEFICIAR", StringComparison.Ordinal));
         if (smis < 0 || eu < 0 || paid < 0)
         {
             throw new InvalidDataException($"{programme}: the header row lacks a SMIS code, 'Valoarea eligibilă' or 'Plăți' column.");
@@ -179,7 +192,8 @@ public sealed partial class MipeProjectsBuilder
                 issues.Warning(IssueCodes.ValueInvalid, $"{programme}: project {code} has a payment value that is not a number ('{Cell(column)}'); counted with 0 lei.", code);
             }
 
-            data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments));
+            var beneficiaries = partners >= 0 && Cell(partners).Length > 0 ? $"{Cell(beneficiary)}; {Cell(partners)}" : Cell(beneficiary);
+            data.Add(new ProjectRow(code, Cell(county), Cell(locality), euFunds, payments, Cell(title), beneficiaries, Cell(status), Cell(start), Cell(end), Cell(type)));
         }
 
         return new ProgrammeSheet(data, locality >= 0, parsedHeader, nonData);

@@ -35,6 +35,25 @@ public sealed class OsmTagFilter
     public bool Matches(IReadOnlyDictionary<string, string> tags) =>
         tags.Count > 0 && Meets(match, new TagView(null, tags)) && !Meets(except, new TagView(null, tags));
 
+    /// <summary>
+    /// "amenity=pharmacy": the tags of the first condition of <see cref="Match"/> an element meets, as the element has
+    /// them (several keys joined by "; "); null when it meets none.
+    /// </summary>
+    public string? MatchedBy(IReadOnlyDictionary<string, string> tags)
+    {
+        ArgumentNullException.ThrowIfNull(tags);
+        var view = new TagView(null, tags);
+        foreach (var condition in match)
+        {
+            if (Meets([condition], view))
+            {
+                return string.Join("; ", condition.Select(c => $"{c.Key}={tags[c.Key]}"));
+            }
+        }
+
+        return null;
+    }
+
     private static bool Meets((string Key, string[] Values)[][] conditions, TagView tags)
     {
         foreach (var condition in conditions)

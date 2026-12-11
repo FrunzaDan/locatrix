@@ -1,6 +1,7 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Common;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Inp;
@@ -30,8 +31,9 @@ public class InpWorshipTests
         var rows = InpWorshipBuilder.Parse(Csv, issues, "test://csv");
 
         Assert.Equal(6, rows.Count);
-        Assert.Equal(new InpWorshipRow("31880", "179141"), rows[0]);
-        Assert.Equal(new InpWorshipRow("2360", ""), rows[1]);
+        Assert.Equal(new InpWorshipRow("31880", "179141", "Geamie", "musulman", null, "București Sectorul 1", null, "1960"), rows[0]);
+        Assert.Equal("2360", rows[1].RecordId);
+        Assert.Equal("", rows[1].Siruta);
         var warning = Assert.Single(issues.Issues, i => i.Code == IssueCodes.SourceSchemaChanged);
         Assert.Contains("1 rows do not have the header's 36 fields", warning.Message, StringComparison.Ordinal);
     }
@@ -51,11 +53,32 @@ public class InpWorshipTests
 
         var counts = InpWorshipBuilder.Place(rows, context);
 
-        Assert.Equal(1, counts["RO_179132"]);
-        Assert.Equal(1, counts["RO_1213"]);
-        Assert.Equal(2, counts["RO_1017"]);
+        Assert.Single(counts["RO_179132"]);
+        Assert.Single(counts["RO_1213"]);
+        Assert.Equal(2, counts["RO_1017"].Count);
         Assert.Equal(3, counts.Count);
         Assert.Contains(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.StartsWith("1 of 6 rows have no SIRUTA code", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("999999 (1)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_row_becomes_a_record_with_its_name_type_cult_address_and_dating_as_written()
+    {
+        var rows = InpWorshipBuilder.Parse(Csv, new IssueLog());
+
+        var alba = InpWorshipBuilder.Item(rows[3]);
+        Assert.Null(alba.Name);
+        Assert.Equal("26483", alba.Ref);
+        Assert.Equal("Casă de rugăciune", alba.Fields![ItemFields.Kind]);
+        Assert.Equal("baptist", alba.Fields[ItemFields.Denomination]);
+        Assert.Equal("Alba Iulia", alba.Fields[ItemFields.Locality]);
+        Assert.Equal("str. Avântului", alba.Fields[ItemFields.Address]);
+        Assert.Equal("1992", alba.Fields[ItemFields.Period]);
+
+        var hurezi = InpWorshipBuilder.Item(rows[1]);
+        Assert.Equal("Biserica \"Adormirea Maicii Domnului\" Bolniței", hurezi.Name);
+        Assert.Equal("1699", hurezi.Fields![ItemFields.Period]);
+        Assert.False(hurezi.Fields.ContainsKey(ItemFields.Address));
+        Assert.Null(hurezi.Url);
     }
 }

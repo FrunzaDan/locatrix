@@ -36,6 +36,8 @@ public class SpecSchemaTests
         { "tempoLocality", "", typeof(TempoLocalitySpecFile) },
         { "tempoLocality", "indicators", typeof(TempoIndicatorSpecFile) },
         { "tempoLocality", "seriesBreaks", typeof(SeriesBreakSpecFile) },
+        { "listing", "", typeof(IndicatorListingSpecFile) },
+        { "listing", "related", typeof(RelatedItemsSpecFile) },
         { "eurostatRegional", "", typeof(EurostatRegionalSpecFile) },
         { "eurostatRegional", "indicators", typeof(EurostatIndicatorSpecFile) },
         { "ratio", "", typeof(RatioSpecFile) },

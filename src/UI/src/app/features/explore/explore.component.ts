@@ -276,6 +276,8 @@ export class ExploreComponent {
   protected readonly uatRows = this.rankings.uatRows;
   protected readonly uatView = this.rankings.uatView;
   protected readonly uatNotice = this.rankings.uatNotice;
+  protected readonly tableDetails = this.rankings.details;
+  protected readonly uatDetails = this.rankings.uatDetails;
 
   // ── The selected place's side panel ──
   protected readonly flagOf = this.placePanel.flagOf;

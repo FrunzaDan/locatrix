@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mipe;
 
@@ -79,7 +80,8 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
         }
 
         var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
-        var observations = Place(files, period, context, localities);
+        var items = new List<ItemEntry>();
+        var observations = Place(files, period, context, localities, items);
         var cutOffs = string.Join(", ", files.Select(f => $"{f.Programme} {f.CutOff.Text}"));
         var draft = new DatasetDraft(
             DatasetId,
@@ -96,6 +98,6 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
                 "Counts and money, neither better nor worse.",
             ]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 }

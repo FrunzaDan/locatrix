@@ -29,6 +29,8 @@ import {
   TraitsOf,
 } from '../../../shared/indicators/indicator-traits';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { ValueDetailsButtonComponent } from '../../../shared/value-details/value-details-button.component';
+import { publishedValueAt } from './items-value';
 
 export interface EntityDetail {
   readonly id: string;
@@ -90,6 +92,7 @@ export interface EntityDistribution {
     SourceChipComponent,
     MatButton,
     OpenInComponent,
+    ValueDetailsButtonComponent,
   ],
   templateUrl: './entity-panel.component.html',
   styleUrl: './entity-panel.component.scss',
@@ -121,6 +124,14 @@ export class EntityPanelComponent {
   readonly traits = input<TraitsOf | null>(null);
   protected readonly notes = computed(() => traitNotes(this.traits()));
   protected readonly categorical = computed(() => isCategorical(this.traits()));
+
+  /**
+   * The published value the panel's "Details" button opens (ADR-0084): the number shown, or the place's published
+   * value in the period shown under a computed view; null without an indicator.
+   */
+  protected readonly published = computed(() =>
+    this.indicator() ? publishedValueAt(this.detail(), this.period()) : null,
+  );
 
   /** Another period in which this place has a published value, when it has none in the one shown. */
   protected readonly otherPeriod = computed(() =>

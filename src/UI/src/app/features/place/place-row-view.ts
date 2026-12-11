@@ -139,6 +139,8 @@ export function rowView(
             .join(' · ')
         : null,
     from,
+    // The value's details (ADR-0084): the value's own place (an ancestor's for its value).
+    place: from ?? ctx.entity() ?? null,
   };
 }
 

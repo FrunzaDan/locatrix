@@ -165,7 +165,7 @@ public static class OnrcDatasets
                 "Firms in operation whose parent company's country (ONRC's TARA_FIRMA_MAMA, given for branches) is written and is not Romania: mostly branches in Romania of firms registered in other states, at the branch's seat."),
             new IndicatorDefinition("onrc_eu_branches", "Branches in other EU member states of firms seated here (ONRC)",
                 "Branches in other EU member states that firms seated in the place registered (ONRC's OD_SUCURSALE_ALTE_STATE_MEMBRE, every branch the list holds), counted at the Romanian firm's seat.",
-                "branches", Aggregation.Sum, 0, DerivedLevels),
+                "branches", Aggregation.Sum, 0, DerivedLevels, Listing: new IndicatorListing()),
         ],
         [
             "TARA_FIRMA_MAMA is the country of the company that opened a branch (ONRC's description: for branches, the member state where the company that opened the branch in Romania is registered); rows naming Romania are not counted.",
@@ -203,6 +203,10 @@ public static class OnrcDatasets
         return ages.Count - 1;
     }
 
+    /// <summary>
+    /// A count of firms. Locatrix publishes only counts per place (no firm's name, code or address, ADR-0077), so the
+    /// count has no list of its firms (ADR-0084: the owner chose totals only for ONRC, 2026-12-11).
+    /// </summary>
     private static IndicatorDefinition Count(string id, string name, string description) =>
-        new(id, name, description, "firms", Aggregation.Sum, 0, DerivedLevels);
+        new(id, name, description, "firms", Aggregation.Sum, 0, DerivedLevels, Listing: new IndicatorListing());
 }

@@ -20,6 +20,7 @@
   "indicators": [
     {
       "id": "pharmacies",
+      "items": true,
       "name": {
         "en": "Pharmacies mapped in OpenStreetMap",
         "ro": "Farmacii cartografiate în OpenStreetMap"

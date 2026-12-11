@@ -2,6 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Formats;
+using Locatrix.Domain.Catalog;
+
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 
 public sealed record TempoMatrix(
@@ -33,6 +35,16 @@ public sealed class TempoClient(IRawStore raw)
 {
     public const string SourceId = "ins-tempo";
     public const string BaseUrl = "http://statistici.insse.ro:8077/tempo-ins";
+
+    /// <summary>
+    /// The page where people open one matrix (ADR-0084): TEMPO-Online's classic interface takes the matrix code
+    /// (<c>ind=</c>) and shows its query page (verified 2026-12-11 for TUR101C and INT101O; HTTP only). The newer
+    /// interface on port 8077 has no link to one matrix.
+    /// </summary>
+    public const string TablePageUrl = "http://statistici.insse.ro/tempoins/index.jsp?page=tempo3&lang=ro&ind=";
+
+    /// <summary>The source table of a value read from <paramref name="matrix"/>, with the page that opens it.</summary>
+    public static SourceTable Table(string matrix) => new(matrix, TablePageUrl + matrix);
 
     /// <summary>
     /// Attempts per request when TEMPO answers HTTP 5xx (a transient 500 was seen in ~30 queries, 2026-12-03). A timeout

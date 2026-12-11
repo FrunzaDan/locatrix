@@ -124,7 +124,10 @@
               "src/locale/seriesBreaks.ro.xlf",
               "src/locale/placeFinder.ro.xlf",
               "src/locale/shareCard.ro.xlf",
-              "src/locale/hoverCard.ro.xlf"
+              "src/locale/hoverCard.ro.xlf",
+              "src/locale/comparePage.ro.xlf",
+              "src/locale/items.ro.xlf",
+              "src/locale/valueDetails.ro.xlf"
             ]
           }
         }

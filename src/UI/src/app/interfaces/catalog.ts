@@ -3,6 +3,7 @@
  * src/API/LocatrixApi/Locatrix.Domain/Catalog/*.cs. Checked at compile time against the types generated from the
  * artifact JSON Schemas (`contract.ts`, ADR-0033); the value lists come from there.
  */
+import type { DatasetItems, IndicatorListing, SourceTable } from './items';
 import type {
   Aggregation,
   BandRating,
@@ -335,6 +336,10 @@ export interface IndicatorDefinition {
   readonly concept?: IndicatorConcept;
   /** A cited target or limit the indicator is measured against (ADR-0057); only with a direction. */
   readonly reference?: CitedReference;
+  /** The source's own table the values come from, with a link to open it (ADR-0084). */
+  readonly table?: SourceTable;
+  /** A count whose source gives only totals; `related` names another source's list of the same things (ADR-0084). */
+  readonly listing?: IndicatorListing;
 }
 
 /** A cited target or limit (ADR-0057), in the indicator's unit. Before `inForceFrom` the worse side is never red. */
@@ -426,6 +431,11 @@ export interface DatasetInfo {
   readonly licence?: Licence;
   /** The ids it was published under before (ADR-0063); links naming one are rewritten to `id`. Absent when none. */
   readonly formerIds?: readonly string[];
+  /**
+   * The records the dataset's counts are made of (ADR-0083: which museums, which schools), in `datasets/<id>/items.json`;
+   * absent when the source publishes only the numbers.
+   */
+  readonly items?: DatasetItems;
 }
 
 /** A source status flag ("p" = "provisional"), listed once per code used by the dataset's observations. */

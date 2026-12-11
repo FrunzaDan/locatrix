@@ -7,11 +7,16 @@ using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 
-/// <summary>One museum record of the guide: its identifier and the "sediu" (seat) address text. The name is never read.</summary>
-public sealed record InpMuseum(string Id, string? Address);
+/// <summary>
+/// One museum record of the guide: its identifier, the "sediu" (seat) address text and, for the list of which museums a
+/// count holds (ADR-0083), its name (an institution's), general profile, the body it reports to and its website.
+/// Descriptions and contact details are never read.
+/// </summary>
+public sealed record InpMuseum(string Id, string? Address, string? Name = null, string? Profile = null, string? ReportsTo = null, string? Website = null);
 
 /// <summary>
 /// An address of the guide split into what finds its municipality: the commune ("com. X"), the locality (the part before
@@ -64,9 +69,13 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
         var museums = Parse(file.ReadAllBytes());
         context.RowsRead = museums.Count;
 
-        var perUat = Place(museums, context, date);
+        var placedMuseums = Place(museums, context, date);
+        var perUat = placedMuseums.ToDictionary(p => p.Key, p => p.Value.Count, StringComparer.Ordinal);
         var observations = InpCounts.Observations(Museums.Id, period, perUat, context.Geography, context.Issues);
         var placed = perUat.Values.Sum();
+        var items = placedMuseums
+            .Select(p => new ItemEntry(Museums.Id, p.Key, period, [.. p.Value.Select(Item)]))
+            .ToList();
 
         var draft = new DatasetDraft(
             DatasetId,
@@ -81,12 +90,41 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
                 "A museum is placed in a UAT from the seat address in the guide: the commune named after \"com.\", else the locality before the county, matched by name within the county (Bucharest's sectors count for Bucharest). The guide has no coordinates and no SIRUTA code and Locatrix does not geocode; records whose address matches no UAT are not counted anywhere, and are listed in the build report.",
                 "A value of 0 means the guide lists no museum there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Locatrix), so they leave out the records no UAT was found for.",
-                "Museum names, descriptions and contact details in the guide are not published.",
+                "Each count lists its museums as the guide names them, with the guide's general profile, the body each reports to, its seat address and website; descriptions and contact details are not published.",
             ],
             FlagLabels: new Dictionary<string, string> { [InpCounts.NoneListedFlag] = InpCounts.NoneListedLabel },
             CoverageGapFlags: [InpCounts.NoneListedFlag]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
+    }
+
+    /// <summary>A museum as the list behind a count shows it (ADR-0083): name, profile, the body it reports to, address, website.</summary>
+    public static CountedItem Item(InpMuseum museum)
+    {
+        ArgumentNullException.ThrowIfNull(museum);
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (museum.Profile is { } profile)
+        {
+            fields[ItemFields.Kind] = profile;
+        }
+
+        if (museum.ReportsTo is { } reportsTo)
+        {
+            fields[ItemFields.Operator] = reportsTo;
+        }
+
+        if (museum.Address is { } address)
+        {
+            fields[ItemFields.Address] = address;
+        }
+
+        if (museum.Website is { } website)
+        {
+            fields[ItemFields.Website] = website;
+        }
+
+        var hash = museum.Id.LastIndexOf('#');
+        return new CountedItem(museum.Name, fields.Count > 0 ? fields : null, Ref: hash >= 0 ? museum.Id[(hash + 1)..] : null);
     }
 
     /// <summary>The records of the EDM XML: one <c>edm:Agent</c> each, with its "sediu: …" note. Public for tests.</summary>
@@ -98,10 +136,11 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
         foreach (var agent in doc.Root!.Elements(Edm + "Agent"))
         {
             var id = (string?)agent.Attribute(Rdf + "about") ?? "";
-            var seat = agent.Elements(Skos + "note")
-                .Select(n => Collapse(n.Value))
-                .FirstOrDefault(t => t.StartsWith("sediu:", StringComparison.Ordinal));
-            museums.Add(new InpMuseum(id, seat is null ? null : seat["sediu:".Length..].Trim()));
+            var notes = agent.Elements(Skos + "note").Select(n => Collapse(n.Value)).ToList();
+            var related = agent.Elements(Edm + "isRelatedTo").Select(n => Collapse(n.Value)).ToList();
+            var name = agent.Elements(Skos + "prefLabel").Select(n => Collapse(n.Value)).FirstOrDefault(n => n.Length > 0);
+            museums.Add(new InpMuseum(
+                id, After(notes, "sediu:"), name, After(notes, "profil general:"), After(related, "subordonare:"), After(related, "url:")));
         }
 
         return museums;
@@ -127,13 +166,13 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
     }
 
     /// <summary>
-    /// Counts the museums per UAT id. A record whose address names no county, or no UAT of that county, is reported.
+    /// The museums per UAT id. A record whose address names no county, or no UAT of that county, is reported.
     /// A commune that is not a UAT of the county but a locality that is (a typing slip in the guide) is read as that
     /// locality, reported as information.
     /// </summary>
-    public static Dictionary<string, int> Place(IReadOnlyList<InpMuseum> museums, BuildContext context, string period)
+    public static Dictionary<string, List<InpMuseum>> Place(IReadOnlyList<InpMuseum> museums, BuildContext context, string period)
     {
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var placed = new Dictionary<string, List<InpMuseum>>(StringComparer.Ordinal);
         var unmatched = new List<string>();
         var viaLocality = new List<string>();
         var duplicates = museums.Where(m => m.Id.Length > 0).GroupBy(m => m.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
@@ -181,7 +220,12 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
                 continue;
             }
 
-            counts[uat.Id] = counts.GetValueOrDefault(uat.Id) + 1;
+            if (!placed.TryGetValue(uat.Id, out var list))
+            {
+                placed[uat.Id] = list = [];
+            }
+
+            list.Add(museum);
         }
 
         if (viaLocality.Count > 0)
@@ -194,12 +238,18 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
             context.Issues.Warning(IssueCodes.GeoUnmatched, $"{unmatched.Count} museum records match no UAT and are not counted: {string.Join("; ", unmatched)}.", period);
         }
 
-        context.Issues.Info("museums.summary", $"{museums.Count} records, {counts.Values.Sum()} placed in {counts.Count} UATs, {unmatched.Count} unmatched.", period);
-        return counts;
+        context.Issues.Info("museums.summary", $"{museums.Count} records, {placed.Values.Sum(l => l.Count)} placed in {placed.Count} UATs, {unmatched.Count} unmatched.", period);
+        return placed;
     }
 
     private static GeoEntity? Find(BuildContext context, string name, string countyId) =>
         context.Geography.Matcher.MatchName(GeoLevels.Lau, name, countyId) is { Entity: { } e } ? e : null;
+
+    /// <summary>The text after "<paramref name="label"/>" of the first value that starts with it; null when none or empty.</summary>
+    private static string? After(IEnumerable<string> values, string label) =>
+        values.FirstOrDefault(v => v.StartsWith(label, StringComparison.Ordinal)) is { } value && value[label.Length..].Trim() is { Length: > 0 } text
+            ? text
+            : null;
 
     private static string Collapse(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

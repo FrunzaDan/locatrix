@@ -53,7 +53,7 @@ public sealed partial class GtfsStaticKind : SpecKind<GtfsStaticSpecFile, GtfsSt
 
         var spec = new GtfsStaticSpec(
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags, feeds,
-            [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))], check.Text(file.PartialLabel, "partialLabel"));
+            [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))], check.Text(file.PartialLabel, "partialLabel"), file.Items);
         return new SpecFileResult(file.Id, file.Category, spec, [GtfsStaticBuilder.Stops, GtfsStaticBuilder.Routes, GtfsStaticBuilder.DeparturesPerWeekday], file.Checks);
     }
 
@@ -78,6 +78,10 @@ public sealed partial class GtfsStaticKind : SpecKind<GtfsStaticSpecFile, GtfsSt
 /// <param name="PartialLabel">
 /// The label of the coverage-gap flag (ADR-0027) on a county or national value that adds up only the UATs with a feed.
 /// </param>
+/// <param name="Items">
+/// Publish the stops behind each UAT's stop count (ADR-0083): the stop's name, its feed and id, the agencies whose routes
+/// call there. Routes and departures never get records (a county counts a route once; departures are averages).
+/// </param>
 public sealed record GtfsStaticSpecFile(
     string Kind,
     string Id,
@@ -89,6 +93,7 @@ public sealed record GtfsStaticSpecFile(
     IReadOnlyList<LocalisedText> Notes,
     LocalisedText PartialLabel,
     SpecChecksFile? Checks = null,
+    bool Items = false,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>One feed: a source of its own (ADR-0054), published in the catalog's sources with its licence.</summary>
@@ -116,6 +121,7 @@ public sealed record GtfsFeedSpecFile(
 public sealed record GtfsLicenceSpecFile(string Id, LocalisedText Name, string Url, string CommercialUse);
 
 /// <summary>A <c>gtfs-static</c> spec as checked: texts in English (translations collected), one source per feed.</summary>
+/// <param name="Items">Whether the stops behind each UAT's stop count are published (ADR-0083).</param>
 public sealed record GtfsStaticSpec(
     string DatasetId,
     string Title,
@@ -124,7 +130,8 @@ public sealed record GtfsStaticSpec(
     IReadOnlyList<string> Tags,
     IReadOnlyList<GtfsFeedSpec> Feeds,
     IReadOnlyList<string> Notes,
-    string PartialLabel);
+    string PartialLabel,
+    bool Items = false);
 
 /// <summary>A feed to read: its source (licence, attribution) and the zip's URL.</summary>
 public sealed record GtfsFeedSpec(SourceInfo Source, string Url);

@@ -1,0 +1,297 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  untracked,
+} from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
+import { formatNumber } from '../../core/i18n/format';
+import { pluralCategory } from '../../core/i18n/locale';
+import { lowerFirst } from '../../core/i18n/text';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { PlaceStore } from '../../core/stores/place-store.service';
+import { valueOf } from '../../core/stores/resource-value';
+import { SourceInfo } from '../../interfaces/catalog';
+import { GeoEntity, GeoLevel } from '../../interfaces/geography';
+import { ValueDetailsButtonComponent } from '../../shared/value-details/value-details-button.component';
+import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
+import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
+import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
+import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { compareLink, datasetLink, placeLink } from '../../shared/url/app-links';
+import { ComparePickerComponent } from './compare-picker/compare-picker.component';
+import { MAX_PLACES, readPlaces, withoutPlace, withPlace } from './compare-places';
+import { compareCategories, CompareRow, RowNote } from './compare-rows';
+
+/** The letter that stands for each place in the tables, in order. */
+const LETTERS = ['A', 'B', 'C'] as const;
+
+/** One chosen place as its card shows it. */
+interface PlaceHead {
+  readonly id: string;
+  readonly letter: string;
+  readonly name: string;
+  readonly level: string;
+  readonly parent: { readonly id: string; readonly name: string } | null;
+  readonly failed: boolean;
+}
+
+/**
+ * Compare (`/compare?places=<id>,<id>,<id>`): up to three places of one level side by side, every published value
+ * each has, by category and dataset, from the place files (ADR-0037). Only published values and ranks are shown and
+ * compared, never subtracted (`compare-rows.ts`). The address holds the places; ids that cannot be used are left out
+ * with a notice and the address is rewritten. README in this folder.
+ */
+@Component({
+  selector: 'lx-compare-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ComparePickerComponent,
+    IconComponent,
+    ValueDetailsButtonComponent,
+    LinkNoticeComponent,
+    MatButtonModule,
+    MatSlideToggle,
+    PageHeaderComponent,
+    PlacePreviewDirective,
+    RouterLink,
+    SourceChipComponent,
+    ValueFlagComponent,
+    ViewStateComponent,
+  ],
+  templateUrl: './compare-page.component.html',
+  styleUrl: './compare-page.component.scss',
+})
+export class ComparePageComponent {
+  /** `?places=`: the places' ids, joined with commas. */
+  readonly places = input<string>();
+
+  private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly placeStore = inject(PlaceStore);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly max = MAX_PLACES;
+  protected readonly ready = computed(
+    () => !!this.catalog.catalog() && this.geography.entities().length > 0,
+  );
+  protected readonly failed = computed(
+    () => !!this.catalog.error() || !!this.geography.resource.error(),
+  );
+
+  /** The levels with a place file for every place, the country's own level left out (one place, nothing beside it). */
+  private readonly comparableLevels = computed<readonly GeoLevel[]>(() => {
+    const country = this.geography.country();
+    return (this.catalog.country()?.places?.levels ?? []).filter((l) => l !== country?.level);
+  });
+
+  private readonly selection = computed(() => {
+    if (!this.ready()) {
+      return null;
+    }
+    const levels = this.comparableLevels();
+    return readPlaces(this.places(), {
+      entity: (id) => this.geography.entity(this.geography.currentId(id)),
+      comparable: (p) => levels.includes(p.level),
+      levelName: (l) => lowerFirst(this.catalog.levelName(l)),
+    });
+  });
+  protected readonly notices = linkedSignal<readonly string[]>(
+    () => this.selection()?.notices ?? [],
+  );
+  protected readonly chosen = computed<readonly GeoEntity[]>(() => this.selection()?.places ?? []);
+  protected readonly chosenIds = computed(() => this.chosen().map((p) => p.id));
+
+  /** The address says what is shown: ids left out or former ids are rewritten in place. */
+  private readonly rewrite = effect(() => {
+    const s = this.selection();
+    const raw = this.places()?.trim() || null;
+    if (s && s.query !== raw) {
+      untracked(() => this.go(s.query, true));
+    }
+  });
+
+  /** The levels the picker searches: the chosen places' level, or every comparable level. */
+  protected readonly pickerLevels = computed<readonly GeoLevel[]>(() => {
+    const first = this.chosen()[0];
+    return first ? [first.level] : this.comparableLevels();
+  });
+
+  private readonly files = rxResource({
+    params: () => {
+      const places = this.chosen();
+      return places.length > 0 ? places.map((p) => ({ id: p.id, level: p.level })) : undefined;
+    },
+    stream: ({ params }) =>
+      forkJoin(
+        params.map((p) => this.placeStore.place(p.level, p.id).pipe(catchError(() => of(null)))),
+      ),
+  });
+  protected readonly loading = this.files.isLoading;
+  private readonly loaded = computed(() => valueOf(this.files) ?? []);
+
+  protected readonly heads = computed<PlaceHead[]>(() => {
+    const files = this.loaded();
+    const done = !this.loading();
+    return this.chosen().map((p, i) => {
+      const parent = this.geography.entity(p.parentId);
+      return {
+        id: p.id,
+        letter: LETTERS[i] ?? String(i + 1),
+        name: p.name,
+        level: this.catalog.levelName(p.level),
+        parent:
+          parent && parent.id !== this.geography.country()?.id
+            ? { id: parent.id, name: parent.name }
+            : null,
+        failed: done && files.length === this.chosen().length && !files[i],
+      };
+    });
+  });
+
+  /** Text the rows are filtered by. */
+  protected readonly filter = signal('');
+  /** Only rows where every place has a value. */
+  protected readonly sharedOnly = signal(false);
+
+  protected readonly categories = computed(() => {
+    const files = this.loaded();
+    if (this.chosen().length === 0 || files.length !== this.chosen().length) {
+      return [];
+    }
+    return compareCategories({
+      files,
+      datasets: this.catalog.datasets(),
+      categories: this.catalog.categoryInfos(),
+      categoryName: (id) => this.catalog.categoryName(id),
+      filter: this.filter(),
+      sharedOnly: this.sharedOnly(),
+    });
+  });
+  protected readonly rowCount = computed(() =>
+    this.categories().reduce((n, c) => n + c.rowCount, 0),
+  );
+  protected readonly rowCountText = computed(() => {
+    const n = this.rowCount();
+    const count = formatNumber(n);
+    switch (pluralCategory(n)) {
+      case 'one':
+        return $localize`:Summary of the Compare page when one value is shown@@comparePage.tools.countOne:${count}:count: value shown.`;
+      case 'few':
+        return $localize`:How many values the Compare page shows (Romanian few form, 2 to 19)@@comparePage.tools.countFew:${count}:count: values shown.`;
+      default:
+        return $localize`:How many values the Compare page shows@@comparePage.tools.countOther:${count}:count: values shown.`;
+    }
+  });
+  /** Per place, the rows where it has the best rank, over every category shown. */
+  protected readonly bestTotals = computed(() =>
+    this.chosen().map((_, i) => this.categories().reduce((n, c) => n + (c.best[i] ?? 0), 0)),
+  );
+  protected readonly comparedTotal = computed(() =>
+    this.categories().reduce((n, c) => n + c.compared, 0),
+  );
+
+  private readonly firstCategory = computed(() => this.categories()[0]?.id ?? null);
+  /** The open categories: the first one at the start, every one while a filter is typed. */
+  private readonly opened = linkedSignal<string | null, readonly string[]>({
+    source: this.firstCategory,
+    computation: (first, previous) =>
+      previous && previous.value.length > 0 ? previous.value : first ? [first] : [],
+  });
+  protected isOpen(id: string): boolean {
+    return !!this.filter().trim() || this.opened().includes(id);
+  }
+  protected toggle(id: string): void {
+    this.opened.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  }
+  protected openAll(open: boolean): void {
+    this.opened.set(open ? this.categories().map((c) => c.id) : []);
+  }
+
+  /** Each dataset's sources, for the chips. */
+  protected readonly sources = computed(() => {
+    const map = new Map<string, readonly SourceInfo[]>();
+    for (const c of this.categories()) {
+      for (const d of c.datasets) {
+        map.set(d.dataset.id, this.catalog.sources(d.dataset.sourceIds));
+      }
+    }
+    return map;
+  });
+
+  protected readonly placeLink = placeLink;
+  protected readonly datasetLink = datasetLink;
+
+  protected add(id: string): void {
+    this.go(withPlace(this.chosenIds(), id), false);
+  }
+  protected remove(id: string): void {
+    this.go(withoutPlace(this.chosenIds(), id), false);
+  }
+
+  /** Analytics → Compare with the places, for the row's indicator over time. */
+  protected overTime(row: CompareRow) {
+    return compareLink(
+      { datasetId: row.dataset.id, indicatorId: row.indicator.id },
+      this.chosenIds(),
+    );
+  }
+  protected overTimeLabel(row: CompareRow): string {
+    const name = row.indicator.name;
+    return $localize`:Accessible name of the link that opens an indicator of the Compare page over time in Analytics; NAME is the indicator@@comparePage.row.overTime:${name}:indicator: over time, in Analytics`;
+  }
+  protected removeLabel(name: string): string {
+    return $localize`:Accessible name of the button that takes a place out of the comparison; NAME is the place@@comparePage.place.remove:Remove ${name}:name: from the comparison`;
+  }
+  protected bestLabel(name: string): string {
+    return $localize`:Tooltip under a value in the Compare page's table when this place has the best rank of the places compared; NAME is the place@@comparePage.cell.best:Best rank of these places: ${name}:name:`;
+  }
+
+  protected noteText(note: RowNote): string | null {
+    switch (note) {
+      case 'unranked':
+        return $localize`:Under a row of the Compare page with sensitive or categorical values, which are shown but never compared@@comparePage.note.unranked:Shown as published, not ranked or compared.`;
+      case 'gap':
+        return $localize`:Under a row of the Compare page when a value is a coverage gap, so the values are not compared@@comparePage.note.gap:A value is a coverage gap, so they are not compared.`;
+      case 'periods':
+        return $localize`:Under a row of the Compare page when the places' latest periods differ@@comparePage.note.periods:The latest periods differ, so they are not compared.`;
+      default:
+        return null;
+    }
+  }
+
+  /** "Best rank in 12 of 40 rows: A 7 · B 3 · C 2" (counts of the rows shown, nothing else). */
+  protected bestSummary(best: readonly number[], compared: number): string {
+    const heads = this.heads();
+    const parts = best.map((n, i) => `${heads[i]?.letter ?? ''} ${formatNumber(n)}`).join(' · ');
+    const count = formatNumber(compared);
+    return $localize`:Summary of a category of the Compare page, how many of its rows name a best rank, then per place (letter and count) how many it has; COUNT is the number of rows, PARTS e.g. A 7 · B 3@@comparePage.category.best:Best rank in ${count}:count: rows: ${parts}:parts:`;
+  }
+
+  protected onFilter(event: Event): void {
+    this.filter.set((event.target as HTMLInputElement).value);
+  }
+
+  private go(places: string | null, replaceUrl: boolean): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { places },
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
+  }
+}

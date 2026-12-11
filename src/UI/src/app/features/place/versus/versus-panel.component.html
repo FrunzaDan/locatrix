@@ -74,6 +74,22 @@
           >
         </a>
       }
+      @if (comparePage(); as l) {
+        <a
+          matButton="outlined"
+          [routerLink]="l.commands"
+          [queryParams]="l.queryParams"
+          data-testid="versus-compare-page"
+        >
+          <lx-icon name="compare_arrows" matButtonIcon />
+          <ng-container
+            i18n="
+              Link from the side-by-side tab to the Compare page with both places, where a third can
+              be added@@placeVersus.panel.comparePage"
+            >Add a third place</ng-container
+          >
+        </a>
+      }
       <details class="lx-details other">
         <summary>
           <lx-icon name="search" [size]="16" /><ng-container

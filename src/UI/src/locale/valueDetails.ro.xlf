@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "valueDetails" area (ADR-0026, ai_docs/i18n.md): ids start with "valueDetails.". The
+     "Details" button beside every value and its dialog (ADR-0084): the value, what it measures, which ones, sources. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="valueDetails.button.labelPlace">
+      <notes>
+        <note category="description">Accessible name of the button beside a value that opens its details; VALUE with its unit, INDICATOR e.g. Museums, PLACE the place, PERIOD e.g. 2025</note>
+      </notes>
+      <segment>
+        <source>Details of <ph id="0" equiv="value" disp="value"/>: <ph id="1" equiv="indicator" disp="name"/>, <ph id="2" equiv="place" disp="place"/>, <ph id="3" equiv="period" disp="period"/></source>
+        <target>Detalii despre <ph id="0" equiv="value"/>: <ph id="1" equiv="indicator"/>, <ph id="2" equiv="place"/>, <ph id="3" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.button.label">
+      <notes>
+        <note category="description">Accessible name of the button beside a value that opens its details; VALUE with its unit, INDICATOR e.g. Museums, PERIOD e.g. 2025</note>
+      </notes>
+      <segment>
+        <source>Details of <ph id="0" equiv="value" disp="value"/>: <ph id="1" equiv="indicator" disp="name"/>, <ph id="2" equiv="period" disp="period"/></source>
+        <target>Detalii despre <ph id="0" equiv="value"/>: <ph id="1" equiv="indicator"/>, <ph id="2" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.heading">
+      <notes>
+        <note category="description">Heading of the first part of a value&apos;s details: the value itself</note>
+      </notes>
+      <segment>
+        <source>The value</source>
+        <target>Valoarea</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.place">
+      <notes>
+        <note category="description">In a value&apos;s details, the place the value is of</note>
+      </notes>
+      <segment>
+        <source> Place </source>
+        <target>Loc</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.period">
+      <notes>
+        <note category="description">In a value&apos;s details, the period the value is of</note>
+      </notes>
+      <segment>
+        <source> Period </source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.rank">
+      <notes>
+        <note category="description">In a value&apos;s details, the value&apos;s rank among the places</note>
+      </notes>
+      <segment>
+        <source> Rank </source>
+        <target>Loc în clasament</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.flag">
+      <notes>
+        <note category="description">In a value&apos;s details, the source&apos;s status flag on the value</note>
+      </notes>
+      <segment>
+        <source> Flag </source>
+        <target>Marcaj</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.gap">
+      <notes>
+        <note category="description">In a value&apos;s details, after a flag that marks a coverage gap
+                  (ADR-0027)</note>
+      </notes>
+      <segment>
+        <source>Not a measured value: it has no rank and is left out of the map&apos;s colour classes.</source>
+        <target>Nu este o valoare măsurată: nu are loc în clasament și nu intră în clasele de culoare ale hărții.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.kind">
+      <notes>
+        <note category="description">In a value&apos;s details, whether the value is measured or modelled</note>
+      </notes>
+      <segment>
+        <source> Kind </source>
+        <target>Tip</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.madeBy">
+      <notes>
+        <note category="description">In a value&apos;s details, who made the value, the source or
+            Locatrix</note>
+      </notes>
+      <segment>
+        <source> Made by </source>
+        <target>Realizată de</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.formula">
+      <notes>
+        <note category="description">In a value&apos;s details, a value the app computed with a formula; APP the app&apos;s name,
+                  FORMULA the formula in words</note>
+      </notes>
+      <segment>
+        <source>Computed by <ph id="0" equiv="APP" disp="{{
+                  appName // i18n(ph=&quot;app&quot;)
+                }}"/>: <ph id="1" equiv="FORMULA" disp="{{
+                  option()?.indicator?.formula // i18n(ph=&quot;formula&quot;)
+                }}"/></source>
+        <target>Calculat de <ph id="0" equiv="APP"/>: <ph id="1" equiv="FORMULA"/></target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.sum">
+      <notes>
+        <note category="description">In a value&apos;s details, a value the app added up from smaller areas; APP the app&apos;s
+                  name</note>
+      </notes>
+      <segment>
+        <source>Computed by <ph id="0" equiv="APP" disp="{{
+                  appName // i18n(ph=&quot;app&quot;)
+                }}"/> by adding up the values of the smaller areas inside the place</source>
+        <target>Calculat de <ph id="0" equiv="APP"/> prin adunarea valorilor zonelor mai mici din interiorul locului</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.value.source">
+      <notes>
+        <note category="description">In a value&apos;s details, a value the source published as it
+                  is</note>
+      </notes>
+      <segment>
+        <source>Published by the source</source>
+        <target>Publicată de sursă</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.meaning.heading">
+      <notes>
+        <note category="description">Heading of the second part of a value&apos;s details: what the indicator
+          measures</note>
+      </notes>
+      <segment>
+        <source>What it measures</source>
+        <target>Ce măsoară</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.meaning.notes">
+      <notes>
+        <note category="description">In a value&apos;s details, heading of the dataset&apos;s notes</note>
+      </notes>
+      <segment>
+        <source> Notes on the dataset </source>
+        <target>Note despre setul de date</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.meaning.detailsFailed">
+      <notes>
+        <note category="description">In a value&apos;s details, when the dataset&apos;s notes and source pages could not be
+          loaded</note>
+      </notes>
+      <segment>
+        <source> The dataset&apos;s notes and source pages could not be loaded. </source>
+        <target>Notele și paginile sursă ale setului de date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.heading">
+      <notes>
+        <note category="description">Heading of the part of a value&apos;s details that lists the things a count is made of,
+            e.g. which museums</note>
+      </notes>
+      <segment>
+        <source>Which ones</source>
+        <target>Care anume</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.totals">
+      <notes>
+        <note category="description">In a value&apos;s details, a count with no list of the things it counts (the source gives only
+              totals, or Locatrix shows only totals)</note>
+      </notes>
+      <segment>
+        <source>Only the total for each place is published here, not a list of what it counts.</source>
+        <target>Aici se publică doar totalul pentru fiecare loc, nu o listă cu ceea ce numără.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.failed">
+      <notes>
+        <note category="description">Error in a value&apos;s details when the list behind a count fails to load</note>
+      </notes>
+      <segment>
+        <source>The list could not be loaded.</source>
+        <target>Lista nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.heading">
+      <notes>
+        <note category="description">Heading of the last part of a value&apos;s details: its sources</note>
+      </notes>
+      <segment>
+        <source>Sources</source>
+        <target>Surse</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.licence">
+      <notes>
+        <note category="description">In a value&apos;s details, before a source&apos;s licence</note>
+      </notes>
+      <segment>
+        <source>Licence:</source>
+        <target>Licență:</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.about">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the source&apos;s entry on the About
+                page</note>
+      </notes>
+      <segment>
+        <source>About this source</source>
+        <target>Despre această sursă</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.datasetLicence">
+      <notes>
+        <note category="description">In a value&apos;s details, the dataset&apos;s own licence (OpenStreetMap data,
+            ODbL)</note>
+      </notes>
+      <segment>
+        <source>The dataset&apos;s own licence:</source>
+        <target>Licența proprie a setului de date:</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.table">
+      <notes>
+        <note category="description">In a value&apos;s details, the source&apos;s own table the value comes
+              from</note>
+      </notes>
+      <segment>
+        <source> Source table </source>
+        <target>Tabelul sursei</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.urls">
+      <notes>
+        <note category="description">In a value&apos;s details, the source pages the dataset was read
+              from</note>
+      </notes>
+      <segment>
+        <source> Read from </source>
+        <target>Preluat din</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.moreUrls">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the rest of the dataset&apos;s source pages; COUNT how
+                  many more</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ moreUrls() }}"/> more on the dataset page</source>
+        <target>Încă <ph id="0" equiv="INTERPOLATION"/> pe pagina setului de date</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.retrieved">
+      <notes>
+        <note category="description">In a value&apos;s details, when the source was downloaded</note>
+      </notes>
+      <segment>
+        <source> Retrieved </source>
+        <target>Preluat la</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.updated">
+      <notes>
+        <note category="description">In a value&apos;s details, when the source last changed its
+              data</note>
+      </notes>
+      <segment>
+        <source> Source last updated </source>
+        <target>Ultima actualizare la sursă</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.version">
+      <notes>
+        <note category="description">In a value&apos;s details, the version of the published dataset</note>
+      </notes>
+      <segment>
+        <source> Dataset version </source>
+        <target>Versiunea setului de date</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.onward">
+      <notes>
+        <note category="description">Accessible name of the links at the end of a value&apos;s details</note>
+      </notes>
+      <segment>
+        <source>More about this value</source>
+        <target>Mai multe despre această valoare</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.datasetPage">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source>Dataset page</source>
+        <target>Pagina setului de date</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.overTime">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the place&apos;s values over time in
+            Analytics</note>
+      </notes>
+      <segment>
+        <source>Over time</source>
+        <target>În timp</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.download">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the dataset page&apos;s downloads (CSV,
+            JSON)</note>
+      </notes>
+      <segment>
+        <source>Download the data (CSV)</source>
+        <target>Descărcați datele (CSV)</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.dialog.title">
+      <notes>
+        <note category="description">Title of a value&apos;s details dialog; INDICATOR e.g. Museums, PLACE the place, PERIOD e.g. 2025</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="place" disp="place"/>, <ph id="2" equiv="period" disp="period"/></source>
+        <target><ph id="0" equiv="indicator"/> în <ph id="1" equiv="place"/>, <ph id="2" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.ownWeighted">
+      <notes>
+        <note category="description">In a value&apos;s details, under Which ones, when each record adds more than one (rooms of hotels); RECORDS how many records, TOTAL what they add up to with its unit</note>
+      </notes>
+      <segment>
+        <source>Listed by the source here: <ph id="0" equiv="records" disp="records"/>; what each counts adds up to the value, <ph id="1" equiv="total" disp="total"/>.</source>
+        <target>Enumerate de sursă aici: <ph id="0" equiv="records"/>; cât numără fiecare se adună la valoare, <ph id="1" equiv="total"/>.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.own">
+      <notes>
+        <note category="description">In a value&apos;s details, under Which ones; RECORDS how many records, TOTAL the value with its unit</note>
+      </notes>
+      <segment>
+        <source>Listed by the source here: <ph id="0" equiv="records" disp="records"/>; the value is <ph id="1" equiv="total" disp="total"/>.</source>
+        <target>Enumerate de sursă aici: <ph id="0" equiv="records"/>; valoarea este <ph id="1" equiv="total"/>.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.totalOnly">
+      <notes>
+        <note category="description">In a value&apos;s details, under Which ones, when the value&apos;s source publishes only the count; SOURCE its name, VALUE the count with its unit, PERIOD e.g. 2026</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="source" disp="source"/> gives only the total for each place: <ph id="1" equiv="value" disp="value"/> (<ph id="2" equiv="period" disp="period"/>).</source>
+        <target><ph id="0" equiv="source"/> dă doar totalul pentru fiecare loc: <ph id="1" equiv="value"/> (<ph id="2" equiv="period"/>).</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.relatedNone">
+      <notes>
+        <note category="description">In a value&apos;s details, under Which ones, when another source&apos;s register of the same things lists none in the place; REGISTER the other dataset and indicator</note>
+      </notes>
+      <segment>
+        <source>Another source&apos;s register, <ph id="0" equiv="register" disp="register"/>, lists none here.</source>
+        <target>Registrul altei surse, <ph id="0" equiv="register"/>, nu enumeră niciunul aici.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.related">
+      <notes>
+        <note category="description">In a value&apos;s details, under Which ones, another source&apos;s register of the same kind of things; REGISTER the other dataset and indicator, COUNT its count with its unit, PERIOD e.g. 2026</note>
+      </notes>
+      <segment>
+        <source>Another source&apos;s register, <ph id="0" equiv="register" disp="register"/>, lists <ph id="1" equiv="count" disp="count"/> here (<ph id="2" equiv="period" disp="otherPeriod"/>). The two sources count in their own ways, so the numbers need not match.</source>
+        <target>Registrul altei surse, <ph id="0" equiv="register"/>, enumeră aici <ph id="1" equiv="count"/> (<ph id="2" equiv="period"/>). Cele două surse numără fiecare în felul ei, deci numerele pot să difere.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.dialog.close">
+      <notes>
+        <note category="description">Accessible name of the button that closes a value&apos;s details</note>
+      </notes>
+      <segment>
+        <source>Close</source>
+        <target>Închideți</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.openTable">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the source&apos;s own table the value comes from; CODE e.g. TUR101C</note>
+      </notes>
+      <segment>
+        <source>Open the source table <ph id="0" equiv="code" disp="code"/></source>
+        <target>Deschideți tabelul sursei <ph id="0" equiv="code"/></target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.direction.higher">
+      <notes>
+        <note category="description">In a value&apos;s details, what the indicator&apos;s direction is</note>
+      </notes>
+      <segment>
+        <source>Higher is better.</source>
+        <target>O valoare mai mare este mai bună.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.direction.lower">
+      <notes>
+        <note category="description">In a value&apos;s details, what the indicator&apos;s direction is</note>
+      </notes>
+      <segment>
+        <source>Lower is better.</source>
+        <target>O valoare mai mică este mai bună.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.direction.none">
+      <notes>
+        <note category="description">In a value&apos;s details, for an indicator without a direction (ADR-0015)</note>
+      </notes>
+      <segment>
+        <source>Neither side is better: a higher value is only higher.</source>
+        <target>Nicio parte nu este mai bună: o valoare mai mare este doar mai mare.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

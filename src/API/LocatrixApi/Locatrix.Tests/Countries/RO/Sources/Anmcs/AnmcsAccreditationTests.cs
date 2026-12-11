@@ -90,6 +90,64 @@ public class AnmcsAccreditationTests
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.Contains("3:", StringComparison.Ordinal));
     }
 
+    // Real rows of "Acreditarea unitatilor sanitare cu paturi decembrie 2020" (read 2026-12-11; e-mail cells cut): every
+    // column the list behind a count reads, a private company with "privat" as its authority.
+    private const string List2020 = """
+        Nr. Crt.|Nume|Cod A.N.M.C.S.|Judet|Clasificare|TIP USP (în funcție de specificul patologiei tratate)|TIP USP (în funcție de regimul proprietății)|Adresa completa a sediului principal|Site oficial|Autoritatea tutelara|Acreditare ciclul I|Acreditare ciclul II
+        3|SPITALUL CLINIC NICOLAE MALAXA|A003|București|III|general|public|Sos. Vergului, Nr.12, Sector 2,BUCURESTI|www.spitalmalaxa.ro|ASSMB|Acreditat|În proces de evaluare
+        19|S.C. CENTRUL MEDICAL UNIREA SRL|A019|București|Neclasificat|specialitate|privat|STR. CONSTANTIN DOBROGEANU GHEREA NR. 85, SECTOR 1|https://www.reginamaria.ro/spitale/spitalul-baneasa|privat|Acreditat|Categoria II Acreditat cu recomandări
+        24|SPITAL MUNICIPAL BLAJ|A024|Alba|IV|general|public|STR. POET ANDREI MUREŞANU, NR. 16, BLAJ, JUD. ALBA, 515400|www.spitalblaj.ro|UAT Municipiul Blaj|Acreditat|În proces de evaluare
+        48|SC CMC PRAXIS SRL|A054|Alba|V|general|privat|STR. TULNICULUI, NR. 24, LOC. ALBA IULIA, JUD. ALBA|www.doctorcibu.ro|privat|Acreditat|Categoria V Decizie de prelungire a procesului de acreditare
+        """;
+
+    [Fact]
+    public void Lists_the_hospitals_behind_every_count_and_they_add_up_to_it()
+    {
+        var context = CountyFixtures.Context();
+        var items = new List<Locatrix.Domain.Items.ItemEntry>();
+
+        var observations = AnmcsAccreditationBuilder.ReadList(CountyFixtures.Rows(List2020), "2020", context, items);
+
+        foreach (var entry in items)
+        {
+            Assert.Equal(CountyFixtures.Value(observations, entry.Indicator, entry.Place, entry.Period), entry.Items.Count);
+        }
+
+        Assert.Equal(observations.Count(o => o.GeoId != "RO" && o.Value > 0), items.Count);
+        var blaj = Assert.Single(items.Single(e => e.Indicator == "hospitals_in_accreditation" && e.Place == "RO121").Items);
+        Assert.Equal("SPITAL MUNICIPAL BLAJ", blaj.Name);
+        Assert.Equal("A024", blaj.Ref);
+        Assert.Equal("În proces de evaluare", blaj.Fields!["status"]);
+        Assert.Equal("general", blaj.Fields["kind"]);
+        Assert.Equal("UAT Municipiul Blaj", blaj.Fields["operator"]);
+        Assert.Equal("www.spitalblaj.ro", blaj.Fields["website"]);
+        Assert.Equal("STR. POET ANDREI MUREŞANU, NR. 16, BLAJ, JUD. ALBA, 515400", blaj.Fields["address"]);
+        var unirea = Assert.Single(items.Single(e => e.Indicator == "hospitals_category_ii" && e.Place == "RO321").Items);
+        Assert.Equal("Categoria II Acreditat cu recomandări", unirea.Fields!["category"]);
+        Assert.False(unirea.Fields.ContainsKey("operator")); // "privat": no owner is shown
+        Assert.Same(unirea, Assert.Single(items.Single(e => e.Indicator == "hospitals_with_category" && e.Place == "RO321").Items));
+        Assert.Null(items.Single(e => e.Indicator == "hospitals_in_accreditation" && e.Place == "RO321").Items[0].Fields!.GetValueOrDefault("operator")); // "ASSMB" is not spelt out
+    }
+
+    [Fact]
+    public void Lists_the_2023_2025_layout_with_the_period_of_the_category()
+    {
+        var context = CountyFixtures.Context();
+        var items = new List<Locatrix.Domain.Items.ItemEntry>();
+        const string rows = """
+            Nr.crt.|Denumirea unității sanitare cu paturi|Județul|Hotărârea Colegiului director|Ordinul de încadrare|Categoria de acreditare|Situția criteriilor||||Perioada de încadrare în categoria de acreditare (reîncadrarea se face în funcție de nivelul de îndeplinire a graficului de remediere a neconformităților)
+            93|SPITALUL JUDEȚEAN DE URGENȚĂ ALBA IULIA|ALBA |12/31.07.2024|250/06.08.2024|III - ACREDITAT CU REZERVE|88.41%|13.99%|Există,  24 luni|0|06.08.2024-05.08.2029
+            """;
+
+        AnmcsAccreditationBuilder.ReadList(CountyFixtures.Rows(rows), "2025", context, items);
+
+        var hospital = Assert.Single(items.Single(e => e.Indicator == "hospitals_category_iii").Items);
+        Assert.Equal("SPITALUL JUDEȚEAN DE URGENȚĂ ALBA IULIA", hospital.Name);
+        Assert.Equal("III - ACREDITAT CU REZERVE", hospital.Fields!["category"]);
+        Assert.Equal("06.08.2024-05.08.2029", hospital.Fields["period"]);
+        Assert.Null(hospital.Ref);
+    }
+
     [Theory]
     [InlineData("Categoria II Acreditat cu recomandări", AnmcsAccreditationBuilder.StatusKind.Category, 2, false)]
     [InlineData("Categoria VI Neacreditat", AnmcsAccreditationBuilder.StatusKind.Category, 6, false)]

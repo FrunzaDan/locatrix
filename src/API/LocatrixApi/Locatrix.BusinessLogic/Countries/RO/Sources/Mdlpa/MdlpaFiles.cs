@@ -11,11 +11,18 @@ public enum MdlpaBeneficiaryKind
     Other,
 }
 
-/// <summary>One objective of an allocation list (Anghel Saligny, PNDL I/II): its UAT as written, its type, and the lei.</summary>
-public sealed record MdlpaListRow(string Name, string Type, double Lei);
+/// <summary>
+/// One objective of an allocation list (Anghel Saligny, PNDL I/II): its UAT as written, its type, the lei, the objective's
+/// title as published ("" when the sheet has no title column) and the list's own id of it (Anghel Saligny's "ID"; null in
+/// PNDL's lists).
+/// </summary>
+public sealed record MdlpaListRow(string Name, string Type, double Lei, string Title = "", string? Id = null);
 
-/// <summary>One county sheet of an allocation list: the county as the sheet names it, its objectives and the sheet's own total.</summary>
-public sealed record MdlpaListSheet(string Sheet, string CountyLabel, IReadOnlyList<MdlpaListRow> Rows, double? Total, int Invalid);
+/// <summary>
+/// One county sheet of an allocation list: the county as the sheet names it, its objectives and the sheet's own total, and
+/// the years its lei column names ("2022-2028" in "Sume alocate de la bugetul de stat 2022-2028 (lei)"), null when none.
+/// </summary>
+public sealed record MdlpaListSheet(string Sheet, string CountyLabel, IReadOnlyList<MdlpaListRow> Rows, double? Total, int Invalid, string? Years = null);
 
 /// <summary>One payment of a payment list: beneficiary, county as written (or carried down), lei, payment date, request id.</summary>
 public sealed record MdlpaPaymentRow(string Beneficiary, string CountyLabel, double Lei, DateOnly? Date, string? RequestId);
@@ -222,7 +229,8 @@ public static partial class MdlpaFiles
 
     /// <summary>
     /// Reads one sheet of an allocation list: the header row ("U.A.T." or "Denumirea unității administrativ-teritoriale",
-    /// an optional "Tip U.A.T." and the lei column "…aloca…"), the county from the title above it or the "Total județ"
+    /// an optional "Tip U.A.T.", the objective's title "Denumire(a) obiectiv(ului) de investiții", Anghel Saligny's "ID" and
+    /// the lei column "…aloca…", whose years are the list's), the county from the title above it or the "Total județ"
     /// row, every numbered row as an objective and the "TOTAL" row as the sheet's own total. Null when the sheet has no
     /// such header.
     /// </summary>
@@ -230,7 +238,8 @@ public static partial class MdlpaFiles
     {
         ArgumentNullException.ThrowIfNull(rows);
         var header = -1;
-        int name = -1, type = -1, lei = -1;
+        int name = -1, type = -1, lei = -1, title = -1, id = -1;
+        string? years = null;
         for (var r = 0; r < rows.Count && header < 0; r++)
         {
             var keys = rows[r].Select(NameNormalizer.Key).ToArray();
@@ -242,6 +251,10 @@ public static partial class MdlpaFiles
                 name = n;
                 lei = v;
                 type = Array.FindIndex(keys, k => k.StartsWith("TIP U A T", StringComparison.Ordinal) || k == "TIP UAT");
+                title = Array.FindIndex(keys, k => k.StartsWith("DENUMIRE", StringComparison.Ordinal) && k.Contains("OBIECTIV", StringComparison.Ordinal));
+                id = Array.FindIndex(keys, k => k is "ID" or "I D");
+                var span = YearsRegex().Match(rows[r][v]);
+                years = span.Success ? $"{span.Groups["from"].Value}-{span.Groups["to"].Value}" : null;
             }
         }
 
@@ -294,10 +307,10 @@ public static partial class MdlpaFiles
                 continue;
             }
 
-            objectives.Add(new MdlpaListRow(Cell(name), Cell(type), amount));
+            objectives.Add(new MdlpaListRow(Cell(name), Cell(type), amount, Cell(title), Cell(id) is { Length: > 0 } listId ? listId : null));
         }
 
-        return new MdlpaListSheet(sheetName, county.Length > 0 ? county : CountyLabel(sheetName), objectives, total, invalid);
+        return new MdlpaListSheet(sheetName, county.Length > 0 ? county : CountyLabel(sheetName), objectives, total, invalid, years);
     }
 
     /// <summary>
@@ -510,4 +523,7 @@ public static partial class MdlpaFiles
 
     [GeneratedRegex(@"^(?:\D*\s)?(?<d>\d{1,2})\s(?<m>\d{1,2})(?:\s(?<y>20\d\d))?(?:\s|$)", RegexOptions.CultureInvariant)]
     private static partial Regex NumericDateRegex();
+
+    [GeneratedRegex(@"(?<from>(?:19|20)\d\d)\s*[-–]\s*(?<to>(?:19|20)\d\d)", RegexOptions.CultureInvariant)]
+    private static partial Regex YearsRegex();
 }

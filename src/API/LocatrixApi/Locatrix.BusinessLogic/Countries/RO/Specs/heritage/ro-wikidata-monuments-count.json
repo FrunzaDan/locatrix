@@ -24,6 +24,7 @@
     "en": "none recorded on Wikidata",
     "ro": "niciunul înregistrat pe Wikidata"
   },
+  "items": { "name": true, "url": "wikidata" },
   "indicators": [
     {
       "id": "monuments_on_wikidata",

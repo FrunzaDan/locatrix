@@ -18,7 +18,7 @@ import { PlaceStore } from '../../../core/stores/place-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { GeoEntity } from '../../../interfaces/geography';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
-import { compareLink, placeLink } from '../../../shared/url/app-links';
+import { compareLink, comparePlacesLink, placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { fingerprint } from '../overview/place-overview';
@@ -172,6 +172,11 @@ export class VersusPanelComponent {
     const ref = analyticsIndicator(this.categories());
     const o = this.other();
     return ref && o ? compareLink(ref, [this.place().id, o.id]) : null;
+  });
+  /** The Compare page with both places, where a third can be added. */
+  protected readonly comparePage = computed(() => {
+    const o = this.other();
+    return o ? comparePlacesLink([this.place().id, o.id]) : null;
   });
   /** B's page with A beside it. */
   protected readonly swapLink = computed(() => {

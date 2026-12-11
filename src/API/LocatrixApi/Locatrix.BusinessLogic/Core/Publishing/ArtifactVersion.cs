@@ -21,11 +21,17 @@ public static class ArtifactVersion
     /// A dataset's hash: the credits and then the rows, each as compact JSON (ADR-0009; credits since the ADR-0025
     /// amendment of 2026-12-04). How the rows are split into files plays no part.
     /// </summary>
-    public static string ContentHash(ArtifactCredits credits, IReadOnlyList<object?[]> rows)
+    /// <param name="items">The dataset's records as compact JSON (ADR-0083), appended when it has any; null keeps the hash it had without them.</param>
+    public static string ContentHash(ArtifactCredits credits, IReadOnlyList<object?[]> rows, byte[]? items = null)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(credits, PublishedJson.Compact));
         sha.AppendData(JsonSerializer.SerializeToUtf8Bytes(rows, PublishedJson.Compact));
+        if (items is not null)
+        {
+            sha.AppendData(items);
+        }
+
         return Short(sha);
     }
 

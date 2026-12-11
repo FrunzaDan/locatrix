@@ -1,0 +1,320 @@
+<lx-page-header
+  title="Compare places"
+  i18n-title="Title of the page that shows up to three places side by side@@comparePage.page.title"
+  subtitle="Up to three places of one level side by side: every published value, its period and its rank."
+  i18n-subtitle="
+    Subtitle of the page that shows up to three places side by side@@comparePage.page.subtitle"
+  icon="compare_arrows"
+/>
+
+<lx-link-notice [notices]="notices()" (dismissed)="notices.set([])" />
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="The catalog or the places could not be loaded."
+    i18n-message="
+      Error when the catalog or the places of the Compare page fail to load@@comparePage.page.failed"
+  />
+} @else if (!ready()) {
+  <lx-view-state skeleton="cards" />
+} @else {
+  <section
+    class="places"
+    aria-label="Places compared"
+    i18n-aria-label="
+      Accessible name of the list of places on the Compare page@@comparePage.places.label"
+  >
+    @for (h of heads(); track h.id) {
+      <article class="lx-card place" [attr.data-place]="h.id">
+        <span class="letter" aria-hidden="true">{{ h.letter }}</span>
+        <div class="who">
+          <a class="name" [routerLink]="placeLink(h.id).commands" [lxPlacePreview]="h.id">{{
+            h.name
+          }}</a>
+          <span class="lx-muted meta"
+            >{{ h.level }}
+            @if (h.parent; as parent) {
+              ·
+              <a [routerLink]="placeLink(parent.id).commands">{{ parent.name }}</a>
+            }
+          </span>
+          @if (h.failed) {
+            <span
+              class="failed"
+              i18n="
+                A place's file could not be loaded on the Compare page@@comparePage.place.failed"
+              >Its values could not be loaded.</span
+            >
+          }
+        </div>
+        <button
+          type="button"
+          mat-icon-button
+          class="remove"
+          [attr.aria-label]="removeLabel(h.name)"
+          [title]="removeLabel(h.name)"
+          (click)="remove(h.id)"
+        >
+          <lx-icon name="close" [size]="18" />
+        </button>
+      </article>
+    }
+    @if (chosen().length < max) {
+      <div class="lx-card add">
+        <lx-compare-picker
+          [levels]="pickerLevels()"
+          [exclude]="chosenIds()"
+          (picked)="add($event)"
+        />
+        @if (chosen().length === 0) {
+          <p
+            class="lx-muted hint"
+            i18n="
+              Under the place picker of the Compare page when no place is
+              chosen@@comparePage.page.empty"
+          >
+            Pick up to {{ max }} places of the same level, for example a town and the communes
+            around it.
+          </p>
+        } @else if (chosen().length === 1) {
+          <p
+            class="lx-muted hint"
+            i18n="
+              Under the place picker of the Compare page when one place is
+              chosen@@comparePage.page.one"
+          >
+            Add another place of the same level to compare.
+          </p>
+        }
+      </div>
+    }
+  </section>
+
+  @if (chosen().length > 0) {
+    @if (loading()) {
+      <lx-view-state skeleton="table" />
+    } @else {
+      <section
+        class="lx-card tools"
+        aria-label="Rows shown"
+        i18n-aria-label="
+          Accessible name of the filters of the Compare page's tables@@comparePage.tools.label"
+      >
+        <label class="filter">
+          <lx-icon name="search" [size]="18" />
+          <span
+            class="lx-visually-hidden"
+            i18n="
+              Label of the field that filters the Compare page's rows by
+              name@@comparePage.tools.filter"
+            >Filter values</span
+          >
+          <input
+            type="search"
+            autocomplete="off"
+            [value]="filter()"
+            (input)="onFilter($event)"
+            placeholder="Filter values by name…"
+            i18n-placeholder="
+              Placeholder of the field that filters the Compare page's rows by
+              name@@comparePage.tools.filterPlaceholder"
+            data-testid="compare-filter"
+          />
+        </label>
+        @if (chosen().length > 1) {
+          <mat-slide-toggle
+            [checked]="sharedOnly()"
+            (change)="sharedOnly.set($event.checked)"
+            i18n="
+              Toggle of the Compare page that keeps only the values every place
+              has@@comparePage.tools.shared"
+            >Only values every place has</mat-slide-toggle
+          >
+        }
+        <span class="actions">
+          <button
+            type="button"
+            mat-button
+            (click)="openAll(true)"
+            i18n="Button that opens every category of the Compare page@@comparePage.tools.openAll"
+          >
+            Open all
+          </button>
+          <button
+            type="button"
+            mat-button
+            (click)="openAll(false)"
+            i18n="Button that closes every category of the Compare page@@comparePage.tools.closeAll"
+          >
+            Close all
+          </button>
+        </span>
+        @if (chosen().length > 1) {
+          <p class="lx-muted summary">
+            {{ rowCountText() }}
+            @if (comparedTotal() > 0) {
+              {{ bestSummary(bestTotals(), comparedTotal()) }}.
+            }
+            <span i18n="How the Compare page compares, under its filters@@comparePage.tools.rule"
+              >Only published values and ranks are shown; a best rank is marked only where the
+              latest periods match and the source cites a better side.</span
+            >
+          </p>
+        }
+      </section>
+
+      @if (categories().length === 0) {
+        <lx-view-state
+          kind="empty"
+          message="No value matches."
+          i18n-message="
+            When no row of the Compare page matches the filters@@comparePage.page.noRows"
+        />
+      }
+
+      @for (c of categories(); track c.id) {
+        <section class="lx-card category" [attr.aria-labelledby]="'compare-cat-' + c.id">
+          <h2 class="cat-head">
+            <button
+              type="button"
+              [id]="'compare-cat-' + c.id"
+              [attr.aria-expanded]="isOpen(c.id)"
+              [attr.aria-controls]="'compare-body-' + c.id"
+              (click)="toggle(c.id)"
+            >
+              <lx-icon class="chevron" name="chevron_right" [size]="20" />
+              <lx-icon class="lx-head-icon" [name]="c.icon" [size]="20" />
+              <span class="cat-name">{{ c.name }}</span>
+              <span class="lx-muted cat-count">{{ c.rowCount }}</span>
+            </button>
+          </h2>
+          @if (chosen().length > 1 && c.compared > 0) {
+            <p class="lx-muted cat-best">{{ bestSummary(c.best, c.compared) }}</p>
+          }
+          @if (isOpen(c.id)) {
+            <div class="body" [id]="'compare-body-' + c.id">
+              @for (d of c.datasets; track d.dataset.id) {
+                <div class="dataset">
+                  <div class="dataset-head">
+                    <h3>
+                      <a [routerLink]="datasetLink(d.dataset.id).commands">{{ d.dataset.title }}</a>
+                    </h3>
+                    <lx-source-chip
+                      [sources]="sources().get(d.dataset.id) ?? []"
+                      [compact]="true"
+                    />
+                  </div>
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th
+                            scope="col"
+                            class="indicator-col"
+                            i18n="
+                              Column of the Compare page's tables that names the
+                              indicator@@comparePage.table.indicator"
+                          >
+                            Value
+                          </th>
+                          @for (h of heads(); track h.id) {
+                            <th scope="col">
+                              <span class="tag" aria-hidden="true">{{ h.letter }}</span>
+                              {{ h.name }}
+                            </th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (r of d.rows; track r.key) {
+                          <tr>
+                            <th scope="row" class="indicator-col">
+                              <span class="indicator">
+                                <a
+                                  [routerLink]="datasetLink(d.dataset.id, r.indicator.id).commands"
+                                  [fragment]="datasetLink(d.dataset.id, r.indicator.id).fragment"
+                                  >{{ r.indicator.name }}</a
+                                >
+                                @if (chosen().length > 1) {
+                                  <a
+                                    class="over-time"
+                                    [routerLink]="overTime(r).commands"
+                                    [queryParams]="overTime(r).queryParams"
+                                    [attr.aria-label]="overTimeLabel(r)"
+                                    [title]="overTimeLabel(r)"
+                                    ><lx-icon name="show_chart" [size]="16"
+                                  /></a>
+                                }
+                              </span>
+                              @if (r.kind) {
+                                <span class="kind">{{ r.kind }}</span>
+                              }
+                              @if (noteText(r.note); as note) {
+                                <span class="note">{{ note }}</span>
+                              }
+                            </th>
+                            @for (cell of r.cells; track $index; let i = $index) {
+                              <td [class.best]="cell?.best">
+                                @if (cell) {
+                                  <span class="value lx-num">{{ cell.value }}</span>
+                                  @if (cell.flag; as flag) {
+                                    <lx-value-flag [flag]="flag" />
+                                  }
+                                  @if (heads()[i]; as h) {
+                                    <lx-value-details
+                                      [datasetId]="d.dataset.id"
+                                      [indicatorId]="r.indicator.id"
+                                      [placeId]="h.id"
+                                      [placeName]="h.name"
+                                      [period]="cell.latest.period"
+                                      [value]="cell.latest.value"
+                                      [flag]="cell.latest.flag"
+                                    />
+                                  }
+                                  <span class="period">{{ cell.period }}</span>
+                                  @if (cell.rank) {
+                                    <span class="rank">{{ cell.rank }}</span>
+                                  }
+                                  @if (cell.best) {
+                                    <span
+                                      class="best-tag"
+                                      [title]="bestLabel(heads()[i]?.name ?? '')"
+                                    >
+                                      <lx-icon name="check_circle" [size]="14" />
+                                      <span
+                                        i18n="
+                                          Tag under the value with the best rank of the places
+                                          compared on the Compare page@@comparePage.cell.bestTag"
+                                        >Best of these</span
+                                      >
+                                    </span>
+                                  }
+                                } @else {
+                                  <span
+                                    class="lx-muted none"
+                                    i18n="
+                                      A place has no published value of the indicator, on the
+                                      Compare page@@comparePage.cell.none"
+                                    >No value</span
+                                  >
+                                }
+                              </td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+              @for (n of c.notes; track n) {
+                <p class="lx-muted cat-note">{{ n }}</p>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+  }
+}

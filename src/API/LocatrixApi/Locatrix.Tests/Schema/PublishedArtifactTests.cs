@@ -47,6 +47,7 @@ public partial class PublishedArtifactTests
         _ when ObservationsPath().IsMatch(relative) =>
             root?.TryGetProperty("parts", out _) == true ? ArtifactSchemas.ObservationsManifest : ArtifactSchemas.Observations,
         _ when YearPath().IsMatch(relative) => ArtifactSchemas.ObservationsYear,
+        _ when ItemsPath().IsMatch(relative) => ArtifactSchemas.ItemsFile,
         _ when OverlayPath().IsMatch(relative) => ArtifactSchemas.OverlayFeatures,
         _ when PlacePath().IsMatch(relative) => ArtifactSchemas.Place,
         _ => throw new InvalidDataException($"{relative}: no artifact schema covers this file; add one to ArtifactSchemas (ADR-0033)."),
@@ -244,6 +245,9 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^datasets/[a-z0-9-]+/years/[0-9]{4}\.json$")]
     private static partial Regex YearPath();
+
+    [GeneratedRegex(@"^datasets/[a-z0-9-]+/items/[a-z0-9_]+\.[A-Za-z0-9_]+\.json$")]
+    private static partial Regex ItemsPath();
 
     [GeneratedRegex(@"^overlays/[a-z0-9-]+/features\.geojson$")]
     private static partial Regex OverlayPath();

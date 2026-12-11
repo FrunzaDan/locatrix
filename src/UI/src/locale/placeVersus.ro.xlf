@@ -333,5 +333,15 @@
         <target><ph id="0" equiv="high"/> are valoarea mai mare; <ph id="1" equiv="better"/> se clasează mai bine.</target>
       </segment>
     </unit>
+    <unit id="placeVersus.panel.comparePage">
+      <notes>
+        <note category="description">Link from the side-by-side tab to the Compare page with both places, where a third
+              can be added</note>
+      </notes>
+      <segment>
+        <source>Add a third place</source>
+        <target>Adăugați un al treilea loc</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

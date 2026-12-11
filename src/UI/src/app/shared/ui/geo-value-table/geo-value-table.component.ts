@@ -47,6 +47,7 @@ import {
   TablePaginatorIntl,
 } from '../../../core/i18n/paginator-intl';
 import { PlacePreviewDirective } from '../../place-preview/place-preview.directive';
+import { ValueDetailsButtonComponent } from '../../value-details/value-details-button.component';
 
 export interface GeoValueRow {
   readonly id: string;
@@ -61,6 +62,13 @@ export interface GeoValueRow {
   readonly flag2?: ValueFlag | null;
   /** A bivariate map's colour of the place: in words, in short ("high / low") and as the colour itself. */
   readonly colour?: BivariateColour | null;
+}
+
+/** What a table's "Details" buttons open (ADR-0084): the indicator and period of its published values. */
+export interface GeoValueDetails {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: string;
 }
 
 export interface BivariateColour {
@@ -95,6 +103,7 @@ export interface SecondValue {
     MatInput,
     IconComponent,
     RouterLink,
+    ValueDetailsButtonComponent,
     ValueFlagComponent,
   ],
   templateUrl: './geo-value-table.component.html',
@@ -152,6 +161,11 @@ export class GeoValueTableComponent {
    * plain number.
    */
   readonly traits = input<TraitsOf | null>(null);
+  /**
+   * The published values' indicator and period (ADR-0084): each value gets a "Details" button. Null (the default) when
+   * the values are computed (a value view, ADR-0030) or the table has no single indicator.
+   */
+  readonly details = input<GeoValueDetails | null>(null);
 
   readonly rowSelected = output<string>();
   /** The place whose row is under the pointer or holds focus (null when it leaves): the page outlines it on its map. */

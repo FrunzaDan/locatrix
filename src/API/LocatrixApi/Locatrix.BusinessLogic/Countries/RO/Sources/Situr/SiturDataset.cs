@@ -6,8 +6,11 @@ using Locatrix.Domain.Geography;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 
-/// <summary>An indicator counted from one SITUR list: the value a row adds (null: the row adds nothing to it).</summary>
-public sealed record SiturMeasure(IndicatorDefinition Indicator, SiturList List, Func<SiturRow, double?> Value);
+/// <summary>
+/// An indicator counted from one SITUR list: the value a row adds (null: the row adds nothing to it). When
+/// <paramref name="Itemised"/> the rows are published as the records behind the value (ADR-0083), each weighing what it adds.
+/// </summary>
+public sealed record SiturMeasure(IndicatorDefinition Indicator, SiturList List, Func<SiturRow, double?> Value, bool Itemised = false);
 
 /// <summary>A cell problem reported per list with its row count (never fixed, never spread): what it is and what it means.</summary>
 public sealed record SiturCellCheck(SiturList List, string What, Func<SiturRow, bool> IsProblem);
@@ -24,6 +27,13 @@ public sealed record SiturDataset(
 {
     /// <summary>The lists the measures read, each once, in measure order.</summary>
     public IReadOnlyList<SiturList> Lists => [.. Measures.Select(m => m.List).Distinct()];
+
+    /// <summary>This dataset with the records of the measures <paramref name="which"/> picks (by indicator id) published behind their counts.</summary>
+    public SiturDataset Itemise(Func<string, bool> which)
+    {
+        ArgumentNullException.ThrowIfNull(which);
+        return this with { Measures = [.. Measures.Select(m => which(m.Indicator.Id) ? m with { Itemised = true } : m)] };
+    }
 }
 
 /// <summary>
@@ -65,17 +75,20 @@ public static partial class SiturDatasets
         "County and national values are sums of the UAT values (derived by Locatrix), so they leave out the rows on no place.";
 
     private const string PrivacyNote =
-        "Only counts and sums per place are published: no unit's name, operator, e-mail, web address, registration, tax or authorisation number.";
+        "Only counts and sums per place are published: no unit's e-mail, web address, registration or tax number.";
 
-    public static readonly SiturDataset Accommodation = BuildAccommodation();
+    private const string RecordsNote =
+        "Each count lists the entries it counted (type, classification, address, locality, places, the certificate or licence number). A unit's name and operator are listed only when the operator's own name shows a company (S.R.L., S.A. and the like) or a public body or association and not a sole trader (P.F.A., I.I., I.F.), and the name is not only a given name; every other entry shows its type and address without a name.";
 
-    public static readonly SiturDataset FoodService = BuildFoodService();
+    public static readonly SiturDataset Accommodation = BuildAccommodation().Itemise(id => id != "accommodation_spaces");
 
-    public static readonly SiturDataset Agencies = BuildAgencies();
+    public static readonly SiturDataset FoodService = BuildFoodService().Itemise(_ => true);
 
-    public static readonly SiturDataset Delisted = BuildDelisted();
+    public static readonly SiturDataset Agencies = BuildAgencies().Itemise(_ => true);
 
-    public static readonly SiturDataset InformationCentres = new(
+    public static readonly SiturDataset Delisted = BuildDelisted().Itemise(_ => true);
+
+    public static readonly SiturDataset InformationCentres = new SiturDataset(
         "ro-situr-information-centres",
         "Tourist information centres (SITUR), per municipality (UAT)",
         "The national and local tourist information and promotion centres the tourism authority has accredited, counted per municipality, town and commune from the address in its list, with county and national sums.",
@@ -86,12 +99,12 @@ public static partial class SiturDatasets
             "Counts entries of the tourism authority's list of accredited centres per municipality (UAT). A value of 0 means the list has none there.",
             "Each centre is placed on a UAT from its address in the list (\"ALBA, Mun. Alba Iulia, Strada …\": the county, then the town or commune, then a locality when the address names one); addresses that name no UAT of their county are listed in the build report.",
             SumsNote,
-            "Only counts are published: no centre's name, administrator, address, telephone, e-mail or web address.",
-        ]);
+            "Each count lists the centres as the list names them, with the address and the certificate number; the administrator is listed only when it is a public body, a company or an association. No telephone, e-mail or web address is published.",
+        ]).Itemise(_ => true);
 
-    public static readonly SiturDataset SkiSlopes = BuildSkiSlopes();
+    public static readonly SiturDataset SkiSlopes = BuildSkiSlopes().Itemise(_ => true);
 
-    public static readonly SiturDataset Resorts = BuildResorts();
+    public static readonly SiturDataset Resorts = BuildResorts().Itemise(_ => true);
 
     public static readonly IReadOnlyList<SiturDataset> All = [Accommodation, FoodService, Agencies, Delisted, InformationCentres, SkiSlopes, Resorts];
 
@@ -186,6 +199,8 @@ public static partial class SiturDatasets
                 "INS's tourism statistics (TEMPO TUR101C) count units of at least 5 bed places existing in a year; the indicator of units with at least 5 bed places is the closest to it, and the two are compared per county in the two-source checks.",
                 PlacementNote,
                 SumsNote,
+                RecordsNote,
+                "Every count lists its units: the units of a type or a classification as one entry each, the bed places (in total and by type) weighing each unit's number of bed places; a unit without the number is not in that list. The spaces are counted from the same entries and not listed again (each unit's entry shows its spaces).",
                 PrivacyNote,
             ]);
     }
@@ -209,10 +224,11 @@ public static partial class SiturDatasets
             [
                 ClassifiedNote,
                 "Types are grouped by Locatrix from SITUR's \"Tip structură\": restaurants (every type starting with \"Restaurant\"), bars and cafés (day bar, night bar, snack bar, buffet bar, café-bar or café, club or disco bar) and the other types.",
-                "Seats (\"Nr. locuri\") are not published: most rows of the list give \"-\".",
+                "Seats (\"Nr. locuri\") are listed in the records as the register gives them; most rows give \"-\" and then show no seats.",
                 PlacementNote,
                 SumsNote,
-                PrivacyNote,
+                RecordsNote,
+                "Each count lists its units (type, classification, address, seats, the certificate number). Only the units' own lists are published: no e-mail, web address, registration or tax number.",
             ]);
     }
 
@@ -239,7 +255,8 @@ public static partial class SiturDatasets
                 "Agencies of the type \"Transfrontaliera\" (cross-border) are in the total only.",
                 PlacementNote,
                 SumsNote,
-                "Only counts are published: no agency's name, operator, address, tax or registration number, e-mail or web address.",
+                RecordsNote,
+                "Only the records and counts are published: no agency's tax or registration number, e-mail or web address.",
             ]);
     }
 
@@ -266,6 +283,7 @@ public static partial class SiturDatasets
                 "The lists give each entry's reason (\"Motivație\"), not published: struck-off entries (\"radiate\") mostly cite a request to strike off, withdrawn entries (\"retrase\") often cite an inspection report (\"PVCSC\").",
                 PlacementNote,
                 SumsNote,
+                RecordsNote,
                 PrivacyNote,
             ]);
     }
@@ -296,7 +314,7 @@ public static partial class SiturDatasets
                 "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the build report, never spread.",
                 "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres.",
                 SumsNote,
-                "Only counts and lengths are published: no slope's name, administrator or certificate.",
+                "Each count lists its slopes with the difficulty, the place and the length the list gives, the administrator when it is a company or a public body, and the certificate number; the length of a slope weighs its metres. A slope's name is listed only when its administrator is a company or a public body and the name is not only a given name.",
             ]);
     }
 
@@ -319,6 +337,7 @@ public static partial class SiturDatasets
                 "Counts entries of the tourism authority's list of localities certified as tourist resorts (SITUR) per municipality (UAT). A resort is a locality or an area of a municipality, so a municipality can have several (Mangalia has six) and most have none.",
                 "A resort is placed from its name and county: the municipality the name gives (\"Zona turistică a comunei Borș\", \"…, comuna Moroeni\"), else the resort's own name as a municipality or as a locality in SIRUTA (\"Eforie Nord\" is in Eforie; \"Neptun-Olimp\" is read as Neptun). Resorts whose name is neither are listed in the build report.",
                 "A row the list repeats with the same name, county and type is counted once; the build report names it.",
+                "Each count lists the resorts as the list names them, with their type (national or local interest).",
                 SumsNote,
             ]);
     }

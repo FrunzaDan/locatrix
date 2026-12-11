@@ -9,6 +9,7 @@ using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
@@ -54,7 +55,8 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
         var period = package.MetadataModified is { Length: >= 4 } modified ? modified[..4] : throw new InvalidDataException($"{PackageName} has no modification date.");
         var file = await context.Raw.GetAsync(SourceRegistry.PnrrChargers.Id, resource.Url, ct);
         var sheet = XlsReader.ReadSheets(file.ReadAllBytes())[0];
-        var observations = ReadSheet(sheet.Rows, period, context);
+        var items = new List<ItemEntry>();
+        var observations = ReadSheet(sheet.Rows, period, context, items);
 
         var draft = new DatasetDraft(
             DatasetId,
@@ -71,7 +73,7 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
                 "Counts, neither better nor worse.",
             ]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     /// <summary>The kind of a beneficiary row.</summary>
@@ -114,12 +116,16 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
     /// <summary>
     /// Matches every beneficiary row to a UAT of its county (names; Bucharest's sectors to the municipality) or to its county
     /// council, and returns the observations of both indicators. Reports every row that matches none, and compares the sums
-    /// with the file's county totals and grand total. Public for tests.
+    /// with the file's county totals and grand total. With <paramref name="items"/>, adds the records behind each UAT value
+    /// (ADR-0083): one per beneficiary row with stations, named as the file writes the beneficiary (the municipality, town or
+    /// commune itself, or a Bucharest sector) and weighted by its stations. A county council's stations are records at its county. Public for tests.
     /// </summary>
-    public static List<Observation> ReadSheet(IReadOnlyList<string[]> rows, string period, BuildContext context)
+    public static List<Observation> ReadSheet(IReadOnlyList<string[]> rows, string period, BuildContext context, List<ItemEntry>? items = null)
     {
         var uats = new Dictionary<string, double>(StringComparer.Ordinal);
+        var records = new SortedDictionary<string, List<CountedItem>>(StringComparer.Ordinal);
         var councils = new Dictionary<string, double>(StringComparer.Ordinal);
+        var councilRecords = new SortedDictionary<string, List<CountedItem>>(StringComparer.Ordinal);
         var otherByCounty = new Dictionary<string, double>(StringComparer.Ordinal);
         var totals = new Dictionary<string, double>(StringComparer.Ordinal);
         double? grand = null;
@@ -170,6 +176,16 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
                     councils[countyId] += stations;
                 }
 
+                if (stations > 0)
+                {
+                    if (!councilRecords.TryGetValue(countyId, out var councilList))
+                    {
+                        councilRecords[countyId] = councilList = [];
+                    }
+
+                    councilList.Add(new CountedItem(row.Beneficiary, Weight: stations == 1 ? null : stations));
+                }
+
                 continue;
             }
 
@@ -182,6 +198,15 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
             }
 
             uats[uat.Id] = uats.GetValueOrDefault(uat.Id) + stations;
+            if (stations > 0)
+            {
+                if (!records.TryGetValue(uat.Id, out var list))
+                {
+                    records[uat.Id] = list = [];
+                }
+
+                list.Add(new CountedItem(row.Beneficiary, Weight: stations == 1 ? null : stations));
+            }
         }
 
         if (zero > 0)
@@ -225,6 +250,12 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
         if (grand is { } g && Math.Abs(g - all) > 0.5)
         {
             context.Issues.Warning(IssueCodes.ValueOutOfRange, $"The file's grand total is {g:N0} stations; its rows add up to {all:N0}.", period);
+        }
+
+        if (items is not null)
+        {
+            items.AddRange(records.Select(r => new ItemEntry(Uat.Id, r.Key, period, r.Value)));
+            items.AddRange(councilRecords.Select(r => new ItemEntry(CountyCouncil.Id, r.Key, period, r.Value)));
         }
 
         return observations;

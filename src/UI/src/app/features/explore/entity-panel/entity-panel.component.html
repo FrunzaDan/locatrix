@@ -29,6 +29,18 @@
   @if (detail().flag; as flag) {
     <lx-value-flag [flag]="flag" />
   }
+  @if (indicator(); as ind) {
+    <lx-value-details
+      class="details"
+      [datasetId]="ind.datasetId"
+      [indicatorId]="ind.indicatorId"
+      [placeId]="detail().id"
+      [placeName]="detail().name"
+      [period]="period()"
+      [value]="published()?.value"
+      [flag]="published()?.flag"
+    />
+  }
 </div>
 @if (otherPeriod(); as other) {
   <p class="suggest">

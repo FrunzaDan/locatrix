@@ -1,0 +1,206 @@
+import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
+import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { Catalog, DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
+import { ItemsArtifact } from '../../interfaces/items';
+import { FakeDataSource, testDataset } from '../../testing/fake-data-source';
+import { placeCatalog } from '../../testing/place-fixture';
+import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { TEST_CONFIG } from '../../testing/fake-data-source';
+import { ValueDetailsData } from './value-details';
+import { ValueDetailsDialogComponent } from './value-details-dialog.component';
+
+const count = (over: Partial<IndicatorDefinition>): IndicatorDefinition => ({
+  id: 'units',
+  name: 'Units',
+  unit: 'units',
+  aggregation: 'sum',
+  decimals: 0,
+  derivedLevels: [],
+  ...over,
+});
+
+/** A register that lists its records (ADR-0083). */
+const register: DatasetInfo = testDataset({
+  id: 'xx-register',
+  title: 'Register of units',
+  indicators: [count({ id: 'listed', name: 'Listed units' })],
+  items: {
+    path: 'datasets/xx-register/items/',
+    indicators: ['listed'],
+    count: 3,
+    parts: { listed: ['XX'] },
+  },
+});
+/** Statistics that give only totals: one count with a related register, one with none, one with its table. */
+const totals: DatasetInfo = testDataset({
+  id: 'xx-totals',
+  title: 'Units by region',
+  indicators: [
+    count({
+      id: 'units',
+      listing: { related: { dataset: 'xx-register', indicator: 'listed' } },
+      table: { code: 'TUR101C', url: 'https://stats.example/TUR101C' },
+    }),
+    count({
+      id: 'beds',
+      name: 'Beds',
+      listing: {},
+      table: { code: 'TUR102C', url: 'https://stats.example/TUR102C' },
+    }),
+  ],
+});
+
+const FILE: ItemsArtifact = {
+  schemaVersion: 4,
+  datasetId: 'xx-register',
+  version: '20260101-abcdef12',
+  attribution: 'Source: Test office',
+  sources: [],
+  contents: [],
+  disclaimer: 'Test data.',
+  entries: [
+    {
+      indicator: 'listed',
+      place: 'XX1',
+      period: '2025',
+      items: [{ name: 'Hotel Nord' }, { name: 'Pensiunea Sud' }],
+    },
+    { indicator: 'listed', place: 'XX2', period: '2025', items: [{ name: 'Cabana' }] },
+  ],
+};
+
+class ItemsSource extends FakeDataSource {
+  override items(datasetId: string): Observable<ItemsArtifact> {
+    return datasetId === FILE.datasetId ? of(FILE) : throwError(() => new Error('none'));
+  }
+}
+
+function catalog(): Catalog {
+  const base = placeCatalog();
+  return { ...base, datasets: [...base.datasets, register, totals] };
+}
+
+async function open(data: ValueDetailsData) {
+  const cat = catalog();
+  TestBed.configureTestingModule({
+    imports: [ValueDetailsDialogComponent],
+    providers: [
+      { provide: APP_CONFIG, useValue: TEST_CONFIG },
+      { provide: LocatrixDataSource, useValue: new ItemsSource(cat) },
+      provideRouter([]),
+      { provide: DIALOG_DATA, useValue: data },
+      { provide: DialogRef, useValue: { close: vi.fn() } },
+    ],
+  });
+  TestBed.inject(GeographyStore);
+  const fixture = TestBed.createComponent(ValueDetailsDialogComponent);
+  for (let i = 0; i < 4; i++) {
+    await fixture.whenStable();
+  }
+  return fixture.nativeElement as HTMLElement;
+}
+
+const text = (el: Element | null | undefined) =>
+  (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+const testId = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`);
+
+describe('ValueDetailsDialogComponent (ADR-0084)', () => {
+  it('gives the value, its rank, who made it, what it measures and its sources', async () => {
+    const el = await open({
+      datasetId: 'xx-population',
+      indicatorId: 'population',
+      placeId: 'XX1',
+      period: '2024',
+      value: 100,
+    });
+    expect(text(el.querySelector('h2'))).toBe('Population in North, 2024');
+    expect(text(testId(el, 'value-details-value'))).toBe('100 people');
+    expect(text(testId(el, 'value-details-rank'))).toContain('of 2');
+    expect(text(testId(el, 'value-details-maker'))).toBe('Published by the source');
+    expect(el.textContent).toContain('Residents on 1 January.');
+    expect(text(testId(el, 'value-details-direction'))).toContain('Neither side is better');
+    // Not a count: no "Which ones".
+    expect(el.querySelector('#lx-value-details-which')).toBeNull();
+    const source = testId(el, 'value-details-source');
+    expect(text(source)).toContain('Test statistics');
+    expect(
+      source?.querySelector('a[href="https://creativecommons.org/licenses/by/4.0/"]'),
+    ).not.toBeNull();
+    const links = [...el.querySelectorAll('nav.onward a')].map((a) => a.getAttribute('href'));
+    expect(links[0]).toBe('/datasets/xx-population#indicator-population');
+    expect(links[1]).toContain('/analytics?tab=compare');
+    expect(links[1]).toContain('places=XX1');
+  });
+
+  it('shows another source’s register as that source’s, with both counts and periods', async () => {
+    const el = await open({
+      datasetId: 'xx-totals',
+      indicatorId: 'units',
+      placeId: 'XX1',
+      period: '2024',
+      value: 26,
+    });
+    const related = text(testId(el, 'value-details-related'));
+    expect(related).toContain(
+      'Test statistics gives only the total for each place: 26 units (2024).',
+    );
+    expect(related).toContain(
+      "Another source's register, Register of units: Listed units, lists 2 units here (2025).",
+    );
+    expect(
+      [...el.querySelectorAll('[data-testid="items-item"]')].map((i) =>
+        text(i.querySelector('.name')),
+      ),
+    ).toEqual(['Hotel Nord', 'Pensiunea Sud']);
+    expect(text(testId(el, 'value-details-table'))).toBe('TUR101C');
+    expect(testId(el, 'value-details-table')?.querySelector('a')?.getAttribute('href')).toBe(
+      'https://stats.example/TUR101C',
+    );
+  });
+
+  it('gathers a higher level’s register records from the places inside it', async () => {
+    const el = await open({
+      datasetId: 'xx-totals',
+      indicatorId: 'units',
+      placeId: 'XX',
+      period: '2025',
+      value: 40,
+    });
+    expect(text(testId(el, 'value-details-related'))).toContain('lists 3 units here (2025)');
+    expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(3);
+  });
+
+  it('says when the source gives only totals, with its table', async () => {
+    const el = await open({
+      datasetId: 'xx-totals',
+      indicatorId: 'beds',
+      placeId: 'XX1',
+      period: '2024',
+      value: 80,
+    });
+    const totalsPart = testId(el, 'value-details-totals');
+    expect(text(totalsPart)).toContain('Only the total for each place is published here');
+    expect(totalsPart?.querySelector('a')?.getAttribute('href')).toBe(
+      'https://stats.example/TUR102C',
+    );
+    expect(el.querySelector('lx-items-list')).toBeNull();
+  });
+
+  it('lists the dataset’s own records and says they make up the value', async () => {
+    const el = await open({
+      datasetId: 'xx-register',
+      indicatorId: 'listed',
+      placeId: 'XX1',
+      period: '2025',
+      value: 2,
+    });
+    expect(text(testId(el, 'value-details-summary'))).toBe(
+      'Listed by the source here: 2; the value is 2 units.',
+    );
+    expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(2);
+  });
+});

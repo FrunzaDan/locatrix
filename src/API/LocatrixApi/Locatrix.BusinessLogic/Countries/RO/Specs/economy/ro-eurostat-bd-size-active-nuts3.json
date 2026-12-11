@@ -47,7 +47,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "0",
@@ -65,7 +66,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "1-9",
@@ -83,7 +85,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "code": "GE10",
@@ -101,7 +104,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

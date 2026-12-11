@@ -7,6 +7,7 @@ using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
@@ -17,8 +18,9 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Cnas;
 /// one .xls (one .xlsx) per type of contract, dated in the resource name ("Contracte SPITAL 31.03.2026.xls", "Contracte
 /// farmacii 31.03.2024"), one row per contract: contract number, the provider's fiscal code, [type,] name, the house's code
 /// ("CAS-AB") [and name] (layouts verified 2026-12-04 for 31.03.2024, 31.03.2025, 31.03.2026). A provider is counted once
-/// per house and type by its fiscal code (pharmacies have one row per contract kind). Only the house code and the fiscal
-/// code are read: names, which for individual practices are doctors' names, are never read.
+/// per house and type by its fiscal code (pharmacies have one row per contract kind). For the list behind each count
+/// (ADR-0083) a provider's name is shown only when it is a legal entity's (<see cref="HealthProviderNames"/>): a practice
+/// named after its doctor is listed by its type alone, without its name or fiscal code.
 /// </summary>
 public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IRomaniaSpecific
 {
@@ -180,6 +182,9 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
         }
 
         var observations = Observations(lists, context);
+        var items = lists
+            .SelectMany(l => l.Value.Items.Select(c => new ItemEntry(l.Key.Indicator, c.Key, l.Key.Period, c.Value)))
+            .ToList();
         var draft = new DatasetDraft(
             DatasetId,
             "Health care providers under health insurance contract, by type and county (CNAS)",
@@ -193,10 +198,11 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
                 "These are providers (practices, companies, hospitals), not doctors: the doctors under contract are in ro-cnas-outpatient-doctors and ro-cnas-family-doctors.",
                 "A county missing from a national list has no provider of that type under contract (0). No sanatoria list was published for 2025.",
                 "The 2024 list named \"recuperare sanatorii\" holds outpatient rehabilitation providers (almost all of them are in the 2025 and 2026 outpatient rehabilitation lists); it is read as outpatient rehabilitation.",
-                "Lists published without a date (2022, 2023) are not used. Provider names are never read or published.",
+                "Lists published without a date (2022, 2023) are not used.",
+                "Each county's count lists its providers with the type the list gives (2025 and 2026). A provider's name and fiscal code are shown only for a legal entity (a company, hospital, institution or association, as its name shows); a practice named after its doctor, a sole trader or a civil medical company is listed without them.",
             ]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     /// <summary>Counties' values for every list read (0 for a county the list does not name), then the national sums.</summary>
@@ -263,10 +269,13 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
         return -1;
     }
 
-    /// <summary>The providers of one list per county (fiscal codes; never names).</summary>
+    /// <summary>The providers of one list per county: their fiscal codes, and one record each for the list behind the count.</summary>
     public sealed class ProviderList
     {
         public Dictionary<string, HashSet<string>> ByCounty { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>Per county, one record per fiscal code (its first row), in the list's order.</summary>
+        public Dictionary<string, List<CountedItem>> Items { get; } = new(StringComparer.Ordinal);
 
         public bool SameProviders(ProviderList other) =>
             ByCounty.Count == other.ByCounty.Count
@@ -289,6 +298,8 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
         var fiscal = columns.IndexOf("COD FISCAL FURNIZOR");
         var house = columns.IndexOf("COD CAS");
         var houseName = columns.IndexOf("NUME CAS");
+        var providerName = columns.IndexOf("NUME FURNIZOR");
+        var providerType = columns.IndexOf("TIP FURNIZOR");
         if (fiscal < 0 || house < 0)
         {
             throw new InvalidDataException($"Provider list {context}: columns 'Cod fiscal furnizor' / 'Cod CAS' not found.");
@@ -326,7 +337,11 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
                 CheckHouseName(build, Cell(houseName), geoId, code, context);
             }
 
-            (list.ByCounty.TryGetValue(geoId, out var set) ? set : list.ByCounty[geoId] = new HashSet<string>(StringComparer.Ordinal)).Add(Cell(fiscal));
+            if ((list.ByCounty.TryGetValue(geoId, out var set) ? set : list.ByCounty[geoId] = new HashSet<string>(StringComparer.Ordinal)).Add(Cell(fiscal)))
+            {
+                (list.Items.TryGetValue(geoId, out var records) ? records : list.Items[geoId] = [])
+                    .Add(Item(Cell(providerName), Cell(providerType), Cell(fiscal)));
+            }
         }
 
         if (blank > 0)
@@ -340,6 +355,17 @@ public sealed partial class CnasContractedProvidersBuilder : IDatasetBuilder, IR
         }
 
         return list;
+    }
+
+    /// <summary>
+    /// A provider as the list behind a count shows it: its type as the list writes it ("Spital", "Farmacie"); its name and
+    /// fiscal code (<c>Ref</c>) only when the name is a legal entity's (<see cref="HealthProviderNames"/>).
+    /// </summary>
+    public static CountedItem Item(string? name, string? type, string? fiscalCode)
+    {
+        var shown = HealthProviderNames.Published(name);
+        var fields = string.IsNullOrWhiteSpace(type) ? null : new Dictionary<string, string>(StringComparer.Ordinal) { [ItemFields.Kind] = type.Trim() };
+        return new CountedItem(shown, fields, Ref: shown is not null && !string.IsNullOrWhiteSpace(fiscalCode) ? fiscalCode.Trim() : null);
     }
 
     /// <summary>Warns when a house's name ("CAS  Caras Severin", "CAS M Bucuresti", "CASA DE ASIGURARI DE SANATATE ARAD") names another county than its code.</summary>

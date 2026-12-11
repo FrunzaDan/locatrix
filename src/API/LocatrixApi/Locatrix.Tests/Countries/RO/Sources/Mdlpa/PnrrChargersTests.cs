@@ -1,5 +1,9 @@
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 using Locatrix.Domain.Build;
+using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Sources.Ckan;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Mdlpa;
@@ -51,6 +55,31 @@ public class PnrrChargersTests
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueOutOfRange && i.Message.Contains("Alba", StringComparison.Ordinal));
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueOutOfRange && i.Message.Contains("grand total", StringComparison.Ordinal));
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.ValueOutOfRange && i.Message.Contains("București", StringComparison.Ordinal) && i.Message.Contains("298", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Gives_a_record_per_beneficiary_with_stations_weighted_by_them__and_a_county_council_s_at_its_county()
+    {
+        var context = CountyFixtures.Context();
+        var items = new List<ItemEntry>();
+
+        var observations = PnrrChargersBuilder.ReadSheet(CountyFixtures.Rows(Sheet), "2024", context, items);
+
+        // Bucharest: the municipality's row and sector 1's; sector 5 has 0 stations and no record.
+        var bucharest = Assert.Single(items, e => e.Place == "RO_179132");
+        Assert.Equal(["BUCUREȘTI", "SECTORUL 1"], bucharest.Items.Select(i => i.Name));
+        Assert.Equal([220d, 31d], bucharest.Items.Select(i => i.Weight!.Value));
+        Assert.Equal(4, items.Count);
+        Assert.Equal(3, items.Count(e => e.Indicator == "pnrr_ev_stations"));
+        var council = Assert.Single(items, e => e.Indicator == "pnrr_ev_stations_county_council");
+        Assert.Equal("RO121", council.Place);
+        Assert.Equal("Județul ALBA prin Consiliul Județean ALBA", Assert.Single(council.Items).Name);
+        Assert.Equal(2, council.Items[0].Weight);
+
+        var draft = new DatasetDraft("ro-pnrr-ev-chargers", "Test", "", Categories.PublicMoney, [], [], TemporalResolution.Snapshot, "",
+            [PnrrChargersBuilder.Uat, PnrrChargersBuilder.CountyCouncil], [], DateTimeOffset.UnixEpoch, null, []);
+        Assert.NotNull(ItemsWriter.Check(draft, observations, items, context.Geography, context.Issues));
+        Assert.DoesNotContain(context.Issues.Issues, i => i.Code == IssueCodes.ItemsMismatch);
     }
 
     [Theory]

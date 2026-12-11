@@ -49,6 +49,7 @@
     "Only rows of type \"Unitate de învățământ\" are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.": "Sunt numărate doar rândurile de tipul „Unitate de învățământ”; cluburile, cluburile sportive, inspectoratele, casele corpului didactic și centrele de resurse nu sunt numărate.",
     "Units are mapped to their UAT through the SIRUTA code of their locality.": "Unitățile sunt atribuite UAT-ului lor prin codul SIRUTA al localității.",
     "A UAT with no unit in the register has the value 0.": "Un UAT fără nicio unitate în registru are valoarea 0.",
+    "Each count lists its units as the network names them, with the legal entity (\"PJ\") an attached structure (\"AR\") belongs to, its status, form of ownership, locality and street address; telephone, fax and e-mail are not published.": "Fiecare număr își listează unitățile așa cum le numește rețeaua, cu persoana juridică („PJ”) căreia îi aparține o structură arondată („AR”), statutul, forma de proprietate, localitatea și adresa; telefonul, faxul și e-mailul nu sunt publicate.",
     "Education units": "Unități de învățământ",
     "Schools, kindergartens, high schools and other education units in the school network, including structures attached to another school (public and private).": "Școlile, grădinițele, liceele și celelalte unități de învățământ din rețeaua școlară, inclusiv structurile arondate altei școli (publice și private).",
     "Education units with legal personality": "Unități de învățământ cu personalitate juridică",

@@ -5,6 +5,7 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Tests.Common;
 using NetTopologySuite.Geometries;
 
@@ -164,8 +165,8 @@ public class RanSitesTests
 
         var counts = RanSitesPerUatBuilder.Place(sites, context);
 
-        Assert.Equal(2, counts["RO_179132"]);
-        Assert.Equal(1, counts["RO_1213"]);
+        Assert.Equal(2, counts["RO_179132"].Count);
+        Assert.Single(counts["RO_1213"]);
         Assert.Equal(2, counts.Count);
         Assert.Contains(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.StartsWith("1 of 5 records have no SIRUTA code", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("999999 (1)", StringComparison.Ordinal));
@@ -174,4 +175,24 @@ public class RanSitesTests
 
     private static RanSite Site(string code, string? siruta) =>
         new(code, null, null, null, null, null, null, null, null, null, null, null, null, siruta);
+
+    [Fact]
+    public void A_site_becomes_a_record_with_its_name_type_period_locality_and_ran_link()
+    {
+        var cefa = Sites()[0] with { Siruta = "179132" };
+
+        var item = RanSitesPerUatBuilder.Item(cefa);
+
+        Assert.Equal("Situl arheologic de la Cefa - La Pădure", item.Name);
+        Assert.Equal("28255.01", item.Ref);
+        Assert.Equal("https://ran.cimec.ro/?codran=28255.01", item.Url);
+        Assert.Equal("locuire; necropolă", item.Fields![ItemFields.Kind]);
+        Assert.Equal("Epoca medievală; sec. XI-XIII", item.Fields[ItemFields.Period]);
+        Assert.Equal("Cefa", item.Fields[ItemFields.Locality]);
+
+        var bare = RanSitesPerUatBuilder.Item(Site("9.01", "1213"));
+        Assert.Null(bare.Name);
+        Assert.Null(bare.Fields);
+        Assert.Equal("https://ran.cimec.ro/?codran=9.01", bare.Url);
+    }
 }

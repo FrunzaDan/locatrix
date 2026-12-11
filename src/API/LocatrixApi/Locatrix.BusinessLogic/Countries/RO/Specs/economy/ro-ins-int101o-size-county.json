@@ -38,7 +38,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "INT101O",
@@ -57,7 +58,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "INT101O",
@@ -76,7 +78,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "INT101O",
@@ -95,7 +98,8 @@
         "ro": "întreprinderi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     }
   ],
   "notes": [

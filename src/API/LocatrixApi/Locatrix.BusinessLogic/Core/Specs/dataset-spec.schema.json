@@ -77,6 +77,24 @@
         "inForceFrom": { "type": "integer", "minimum": 1900, "description": "First year it applies; before it the worse side is amber, never red." }
       }
     },
+    "listing": {
+      "type": "object",
+      "description": "The indicator counts things (units, institutions, enterprises) that its source gives only as totals (ADR-0084): {} says so; related also names another dataset's list of the same kind of thing, shown as that source's with its own count. Only on a summed count that is not money; a related list that is not published is dropped and reported (items.related-missing).",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "related": {
+          "type": "object",
+          "description": "Another dataset's itemised indicator of the same kind of thing.",
+          "additionalProperties": false,
+          "required": ["dataset", "indicator"],
+          "properties": {
+            "dataset": { "$ref": "#/$defs/datasetId" },
+            "indicator": { "$ref": "#/$defs/code" }
+          }
+        }
+      }
+    },
     "scenario": { "type": "string", "minLength": 1, "description": "The scenario of a modelled indicator (\"RCP4.5\"); required when modelled, refused otherwise (ADR-0041)." },
     "kindRule": {
       "description": "A modelled indicator names its scenario; an observed one has none (ADR-0041).",
@@ -275,7 +293,8 @@
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
               "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
               "concept": { "$ref": "#/$defs/concept" },
-              "reference": { "$ref": "#/$defs/reference" }
+              "reference": { "$ref": "#/$defs/reference" },
+              "listing": { "$ref": "#/$defs/listing" }
             },
             "$ref": "#/$defs/kindRule"
           }
@@ -379,6 +398,7 @@
               "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
               "concept": { "$ref": "#/$defs/concept" },
               "reference": { "$ref": "#/$defs/reference" },
+              "listing": { "$ref": "#/$defs/listing" },
               "seriesBreaks": {
                 "$ref": "#/$defs/tempoLocality/properties/seriesBreaks",
                 "description": "Breaks of this indicator that Eurostat's metadata states but its data do not flag: the values of each year without a flag of Eurostat's own get the break's flag. Years after sinceYear; one code has one label across the file."
@@ -668,6 +688,21 @@
         "zeroLabel": { "$ref": "#/$defs/text", "description": "The flag's label; required with coverage-gap, refused with none-recorded." },
         "fromYear": { "$ref": "#/$defs/year", "description": "First year counted; absent: the first year of a matching point." },
         "toYear": { "$ref": "#/$defs/year", "description": "Last year counted; absent: the last year that ended before the overlay's source was read." },
+        "items": {
+          "description": "Publish the points behind each UAT's count (ADR-0083), each with its 'id' as the reference. Absent: only the counts (fire detections stay so).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "boolean", "description": "The point's 'name' is the record's name (a monument's label); absent or false: no name." },
+            "url": { "type": "string", "minLength": 1, "description": "A url property of the overlay: the record's page at its source." },
+            "fields": {
+              "type": "object",
+              "description": "Record field id (one of ItemFields, checked when the spec is loaded) → the overlay property whose value it shows, as published.",
+              "propertyNames": { "pattern": "^[a-z][a-zA-Z]*$" },
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "indicators": {
           "type": "array",
           "minItems": 1,
@@ -725,6 +760,10 @@
               "counted": { "$ref": "#/$defs/osmCounted" },
               "match": { "$ref": "#/$defs/osmTagConditions" },
               "except": { "$ref": "#/$defs/osmTagConditions", "description": "Conditions that leave a matched element out." },
+              "items": {
+                "type": "boolean",
+                "description": "Publish the elements behind each UAT's count (ADR-0083): name, the tag counted by, operator, address, website, as mapped; a name that reads as a person's is left out. Absent: only the count."
+              },
               "kind": { "$ref": "#/$defs/indicatorKind" },
               "scenario": { "$ref": "#/$defs/scenario" }
             },
@@ -750,6 +789,10 @@
         "tags": { "$ref": "#/$defs/tags" },
         "notes": { "type": "array", "items": { "$ref": "#/$defs/text" }, "description": "Published after the generated notes (each feed's calendar)." },
         "partialLabel": { "$ref": "#/$defs/text", "description": "The label of the flag on a county or national value that adds up only the UATs with a feed." },
+        "items": {
+          "type": "boolean",
+          "description": "Publish the stops behind each UAT's stop count (ADR-0083): name, feed and stop id, the agencies whose routes call there. Routes and departures never get a list. Absent: only the counts."
+        },
         "feeds": {
           "type": "array",
           "minItems": 1,

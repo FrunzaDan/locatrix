@@ -71,4 +71,15 @@ public class HealthUnitsHistoryTests
         Assert.Contains(context.Issues.Issues, i => i.Message.Contains("\"...\" (data not available), 3 place-years", StringComparison.Ordinal));
         Assert.Equal("\"-\" (not applicable)", HealthUnitsHistoryBuilder.Signs["-"]);
     }
+
+    [Fact]
+    public void Counts_of_units_say_the_yearbook_gives_only_totals_and_pharmacies_name_a_list()
+    {
+        // ADR-0084: units are counted without a list; beds and the published rate are no list of things.
+        var indicators = HealthUnitsHistoryBuilder.Tables.Select(t => t.Indicator).ToDictionary(i => i.Id, StringComparer.Ordinal);
+        Assert.Equal(new Locatrix.Domain.Catalog.IndicatorListing(), indicators["public_hospitals"].Listing);
+        Assert.Equal(new Locatrix.Domain.Catalog.RelatedItems("ro-osm-pharmacies", "pharmacies"), indicators["pharmacies"].Listing?.Related);
+        Assert.Null(indicators["public_hospital_beds"].Listing);
+        Assert.Null(indicators["hospital_beds_per_1000_published"].Listing);
+    }
 }

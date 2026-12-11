@@ -313,6 +313,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "items": {
+          "description": "The records the dataset's counts are made of (ADR-0083: which museums, which schools), published beside its observations; null (omitted) when the source publishes only the numbers.",
+          "$ref": "#/$defs/DatasetItems"
         }
       },
       "required": [
@@ -334,6 +338,44 @@
         "version",
         "observationsPath",
         "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "DatasetItems": {
+      "description": "Where a dataset's records are published (ADR-0083): the catalog entry's `items`, absent when the dataset has none (a count whose source publishes only the number). The records are split into one file per indicator and part, so a click loads only what one place needs: a part is the parent of the finest places with records (a town's county) or, for records given at a coarser level, that place itself.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The folder, relative to the catalog: `datasets/<id>/items/`; a part's file is `<Path><indicator>.<part>.json`.",
+          "type": "string"
+        },
+        "indicators": {
+          "description": "The indicators whose values the records make up, in the dataset's order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "count": {
+          "description": "How many records the files hold in all.",
+          "type": "integer"
+        },
+        "parts": {
+          "description": "For each indicator, the ids of the parts it has a file for, sorted.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "path",
+        "indicators",
+        "count",
+        "parts"
       ],
       "additionalProperties": false
     },
@@ -495,6 +537,12 @@
         "reference": {
           "description": "A cited target or limit the indicator is measured against (ADR-0057); requires a IndicatorDefinition.Direction. Null otherwise.",
           "$ref": "#/$defs/CitedReference"
+        },
+        "table": {
+          "$ref": "#/$defs/SourceTable"
+        },
+        "listing": {
+          "$ref": "#/$defs/IndicatorListing"
         }
       },
       "required": [
@@ -519,6 +567,18 @@
         "observed",
         "modelled"
       ]
+    },
+    "IndicatorListing": {
+      "description": "Marks an indicator that counts things (units, hospitals, firms) whose own source publishes only the totals, not which ones (ADR-0084). The web app then says so beside the count instead of offering a list; when another source lists the same kind of thing, IndicatorListing.Related names that list, shown as that source's, with its own count. An indicator whose dataset lists its records (DatasetInfo.Items) needs no listing.",
+      "type": "object",
+      "properties": {
+        "related": {
+          "description": "Another dataset's itemised indicator of the same kind of thing; checked when the catalog is put together.",
+          "$ref": "#/$defs/RelatedItems"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
     },
     "IndicatorMoneyBasis": {
       "description": "What the lei of a money indicator are (ADR-0046); never added across bases. `allocated`: A programme's assigned sum, often over several years; not paid. `contracted`: Contract value at signing; spent over the contract's years, not payments. `paid`: Payments made in the period. `executed`: Budget execution: money actually spent or received by the budget in the period.",
@@ -1069,6 +1129,25 @@
       ],
       "additionalProperties": false
     },
+    "RelatedItems": {
+      "description": "An indicator of another dataset whose records list the same kind of thing (ADR-0084).",
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "description": "The dataset id; its catalog entry must list Indicator in its items.",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "The indicator id in that dataset.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "indicator"
+      ],
+      "additionalProperties": false
+    },
     "SceneIndicator": {
       "type": "object",
       "properties": {
@@ -1261,6 +1340,24 @@
         "url",
         "licence",
         "attribution"
+      ],
+      "additionalProperties": false
+    },
+    "SourceTable": {
+      "description": "The source's own table a value comes from (ADR-0084): a TEMPO matrix, a Eurostat dataset, a data.gov.ro resource, so the web app can link a value to the exact table it was read from, not only to the publisher's home page.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The source's code or name for the table (\"TUR101C\", \"demo_r_pjanaggr3\").",
+          "type": "string"
+        },
+        "url": {
+          "description": "A page where people can open that table; null when the source has no link to one table.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
       ],
       "additionalProperties": false
     },

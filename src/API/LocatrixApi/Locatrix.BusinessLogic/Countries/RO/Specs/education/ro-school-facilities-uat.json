@@ -36,7 +36,8 @@
         "ro": "terenuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL110B",
@@ -55,7 +56,8 @@
         "ro": "terenuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL110B",
@@ -74,7 +76,8 @@
         "ro": "terenuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL111B",
@@ -93,7 +96,8 @@
         "ro": "bazine"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "listing": {}
     },
     {
       "matrix": "SCL112B",

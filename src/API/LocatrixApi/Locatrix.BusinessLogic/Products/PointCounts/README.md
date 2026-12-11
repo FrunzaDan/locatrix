@@ -8,5 +8,8 @@ Builds (3): `ro-earthquakes-uat` (USGS), `ro-fire-detections-uat` (NASA FIRMS), 
 
 - A zero rule labels `coverage-gap` zeros only: 0 means "none recorded" and says so.
 - Points outside every UAT are counted by the overlay (`geo.outside`).
+- Records behind the counts (ADR-0083): a spec's `items` (`name`, `url`, `fields` → overlay properties) lists each
+  counted point at its UAT, `id` as `Ref`. Earthquakes (date, magnitude, depth, USGS page) and monuments (Wikidata
+  label and item) have it; fire detections never (owner 2026-12-11).
 
 Adding: a spec of kind `point-count` for an existing overlay. No code.

@@ -7,6 +7,7 @@ using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Products.PointCounts;
@@ -78,6 +79,23 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
             throw DatasetSpecLoader.Problem(spec.File, $"dateProperty '{date}' is not a date property of overlay '{spec.OverlayId}'.");
         }
 
+        if (spec.Items is { } items)
+        {
+            if (items.Url is { } url && (!properties.TryGetValue(url, out var link) || link.Kind != OverlayPropertyKind.Url))
+            {
+                throw DatasetSpecLoader.Problem(spec.File, $"items: url '{url}' is not a url property of overlay '{spec.OverlayId}'.");
+            }
+
+            foreach (var (field, property) in items.Fields)
+            {
+                if (!properties.ContainsKey(property))
+                {
+                    throw DatasetSpecLoader.Problem(spec.File,
+                        $"items: the field '{field}' shows '{property}', which is not a property of overlay '{spec.OverlayId}' (it has: {string.Join(", ", properties.Keys.Order(StringComparer.Ordinal))}).");
+                }
+            }
+        }
+
         foreach (var indicator in spec.Indicators)
         {
             foreach (var filter in indicator.Filters)
@@ -124,6 +142,7 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
         // Years end before the source was read: a year still in progress would count part of a year as if whole.
         var lastEnded = info.Provenance.RetrievedAt.UtcDateTime.Year - 1;
         var observations = new List<Observation>();
+        var entries = new List<ItemEntry>();
         var counted = new List<string>();
         foreach (var indicator in spec.Indicators)
         {
@@ -155,6 +174,12 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
                 info.Id);
             counted.Add($"{indicator.Definition.Name}: counted for {Describe(periods)}.");
             observations.AddRange(values);
+            if (spec.Items is { } listed)
+            {
+                entries.AddRange(inPeriods
+                    .GroupBy(p => (p.Uat, p.Period))
+                    .Select(g => new ItemEntry(indicator.Definition.Id, g.Key.Uat, g.Key.Period, [.. g.Select(p => Item(listed, p.Properties))])));
+            }
         }
 
         var zeroNote = spec.Zero == PointCountZero.NoneRecorded
@@ -180,14 +205,64 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
                 .. counted,
                 zeroNote,
                 .. spec.Notes,
+                .. entries.Count > 0 ? [ItemsNote] : Array.Empty<string>(),
                 "Points outside every municipality (abroad or at sea) are not counted.",
                 "County, development region and national values are sums of the municipalities (derived by Locatrix).",
             ],
             FlagLabels: spec.Zero == PointCountZero.CoverageGap ? new Dictionary<string, string> { [CoverageGapFlag] = spec.ZeroLabel! } : null,
             Licence: info.Licence,
             CoverageGapFlags: spec.Zero == PointCountZero.CoverageGap ? [CoverageGapFlag] : null);
-        return new DatasetBuildOutput(draft, observations);
+        if (entries.Count > 0)
+        {
+            issues.Info("count.items", $"{Count(entries.Sum(e => e.Items.Count))} points listed behind the counts of {Count(entries.Select(e => e.Place).Distinct(StringComparer.Ordinal).Count())} UATs.", info.Id);
+        }
+
+        return new DatasetBuildOutput(draft, observations, entries.Count > 0 ? entries : null);
     }
+
+    /// <summary>The note of a count that lists its points (ADR-0083).</summary>
+    public const string ItemsNote =
+        "The list behind each municipality's count gives the points counted, with what the map layer says about each of them and a link to its source.";
+
+    /// <summary>
+    /// A counted point as its record (ADR-0083): its <c>id</c> as the reference, its <c>name</c> when the spec says the
+    /// name is one, its page (http or https only) and the spec's fields, as the overlay publishes them (a number in
+    /// invariant culture, "4.1"); a property without a value gives no field.
+    /// </summary>
+    public static CountedItem Item(PointCountItems items, IReadOnlyDictionary<string, object?> properties)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(properties);
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (field, property) in items.Fields)
+        {
+            if (Text(properties.GetValueOrDefault(property)) is { } value)
+            {
+                fields[field] = value;
+            }
+        }
+
+        var url = items.Url is null ? null : Text(properties.GetValueOrDefault(items.Url));
+        if (url is not null && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            url = null;
+        }
+
+        return new CountedItem(
+            items.Name ? Text(properties.GetValueOrDefault("name")) : null,
+            fields.Count > 0 ? fields : null,
+            url,
+            Text(properties.GetValueOrDefault("id")));
+    }
+
+    private static string? Text(object? value) => value switch
+    {
+        string s when s.Trim().Length > 0 => s,
+        double d when double.IsFinite(d) => d.ToString(CultureInfo.InvariantCulture),
+        long l => l.ToString(CultureInfo.InvariantCulture),
+        int i => i.ToString(CultureInfo.InvariantCulture),
+        _ => null,
+    };
 
     /// <summary>A feature placed in a UAT and a period.</summary>
     private sealed record LocatedPoint(string Uat, string Period, IReadOnlyDictionary<string, object?> Properties);

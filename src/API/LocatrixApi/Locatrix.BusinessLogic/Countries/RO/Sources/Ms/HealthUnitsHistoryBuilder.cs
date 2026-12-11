@@ -61,8 +61,14 @@ public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder, IRomaniaSpecifi
 
     public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
 
+    /// <summary>
+    /// A count. The yearbook gives only totals per county, so counts of units say so (ADR-0084); pharmacies name
+    /// OpenStreetMap's list of pharmacies, the same kind of thing (shown as OpenStreetMap's, with its own count). Beds
+    /// are no list of things.
+    /// </summary>
     private static IndicatorDefinition Count(string id, string name, string description, string unit) =>
-        new(id, name, description, unit, Aggregation.Sum, 0, []);
+        new(id, name, description, unit, Aggregation.Sum, 0, [],
+            Listing: unit == "beds" ? null : new IndicatorListing(id == "pharmacies" ? new RelatedItems("ro-osm-pharmacies", "pharmacies") : null));
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {

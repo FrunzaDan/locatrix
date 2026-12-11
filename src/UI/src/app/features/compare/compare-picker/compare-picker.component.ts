@@ -1,0 +1,104 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { formatNumber } from '../../../core/i18n/format';
+import { formatLocale } from '../../../core/i18n/locale';
+import { lowerFirst } from '../../../core/i18n/text';
+import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { GeoLevel } from '../../../interfaces/geography';
+import { search, searchEntry } from '../../../shared/indicators/search';
+import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
+
+let nextId = 0;
+
+/** A place the picker offers. */
+interface Choice {
+  readonly id: string;
+  readonly name: string;
+  readonly parent: string | null;
+  /** The level's name, shown while no level is chosen yet. */
+  readonly level: string | null;
+}
+
+/**
+ * "Add a place": a search over the places of `levels` (the global search's ranking, `shared/indicators/search.ts`; a
+ * parent's name helps a query of several words); each result is a button that emits the place's id.
+ */
+@Component({
+  selector: 'lx-compare-picker',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent, PlacePreviewDirective],
+  templateUrl: './compare-picker.component.html',
+  styleUrl: './compare-picker.component.scss',
+})
+export class ComparePickerComponent {
+  /** The levels searched: the chosen places' level, or every level that can be compared. */
+  readonly levels = input.required<readonly GeoLevel[]>();
+  /** Places not offered (those already chosen). */
+  readonly exclude = input<readonly string[]>([]);
+  readonly picked = output<string>();
+
+  private readonly geography = inject(GeographyStore);
+  private readonly catalog = inject(CatalogStore);
+  private readonly collator = new Intl.Collator(formatLocale());
+
+  protected readonly fieldId = `lx-compare-picker-${nextId++}`;
+  protected readonly query = signal('');
+
+  private readonly entries = computed(() => {
+    const levels = this.levels();
+    const exclude = new Set(this.exclude());
+    const withLevel = levels.length > 1;
+    return this.geography
+      .entities()
+      .filter((e) => levels.includes(e.level) && !exclude.has(e.id))
+      .map((e) => {
+        const parent = e.parentId ? (this.geography.entity(e.parentId)?.name ?? null) : null;
+        return searchEntry<Choice>(
+          {
+            id: e.id,
+            name: e.name,
+            parent,
+            level: withLevel ? lowerFirst(this.catalog.levelName(e.level)) : null,
+          },
+          e.name,
+          [],
+          parent ? [parent] : [],
+        );
+      });
+  });
+  protected readonly found = computed(() => search(this.entries(), this.query(), 8, this.collator));
+
+  /** What the search found, for the live region: nothing until something is typed. */
+  protected readonly status = computed(() => {
+    if (!this.query().trim()) {
+      return '';
+    }
+    const { items, total } = this.found();
+    const shown = formatNumber(items.length);
+    const all = formatNumber(total);
+    if (total === 0) {
+      return $localize`:Live status of the place picker of the Compare page when nothing matches@@comparePage.picker.none:No place matches.`;
+    }
+    return total > items.length
+      ? $localize`:Live status of the place picker of the Compare page; SHOWN of ALL matching places are listed@@comparePage.picker.some:${shown}:shown: of ${all}:all: matching places shown.`
+      : $localize`:Live status of the place picker of the Compare page; COUNT matching places are listed@@comparePage.picker.all:${all}:count: matching places shown.`;
+  });
+
+  protected onInput(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected pick(id: string): void {
+    this.query.set('');
+    this.picked.emit(id);
+  }
+}

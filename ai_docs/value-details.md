@@ -1,0 +1,35 @@
+# Value details (every value → its details, which ones, sources)
+
+ADR-0084. Beside every value a small `lx-value-details` button (`shared/value-details/`) opens a lazy CDK dialog.
+
+## Data (pipeline)
+- `IndicatorDefinition.table` (`SourceTable(code, url?)`): the source's own table. TEMPO: classic interface
+  `http://statistici.insse.ro/tempoins/index.jsp?page=tempo3&lang=ro&ind=<code>` (HTTP only; the new TEMPO has no
+  per-table link); Eurostat: data browser `…/databrowser/view/<code>/default/table`. 844 indicators (2026-12-11).
+- `IndicatorDefinition.listing` (`IndicatorListing(related?)`): a count with no list of its own (INS units, school
+  facilities, INT101*, Eurostat business demography, ONRC firms by choice, health yearbook). Spec member `"listing":
+  {}` or `{"related": {"dataset", "indicator"}}` (tempo and eurostat kinds; `SpecFileChecker.ListingOf`: summed counts,
+  never money).
+- `RelatedItemsCheck` (catalog step) drops a related link whose records are not published: `items.related-missing`.
+- Related links: INS accommodation → SITUR (total → `accommodation_units_5_places`, per type, bed places), INS and
+  yearbook pharmacies → OSM pharmacies, INS hospitals → OSM hospitals, INS education units → school network legal
+  entities.
+
+## Dialog
+1. The value: place, period, value, rank "of N" (place file `latest` only), flags, modelled, who made it (source or
+   Locatrix: formula / sum of smaller areas).
+2. What it measures: description (catalog descriptions), direction, trait notes, dataset notes (catalog details).
+3. Which ones (`whichOnes`): own records → `lx-items-list`; else `listing.related` → the other source's list, headed as
+   that source's with both counts and periods; else `listing` → "Only the total for each place is published here" +
+   table link; nothing for non-counts.
+4. Sources: sources, licences, `table` link, first 5 `sourceUrls`, retrieved / updated, version, dataset page, Over
+   time (Analytics), CSV.
+
+## Where
+Place page rows (`RowView.place`), Compare cells, Explore place panel (published value even under a computed view),
+God's Eye dossier, `geo-value-table` (`details` input; published values only). Not in the map hover card (not
+interactive). Translation area `valueDetails`.
+
+## Tests
+`value-details.spec.ts`, `value-details-dialog.component.spec.ts`; .NET `RelatedItemsCheckTests`,
+`DatasetSpecLoaderTests` (tables and listings).

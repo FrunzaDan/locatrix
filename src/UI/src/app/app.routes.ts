@@ -73,6 +73,14 @@ export const routes: Routes = [
       withIcons(import('./features/find/find-page.component').then((m) => m.FindPageComponent)),
   },
   {
+    path: 'compare',
+    title: $localize`:Browser tab title of the page that shows up to three places side by side@@comparePage.title.page:Compare places · Locatrix`,
+    loadComponent: () =>
+      withIcons(
+        import('./features/compare/compare-page.component').then((m) => m.ComparePageComponent),
+      ),
+  },
+  {
     path: 'analytics',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,

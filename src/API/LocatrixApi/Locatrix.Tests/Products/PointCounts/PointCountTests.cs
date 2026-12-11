@@ -1,6 +1,7 @@
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Core.Tiles;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
@@ -8,6 +9,7 @@ using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Sources.Osm;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using NetTopologySuite.Geometries;
 
 namespace Locatrix.Tests.Products.PointCounts;
@@ -270,6 +272,129 @@ public class PointCountTests
         var viaBuilder = builder.ReadFeatures(overlay, path => path == overlay.Path ? json : null);
         Assert.Equal(read.Select(f => f["id"]), viaBuilder.Select(f => f["id"]));
         Assert.Equal(4.1, viaBuilder[0]["magnitude"]);
+    }
+
+    private const string QuakesPath = "Countries/RO/Specs/hazards/ro-test-quakes.json";
+
+    private const string QuakesSpec = """
+        {
+          "kind": "point-count",
+          "id": "ro-test-quakes",
+          "title": { "en": "Test earthquakes", "ro": "Cutremure de test" },
+          "description": { "en": "Test earthquakes per UAT.", "ro": "Cutremure de test pe UAT." },
+          "category": "hazards",
+          "tags": ["earthquakes"],
+          "overlay": "ro-earthquakes",
+          "dateProperty": "time",
+          "zero": "none-recorded",
+          "items": { "url": "url", "fields": { "date": "time", "magnitude": "magnitude", "depthKm": "depthKm" } },
+          "indicators": [
+            {
+              "id": "earthquakes",
+              "name": { "en": "Test earthquakes", "ro": "Cutremure de test" },
+              "description": { "en": "Earthquakes in the UAT.", "ro": "Cutremure în UAT." },
+              "unit": { "en": "earthquakes", "ro": "cutremure" },
+              "counted": { "one": "earthquake", "other": "earthquakes" }
+            },
+            {
+              "id": "earthquakes_m6",
+              "name": { "en": "Test earthquakes of magnitude 6 and above", "ro": "Cutremure de test de magnitudine 6 sau mai mare" },
+              "description": { "en": "Earthquakes of magnitude 6 and above in the UAT.", "ro": "Cutremure de magnitudine 6 sau mai mare în UAT." },
+              "unit": { "en": "earthquakes", "ro": "cutremure" },
+              "counted": { "one": "earthquake", "other": "earthquakes" },
+              "filters": [{ "property": "magnitude", "atLeast": 6 }]
+            }
+          ],
+          "notes": []
+        }
+        """;
+
+    /// <summary>Events of USGS's catalogue as the published layer ro-earthquakes has them (read 2026-12-11), placed in the test UATs.</summary>
+    private static Dictionary<string, object?> Quake(string id, string name, double magnitude, string time, double depth, string? uat) =>
+        Props(("id", id), ("name", name), ("magnitude", magnitude), ("magnitudeType", "mww"), ("time", time), ("depthKm", depth),
+            ("place", name[(name.IndexOf(" - ", StringComparison.Ordinal) + 3)..]), ("url", $"https://earthquake.usgs.gov/earthquakes/eventpage/{id}"), ("uat", uat));
+
+    [Fact]
+    public void Earthquakes_and_monuments_list_their_points_and_fire_detections_do_not()
+    {
+        var specs = DatasetSpecs.Embedded.Of<PointCountSpec>().ToDictionary(s => s.DatasetId, StringComparer.Ordinal);
+        Assert.Null(specs["ro-fire-detections-uat"].Items); // the owner, 2026-12-11: fire detections keep only their count
+        var quakes = specs["ro-earthquakes-uat"].Items!;
+        Assert.Equal((false, "url"), (quakes.Name, quakes.Url));
+        Assert.Equal(new Dictionary<string, string> { ["date"] = "time", ["magnitude"] = "magnitude", ["depthKm"] = "depthKm" }, quakes.Fields);
+        var monuments = specs["ro-wikidata-monuments-count"].Items!;
+        Assert.Equal((true, "wikidata"), (monuments.Name, monuments.Url));
+        Assert.Empty(monuments.Fields);
+
+        // The start-up check finds every property in the layers' declarations.
+        PointCountBuilder.Check(specs["ro-earthquakes-uat"], [new FakeOverlay("ro-earthquakes", Locatrix.BusinessLogic.Sources.Usgs.EarthquakesOverlayBuilder.Properties)]);
+        PointCountBuilder.Check(specs["ro-wikidata-monuments-count"],
+            [new FakeOverlay("ro-wikidata-monuments", Locatrix.BusinessLogic.Sources.Wikidata.WikidataMonumentsOverlayBuilder.PropertiesOf(null))]);
+    }
+
+    [Fact]
+    public void Each_counted_earthquake_is_listed_in_its_uat_and_year_with_date_magnitude_depth_and_usgs_page()
+    {
+        var spec = DatasetSpecLoader.Load([(QuakesPath, QuakesSpec)], Languages).Spec<PointCountSpec>("ro-test-quakes");
+        var features = new[]
+        {
+            Quake("usp0000mtc", "M 7.5 - 2 km N of Spulber, Romania", 7.5, "1977-03-04T19:21:54Z", 94, "RO_1"),
+            Quake("us6000jnqz", "M 5.6 - 0 km ESE of Lele?ti, Romania", 5.6, "2023-02-14T13:16:50Z", 10, "RO_1"),
+            Quake("usp0004u1p", "M 5.6 - 2 km S of Livezile, Romania", 5.6, "1991-07-12T10:42:21Z", 10.7, "RO_3"),
+            Quake("usp000hny4", "M 5.5 - 5 km NE of Kraljevo, Serbia", 5.5, "2010-11-03T00:56:55Z", 0.9, null), // abroad: not counted
+        };
+        var issues = new IssueLog();
+
+        var output = new PointCountBuilder(spec).Build(Overlay(features), Geography(), issues);
+
+        var items = output.Items!;
+        Assert.Equal(
+            ["earthquakes RO_1 1977", "earthquakes RO_1 2023", "earthquakes RO_3 1991", "earthquakes_m6 RO_1 1977"],
+            items.Select(e => $"{e.Indicator} {e.Place} {e.Period}").Order(StringComparer.Ordinal));
+        var big = items.Single(e => e.Indicator == "earthquakes_m6").Items.Single();
+        Assert.Null(big.Name); // an earthquake has no name; USGS's title is a description
+        Assert.Equal(("usp0000mtc", "https://earthquake.usgs.gov/earthquakes/eventpage/usp0000mtc"), (big.Ref, big.Url));
+        Assert.Equal(
+            new Dictionary<string, string> { ["date"] = "1977-03-04T19:21:54Z", ["magnitude"] = "7.5", ["depthKm"] = "94" },
+            big.Fields);
+        Assert.Equal("10.7", items.Single(e => e.Place == "RO_3").Items.Single().Fields!["depthKm"]);
+        Assert.Contains(output.Dataset.Notes, n => n == PointCountBuilder.ItemsNote);
+        Assert.Contains(issues.Issues, i => i.Code == "count.items" && i.Message.StartsWith("4 points listed behind the counts of 2 UATs", StringComparison.Ordinal));
+
+        // The writer publishes them: every UAT-year value equals its records (the many 0 years have none).
+        var check = new IssueLog();
+        var published = ItemsWriter.Check(output.Dataset, output.Observations, output.Items, Geography(), check);
+        Assert.Equal(4, published!.Count);
+        Assert.Equal(["earthquakes", "earthquakes_m6"], published.Indicators);
+        Assert.Empty(check.Issues);
+    }
+
+    [Fact]
+    public void A_monument_is_listed_by_its_wikidata_label_and_item()
+    {
+        var items = new PointCountItems(true, "wikidata", new Dictionary<string, string>());
+        var item = PointCountBuilder.Item(items, Props(
+            ("id", "Q18539023"), ("name", "Biserica fortificată din Cisnădie"), ("lmi", "SB-II-a-A-12355; SB-II-m-A-12355.01"),
+            ("wikidata", "https://www.wikidata.org/wiki/Q18539023"), ("municipality", "Oraș Cisnădie, Sibiu"), ("uat", "RO_143735")));
+        Assert.Equal(new CountedItem("Biserica fortificată din Cisnădie", null, "https://www.wikidata.org/wiki/Q18539023", "Q18539023"), item);
+
+        // A link that is not http(s) is not given.
+        Assert.Null(PointCountBuilder.Item(items, Props(("id", "Q1"), ("wikidata", "javascript:alert(1)"))).Url);
+    }
+
+    [Fact]
+    public void A_count_without_items_lists_nothing_and_bad_items_stop_the_build()
+    {
+        var output = new PointCountBuilder(Load(Spec())).Build(Overlay([Point("RO_1", "2023-07-01", "VIIRS")]), Geography(), new IssueLog());
+        Assert.Null(output.Items);
+        Assert.DoesNotContain(output.Dataset.Notes, n => n == PointCountBuilder.ItemsNote);
+
+        Assert.Contains("items: 'colour' is not a record field",
+            LoadProblem(Spec(extra: "\"items\": { \"fields\": { \"colour\": \"instrument\" } },")), StringComparison.Ordinal);
+        var badUrl = Load(Spec(extra: "\"items\": { \"url\": \"instrument\" },"));
+        Assert.Contains("items: url 'instrument' is not a url property", Problem(badUrl, new FakeOverlay("test-fires", Declared)), StringComparison.Ordinal);
+        var badField = Load(Spec(extra: "\"items\": { \"fields\": { \"kind\": \"colour\" } },"));
+        Assert.Contains("items: the field 'kind' shows 'colour'", Problem(badField, new FakeOverlay("test-fires", Declared)), StringComparison.Ordinal);
     }
 
     private static readonly IReadOnlyList<OverlayProperty> Declared =

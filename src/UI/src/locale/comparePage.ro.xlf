@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "comparePage" area (ADR-0026, ai_docs/i18n.md): ids start with "comparePage.". The
+     Compare page (/compare): up to three places of one level side by side. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="comparePage.title.page">
+      <notes>
+        <note category="description">Browser tab title of the page that shows up to three places side by side</note>
+      </notes>
+      <segment>
+        <source>Compare places · Locatrix</source>
+        <target>Comparați locuri · Locatrix</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.nav.compare">
+      <notes>
+        <note category="description">Name of the page that shows up to three places side by side, in the navigation</note>
+      </notes>
+      <segment>
+        <source>Compare</source>
+        <target>Comparare</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.title">
+      <notes>
+        <note category="description">Title of the page that shows up to three places side by side</note>
+      </notes>
+      <segment>
+        <source>Compare places</source>
+        <target>Comparați locuri</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.subtitle">
+      <notes>
+        <note category="description">Subtitle of the page that shows up to three places side by side</note>
+      </notes>
+      <segment>
+        <source>Up to three places of one level side by side: every published value, its period and its rank.</source>
+        <target>Până la trei locuri de același nivel, unul lângă altul: fiecare valoare publicată, perioada și locul ei în clasament.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.failed">
+      <notes>
+        <note category="description">Error when the catalog or the places of the Compare page fail to load</note>
+      </notes>
+      <segment>
+        <source>The catalog or the places could not be loaded.</source>
+        <target>Catalogul sau locurile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.places.label">
+      <notes>
+        <note category="description">Accessible name of the list of places on the Compare page</note>
+      </notes>
+      <segment>
+        <source>Places compared</source>
+        <target>Locuri comparate</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.place.failed">
+      <notes>
+        <note category="description">A place&apos;s file could not be loaded on the Compare page</note>
+      </notes>
+      <segment>
+        <source>Its values could not be loaded.</source>
+        <target>Valorile sale nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.empty">
+      <notes>
+        <note category="description">Under the place picker of the Compare page when no place is chosen</note>
+      </notes>
+      <segment>
+        <source>Pick up to <ph id="0" equiv="INTERPOLATION" disp="{{ max }}"/> places of the same level, for example a town and the communes around it.</source>
+        <target>Alegeți până la <ph id="0" equiv="INTERPOLATION"/> locuri de același nivel, de exemplu un oraș și comunele din jurul lui.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.one">
+      <notes>
+        <note category="description">Under the place picker of the Compare page when one place is chosen</note>
+      </notes>
+      <segment>
+        <source>Add another place of the same level to compare.</source>
+        <target>Adăugați încă un loc de același nivel pentru a le compara.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.label">
+      <notes>
+        <note category="description">Accessible name of the filters of the Compare page&apos;s tables</note>
+      </notes>
+      <segment>
+        <source>Rows shown</source>
+        <target>Rânduri afișate</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.filter">
+      <notes>
+        <note category="description">Label of the field that filters the Compare page&apos;s rows by name</note>
+      </notes>
+      <segment>
+        <source>Filter values</source>
+        <target>Filtrați valorile</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.filterPlaceholder">
+      <notes>
+        <note category="description">Placeholder of the field that filters the Compare page&apos;s rows by name</note>
+      </notes>
+      <segment>
+        <source>Filter values by name…</source>
+        <target>Filtrați valorile după nume…</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.shared">
+      <notes>
+        <note category="description">Toggle of the Compare page that keeps only the values every place has</note>
+      </notes>
+      <segment>
+        <source>Only values every place has</source>
+        <target>Doar valorile pe care le au toate locurile</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.openAll">
+      <notes>
+        <note category="description">Button that opens every category of the Compare page</note>
+      </notes>
+      <segment>
+        <source> Open all </source>
+        <target> Deschideți tot </target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.closeAll">
+      <notes>
+        <note category="description">Button that closes every category of the Compare page</note>
+      </notes>
+      <segment>
+        <source> Close all </source>
+        <target> Închideți tot </target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.rule">
+      <notes>
+        <note category="description">How the Compare page compares, under its filters</note>
+      </notes>
+      <segment>
+        <source>Only published values and ranks are shown; a best rank is marked only where the latest periods match and the source cites a better side.</source>
+        <target>Sunt afișate doar valori și locuri în clasament publicate; cel mai bun loc este marcat doar acolo unde ultimele perioade coincid și sursa indică sensul favorabil.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.page.noRows">
+      <notes>
+        <note category="description">When no row of the Compare page matches the filters</note>
+      </notes>
+      <segment>
+        <source>No value matches.</source>
+        <target>Nicio valoare nu corespunde.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.table.indicator">
+      <notes>
+        <note category="description">Column of the Compare page&apos;s tables that names the indicator</note>
+      </notes>
+      <segment>
+        <source> Value </source>
+        <target> Valoare </target>
+      </segment>
+    </unit>
+    <unit id="comparePage.cell.bestTag">
+      <notes>
+        <note category="description">Tag under the value with the best rank of the places compared on the Compare
+                                        page</note>
+      </notes>
+      <segment>
+        <source>Best of these</source>
+        <target>Cel mai bun dintre acestea</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.cell.none">
+      <notes>
+        <note category="description">A place has no published value of the indicator, on the Compare
+                                    page</note>
+      </notes>
+      <segment>
+        <source>No value</source>
+        <target>Nicio valoare</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.countOne">
+      <notes>
+        <note category="description">Summary of the Compare page when one value is shown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> value shown.</source>
+        <target><ph id="0" equiv="count"/> valoare afișată.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.countFew">
+      <notes>
+        <note category="description">How many values the Compare page shows (Romanian few form, 2 to 19)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> values shown.</source>
+        <target><ph id="0" equiv="count"/> valori afișate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.tools.countOther">
+      <notes>
+        <note category="description">How many values the Compare page shows</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> values shown.</source>
+        <target><ph id="0" equiv="count"/> de valori afișate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.row.overTime">
+      <notes>
+        <note category="description">Accessible name of the link that opens an indicator of the Compare page over time in Analytics; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> over time, in Analytics</source>
+        <target><ph id="0" equiv="indicator"/> în timp, în Analiză</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.place.remove">
+      <notes>
+        <note category="description">Accessible name of the button that takes a place out of the comparison; NAME is the place</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="name" disp="name"/> from the comparison</source>
+        <target>Scoateți <ph id="0" equiv="name"/> din comparație</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.cell.best">
+      <notes>
+        <note category="description">Tooltip under a value in the Compare page&apos;s table when this place has the best rank of the places compared; NAME is the place</note>
+      </notes>
+      <segment>
+        <source>Best rank of these places: <ph id="0" equiv="name" disp="name"/></source>
+        <target>Cel mai bun loc în clasament dintre aceste locuri: <ph id="0" equiv="name"/></target>
+      </segment>
+    </unit>
+    <unit id="comparePage.note.unranked">
+      <notes>
+        <note category="description">Under a row of the Compare page with sensitive or categorical values, which are shown but never compared</note>
+      </notes>
+      <segment>
+        <source>Shown as published, not ranked or compared.</source>
+        <target>Afișate așa cum au fost publicate, fără clasare sau comparație.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.note.gap">
+      <notes>
+        <note category="description">Under a row of the Compare page when a value is a coverage gap, so the values are not compared</note>
+      </notes>
+      <segment>
+        <source>A value is a coverage gap, so they are not compared.</source>
+        <target>Una dintre valori este o lipsă de acoperire, așa că nu sunt comparate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.note.periods">
+      <notes>
+        <note category="description">Under a row of the Compare page when the places&apos; latest periods differ</note>
+      </notes>
+      <segment>
+        <source>The latest periods differ, so they are not compared.</source>
+        <target>Ultimele perioade diferă, așa că nu sunt comparate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.category.best">
+      <notes>
+        <note category="description">Summary of a category of the Compare page, how many of its rows name a best rank, then per place (letter and count) how many it has; COUNT is the number of rows, PARTS e.g. A 7 · B 3</note>
+      </notes>
+      <segment>
+        <source>Best rank in <ph id="0" equiv="count" disp="count"/> rows: <ph id="1" equiv="parts" disp="parts"/></source>
+        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> rânduri: <ph id="1" equiv="parts"/></target>
+      </segment>
+    </unit>
+    <unit id="comparePage.picker.label">
+      <notes>
+        <note category="description">Label of the field that finds a place to add to the comparison</note>
+      </notes>
+      <segment>
+        <source>Add a place</source>
+        <target>Adăugați un loc</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.picker.placeholder">
+      <notes>
+        <note category="description">Placeholder of the field that finds a place to add to the comparison</note>
+      </notes>
+      <segment>
+        <source>Type a name…</source>
+        <target>Scrieți un nume…</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.picker.none">
+      <notes>
+        <note category="description">Live status of the place picker of the Compare page when nothing matches</note>
+      </notes>
+      <segment>
+        <source>No place matches.</source>
+        <target>Niciun loc nu corespunde.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.picker.some">
+      <notes>
+        <note category="description">Live status of the place picker of the Compare page; SHOWN of ALL matching places are listed</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="all" disp="all"/> matching places shown.</source>
+        <target>Rezultate afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/>.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.picker.all">
+      <notes>
+        <note category="description">Live status of the place picker of the Compare page; COUNT matching places are listed</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="all"/> matching places shown.</source>
+        <target>Rezultate afișate: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.places.unknown">
+      <notes>
+        <note category="description">Notice when the address names an unknown place to compare; ID is what it names</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="id" disp="id"/>” is not a place in the published geography, so it was left out.</source>
+        <target>„<ph id="0" equiv="id"/>” nu este un loc din geografia publicată, așa că a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.places.notComparable">
+      <notes>
+        <note category="description">Notice when the address names a place that cannot be compared (the country, or a level without place files); NAME is the place</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> cannot be compared here, so it was left out.</source>
+        <target><ph id="0" equiv="name"/> nu poate fi comparat aici, așa că a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.places.level">
+      <notes>
+        <note category="description">Notice when the address names places of two levels; NAME is the place left out, LEVEL its level, FIRST the level of the first place</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="name"/> is a <ph id="1" equiv="level" disp="level"/>, not a <ph id="2" equiv="first" disp="firstLevel"/>: only places of one level are compared, so it was left out.</source>
+        <target><ph id="0" equiv="name"/> are nivelul „<ph id="1" equiv="level"/>”, nu „<ph id="2" equiv="first"/>”: se compară doar locuri de același nivel, așa că a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.places.tooMany">
+      <notes>
+        <note category="description">Notice when the address names more places than can be compared; NAME is a place left out, MAX the most places compared</note>
+      </notes>
+      <segment>
+        <source>At most <ph id="0" equiv="max" disp="max"/> places are compared at a time, so <ph id="1" equiv="name" disp="name"/> was left out.</source>
+        <target>Se compară cel mult <ph id="0" equiv="max"/> locuri odată, așa că <ph id="1" equiv="name"/> a fost omis.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

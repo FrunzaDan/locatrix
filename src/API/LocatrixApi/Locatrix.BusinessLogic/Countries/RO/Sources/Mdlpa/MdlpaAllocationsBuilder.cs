@@ -11,13 +11,19 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa;
 
-/// <summary>Indicator pairs (UAT, county council) of an allocation list: lei allocated and the number of objectives.</summary>
+/// <summary>
+/// Indicator pairs (UAT, county council) of an allocation list: lei allocated and the number of objectives, and the
+/// programme's short name its records carry (<see cref="Programme"/>: "Anghel Saligny", "PNDL I").
+/// </summary>
 public sealed record MdlpaAllocationIndicators(IndicatorDefinition Lei, IndicatorDefinition LeiCouncil, IndicatorDefinition Objectives, IndicatorDefinition ObjectivesCouncil)
 {
     public IReadOnlyList<IndicatorDefinition> All => [Lei, Objectives, LeiCouncil, ObjectivesCouncil];
 
+    /// <summary>The programme's short name, the <c>programme</c> field of its objectives' records.</summary>
+    public string Programme { get; init; } = "";
+
     /// <summary>The four indicators of one programme's list.</summary>
-    public static MdlpaAllocationIndicators Create(string prefix, string programme, string what)
+    public static MdlpaAllocationIndicators Create(string prefix, string programme, string what, string shortName)
     {
         IReadOnlyList<string> countyAndCountry = [GeoLevels.Nuts3, GeoLevels.Country];
         IReadOnlyList<string> country = [GeoLevels.Country];
@@ -35,7 +41,8 @@ public sealed record MdlpaAllocationIndicators(IndicatorDefinition Lei, Indicato
                 "objectives", Aggregation.Sum, 0, countyAndCountry),
             new IndicatorDefinition($"{prefix}_objectives_county_council", $"{programme}: investment objectives with an allocation (county council)",
                 $"Investment objectives of the county council in MDLPA's {programme} list ({what}). The national value is the sum of the counties.",
-                "objectives", Aggregation.Sum, 0, country));
+                "objectives", Aggregation.Sum, 0, country))
+        { Programme = shortName };
     }
 }
 
@@ -46,7 +53,8 @@ public sealed record MdlpaAllocationIndicators(IndicatorDefinition Lei, Indicato
 public static class MdlpaAllocationLists
 {
     /// <summary>Places every objective of the sheets and returns the list's tally. Public for tests.</summary>
-    public static MdlpaTally Place(BuildContext context, MdlpaLedger ledger, IReadOnlyList<MdlpaListSheet> sheets, string period, MdlpaAllocationIndicators indicators, string what)
+    public static MdlpaTally Place(BuildContext context, MdlpaLedger ledger, IReadOnlyList<MdlpaListSheet> sheets, string period, MdlpaAllocationIndicators indicators, string what,
+        MdlpaAllocationItems? items = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(ledger);
@@ -84,6 +92,14 @@ public static class MdlpaAllocationLists
             {
                 var place = ledger.Place(county, row.Name, row.Type);
                 ledger.Add(place, county, row.Name, row.Type, period, tally, (indicators.Lei.Id, indicators.LeiCouncil.Id), row.Lei, (indicators.Objectives.Id, indicators.ObjectivesCouncil.Id));
+                if (place.Uat is { } uat)
+                {
+                    items?.Add(indicators, uat.Id, period, sheet, row);
+                }
+                else if (place.Council is { } council)
+                {
+                    items?.AddCouncil(indicators, council.Id, period, sheet, row);
+                }
             }
         }
 
@@ -112,7 +128,7 @@ public static class MdlpaAllocationLists
 public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
     public static readonly MdlpaAllocationIndicators Indicators =
-        MdlpaAllocationIndicators.Create("saligny", "Anghel Saligny programme", "2022–2028");
+        MdlpaAllocationIndicators.Create("saligny", "Anghel Saligny programme", "2022–2028", "Anghel Saligny");
 
     public string DatasetId => "ro-saligny-allocations";
 
@@ -161,7 +177,8 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSp
         }
 
         var ledger = new MdlpaLedger(context, await UatLocalities.LoadAsync(context.Raw, context.Geography, ct));
-        var tally = MdlpaAllocationLists.Place(context, ledger, list.Sheets, period, Indicators, "Anghel Saligny list");
+        var items = new MdlpaAllocationItems();
+        var tally = MdlpaAllocationLists.Place(context, ledger, list.Sheets, period, Indicators, "Anghel Saligny list", items);
         ledger.ReportUnplaced("Anghel Saligny list");
         MdlpaAllocationLists.Report(context, "Anghel Saligny list", list.Resource.Url, tally, period);
         var date = uploaded.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -179,7 +196,8 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSp
                 "MDLPA's lists name UATs, not SIRUTA codes: Locatrix matches each name inside its county sheet; names that match no UAT are on no place and listed in the build report with their lei.",
             ]);
 
-        return new DatasetBuildOutput(draft, MdlpaAllocationLists.Observations(ledger, Indicators));
+        var observations = MdlpaAllocationLists.Observations(ledger, Indicators);
+        return new DatasetBuildOutput(draft, observations, items.Entries(observations, context));
     }
 }
 
@@ -190,9 +208,9 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSp
 /// </summary>
 public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
-    public static readonly MdlpaAllocationIndicators Pndl1 = MdlpaAllocationIndicators.Create("pndl1", "PNDL I", "2015–2019, state at 01.10.2018");
+    public static readonly MdlpaAllocationIndicators Pndl1 = MdlpaAllocationIndicators.Create("pndl1", "PNDL I", "2015–2019, state at 01.10.2018", "PNDL I");
 
-    public static readonly MdlpaAllocationIndicators Pndl2 = MdlpaAllocationIndicators.Create("pndl2", "PNDL II", "2017–2020, state at 01.10.2018");
+    public static readonly MdlpaAllocationIndicators Pndl2 = MdlpaAllocationIndicators.Create("pndl2", "PNDL II", "2017–2020, state at 01.10.2018", "PNDL II");
 
     public string DatasetId => "ro-pndl-allocations";
 
@@ -203,6 +221,7 @@ public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRoma
         ArgumentNullException.ThrowIfNull(context);
         var packages = await MdlpaSources.SearchAsync(context, "pndl", ct);
         var ledger = new MdlpaLedger(context, await UatLocalities.LoadAsync(context.Raw, context.Geography, ct));
+        var items = new MdlpaAllocationItems();
         var urls = new List<string>();
         var sources = new SortedSet<string>(StringComparer.Ordinal);
         var retrieved = DateTimeOffset.MinValue;
@@ -220,7 +239,7 @@ public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRoma
                 throw new InvalidDataException($"'{resource.Url}' could not be read.");
             }
 
-            var tally = MdlpaAllocationLists.Place(context, ledger, MdlpaAllocationLists.Sheets(workbook.Sheets), period, indicators, what);
+            var tally = MdlpaAllocationLists.Place(context, ledger, MdlpaAllocationLists.Sheets(workbook.Sheets), period, indicators, what, items);
             MdlpaAllocationLists.Report(context, what, resource.Url, tally, period);
             urls.Add(resource.Url);
             sources.Add(source.Id);
@@ -242,7 +261,8 @@ public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRoma
                 "MDRAP's lists name UATs, not SIRUTA codes: Locatrix matches each name inside its county sheet; names that match no UAT are on no place and listed in the build report with their lei.",
             ]);
 
-        return new DatasetBuildOutput(draft, [.. MdlpaAllocationLists.Observations(ledger, Pndl1), .. MdlpaAllocationLists.Observations(ledger, Pndl2)]);
+        List<Observation> observations = [.. MdlpaAllocationLists.Observations(ledger, Pndl1), .. MdlpaAllocationLists.Observations(ledger, Pndl2)];
+        return new DatasetBuildOutput(draft, observations, items.Entries(observations, context));
     }
 
     [GeneratedRegex(@"LA (?<d>\d{2}) (?<m>\d{2}) (?<y>\d{4})", RegexOptions.CultureInvariant)]

@@ -41,6 +41,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'tune',
   },
   {
+    path: '/compare',
+    shortcutKey: 'c',
+    label: $localize`:Name of the page that shows up to three places side by side, in the navigation@@comparePage.nav.compare:Compare`,
+    icon: 'compare_arrows',
+  },
+  {
     path: '/analytics',
     shortcutKey: 'a',
     label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,

@@ -29,6 +29,7 @@
     "timetable",
     "uat"
   ],
+  "items": true,
   "partialLabel": {
     "en": "only the municipalities with a public transport feed",
     "ro": "doar UAT-urile cu un flux de transport public"

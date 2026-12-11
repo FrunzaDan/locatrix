@@ -4,6 +4,7 @@ using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 using NetTopologySuite.Geometries;
 
@@ -116,6 +117,13 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
 
         var period = today.Year.ToString("D4", CultureInfo.InvariantCulture);
         var observations = Aggregate(placed, context.Geography, period);
+        var items = spec.Items ? StopItems(placed, period) : null;
+        if (items is { Count: > 0 })
+        {
+            context.Issues.Info("gtfs.items", string.Create(CultureInfo.InvariantCulture,
+                $"{items.Sum(e => e.Items.Count):N0} stops listed behind the stop counts of {items.Count:N0} UATs; routes and departures have no list."));
+        }
+
         var draft = new DatasetDraft(
             spec.DatasetId,
             spec.Title,
@@ -129,11 +137,36 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
             urls,
             retrieved ?? DateTimeOffset.UtcNow,
             modified,
-            [.. notes, string.Create(CultureInfo.InvariantCulture, $"The period {period} is the year of the build that read the feeds."), .. spec.Notes],
+            [
+                .. notes, string.Create(CultureInfo.InvariantCulture, $"The period {period} is the year of the build that read the feeds."), .. spec.Notes,
+                .. items is { Count: > 0 } ? [ItemsNote] : Array.Empty<string>(),
+            ],
             FlagLabels: new Dictionary<string, string>(StringComparer.Ordinal) { [PartialFlag] = spec.PartialLabel },
             CoverageGapFlags: [PartialFlag]);
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items is { Count: > 0 } ? items : null);
     }
+
+    /// <summary>The note of a dataset that lists its stops (ADR-0083).</summary>
+    public const string ItemsNote =
+        "The list behind each municipality's stop count gives the stops counted, by their name in the timetable, with the agencies whose routes call there. Routes and departures have no list.";
+
+    /// <summary>
+    /// The stops behind each UAT's <see cref="Stops"/> value (ADR-0083): one record per placed stop, named as the feed
+    /// names it, its reference the feed's source id and the stop's key ("gtfs-ro-sibiu:123"), the agencies whose routes
+    /// call there as its operator. Only UATs: county and national values are their sums.
+    /// </summary>
+    public static List<ItemEntry> StopItems(IReadOnlyList<GtfsPlacedStop> placed, string period)
+    {
+        ArgumentNullException.ThrowIfNull(placed);
+        return [.. placed
+            .GroupBy(p => p.Uat, StringComparer.Ordinal)
+            .Select(g => new ItemEntry(Stops.Id, g.Key, period, [.. g.Select(StopItem)]))];
+    }
+
+    private static CountedItem StopItem(GtfsPlacedStop p) => new(
+        p.Stop.Name.Length > 0 ? p.Stop.Name : null,
+        p.Stop.Agencies is { Count: > 0 } agencies ? new Dictionary<string, string>(StringComparer.Ordinal) { [ItemFields.Operator] = string.Join("; ", agencies) } : null,
+        Ref: $"{p.SourceId}:{p.Stop.Key}");
 
     /// <summary>
     /// The three indicators for every UAT with at least one placed stop, and for the counties and the country those UATs

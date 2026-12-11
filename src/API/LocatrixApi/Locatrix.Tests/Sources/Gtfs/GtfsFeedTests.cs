@@ -36,6 +36,7 @@ public class GtfsFeedTests
         var unirii = Assert.Single(feed.Stops, s => s.Key == "7");
         Assert.Equal(("Piața Unirii", 47.165551, 27.580803, 2.0), (unirii.Name, unirii.Latitude, unirii.Longitude, unirii.DeparturesPerWeekday));
         Assert.Equal(["1"], unirii.Routes);
+        Assert.Equal(["SCTP Iasi"], unirii.Agencies); // agency.txt's one agency, named by route 1's agency_id
 
         // Stop 54 ends route 2's trips: served (route 2), but nothing departs there.
         var end = Assert.Single(feed.Stops, s => s.Key == "54");
@@ -73,6 +74,27 @@ public class GtfsFeedTests
         Assert.Equal(0, centre.DeparturesPerWeekday);
         Assert.Equal(["R1", "R2"], centre.Routes.Order(StringComparer.Ordinal));
         Assert.Equal(2, feed.Stops.Count);
+    }
+
+    [Fact]
+    public void A_stops_agencies_are_those_of_the_routes_calling_there()
+    {
+        // Two agencies: R1 is A's, R2 is B's, R3 names no agency (several agencies: none is assumed). A feed with no
+        // agency.txt names none.
+        (string, string)[] files =
+        [
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nS,Gara,45.1,25.1\nQ,Centru,45.2,25.2\nZ,Zona,45.3,25.3\n"),
+            ("routes.txt", "route_id,agency_id,route_short_name,route_type\nR1,A,1,3\nR2,B,2,3\nR3,,3,3\n"),
+            ("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20261207,20261213\n"),
+            ("trips.txt", "route_id,service_id,trip_id\nR1,WK,T1\nR2,WK,T2\nR3,WK,T3\n"),
+            ("stop_times.txt", "trip_id,stop_id,stop_sequence\nT1,S,1\nT1,Q,2\nT2,Q,1\nT2,S,2\nT3,Z,1\nT3,S,2\n"),
+        ];
+        var feed = GtfsFeed.Read(Zip([("agency.txt", "agency_id,agency_name,agency_url,agency_timezone\nB,Transurb SA,https://b.example,Europe/Bucharest\nA,Autotrans SRL,https://a.example,Europe/Bucharest\n"), .. files]));
+
+        Assert.Equal(["Autotrans SRL", "Transurb SA"], feed.Stops.Single(s => s.Key == "S").Agencies);
+        Assert.Equal(["Autotrans SRL", "Transurb SA"], feed.Stops.Single(s => s.Key == "Q").Agencies);
+        Assert.Empty(feed.Stops.Single(s => s.Key == "Z").Agencies!);
+        Assert.All(GtfsFeed.Read(Zip(files)).Stops, s => Assert.Empty(s.Agencies!));
     }
 
     [Fact]

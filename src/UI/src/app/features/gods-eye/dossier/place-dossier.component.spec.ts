@@ -193,3 +193,42 @@ describe('PlaceDossierComponent links (UX wave)', () => {
     );
   });
 });
+
+describe('PlaceDossierComponent value details (ADR-0084)', () => {
+  /** Museums at 3 and at 0, and a row without a value. */
+  const museums = testDataset({
+    id: 'xx-museums',
+    title: 'Museums',
+    indicators: [
+      { ...testDataset().indicators[0], id: 'museums', name: 'Museums', unit: 'count' },
+      { ...testDataset().indicators[0], id: 'halls', name: 'Halls', unit: 'count' },
+    ],
+  });
+
+  it('puts "Details" beside every value, never beside a missing one', async () => {
+    TestBed.configureTestingModule({
+      providers: [...provideFakeData(testCatalog([museums, population])), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(PlaceDossierComponent);
+    fixture.componentRef.setInput('place', place);
+    fixture.componentRef.setInput('groups', [
+      {
+        dataset: museums,
+        rows: [
+          { ...row(museums), value: 3 },
+          { ...row(museums), indicator: museums.indicators[1], value: null },
+        ],
+        sources: [source],
+      },
+      { dataset: population, rows: [row(population)], sources: [source] },
+    ] satisfies DossierGroup[]);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = [...el.querySelectorAll('[data-testid="value-details"]')];
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Details of 3 count: Museums, North, 2024',
+      'Details of 100 people: Population, North, 2024',
+    ]);
+    expect(buttons[0].closest('li')?.querySelector('.name')?.textContent).toBe('Museums');
+  });
+});

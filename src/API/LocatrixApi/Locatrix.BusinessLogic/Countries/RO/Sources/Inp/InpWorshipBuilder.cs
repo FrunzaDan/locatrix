@@ -6,11 +6,18 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Items;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 
-/// <summary>One row of the places-of-worship list: its record number and the SIRUTA code of its locality (empty when the row has none).</summary>
-public sealed record InpWorshipRow(string RecordId, string Siruta);
+/// <summary>
+/// One row of the places-of-worship list: its record number, the SIRUTA code of its locality (empty when the row has none)
+/// and, for the list of which places a count holds (ADR-0083), the building's type, denomination ("cultul"), name,
+/// locality, street address and dating as the row writes them (null when empty).
+/// </summary>
+public sealed record InpWorshipRow(
+    string RecordId, string Siruta, string? Kind = null, string? Denomination = null, string? Name = null,
+    string? Locality = null, string? Address = null, string? Period = null);
 
 /// <summary>
 /// Places of worship per municipality (UAT) from the National Heritage Institute's "lăcașe de cult" list on data.gov.ro,
@@ -24,6 +31,12 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
 
     private const string RecordIdColumn = "IDENTIFICATORUL INREGISTRARII";
     private const string SirutaColumn = "CODUL SIRUTA AL LOCALITATII";
+    private const string KindColumn = "TIPUL ROMANA";
+    private const string DenominationColumn = "CULTUL ROMANA";
+    private const string NameColumn = "DENUMIREA ROMANA";
+    private const string LocalityColumn = "LOCALITATEA";
+    private const string PeriodColumn = "DATAREA";
+    private static readonly string[] AddressColumns = ["TIPUL ARTEREI", "NUMELE ARTEREI", "NUMARUL", "EXTENSIA NUMARULUI"];
 
     public static readonly IndicatorDefinition Places = new(
         "places_of_worship_2014", "Places of worship in the INP list (2014)",
@@ -55,14 +68,18 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
         var rows = Parse(Encoding.UTF8.GetString(file.ReadAllBytes()), context.Issues, resource.Url);
         context.RowsRead = rows.Count;
 
-        var perUat = Place(rows, context, resource.Url);
+        var placedRows = Place(rows, context, resource.Url);
+        var perUat = placedRows.ToDictionary(p => p.Key, p => p.Value.Count, StringComparer.Ordinal);
         var observations = InpCounts.Observations(Places.Id, period, perUat, context.Geography, context.Issues);
         var placed = perUat.Values.Sum();
+        var items = placedRows
+            .Select(p => new ItemEntry(Places.Id, p.Key, period, [.. p.Value.Select(Item)]))
+            .ToList();
 
         var draft = new DatasetDraft(
             DatasetId,
             "Places of worship in the INP list (2014 snapshot), per municipality (UAT)",
-            "Places of worship in the National Heritage Institute's list of February 2014, counted per municipality, town and commune from the SIRUTA code of each row's locality, with county and national totals computed by Locatrix. Totals only, no denomination.",
+            "Places of worship in the National Heritage Institute's list of February 2014, counted per municipality, town and commune from the SIRUTA code of each row's locality, with county and national totals computed by Locatrix. Each count lists its places with their name, type, denomination, locality, address and dating.",
             Categories.Heritage, ["worship", "heritage", "churches", "uat"],
             [SourceRegistry.InpWorship.Id, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "Not updated: a snapshot of February 2014",
             [Places],
@@ -74,12 +91,33 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
                 "Rows without a SIRUTA code for their locality, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the build report.",
                 "A value of 0 means the list has no row there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Locatrix), so they leave out the rows no UAT was found for.",
-                "Only totals are published: no denomination, parish or name.",
+                "Each count lists its places as the list names them, with the building's type, the cult (denomination), locality, street address and dating; the parish and its clergy, the legal regime, descriptions and notes are not published.",
             ],
             FlagLabels: new Dictionary<string, string> { [InpCounts.NoneListedFlag] = InpCounts.NoneListedLabel },
             CoverageGapFlags: [InpCounts.NoneListedFlag]);
 
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
+    }
+
+    /// <summary>A place of worship as the list behind a count shows it (ADR-0083): name, type, denomination, locality, address, dating.</summary>
+    public static CountedItem Item(InpWorshipRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+        Add(fields, ItemFields.Kind, row.Kind);
+        Add(fields, ItemFields.Denomination, row.Denomination);
+        Add(fields, ItemFields.Locality, row.Locality);
+        Add(fields, ItemFields.Address, row.Address);
+        Add(fields, ItemFields.Period, row.Period);
+        return new CountedItem(row.Name, fields.Count > 0 ? fields : null, Ref: row.RecordId.Length > 0 ? row.RecordId : null);
+    }
+
+    private static void Add(Dictionary<string, string> fields, string id, string? value)
+    {
+        if (value is { Length: > 0 })
+        {
+            fields[id] = value;
+        }
     }
 
     /// <summary>
@@ -115,7 +153,10 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
                 continue;
             }
 
-            rows.Add(new InpWorshipRow(fields[recordColumn].Trim(), fields[sirutaColumn].Trim()));
+            rows.Add(new InpWorshipRow(
+                fields[recordColumn].Trim(), fields[sirutaColumn].Trim(),
+                Text(fields, keys, KindColumn), Text(fields, keys, DenominationColumn), Text(fields, keys, NameColumn),
+                Text(fields, keys, LocalityColumn), Address(fields, keys), Text(fields, keys, PeriodColumn)));
         }
 
         if (malformed.Count > 0)
@@ -127,10 +168,22 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
         return rows;
     }
 
-    /// <summary>Counts the rows per UAT id through the SIRUTA code of their locality; what has none, or an unknown one, is reported.</summary>
-    public static Dictionary<string, int> Place(IReadOnlyList<InpWorshipRow> rows, BuildContext context, string? url = null)
+    private static string? Text(string[] fields, List<string> keys, string column)
     {
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var at = keys.IndexOf(column);
+        return at < 0 ? null : Clean(fields[at]);
+    }
+
+    /// <summary>The street, number and extension as the row writes them, joined by spaces ("str. Avântului 12 bis"); null when all are empty.</summary>
+    private static string? Address(string[] fields, List<string> keys) =>
+        Clean(string.Join(' ', AddressColumns.Select(c => Text(fields, keys, c)).Where(t => t is not null)));
+
+    private static string? Clean(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) is { Length: > 0 } t ? t : null;
+
+    /// <summary>Groups the rows per UAT id through the SIRUTA code of their locality; what has none, or an unknown one, is reported.</summary>
+    public static Dictionary<string, List<InpWorshipRow>> Place(IReadOnlyList<InpWorshipRow> rows, BuildContext context, string? url = null)
+    {
+        var counts = new Dictionary<string, List<InpWorshipRow>>(StringComparer.Ordinal);
         var noCode = 0;
         var unknown = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var row in rows)
@@ -147,7 +200,12 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
                 continue;
             }
 
-            counts[uat.Id] = counts.GetValueOrDefault(uat.Id) + 1;
+            if (!counts.TryGetValue(uat.Id, out var list))
+            {
+                counts[uat.Id] = list = [];
+            }
+
+            list.Add(row);
         }
 
         if (noCode > 0)
@@ -163,7 +221,7 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
         }
 
         context.Issues.Info("worship.summary",
-            $"{rows.Count} rows, {counts.Values.Sum()} placed in {counts.Count} UATs, {noCode} without a SIRUTA code, {unknown.Values.Sum()} with an unknown one.", url);
+            $"{rows.Count} rows, {counts.Values.Sum(l => l.Count)} placed in {counts.Count} UATs, {noCode} without a SIRUTA code, {unknown.Values.Sum()} with an unknown one.", url);
         return counts;
     }
 }

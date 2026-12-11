@@ -18,6 +18,7 @@ public sealed record DatasetResult(string DatasetId, DatasetBuildOutput? Output,
 public sealed class DatasetPublisher(IArtifactStore store, IReadOnlyList<SourceInfo> sources)
 {
     private readonly ObservationsWriter _writer = new(store);
+    private readonly ItemsWriter _items = new(store);
 
     /// <param name="levelNames">The country's level id → name, for the credits' notes on computed levels.</param>
     /// <returns>The catalog entry, or null when the dataset failed and nothing was published before.</returns>
@@ -48,8 +49,11 @@ public sealed class DatasetPublisher(IArtifactStore store, IReadOnlyList<SourceI
         // Credits as top-level members (ADR-0025, 2026-12-04 amendment). They are part of the hashed content: a changed
         // source, licence or note changes the files, so it changes the version; an unchanged rebuild keeps both.
         var credits = PublishedCredits.ForDataset(draft, sources, levelNames, result.Issues);
-        var version = ArtifactVersion.Next(previousEntry?.Version, ArtifactVersion.ContentHash(credits, table.Rows), buildTime);
+        // The records behind the counts (ADR-0083) are part of the content: a renamed museum is a new version.
+        var items = ItemsWriter.Check(draft, observations, result.Output.Items, geography, result.Issues);
+        var version = ArtifactVersion.Next(previousEntry?.Version, ArtifactVersion.ContentHash(credits, table.Rows, items?.Json), buildTime);
         var relative = _writer.Write(draft.Id, version, credits, observations, table, geography, result.Issues);
+        var itemsEntry = _items.Write(draft.Id, version, credits, items, result.Issues);
 
         var levels = observations
             .Select(o => geography.Matcher.ById(o.GeoId)?.Level)
@@ -69,7 +73,10 @@ public sealed class DatasetPublisher(IArtifactStore store, IReadOnlyList<SourceI
             version, relative,
             CatalogProvenance.Of(draft.SourceUrls, draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition, draft.Notes),
             ObservationFlags.Describe(observations, draft.FlagLabels, result.Issues, draft.SeriesBreakFlags, draft.CoverageGapFlags),
-            draft.Licence);
+            draft.Licence)
+        {
+            Items = itemsEntry,
+        };
     }
 
     private static int LevelRank(string? level) => level switch

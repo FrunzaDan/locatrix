@@ -127,6 +127,19 @@
         @if (row.flag) {
           <lx-value-flag [flag]="row.flag" />
         }
+        @if (details(); as d) {
+          <!-- Its own click: never the row's selection. -->
+          <lx-value-details
+            [datasetId]="d.datasetId"
+            [indicatorId]="d.indicatorId"
+            [placeId]="row.id"
+            [placeName]="row.name"
+            [period]="d.period"
+            [value]="row.value"
+            [flag]="row.flag?.code"
+            (click)="$event.stopPropagation()"
+          />
+        }
       </td>
     </ng-container>
     <ng-container matColumnDef="value2">

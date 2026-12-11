@@ -33,6 +33,13 @@ export function categoryLink(categoryId: string): AppLink {
   return { commands: ['/categories', categoryId] };
 }
 
+/** Up to three places of one level side by side: `/compare?places=<id>,<id>`. */
+export function comparePlacesLink(placeIds: readonly string[]): AppLink {
+  return placeIds.length > 0
+    ? { commands: ['/compare'], queryParams: { places: placeIds.join(',') } }
+    : { commands: ['/compare'] };
+}
+
 /** Find places by conditions on their values: `/find` (UX wave 7, ADR-0080); the conditions go in the query. */
 export function findLink(query?: Readonly<Record<string, string>>): AppLink {
   return query ? { commands: ['/find'], queryParams: query } : { commands: ['/find'] };

@@ -1,0 +1,43 @@
+<div class="picker" role="search">
+  <label [for]="fieldId" class="label">
+    <lx-icon name="search" [size]="18" />
+    <span
+      i18n="
+        Label of the field that finds a place to add to the comparison@@comparePage.picker.label"
+      >Add a place</span
+    >
+  </label>
+  <input
+    type="search"
+    class="field"
+    autocomplete="off"
+    [id]="fieldId"
+    [value]="query()"
+    (input)="onInput($event)"
+    placeholder="Type a name…"
+    i18n-placeholder="
+      Placeholder of the field that finds a place to add to the
+      comparison@@comparePage.picker.placeholder"
+    data-testid="compare-picker"
+  />
+  <p class="lx-visually-hidden" aria-live="polite">{{ status() }}</p>
+  @if (found().items.length > 0) {
+    <ul class="results">
+      @for (c of found().items; track c.id) {
+        <li>
+          <button type="button" (click)="pick(c.id)" [lxPlacePreview]="c.id">
+            <span class="name">{{ c.name }}</span>
+            @if (c.parent) {
+              <span class="parent"><span class="lx-visually-hidden">, </span>{{ c.parent }}</span>
+            }
+            @if (c.level) {
+              <span class="parent"><span class="lx-visually-hidden">, </span>{{ c.level }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  } @else if (query().trim()) {
+    <p class="lx-muted small">{{ status() }}</p>
+  }
+</div>

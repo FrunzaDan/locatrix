@@ -80,7 +80,73 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
             return $"published file is not the catalog's: {path} has {id ?? "no id"} version {version ?? "none"}, the catalog {dataset.Id} version {dataset.Version}";
         }
 
-        return parts.FirstOrDefault(p => !store.Exists(p)) is { } missing ? $"published yearly file missing: {missing}" : null;
+        if (parts.FirstOrDefault(p => !store.Exists(p)) is { } missing)
+        {
+            return $"published yearly file missing: {missing}";
+        }
+
+        return dataset.Items is { } items
+            ? items.Parts.SelectMany(p => p.Value.Select(part => ItemsWriter.PartPath(items.Path, p.Key, part)))
+                .Select(path => ItemsProblem(path, dataset)).FirstOrDefault(problem => problem is not null)
+            : null;
+    }
+
+    /// <summary>Why a kept dataset's records file (ADR-0083) cannot stay: missing, not whole JSON, or another id or version.</summary>
+    private string? ItemsProblem(string path, DatasetInfo dataset)
+    {
+        if (store.Read(path) is not { } bytes)
+        {
+            return $"published file missing: {path}";
+        }
+
+        string? id = null;
+        string? version = null;
+        try
+        {
+            var reader = new Utf8JsonReader(bytes, isFinalBlock: true, state: default);
+            if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+            {
+                return $"published file unreadable (not a JSON object): {path}";
+            }
+
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                var name = reader.GetString();
+                reader.Read();
+                switch (name)
+                {
+                    case "datasetId" when reader.TokenType == JsonTokenType.String:
+                        id = reader.GetString();
+                        break;
+                    case "version" when reader.TokenType == JsonTokenType.String:
+                        version = reader.GetString();
+                        break;
+                    case PublishedFileVersion.Member:
+                        PublishedFileVersion.Check(ref reader, path);
+                        break;
+                    default:
+                        reader.Skip();
+                        break;
+                }
+            }
+
+            if (reader.TokenType != JsonTokenType.EndObject || reader.Read())
+            {
+                return $"published file unreadable (not one whole JSON object): {path}";
+            }
+        }
+        catch (JsonException)
+        {
+            return $"published file unreadable (cut short or not JSON): {path}";
+        }
+        catch (InvalidDataException ex)
+        {
+            return $"published file of another contract: {ex.Message}";
+        }
+
+        return id == dataset.Id && version == dataset.Version
+            ? null
+            : $"published file is not the catalog's: {path} has {id ?? "no id"} version {version ?? "none"}, the catalog {dataset.Id} version {dataset.Version}";
     }
 
     /// <summary>The <c>path</c> of every part in a manifest's <c>parts</c> array; the reader stops on its end.</summary>

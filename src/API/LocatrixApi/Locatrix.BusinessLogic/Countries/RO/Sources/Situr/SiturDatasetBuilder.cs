@@ -6,6 +6,7 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Items;
 using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
@@ -61,7 +62,9 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
 
         context.RowsRead = files.Sum(f => f.Sheet.Rows.Count);
         var (period, latest) = Period(files, context.Issues);
-        var perUat = Count(dataset, files, context.Geography, localities, context.Issues);
+        var records = new Dictionary<(string Indicator, string UatId), List<CountedItem>>();
+        var perUat = Count(dataset, files, context.Geography, localities, context.Issues, records);
+        var items = Items(records, period);
         var observations = Observations(dataset, period, perUat, context.Geography, context.Issues);
         var lists = string.Join(", ", files.Select(f => $"{f.List.Type} ({f.Sheet.UpdatedOn!.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)})"));
         var draft = new DatasetDraft(
@@ -78,7 +81,7 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
             files.Max(f => f.RetrievedAt),
             latest.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             [$"SITUR exports read, each with the date in its title: {lists}. One snapshot: the period is the year of that date.", .. dataset.Notes]);
-        return new DatasetBuildOutput(draft, observations);
+        return new DatasetBuildOutput(draft, observations, items);
     }
 
     /// <summary>
@@ -106,10 +109,12 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
     /// <summary>
     /// The sum of each measure per UAT id over the rows placed on a UAT. Missing columns fail the build; repeated rows of
     /// a list with a duplicate key are counted once and reported; cell problems and the placement are reported per list.
-    /// Public for tests.
+    /// When <paramref name="records"/> is given, every row that adds to an itemised measure is also added to it as a record
+    /// (weighing what it adds when that is not 1). Public for tests.
     /// </summary>
     public static Dictionary<(string Indicator, string UatId), double> Count(
-        SiturDataset dataset, IReadOnlyList<SiturListFile> files, GeographyReference geography, UatLocalities? localities, IssueLog issues)
+        SiturDataset dataset, IReadOnlyList<SiturListFile> files, GeographyReference geography, UatLocalities? localities, IssueLog issues,
+        Dictionary<(string Indicator, string UatId), List<CountedItem>>? records = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(files);
@@ -137,12 +142,23 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
                     continue;
                 }
 
+                CountedItem? item = null;
                 foreach (var measure in measures)
                 {
                     if (measure.Value(row) is { } value)
                     {
                         var key = (measure.Indicator.Id, uat.Id);
                         sums[key] = sums.GetValueOrDefault(key) + value;
+                        if (records is not null && measure.Itemised && list.Item is { } toItem && value > 0)
+                        {
+                            item ??= toItem(row);
+                            if (!records.TryGetValue(key, out var kept))
+                            {
+                                records[key] = kept = [];
+                            }
+
+                            kept.Add(value == 1 ? item : item with { Weight = value });
+                        }
                     }
                 }
             }
@@ -159,6 +175,15 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
         }
 
         return sums;
+    }
+
+    /// <summary>The record lists of the itemised measures, by indicator then place (the geography's order is the writer's).</summary>
+    public static List<ItemEntry> Items(IReadOnlyDictionary<(string Indicator, string UatId), List<CountedItem>> records, string period)
+    {
+        ArgumentNullException.ThrowIfNull(records);
+        return [.. records
+            .OrderBy(r => r.Key.Indicator, StringComparer.Ordinal).ThenBy(r => r.Key.UatId, StringComparer.Ordinal)
+            .Select(r => new ItemEntry(r.Key.Indicator, r.Key.UatId, period, r.Value))];
     }
 
     /// <summary>

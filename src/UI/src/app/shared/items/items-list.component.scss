@@ -1,0 +1,128 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  lx-icon {
+    color: var(--lx-text-secondary);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--lx-border);
+    border-radius: 10px;
+    font: inherit;
+    color: var(--lx-text);
+    background: var(--lx-surface);
+    &:focus-visible {
+      outline: 2px solid var(--lx-accent);
+      outline-offset: 1px;
+    }
+  }
+}
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.group h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  .count {
+    margin-inline-start: 6px;
+    font-weight: 500;
+  }
+}
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--lx-divider);
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  overflow-wrap: anywhere;
+  .strong {
+    font-weight: 600;
+  }
+  // No name at the source: words from its fields (an earthquake's magnitude and date, a type), not a name.
+  .described {
+    font-weight: 400;
+  }
+}
+.weight {
+  font-size: 12px;
+  color: var(--lx-text-secondary);
+}
+.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  div {
+    display: contents;
+  }
+  dt {
+    color: var(--lx-text-secondary);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  // A phone: each field's name above its value, so a long name never squeezes the value (ADR-0081).
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+    div:not(:first-child) dt {
+      margin-top: 4px;
+    }
+  }
+}
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+}
+.more {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: 16px;
+  background: var(--lx-surface);
+  color: var(--lx-accent);
+  font: inherit;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+.credit {
+  border-top: 1px solid var(--lx-divider);
+  padding-top: 8px;
+}

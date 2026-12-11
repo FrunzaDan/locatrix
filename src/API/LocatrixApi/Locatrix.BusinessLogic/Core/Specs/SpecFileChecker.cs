@@ -159,6 +159,30 @@ public sealed class SpecFileChecker(string path, IReadOnlyCollection<string> lan
                 reference.Value, Text(reference.Label, $"indicator {id} reference label"),
                 Text(reference.Citation, $"indicator {id} reference citation"), reference.Url, reference.InForceFrom);
 
+    /// <summary>
+    /// An indicator's listing (ADR-0084): only on a summed count that is not money (a count of things its source gives
+    /// only as totals); a related list names a dataset id and an indicator id. Whether that list is published is checked
+    /// when the catalog is put together (<c>RelatedItemsCheck</c>), since it may come from any module.
+    /// </summary>
+    public IndicatorListing? ListingOf(string id, string aggregation, string? moneyBasis, IndicatorListingSpecFile? listing)
+    {
+        if (listing is null)
+        {
+            return null;
+        }
+
+        That(aggregation == Aggregation.Sum, $"indicator {id}: 'listing' is for counts of things (aggregation sum), not for '{aggregation}'.");
+        That(moneyBasis is null, $"indicator {id}: 'listing' is for counts of things, not money.");
+        if (listing.Related is not { } related)
+        {
+            return new IndicatorListing();
+        }
+
+        That(DatasetIdRegex().IsMatch(related.Dataset), $"indicator {id}: 'listing.related.dataset' '{related.Dataset}' is not a dataset id.");
+        That(CodeRegex().IsMatch(related.Indicator), $"indicator {id}: 'listing.related.indicator' '{related.Indicator}' must be lower_snake_case.");
+        return new IndicatorListing(new RelatedItems(related.Dataset, related.Indicator));
+    }
+
     /// <summary>The English of a text, after checking its languages; the translations are collected for the catalog.</summary>
     public string Text(LocalisedText text, string where)
     {

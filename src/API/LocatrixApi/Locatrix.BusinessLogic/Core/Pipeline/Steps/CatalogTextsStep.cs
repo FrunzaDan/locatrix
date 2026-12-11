@@ -34,6 +34,8 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
         var packs = context.Packs;
         // Each entry carries the ids it was published under before (ADR-0063), kept and carried-over entries too.
         var datasets = context.Datasets.Select(d => d with { FormerIds = CountryPacks.FormerIdsOf(packs, d.CountryCode, d.Id) }).ToList();
+        // Related lists (ADR-0084) checked over the whole catalog: a link to a list that is not published is dropped.
+        datasets = [.. RelatedItemsCheck.Apply(datasets, issues)];
         var overlays = context.Overlays.Select(o => o with { FormerIds = CountryPacks.FormerIdsOf(packs, o.CountryCode, o.Id) }).ToList();
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, context.BuildTime,

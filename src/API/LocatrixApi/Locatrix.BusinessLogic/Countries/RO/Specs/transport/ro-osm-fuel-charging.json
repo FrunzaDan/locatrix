@@ -22,6 +22,7 @@
   "indicators": [
     {
       "id": "fuel_stations",
+      "items": true,
       "name": {
         "en": "Fuel stations mapped in OpenStreetMap",
         "ro": "Stații de carburant cartografiate în OpenStreetMap"
@@ -48,6 +49,7 @@
     },
     {
       "id": "ev_charging_stations",
+      "items": true,
       "name": {
         "en": "EV charging stations mapped in OpenStreetMap",
         "ro": "Stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap"
