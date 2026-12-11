@@ -24,11 +24,11 @@
   <div class="sections">
     <!-- 1. What the app is -->
     <section class="lx-card" aria-labelledby="about-what">
-      <h2
-        id="about-what"
-        i18n="Heading of the first section; APP is the app's name@@about.page.whatHeading"
-      >
-        What {{ appName }} is
+      <h2 id="about-what">
+        <lx-icon class="lx-head-icon" name="info" /><ng-container
+          i18n="Heading of the first section; APP is the app's name@@about.page.whatHeading"
+          >What {{ appName }} is</ng-container
+        >
       </h2>
       <p
         i18n="
@@ -75,15 +75,18 @@
 
     <!-- 2. How values are made -->
     <section class="lx-card" aria-labelledby="about-how">
-      <h2
-        id="about-how"
-        i18n="Heading of the section on how values are made@@about.page.howHeading"
-      >
-        How values are made
+      <h2 id="about-how">
+        <lx-icon class="lx-head-icon" name="science" /><ng-container
+          i18n="Heading of the section on how values are made@@about.page.howHeading"
+          >How values are made</ng-container
+        >
       </h2>
 
-      <h3 i18n="Subheading: values as the sources publish them@@about.page.fromSourcesHeading">
-        From the sources
+      <h3>
+        <lx-icon class="lx-head-icon" name="download" /><ng-container
+          i18n="Subheading: values as the sources publish them@@about.page.fromSourcesHeading"
+          >From the sources</ng-container
+        >
       </h3>
       <p i18n="How the pipeline treats source files@@about.page.fromSources">
         The pipeline reads each source's files as they are published, checks them, gives every place
@@ -92,8 +95,11 @@
         <a routerLink="/admin">Data operations</a> page.
       </p>
 
-      <h3 i18n="Subheading: values computed from smaller areas@@about.page.derivedHeading">
-        Sums of smaller areas
+      <h3>
+        <lx-icon class="lx-head-icon" name="stacked_bar_chart" /><ng-container
+          i18n="Subheading: values computed from smaller areas@@about.page.derivedHeading"
+          >Sums of smaller areas</ng-container
+        >
       </h3>
       <p i18n="Explains values computed for a level; APP is the app's name@@about.page.derived">
         Where a source does not publish a level, {{ appName }} computes it from the places within
@@ -141,8 +147,11 @@
         </div>
       }
 
-      <h3 i18n="Subheading: indicators computed with a formula@@about.page.formulasHeading">
-        Ratios and other computed indicators
+      <h3>
+        <lx-icon class="lx-head-icon" name="functions" /><ng-container
+          i18n="Subheading: indicators computed with a formula@@about.page.formulasHeading"
+          >Ratios and other computed indicators</ng-container
+        >
       </h3>
       <p
         i18n="
@@ -156,6 +165,7 @@
       @if (formulas().length > 0) {
         <details>
           <summary>
+            <lx-icon class="lx-chevron" name="expand_more" [size]="18" />
             <span
               i18n="Opens the list of formulas@@about.page.formulasSummary"
               >{formulaCount(), plural,
@@ -204,8 +214,11 @@
         </details>
       }
 
-      <h3 i18n="Subheading: values computed in the browser (ADR-0030)@@about.page.browserHeading">
-        Values computed in your browser
+      <h3>
+        <lx-icon class="lx-head-icon" name="calculate" /><ng-container
+          i18n="Subheading: values computed in the browser (ADR-0030)@@about.page.browserHeading"
+          >Values computed in your browser</ng-container
+        >
       </h3>
       <p
         i18n="
@@ -234,8 +247,11 @@
         places without a population or area, or with 0, saying how many.
       </p>
 
-      <h3 i18n="Subheading: versions and stale datasets@@about.page.versionsHeading">
-        Versions and freshness
+      <h3>
+        <lx-icon class="lx-head-icon" name="history" /><ng-container
+          i18n="Subheading: versions and stale datasets@@about.page.versionsHeading"
+          >Versions and freshness</ng-container
+        >
       </h3>
       <p i18n="Explains versions and the stale status@@about.page.versions">
         Every dataset and map layer has a version that changes whenever its published values change;
@@ -261,11 +277,11 @@
 
     <!-- 3. Colours -->
     <section class="lx-card" aria-labelledby="about-colours">
-      <h2
-        id="about-colours"
-        i18n="Heading of the section on map colours@@about.page.coloursHeading"
-      >
-        What the colours mean
+      <h2 id="about-colours">
+        <lx-icon class="lx-head-icon" name="palette" /><ng-container
+          i18n="Heading of the section on map colours@@about.page.coloursHeading"
+          >What the colours mean</ng-container
+        >
       </h2>
       <p
         i18n="
@@ -277,8 +293,11 @@
         of the places shown. The legend, the tooltip and the table say which.
       </p>
 
-      <h3 i18n="Subheading: colours that say better or worse@@about.page.betterHeading">
-        Better or worse
+      <h3>
+        <lx-icon class="lx-head-icon" name="balance" /><ng-container
+          i18n="Subheading: colours that say better or worse@@about.page.betterHeading"
+          >Better or worse</ng-container
+        >
       </h3>
       <p i18n="When colours say better or worse (ADR-0015)@@about.page.better">
         Only an indicator with a direction (listed below), or a value rated against a cited limit,
@@ -298,8 +317,11 @@
         </div>
       </div>
 
-      <h3 i18n="Subheading: colours that say higher or lower@@about.page.higherHeading">
-        Higher or lower
+      <h3>
+        <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+          i18n="Subheading: colours that say higher or lower@@about.page.higherHeading"
+          >Higher or lower</ng-container
+        >
       </h3>
       <p i18n="Colours of an indicator without a direction@@about.page.higher">
         Without a direction a higher value is not a better one: greens for higher, yellows for lower
@@ -319,7 +341,12 @@
         </div>
       </div>
 
-      <h3 i18n="Subheading: places without a value@@about.page.noDataHeading">No data</h3>
+      <h3>
+        <lx-icon class="lx-head-icon" name="hide_source" /><ng-container
+          i18n="Subheading: places without a value@@about.page.noDataHeading"
+          >No data</ng-container
+        >
+      </h3>
       <p class="no-data">
         <span class="swatch" aria-hidden="true" [style.background]="ink(noData)"></span>
         <span i18n="What grey means on a map@@about.page.noData"
@@ -331,8 +358,11 @@
 
     <!-- 4. Flags -->
     <section class="lx-card" aria-labelledby="about-flags">
-      <h2 id="about-flags" i18n="Heading of the section on source flags@@about.page.flagsHeading">
-        Flags, breaks in series and coverage gaps
+      <h2 id="about-flags">
+        <lx-icon class="lx-head-icon" name="flag" /><ng-container
+          i18n="Heading of the section on source flags@@about.page.flagsHeading"
+          >Flags, breaks in series and coverage gaps</ng-container
+        >
       </h2>
       <p i18n="What source flags are (ADR-0009, ADR-0027); APP is the app's name@@about.page.flags">
         Sources mark some values with a flag, such as estimated or provisional. {{ appName }} keeps
@@ -406,8 +436,11 @@
 
     <!-- 5. Privacy -->
     <section class="lx-card" aria-labelledby="about-privacy">
-      <h2 id="about-privacy" i18n="Heading of the section on privacy@@about.page.privacyHeading">
-        Privacy and withheld values
+      <h2 id="about-privacy">
+        <lx-icon class="lx-head-icon" name="privacy_tip" /><ng-container
+          i18n="Heading of the section on privacy@@about.page.privacyHeading"
+          >Privacy and withheld values</ng-container
+        >
       </h2>
       <p i18n="Introduces the quoted privacy notes; APP is the app's name@@about.page.privacy">
         Where a source's data could identify a person, the dataset's notes say which values are
@@ -454,12 +487,13 @@
 
     <!-- 6. Directions -->
     <section class="lx-card" aria-labelledby="about-directions">
-      <h2
-        id="about-directions"
-        i18n="
-          Heading of the section listing indicators with a better side@@about.page.directionsHeading"
-      >
-        Indicators with a better side
+      <h2 id="about-directions">
+        <lx-icon class="lx-head-icon" name="rule" /><ng-container
+          i18n="
+            Heading of the section listing indicators with a better
+            side@@about.page.directionsHeading"
+          >Indicators with a better side</ng-container
+        >
       </h2>
       <p i18n="Introduces the indicators with a direction (ADR-0015)@@about.page.directions">
         These indicators have a direction: a cited reference says whether a higher or a lower value
@@ -469,6 +503,7 @@
       @if (directed().length > 0) {
         <details>
           <summary>
+            <lx-icon class="lx-chevron" name="expand_more" [size]="18" />
             <span
               i18n="Opens the list of indicators with a direction@@about.page.directionsSummary"
               >{directedCount(), plural,
@@ -527,11 +562,11 @@
 
     <!-- 7. Sources and licences -->
     <section class="lx-card" aria-labelledby="about-sources">
-      <h2
-        id="about-sources"
-        i18n="Heading of the sources and licences section@@about.page.sourcesHeading"
-      >
-        Sources and licences
+      <h2 id="about-sources">
+        <lx-icon class="lx-head-icon" name="license" /><ng-container
+          i18n="Heading of the sources and licences section@@about.page.sourcesHeading"
+          >Sources and licences</ng-container
+        >
       </h2>
       <p i18n="Introduces the sources table@@about.page.sources">
         Every source the data come from, with its licence and the attribution it requires. Keep the
@@ -678,8 +713,11 @@
       </ul>
 
       @if (licences().length > 0) {
-        <h3 i18n="Subheading: data with a licence of their own@@about.page.ownLicenceHeading">
-          Data under a licence of their own
+        <h3>
+          <lx-icon class="lx-head-icon" name="verified" /><ng-container
+            i18n="Subheading: data with a licence of their own@@about.page.ownLicenceHeading"
+            >Data under a licence of their own</ng-container
+          >
         </h3>
         @for (l of licences(); track l.licence.id) {
           <div class="own-licence">
@@ -692,8 +730,11 @@
               the source they are derived from. Keep the licence and the attributions with any copy.
             </p>
             @if (l.datasets.length > 0) {
-              <h4 i18n="Heading of the datasets under a licence@@about.page.ownLicenceDatasets">
-                Datasets
+              <h4>
+                <lx-icon class="lx-head-icon" name="dataset" /><ng-container
+                  i18n="Heading of the datasets under a licence@@about.page.ownLicenceDatasets"
+                  >Datasets</ng-container
+                >
               </h4>
               <ul class="inline-list">
                 @for (d of l.datasets; track d.id) {
@@ -704,8 +745,11 @@
               </ul>
             }
             @if (l.overlays.length > 0) {
-              <h4 i18n="Heading of the map layers under a licence@@about.page.ownLicenceOverlays">
-                Map layers
+              <h4>
+                <lx-icon class="lx-head-icon" name="layers" /><ng-container
+                  i18n="Heading of the map layers under a licence@@about.page.ownLicenceOverlays"
+                  >Map layers</ng-container
+                >
               </h4>
               <ul class="inline-list">
                 @for (o of l.overlays; track o.id) {
@@ -720,11 +764,11 @@
 
     <!-- 7b. Embed a map -->
     <section class="lx-card" aria-labelledby="about-embed">
-      <h2
-        id="about-embed"
-        i18n="Heading of the section on framing a map on another site@@embed.about.heading"
-      >
-        Embed a map
+      <h2 id="about-embed">
+        <lx-icon class="lx-head-icon" name="code" /><ng-container
+          i18n="Heading of the section on framing a map on another site@@embed.about.heading"
+          >Embed a map</ng-container
+        >
       </h2>
       <p i18n="What the embedded map is; APP is the app's name@@embed.about.intro">
         Any map of
@@ -768,11 +812,11 @@
 
     <!-- 8. Disclaimer -->
     <section class="lx-card" aria-labelledby="about-disclaimer">
-      <h2
-        id="about-disclaimer"
-        i18n="Heading of the disclaimer section@@about.page.disclaimerHeading"
-      >
-        Disclaimer
+      <h2 id="about-disclaimer">
+        <lx-icon class="lx-head-icon" name="gavel" /><ng-container
+          i18n="Heading of the disclaimer section@@about.page.disclaimerHeading"
+          >Disclaimer</ng-container
+        >
       </h2>
       <lx-data-disclaimer class="disclaimer" [aboutLink]="false" />
     </section>

@@ -50,7 +50,7 @@ h2 {
 .fp-row {
   padding: 4px 0;
   animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
-  animation-delay: calc(min(var(--lx-i, 0), 18) * 30ms);
+  animation-delay: calc(min(var(--lx-i, 0), 18) * 0.75 * var(--lx-stagger-step));
   & + .fp-row {
     border-top: 1px solid color-mix(in srgb, var(--lx-border) 50%, transparent);
   }
@@ -116,7 +116,9 @@ h2 {
   color: var(--lx-accent);
   cursor: pointer;
   animation: fp-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
-  animation-delay: calc(min(var(--lx-i, 0), 18) * 30ms + min(var(--lx-j, 0), 40) * 6ms);
+  animation-delay: calc(
+    min(var(--lx-i, 0), 18) * 0.75 * var(--lx-stagger-step) + min(var(--lx-j, 0), 40) * 6ms
+  );
   &::before {
     content: '';
     position: absolute;

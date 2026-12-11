@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { IconName, ICONS } from '../../../core/config/icons.constants';
+import { iconPath, loadMoreIcons } from '../../../core/config/icon-loader';
+import { IconName } from '../../../core/config/icons.constants';
 
 /**
  * Inline SVG icon (Material Symbols outlined). Decorative by default (`aria-hidden`); pass `label` when the icon
  * carries meaning on its own. Inherits colour from `currentColor` and sizes with `size` (px, default 1.25em).
+ * Icons outside the first download (ADR-0082) fill in when their chunk arrives; the box keeps its size meanwhile.
  */
 @Component({
   selector: 'lx-icon',
@@ -21,7 +23,13 @@ export class IconComponent {
   readonly size = input<number | null>(null);
   readonly label = input('');
 
-  protected readonly path = computed(() => ICONS[this.name()]);
+  protected readonly path = computed(() => {
+    const path = iconPath(this.name());
+    if (!path) {
+      void loadMoreIcons();
+    }
+    return path;
+  });
   protected readonly px = computed(() => {
     const size = this.size();
     return size === null ? '1.25em' : `${size}`;

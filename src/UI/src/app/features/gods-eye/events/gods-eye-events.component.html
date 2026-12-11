@@ -27,6 +27,7 @@
     </ul>
     @if (shown().more) {
       <button matButton="outlined" type="button" (click)="showMore()">
+        <lx-icon matButtonIcon name="expand_more" class="lx-nudge-down" />
         <ng-container i18n="Button listing more events in God's Eye's event feed@@events.more"
           >Show more</ng-container
         >
@@ -84,11 +85,12 @@
   }
 
   <section aria-labelledby="events-updates">
-    <h3
-      id="events-updates"
-      i18n="Event feed of God's Eye, heading of the latest data updates@@events.updates.heading"
-    >
-      Data updates
+    <h3 id="events-updates">
+      <lx-icon class="lx-head-icon" name="update" />
+      <ng-container
+        i18n="Event feed of God's Eye, heading of the latest data updates@@events.updates.heading"
+        >Data updates</ng-container
+      >
     </h3>
     @if (updates(); as list) {
       @if (list.length > 0) {

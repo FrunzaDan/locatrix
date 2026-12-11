@@ -1,12 +1,13 @@
 <section class="lx-card versus" aria-labelledby="place-versus-heading" data-testid="place-versus">
   <header class="head">
-    <h2
-      id="place-versus-heading"
-      i18n="
-        Heading of the tab of a place's page that shows it beside another
-        place@@placeVersus.panel.heading"
-    >
-      Side by side
+    <h2 id="place-versus-heading">
+      <lx-icon class="lx-head-icon" name="compare" /><ng-container
+        i18n="
+          Heading of the tab of a place's page that shows it beside another
+          place@@placeVersus.panel.heading"
+      >
+        Side by side
+      </ng-container>
     </h2>
     <a
       class="close"
@@ -74,10 +75,12 @@
         </a>
       }
       <details class="lx-details other">
-        <summary
-          i18n="Opens the picker of another place to show side by side@@placeVersus.panel.change"
-        >
-          Pick another place
+        <summary>
+          <lx-icon name="search" [size]="16" /><ng-container
+            i18n="Opens the picker of another place to show side by side@@placeVersus.panel.change"
+          >
+            Pick another place </ng-container
+          ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
         </summary>
         <lx-versus-picker [place]="place()" [exclude]="otherIds()" />
       </details>
@@ -102,13 +105,14 @@
       @if (fingerprints().length > 0) {
         <lx-versus-fingerprint [rows]="fingerprints()" [nameA]="headA().name" [nameB]="b.name" />
       }
-      <h3
-        class="values-head"
-        i18n="
-          Heading of the key values of two places by category, side by
-          side@@placeVersus.panel.values"
-      >
-        Key values
+      <h3 class="values-head">
+        <lx-icon class="lx-head-icon" name="numbers" /><ng-container
+          i18n="
+            Heading of the key values of two places by category, side by
+            side@@placeVersus.panel.values"
+        >
+          Key values
+        </ng-container>
       </h3>
       <lx-versus-values [categories]="categories()" [nameA]="headA().name" [nameB]="b.name" />
     }

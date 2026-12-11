@@ -1,6 +1,9 @@
 <header class="head">
-  <h2 id="lx-share-title" i18n="Heading of the share dialog@@shareCard.dialog.title">
-    Share this place
+  <h2 id="lx-share-title">
+    <lx-icon class="lx-head-icon" name="share" />
+    <ng-container i18n="Heading of the share dialog@@shareCard.dialog.title"
+      >Share this place</ng-container
+    >
   </h2>
   <button
     matIconButton
@@ -38,11 +41,12 @@
     </p>
   } @else {
     <section aria-labelledby="lx-share-card-h">
-      <h3
-        id="lx-share-card-h"
-        i18n="Heading of the card image part of the share dialog@@shareCard.dialog.cardHeading"
-      >
-        Card image
+      <h3 id="lx-share-card-h">
+        <lx-icon class="lx-head-icon" name="image" />
+        <ng-container
+          i18n="Heading of the card image part of the share dialog@@shareCard.dialog.cardHeading"
+          >Card image</ng-container
+        >
       </h3>
       <canvas
         #canvas
@@ -76,11 +80,12 @@
   }
 
   <section aria-labelledby="lx-share-link-h">
-    <h3
-      id="lx-share-link-h"
-      i18n="Heading of the link part of the share dialog@@shareCard.dialog.linkHeading"
-    >
-      Link
+    <h3 id="lx-share-link-h">
+      <lx-icon class="lx-head-icon" name="link" />
+      <ng-container
+        i18n="Heading of the link part of the share dialog@@shareCard.dialog.linkHeading"
+        >Link</ng-container
+      >
     </h3>
     <div class="actions">
       <lx-copy-link />
@@ -90,19 +95,23 @@
 
   @if (snippet(); as code) {
     <section aria-labelledby="lx-share-embed-h">
-      <h3
-        id="lx-share-embed-h"
-        i18n="Heading of the embed part of the share dialog@@shareCard.dialog.embedHeading"
-      >
-        Embed the trend chart
+      <h3 id="lx-share-embed-h">
+        <lx-icon class="lx-head-icon" name="code" />
+        <ng-container
+          i18n="Heading of the embed part of the share dialog@@shareCard.dialog.embedHeading"
+          >Embed the trend chart</ng-container
+        >
       </h3>
       @if (trendOptions().length > 1) {
         <label class="field">
-          <span
-            i18n="
-              Label of the choice of indicator for the embedded chart@@shareCard.dialog.indicator"
-            >Indicator</span
-          >
+          <span class="label-line">
+            <lx-icon name="monitoring" [size]="16" />
+            <ng-container
+              i18n="
+                Label of the choice of indicator for the embedded chart@@shareCard.dialog.indicator"
+              >Indicator</ng-container
+            >
+          </span>
           <select (change)="pick($event)">
             @for (o of trendOptions(); track o.index) {
               <option [value]="o.index" [selected]="o.index === chosen()">{{ o.name }}</option>
@@ -111,7 +120,12 @@
         </label>
       }
       <label class="field">
-        <span i18n="Label of the box with the embed code@@shareCard.dialog.code">HTML code</span>
+        <span class="label-line">
+          <lx-icon name="code" [size]="16" />
+          <ng-container i18n="Label of the box with the embed code@@shareCard.dialog.code"
+            >HTML code</ng-container
+          >
+        </span>
         <textarea
           readonly
           rows="5"
@@ -121,7 +135,7 @@
       </label>
       <div class="actions">
         <button matButton="outlined" type="button" (click)="copyEmbed()">
-          <lx-icon name="link" matButtonIcon />
+          <lx-icon name="content_copy" matButtonIcon />
           <ng-container i18n="Button that copies the embed code@@shareCard.dialog.copyCode"
             >Copy embed code</ng-container
           >

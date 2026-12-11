@@ -1,7 +1,11 @@
 @if (!holding()) {
   <div class="table-head">
-    <h3 i18n="Heading of the table below the correlation chart@@data.correlationPanel.tableView">
-      Table view
+    <h3>
+      <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
+        i18n="Heading of the table below the correlation chart@@data.correlationPanel.tableView"
+      >
+        Table view
+      </ng-container>
     </h3>
     <button matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon /> CSV

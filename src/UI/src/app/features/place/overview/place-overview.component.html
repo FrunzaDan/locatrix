@@ -16,12 +16,13 @@
       </div>
     }
     <div class="glance">
-      <h2
-        id="place-overview-glance"
-        i18n="
-          Heading of the facts beside a place's map on its overview@@placeOverview.glance.heading"
-      >
-        At a glance
+      <h2 id="place-overview-glance">
+        <lx-icon class="lx-head-icon" name="visibility" /><ng-container
+          i18n="
+            Heading of the facts beside a place's map on its overview@@placeOverview.glance.heading"
+        >
+          At a glance
+        </ng-container>
       </h2>
       <ul class="facts lx-stagger">
         @if (glance().population; as p) {
@@ -139,7 +140,7 @@
           >
             <lx-icon name="military_tech" [size]="18" />
             {{ standOutCount(standOuts().length) }}
-            <lx-icon class="arrow" name="arrow_forward" [size]="16" />
+            <lx-icon class="lx-nudge" name="arrow_forward" [size]="16" />
           </a>
           <ul class="stand-out-list lx-stagger">
             @for (s of standOutsShown(); track s.view.row; let i = $index) {
@@ -165,12 +166,12 @@
 
   @if (headlines().length > 0) {
     <section class="kpis" aria-labelledby="place-headlines">
-      <h2
-        id="place-headlines"
-        class="lx-visually-hidden"
-        i18n="Heading of a place's headline values@@placePage.page.headlines"
-      >
-        Headline values
+      <h2 id="place-headlines" class="lx-visually-hidden">
+        <lx-icon class="lx-head-icon" name="numbers" /><ng-container
+          i18n="Heading of a place's headline values@@placePage.page.headlines"
+        >
+          Headline values
+        </ng-container>
       </h2>
       @for (h of headlines(); track h.label; let i = $index) {
         <lx-kpi-card
@@ -197,13 +198,14 @@
   @if (profileRows().length > 0) {
     <section class="lx-card" aria-labelledby="place-overview-ranks">
       <div class="card-head">
-        <h2
-          id="place-overview-ranks"
-          i18n="
-            Heading of the chart of where a place's key values sit among places of its
-            level@@placeOverview.rank.heading"
-        >
-          Where it ranks
+        <h2 id="place-overview-ranks">
+          <lx-icon class="lx-head-icon" name="leaderboard" /><ng-container
+            i18n="
+              Heading of the chart of where a place's key values sit among places of its
+              level@@placeOverview.rank.heading"
+          >
+            Where it ranks
+          </ng-container>
         </h2>
         @if (peerCount(); as n) {
           <span class="lx-muted small">{{ peersText(n) }}</span>
@@ -236,6 +238,7 @@
         <section class="lx-card trend" aria-labelledby="place-overview-trend">
           <div class="card-head">
             <h2 id="place-overview-trend">
+              <lx-icon class="lx-head-icon" name="show_chart" />
               <a [routerLink]="t.indicatorLink.commands" [fragment]="t.indicatorLink.fragment">{{
                 t.row.indicator.name
               }}</a>
@@ -313,13 +316,14 @@
 
   @if (compositions().length > 0) {
     <section class="lx-card parts" aria-labelledby="place-overview-parts">
-      <h2
-        id="place-overview-parts"
-        i18n="
-          Heading of the full bars of a place's totals split into parts on its
-          overview@@placeOverview.parts.heading"
-      >
-        How it splits
+      <h2 id="place-overview-parts">
+        <lx-icon class="lx-head-icon" name="donut_large" /><ng-container
+          i18n="
+            Heading of the full bars of a place's totals split into parts on its
+            overview@@placeOverview.parts.heading"
+        >
+          How it splits
+        </ng-container>
       </h2>
       @for (c of compositions(); track c.composition.key) {
         <div class="part">
@@ -344,13 +348,14 @@
   }
 
   <section aria-labelledby="place-overview-categories" class="categories">
-    <h2
-      id="place-overview-categories"
-      i18n="
-        Heading of the cards of a place's key values by category on its
-        overview@@placeOverview.card.heading"
-    >
-      Key values by category
+    <h2 id="place-overview-categories">
+      <lx-icon class="lx-head-icon" name="category" /><ng-container
+        i18n="
+          Heading of the cards of a place's key values by category on its
+          overview@@placeOverview.card.heading"
+      >
+        Key values by category
+      </ng-container>
     </h2>
     <div class="cards lx-stagger">
       @for (h of highlights(); track h.id; let i = $index) {
@@ -449,7 +454,7 @@
             [queryParams]="{ tab: tabQuery(h.id) }"
             queryParamsHandling="merge"
             >{{ countValues(h.valueCount) }}
-            <lx-icon name="chevron_right" [size]="16" />
+            <lx-icon class="lx-nudge" name="chevron_right" [size]="16" />
           </a>
         </article>
       }

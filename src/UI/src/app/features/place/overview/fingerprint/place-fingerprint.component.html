@@ -1,12 +1,13 @@
 <section class="lx-card" aria-labelledby="place-overview-fingerprint">
   <div class="card-head">
-    <h2
-      id="place-overview-fingerprint"
-      i18n="
-        Heading of the chart of every ranked value of a place by category, its
-        fingerprint@@placeOverview.fingerprint.heading"
-    >
-      Fingerprint
+    <h2 id="place-overview-fingerprint">
+      <lx-icon class="lx-head-icon" name="fingerprint" /><ng-container
+        i18n="
+          Heading of the chart of every ranked value of a place by category, its
+          fingerprint@@placeOverview.fingerprint.heading"
+      >
+        Fingerprint
+      </ng-container>
     </h2>
     <span class="lx-muted small">{{ formatCount(ranked()) }}</span>
   </div>

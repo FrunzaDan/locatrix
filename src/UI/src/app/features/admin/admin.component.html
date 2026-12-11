@@ -10,7 +10,12 @@
 
 <section class="lx-card">
   <div class="section-head">
-    <h2 i18n="Heading of the pipeline build report@@datasets.admin.lastBuild">Last build</h2>
+    <h2>
+      <lx-icon class="lx-head-icon" name="science" /><ng-container
+        i18n="Heading of the pipeline build report@@datasets.admin.lastBuild"
+        >Last build</ng-container
+      >
+    </h2>
     @if (reportValue(); as r) {
       <span
         class="lx-muted"
@@ -212,8 +217,11 @@
 <lx-two-source-checks />
 
 <section class="lx-card">
-  <h2 i18n="Heading of the table of sources and their licences@@datasets.admin.sources">
-    Sources and licences
+  <h2>
+    <lx-icon class="lx-head-icon" name="license" /><ng-container
+      i18n="Heading of the table of sources and their licences@@datasets.admin.sources"
+      >Sources and licences</ng-container
+    >
   </h2>
   <div class="table-wrap">
     <table>

@@ -1,3 +1,4 @@
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -35,7 +36,7 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 @Component({
   selector: 'lx-explore-top-bottom',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, RouterLink, PlacePreviewDirective],
+  imports: [IconComponent, NgTemplateOutlet, RouterLink, PlacePreviewDirective],
   templateUrl: './explore-top-bottom.component.html',
   styleUrl: './explore-top-bottom.component.scss',
 })

@@ -69,24 +69,3 @@
   margin: 0;
   font-size: 13px;
 }
-
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--lx-border);
-  border-top-color: var(--lx-accent);
-  border-radius: 50%;
-  animation: lx-analyst-spin 0.9s linear infinite;
-}
-
-@keyframes lx-analyst-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}

@@ -102,12 +102,11 @@
   </section>
 
   <section class="categories lx-stagger" aria-labelledby="categories-heading">
-    <h2
-      id="categories-heading"
-      class="section-heading"
-      i18n="Heading of the dashboard's category tiles@@dashboard.categories.heading"
-    >
-      Data by category
+    <h2 id="categories-heading" class="section-heading">
+      <lx-icon class="lx-head-icon" name="category" /><ng-container
+        i18n="Heading of the dashboard's category tiles@@dashboard.categories.heading"
+        >Data by category</ng-container
+      >
     </h2>
     <ul class="tiles lx-stagger">
       @for (c of categories(); track c.id; let i = $index) {
@@ -172,7 +171,7 @@
             <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
               >Map</ng-container
             >
-            <lx-icon name="arrow_forward" />
+            <lx-icon class="lx-nudge" name="arrow_forward" />
           </a>
         </header>
         <lx-bar-list [items]="r.items" />
@@ -188,12 +187,11 @@
 
   @if (movers().length > 0 || moversLoading()) {
     <section class="movers" aria-labelledby="movers-heading">
-      <h2
-        id="movers-heading"
-        class="section-heading"
-        i18n="Heading of the dashboard's biggest movers cards@@dashboard.movers.heading"
-      >
-        Biggest movers
+      <h2 id="movers-heading" class="section-heading">
+        <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+          i18n="Heading of the dashboard's biggest movers cards@@dashboard.movers.heading"
+          >Biggest movers</ng-container
+        >
       </h2>
       <p
         class="lx-card-subtitle"
@@ -226,21 +224,27 @@
                 <ng-container i18n="Link from a ranking card to the map@@places.dashboard.mapLink"
                   >Map</ng-container
                 >
-                <lx-icon name="arrow_forward" />
+                <lx-icon class="lx-nudge" name="arrow_forward" />
               </a>
             </header>
             <div class="mover-up">
               @if (m.up.length > 0) {
-                <h4 i18n="Biggest movers, the places whose value rose most@@dashboard.movers.rose">
-                  Rose most
+                <h4>
+                  <lx-icon class="lx-head-icon" name="trending_up" /><ng-container
+                    i18n="Biggest movers, the places whose value rose most@@dashboard.movers.rose"
+                    >Rose most</ng-container
+                  >
                 </h4>
                 <lx-bar-list [items]="m.up" />
               }
             </div>
             <div class="mover-down">
               @if (m.down.length > 0) {
-                <h4 i18n="Biggest movers, the places whose value fell most@@dashboard.movers.fell">
-                  Fell most
+                <h4>
+                  <lx-icon class="lx-head-icon" name="trending_down" /><ng-container
+                    i18n="Biggest movers, the places whose value fell most@@dashboard.movers.fell"
+                    >Fell most</ng-container
+                  >
                 </h4>
                 <lx-bar-list [items]="m.down" />
               }
@@ -268,13 +272,13 @@
   }
 
   <section class="lx-card newest" aria-labelledby="newest-heading">
-    <h2
-      id="newest-heading"
-      i18n="
-        Heading of the dashboard card of the datasets with the newest
-        versions@@dashboard.newest.heading"
-    >
-      Newest datasets
+    <h2 id="newest-heading">
+      <lx-icon class="lx-head-icon" name="fiber_new" /><ng-container
+        i18n="
+          Heading of the dashboard card of the datasets with the newest
+          versions@@dashboard.newest.heading"
+        >Newest datasets</ng-container
+      >
     </h2>
     <p class="lx-card-subtitle" i18n="Under Newest datasets@@dashboard.newest.intro">
       The datasets whose current version was published most recently.
@@ -300,11 +304,11 @@
   </section>
 
   <section class="lx-card recent" aria-labelledby="recent-heading">
-    <h2
-      id="recent-heading"
-      i18n="Heading of the dashboard card of the newest data changes@@whatsNew.dashboard.heading"
-    >
-      Recently changed
+    <h2 id="recent-heading">
+      <lx-icon class="lx-head-icon" name="history" /><ng-container
+        i18n="Heading of the dashboard card of the newest data changes@@whatsNew.dashboard.heading"
+        >Recently changed</ng-container
+      >
     </h2>
     @if (recentFromChangelog()) {
       <p
@@ -365,8 +369,11 @@
   <lx-data-checks-tile />
 
   <section class="lx-card freshness">
-    <h2 i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness">
-      Data freshness
+    <h2>
+      <lx-icon class="lx-head-icon" name="update" /><ng-container
+        i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness"
+        >Data freshness</ng-container
+      >
     </h2>
     <p class="lx-card-subtitle" i18n="Under Data freshness@@places.dashboard.freshnessIntro">
       Every figure on this platform comes from these datasets. Open a dataset for its full

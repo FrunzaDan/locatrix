@@ -1,14 +1,14 @@
 @if (!holding()) {
   @for (e of extremesList(); track e) {
     <section class="extremes" aria-labelledby="correlation-extremes-heading">
-      <h3
-        id="correlation-extremes-heading"
-        class="extremes-heading"
-        i18n="
-          Heading of the places far from the trend line under the correlation
-          chart@@analyticsUx.extremes.heading"
-      >
-        Places far from the line
+      <h3 id="correlation-extremes-heading" class="extremes-heading">
+        <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+          i18n="
+            Heading of the places far from the trend line under the correlation
+            chart@@analyticsUx.extremes.heading"
+        >
+          Places far from the line
+        </ng-container>
       </h3>
       @for (side of [e.above, e.below]; track $index; let down = $odd) {
         @if (side.places.length > 0) {

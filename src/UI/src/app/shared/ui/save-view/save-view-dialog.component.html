@@ -1,5 +1,6 @@
 <form class="dialog" (submit)="submit($event)">
   <h2 id="lx-save-view-title">
+    <lx-icon class="lx-head-icon" [name]="existing ? 'edit' : 'bookmark'" />
     @if (existing) {
       <ng-container
         i18n="Title of the dialog that renames a saved view@@savedViews.dialog.renameTitle"
@@ -37,30 +38,27 @@
     <p class="problem" role="alert">{{ p }}</p>
   }
   <div class="buttons">
-    <a
-      matButton
-      routerLink="/dashboard"
-      fragment="saved-views-heading"
-      (click)="close()"
-      i18n="
-        Link in the Save view dialog to the dashboard's list of saved views@@savedViews.dialog.list"
-      >See saved views</a
+    <a matButton routerLink="/dashboard" fragment="saved-views-heading" (click)="close()"
+      ><lx-icon matButtonIcon name="bookmark" /><ng-container
+        i18n="
+          Link in the Save view dialog to the dashboard's list of saved
+          views@@savedViews.dialog.list"
+        >See saved views</ng-container
+      ></a
     >
     <span class="space"></span>
-    <button
-      matButton
-      type="button"
-      (click)="close()"
-      i18n="Button that closes the Save view dialog without saving@@savedViews.dialog.cancel"
-    >
-      Cancel
+    <button matButton type="button" (click)="close()">
+      <lx-icon matButtonIcon name="close" />
+      <ng-container
+        i18n="Button that closes the Save view dialog without saving@@savedViews.dialog.cancel"
+        >Cancel</ng-container
+      >
     </button>
-    <button
-      matButton="filled"
-      type="submit"
-      i18n="Button that saves the view under the name given@@savedViews.dialog.save"
-    >
-      Save
+    <button matButton="filled" type="submit">
+      <lx-icon matButtonIcon name="check" />
+      <ng-container i18n="Button that saves the view under the name given@@savedViews.dialog.save"
+        >Save</ng-container
+      >
     </button>
   </div>
 </form>

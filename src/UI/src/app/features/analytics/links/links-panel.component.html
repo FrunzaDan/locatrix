@@ -1,6 +1,10 @@
 <section class="panel" aria-labelledby="links-heading">
-  <h3 id="links-heading" i18n="Heading of the Links found tab@@links.panel.heading">
-    Links found in the data
+  <h3 id="links-heading">
+    <lx-icon class="lx-head-icon" name="hub" /><ng-container
+      i18n="Heading of the Links found tab@@links.panel.heading"
+    >
+      Links found in the data
+    </ng-container>
   </h3>
   <p class="lx-muted caveat">{{ caveat() }}</p>
   @if (links.error()) {
@@ -161,13 +165,16 @@
                 matButton="outlined"
                 [routerLink]="row.to2d.commands"
                 [queryParams]="row.to2d.queryParams"
-                i18n="Link that opens a found link in the 2D correlation tab@@links.panel.open2d"
-                >Open in Correlation (2D)</a
               >
+                <ng-container
+                  i18n="Link that opens a found link in the 2D correlation tab@@links.panel.open2d"
+                  >Open in Correlation (2D)</ng-container
+                ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
+              </a>
               @for (c of row.controls; track c.id) {
-                <a matButton [routerLink]="c.to3d.commands" [queryParams]="c.to3d.queryParams">{{
-                  c.openLabel
-                }}</a>
+                <a matButton [routerLink]="c.to3d.commands" [queryParams]="c.to3d.queryParams"
+                  >{{ c.openLabel }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="18"
+                /></a>
               }
             </div>
           </li>
@@ -175,6 +182,7 @@
       </ul>
       @if (hasMore()) {
         <button matButton="outlined" type="button" class="more" (click)="showMore()">
+          <lx-icon class="lx-nudge-down" name="expand_more" matButtonIcon />
           <ng-container i18n="Button that shows more links@@links.panel.showMore"
             >Show more links</ng-container
           >

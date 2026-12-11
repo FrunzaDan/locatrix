@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { formatValue } from '../../../../core/i18n/format';
 import { CatalogStore } from '../../../../core/stores/catalog-store.service';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { RowView } from '../../place-dataset.component';
 import { NeighbourBar } from '../place-overview';
@@ -15,7 +16,13 @@ import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-t
 @Component({
   selector: 'lx-place-neighbour-bars',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MorphLinkDirective, PlacePreviewDirective, RouterLink, SourceChipComponent],
+  imports: [
+    IconComponent,
+    MorphLinkDirective,
+    PlacePreviewDirective,
+    RouterLink,
+    SourceChipComponent,
+  ],
   templateUrl: './place-neighbour-bars.component.html',
   styleUrl: './place-neighbour-bars.component.scss',
 })

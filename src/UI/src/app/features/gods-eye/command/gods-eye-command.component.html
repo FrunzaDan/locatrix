@@ -11,11 +11,13 @@
     animate.enter="lx-enter-pop"
   >
     <header>
-      <h2
-        id="lx-command-title"
-        i18n="Heading of God's Eye's command box (opened with Ctrl K or slash)@@command.box.heading"
-      >
-        Commands
+      <h2 id="lx-command-title">
+        <lx-icon class="lx-head-icon" name="terminal" />
+        <ng-container
+          i18n="
+            Heading of God's Eye's command box (opened with Ctrl K or slash)@@command.box.heading"
+          >Commands</ng-container
+        >
       </h2>
       <button
         matIconButton

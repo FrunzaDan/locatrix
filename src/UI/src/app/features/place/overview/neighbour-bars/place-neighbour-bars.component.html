@@ -1,12 +1,13 @@
 <section class="lx-card neighbours-chart" aria-labelledby="place-overview-neighbours">
   <div class="card-head">
-    <h2
-      id="place-overview-neighbours"
-      i18n="
-        Heading of the bar chart of a place and its neighbours on one
-        value@@placeOverview.neighbours.heading"
-    >
-      Next to its neighbours
+    <h2 id="place-overview-neighbours">
+      <lx-icon class="lx-head-icon" name="nearby" /><ng-container
+        i18n="
+          Heading of the bar chart of a place and its neighbours on one
+          value@@placeOverview.neighbours.heading"
+      >
+        Next to its neighbours
+      </ng-container>
     </h2>
     @if (period()) {
       <span class="lx-muted small" aria-live="polite">{{ inPeriod() }}</span>

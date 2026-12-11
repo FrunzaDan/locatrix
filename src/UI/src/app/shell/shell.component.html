@@ -187,7 +187,7 @@
   </header>
 
   @if (catalogError()) {
-    <div class="banner" role="alert">
+    <div class="banner" role="alert" animate.enter="lx-enter-down">
       <lx-icon name="warning" />
       <span i18n="Shown when catalog.json cannot be loaded@@core.shell.catalogError"
         >The data catalog could not be loaded. Run the data pipeline (see README) or check your
@@ -204,8 +204,8 @@
     <button
       type="button"
       class="to-top"
-      animate.enter="to-top-enter"
-      animate.leave="to-top-leave"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-down"
       aria-label="Back to top"
       i18n-aria-label="
         Floating button that scrolls a long page back to its top@@nav.backToTop.label"

@@ -67,6 +67,9 @@ tbody th.name {
 .earlier {
   margin-top: 16px;
   summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
     font-weight: 600;
     font-size: 14px;

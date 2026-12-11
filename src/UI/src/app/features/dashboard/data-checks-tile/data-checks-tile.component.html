@@ -1,18 +1,18 @@
 @if (items().length > 0) {
   <section class="lx-card" aria-labelledby="data-checks-heading">
     <header class="card-head">
-      <h2
-        id="data-checks-heading"
-        i18n="Heading of the dashboard tile of the two-source checks@@checks.tile.heading"
-      >
-        Data checks
+      <h2 id="data-checks-heading">
+        <lx-icon class="lx-head-icon" name="fact_check" /><ng-container
+          i18n="Heading of the dashboard tile of the two-source checks@@checks.tile.heading"
+          >Data checks</ng-container
+        >
       </h2>
       <a class="more" routerLink="/admin" fragment="two-sources">
         <ng-container
           i18n="Link from the Data checks tile to the data operations page@@checks.tile.open"
           >Open in Data operations</ng-container
         >
-        <lx-icon name="arrow_forward" />
+        <lx-icon class="lx-nudge" name="arrow_forward" />
       </a>
     </header>
     <p class="lx-card-subtitle" i18n="Under the heading Data checks@@checks.tile.intro">

@@ -1,6 +1,10 @@
 <section class="panel" aria-labelledby="matrix-heading">
-  <h3 id="matrix-heading" i18n="Heading of the correlation matrix@@matrix.panel.heading">
-    Matrix of correlations
+  <h3 id="matrix-heading">
+    <lx-icon class="lx-head-icon" name="grid_view" /><ng-container
+      i18n="Heading of the correlation matrix@@matrix.panel.heading"
+    >
+      Matrix of correlations
+    </ng-container>
   </h3>
   <p class="lx-muted intro" i18n="Under the matrix heading; what to do here@@matrix.panel.intro">
     Pick categories, a level and a year: every pair of up to 12 indicators across the places, as
@@ -9,8 +13,12 @@
 
   <div class="controls">
     <fieldset class="control">
-      <legend i18n="Legend of the indicator controls of the matrix@@matrix.panel.indicatorLegend">
-        Indicators
+      <legend>
+        <lx-icon name="monitoring" [size]="16" /><ng-container
+          i18n="Legend of the indicator controls of the matrix@@matrix.panel.indicatorLegend"
+        >
+          Indicators
+        </ng-container>
       </legend>
       <mat-form-field>
         <mat-label i18n="Label of the category select of the matrix@@matrix.panel.categories"
@@ -56,8 +64,12 @@
     </fieldset>
 
     <fieldset class="control">
-      <legend i18n="Legend of the places controls of the matrix@@matrix.panel.placesLegend">
-        Places and time
+      <legend>
+        <lx-icon name="calendar_month" [size]="16" /><ng-container
+          i18n="Legend of the places controls of the matrix@@matrix.panel.placesLegend"
+        >
+          Places and time
+        </ng-container>
       </legend>
       <mat-form-field>
         <mat-label i18n="Label of the level select of the matrix@@matrix.panel.level"
@@ -226,8 +238,12 @@
       }
     </ul>
 
-    <h3 i18n="Heading of the table of indicators of the matrix@@matrix.panel.indicatorsHeading">
-      Indicators
+    <h3>
+      <lx-icon class="lx-head-icon" name="monitoring" /><ng-container
+        i18n="Heading of the table of indicators of the matrix@@matrix.panel.indicatorsHeading"
+      >
+        Indicators
+      </ng-container>
     </h3>
     <div class="matrix-scroll">
       <table class="lx-table indicators">

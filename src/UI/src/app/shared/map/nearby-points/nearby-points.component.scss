@@ -65,12 +65,7 @@ li {
     background: var(--lx-text-secondary);
     transform-origin: left center;
     transition: transform var(--lx-motion-medium) var(--lx-ease-out);
-    animation: nearby-reach var(--lx-motion-medium) var(--lx-ease-out) backwards;
-  }
-}
-@keyframes nearby-reach {
-  from {
-    transform: scaleX(0);
+    animation: lx-grow-x var(--lx-motion-medium) var(--lx-ease-out) backwards;
   }
 }
 

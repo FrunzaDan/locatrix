@@ -20,10 +20,10 @@ p {
   animation: header-in var(--lx-motion-slow) var(--lx-ease-out) backwards;
 }
 h1 {
-  animation-delay: 40ms;
+  animation-delay: var(--lx-stagger-step);
 }
 p {
-  animation-delay: 80ms;
+  animation-delay: calc(2 * var(--lx-stagger-step));
 }
 .eyebrow {
   display: flex;

@@ -1,10 +1,13 @@
 @if (visible()) {
   <div class="nearby" data-testid="nearby-points">
     @if (heading()) {
-      <h3
-        i18n="Heading in a place's details, points of the map layers near it@@nearby.points.heading"
-      >
-        Points nearby
+      <h3>
+        <lx-icon class="lx-head-icon" name="near_me" />
+        <ng-container
+          i18n="
+            Heading in a place's details, points of the map layers near it@@nearby.points.heading"
+          >Points nearby</ng-container
+        >
       </h3>
     }
     @if (from() === 'point') {
@@ -79,6 +82,7 @@
               @if (v.hidden > 0) {
                 <button matButton type="button" class="more" (click)="showMore(v.id)">
                   {{ more(v.hidden) }}
+                  <lx-icon class="lx-nudge-down" name="expand_more" [size]="18" />
                 </button>
               }
             }

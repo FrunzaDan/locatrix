@@ -79,6 +79,11 @@
   font-size: 12px;
 }
 
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .date input {
   font: inherit;
   color: var(--lx-text);

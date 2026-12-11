@@ -75,9 +75,13 @@
                 [href]="overlays.overlayDownloadUrl(o.info)"
                 [attr.download]="o.info.id + '.geojson'"
                 (click)="overlays.downloadOverlay($event, o.info)"
-                i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
-                >Download the data (GeoJSON)</a
               >
+                <lx-icon name="download" [size]="16" class="lx-nudge-down" />
+                <ng-container
+                  i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
+                  >Download the data (GeoJSON)</ng-container
+                >
+              </a>
               @if (o.info.licence; as licence) {
                 ·
                 <ng-container i18n="Before an overlay licence name@@godsEye.overlay.licence"

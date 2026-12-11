@@ -1,4 +1,4 @@
-import { ICONS } from '../../../core/config/icons.constants';
+import { isIconName } from '../../../core/config/icons.constants';
 import { CORRELATION_THEMES } from '../../../core/config/country-content.constants';
 import { categoryIcon, FALLBACK_CATEGORY_ICON } from '../../../shared/indicators/data-icons';
 import {
@@ -14,7 +14,7 @@ import {
 describe('correlation icons', () => {
   it('gives every theme an icon that exists, borrowed from its catalog category', () => {
     for (const theme of CORRELATION_THEMES) {
-      expect(ICONS[themeIcon(theme)], theme).toBeDefined();
+      expect(isIconName(themeIcon(theme)), theme).toBe(true);
     }
     expect(themeIcon('health')).toBe(categoryIcon('health'));
     expect(themeIcon('people')).toBe(categoryIcon('demographics'));
@@ -36,7 +36,7 @@ describe('correlation icons', () => {
 
   it('gives every statistic an icon that exists', () => {
     for (const [stat, icon] of Object.entries(STAT_ICONS)) {
-      expect(ICONS[icon], stat).toBeDefined();
+      expect(isIconName(icon), stat).toBe(true);
     }
   });
 });

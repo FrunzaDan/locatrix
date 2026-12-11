@@ -1,10 +1,11 @@
 @if (examples().length > 0) {
   <section class="examples" aria-labelledby="groups-examples-heading">
-    <h3
-      id="groups-examples-heading"
-      i18n="Heading of the Groups tab's example questions@@groups.panel.examples"
-    >
-      Examples
+    <h3 id="groups-examples-heading">
+      <lx-icon class="lx-head-icon" name="lightbulb" /><ng-container
+        i18n="Heading of the Groups tab's example questions@@groups.panel.examples"
+      >
+        Examples
+      </ng-container>
     </h3>
     <ul class="example-list">
       @for (t of examples(); track t.id) {
@@ -16,6 +17,7 @@
             [attr.aria-pressed]="activeTemplate()?.id === t.id"
             (click)="openExample(t)"
           >
+            <lx-icon name="lightbulb" matButtonIcon />
             {{ t.title }}
           </button>
         </li>
@@ -26,8 +28,12 @@
 
 <div class="controls">
   <fieldset class="control">
-    <legend i18n="Legend of the indicator controls of the Groups tab@@groups.panel.indicatorLegend">
-      Indicator
+    <legend>
+      <lx-icon name="monitoring" [size]="16" /><ng-container
+        i18n="Legend of the indicator controls of the Groups tab@@groups.panel.indicatorLegend"
+      >
+        Indicator
+      </ng-container>
     </legend>
     <lx-indicator-select
       [groups]="indicatorGroups()"
@@ -77,8 +83,12 @@
   </fieldset>
 
   <fieldset class="control">
-    <legend i18n="Legend of the grouping controls of the Groups tab@@groups.panel.groupingLegend">
-      Groups
+    <legend>
+      <lx-icon name="groups" [size]="16" /><ng-container
+        i18n="Legend of the grouping controls of the Groups tab@@groups.panel.groupingLegend"
+      >
+        Groups
+      </ng-container>
     </legend>
     <mat-form-field>
       <mat-label i18n="Label of the select of how places are grouped@@groups.panel.groupBy"
@@ -128,8 +138,12 @@
 
   @if (levelOptions().length > 1) {
     <fieldset class="control">
-      <legend i18n="Legend of the switch of the level of places grouped@@groups.panel.places">
-        Places
+      <legend>
+        <lx-icon name="location_on" [size]="16" /><ng-container
+          i18n="Legend of the switch of the level of places grouped@@groups.panel.places"
+        >
+          Places
+        </ng-container>
       </legend>
       <mat-button-toggle-group
         class="level-toggle"
@@ -151,6 +165,7 @@
 @if (activeTemplate(); as t) {
   <section class="look-for" [attr.aria-labelledby]="'groups-look-for-' + t.id">
     <h3 [id]="'groups-look-for-' + t.id">
+      <lx-icon class="lx-head-icon" name="lightbulb" />
       <span
         class="lx-muted"
         i18n="Before the title of the example being shown@@groups.panel.exampleLabel"
@@ -262,7 +277,12 @@
   </p>
 
   <div class="table-head">
-    <h3 i18n="Heading of the table of groups@@groups.panel.tableHeading">Groups</h3>
+    <h3>
+      <lx-icon class="lx-head-icon" name="groups" /><ng-container
+        i18n="Heading of the table of groups@@groups.panel.tableHeading"
+        >Groups</ng-container
+      >
+    </h3>
     <button matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon /> CSV
     </button>
@@ -325,11 +345,12 @@
 
   @if (within(); as w) {
     <section class="within-block" aria-labelledby="groups-within-heading">
-      <h3
-        id="groups-within-heading"
-        i18n="Heading of the table of medians within each size band@@groups.panel.withinHeading"
-      >
-        Within the same size band
+      <h3 id="groups-within-heading">
+        <lx-icon class="lx-head-icon" name="compare" /><ng-container
+          i18n="Heading of the table of medians within each size band@@groups.panel.withinHeading"
+        >
+          Within the same size band
+        </ng-container>
       </h3>
       <p
         class="lx-muted"

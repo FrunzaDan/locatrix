@@ -1,4 +1,4 @@
-import { ICONS } from '../../core/config/icons.constants';
+import { isIconName } from '../../core/config/icons.constants';
 import {
   CATEGORY_ICONS,
   FALLBACK_CATEGORY_ICON,
@@ -10,11 +10,11 @@ import {
 describe('data icons', () => {
   it('gives every known category an icon that exists', () => {
     for (const [category, icon] of Object.entries(CATEGORY_ICONS)) {
-      expect(ICONS[icon], category).toBeDefined();
+      expect(isIconName(icon), category).toBe(true);
       expect(categoryIcon(category)).toBe(icon);
     }
-    expect(ICONS[FALLBACK_CATEGORY_ICON]).toBeDefined();
-    expect(ICONS[LIVE_LAYER_ICON]).toBeDefined();
+    expect(isIconName(FALLBACK_CATEGORY_ICON)).toBe(true);
+    expect(isIconName(LIVE_LAYER_ICON)).toBe(true);
   });
 
   it('falls back for an unknown, missing or inherited id', () => {

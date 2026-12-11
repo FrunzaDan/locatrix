@@ -162,15 +162,9 @@ h2 {
   font-size: 14px;
   color: var(--lx-text);
   text-decoration: none;
-  .arrow {
-    transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
-  }
   &:hover,
   &:focus-visible {
     color: var(--lx-accent);
-    .arrow {
-      transform: translateX(3px);
-    }
   }
 }
 .stand-out-list {
@@ -394,8 +388,8 @@ h2 {
   height: 100%;
   background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
   transform-origin: left center;
-  animation: overview-grow var(--lx-motion-slow) var(--lx-ease-out) backwards;
-  animation-delay: 160ms;
+  animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
+  animation-delay: calc(4 * var(--lx-stagger-step));
 }
 .comparison {
   display: inline-flex;
@@ -448,21 +442,9 @@ h2 {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  lx-icon {
-    transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
-  }
-  &:hover lx-icon,
-  &:focus-visible lx-icon {
-    transform: translateX(3px);
-  }
 }
 .how {
   margin: 0;
-}
-@keyframes overview-grow {
-  from {
-    transform: scaleX(0);
-  }
 }
 
 @media (max-width: 900px) {

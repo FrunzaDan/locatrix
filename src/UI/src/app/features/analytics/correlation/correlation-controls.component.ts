@@ -17,6 +17,7 @@ import { logBlockedText } from './correlation-texts';
 import { AXIS_NAMES, AxisKey } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 
 /** What the template needs to draw one axis's controls. */
 interface AxisControls {
@@ -55,6 +56,7 @@ interface PeriodOption {
     MatCheckboxModule,
     MatFormFieldModule,
     MatSelectModule,
+    IconComponent,
     IndicatorSelectComponent,
     SourceChipComponent,
   ],

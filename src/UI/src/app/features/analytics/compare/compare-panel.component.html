@@ -78,9 +78,12 @@
             [class.selected]="!ranksChosen()"
             [attr.aria-pressed]="!ranksChosen()"
             (click)="setView('values')"
-            i18n="Switch of the comparison chart: the values over time@@compareUx.view.values"
           >
-            Values
+            <lx-icon name="numbers" [size]="16" /><ng-container
+              i18n="Switch of the comparison chart: the values over time@@compareUx.view.values"
+            >
+              Values
+            </ng-container>
           </button>
           <button
             type="button"
@@ -88,9 +91,13 @@
             [class.selected]="ranksChosen()"
             [attr.aria-pressed]="ranksChosen()"
             (click)="setView('ranks')"
-            i18n="Switch of the comparison chart: the places' ranks over time@@compareUx.view.ranks"
           >
-            Ranks
+            <lx-icon name="leaderboard" [size]="16" /><ng-container
+              i18n="
+                Switch of the comparison chart: the places' ranks over time@@compareUx.view.ranks"
+            >
+              Ranks
+            </ng-container>
           </button>
         </div>
         @if (ranksChosen() && !switching() && rankPeriodList().length > 1) {
@@ -120,13 +127,12 @@
               }
             </button>
             @if (playAt() !== null) {
-              <button
-                matButton
-                type="button"
-                (click)="showAll()"
-                i18n="Rank chart button that shows every period again@@compareUx.rank.showAll"
-              >
-                Show all periods
+              <button matButton type="button" (click)="showAll()">
+                <lx-icon name="restart_alt" matButtonIcon /><ng-container
+                  i18n="Rank chart button that shows every period again@@compareUx.rank.showAll"
+                >
+                  Show all periods
+                </ng-container>
               </button>
             }
           </div>
@@ -193,13 +199,14 @@
       </p>
 
       <div class="movers">
-        <h3
-          id="rank-movers-heading"
-          i18n="
-            Heading of the list of places that moved up or down in the
-            ranking@@compareUx.rank.moversHeading"
-        >
-          Places moving up and down
+        <h3 id="rank-movers-heading">
+          <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+            i18n="
+              Heading of the list of places that moved up or down in the
+              ranking@@compareUx.rank.moversHeading"
+          >
+            Places moving up and down
+          </ng-container>
         </h3>
         <ul class="mover-list" aria-labelledby="rank-movers-heading">
           @for (m of movers().movers; track m.id; let i = $index) {
@@ -207,7 +214,7 @@
               class="mover"
               [class.lx-enter-up]="m.places > 0"
               [class.lx-enter-down]="m.places <= 0"
-              [style.animation-delay.ms]="(i < 12 ? i : 12) * 40"
+              [style.--lx-i]="i"
               [style.--mover]="moverInk(m.word)"
             >
               <span class="mover-arrow" aria-hidden="true">
@@ -260,11 +267,12 @@
 
   @if (!showRanks() || history().length > 0) {
     <div class="table-head">
-      <h3
-        id="compare-table-heading"
-        i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView"
-      >
-        Table view
+      <h3 id="compare-table-heading">
+        <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
+          i18n="Heading of the table below the time comparison chart@@data.comparePanel.tableView"
+        >
+          Table view
+        </ng-container>
       </h3>
       <button
         matButton="outlined"
@@ -294,9 +302,9 @@
             }
           </tr>
         </thead>
-        <tbody>
+        <tbody class="lx-stagger">
           @for (p of rankTablePeriods(); track p; let i = $index) {
-            <tr class="lx-row-in" [style.--lx-i]="i">
+            <tr [style.--lx-i]="i">
               <th scope="row">{{ period(p) }}</th>
               @for (s of rankSeries(); track s.id) {
                 <td class="num lx-num">
@@ -336,9 +344,9 @@
             }
           </tr>
         </thead>
-        <tbody>
+        <tbody class="lx-stagger">
           @for (p of tablePeriods(); track p; let i = $index) {
-            <tr class="lx-row-in" [style.--lx-i]="i">
+            <tr [style.--lx-i]="i">
               <th scope="row">{{ period(p) }}</th>
               @for (s of series(); track s.id) {
                 <td class="num lx-num">

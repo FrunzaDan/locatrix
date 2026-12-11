@@ -65,6 +65,13 @@
   color: var(--lx-text-secondary);
 }
 
+.label-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lx-text-secondary);
+}
+
 .field {
   display: grid;
   gap: 4px;

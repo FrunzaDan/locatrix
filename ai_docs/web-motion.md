@@ -21,6 +21,12 @@ off under `prefers-reduced-motion`. Colour and accessibility: [web-colour-a11y](
 - Map fills cross-fade on new values (`shared/map/map-motion.ts`); none on first draw, level/theme change or camera move.
 - Data icons (`shared/indicators/data-icons.ts`: `categoryIcon`, `changeIcon`) sit beside words (`aria-hidden`), never
   alone; better/worse stays with colour and words.
+- Icons (`styles.scss` "Icons beside words"): thin outlined Material Symbols only (paths copied from
+  `@material-symbols/svg-400`, never drawn by hand). Section headings lead with `lx-icon.lx-head-icon` (accent; grows
+  a little on its card's hover); the i18n text moves into an inner `<ng-container i18n>` so its message is unchanged.
+  Onward icons step their way on hover/focus (`lx-nudge`, `-back`, `-down`, `-up`, `-out`); refresh/shuffle `lx-turn`.
+- Waiting: one spin (`lx-spin`, `--lx-spin`): `lx-icon.spin` beside words or the `.lx-spinner` ring; `lx-tab-in` and
+  `lx-grow-x` are global keyframes, not copied into components. Delays are multiples of `--lx-stagger-step`.
 
 ## Gotchas
 

@@ -1,8 +1,8 @@
-<h2
-  id="gods-eye-area-title"
-  i18n="Heading of God's Eye's drawing tools in the layer panel@@area.tools.heading"
->
-  Draw and measure
+<h2 id="gods-eye-area-title">
+  <lx-icon class="lx-head-icon" name="straighten" />
+  <ng-container i18n="Heading of God's Eye's drawing tools in the layer panel@@area.tools.heading"
+    >Draw and measure</ng-container
+  >
 </h2>
 <div class="tools" role="group" aria-labelledby="gods-eye-area-title">
   @for (t of tools; track t.tool) {
@@ -87,11 +87,12 @@
 
 @if (measure(); as m) {
   <section class="measure" aria-labelledby="gods-eye-measure-title">
-    <h3
-      id="gods-eye-measure-title"
-      i18n="Heading of the measured distance in God's Eye's drawing tools@@area.measure.heading"
-    >
-      Measured
+    <h3 id="gods-eye-measure-title">
+      <lx-icon class="lx-head-icon" name="distance" />
+      <ng-container
+        i18n="Heading of the measured distance in God's Eye's drawing tools@@area.measure.heading"
+        >Measured</ng-container
+      >
     </h3>
     @if (m.legs.length > 1) {
       <ol class="legs">

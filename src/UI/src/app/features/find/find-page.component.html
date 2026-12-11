@@ -25,8 +25,11 @@
 } @else if (shownLevel(); as level) {
   <section class="lx-card search" aria-labelledby="find-search">
     <div class="search-head">
-      <h2 id="find-search" i18n="Heading of the conditions of a search@@placeFinder.search.heading">
-        Conditions
+      <h2 id="find-search">
+        <lx-icon class="lx-head-icon" name="filter_alt" /><ng-container
+          i18n="Heading of the conditions of a search@@placeFinder.search.heading"
+          >Conditions</ng-container
+        >
       </h2>
       <mat-form-field class="level" subscriptSizing="dynamic">
         <mat-label i18n="Label of the level picker of a search@@placeFinder.search.level"
@@ -101,6 +104,7 @@
       </button>
       @if (conditions().length > 0) {
         <button matButton type="button" (click)="clear()">
+          <lx-icon name="filter_alt_off" matButtonIcon />
           <ng-container
             i18n="Button that removes every condition of a search@@placeFinder.search.clear"
             >Clear</ng-container

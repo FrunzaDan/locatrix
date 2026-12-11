@@ -20,13 +20,11 @@
       aria-labelledby="gods-eye-table-title"
     >
       <header>
-        <h2
-          id="gods-eye-table-title"
-          tabindex="-1"
-          #tableHeading
-          i18n="Heading of the table view of the map@@godsEye.table.heading"
-        >
-          Table of the map
+        <h2 id="gods-eye-table-title" tabindex="-1" #tableHeading>
+          <lx-icon class="lx-head-icon" name="table_rows" />
+          <ng-container i18n="Heading of the table view of the map@@godsEye.table.heading"
+            >Table of the map</ng-container
+          >
         </h2>
         <div class="header-actions">
           <lx-copy-link />
@@ -88,7 +86,7 @@
         (rowSelected)="selection.goToPlace($event)"
       />
       @for (t of tableView.overlayTables(); track t.info.id) {
-        <h3>{{ t.info.title }}</h3>
+        <h3><lx-icon class="lx-head-icon" name="layers" />{{ t.info.title }}</h3>
         @if (t.tiled) {
           <p class="lx-muted">
             <ng-container i18n="Table view, an overlay drawn from vector tiles@@godsEye.table.tiled"
@@ -145,7 +143,7 @@
       <lx-gods-eye-transit-table />
       @for (t of liveState.liveTables(); track t.info.id) {
         <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Locatrix. -->
-        <h3>{{ t.info.title }}</h3>
+        <h3><lx-icon class="lx-head-icon" name="layers" />{{ t.info.title }}</h3>
         <p class="lx-muted" i18n="Under a live layer's heading in the table view@@live.table.note">
           Live · not checked by Locatrix. Rows change as the feed updates.
         </p>
@@ -282,7 +280,12 @@
         <lx-copy-link />
       </div>
 
-      <h2 i18n="Heading of the fill layer choice@@godsEye.layers.colourBy">Colour areas by</h2>
+      <h2>
+        <lx-icon class="lx-head-icon" name="palette" /><ng-container
+          i18n="Heading of the fill layer choice@@godsEye.layers.colourBy"
+          >Colour areas by</ng-container
+        >
+      </h2>
       <lx-indicator-select
         class="layer-select"
         label="Indicator"
@@ -439,7 +442,12 @@
         }
       }
 
-      <h2 i18n="Heading of the overlay switches@@godsEye.overlays.heading">Overlays</h2>
+      <h2>
+        <lx-icon class="lx-head-icon" name="layers" /><ng-container
+          i18n="Heading of the overlay switches@@godsEye.overlays.heading"
+          >Overlays</ng-container
+        >
+      </h2>
       <mat-slide-toggle
         [checked]="fill.showBorders()"
         (change)="fill.showBorders.set($event.checked)"
@@ -467,7 +475,12 @@
       <lx-gods-eye-pins />
 
       @if (look.basemaps.length > 1) {
-        <h2 i18n="Heading of the basemap choice@@godsEye.basemap.heading">Basemap</h2>
+        <h2>
+          <lx-icon class="lx-head-icon" name="map" /><ng-container
+            i18n="Heading of the basemap choice@@godsEye.basemap.heading"
+            >Basemap</ng-container
+          >
+        </h2>
         <mat-button-toggle-group
           [value]="look.basemapId()"
           (change)="look.basemapId.set($event.value)"

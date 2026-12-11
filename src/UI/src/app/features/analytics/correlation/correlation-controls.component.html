@@ -112,8 +112,12 @@
   }
   @if (!is3d()) {
     <fieldset class="options">
-      <legend i18n="Legend of the 2D chart's extra options@@data.correlationPanel.optionsLegend">
-        Options
+      <legend>
+        <lx-icon name="tune" [size]="16" /><ng-container
+          i18n="Legend of the 2D chart's extra options@@data.correlationPanel.optionsLegend"
+        >
+          Options
+        </ng-container>
       </legend>
       <mat-form-field class="lag-field">
         <mat-label
@@ -162,10 +166,13 @@
   }
   @if (levelOptions().length > 1) {
     <fieldset class="levels">
-      <legend
-        i18n="Legend of the switch of the level of places correlated@@data.correlationPanel.places"
-      >
-        Places
+      <legend>
+        <lx-icon name="location_on" [size]="16" /><ng-container
+          i18n="
+            Legend of the switch of the level of places correlated@@data.correlationPanel.places"
+        >
+          Places
+        </ng-container>
       </legend>
       <mat-button-toggle-group
         class="level-toggle"

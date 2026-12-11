@@ -55,6 +55,7 @@
     </ul>
     @if (hiddenCount() > 0) {
       <button type="button" class="more" (click)="showAll.set(true)">
+        <lx-icon name="expand_more" [size]="16" class="lx-nudge-down" />
         <ng-container
           i18n="
             Button listing every place of a column of the values'

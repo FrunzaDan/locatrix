@@ -1,11 +1,12 @@
 <div class="lists">
   <div class="list">
-    <h4
-      i18n="
-        Heading of the places with the highest values of a dataset's
-        indicator@@datasetOverview.ends.highest"
-    >
-      Highest values
+    <h4>
+      <lx-icon class="lx-head-icon" name="vertical_align_top" /><ng-container
+        i18n="
+          Heading of the places with the highest values of a dataset's
+          indicator@@datasetOverview.ends.highest"
+        >Highest values</ng-container
+      >
     </h4>
     <ol class="lx-stagger">
       @for (r of topRows(); track r.id; let i = $index) {
@@ -15,12 +16,13 @@
   </div>
   @if (bottomRows().length) {
     <div class="list">
-      <h4
-        i18n="
-          Heading of the places with the lowest values of a dataset's
-          indicator@@datasetOverview.ends.lowest"
-      >
-        Lowest values
+      <h4>
+        <lx-icon class="lx-head-icon" name="vertical_align_bottom" /><ng-container
+          i18n="
+            Heading of the places with the lowest values of a dataset's
+            indicator@@datasetOverview.ends.lowest"
+          >Lowest values</ng-container
+        >
       </h4>
       <ol class="lx-stagger">
         @for (r of bottomRows(); track r.id; let i = $index) {

@@ -111,7 +111,7 @@ a.label {
   /* Grows from the left on first show, one bar after another; later changes slide to the new length and colour. */
   transform-origin: left center;
   animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
-  animation-delay: calc(120ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+  animation-delay: calc((3 + min(var(--lx-i, 0), 12)) * var(--lx-stagger-step));
   transition:
     width var(--lx-motion-slow) var(--lx-ease-out),
     background-color var(--lx-motion-medium) var(--lx-ease-out);
@@ -124,7 +124,7 @@ a.label {
 /* The rating mark arrives as its bar finishes growing (the words are there for screen readers from the start). */
 .verdict {
   animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
-  animation-delay: calc(360ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
+  animation-delay: calc((9 + min(var(--lx-i, 0), 12)) * var(--lx-stagger-step));
 }
 /* The row under the pointer: its track darkens a step, so the eye follows the row to its value (bar colours stay). */
 .track {

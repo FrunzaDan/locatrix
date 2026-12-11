@@ -1,21 +1,28 @@
 @if (compact()) {
-  <p
-    i18n="
-      One-line disclaimer in the navigation footer: the app is independent of the data
-      publishers@@datasets.dataDisclaimer.compact"
-  >
-    Not affiliated with or endorsed by the data publishers. Data provided as is.
+  <p>
+    <lx-icon name="gavel" [size]="14" />
+    <ng-container
+      i18n="
+        One-line disclaimer in the navigation footer: the app is independent of the data
+        publishers@@datasets.dataDisclaimer.compact"
+      >Not affiliated with or endorsed by the data publishers. Data provided as is.</ng-container
+    >
   </p>
 } @else {
-  <p>{{ text }}</p>
+  <p>
+    <lx-icon name="gavel" [size]="14" />
+    {{ text }}
+  </p>
 }
 @if (aboutLink()) {
   <p>
-    <a
-      routerLink="/about"
-      i18n="
-        Link under the data disclaimer to the about and methodology page@@about.dataDisclaimer.link"
-      >About the data and methodology</a
-    >
+    <a routerLink="/about"
+      ><ng-container
+        i18n="
+          Link under the data disclaimer to the about and methodology
+          page@@about.dataDisclaimer.link"
+        >About the data and methodology</ng-container
+      ><lx-icon class="lx-nudge" name="arrow_forward" [size]="14"
+    /></a>
   </p>
 }

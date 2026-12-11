@@ -86,3 +86,4 @@ each module is in `ai_docs/modules.md`. There is no ADR-0067.
 | [0079](0079-ux-waves-3-to-5-joined-up-pages.md) | UX waves 3–5: joined-up pages | Proposed |
 | [0080](0080-ux-waves-6-7-context-explore-share.md) | UX waves 6–7: context, swipe maps, sharing | Proposed |
 | [0081](0081-no-sideways-scroll-and-labels-where-room-allows.md) | No sideways scroll, names never squeezed, chart labels where room allows | Proposed |
+| [0082](0082-icons-everywhere-in-two-tables.md) | Icons beside words everywhere, in two tables | Proposed |

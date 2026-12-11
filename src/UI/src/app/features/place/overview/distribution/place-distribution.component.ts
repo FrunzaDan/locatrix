@@ -28,6 +28,7 @@ import { upperFirst } from '../../../../shared/analytics/coverage-gaps';
 import { indicatorReference } from '../../../../shared/colour/color-scale';
 import { isRanked } from '../../../../shared/indicators/indicator-traits';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { placeLink } from '../../../../shared/url/app-links';
 import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-transition.directives';
@@ -103,7 +104,13 @@ interface Tip {
 @Component({
   selector: 'lx-place-distribution',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MorphLinkDirective, PlacePreviewDirective, RouterLink, SourceChipComponent],
+  imports: [
+    IconComponent,
+    MorphLinkDirective,
+    PlacePreviewDirective,
+    RouterLink,
+    SourceChipComponent,
+  ],
   templateUrl: './place-distribution.component.html',
   styleUrl: './place-distribution.component.scss',
 })

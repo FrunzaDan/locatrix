@@ -5,6 +5,7 @@ import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { IconComponent } from '../icon/icon.component';
 import {
   cleanViewName,
   SAVED_VIEW_NAME_MAX,
@@ -22,7 +23,7 @@ export interface SaveViewDialogData {
 @Component({
   selector: 'lx-save-view-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatButton, MatFormFieldModule, MatInput],
+  imports: [IconComponent, RouterLink, MatButton, MatFormFieldModule, MatInput],
   templateUrl: './save-view-dialog.component.html',
   styleUrl: './save-view-dialog.component.scss',
 })

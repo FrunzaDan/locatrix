@@ -38,9 +38,12 @@
       class="surprise"
       [disabled]="!canSurprise()"
       (click)="surprise()"
-      i18n="Button that opens a random example question@@analyticsUx.stepper.surprise"
     >
-      Surprise me
+      <lx-icon name="shuffle" matButtonIcon class="lx-turn" /><ng-container
+        i18n="Button that opens a random example question@@analyticsUx.stepper.surprise"
+      >
+        Surprise me
+      </ng-container>
     </button>
   </div>
 }

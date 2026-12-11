@@ -1,10 +1,12 @@
 @if (view(); as v) {
   <section class="lx-card" aria-labelledby="place-twins-heading" data-testid="place-twins">
-    <h2
-      id="place-twins-heading"
-      i18n="Heading of the places whose start was most like this place's (ADR-0066)@@twins.heading"
-    >
-      Places that started alike
+    <h2 id="place-twins-heading">
+      <lx-icon class="lx-head-icon" name="difference" /><ng-container
+        i18n="
+          Heading of the places whose start was most like this place's (ADR-0066)@@twins.heading"
+      >
+        Places that started alike
+      </ng-container>
     </h2>
     <p
       class="lx-card-subtitle"
@@ -91,11 +93,12 @@
 
     @if (v.kind === 'twins') {
       <section class="paths" aria-labelledby="place-twins-paths">
-        <h3
-          id="place-twins-paths"
-          i18n="Heading of the time series of the place and its twins@@twins.pathsHeading"
-        >
-          Their paths
+        <h3 id="place-twins-paths">
+          <lx-icon class="lx-head-icon" name="alt_route" /><ng-container
+            i18n="Heading of the time series of the place and its twins@@twins.pathsHeading"
+          >
+            Their paths
+          </ng-container>
         </h3>
         <lx-indicator-select
           [groups]="groups()"
@@ -123,9 +126,13 @@
             [periods]="option()?.dataset?.periods ?? null"
             [height]="300"
           />
-          <details class="ends">
-            <summary i18n="Opens the first and latest value of each line@@twins.endsSummary">
-              First and latest values
+          <details class="lx-details ends">
+            <summary>
+              <lx-icon name="swap_vert" [size]="16" /><ng-container
+                i18n="Opens the first and latest value of each line@@twins.endsSummary"
+              >
+                First and latest values </ng-container
+              ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
             </summary>
             <table>
               <thead>

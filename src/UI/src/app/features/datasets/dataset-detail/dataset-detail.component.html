@@ -134,8 +134,11 @@
     </div>
     <div class="tab-panel" [hidden]="active() !== indicatorsTab" data-tab-panel="indicators">
       <section class="lx-card">
-        <h2 i18n="Heading of the dataset's indicators table@@datasets.datasetDetail.indicators">
-          Indicators
+        <h2>
+          <lx-icon class="lx-head-icon" name="monitoring" /><ng-container
+            i18n="Heading of the dataset's indicators table@@datasets.datasetDetail.indicators"
+            >Indicators</ng-container
+          >
         </h2>
         <div class="table-scroll">
           <table mat-table [dataSource]="d.indicators" class="lx-table">
@@ -277,10 +280,12 @@
     </div>
     <div class="tab-panel" [hidden]="active() !== sourcesTab" data-tab-panel="sources">
       <section class="lx-card" id="dataset-sources">
-        <h2
-          i18n="Heading of the dataset's sources and licences card@@datasets.datasetDetail.sources"
-        >
-          Sources and licences
+        <h2>
+          <lx-icon class="lx-head-icon" name="license" /><ng-container
+            i18n="
+              Heading of the dataset's sources and licences card@@datasets.datasetDetail.sources"
+            >Sources and licences</ng-container
+          >
         </h2>
         @if (d.licence; as licence) {
           <p
@@ -330,8 +335,11 @@
     </div>
     <div class="tab-panel" [hidden]="active() !== detailsTab" data-tab-panel="details">
       <section class="lx-card" id="dataset-details">
-        <h2 i18n="Heading of the dataset's metadata card@@datasetOverview.details.heading">
-          About this dataset
+        <h2>
+          <lx-icon class="lx-head-icon" name="info" /><ng-container
+            i18n="Heading of the dataset's metadata card@@datasetOverview.details.heading"
+            >About this dataset</ng-container
+          >
         </h2>
         <dl class="meta">
           <div>
@@ -466,8 +474,11 @@
         }
       </section>
       <section class="lx-card" id="dataset-provenance">
-        <h2 i18n="Heading of where the data came from and when@@datasets.datasetDetail.provenance">
-          Provenance
+        <h2>
+          <lx-icon class="lx-head-icon" name="account_tree" /><ng-container
+            i18n="Heading of where the data came from and when@@datasets.datasetDetail.provenance"
+            >Provenance</ng-container
+          >
         </h2>
         <dl class="meta">
           <div>
@@ -521,8 +532,11 @@
           </p>
         }
         @if (notes().length) {
-          <h3 i18n="Heading of the source's notes on the dataset@@datasets.datasetDetail.notes">
-            Notes
+          <h3>
+            <lx-icon class="lx-head-icon" name="article" /><ng-container
+              i18n="Heading of the source's notes on the dataset@@datasets.datasetDetail.notes"
+              >Notes</ng-container
+            >
           </h3>
           <ul class="notes">
             @for (n of notes(); track $index) {
@@ -531,8 +545,11 @@
           </ul>
         }
         @if (d.flags?.length) {
-          <h3 i18n="Heading of the list of the source's value flags@@datasets.datasetDetail.flags">
-            Status flags
+          <h3>
+            <lx-icon class="lx-head-icon" name="flag" /><ng-container
+              i18n="Heading of the list of the source's value flags@@datasets.datasetDetail.flags"
+              >Status flags</ng-container
+            >
           </h3>
           <p
             class="lx-muted"
@@ -575,10 +592,12 @@
             }
           </ul>
         }
-        <h3
-          i18n="Heading of the list of the source's download addresses@@datasets.datasetDetail.urls"
-        >
-          Source URLs
+        <h3>
+          <lx-icon class="lx-head-icon" name="link" /><ng-container
+            i18n="
+              Heading of the list of the source's download addresses@@datasets.datasetDetail.urls"
+            >Source URLs</ng-container
+          >
         </h3>
         <ul class="urls">
           @for (u of visibleUrls(); track u) {
@@ -589,6 +608,7 @@
         </ul>
         @if (sourceUrls().length > visibleUrls().length) {
           <button matButton type="button" (click)="showAllUrls.set(true)">
+            <lx-icon name="expand_more" matButtonIcon class="lx-nudge-down" />
             <ng-container
               i18n="
                 Button that lists all the source's addresses (more than

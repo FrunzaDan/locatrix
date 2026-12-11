@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { IconComponent } from '../icon/icon.component';
 import { dataDisclaimer } from '../../../core/data/download-credits';
 
 /**
@@ -11,7 +12,7 @@ import { dataDisclaimer } from '../../../core/data/download-credits';
  */
 @Component({
   selector: 'lx-data-disclaimer',
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './data-disclaimer.component.html',
   styleUrl: './data-disclaimer.component.scss',

@@ -457,6 +457,8 @@ a {
   --lx-motion-slow: 420ms;
   /* Delay between items of a staggered list (`.lx-stagger` with `--lx-i` on each item). */
   --lx-stagger-step: 40ms;
+  /* One turn of a waiting spinner (`lx-icon.spin`, `.lx-spinner`). */
+  --lx-spin: 0.9s;
   /* Hover lift of a card that is a link: a small rise and a soft accent shadow. */
   --lx-lift-shadow: 0 8px 24px light-dark(rgba(79, 70, 229, 0.12), rgba(0, 0, 0, 0.45));
   --lx-rest-shadow: 0 4px 16px light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.3));
@@ -814,6 +816,84 @@ html .mat-mdc-chip .mat-mdc-chip-focus-overlay,
 .mat-mdc-icon-button lx-icon {
   transition: transform var(--lx-motion-fast) var(--lx-ease-spring);
 }
+/*
+ * Icons beside words: thin outlined Material Symbols (`lx-icon`), decorative and never alone (the words carry the
+ * meaning). Section headings lead with one: `<h2><lx-icon class="lx-head-icon" name="…" /><ng-container i18n="…">…`
+ * (the i18n text stays outside the icon, so its message keeps its id and translation). The heading's icon answers
+ * the pointer on its card.
+ */
+lx-icon.lx-head-icon {
+  color: var(--lx-accent);
+  margin-inline-end: 0.4em;
+  vertical-align: -0.2em;
+  transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
+}
+.lx-card:hover lx-icon.lx-head-icon {
+  transform: scale(1.1);
+}
+/*
+ * An icon that says where its control leads steps that way while the control is hovered or focused: `lx-nudge`
+ * forward (arrow_forward, chevron_right), `lx-nudge-back`, `lx-nudge-down` (show more, expand), `lx-nudge-up`,
+ * `lx-nudge-out` (open_in_new, north_east, download's arrow: diagonally out). `lx-turn` (refresh, shuffle, sync)
+ * turns part-way round instead.
+ */
+lx-icon:is(.lx-nudge, .lx-nudge-back, .lx-nudge-down, .lx-nudge-up, .lx-nudge-out),
+lx-icon.lx-turn {
+  transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
+}
+lx-icon.lx-nudge-back {
+  --lx-nudge-x: -3px;
+}
+lx-icon.lx-nudge-down {
+  --lx-nudge-x: 0px;
+  --lx-nudge-y: 2px;
+}
+lx-icon.lx-nudge-up {
+  --lx-nudge-x: 0px;
+  --lx-nudge-y: -2px;
+}
+lx-icon.lx-nudge-out {
+  --lx-nudge-x: 2px;
+  --lx-nudge-y: -2px;
+}
+:is(a, button, summary, [role='button'], [role='link'], .lx-hover-lift, .lx-nudge-host):is(
+    :hover,
+    :focus-visible
+  )
+  lx-icon:is(.lx-nudge, .lx-nudge-back, .lx-nudge-down, .lx-nudge-up, .lx-nudge-out) {
+  transform: translate(var(--lx-nudge-x, 3px), var(--lx-nudge-y, 0px));
+}
+:is(a, button, [role='button'], .lx-nudge-host):is(:hover, :focus-visible) lx-icon.lx-turn {
+  transform: rotate(-150deg);
+}
+/*
+ * Waiting: one spin for the whole app. `<lx-icon class="spin" name="progress_activity" />` beside words, or a ring
+ * (`<span class="lx-spinner" aria-hidden="true"></span>`, 1em, the accent on a quiet track) where an icon will not fit.
+ */
+@keyframes lx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.lx-spinner {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--lx-border);
+  border-top-color: var(--lx-accent);
+  border-radius: 50%;
+  vertical-align: -0.15em;
+  animation: lx-spin var(--lx-spin) linear infinite;
+}
+/* A tab's panel comes in from the side travelled (`--lx-tab-dir`: -1, 0 or 1, set by the page). */
+@keyframes lx-tab-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--lx-tab-dir, 0) * 32px), 6px);
+  }
+}
+
 /* A link-styled button or a clickable row outside Material: the same give when pressed. */
 .lx-pressable {
   transition: transform var(--lx-motion-fast) var(--lx-ease-out);
@@ -999,7 +1079,17 @@ main#main-content {
   html .mat-mdc-button-base,
   html .mat-mdc-chip,
   html .mat-button-toggle,
-  html .mat-mdc-icon-button lx-icon {
+  html .mat-mdc-icon-button lx-icon,
+  html
+    lx-icon:is(
+      .lx-head-icon,
+      .lx-nudge,
+      .lx-nudge-back,
+      .lx-nudge-down,
+      .lx-nudge-up,
+      .lx-nudge-out,
+      .lx-turn
+    ) {
     transform: none !important;
   }
 }

@@ -56,7 +56,7 @@
   &.b {
     flex-direction: row-reverse;
     text-align: right;
-    animation-delay: 60ms;
+    animation-delay: calc(1.5 * var(--lx-stagger-step));
   }
 }
 // A: a circle in the accent; B: a square in the text colour (shape and letter, not colour alone).
@@ -129,6 +129,7 @@
   summary {
     display: flex;
     align-items: center;
+    gap: 6px;
     min-height: 40px;
     cursor: pointer;
     font-weight: 600;

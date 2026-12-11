@@ -51,11 +51,12 @@
     </p>
   } @else if (place() === null) {
     <section class="lx-card notice" aria-labelledby="place-no-file">
-      <h2
-        id="place-no-file"
-        i18n="Heading of the notice when a place has no place file@@placePage.page.noFileHeading"
-      >
-        Values not summarised here yet
+      <h2 id="place-no-file">
+        <lx-icon class="lx-head-icon" name="info" /><ng-container
+          i18n="Heading of the notice when a place has no place file@@placePage.page.noFileHeading"
+        >
+          Values not summarised here yet
+        </ng-container>
       </h2>
       <p i18n="The catalog publishes no place files for this place's level@@placePage.page.noFile">
         The values of this place are not yet published in one file, so this page does not list them.
@@ -152,11 +153,12 @@
           <!-- Built when first opened (or printed): the hidden panels held 70,000 elements. -->
           @if (built(standOutTab)) {
             <section class="lx-card" aria-labelledby="place-stand-out">
-              <h2
-                id="place-stand-out"
-                i18n="Heading of the values where a place stands out@@placePage.page.standOut"
-              >
-                Where it stands out
+              <h2 id="place-stand-out">
+                <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+                  i18n="Heading of the values where a place stands out@@placePage.page.standOut"
+                >
+                  Where it stands out
+                </ng-container>
               </h2>
               <p
                 class="lx-card-subtitle"
@@ -251,13 +253,14 @@
               @if (categoryKeyRows().get(c.id); as keyRows) {
                 @if (keyRows.length > 0) {
                   <div class="key-values">
-                    <h3
-                      class="group-head"
-                      i18n="
-                        Heading of a category's key values at the top of its tab on a place's
-                        page@@placeTabs.category.keyValues"
-                    >
-                      Key values
+                    <h3 class="group-head">
+                      <lx-icon class="lx-head-icon" name="key" /><ng-container
+                        i18n="
+                          Heading of a category's key values at the top of its tab on a place's
+                          page@@placeTabs.category.keyValues"
+                      >
+                        Key values
+                      </ng-container>
                     </h3>
                     <lx-place-rank-plot [rows]="keyRows" />
                   </div>
@@ -325,13 +328,14 @@
       <div class="tab-panel" [hidden]="active() !== dataTab" data-tab-panel="data">
         @if (checks().length > 0) {
           <section class="lx-card" aria-labelledby="place-two-sources">
-            <h2
-              id="place-two-sources"
-              i18n="
-                Heading of the checks where two published sources count the same thing differently
-                for a place@@placeSections.checks.heading"
-            >
-              Two sources
+            <h2 id="place-two-sources">
+              <lx-icon class="lx-head-icon" name="compare_arrows" /><ng-container
+                i18n="
+                  Heading of the checks where two published sources count the same thing differently
+                  for a place@@placeSections.checks.heading"
+              >
+                Two sources
+              </ng-container>
             </h2>
             <p
               class="lx-card-subtitle"
@@ -392,11 +396,12 @@
           </section>
         }
         <section class="lx-card" aria-labelledby="place-gaps">
-          <h2
-            id="place-gaps"
-            i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
-          >
-            Data gaps
+          <h2 id="place-gaps">
+            <lx-icon class="lx-head-icon" name="area_chart" /><ng-container
+              i18n="Heading of the datasets without a value for a place@@placePage.page.gaps"
+            >
+              Data gaps
+            </ng-container>
           </h2>
           @if (missing().length > 0) {
             <p
@@ -428,19 +433,24 @@
         </section>
 
         <section class="lx-card" aria-labelledby="place-sources">
-          <h2
-            id="place-sources"
-            i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
-          >
-            Sources and licences
+          <h2 id="place-sources">
+            <lx-icon class="lx-head-icon" name="license" /><ng-container
+              i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
+            >
+              Sources and licences
+            </ng-container>
           </h2>
           <lx-source-attribution [sources]="sources()" />
           <lx-data-disclaimer class="disclaimer" />
         </section>
 
         <section class="lx-card no-print" aria-labelledby="place-downloads">
-          <h2 id="place-downloads" i18n="Heading of a place's downloads@@placePage.page.downloads">
-            Downloads
+          <h2 id="place-downloads">
+            <lx-icon class="lx-head-icon" name="download" /><ng-container
+              i18n="Heading of a place's downloads@@placePage.page.downloads"
+            >
+              Downloads
+            </ng-container>
           </h2>
           <p
             class="lx-card-subtitle"
@@ -481,11 +491,12 @@
     @if (place()) {
       <lx-place-twins [place]="e" [file]="place()" [reveal]="twins() !== undefined" />
       <section class="lx-card no-print" aria-labelledby="place-neighbours">
-        <h2
-          id="place-neighbours"
-          i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
-        >
-          Neighbours
+        <h2 id="place-neighbours">
+          <lx-icon class="lx-head-icon" name="nearby" /><ng-container
+            i18n="Heading of the places that share a border with a place@@placePage.page.neighbours"
+          >
+            Neighbours
+          </ng-container>
         </h2>
         @if (neighbours().length > 0) {
           <ul class="chips">
@@ -515,11 +526,12 @@
 
     @if (children().length > 0) {
       <section class="lx-card no-print" aria-labelledby="place-children">
-        <h2
-          id="place-children"
-          i18n="Heading of the places inside a place@@placePage.page.children"
-        >
-          Places inside
+        <h2 id="place-children">
+          <lx-icon class="lx-head-icon" name="location_city" /><ng-container
+            i18n="Heading of the places inside a place@@placePage.page.children"
+          >
+            Places inside
+          </ng-container>
         </h2>
         <div class="children">
           @for (g of children(); track g.level) {

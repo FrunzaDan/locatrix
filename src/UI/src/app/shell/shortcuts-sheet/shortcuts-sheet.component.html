@@ -8,8 +8,11 @@
   (keydown)="onKeydown($event)"
 >
   <div class="head">
-    <h2 id="lx-shortcuts-title" i18n="Heading of the keyboard shortcuts sheet@@nav.shortcuts.title">
-      Keyboard shortcuts
+    <h2 id="lx-shortcuts-title">
+      <lx-icon class="lx-head-icon" name="keyboard" /><ng-container
+        i18n="Heading of the keyboard shortcuts sheet@@nav.shortcuts.title"
+        >Keyboard shortcuts</ng-container
+      >
     </h2>
     <button
       type="button"

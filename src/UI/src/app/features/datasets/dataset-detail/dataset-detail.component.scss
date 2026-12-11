@@ -251,12 +251,6 @@ tr[id^='indicator-']:target td {
     gap: 12px;
   }
 }
-@keyframes lx-tab-in {
-  from {
-    opacity: 0;
-    transform: translate(calc(var(--lx-tab-dir, 0) * 32px), 6px);
-  }
-}
 .overview-placeholder {
   height: 420px;
   border-radius: var(--lx-radius);

@@ -87,13 +87,7 @@ li {
 
 @media (prefers-reduced-motion: no-preference) {
   .fill {
-    animation: lx-fill var(--lx-motion-slow) var(--lx-ease-out) both;
-    animation-delay: calc(var(--lx-i, 0) * 40ms + 120ms);
-  }
-}
-
-@keyframes lx-fill {
-  from {
-    transform: scaleX(0);
+    animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) both;
+    animation-delay: calc(var(--lx-i, 0) * var(--lx-stagger-step) + 3 * var(--lx-stagger-step));
   }
 }

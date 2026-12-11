@@ -85,12 +85,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .bar {
-    animation: lx-grow var(--lx-motion-slow) var(--lx-ease-out) both;
-    animation-delay: calc(var(--lx-i, 0) * 30ms);
+    animation: bar-grow var(--lx-motion-slow) var(--lx-ease-out) both;
+    animation-delay: calc(var(--lx-i, 0) * var(--lx-stagger-step));
   }
 }
 
-@keyframes lx-grow {
+@keyframes bar-grow {
   from {
     transform: scaleY(0);
   }

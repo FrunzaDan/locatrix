@@ -5,13 +5,14 @@
     data-testid="place-distribution"
   >
     <div class="card-head">
-      <h2
-        id="place-distribution-heading"
-        i18n="
-          Heading of the strip that shows every place of a level as a dot on one
-          value@@placeDistribution.heading"
-      >
-        Among all places
+      <h2 id="place-distribution-heading">
+        <lx-icon class="lx-head-icon" name="bar_chart" /><ng-container
+          i18n="
+            Heading of the strip that shows every place of a level as a dot on one
+            value@@placeDistribution.heading"
+        >
+          Among all places
+        </ng-container>
       </h2>
       @if (period()) {
         <span class="lx-muted small" aria-live="polite">{{ inPeriod() }}</span>

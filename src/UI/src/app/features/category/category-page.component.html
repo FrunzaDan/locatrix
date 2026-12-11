@@ -112,12 +112,11 @@
   @if (keys().length > 0) {
     <section class="section" aria-labelledby="category-maps">
       <div class="section-head">
-        <h2
-          id="category-maps"
-          tabindex="-1"
-          i18n="Heading of a category's small maps@@categoryPage.maps.heading"
-        >
-          Key values on the map
+        <h2 id="category-maps" tabindex="-1">
+          <lx-icon class="lx-head-icon" name="map" /><ng-container
+            i18n="Heading of a category's small maps@@categoryPage.maps.heading"
+            >Key values on the map</ng-container
+          >
         </h2>
         <p class="lx-muted">{{ mapsSubtitle() }}</p>
       </div>
@@ -155,6 +154,7 @@
   <section class="section" aria-labelledby="category-datasets">
     <div class="section-head">
       <h2 id="category-datasets" tabindex="-1">
+        <lx-icon class="lx-head-icon" name="dataset" />
         <ng-container i18n="Heading of a category's datasets@@categoryPage.datasets.heading"
           >Datasets</ng-container
         >
@@ -182,12 +182,12 @@
 
   <section class="section" aria-labelledby="category-links">
     <div class="section-head">
-      <h2
-        id="category-links"
-        tabindex="-1"
-        i18n="Heading of the links found between a category and others@@categoryPage.links.heading"
-      >
-        Links found with other categories
+      <h2 id="category-links" tabindex="-1">
+        <lx-icon class="lx-head-icon" name="hub" /><ng-container
+          i18n="
+            Heading of the links found between a category and others@@categoryPage.links.heading"
+          >Links found with other categories</ng-container
+        >
       </h2>
       <p
         class="lx-muted"
@@ -244,10 +244,13 @@
         </li>
       }
     </ul>
-    <a
-      routerLink="/dashboard"
-      i18n="Link from an unknown category's page to the dashboard@@categoryPage.notFound.dashboard"
-      >Back to the dashboard</a
+    <a routerLink="/dashboard"
+      ><lx-icon name="arrow_back" [size]="16" class="lx-nudge-back" />
+      <ng-container
+        i18n="
+          Link from an unknown category's page to the dashboard@@categoryPage.notFound.dashboard"
+        >Back to the dashboard</ng-container
+      ></a
     >
   </div>
 } @else if (catalog.resource.error()) {

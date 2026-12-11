@@ -1,11 +1,10 @@
 <section class="my-places" aria-labelledby="my-places-heading">
-  <h2
-    id="my-places-heading"
-    class="section-heading"
-    i18n="
-      Heading of the dashboard's section of the places the reader pinned@@myPlaces.section.heading"
-  >
-    My places
+  <h2 id="my-places-heading" class="section-heading">
+    <lx-icon class="lx-head-icon" name="pin_drop" /><ng-container
+      i18n="
+        Heading of the dashboard's section of the places the reader pinned@@myPlaces.section.heading"
+      >My places</ng-container
+    >
   </h2>
   @if (cards().length === 0) {
     <p class="hint lx-muted">
@@ -14,13 +13,12 @@
         >Pin a place with the Pin button on its page and it appears here, on this device only. To
         find one:</ng-container
       >
-      <button
-        type="button"
-        class="search-link"
-        (click)="openSearch()"
-        i18n="Link in the My places hint that opens the search@@myPlaces.section.search"
-      >
-        search for a place
+      <button type="button" class="search-link" (click)="openSearch()">
+        <lx-icon name="search" [size]="16" />
+        <ng-container
+          i18n="Link in the My places hint that opens the search@@myPlaces.section.search"
+          >search for a place</ng-container
+        >
       </button>
     </p>
   } @else {

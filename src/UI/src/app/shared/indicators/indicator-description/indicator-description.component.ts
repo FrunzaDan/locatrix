@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { IconComponent } from '../../ui/icon/icon.component';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 
 /**
@@ -20,7 +21,14 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 @Component({
   selector: 'lx-indicator-description',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IconComponent],
   templateUrl: './indicator-description.component.html',
+  styles: `
+    .state-icon {
+      margin-inline-end: 4px;
+      vertical-align: -0.2em;
+    }
+  `,
 })
 export class IndicatorDescriptionComponent {
   private readonly catalog = inject(CatalogStore);

@@ -98,6 +98,7 @@
                 [attr.aria-pressed]="theme() === null"
                 (click)="theme.set(null)"
               >
+                <lx-icon class="chip-icon" name="apps" [size]="16" />
                 <span
                   i18n="
                     Theme filter chip that shows the examples of every
@@ -228,6 +229,7 @@
               }
               @if (theme() !== null) {
                 <button matButton type="button" (click)="theme.set(null)">
+                  <lx-icon name="filter_alt_off" matButtonIcon />
                   <span
                     i18n="
                       Button of the empty state of the example search; shows every

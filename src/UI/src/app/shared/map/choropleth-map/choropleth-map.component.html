@@ -72,11 +72,12 @@
       (keydown.escape)="$event.stopPropagation(); closeHelp()"
     >
       <header>
-        <h2
-          [id]="helpId + '-title'"
-          i18n="Heading of the list of keyboard keys of a map@@maps.choroplethMap.keysHeading"
-        >
-          Map keys
+        <h2 [id]="helpId + '-title'">
+          <lx-icon class="lx-head-icon" name="legend_toggle" />
+          <ng-container
+            i18n="Heading of the list of keyboard keys of a map@@maps.choroplethMap.keysHeading"
+            >Map keys</ng-container
+          >
         </h2>
         <button
           matIconButton

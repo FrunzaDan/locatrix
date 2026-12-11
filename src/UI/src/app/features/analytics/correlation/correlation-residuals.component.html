@@ -102,8 +102,12 @@
           <li>{{ placesNotPeople }}</li>
         </ul>
         <div class="table-head">
-          <h4 i18n="Heading of the residual table@@residuals.panel.tableHeading">
-            Places against the trend
+          <h4>
+            <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
+              i18n="Heading of the residual table@@residuals.panel.tableHeading"
+            >
+              Places against the trend
+            </ng-container>
           </h4>
           <button matButton="outlined" type="button" (click)="exportCsv()">
             <lx-icon name="download" matButtonIcon /> CSV

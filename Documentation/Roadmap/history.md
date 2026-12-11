@@ -62,3 +62,6 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
   names, aligned mover cards); period player, correlation controls, trend tiles, composition key; 2D chart names
   places where room allows (`label-placement.ts`), 3D names ≤ 5 places, an axis key and the shared hover card; count
   units take plural forms from the pipeline (`unitForms`, "de" from 20 kept). Data release `data-2026-12-11T07-09-54Z`.
+- **Icons wave** (2026-12-11, ADR-0082): section headings, actions, toggles and notices across every page lead with a
+  thin Material Symbols icon (`lx-head-icon`; icon outside the i18n text); onward icons nudge, refresh-like ones
+  turn; one spinner and shared keyframes; icons split into a first-download table and a lazy one (`withIcons()`).

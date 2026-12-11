@@ -26,13 +26,14 @@
       animate.enter="lx-enter-up"
       aria-labelledby="correlation-reading-heading"
     >
-      <h3
-        id="correlation-reading-heading"
-        i18n="
-          Heading of the computed reading of the correlation
-          chart@@data.correlationPanel.readingHeading"
-      >
-        Reading this chart
+      <h3 id="correlation-reading-heading">
+        <lx-icon class="lx-head-icon" name="menu_book" /><ng-container
+          i18n="
+            Heading of the computed reading of the correlation
+            chart@@data.correlationPanel.readingHeading"
+        >
+          Reading this chart
+        </ng-container>
       </h3>
       <ul class="reading-lines">
         @for (line of lines; track line) {
@@ -43,11 +44,12 @@
   }
   @if (lagTable().length > 0) {
     <section class="lag-block" aria-labelledby="correlation-lag-heading">
-      <h3
-        id="correlation-lag-heading"
-        i18n="Heading of the table of r for each lag@@data.correlationPanel.lagHeading"
-      >
-        Correlation by lag
+      <h3 id="correlation-lag-heading">
+        <lx-icon class="lx-head-icon" name="timer" /><ng-container
+          i18n="Heading of the table of r for each lag@@data.correlationPanel.lagHeading"
+        >
+          Correlation by lag
+        </ng-container>
       </h3>
       <p
         class="lag-intro lx-muted"

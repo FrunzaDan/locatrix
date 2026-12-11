@@ -2,11 +2,11 @@
 <div class="hero">
   <section class="lx-card map-card" aria-labelledby="dataset-overview-map">
     <div class="map-head">
-      <h2
-        id="dataset-overview-map"
-        i18n="Heading of the map on a dataset's Overview tab@@datasetOverview.map.heading"
-      >
-        On the map
+      <h2 id="dataset-overview-map">
+        <lx-icon class="lx-head-icon" name="map" /><ng-container
+          i18n="Heading of the map on a dataset's Overview tab@@datasetOverview.map.heading"
+          >On the map</ng-container
+        >
       </h2>
       @if (pickable().length > 1) {
         <label class="picker">
@@ -119,11 +119,11 @@
   </section>
 
   <section class="lx-card glance" aria-labelledby="dataset-overview-glance">
-    <h2
-      id="dataset-overview-glance"
-      i18n="Heading of a dataset's key facts on its Overview@@datasetOverview.glance.heading"
-    >
-      At a glance
+    <h2 id="dataset-overview-glance">
+      <lx-icon class="lx-head-icon" name="visibility" /><ng-container
+        i18n="Heading of a dataset's key facts on its Overview@@datasetOverview.glance.heading"
+        >At a glance</ng-container
+      >
     </h2>
     <dl>
       <div>
@@ -212,11 +212,11 @@
 
 @if (level() && started() && placeCount() > 1) {
   <section class="lx-card" aria-labelledby="dataset-overview-spread">
-    <h2
-      id="dataset-overview-spread"
-      i18n="Heading of how a dataset's values spread over places@@datasetOverview.spread.heading"
-    >
-      How the values spread
+    <h2 id="dataset-overview-spread">
+      <lx-icon class="lx-head-icon" name="bar_chart" /><ng-container
+        i18n="Heading of how a dataset's values spread over places@@datasetOverview.spread.heading"
+        >How the values spread</ng-container
+      >
     </h2>
     <p class="sub lx-muted">{{ caption() }}</p>
     <lx-dataset-spread
@@ -229,11 +229,12 @@
   </section>
 
   <section class="lx-card" aria-labelledby="dataset-overview-ends">
-    <h2
-      id="dataset-overview-ends"
-      i18n="Heading of the places with the highest and lowest values@@datasetOverview.ends.heading"
-    >
-      Highest and lowest
+    <h2 id="dataset-overview-ends">
+      <lx-icon class="lx-head-icon" name="swap_vert" /><ng-container
+        i18n="
+          Heading of the places with the highest and lowest values@@datasetOverview.ends.heading"
+        >Highest and lowest</ng-container
+      >
     </h2>
     @if (ends(); as e) {
       <p class="sub lx-muted">{{ caption() }}</p>
@@ -259,11 +260,11 @@
 
 @if (started() && coverage().rows.length && indicatorId(); as id) {
   <section class="lx-card" aria-labelledby="dataset-overview-coverage">
-    <h2
-      id="dataset-overview-coverage"
-      i18n="Heading of a dataset's coverage by level and period@@datasetOverview.coverage.heading"
-    >
-      Coverage
+    <h2 id="dataset-overview-coverage">
+      <lx-icon class="lx-head-icon" name="donut_large" /><ng-container
+        i18n="Heading of a dataset's coverage by level and period@@datasetOverview.coverage.heading"
+        >Coverage</ng-container
+      >
     </h2>
     <p class="sub lx-muted">{{ indicatorName() }}</p>
     <lx-dataset-coverage
@@ -275,11 +276,11 @@
 }
 
 <section class="lx-card" aria-labelledby="dataset-overview-indicators">
-  <h2
-    id="dataset-overview-indicators"
-    i18n="Heading of the indicator cards on a dataset's Overview@@datasetOverview.cards.heading"
-  >
-    Its indicators
+  <h2 id="dataset-overview-indicators">
+    <lx-icon class="lx-head-icon" name="monitoring" /><ng-container
+      i18n="Heading of the indicator cards on a dataset's Overview@@datasetOverview.cards.heading"
+      >Its indicators</ng-container
+    >
   </h2>
   <lx-dataset-indicator-cards
     [dataset]="d"

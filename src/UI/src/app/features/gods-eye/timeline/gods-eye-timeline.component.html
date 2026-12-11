@@ -78,6 +78,7 @@
             clock.timeText()
           }}</output>
           <label class="date">
+            <lx-icon name="calendar_month" [size]="16" />
             <span
               class="lx-visually-hidden"
               i18n="Label of the date of the scheduled trains@@timetable.panel.date"
@@ -140,6 +141,7 @@
             }
           </mat-button-toggle-group>
           <button matButton type="button" class="now" (click)="now()">
+            <lx-icon matButtonIcon name="schedule" />
             <ng-container
               i18n="
                 Button that sets the scheduled trains to the current date and

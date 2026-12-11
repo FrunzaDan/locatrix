@@ -81,13 +81,11 @@
 }
 @if (scenes().length > 0) {
   <section class="scenes" aria-labelledby="scenes-heading">
-    <h2
-      #heading
-      id="scenes-heading"
-      tabindex="-1"
-      i18n="Heading of the list of guided views of the map@@scenes.panel.heading"
-    >
-      Scenes
+    <h2 #heading id="scenes-heading" tabindex="-1">
+      <lx-icon class="lx-head-icon" name="movie" />
+      <ng-container i18n="Heading of the list of guided views of the map@@scenes.panel.heading"
+        >Scenes</ng-container
+      >
     </h2>
     <p
       class="lx-muted scenes-intro"

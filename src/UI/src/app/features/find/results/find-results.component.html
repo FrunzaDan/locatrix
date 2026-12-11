@@ -75,5 +75,7 @@
   </table>
 </div>
 @if (more() > 0) {
-  <button matButton type="button" class="more" (click)="showMore()">{{ moreLabel() }}</button>
+  <button matButton type="button" class="more" (click)="showMore()">
+    <lx-icon name="expand_more" matButtonIcon class="lx-nudge-down" />{{ moreLabel() }}
+  </button>
 }

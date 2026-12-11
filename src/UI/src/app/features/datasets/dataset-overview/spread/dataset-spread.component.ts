@@ -1,3 +1,4 @@
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,7 +38,7 @@ const LISTED = 60;
 @Component({
   selector: 'lx-dataset-spread',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [IconComponent, RouterLink],
   templateUrl: './dataset-spread.component.html',
   styleUrl: './dataset-spread.component.scss',
 })

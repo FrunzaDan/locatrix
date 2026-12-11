@@ -65,7 +65,7 @@ a.bar-name {
   background: color-mix(in srgb, var(--lx-text-secondary) 45%, transparent);
   transform-origin: left center;
   transition: transform var(--lx-motion-slow) var(--lx-ease-out);
-  animation: overview-grow var(--lx-motion-slow) var(--lx-ease-out) backwards;
+  animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
 }
 .bar-row.me {
   .bar-name {
@@ -78,10 +78,4 @@ a.bar-name {
 .bar-value {
   font-weight: 600;
   white-space: nowrap;
-}
-
-@keyframes overview-grow {
-  from {
-    transform: scaleX(0);
-  }
 }

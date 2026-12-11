@@ -1,17 +1,17 @@
 @if (!webGl) {
-  <p
-    class="note lx-muted"
-    i18n="Shown when the browser cannot draw the 3D chart@@data.scatter3d.noWebGl"
-  >
-    This browser cannot draw 3D charts (WebGL is off or not supported). The table below lists every
-    value.
+  <p class="note lx-muted">
+    <lx-icon name="warning" [size]="18" />
+    <ng-container i18n="Shown when the browser cannot draw the 3D chart@@data.scatter3d.noWebGl"
+      >This browser cannot draw 3D charts (WebGL is off or not supported). The table below lists
+      every value.</ng-container
+    >
   </p>
 } @else if (gl.error()) {
-  <p
-    class="note lx-muted"
-    i18n="Shown when the 3D chart code failed to load@@data.scatter3d.failed"
-  >
-    The 3D chart could not be loaded. The table below lists every value.
+  <p class="note lx-muted">
+    <lx-icon name="error" [size]="18" />
+    <ng-container i18n="Shown when the 3D chart code failed to load@@data.scatter3d.failed"
+      >The 3D chart could not be loaded. The table below lists every value.</ng-container
+    >
   </p>
 } @else if (gl.value()) {
   <div
@@ -54,11 +54,10 @@
     >
   </p>
 } @else {
-  <p
-    class="note lx-muted"
-    [style.height.px]="height()"
-    i18n="While the 3D chart loads@@data.scatter3d.loading"
-  >
-    Loading the 3D chart…
+  <p class="note lx-muted" [style.height.px]="height()">
+    <lx-icon class="spin" name="progress_activity" [size]="18" />
+    <ng-container i18n="While the 3D chart loads@@data.scatter3d.loading"
+      >Loading the 3D chart…</ng-container
+    >
   </p>
 }

@@ -8,6 +8,7 @@ import { recentChanges, RecentChange } from '../../../core/stores/whats-new';
 import { SourceInfo } from '../../../interfaces/catalog';
 import { clockText } from '../../../shared/live/live-summary';
 import { datasetLink } from '../../../shared/url/app-links';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
@@ -49,7 +50,7 @@ interface UpdateRow {
 @Component({
   selector: 'lx-gods-eye-events',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, RouterLink, SourceChipComponent],
+  imports: [IconComponent, MatButton, RouterLink, SourceChipComponent],
   templateUrl: './gods-eye-events.component.html',
   styleUrl: './gods-eye-events.component.scss',
 })

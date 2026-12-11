@@ -4,11 +4,12 @@
     aria-labelledby="place-representation-heading"
     data-testid="place-representation"
   >
-    <h2
-      id="place-representation-heading"
-      i18n="Heading of the members elected in a county@@representation.heading"
-    >
-      Deputies and senators elected in {{ county() }}
+    <h2 id="place-representation-heading">
+      <lx-icon class="lx-head-icon" name="how_to_vote" /><ng-container
+        i18n="Heading of the members elected in a county@@representation.heading"
+      >
+        Deputies and senators elected in {{ county() }}
+      </ng-container>
     </h2>
     @if (!v.own) {
       <p
@@ -54,9 +55,13 @@
           [ngTemplateOutletContext]="{ $implicit: latest(c), chamber: c.chamber }"
         />
         @if (earlier(c).length > 0) {
-          <details class="earlier">
-            <summary i18n="Opens the members of earlier legislatures@@representation.earlier">
-              Earlier legislatures
+          <details class="lx-details earlier">
+            <summary>
+              <lx-icon name="history" [size]="16" /><ng-container
+                i18n="Opens the members of earlier legislatures@@representation.earlier"
+              >
+                Earlier legislatures </ng-container
+              ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
             </summary>
             @for (item of earlier(c); track item.legislature.id) {
               <ng-container

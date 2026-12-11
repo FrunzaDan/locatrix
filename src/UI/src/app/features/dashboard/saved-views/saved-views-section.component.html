@@ -1,14 +1,13 @@
 @if (rows().length > 0 || incoming().length > 0) {
   <section class="saved-views" aria-labelledby="saved-views-heading">
     <div class="head">
-      <h2
-        id="saved-views-heading"
-        class="section-heading"
-        i18n="
-          Heading of the dashboard's section of the views the reader
-          saved@@savedViews.section.heading"
-      >
-        Saved views
+      <h2 id="saved-views-heading" class="section-heading">
+        <lx-icon class="lx-head-icon" name="bookmark" /><ng-container
+          i18n="
+            Heading of the dashboard's section of the views the reader
+            saved@@savedViews.section.heading"
+          >Saved views</ng-container
+        >
       </h2>
       @if (rows().length > 0) {
         <button matButton type="button" (click)="copyAll()">
@@ -40,13 +39,12 @@
               >Add to my saved views</ng-container
             >
           </button>
-          <button
-            matButton
-            type="button"
-            (click)="dropIncoming()"
-            i18n="Button that ignores the views of a shared link@@savedViews.section.notNow"
-          >
-            Not now
+          <button matButton type="button" (click)="dropIncoming()">
+            <lx-icon name="close" matButtonIcon />
+            <ng-container
+              i18n="Button that ignores the views of a shared link@@savedViews.section.notNow"
+              >Not now</ng-container
+            >
           </button>
         </div>
       </div>

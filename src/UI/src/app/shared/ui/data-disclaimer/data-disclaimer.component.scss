@@ -14,3 +14,10 @@ a {
 p + p {
   margin-top: 2px;
 }
+lx-icon {
+  vertical-align: -0.2em;
+  margin-inline-end: 4px;
+}
+a lx-icon {
+  margin-inline: 4px 0;
+}

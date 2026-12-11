@@ -4,8 +4,12 @@
 
 <div class="controls">
   <fieldset class="control">
-    <legend i18n="Legend of the indicator controls of the Gaps tab@@gaps.panel.indicatorLegend">
-      Indicator
+    <legend>
+      <lx-icon name="monitoring" [size]="16" /><ng-container
+        i18n="Legend of the indicator controls of the Gaps tab@@gaps.panel.indicatorLegend"
+      >
+        Indicator
+      </ng-container>
     </legend>
     <lx-indicator-select
       [groups]="indicatorGroups()"
@@ -24,8 +28,12 @@
   </fieldset>
 
   <fieldset class="control">
-    <legend i18n="Legend of the measure controls of the Gaps tab@@gaps.panel.measureLegend">
-      Measure over time
+    <legend>
+      <lx-icon name="functions" [size]="16" /><ng-container
+        i18n="Legend of the measure controls of the Gaps tab@@gaps.panel.measureLegend"
+      >
+        Measure over time
+      </ng-container>
     </legend>
     <mat-button-toggle-group
       class="measure-toggle"
@@ -69,8 +77,12 @@
 
   @if (levelOptions().length > 1) {
     <fieldset class="control">
-      <legend i18n="Legend of the switch of the level of places of the Gaps tab@@gaps.panel.places">
-        Places
+      <legend>
+        <lx-icon name="location_on" [size]="16" /><ng-container
+          i18n="Legend of the switch of the level of places of the Gaps tab@@gaps.panel.places"
+        >
+          Places
+        </ng-container>
       </legend>
       <mat-button-toggle-group
         class="level-toggle"
@@ -91,6 +103,7 @@
 @if (activeTemplate(); as t) {
   <section class="look-for" [attr.aria-labelledby]="'gaps-look-for-' + t.id">
     <h3 [id]="'gaps-look-for-' + t.id">
+      <lx-icon class="lx-head-icon" name="lightbulb" />
       <span
         class="lx-muted"
         i18n="Before the title of the Gaps example being shown@@gaps.panel.exampleLabel"
@@ -161,7 +174,9 @@
 
   @if (series().length > 0) {
     <div class="chart-head">
-      <h3 id="gaps-line-heading">{{ series()[0].name }}</h3>
+      <h3 id="gaps-line-heading">
+        <lx-icon class="lx-head-icon" name="show_chart" />{{ series()[0].name }}
+      </h3>
       <lx-image-export
         class="image-export"
         [target]="lineChart"
@@ -182,8 +197,12 @@
   }
 
   <div class="table-head">
-    <h3 i18n="Heading of the table of measures per period@@gaps.panel.tableHeading">
-      Every period
+    <h3>
+      <lx-icon class="lx-head-icon" name="table_rows" /><ng-container
+        i18n="Heading of the table of measures per period@@gaps.panel.tableHeading"
+      >
+        Every period
+      </ng-container>
     </h3>
     <button matButton="outlined" type="button" (click)="exportCsv()">
       <lx-icon name="download" matButtonIcon /> CSV
@@ -319,8 +338,12 @@
   @if (basis()) {
     <section class="lorenz" aria-labelledby="gaps-lorenz-heading">
       <div class="chart-head">
-        <h3 id="gaps-lorenz-heading" i18n="Heading of the Lorenz curve@@gaps.panel.lorenzHeading">
-          Lorenz curve
+        <h3 id="gaps-lorenz-heading">
+          <lx-icon class="lx-head-icon" name="area_chart" /><ng-container
+            i18n="Heading of the Lorenz curve@@gaps.panel.lorenzHeading"
+          >
+            Lorenz curve
+          </ng-container>
         </h3>
         <mat-form-field class="period-field" subscriptSizing="dynamic">
           <mat-label i18n="Label of the Lorenz curve's period@@gaps.panel.period">Period</mat-label>

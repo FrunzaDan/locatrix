@@ -37,6 +37,9 @@ fieldset ::ng-deep .mat-mdc-select-value {
   white-space: normal;
 }
 legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 600;
   color: var(--lx-text-secondary);

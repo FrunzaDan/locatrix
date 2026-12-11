@@ -15,7 +15,7 @@ import {
   GapsTemplate,
   GroupsTemplate,
 } from '../config/country-content.constants';
-import { ICONS, IconName } from '../config/icons.constants';
+import { isIconName } from '../config/icons.constants';
 import { SOURCE_LANGUAGE } from '../i18n/locale';
 
 // Pure functions from the published country content (ADR-0063) to what the pages read: every text in one language,
@@ -49,7 +49,7 @@ export function dashboardContent(
     kpis: content.kpis.map((k) => ({
       ref: { datasetId: k.ref.datasetId, indicatorId: k.ref.indicatorId },
       label: contentText(k.label, language),
-      icon: k.icon in ICONS ? (k.icon as IconName) : 'show_chart',
+      icon: isIconName(k.icon) ? k.icon : 'show_chart',
       lag: k.lag,
     })),
     rankings: content.rankings.map((r) => ({

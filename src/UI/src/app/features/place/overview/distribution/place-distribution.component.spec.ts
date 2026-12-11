@@ -50,7 +50,7 @@ describe('PlaceDistributionComponent', () => {
   it('draws one dot for each place, hides the drawing from assistive technology and ringed-marks the place', async () => {
     const { el } = await render(VALUES);
     expect(el.querySelectorAll('circle.dot')).toHaveLength(VALUES.size);
-    expect(el.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(chartSvg(el)?.getAttribute('aria-hidden')).toBe('true');
     expect(el.querySelector('.me-ring')).not.toBeNull();
     expect(el.querySelector('.me-label')?.textContent?.trim()).toBe('North');
     expect(el.querySelectorAll('circle.dot.place')).toHaveLength(1);
@@ -89,11 +89,11 @@ describe('PlaceDistributionComponent', () => {
 
   it('draws nothing for a sensitive or categorical indicator, or fewer than three places', async () => {
     const sensitive = await render(VALUES, view({ sensitivity: 'identity' }));
-    expect(sensitive.el.querySelector('svg')).toBeNull();
+    expect(chartSvg(sensitive.el)).toBeNull();
     expect(sensitive.el.querySelector('.near')).toBeNull();
     TestBed.resetTestingModule();
     const categorical = await render(VALUES, view({ categories: [{ code: 1, label: 'A' }] }));
-    expect(categorical.el.querySelector('svg')).toBeNull();
+    expect(chartSvg(categorical.el)).toBeNull();
     TestBed.resetTestingModule();
     const few = await render(
       new Map([
@@ -101,6 +101,11 @@ describe('PlaceDistributionComponent', () => {
         ['XX2', 2],
       ]),
     );
-    expect(few.el.querySelector('svg')).toBeNull();
+    expect(chartSvg(few.el)).toBeNull();
   });
 });
+
+/** The chart's svg, not the heading's icon. */
+function chartSvg(root: ParentNode): SVGElement | null {
+  return Array.from(root.querySelectorAll('svg')).find((s) => !s.closest('lx-icon')) ?? null;
+}

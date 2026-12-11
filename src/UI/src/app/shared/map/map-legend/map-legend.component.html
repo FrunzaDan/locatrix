@@ -16,7 +16,9 @@
           it@@references.mapLegend.source"
         >Shown for comparison, from</ng-container
       >
-      <a [href]="cited.url" target="_blank" rel="noopener">{{ cited.citation }}</a>
+      <a [href]="cited.url" target="_blank" rel="noopener"
+        >{{ cited.citation }}<lx-icon class="lx-nudge-out cite-icon" name="open_in_new" [size]="14"
+      /></a>
     </p>
     @if (nationalText(); as national) {
       <p class="cited">{{ national }}</p>

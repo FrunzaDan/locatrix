@@ -1,13 +1,14 @@
 @if (changes().pairs > 0) {
   <section class="lx-card" aria-labelledby="place-overview-changes" data-testid="place-changes">
     <div class="card-head">
-      <h2
-        id="place-overview-changes"
-        i18n="
-          Heading of the timeline of a place's largest moves between two published
-          periods@@placeChanges.section.heading"
-      >
-        What changed
+      <h2 id="place-overview-changes">
+        <lx-icon class="lx-head-icon" name="change_circle" /><ng-container
+          i18n="
+            Heading of the timeline of a place's largest moves between two published
+            periods@@placeChanges.section.heading"
+        >
+          What changed
+        </ng-container>
       </h2>
       @if (changes().moves.length > 0) {
         <span class="lx-muted small">{{ shownText() }}</span>

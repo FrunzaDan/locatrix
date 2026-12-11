@@ -17,9 +17,9 @@ Current state only. Done work: `Documentation/Roadmap/history.md`; next and owne
 
 ## Last verified
 
-2026-12-11, after the layout wave: `./build-test.sh --skip-e2e` passed (.NET 2240; web 328 files / 2247 tests;
-initial bundle 716.20 kB, over the 695 kB warning). Browser: only `e2e/layout-overflow.spec.ts` (3 passed on the
-production build); the full suite was not run. No page wider than the window on 9 pages × 5 widths × en/ro.
+2026-12-11, after the icons wave (ADR-0082): `./build-test.sh --skip-e2e` passed (.NET 2240; web 329 files / 2251
+tests; i18n 2631/2631; initial bundle 707.60 kB, over the 695 kB warning, down from 716.20 kB). No e2e and no browser
+check since the layout wave's `layout-overflow.spec.ts` run.
 
 ## Known issues
 
@@ -48,4 +48,6 @@ production build); the full suite was not run. No page wider than the window on 
   `place-overview.component.scss` 7.84 kB (6 kB budget warning); 72 of 148 units have no plural forms by design
   (symbols, rates, shares, "million …"; ro "milioane lei" would need catalog rewording); Romanian unit forms await
   the native review (O1).
+- Icons wave: not yet seen in a browser (heading icons, nudges, lazy icon chunk timing); `shell.component.scss`
+  8.60 kB (6 kB budget warning).
 - Hosting: no host chosen (O8); `E2E_BASE_URL` untested.

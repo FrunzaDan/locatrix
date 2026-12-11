@@ -109,7 +109,7 @@
   stroke: var(--lx-accent);
   stroke-linecap: round;
   animation: ring-draw var(--lx-motion-slow) var(--lx-ease-out) backwards;
-  animation-delay: 200ms;
+  animation-delay: calc(5 * var(--lx-stagger-step));
 }
 @keyframes ring-draw {
   from {

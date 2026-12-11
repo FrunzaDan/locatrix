@@ -34,7 +34,7 @@
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
   <a matButton="outlined" class="place-page" [routerLink]="['/places', place().id]">
-    <lx-icon name="arrow_forward" matButtonIcon />
+    <lx-icon name="arrow_forward" class="lx-nudge" matButtonIcon />
     <ng-container
       i18n="
         Link from the place details on the map to the place's own
@@ -43,16 +43,15 @@
     >
   </a>
   @if (place().parent; as parent) {
-    <button
-      matButton
-      type="button"
-      (click)="openParent.emit(parent.id)"
-      i18n="Opens the area a place belongs to, e.g. Open Cluj@@places.placeDossier.openParent"
-    >
-      Open
-      {{
-        parent.name // i18n(ph="place")
-      }}
+    <button matButton type="button" (click)="openParent.emit(parent.id)">
+      <lx-icon matButtonIcon name="arrow_forward" class="lx-nudge" />
+      <ng-container
+        i18n="Opens the area a place belongs to, e.g. Open Cluj@@places.placeDossier.openParent"
+        >Open
+        {{
+          parent.name // i18n(ph="place")
+        }}</ng-container
+      >
     </button>
   }
 </div>

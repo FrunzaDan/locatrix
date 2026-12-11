@@ -1,9 +1,9 @@
 <section class="lx-card" id="two-sources" aria-labelledby="two-sources-heading">
-  <h2
-    id="two-sources-heading"
-    i18n="Heading of the data operations section of the two-source checks@@checks.section.heading"
-  >
-    Two sources
+  <h2 id="two-sources-heading">
+    <lx-icon class="lx-head-icon" name="compare_arrows" /><ng-container
+      i18n="Heading of the data operations section of the two-source checks@@checks.section.heading"
+      >Two sources</ng-container
+    >
   </h2>
   <p class="lx-card-subtitle" i18n="Under the heading Two sources@@checks.section.intro">
     Some things are counted by two published sources: an official one (A) and a second one (B).
@@ -189,6 +189,7 @@
                 (click)="toggle(t.key)"
                 [attr.aria-expanded]="expanded().has(t.key)"
               >
+                <lx-icon class="lx-chevron" name="expand_more" matButtonIcon />
                 @if (expanded().has(t.key)) {
                   <ng-container
                     i18n="Button that shortens a two-source test's table@@checks.section.showFewer"

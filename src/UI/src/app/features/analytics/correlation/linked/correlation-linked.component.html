@@ -1,11 +1,13 @@
 @if (link.allowed()) {
   <section class="linked" aria-labelledby="corr-linked-heading">
     <div class="bar">
-      <h3
-        id="corr-linked-heading"
-        i18n="Heading of the tools that pick out places of the correlation chart@@linkedMap.heading"
-      >
-        Pick out places
+      <h3 id="corr-linked-heading">
+        <lx-icon class="lx-head-icon" name="ads_click" /><ng-container
+          i18n="
+            Heading of the tools that pick out places of the correlation chart@@linkedMap.heading"
+        >
+          Pick out places
+        </ng-container>
       </h3>
       <div class="buttons" role="group" aria-labelledby="corr-linked-heading">
         <button
@@ -21,38 +23,34 @@
           >
         </button>
         @if (link.hasTrend()) {
-          <button
-            matButton
-            type="button"
-            (click)="preset('above')"
-            i18n="Picks out the places above the chart's trend line@@linkedMap.preset.above"
-          >
-            Above the trend
+          <button matButton type="button" (click)="preset('above')">
+            <lx-icon name="trending_up" matButtonIcon />
+            <ng-container
+              i18n="Picks out the places above the chart's trend line@@linkedMap.preset.above"
+              >Above the trend</ng-container
+            >
           </button>
-          <button
-            matButton
-            type="button"
-            (click)="preset('below')"
-            i18n="Picks out the places below the chart's trend line@@linkedMap.preset.below"
-          >
-            Below the trend
+          <button matButton type="button" (click)="preset('below')">
+            <lx-icon name="trending_down" matButtonIcon />
+            <ng-container
+              i18n="Picks out the places below the chart's trend line@@linkedMap.preset.below"
+              >Below the trend</ng-container
+            >
           </button>
         }
-        <button
-          matButton
-          type="button"
-          (click)="preset('topX')"
-          i18n="Picks out the fifth of places with the highest X values@@linkedMap.preset.topX"
-        >
-          Highest fifth on X
+        <button matButton type="button" (click)="preset('topX')">
+          <lx-icon name="vertical_align_top" matButtonIcon />
+          <ng-container
+            i18n="Picks out the fifth of places with the highest X values@@linkedMap.preset.topX"
+            >Highest fifth on X</ng-container
+          >
         </button>
-        <button
-          matButton
-          type="button"
-          (click)="preset('topY')"
-          i18n="Picks out the fifth of places with the highest Y values@@linkedMap.preset.topY"
-        >
-          Highest fifth on Y
+        <button matButton type="button" (click)="preset('topY')">
+          <lx-icon name="vertical_align_top" matButtonIcon />
+          <ng-container
+            i18n="Picks out the fifth of places with the highest Y values@@linkedMap.preset.topY"
+            >Highest fifth on Y</ng-container
+          >
         </button>
         @if (link.summary()) {
           <button matButton type="button" (click)="link.clear()">

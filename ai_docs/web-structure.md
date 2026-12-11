@@ -30,8 +30,9 @@ folders (ADR-0062). It reads only the published artifacts.
   `ObservationIndex.holds(p)` tells "not loaded" from "no value". Specs use `PerYearDataSource`.
 - Levels: `CatalogStore.boundaryLevels()`, `levelName()`, `levelPlural()`. Country content (ADR-0063, ADR-0065):
   `ContentStore` reads `content/<CC>.json`, examples per language on `loadExamples()`; `CatalogStore.featured()`.
-- UI kit: Angular Material + CDK (ADR-0010); never PrimeNG (commercial key). Icons: SVG paths in
-  `core/config/icons.constants.ts` (Material Symbols). Charts: ngx-echarts tree-shaken in `shared/charts/echarts-setup.ts`.
+- UI kit: Angular Material + CDK (ADR-0010); never PrimeNG (commercial key). Icons (ADR-0082): Material Symbols paths in
+  two tables: `core/config/icons.constants.ts` (shell, `core/`, `shared/ui`; first download) and
+  `icons-more.constants.ts` (the rest, lazy; lazy routes use `withIcons()`). Charts: ngx-echarts tree-shaken in `shared/charts/echarts-setup.ts`.
 - Theme (ADR-0040): `ThemeService`; CSS colours are `--lx-*` `light-dark()` tokens, drawing code reads `COLOR_THEME`;
   hex values only in `core/theme/palette.ts` ([web-colour-a11y](web-colour-a11y.md)). Languages: [i18n](i18n.md).
 - Layout (ADR-0081): the shell column is `minmax(0, 1fr)`; `.content` has `overflow-x: clip` and `position: relative`

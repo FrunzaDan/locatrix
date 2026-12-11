@@ -41,18 +41,18 @@
         periodLabel()  // i18n(ph="shown")
       }}.</ng-container
     >
-    <button
-      matButton="outlined"
-      type="button"
-      (click)="periodRequested.emit(other)"
-      i18n="
-        Button that shows the latest period with a value; the placeholder is the period, e.g.
-        2020@@exploreUx.entityPanel.tryPeriod"
-    >
-      Show
-      {{
-        otherPeriodLabel() // i18n(ph="other")
-      }}
+    <button matButton="outlined" type="button" (click)="periodRequested.emit(other)">
+      <lx-icon name="calendar_month" matButtonIcon />
+      <ng-container
+        i18n="
+          Button that shows the latest period with a value; the placeholder is the period, e.g.
+          2020@@exploreUx.entityPanel.tryPeriod"
+      >
+        Show
+        {{
+          otherPeriodLabel() // i18n(ph="other")
+        }}
+      </ng-container>
     </button>
   </p>
 }
@@ -94,7 +94,12 @@
   <lx-open-in [indicator]="ind" [period]="period()" [place]="detail().id" />
 }
 @if (!categorical() && detail().series.length > 0 && detail().series[0].points.length > 1) {
-  <h3 i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend">Trend</h3>
+  <h3>
+    <lx-icon class="lx-head-icon" name="show_chart" /><ng-container
+      i18n="Heading of the selected place's time-series chart@@places.entityPanel.trend"
+      >Trend</ng-container
+    >
+  </h3>
   <lx-line-chart
     [series]="detail().series"
     [unit]="detail().seriesUnit?.unit ?? unit()"
@@ -106,13 +111,13 @@
 }
 @if (distribution() || bandRank()) {
   <section class="position" aria-labelledby="lx-entity-position">
-    <h3
-      id="lx-entity-position"
-      i18n="
-        Heading of where the selected place's value sits among the places
-        shown@@position.entityPanel.heading"
-    >
-      Where it stands
+    <h3 id="lx-entity-position">
+      <lx-icon class="lx-head-icon" name="leaderboard" /><ng-container
+        i18n="
+          Heading of where the selected place's value sits among the places
+          shown@@position.entityPanel.heading"
+        >Where it stands</ng-container
+      >
     </h3>
     @if (distribution(); as d) {
       <lx-distribution-strip

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { withIcons } from './core/config/icon-loader';
 import { formerIdsGuard } from './core/ids/former-ids.guard';
 
 /**
@@ -11,28 +12,32 @@ export const routes: Routes = [
     path: 'dashboard',
     title: $localize`:Browser tab title of the overview page@@core.title.dashboard:Dashboard · Locatrix`,
     loadComponent: () =>
-      import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      withIcons(
+        import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      ),
   },
   {
     path: 'explore',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Explore page@@core.title.explore:Explore · Locatrix`,
     loadComponent: () =>
-      import('./features/explore/explore.component').then((m) => m.ExploreComponent),
+      withIcons(import('./features/explore/explore.component').then((m) => m.ExploreComponent)),
   },
   {
     path: 'gods-eye',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the full-screen map page@@core.title.godsEye:God's Eye · Locatrix`,
     loadComponent: () =>
-      import('./features/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent),
+      withIcons(import('./features/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent)),
   },
   {
     path: 'datasets',
     title: $localize`:Browser tab title of the dataset catalog@@core.title.datasets:Datasets · Locatrix`,
     loadComponent: () =>
-      import('./features/datasets/dataset-list/dataset-list.component').then(
-        (m) => m.DatasetListComponent,
+      withIcons(
+        import('./features/datasets/dataset-list/dataset-list.component').then(
+          (m) => m.DatasetListComponent,
+        ),
       ),
   },
   {
@@ -41,44 +46,52 @@ export const routes: Routes = [
     data: { formerIdPath: 'dataset' },
     title: $localize`:Browser tab title of one dataset's page@@core.title.dataset:Dataset · Locatrix`,
     loadComponent: () =>
-      import('./features/datasets/dataset-detail/dataset-detail.component').then(
-        (m) => m.DatasetDetailComponent,
+      withIcons(
+        import('./features/datasets/dataset-detail/dataset-detail.component').then(
+          (m) => m.DatasetDetailComponent,
+        ),
       ),
   },
   {
     path: 'categories/:id',
     title: $localize`:Browser tab title of a category's page until its name is known@@categoryPage.title.category:Category · Locatrix`,
     loadComponent: () =>
-      import('./features/category/category-page.component').then((m) => m.CategoryPageComponent),
+      withIcons(
+        import('./features/category/category-page.component').then((m) => m.CategoryPageComponent),
+      ),
   },
   {
     path: 'places/:id',
     title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Locatrix`,
     loadComponent: () =>
-      import('./features/place/place-page.component').then((m) => m.PlacePageComponent),
+      withIcons(import('./features/place/place-page.component').then((m) => m.PlacePageComponent)),
   },
   {
     path: 'find',
     title: $localize`:Browser tab title of the page that finds places by conditions on their values@@placeFinder.title.page:Find places · Locatrix`,
     loadComponent: () =>
-      import('./features/find/find-page.component').then((m) => m.FindPageComponent),
+      withIcons(import('./features/find/find-page.component').then((m) => m.FindPageComponent)),
   },
   {
     path: 'analytics',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
     loadComponent: () =>
-      import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      withIcons(
+        import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
+      ),
   },
   {
     path: 'about',
     title: $localize`:Browser tab title of the about and methodology page@@about.title.about:About and methodology · Locatrix`,
-    loadComponent: () => import('./features/about/about.component').then((m) => m.AboutComponent),
+    loadComponent: () =>
+      withIcons(import('./features/about/about.component').then((m) => m.AboutComponent)),
   },
   {
     path: 'admin',
     title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Locatrix`,
-    loadComponent: () => import('./features/admin/admin.component').then((m) => m.AdminComponent),
+    loadComponent: () =>
+      withIcons(import('./features/admin/admin.component').then((m) => m.AdminComponent)),
   },
   {
     // A map for other sites to frame (wave 11, agent Q): rendered without the shell (`App`).
@@ -86,13 +99,15 @@ export const routes: Routes = [
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Locatrix`,
     loadComponent: () =>
-      import('./features/embed/embed-map.component').then((m) => m.EmbedMapComponent),
+      withIcons(import('./features/embed/embed-map.component').then((m) => m.EmbedMapComponent)),
   },
   {
     path: 'embed/chart',
     title: $localize`:Browser tab title of the chart made to be framed by other sites@@shareCard.title.embedChart:Chart · Locatrix`,
     loadComponent: () =>
-      import('./features/embed/embed-chart.component').then((m) => m.EmbedChartComponent),
+      withIcons(
+        import('./features/embed/embed-chart.component').then((m) => m.EmbedChartComponent),
+      ),
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
