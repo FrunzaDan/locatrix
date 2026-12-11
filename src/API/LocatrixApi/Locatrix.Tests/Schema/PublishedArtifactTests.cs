@@ -33,6 +33,8 @@ public partial class PublishedArtifactTests
         "checks.json" => ArtifactSchemas.Checks,
         "links.json" => ArtifactSchemas.LinksFile,
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
+        _ when relative.StartsWith("clusters/", StringComparison.Ordinal) => ArtifactSchemas.ClustersFile,
+        _ when relative.StartsWith("standouts/", StringComparison.Ordinal) => ArtifactSchemas.StandoutsFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
         _ when relative.StartsWith("transit/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.TransitIndexFile,

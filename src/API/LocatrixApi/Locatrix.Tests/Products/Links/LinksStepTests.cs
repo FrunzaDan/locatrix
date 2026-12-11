@@ -26,6 +26,7 @@ public class LinksStepTests
     private const int Uats = 40;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
+    private static readonly int[] TwoYears = [2020, 2025];
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 6, 0, 0, 0, TimeSpan.Zero);
 
     private static string Uat(int p) => $"XF_{p:00}";
@@ -96,6 +97,65 @@ public class LinksStepTests
         Assert.Equal(datasets.Select(d => d.Id).Order(StringComparer.Ordinal), parts.Datasets!.Keys.Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public void Kept_links_are_tested_on_changes_from_the_years_they_need_without_coverage_gaps()
+    {
+        var store = new MemoryStore();
+        ICountryPack[] packs = [new Pack()];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        // A rate and an amount per inhabitant that grow faster in the same places; jobs from 2014, money from 2017.
+        double Jobs(int p, int year) => 10 + p + (year - 2014) * (p % 7) * 0.5 + Noise(7, p);
+        double Money(int p, int year) => 100 + 3 * p + (year - 2014) * (p % 7) * 4 + Noise(8, p) * 5;
+        var jobs = PublishYears(store, "jobs", "rate", 2014, 2024,
+            (p, year) => (Jobs(p, year), p == 0 && year == 2024 ? "unmapped" : null));
+        var money = Publish(store, "money", [Indicator("per_capita")],
+            all.SelectMany(p => Enumerable.Range(2017, 8).Select(year => ("per_capita", p, year.ToString(CultureInfo.InvariantCulture), Money(p, year)))));
+
+        var result = step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, [jobs, money], BuildTime, TestContext.Current.CancellationToken);
+
+        var link = Assert.Single(JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links);
+        Assert.Equal(("2024", "2024", Uats), (link.X.Period, link.Y.Period, link.N));
+        // Money starts in 2017: 7 years is the longest span. The coverage gap of place 0 in 2024 is left out.
+        var places = all.Skip(1).ToList();
+        var expected = LinkStatistics.Spearman(
+            [.. places.Select(p => (Jobs(p, 2024) - Jobs(p, 2017)) / Jobs(p, 2017) * 100)],
+            [.. places.Select(p => (Money(p, 2024) - Money(p, 2017)) / Money(p, 2017) * 100)]);
+        // ρ is symmetric: whichever side is X, the value is the same.
+        Assert.Equal(new LinkChange("2017", "2017", LinkChanges.Percent, Uats - 1, Math.Round(expected, 4, MidpointRounding.AwayFromZero)), link.Change);
+        Assert.True(link.Change!.SpearmanRho > 0.5);
+
+        // Only the parts of the years read: the 2022 part is not valid JSON and was not touched.
+        Assert.DoesNotContain(result.Issues, i => i.Code == LinksStep.UnreadableCode);
+        var line = Assert.Single(result.Issues, i => i.Code == LinksStep.ChangeCode);
+        Assert.Equal(("XF/lau", IssueSeverity.Info), (line.Context, line.Severity));
+        Assert.Contains("1 links, 1 tested on changes", line.Message, StringComparison.Ordinal);
+        Assert.Contains("spans 7 y: 1", line.Message, StringComparison.Ordinal);
+
+        using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.LinksFile).Text);
+        using var instance = JsonDocument.Parse(store.Files[LinksStep.FileName]);
+        Assert.Empty(new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement));
+    }
+
+    [Fact]
+    public void A_link_with_a_period_that_is_not_a_plain_year_has_no_change_and_is_counted()
+    {
+        var store = new MemoryStore();
+        ICountryPack[] packs = [new Pack()];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        var a = Publish(store, "quarterly", [Indicator("rate")], all.Select(p => ("rate", p, "2026-Q2", p + Noise(1, p) * 30)));
+        var b = Publish(store, "yearly", [Indicator("share")], all.SelectMany(p => TwoYears.Select(y => ("share", p, y.ToString(CultureInfo.InvariantCulture), p * 2 + Noise(2, p) * 9 + y))));
+
+        var result = step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, [a, b], BuildTime, TestContext.Current.CancellationToken);
+
+        var link = Assert.Single(JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links);
+        Assert.Null(link.Change);
+        Assert.DoesNotContain("\"change\"", System.Text.Encoding.UTF8.GetString(store.Files[LinksStep.FileName]), StringComparison.Ordinal);
+        Assert.Contains("0 tested on changes", Assert.Single(result.Issues, i => i.Code == LinksStep.ChangeCode).Message, StringComparison.Ordinal);
+        Assert.Contains("skipped for periods (not plain years, or no earlier year 3–10 years back on both sides): 1", Assert.Single(result.Issues, i => i.Code == LinksStep.ChangeCode).Message, StringComparison.Ordinal);
+    }
+
     private static (MemoryStore Store, LinksStep Step, IReadOnlyList<DatasetInfo> Datasets) Setup()
     {
         var store = new MemoryStore();
@@ -158,6 +218,48 @@ public class LinksStepTests
             ["coverage"] = new Dictionary<string, object> { [indicator.Id] = new Dictionary<string, string[]> { ["lau"] = ["2023", "2024"] } },
         });
         return IndicatorPairsTests.Dataset(id, indicator) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
+    }
+
+    /// <summary>
+    /// A dataset in yearly parts with a flag column, one part per year from <paramref name="first"/> to
+    /// <paramref name="last"/>; the 2022 part is broken (the change test must not read it). "unmapped" is a coverage gap.
+    /// </summary>
+    private static DatasetInfo PublishYears(MemoryStore store, string id, string indicator, int first, int last, Func<int, int, (double Value, string? Flag)> value)
+    {
+        var path = $"datasets/{id}/observations.json";
+        string[] columns = ["indicator", "geo", "period", "value", "flag"];
+        var years = Enumerable.Range(first, last - first + 1).Select(y => y.ToString(CultureInfo.InvariantCulture)).ToList();
+        foreach (var year in years)
+        {
+            store.Files[$"datasets/{id}/years/{year}.json"] = year == "2022"
+                ? "{ not json"u8.ToArray()
+                : JsonSerializer.SerializeToUtf8Bytes(new
+                {
+                    datasetId = id,
+                    year,
+                    columns,
+                    rows = Enumerable.Range(0, Uats).Select(p => value(p, int.Parse(year, CultureInfo.InvariantCulture)) is var (v, flag)
+                        ? new object?[] { indicator, Uat(p), year, v, flag }
+                        : null),
+                });
+        }
+
+        store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
+        {
+            ["datasetId"] = id,
+            ["version"] = "v1",
+            ["columns"] = columns,
+            ["parts"] = years.Select(y => new { year = y, path = $"datasets/{id}/years/{y}.json", observationCount = Uats, hash = "00000000" }),
+            ["coverage"] = new Dictionary<string, object> { [indicator] = new Dictionary<string, List<string>> { ["lau"] = years } },
+        });
+        return IndicatorPairsTests.Dataset(id, Indicator(indicator)) with
+        {
+            GeoLevels = [GeoLevels.Lau],
+            CountryCode = "XF",
+            ObservationsPath = path,
+            Category = id,
+            Flags = [new ObservationFlag("unmapped", "none mapped", 1, null, true)],
+        };
     }
 
     /// <summary>Fictland: 5 provinces of 8 municipalities each.</summary>

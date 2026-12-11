@@ -25,7 +25,7 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   unit option is read.
 - `eurostat-regional`: `geoLevels`, per-indicator `filters` (same dimensions for all), `allowNegative`, `notes`,
   `seriesBreaks`; an unfixed multi-code dimension stops the step.
-- `ratio`: period rules `same-year`, `next-year`, `previous-year`, `year-of-quarter`, `school-year-ending-in`,
+- `ratio`: period rules `same-year`, `next-year`, `previous-year`, `year-of-quarter`, `year-of-month`, `school-year-ending-in`,
   `school-year-population`, `ins-school-year-label`; `denominatorPlacesOnly`, `fromYear` (members: pipeline-specs).
 - `osm-count` (ADR-0036): `match`/`except` tag conditions, `mergeNested`.
 - `point-count` (ADR-0045): `overlay`, `dateProperty` or `snapshotPeriod`, filters `equals`/`in`/`atLeast`/`atMost`

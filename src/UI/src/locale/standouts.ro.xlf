@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "standouts" area (ADR-0026, ai_docs/i18n.md): ids start with "standouts.". Analytics wave 2026-12-11c, agent E (the Stand-outs tab and the place page section). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="standouts.analytics.tabStandouts">
+      <notes>
+        <note category="description">Analytics tab on the places far from what their size and wealth predict on one indicator (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source>Stand-outs</source>
+        <target>Ieșiri din tipar</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.legendLabel">
+      <notes>
+        <note category="description">Accessible name of the legend of the stand-out map</note>
+      </notes>
+      <segment>
+        <source>Map colours</source>
+        <target>Culorile hărții</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.boundariesFailed">
+      <notes>
+        <note category="description">Shown instead of the stand-out map when the boundaries could not be
+              loaded</note>
+      </notes>
+      <segment>
+        <source> The boundaries could not be loaded; the lists and the table below have the same places. </source>
+        <target> Limitele nu au putut fi încărcate; listele și tabelul de mai jos au aceleași locuri. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.tooltipRanks">
+      <notes>
+        <note category="description">Tooltip line of the stand-out map; RANK and EXPECTED are percentile ranks 0–100</note>
+      </notes>
+      <segment>
+        <source>Rank <ph id="0" equiv="rank" disp="rank"/>; expected <ph id="1" equiv="expected" disp="expected"/></source>
+        <target>Rang <ph id="0" equiv="rank" disp="rank"/>; așteptat <ph id="1" equiv="expected" disp="expected"/></target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.mapLabel">
+      <notes>
+        <note category="description">Accessible name of the stand-out map; INDICATOR e.g. Doctors per 1,000, LEVEL e.g. counties</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="level" disp="level"/> by their distance from what their size and wealth predict on <ph id="1" equiv="indicator" disp="indicator"/></source>
+        <target>Harta <ph id="0" equiv="level" disp="level"/> după distanța față de ce prezic mărimea și averea lor la <ph id="1" equiv="indicator" disp="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.noValue">
+      <notes>
+        <note category="description">Legend entry and tooltip of the stand-out map for places without the indicator or a control</note>
+      </notes>
+      <segment>
+        <source>No value of the indicator or of a control</source>
+        <target>Nicio valoare a indicatorului sau a unui control</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.question">
+      <notes>
+        <note category="description">The question the Stand-outs tab asks (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source> Which places sit far from what places of their size and wealth usually show?
+</source>
+        <target> Ce locuri sunt departe de ce arată de obicei locurile de mărimea și averea lor?
+</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target> Indicator </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.offeredHint">
+      <notes>
+        <note category="description">Which indicators the Stand-outs tab offers (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source> Sensitive data (elections, census identity, justice), category codes, projections and indicators from the same dataset as a control are not offered. </source>
+        <target> Datele sensibile (alegeri, identitate la recensământ, justiție), codurile de categorii, proiecțiile și indicatorii din același set de date ca un control nu sunt oferiți. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.places">
+      <notes>
+        <note category="description">Legend of the level and period controls of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source> Places </source>
+        <target> Locuri </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.levelAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the level of places of the Stand-outs
+          tab</note>
+      </notes>
+      <segment>
+        <source>Level of places</source>
+        <target>Nivelul locurilor</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.period">
+      <notes>
+        <note category="description">Label of the period of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.showLegend">
+      <notes>
+        <note category="description">Legend of the switch of the lists shown in the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source> Lists </source>
+        <target> Liste </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.showAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the lists of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Lists shown</source>
+        <target>Listele afișate</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.showBoth">
+      <notes>
+        <note category="description">Show both lists</note>
+      </notes>
+      <segment>
+        <source>Both</source>
+        <target>Ambele</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.showAbove">
+      <notes>
+        <note category="description">Show only the list above the fit</note>
+      </notes>
+      <segment>
+        <source>Above</source>
+        <target>Peste</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.showBelow">
+      <notes>
+        <note category="description">Show only the list below the fit</note>
+      </notes>
+      <segment>
+        <source>Below</source>
+        <target>Sub</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.noLinks">
+      <notes>
+        <note category="description">Shown in the Stand-outs tab when no links file is published</note>
+      </notes>
+      <segment>
+        <source>The build publishes no size and wealth controls, so no place can be fitted.</source>
+        <target>Compilarea nu publică controale de mărime și avere, deci niciun loc nu poate fi ajustat.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.loadError">
+      <notes>
+        <note category="description">Error in the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.noIndicator">
+      <notes>
+        <note category="description">Shown in the Stand-outs tab when no indicator is offered</note>
+      </notes>
+      <segment>
+        <source>No indicator can be fitted at a level with controls.</source>
+        <target>Niciun indicator nu poate fi ajustat la un nivel cu controale.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.sdChip">
+      <notes>
+        <note category="description">Chip label: the standard deviation of the residuals in rank points</note>
+      </notes>
+      <segment>
+        <source>Residual SD (rank points)</source>
+        <target>Abaterea standard a reziduurilor (puncte de rang)</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.controlsUsed">
+      <notes>
+        <note category="description">Before the controls of the fit with their periods</note>
+      </notes>
+      <segment>
+        <source>Controls:</source>
+        <target>Controale:</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.valueColumn">
+      <notes>
+        <note category="description">Column of a place&apos;s value</note>
+      </notes>
+      <segment>
+        <source> Value </source>
+        <target> Valoare </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.rankColumn">
+      <notes>
+        <note category="description">Column of a place&apos;s percentile rank 0–100</note>
+      </notes>
+      <segment>
+        <source> Rank </source>
+        <target> Rang </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.expectedColumn">
+      <notes>
+        <note category="description">Column of the rank a place&apos;s size and wealth
+                      predict</note>
+      </notes>
+      <segment>
+        <source> Expected rank </source>
+        <target> Rang așteptat </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.listEmpty">
+      <notes>
+        <note category="description">No place is on this side of the fit</note>
+      </notes>
+      <segment>
+        <source> No place on this side. </source>
+        <target> Niciun loc de această parte. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.listHint">
+      <notes>
+        <note category="description">Size of each list; COUNT e.g. 10</note>
+      </notes>
+      <segment>
+        <source> Each list holds at most <ph id="0" equiv="COUNT" disp="{{
+      listSize // i18n(ph=&quot;count&quot;)
+    }}"/> places, furthest from the fit first. </source>
+        <target> Fiecare listă are cel mult <ph id="0" equiv="COUNT" disp="{{
+      listSize // i18n(ph=&quot;count&quot;)
+    }}"/> locuri, cele mai departe de ajustare întâi. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.allSummary">
+      <notes>
+        <note category="description">Opens the table of every fitted place in the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Every place fitted</source>
+        <target>Toate locurile ajustate</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.allRegion">
+      <notes>
+        <note category="description">Accessible name of the scrolling table of every fitted place</note>
+      </notes>
+      <segment>
+        <source>Every place fitted</source>
+        <target>Toate locurile ajustate</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.loading">
+      <notes>
+        <note category="description">While the Stand-outs tab loads its observations</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.noControls">
+      <notes>
+        <note category="description">Why a level of places is not offered in the Stand-outs tab; LEVEL e.g. municipalities</note>
+      </notes>
+      <segment>
+        <source>Not offered for <ph id="0" equiv="level" disp="level"/>: the build publishes no size and wealth controls for them.</source>
+        <target>Nu se oferă pentru <ph id="0" equiv="level" disp="level"/>: compilarea nu publică pentru ele controale de mărime și avere.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.indicatorNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.levelNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.periodNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>period</source>
+        <target>perioadă</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.sideNoun">
+      <notes>
+        <note category="description">Noun in a link notice of the Stand-outs tab; the list shown, above or below</note>
+      </notes>
+      <segment>
+        <source>list</source>
+        <target>listă</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.csvFit">
+      <notes>
+        <note category="description">CSV note of the Stand-outs table; R2, N and SD are numbers</note>
+      </notes>
+      <segment>
+        <source>Fit of the indicator&apos;s percentile ranks on the controls&apos; ranks (least squares with an intercept): R² = <ph id="0" equiv="r2" disp="r2"/>, n = <ph id="1" equiv="n" disp="n"/>, residual SD = <ph id="2" equiv="sd" disp="sd"/> rank points (n − k − 1 degrees of freedom); z = (rank − expected rank) / residual SD.</source>
+        <target>Ajustarea rangurilor percentile ale indicatorului după rangurile controalelor (cele mai mici pătrate, cu termen liber): R² = <ph id="0" equiv="r2" disp="r2"/>, n = <ph id="1" equiv="n" disp="n"/>, abaterea standard a reziduurilor = <ph id="2" equiv="sd" disp="sd"/> puncte de rang (n − k − 1 grade de libertate); z = (rang − rang așteptat) / abaterea standard a reziduurilor.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.tooFew">
+      <notes>
+        <note category="description">Why the Stand-outs tab shows no fit; N places have every value, MIN are needed</note>
+      </notes>
+      <segment>
+        <source>Only <ph id="0" equiv="n" disp="count"/> places have a value of the indicator and of every control in these periods; a fit needs <ph id="1" equiv="min" disp="min"/>.</source>
+        <target>Doar <ph id="0" equiv="n" disp="count"/> locuri au o valoare a indicatorului și a fiecărui control în aceste perioade; o ajustare are nevoie de <ph id="1" equiv="min" disp="min"/>.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.sharedValue">
+      <notes>
+        <note category="description">Why the Stand-outs tab shows no fit when more than half the places have the same value</note>
+      </notes>
+      <segment>
+        <source>No fit: most places share one value, so their ranks are mostly one tie.</source>
+        <target>Nicio ajustare: majoritatea locurilor au aceeași valoare, deci rangurile lor sunt în mare parte la egalitate.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.noSpread">
+      <notes>
+        <note category="description">Why the Stand-outs tab shows no fit when the values do not vary or the controls move together</note>
+      </notes>
+      <segment>
+        <source>No fit: the ranks do not vary enough, or the controls&apos; ranks move together.</source>
+        <target>Nicio ajustare: rangurile nu variază destul sau rangurile controalelor se mișcă împreună.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.furthestAbove">
+      <notes>
+        <note category="description">Heading of the places furthest above the fit in the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Furthest above</source>
+        <target>Cel mai departe deasupra</target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.furthestBelow">
+      <notes>
+        <note category="description">Heading of the places furthest below the fit in the Stand-outs tab</note>
+      </notes>
+      <segment>
+        <source>Furthest below</source>
+        <target>Cel mai departe dedesubt</target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.heading">
+      <notes>
+        <note category="description">Heading of the indicators on which a place sits furthest from what its size and wealth
+          predict (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source> Its largest deviations for its size and wealth </source>
+        <target> Cele mai mari abateri ale sale față de mărime și avere </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.intro">
+      <notes>
+        <note category="description">What the section holds; Z is the threshold, e.g. 2, COUNT the number of indicators
+        tested</note>
+      </notes>
+      <segment>
+        <source> The indicators on which this place’s rank sits furthest from the rank its size and wealth predict, largest first: |z| of <ph id="0" equiv="Z" disp="{{
+        threshold() // i18n(ph=&quot;z&quot;)
+      }}"/> or more residual standard deviations, among <ph id="1" equiv="COUNT" disp="{{
+        tested() // i18n(ph=&quot;count&quot;)
+      }}"/> indicators tested at this level. Most places have some: every place differs from the prediction somewhere. </source>
+        <target> Indicatorii la care rangul acestui loc este cel mai departe de rangul pe care îl prezic mărimea și averea sa, cei mai mari întâi: |z| de <ph id="0" equiv="Z" disp="{{
+        threshold() // i18n(ph=&quot;z&quot;)
+      }}"/> sau mai mult abateri standard ale reziduurilor, din <ph id="1" equiv="COUNT" disp="{{
+        tested() // i18n(ph=&quot;count&quot;)
+      }}"/> indicatori testați la acest nivel. Cele mai multe locuri au câteva: fiecare loc se abate undeva de la predicție. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.value">
+      <notes>
+        <note category="description">Label of a place&apos;s value of a stand-out indicator</note>
+      </notes>
+      <segment>
+        <source> Value </source>
+        <target> Valoare </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.rank">
+      <notes>
+        <note category="description">Label of a place&apos;s percentile rank on a stand-out indicator, 0 lowest, 100
+                    highest</note>
+      </notes>
+      <segment>
+        <source> Rank (0–100) </source>
+        <target> Rang (0–100) </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.expected">
+      <notes>
+        <note category="description">Label of the rank a place&apos;s size and wealth predict on a stand-out
+                    indicator</note>
+      </notes>
+      <segment>
+        <source> Expected rank </source>
+        <target> Rang așteptat </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.open">
+      <notes>
+        <note category="description">Link from a place&apos;s stand-out to the Analytics Stand-outs tab on that
+                  indicator</note>
+      </notes>
+      <segment>
+        <source>Open in Stand-outs</source>
+        <target>Deschideți în Ieșiri din tipar</target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.none">
+      <notes>
+        <note category="description">The place sits within the threshold on every tested indicator; Z is the threshold, e.g.
+          2</note>
+      </notes>
+      <segment>
+        <source> On no tested indicator is this place’s rank <ph id="0" equiv="Z" disp="{{
+          threshold() // i18n(ph=&quot;z&quot;)
+        }}"/> or more residual standard deviations from what its size and wealth predict. </source>
+        <target> La niciun indicator testat rangul acestui loc nu este la <ph id="0" equiv="Z" disp="{{
+          threshold() // i18n(ph=&quot;z&quot;)
+        }}"/> sau mai multe abateri standard ale reziduurilor de ce prezic mărimea și averea sa. </target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.controls">
+      <notes>
+        <note category="description">Before the controls of the stand-outs with their periods</note>
+      </notes>
+      <segment>
+        <source>Controls:</source>
+        <target>Controale:</target>
+      </segment>
+    </unit>
+    <unit id="standouts.place.loading">
+      <notes>
+        <note category="description">While the stand-outs file loads</note>
+      </notes>
+      <segment>
+        <source>Loading this place’s largest deviations for its size and wealth…</source>
+        <target>Se încarcă cele mai mari abateri ale acestui loc față de mărime și avere…</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.controlSize">
+      <notes>
+        <note category="description">Name of the size control of the stand-outs (population density)</note>
+      </notes>
+      <segment>
+        <source>Size</source>
+        <target>Mărime</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.controlWealth">
+      <notes>
+        <note category="description">Name of the wealth control of the stand-outs (income or GDP per person)</note>
+      </notes>
+      <segment>
+        <source>Wealth</source>
+        <target>Avere</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.better">
+      <notes>
+        <note category="description">A place does better on an indicator with a direction than places of its size and wealth usually do</note>
+      </notes>
+      <segment>
+        <source>Better than places of its size and wealth usually show</source>
+        <target>Mai bine decât arată de obicei locurile de mărimea și averea sa</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.worse">
+      <notes>
+        <note category="description">A place does worse on an indicator with a direction than places of its size and wealth usually do</note>
+      </notes>
+      <segment>
+        <source>Worse than places of its size and wealth usually show</source>
+        <target>Mai rău decât arată de obicei locurile de mărimea și averea sa</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.above">
+      <notes>
+        <note category="description">A place is higher on an indicator without a direction than places of its size and wealth usually are</note>
+      </notes>
+      <segment>
+        <source>Above what places of its size and wealth usually show</source>
+        <target>Peste ce arată de obicei locurile de mărimea și averea sa</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.below">
+      <notes>
+        <note category="description">A place is lower on an indicator without a direction than places of its size and wealth usually are</note>
+      </notes>
+      <segment>
+        <source>Below what places of its size and wealth usually show</source>
+        <target>Sub ce arată de obicei locurile de mărimea și averea sa</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.close">
+      <notes>
+        <note category="description">A place is near what places of its size and wealth usually show</note>
+      </notes>
+      <segment>
+        <source>Close to what places of its size and wealth usually show</source>
+        <target>Aproape de ce arată de obicei locurile de mărimea și averea sa</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.within">
+      <notes>
+        <note category="description">Range of the stand-out map&apos;s middle class, z between minus and plus TO</note>
+      </notes>
+      <segment>
+        <source>z within ±<ph id="0" equiv="to" disp="to"/></source>
+        <target>z între ±<ph id="0" equiv="to" disp="to"/></target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.orMore">
+      <notes>
+        <note category="description">Range of the stand-out map&apos;s farthest classes; FROM is 2</note>
+      </notes>
+      <segment>
+        <source>|z| <ph id="0" equiv="from" disp="from"/> or more</source>
+        <target>|z| <ph id="0" equiv="from" disp="from"/> sau mai mult</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.range">
+      <notes>
+        <note category="description">z</note>
+        <note category="meaning">Range of a class of the stand-out map, e.g. </note>
+      </notes>
+      <segment>
+        <source>|z| <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/></source>
+        <target>|z| de la <ph id="0" equiv="from" disp="from"/> la <ph id="1" equiv="to" disp="to"/></target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.caution">
+      <notes>
+        <note category="description">Note with every stand-out (ADR-0087), never a verdict</note>
+      </notes>
+      <segment>
+        <source>A stand-out can be a data error, a one-off, a definition, or real: it says where to look, not why.</source>
+        <target>O ieșire din tipar poate fi o eroare în date, un caz izolat, o definiție sau ceva real: arată unde să priviți, nu de ce.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.places">
+      <notes>
+        <note category="description">Note with the stand-outs (ecological fallacy)</note>
+      </notes>
+      <segment>
+        <source>These are places, not people: a place far from what its size and wealth predict says nothing about any person living there.</source>
+        <target>Acestea sunt locuri, nu oameni: un loc departe de ce prezic mărimea și averea sa nu spune nimic despre nicio persoană care locuiește acolo.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.method">
+      <notes>
+        <note category="description">Note on how stand-outs are computed (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source>Every value becomes a percentile rank among the places with the indicator and every control. The controls&apos; ranks predict the indicator&apos;s rank (least squares); z is a place&apos;s distance from that prediction in residual standard deviations. R² is the share of the differences in rank the controls account for.</source>
+        <target>Fiecare valoare devine un rang percentil între locurile cu indicatorul și cu fiecare control. Rangurile controalelor prezic rangul indicatorului (cele mai mici pătrate); z este distanța unui loc față de această predicție, în abateri standard ale reziduurilor. R² este partea din diferențele de rang pe care o explică controalele.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.coverage">
+      <notes>
+        <note category="description">Note on the places and indicators left out of the stand-outs (ADR-0087)</note>
+      </notes>
+      <segment>
+        <source>A place without a value of the indicator or of a control is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the controls&apos; own datasets are not tested.</source>
+        <target>Un loc fără o valoare a indicatorului sau a unui control este lăsat deoparte; un indicator cu mai puțin de 30 de astfel de locuri sau cu o valoare comună celor mai multe dintre ele, unul sensibil (alegeri, identitate la recensământ, justiție), codurile de categorii, proiecțiile și seturile de date ale controalelor nu sunt testate.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -2,6 +2,122 @@
   "$schema": "../../../Products/Content/gaps.schema.json",
   "gaps": [
     {
+      "id": "procurement-spread-municipalities",
+      "theme": "public-money",
+      "title": {
+        "en": "How far apart are municipalities in procurement money per inhabitant?",
+        "ro": "Cât de departe sunt localitățile la banii din achiziții pe locuitor?"
+      },
+      "question": {
+        "en": "How unevenly is procurement contract value per inhabitant spread between municipalities, year by year?",
+        "ro": "Cât de inegal este distribuită valoarea contractelor de achiziții pe locuitor între localități, an de an?"
+      },
+      "indicator": {
+        "datasetId": "ro-public-money-per-inhabitant",
+        "indicatorId": "seap_town_hall_per_inhabitant"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the dots spread or bunch together over the years, and whether the places far from the rest are the same ones every year.",
+        "ro": "Dacă punctele se răsfiră sau se strâng în timp și dacă locurile îndepărtate de rest sunt aceleași în fiecare an."
+      },
+      "caveats": [
+        {
+          "en": "Per inhabitant removes the size of the place but not the very small places, where one project moves the ratio a lot.",
+          "ro": "Pe locuitor elimină mărimea localității, dar nu și localitățile foarte mici, unde un singur proiect mișcă mult raportul."
+        }
+      ]
+    },
+    {
+      "id": "public-money-paid-spread-counties",
+      "theme": "public-money",
+      "title": {
+        "en": "How far apart are counties in PNDL money paid per inhabitant?",
+        "ro": "Cât de departe sunt județele la banii PNDL plătiți pe locuitor?"
+      },
+      "question": {
+        "en": "How unevenly are the PNDL lei paid per inhabitant spread between counties, year by year?",
+        "ro": "Cât de inegal sunt distribuiți leii PNDL plătiți pe locuitor între județe, an de an?"
+      },
+      "indicator": {
+        "datasetId": "ro-public-money-per-inhabitant",
+        "indicatorId": "pndl_paid_per_inhabitant"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the dots spread or bunch together over the years, and whether the places far from the rest are the same ones every year.",
+        "ro": "Dacă punctele se răsfiră sau se strâng în timp și dacă locurile îndepărtate de rest sunt aceleași în fiecare an."
+      },
+      "caveats": [
+        {
+          "en": "An allocation is a list at one date and a payment is made later; the two are never the same lei, and a place missing from the source has no value, not zero.",
+          "ro": "O alocare este o listă la o dată, iar o plată se face mai târziu; cei doi nu sunt aceiași lei, iar o localitate care lipsește din sursă nu are valoare, nu zero."
+        }
+      ]
+    },
+    {
+      "id": "emergency-interventions-spread-counties",
+      "theme": "safety-justice",
+      "title": {
+        "en": "How far apart are counties in emergency interventions per 100,000?",
+        "ro": "Cât de departe sunt județele la intervențiile de urgență la 100.000?"
+      },
+      "question": {
+        "en": "How unevenly are IGSU emergency interventions per 100,000 residents spread between counties, year by year?",
+        "ro": "Cât de inegal sunt distribuite intervențiile de urgență IGSU la 100.000 de rezidenți între județe, an de an?"
+      },
+      "indicator": {
+        "datasetId": "ro-safety-rates",
+        "indicatorId": "emergency_interventions_per_100k"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the dots spread or bunch together over the years, and whether the places far from the rest are the same ones every year.",
+        "ro": "Dacă punctele se răsfiră sau se strâng în timp și dacă locurile îndepărtate de rest sunt aceleași în fiecare an."
+      },
+      "caveats": [
+        {
+          "en": "Interventions are counted in the county where they happen and divided by its residents: counties crossed by busy roads or with many visitors count interventions for people who do not live there.",
+          "ro": "Intervențiile sunt numărate în județul în care au loc și împărțite la locuitorii acestuia: județele străbătute de drumuri aglomerate sau cu mulți vizitatori numără intervenții pentru oameni care nu locuiesc acolo."
+        },
+        {
+          "en": "Places, not people: a county's rate says nothing about any one resident.",
+          "ro": "Locuri, nu oameni: rata unui județ nu spune nimic despre vreun locuitor anume."
+        }
+      ]
+    },
+    {
+      "id": "logging-spread-counties",
+      "theme": "housing-environment",
+      "title": {
+        "en": "How far apart are counties in logging per hectare of forest?",
+        "ro": "Cât de departe sunt județele la exploatarea forestieră pe hectar de pădure?"
+      },
+      "question": {
+        "en": "How unevenly is the timber harvested per 1,000 hectares of forest spread between counties, year by year?",
+        "ro": "Cât de inegal este distribuit lemnul recoltat la 1.000 de hectare de pădure între județe, an de an?"
+      },
+      "indicator": {
+        "datasetId": "ro-timber-per-forest-area",
+        "indicatorId": "timber_harvested_per_forest_ha"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the dots spread or bunch together over the years, and whether the places far from the rest are the same ones every year.",
+        "ro": "Dacă punctele se răsfiră sau se strâng în timp și dacă locurile îndepărtate de rest sunt aceleași în fiecare an."
+      },
+      "caveats": [
+        {
+          "en": "Timber harvested is divided by the county's forest area of the same year; a county with little forest can swing widely from one year to the next.",
+          "ro": "Masa lemnoasă recoltată este împărțită la suprafața pădurilor județului din același an; un județ cu puțină pădure poate varia mult de la un an la altul."
+        },
+        {
+          "en": "The harvest counts wood cut under the forest rules where it was recorded; it does not tell legal from illegal cutting.",
+          "ro": "Recolta numără lemnul tăiat conform regulilor silvice, acolo unde a fost înregistrat; nu deosebește tăierile legale de cele ilegale."
+        }
+      ]
+    },
+    {
       "id": "gdp-per-inhabitant-counties-catch-up",
       "theme": "economy",
       "title": {
@@ -185,6 +301,372 @@
         {
           "en": "Divided by the population by domicile, which counts people living abroad: a county that lost people can gain per 1,000 inhabitants without gaining jobs.",
           "ro": "Împărțit la populația după domiciliu, care îi numără și pe cei plecați în străinătate: un județ care a pierdut oameni poate câștiga la 1.000 de locuitori fără să câștige locuri de muncă."
+        }
+      ]
+    },
+    {
+      "id": "gdp-per-inhabitant-counties-spread",
+      "theme": "economy",
+      "title": {
+        "en": "How far apart are the counties' GDP per inhabitant?",
+        "ro": "Cât de departe sunt județele după PIB pe locuitor?"
+      },
+      "question": {
+        "en": "How many times the top fifth of counties' mean GDP per inhabitant is the bottom fifth's, year by year?",
+        "ro": "De câte ori este media PIB pe locuitor a cincimii de sus a județelor mai mare decât a cincimii de jos, an de an?"
+      },
+      "indicator": {
+        "datasetId": "ro-gdp-nuts3",
+        "indicatorId": "gdp_per_inhabitant"
+      },
+      "level": "nuts3",
+      "measure": "ratio",
+      "lookFor": {
+        "en": "The line over the years, and the Lorenz curve of the year you choose.",
+        "ro": "Linia de-a lungul anilor și curba Lorenz a anului ales."
+      },
+      "caveats": [
+        {
+          "en": "GDP is counted where it is produced and divided by the people who live there: counties many people commute into look richer per inhabitant.",
+          "ro": "PIB-ul este numărat acolo unde este produs și împărțit la oamenii care locuiesc acolo: județele în care fac naveta mulți oameni par mai bogate pe locuitor."
+        },
+        {
+          "en": "Euros at current market prices: a change mixes real growth, prices and the exchange rate.",
+          "ro": "Euro la prețurile curente ale pieței: o schimbare amestecă creșterea reală, prețurile și cursul de schimb."
+        }
+      ]
+    },
+    {
+      "id": "own-revenue-excl-income-tax-catch-up",
+      "theme": "public-money",
+      "title": {
+        "en": "Do municipalities with the least local revenue catch up?",
+        "ro": "Recuperează localitățile cu cele mai mici venituri locale?"
+      },
+      "question": {
+        "en": "Did the municipalities that raised the least per inhabitant from local taxes and fees, without income tax shares, in the first year raise it faster, as a % change, than those that raised the most?",
+        "ro": "Și-au crescut mai repede, ca schimbare procentuală, veniturile pe locuitor din taxe și impozite locale, fără cotele din impozitul pe venit, localitățile care au încasat cel mai puțin în primul an decât cele care au încasat cel mai mult?"
+      },
+      "indicator": {
+        "datasetId": "ro-local-budget-per-capita",
+        "indicatorId": "own_revenue_excl_income_tax_per_capita"
+      },
+      "level": "lau",
+      "measure": "gini",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "Whether the dots slope down and stay that way with size held fixed; how many places sit far above the crowd (a small start makes a large % change easy); then the Gini line over the years.",
+        "ro": "Dacă punctele coboară și rămân așa cu mărimea ținută fixă; câte locuri stau mult deasupra mulțimii (un început mic face ușoară o schimbare procentuală mare); apoi linia Gini de-a lungul anilor."
+      },
+      "caveats": [
+        {
+          "en": "Lei at current prices, not adjusted for inflation.",
+          "ro": "Lei la prețuri curente, neajustați cu inflația."
+        },
+        {
+          "en": "Divided by the population by domicile, which counts people living abroad.",
+          "ro": "Împărțiți la populația după domiciliu, care îi numără și pe cei plecați în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "average-pension-counties-catch-up",
+      "theme": "economy",
+      "title": {
+        "en": "Are the pensions of the poorer counties catching up?",
+        "ro": "Recuperează pensiile județelor mai sărace?"
+      },
+      "question": {
+        "en": "Did the counties with the lowest average state-insurance pension in the first year gain more, as a % change, than the counties that started highest?",
+        "ro": "Au câștigat județele cu cea mai mică pensie medie de asigurări sociale de stat în primul an mai mult, ca schimbare procentuală, decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-average-pension-county",
+        "indicatorId": "average_pension_state_insurance"
+      },
+      "level": "nuts3",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "Whether the dots slope down or up, and whether the gap between the top and bottom fifth narrows or widens over the years.",
+        "ro": "Dacă punctele coboară sau urcă și dacă distanța dintre cincimea de sus și cea de jos se îngustează sau se lărgește de-a lungul anilor."
+      },
+      "caveats": [
+        {
+          "en": "Lei at current prices, not adjusted for inflation.",
+          "ro": "Lei la prețuri curente, neajustați cu inflația."
+        },
+        {
+          "en": "An average over pensioners of different careers and pension rules; counties differ in who retires there.",
+          "ro": "O medie peste pensionari cu cariere și reguli de pensionare diferite; județele diferă prin cine se pensionează acolo."
+        }
+      ]
+    },
+    {
+      "id": "infant-mortality-regions-gap",
+      "theme": "health",
+      "title": {
+        "en": "Did the regions' infant mortality move together?",
+        "ro": "S-a mișcat mortalitatea infantilă a regiunilor împreună?"
+      },
+      "question": {
+        "en": "How far apart are the development regions' infant mortality rates year by year, and did the regions that started highest fall furthest?",
+        "ro": "Cât de departe sunt ratele mortalității infantile ale regiunilor de dezvoltare an de an și au scăzut cel mai mult regiunile care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-infant-mortality-nuts2",
+        "indicatorId": "infant_mortality_rate"
+      },
+      "level": "nuts2",
+      "measure": "gap",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "The gap between the top and bottom fifth over the years, and where the regions sit on the catching-up chart.",
+        "ro": "Diferența dintre cincimea de sus și cea de jos de-a lungul anilor și unde stau regiunile pe graficul recuperării."
+      },
+      "caveats": [
+        {
+          "en": "Only eight regions: a few deaths more or fewer move a rate; read the dots, not a line through them.",
+          "ro": "Doar opt regiuni: câteva decese în plus sau în minus mută o rată; citiți punctele, nu o linie prin ele."
+        },
+        {
+          "en": "The rate is per live births of the same year.",
+          "ro": "Rata este raportată la născuții vii ai aceluiași an."
+        }
+      ]
+    },
+    {
+      "id": "outpatient-doctors-counties-spread",
+      "theme": "health",
+      "title": {
+        "en": "Are the doctors spread evenly across counties?",
+        "ro": "Sunt medicii repartizați egal între județe?"
+      },
+      "question": {
+        "en": "How many times the top fifth of counties' mean outpatient doctors per 10,000 residents is the bottom fifth's, quarter by quarter?",
+        "ro": "De câte ori este media medicilor din ambulatoriu la 10.000 de locuitori a cincimii de sus a județelor mai mare decât a cincimii de jos, trimestru de trimestru?"
+      },
+      "indicator": {
+        "datasetId": "ro-cnas-outpatient-doctors-per-10k",
+        "indicatorId": "outpatient_doctors_per_10000"
+      },
+      "level": "nuts3",
+      "measure": "ratio",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "The line over the quarters, and whether the counties with the fewest at the start gained more.",
+        "ro": "Linia de-a lungul trimestrelor și dacă județele cu cei mai puțini la început au câștigat mai mult."
+      },
+      "caveats": [
+        {
+          "en": "Doctors under contract in outpatient specialty care, counted where they work; patients cross county lines, especially around university hospitals.",
+          "ro": "Medici cu contract în ambulatoriul de specialitate, numărați acolo unde lucrează; pacienții trec granițele județelor, mai ales în jurul spitalelor universitare."
+        },
+        {
+          "en": "Only clinical specialty doctors in outpatient care; family doctors and hospital doctors are not in this figure.",
+          "ro": "Doar medici de specialitate clinică din ambulatoriu; medicii de familie și cei din spitale nu sunt în această cifră."
+        }
+      ]
+    },
+    {
+      "id": "hospital-beds-counties-catch-up",
+      "theme": "health",
+      "title": {
+        "en": "Did counties with few hospital beds gain them?",
+        "ro": "Au câștigat paturi județele cu puține paturi de spital?"
+      },
+      "question": {
+        "en": "Did the counties with the fewest hospital beds per 1,000 residents in the first year gain more beds than the counties that started highest?",
+        "ro": "Au câștigat județele cu cele mai puține paturi de spital la 1.000 de locuitori în primul an mai multe paturi decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-ms-hospital-beds-per-1000",
+        "indicatorId": "hospital_beds_per_1000"
+      },
+      "level": "nuts3",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "Whether the dots slope down or up, and whether the line over the years narrows or widens.",
+        "ro": "Dacă punctele coboară sau urcă și dacă linia de-a lungul anilor se îngustează sau se lărgește."
+      },
+      "caveats": [
+        {
+          "en": "Beds of the hospitals in the Ministry of Health's table are counted where the hospital stands and divided by the residents of the county: counties with a large hospital serve people from neighbouring counties.",
+          "ro": "Paturile spitalelor din tabelul Ministerului Sănătății sunt numărate acolo unde se află spitalul și împărțite la locuitorii județului: județele cu un spital mare deservesc oameni din județele vecine."
+        },
+        {
+          "en": "Only a few years are published.",
+          "ro": "Sunt publicați doar câțiva ani."
+        }
+      ]
+    },
+    {
+      "id": "bac-pass-rate-counties-gap",
+      "theme": "education",
+      "title": {
+        "en": "Is the Bacalaureat pass gap between counties closing?",
+        "ro": "Se închide diferența dintre județe la promovarea Bacalaureatului?"
+      },
+      "question": {
+        "en": "How far apart are the counties' Bacalaureat pass rates year by year, and did the counties with the lowest pass rate in the first year gain more?",
+        "ro": "Cât de departe sunt ratele de promovare la Bacalaureat ale județelor an de an și au câștigat mai mult județele cu cea mai mică rată în primul an?"
+      },
+      "indicator": {
+        "datasetId": "ro-baccalaureate",
+        "indicatorId": "bac_pass_rate"
+      },
+      "level": "nuts3",
+      "measure": "gap",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "The gap between the top and bottom fifth over the years, and whether the dots slope down with size held fixed.",
+        "ro": "Diferența dintre cincimea de sus și cea de jos de-a lungul anilor și dacă punctele coboară cu mărimea ținută fixă."
+      },
+      "caveats": [
+        {
+          "en": "Candidates are counted where their high school is, not where they live.",
+          "ro": "Candidații sunt numărați la locul liceului, nu al domiciliului."
+        },
+        {
+          "en": "Pass rates depend on who sits the exam, and the rules and the share of candidates present changed over the years.",
+          "ro": "Ratele de promovare depind de cine dă examenul, iar regulile și ponderea candidaților prezenți s-au schimbat de-a lungul anilor."
+        }
+      ]
+    },
+    {
+      "id": "evaluation-score-counties-catch-up",
+      "theme": "education",
+      "title": {
+        "en": "Did the counties with the lowest grade 8 averages catch up?",
+        "ro": "Au recuperat județele cu cele mai mici medii la clasa a VIII-a?"
+      },
+      "question": {
+        "en": "Did the counties with the lowest mean final average at the national evaluation in the first year gain more points than the counties that started highest?",
+        "ro": "Au câștigat județele cu cea mai mică medie finală la evaluarea națională în primul an mai multe puncte decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-national-evaluation",
+        "indicatorId": "en_mean_average"
+      },
+      "level": "nuts3",
+      "measure": "gap",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "Whether the dots slope down or up, and how wide the gap between the top and bottom fifth is year by year.",
+        "ro": "Dacă punctele coboară sau urcă și cât de mare este diferența dintre cincimea de sus și cea de jos an de an."
+      },
+      "caveats": [
+        {
+          "en": "Candidates are counted where their school is, not where they live.",
+          "ro": "Candidații sunt numărați la locul școlii, nu al domiciliului."
+        },
+        {
+          "en": "The papers and the marking differ from year to year, so the averages of two years are not strictly comparable.",
+          "ro": "Subiectele și corectarea diferă de la an la an, deci mediile a doi ani nu sunt strict comparabile."
+        }
+      ]
+    },
+    {
+      "id": "employees-per-1000-counties-catch-up",
+      "theme": "economy",
+      "title": {
+        "en": "Do counties with few jobs per inhabitant catch up?",
+        "ro": "Recuperează județele cu puține locuri de muncă pe locuitor?"
+      },
+      "question": {
+        "en": "Did the counties with the fewest employees per 1,000 inhabitants in the first year gain more, as a % change, than the counties that started highest?",
+        "ro": "Au câștigat județele cu cei mai puțini salariați la 1.000 de locuitori în primul an mai mult, ca schimbare procentuală, decât județele care au pornit de sus?"
+      },
+      "indicator": {
+        "datasetId": "ro-employees-per-capita",
+        "indicatorId": "employees_per_1000"
+      },
+      "level": "nuts3",
+      "measure": "gini",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "Whether the dots slope down or up, and whether the Gini line over the years rises or falls.",
+        "ro": "Dacă punctele coboară sau urcă și dacă linia Gini de-a lungul anilor urcă sau coboară."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted where they work and divided by the people who live there: a county many commute into shows more per inhabitant.",
+          "ro": "Salariații sunt numărați acolo unde lucrează și împărțiți la oamenii care locuiesc acolo: un județ în care fac naveta mulți oameni arată mai mult pe locuitor."
+        },
+        {
+          "en": "An average number of employees, not a count of people on one day.",
+          "ro": "Un număr mediu de salariați, nu o numărare a persoanelor într-o singură zi."
+        }
+      ]
+    },
+    {
+      "id": "ageing-index-counties-spread",
+      "theme": "people",
+      "title": {
+        "en": "Are the counties ageing at the same pace?",
+        "ro": "Îmbătrânesc județele în același ritm?"
+      },
+      "question": {
+        "en": "How different are the counties' ageing indexes year by year, and did the counties that started with the lowest index gain more?",
+        "ro": "Cât de diferiți sunt indicii de îmbătrânire ai județelor an de an și au crescut mai mult cei ai județelor care au pornit cu cel mai mic indice?"
+      },
+      "indicator": {
+        "datasetId": "ro-ageing-index",
+        "indicatorId": "ageing_index"
+      },
+      "level": "nuts3",
+      "measure": "cv",
+      "catchUp": true,
+      "change": "diff",
+      "lookFor": {
+        "en": "The coefficient of variation over the years, and whether the dots slope down or up.",
+        "ro": "Coeficientul de variație de-a lungul anilor și dacă punctele coboară sau urcă."
+      },
+      "caveats": [
+        {
+          "en": "The index is a ratio of the old to the young: it can rise because there are more old people or fewer children.",
+          "ro": "Indicele este un raport între vârstnici și tineri: poate crește fiindcă sunt mai mulți vârstnici sau mai puțini copii."
+        }
+      ]
+    },
+    {
+      "id": "education-spend-per-pupil-municipalities-spread",
+      "theme": "public-money",
+      "title": {
+        "en": "How unevenly do municipalities spend on each pupil?",
+        "ro": "Cât de inegal cheltuiesc localitățile pentru fiecare elev?"
+      },
+      "question": {
+        "en": "How different are the municipalities' local-budget education spending per pupil, year by year, and did those that spent least in the first year catch up?",
+        "ro": "Cât de diferite sunt cheltuielile bugetelor locale pentru educație pe elev ale localităților an de an și au recuperat cele care au cheltuit cel mai puțin în primul an?"
+      },
+      "indicator": {
+        "datasetId": "ro-local-budget-education-per-pupil",
+        "indicatorId": "education_spend_per_pupil"
+      },
+      "level": "lau",
+      "measure": "cv",
+      "catchUp": true,
+      "change": "pct",
+      "lookFor": {
+        "en": "The coefficient of variation over the years, how many places sit far above the crowd, and whether the dots slope down with size held fixed.",
+        "ro": "Coeficientul de variație de-a lungul anilor, câte locuri stau mult deasupra mulțimii și dacă punctele coboară cu mărimea ținută fixă."
+      },
+      "caveats": [
+        {
+          "en": "Lei at current prices, not adjusted for inflation.",
+          "ro": "Lei la prețuri curente, neajustați cu inflația."
+        },
+        {
+          "en": "Local budgets pay only part of education costs, and the number of pupils in a small school moves the figure widely.",
+          "ro": "Bugetele locale plătesc doar o parte din costurile educației, iar numărul de elevi dintr-o școală mică mută mult cifra."
         }
       ]
     }

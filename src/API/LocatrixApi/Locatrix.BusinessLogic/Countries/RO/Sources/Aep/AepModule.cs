@@ -24,6 +24,7 @@ public sealed class AepModule : IPipelineModule
         }
 
         services.AddSingleton<IDatasetBuilder, AepMayorPartyBuilder>();
+        services.AddSingleton<IDerivedDatasetBuilder, AepMayorContinuityBuilder>();
         foreach (var electionType in AepElections.AgeSex.Keys)
         {
             services.AddSingleton<IDatasetBuilder>(_ => new AepVotersAgeSexBuilder(electionType));

@@ -8,7 +8,8 @@ group's box (Q1–Q3) and median. Asks "do groups differ?" without saying they d
 ## Key files
 
 `features/analytics/groups/`, `features/analytics/groups-url-state.ts`, `shared/charts/strip-chart/`,
-`shared/analytics/groups.ts`, examples `Countries/RO/Content/groups.json`, `e2e/analytics-groups.spec.ts`.
+`shared/analytics/groups.ts`, examples `Countries/RO/Content/groups.json` (31 since the analytics wave, 14 by the mayor's
+party or its continuity), `e2e/analytics-groups.spec.ts`.
 
 ## How it works
 

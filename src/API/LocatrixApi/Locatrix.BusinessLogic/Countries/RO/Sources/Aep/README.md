@@ -16,7 +16,13 @@ direction, no rank, never suppressed. No candidate is named (a test greps 3,449 
 `ro-turnout-{presidential,parliamentary,european,local,referendum}` (25 elections 2009-2025), `ro-mayor-party`
 (2012/2016/2020/2024, categorical), `ro-voters-age-sex-{presidential,parliamentary,european,local,referendum}` (2019-2025).
 
+`ro-mayor-continuity` (derived from `ro-mayor-party` by `AepMayorContinuityBuilder`, ADR-0089): per election 2016,
+2020, 2024, same party / another party / independent both times / independent → party / party → independent.
+
 ## Known source defects
+
+- Mayor continuity: an alliance that changed its name reads as another party (e.g. USL in 2012); persons are never
+  compared.
 
 - Turnout = voters on every list / permanent lists (AEP's definition). Stations abroad and postal votes go to no UAT.
   A national value only when every county has stations. 2012's own 41.76 % divides by every list; Locatrix 41.99 %

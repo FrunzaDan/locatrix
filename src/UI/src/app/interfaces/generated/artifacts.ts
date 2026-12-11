@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -407,6 +407,51 @@ export interface CitedReference {
   readonly url: string;
   /** The first year the target or limit applies; before it, the worse side is never red. Null: in force. */
   readonly inForceFrom?: number;
+}
+
+/** Global Moran's I of one indicator at one period over the places of the level. */
+export interface ClusterIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: Period;
+  /** Places with a value and at least one neighbour with a value (the places the statistic counts). */
+  readonly n: number;
+  /** Moran's I with row-standardised weights over the N places, four decimals. */
+  readonly moransI: number;
+  /** (I − E[I]) / √Var[I] under the normality assumption (ADR-0086), two decimals. */
+  readonly zScore: number;
+  /** Two-sided p-value of ZScore under the standard normal, four decimals. */
+  readonly pValue: number;
+}
+
+/**
+ * `clusters/<CC>/<level>.json` (ADR-0086): which places of a level touch which (queen contiguity: two places are
+ * neighbours when their boundaries share at least one point), and, for every indicator the build tests, how much
+ * alike neighbouring places are (global Moran's I with row-standardised weights). The web app computes the local
+ * clusters of one indicator from the same neighbours. A finding about places, never a cause or a verdict.
+ */
+export interface ClustersArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: GeoLevel;
+  /** How neighbours are found: `queen` (a shared boundary point is enough). */
+  readonly contiguity: string;
+  /** Every place of the level, sorted by id; ClustersArtifact.Neighbours refers to places by their index here. */
+  readonly ids: readonly string[];
+  /**
+   * Per place (same order as ClustersArtifact.Ids), the indexes of its neighbours, ascending; empty for a place that
+   * touches none.
+   */
+  readonly neighbours: readonly (readonly number[])[];
+  /** Places that touch no other place of the level (left out of every statistic, counted here). */
+  readonly islands: number;
+  /** Global Moran's I of every tested indicator at its latest period, most alike first (by z-score). */
+  readonly indicators: readonly ClusterIndicator[];
+  /** The sources of the boundaries and of every indicator listed (ADR-0025). */
+  readonly credits?: ArtifactCredits;
 }
 
 export type CommercialUse = 'allowed' | 'not-allowed' | 'unconfirmed';
@@ -1008,6 +1053,8 @@ export interface IndicatorLink {
   readonly controls: readonly LinkControlResult[];
   /** The sign of r inside each parent place; null when the level has no usable parent level. */
   readonly within?: LinkWithin;
+  /** Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified. */
+  readonly change?: LinkChange;
 }
 
 /**
@@ -1146,6 +1193,26 @@ export interface LineStringGeometry {
   readonly type: 'LineString';
   /** A line's positions in drawing order, at least two. */
   readonly coordinates: readonly Position[];
+}
+
+/**
+ * The link tested on changes (ADR-0088): each side's change from an earlier period to the link's period, over the
+ * places with all four values, so a place's fixed traits drop out.
+ */
+export interface LinkChange {
+  /** X's earlier period. */
+  readonly fromX: string;
+  /** Y's earlier period (the same number of years before Y's period as FromX before X's). */
+  readonly fromY: string;
+  /**
+   * `difference` (later − earlier) or `percent` (% change, only where every earlier value is above 0), as the
+   * Correlation tab's change axes compute it.
+   */
+  readonly kind: string;
+  /** Places with all four values. */
+  readonly n: number;
+  /** Spearman's ρ of the two changes, four decimals. */
+  readonly spearmanRho: number;
 }
 
 /** A control: an indicator that may explain a link (population density for size, a value per inhabitant for wealth). */
@@ -1980,6 +2047,63 @@ export interface SourceVersion {
   readonly url: string;
   /** The source's own date as written (null: the answer had none). */
   readonly lastModified: string | null;
+}
+
+/** One stand-out. */
+export interface Standout {
+  /** Index into StandoutsArtifact.Indicators. */
+  readonly indicator: number;
+  /** The place's percentile rank on the indicator (0 lowest, 100 highest), one decimal. */
+  readonly rank: number;
+  /** The fitted rank for its controls, one decimal (may fall outside 0–100). */
+  readonly expectedRank: number;
+  /** The standardised residual: (rank − expected) / residual SD, two decimals; positive is above. */
+  readonly z: number;
+}
+
+/** One indicator fitted on the controls. */
+export interface StandoutIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: Period;
+  /** Places with the indicator and every control. */
+  readonly n: number;
+  /** Share of the variance of the indicator's ranks the controls' ranks account for, three decimals. */
+  readonly rSquared: number;
+  /** Standard deviation of the residuals in rank points (n − k − 1 degrees of freedom), two decimals. */
+  readonly residualSd: number;
+}
+
+/** A place and the indicators it stands out on, largest |z| first (ties by indicator index), at most ten. */
+export interface StandoutPlace {
+  readonly id: string;
+  readonly standouts: readonly Standout[];
+}
+
+/**
+ * `standouts/<CC>/<level>.json` (ADR-0087): for every place of a level, the indicators on which it sits far from what
+ * places of its size and wealth usually show. Per indicator, every value and every control becomes a percentile rank
+ * among the places with all of them; the indicator's rank is fitted on the controls' ranks by least squares; a
+ * place's standardised residual is its distance from that fit in residual standard deviations. Places, never people;
+ * never a cause or a verdict; sensitive indicators are never tested.
+ */
+export interface StandoutsArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: GeoLevel;
+  /** The indicators every fit uses (the country's link controls, ADR-0058), with their period. */
+  readonly controls: readonly LinkControl[];
+  /** A place lists an indicator only when the absolute standardised residual is at least this. */
+  readonly minAbsZ: number;
+  /** Every indicator tested, in the order Standout.Indicator refers to. */
+  readonly indicators: readonly StandoutIndicator[];
+  /** Places with at least one stand-out, by id. */
+  readonly places: readonly StandoutPlace[];
+  /** The sources of the controls and of every indicator listed (ADR-0025). */
+  readonly credits?: ArtifactCredits;
 }
 
 export interface StepFreshness {

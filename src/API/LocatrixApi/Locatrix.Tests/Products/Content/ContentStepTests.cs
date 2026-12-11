@@ -48,16 +48,16 @@ public class ContentStepTests
             Assert.Equal($"../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
         }
 
-        Assert.Equal(90, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
-        Assert.Equal(5, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
-        Assert.Equal(6, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
+        Assert.Equal(155, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
+        Assert.Equal(31, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
+        Assert.Equal(21, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }
 
     /// <summary>
     /// Romania's examples as editors keep them (moved from the web app's specs with the examples, ADR-0063): every theme
     /// has examples; the 45° line exactly for the two-source theme, in 2D and without a % change; no view twice; enough
     /// hard questions, in 2D and 3D, each saying it is about places, not people; ask and point (no coefficient or
-    /// percentage in any text, in any language); four to six Groups examples, a categorical grouping with its period.
+    /// percentage in any text, in any language); at least 17 Groups examples, a categorical grouping with its period.
     /// </summary>
     [Fact]
     public void Romanias_examples_ask_and_point_and_cover_every_theme()
@@ -83,7 +83,7 @@ public class ContentStepTests
             .Concat(groups.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])))
             .Concat(gaps.SelectMany(e => new[] { e.Title, e.Question, e.LookFor }.Concat(e.Caveats ?? [])));
         Assert.All(texts.SelectMany(t => t.Values), t => Assert.DoesNotMatch(@"(\br|ρ|R²)\s*[=≈<>]|\d\s*%", t));
-        Assert.InRange(groups.Count, 4, 6);
+        Assert.True(groups.Count >= 17);
         Assert.All(groups.Where(g => g.ByIndicator is not null), g => Assert.Matches(@"^\d{4}", g.ByIndicator!.Period));
         Assert.All(gaps, e => Assert.Contains(e.Theme, themes));
         Assert.All(gaps, e => Assert.NotEmpty(e.Caveats ?? []));
@@ -105,12 +105,12 @@ public class ContentStepTests
 
         Assert.Empty(result.Issues);
         var examples = Read<ContentExamplesArtifact>(store, "content/RO.examples.ro.json");
-        Assert.Equal(
-            ["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread",
-             "firms-per-1000-municipalities-spread", "firms-staff-counties-catch-up"],
-            examples.Gaps!.Select(e => e.Id));
+        Assert.Equal(21, examples.Gaps!.Count);
+        Assert.Subset(examples.Gaps!.Select(e => e.Id).ToHashSet(StringComparer.Ordinal),
+            new HashSet<string>(["gdp-per-inhabitant-counties-catch-up", "own-revenue-municipalities-catch-up", "unemployment-counties-catch-up", "gdp-total-counties-spread",
+             "firms-per-1000-municipalities-spread", "firms-staff-counties-catch-up"], StringComparer.Ordinal));
         Assert.Empty(examples.Correlations);
-        Assert.Equal("Recuperează județele mai sărace?", examples.Gaps![0].Title);
+        Assert.Equal("Recuperează județele mai sărace?", examples.Gaps!.Single(e => e.Id == "gdp-per-inhabitant-counties-catch-up").Title);
     }
 
     public static TheoryData<string, string, Type> Shapes => new()

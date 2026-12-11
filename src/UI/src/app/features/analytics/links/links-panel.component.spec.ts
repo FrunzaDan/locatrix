@@ -5,6 +5,7 @@ import { PanelUrlReport } from '../analytics-url-state';
 import { LinksUrlState } from '../links-url-state';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { provideLinks, TEST_LINKS } from '../../../testing/test-links';
+import { formatNumber } from '../../../core/i18n/format';
 import { LinksPanelComponent } from './links-panel.component';
 
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
@@ -84,6 +85,29 @@ describe('LinksPanelComponent', () => {
     expect(chips[2]).toContain('Same sign in 3 of 3');
   });
 
+  it('shows the change chip and its verdict, and nothing for a link without a change test', async () => {
+    const { el } = await setup({ llevel: 'nuts3' });
+    const chips = (row: Element) =>
+      [...row.querySelectorAll('.verdict')].map((c) => c.textContent?.replace(/\s+/g, ' ').trim());
+    const rows = [...el.querySelectorAll('li.row')];
+    expect(chips(rows[0])).toContain('Changes 2014→2024: ρ = 0.41, n = 39');
+    expect(chips(rows[0])).toContain('moves together');
+    expect(chips(rows[1])).toContain('not in changes');
+    expect(chips(rows[2])).toContain(`Changes 2014→2024: ρ = ${formatNumber(-0.35, 2)}, n = 36`);
+    expect(chips(rows[2])).toContain('opposite in changes');
+    expect(chips(rows[3]).some((c) => c?.startsWith('Changes'))).toBe(false);
+    expect(rows[3].textContent).not.toContain('Open the changes');
+  });
+
+  it('keeps only links that move together in changes with lchange=1, and reports it', async () => {
+    const { el, reports } = await setup({ llevel: 'nuts3', lchange: '1' });
+    expect(titles(el)).toHaveLength(1);
+    expect(titles(el)[0]).toContain('Doctors');
+    expect(reports.at(-1)?.state.change).toBe(true);
+    const off = await setup({ llevel: 'nuts3' });
+    expect(off.reports.at(-1)?.state.change).toBe(false);
+  });
+
   it('labels a control that removes or reverses the link', async () => {
     const { el } = await setup({ llevel: 'nuts3', lsort: 'n' });
     const text = el.textContent ?? '';
@@ -116,6 +140,7 @@ describe('LinksPanelComponent', () => {
     const links = [...first.querySelectorAll<HTMLAnchorElement>('.actions a')];
     expect(links.map((a) => a.textContent?.trim())).toEqual([
       'Open in Correlation (2D)',
+      'Open the changes',
       'Open in 3D with Size',
       'Open in 3D with Wealth',
     ]);
@@ -129,7 +154,19 @@ describe('LinksPanelComponent', () => {
       yperiod: '2024',
       level: 'nuts3',
     });
-    const three = new URL(links[1].href, 'http://x');
+    // The changes: the same pair with both axes as % change from the change's years (the chip's numbers).
+    const changes = new URL(links[1].href, 'http://x');
+    expect(Object.fromEntries(changes.searchParams)).toEqual({
+      tab: 'correlation',
+      x: 'xx-doctors/doctors',
+      xperiod: '2024',
+      y: 'xx-income/income',
+      yperiod: '2024',
+      level: 'nuts3',
+      xfrom: '2014',
+      yfrom: '2014',
+    });
+    const three = new URL(links[2].href, 'http://x');
     expect(three.searchParams.get('tab')).toBe('correlation3d');
     expect(three.searchParams.get('z')).toBe('xx-population/population');
     expect(three.searchParams.get('zperiod')).toBe('2024');

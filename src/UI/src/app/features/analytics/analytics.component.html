@@ -136,6 +136,7 @@
             [lcat]="lcat()"
             [lsurvive]="lsurvive()"
             [lwithin]="lwithin()"
+            [lchange]="lchange()"
             [lsort]="lsort()"
             (stateChange)="onLinks($event)"
         /></ng-template>
@@ -160,6 +161,43 @@
               [gapchange]="gapchange()"
               [gapw]="gapw()"
               (stateChange)="onGaps($event)"
+            />
+          }
+        </ng-template>
+      </mat-tab>
+      <!-- Analytics wave 2026-12-11c: Clusters (agent B, ADR-0086) and Stand-outs (agent E, ADR-0087). -->
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="hub" class="tab-icon" /> {{ tabLabel('clusters') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('clusters') }}</h2>
+          @defer {
+            <lx-clusters-panel
+              [class]="enterClass()"
+              [clind]="clind()"
+              [cllevel]="cllevel()"
+              [clperiod]="clperiod()"
+              [clp]="clp()"
+              (stateChange)="onClusters($event)"
+            />
+          }
+        </ng-template>
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="crisis_alert" class="tab-icon" /> {{ tabLabel('standouts') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('standouts') }}</h2>
+          @defer {
+            <lx-standouts-panel
+              [class]="enterClass()"
+              [soind]="soind()"
+              [solevel]="solevel()"
+              [soperiod]="soperiod()"
+              [sodir]="sodir()"
+              (stateChange)="onStandouts($event)"
             />
           }
         </ng-template>

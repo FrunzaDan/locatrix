@@ -1,0 +1,90 @@
+{
+  "description": "ADR-0086 global Moran's I fixture: places with a value and at least one neighbour with a value are counted (H is an island, E has no value, so both are left out); z = value - mean of the counted places; weights row-standardised over neighbours with a value; I = (N/S0) sum w_ij z_i z_j / sum z_i^2; E[I] = -1/(N-1); Var under normality (Cliff and Ord): (N^2 S1 - N S2 + 3 S0^2)/((N^2-1) S0^2) - E[I]^2; two-sided normal p. Local I_i = (z_i / m2) * sum_j w_ij z_j with m2 = sum z^2 / N (Anselin 1995); the local pseudo p-values come from the browser's seeded permutations and are not fixed here.",
+  "ids": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "neighbours": {
+    "A": [
+      "B",
+      "C"
+    ],
+    "B": [
+      "A",
+      "C",
+      "D"
+    ],
+    "C": [
+      "A",
+      "B",
+      "D",
+      "E"
+    ],
+    "D": [
+      "B",
+      "C",
+      "F"
+    ],
+    "E": [
+      "C",
+      "F"
+    ],
+    "F": [
+      "D",
+      "E",
+      "G"
+    ],
+    "G": [
+      "F"
+    ],
+    "H": []
+  },
+  "values": {
+    "A": 10,
+    "B": 12,
+    "C": 11,
+    "D": 20,
+    "E": null,
+    "F": 25,
+    "G": 27,
+    "H": 5
+  },
+  "expected": {
+    "counted": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "F",
+      "G"
+    ],
+    "n": 6,
+    "moransI": 0.7152161042036709,
+    "expectedI": -0.2,
+    "variance": 0.09068783068783068,
+    "zScore": 3.0391290838874854,
+    "pValue": 0.0023726316890653187,
+    "spatialLag": {
+      "A": -6.0,
+      "B": -3.833333333333333,
+      "C": -3.5,
+      "D": -1.4999999999999998,
+      "F": 6.0,
+      "G": 7.5
+    },
+    "localI": {
+      "A": 0.9591474245115452,
+      "B": 0.44937833037300173,
+      "C": 0.4849023090586146,
+      "D": -0.07992895204262877,
+      "F": 0.9591474245115452,
+      "G": 1.5186500888099468
+    }
+  }
+}

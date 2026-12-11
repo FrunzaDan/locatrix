@@ -74,6 +74,7 @@ describe('Analytics URL state', () => {
       categories: ['health', 'economy'],
       survive: true,
       within: false,
+      change: false,
       sort: 'partial',
     };
     const gaps = {
@@ -96,6 +97,14 @@ describe('Analytics URL state', () => {
       gaps,
     );
     expect(params).toEqual({
+      clind: null,
+      cllevel: null,
+      clperiod: null,
+      clp: null,
+      soind: null,
+      solevel: null,
+      soperiod: null,
+      sodir: null,
       gapind: 'xx-gdp/gdp',
       gaplevel: 'nuts3',
       gapmeasure: 'cv',
@@ -115,6 +124,7 @@ describe('Analytics URL state', () => {
       lcat: 'health,economy',
       lsurvive: '1',
       lwithin: null,
+      lchange: null,
       cview: null,
       mcat: null,
       mind: null,
@@ -160,6 +170,14 @@ describe('Analytics URL state', () => {
       parseLinks({}),
     );
     expect(params).toEqual({
+      clind: null,
+      cllevel: null,
+      clperiod: null,
+      clp: null,
+      soind: null,
+      solevel: null,
+      soperiod: null,
+      sodir: null,
       gapind: null,
       gaplevel: null,
       gapmeasure: null,
@@ -179,6 +197,7 @@ describe('Analytics URL state', () => {
       lcat: null,
       lsurvive: null,
       lwithin: null,
+      lchange: null,
       cview: null,
       mcat: null,
       mind: null,

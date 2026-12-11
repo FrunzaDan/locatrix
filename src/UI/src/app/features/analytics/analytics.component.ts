@@ -23,6 +23,10 @@ import { GroupsPanelComponent } from './groups/groups-panel.component';
 import { LinksPanelComponent } from './links/links-panel.component';
 import { GapsPanelComponent } from './gaps/gaps-panel.component';
 import { GapsUrlState, parseGaps } from './gaps-url-state';
+import { ClustersPanelComponent } from './clusters/clusters-panel.component';
+import { StandoutsPanelComponent } from './standouts/standouts-panel.component';
+import { ClustersUrlState, parseClusters } from './clusters-url-state';
+import { StandoutsUrlState, parseStandouts } from './standouts-url-state';
 import { GroupsUrlState, parseGroups } from './groups-url-state';
 import { LinksUrlState, parseLinks } from './links-url-state';
 import { MatrixPanelComponent } from './correlation/matrix/matrix-panel.component';
@@ -50,6 +54,8 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   groups: $localize`:Analytics tab that splits the places into groups (region, size, mayor's party) and compares one indicator across them@@analyticsTabs.analytics.tabGroups:Groups`,
   links: $localize`:Analytics tab listing the strongest links between indicators found in the data@@analyticsTabs.analytics.tabLinks:Links found`,
   gaps: $localize`:Analytics tab on how far apart places are on one indicator over time (Gini, top and bottom fifths, catching up)@@gaps.analytics.tabGaps:Gaps`,
+  clusters: $localize`:Analytics tab on whether neighbouring places are alike on one indicator (Moran's I, local clusters; ADR-0086)@@clusters.analytics.tabClusters:Clusters`,
+  standouts: $localize`:Analytics tab on the places far from what their size and wealth predict on one indicator (ADR-0087)@@standouts.analytics.tabStandouts:Stand-outs`,
 };
 
 /** "“map” is not a tab of this page; showing Compare over time." */
@@ -80,6 +86,8 @@ function tabNotice(requested: string, shown: string): string {
     MatrixPanelComponent,
     MatrixViewSwitchComponent,
     GapsPanelComponent,
+    ClustersPanelComponent,
+    StandoutsPanelComponent,
     RouterLink,
   ],
   templateUrl: './analytics.component.html',
@@ -120,6 +128,7 @@ export class AnalyticsComponent {
   readonly lcat = input<string>();
   readonly lsurvive = input<string>();
   readonly lwithin = input<string>();
+  readonly lchange = input<string>();
   readonly lsort = input<string>();
   // Wave 20b: the correlation matrix's keys (correlation/matrix/matrix-url-state.ts).
   readonly cview = input<string>();
@@ -136,6 +145,15 @@ export class AnalyticsComponent {
   readonly gapfrom = input<string>();
   readonly gapchange = input<string>();
   readonly gapw = input<string>();
+  // Analytics wave 2026-12-11c: the Clusters (ADR-0086) and Stand-outs (ADR-0087) tabs' keys.
+  readonly clind = input<string>();
+  readonly cllevel = input<string>();
+  readonly clperiod = input<string>();
+  readonly clp = input<string>();
+  readonly soind = input<string>();
+  readonly solevel = input<string>();
+  readonly soperiod = input<string>();
+  readonly sodir = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -153,6 +171,8 @@ export class AnalyticsComponent {
   /** Whether the Correlation (2D) tab shows the matrix instead of the two-indicator chart. */
   protected readonly matrixOn = computed(() => this.cview() === MATRIX_VIEW);
   private readonly gapsReport = signal<PanelUrlReport<GapsUrlState> | null>(null);
+  private readonly clustersReport = signal<PanelUrlReport<ClustersUrlState> | null>(null);
+  private readonly standoutsReport = signal<PanelUrlReport<StandoutsUrlState> | null>(null);
 
   /** Parts of the URL that could not be used, kept until dismissed. */
   protected readonly notices = signal<readonly string[]>([]);
@@ -196,6 +216,7 @@ export class AnalyticsComponent {
         lcat: this.lcat(),
         lsurvive: this.lsurvive(),
         lwithin: this.lwithin(),
+        lchange: this.lchange(),
         lsort: this.lsort(),
         cview: this.cview(),
         mcat: this.mcat(),
@@ -210,6 +231,14 @@ export class AnalyticsComponent {
         gapfrom: this.gapfrom(),
         gapchange: this.gapchange(),
         gapw: this.gapw(),
+        clind: this.clind(),
+        cllevel: this.cllevel(),
+        clperiod: this.clperiod(),
+        clp: this.clp(),
+        soind: this.soind(),
+        solevel: this.solevel(),
+        soperiod: this.soperiod(),
+        sodir: this.sodir(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.
@@ -220,6 +249,8 @@ export class AnalyticsComponent {
         groups: this.groupsReport(),
         links: this.linksReport(),
         gaps: this.gapsReport(),
+        clusters: this.clustersReport(),
+        standouts: this.standoutsReport(),
       };
       const matrixShown = tab === 'correlation' && this.matrixOn();
       const report = matrixShown ? this.matrixReport() : reports[tab];
@@ -235,8 +266,22 @@ export class AnalyticsComponent {
       const links = tab === 'links' ? reports.links!.state : parseLinks(query);
       const matrix = matrixShown ? this.matrixReport()!.state : parseMatrix(query);
       const gaps = tab === 'gaps' ? reports.gaps!.state : parseGaps(query);
+      const clusters = tab === 'clusters' ? reports.clusters!.state : parseClusters(query);
+      const standouts = tab === 'standouts' ? reports.standouts!.state : parseStandouts(query);
       untracked(() =>
-        this.writeUrl(toQueryParams(tab, compare, correlation, groups, links, matrix, gaps)),
+        this.writeUrl(
+          toQueryParams(
+            tab,
+            compare,
+            correlation,
+            groups,
+            links,
+            matrix,
+            gaps,
+            clusters,
+            standouts,
+          ),
+        ),
       );
     });
   }
@@ -296,6 +341,16 @@ export class AnalyticsComponent {
   protected onGaps(report: PanelUrlReport<GapsUrlState>): void {
     this.addNotices(report.notices);
     this.gapsReport.set(report);
+  }
+
+  protected onClusters(report: PanelUrlReport<ClustersUrlState>): void {
+    this.addNotices(report.notices);
+    this.clustersReport.set(report);
+  }
+
+  protected onStandouts(report: PanelUrlReport<StandoutsUrlState>): void {
+    this.addNotices(report.notices);
+    this.standoutsReport.set(report);
   }
 
   protected dismissNotices(): void {

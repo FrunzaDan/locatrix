@@ -1,9 +1,12 @@
 import { IndicatorLink, LinkLevel } from '../../../interfaces/links';
 import {
+  changeLink,
+  changeVerdict,
   controlVerdict,
   correlationLink,
   filterLinks,
   holdsWithin,
+  movesTogether,
   orderedLevels,
   parseSort,
   sortLinks,
@@ -40,6 +43,63 @@ describe('controlVerdict', () => {
   it('flips when the sign reverses past the floor', () => {
     expect(controlVerdict(0.7, -0.4)).toBe('flips');
     expect(controlVerdict(-0.7, 0.3)).toBe('flips');
+  });
+});
+
+describe('changeVerdict', () => {
+  it('moves together with the sign of ρ at 0.2 or more', () => {
+    expect(changeVerdict(0.8, 0.2)).toBe('together');
+    expect(changeVerdict(-0.7, -0.45)).toBe('together');
+  });
+  it('is not in changes under 0.2, whatever the sign', () => {
+    expect(changeVerdict(0.8, 0.19)).toBe('none');
+    expect(changeVerdict(0.8, -0.1)).toBe('none');
+    expect(changeVerdict(0.8, Number.NaN)).toBe('none');
+  });
+  it('is opposite in changes with the other sign at 0.2 or more', () => {
+    expect(changeVerdict(0.8, -0.3)).toBe('opposite');
+    expect(changeVerdict(-0.6, 0.25)).toBe('opposite');
+  });
+});
+
+describe('movesTogether', () => {
+  const change = (spearmanRho: number) => ({
+    fromX: '2015',
+    fromY: '2015',
+    kind: 'percent',
+    n: 40,
+    spearmanRho,
+  });
+  it('needs a change test that moves with the link', () => {
+    expect(movesTogether(link(0.7, [], 40, { change: change(0.3) }))).toBe(true);
+    expect(movesTogether(link(0.7, [], 40, { change: change(-0.3) }))).toBe(false);
+    expect(movesTogether(link(0.7, [], 40, { change: change(0.1) }))).toBe(false);
+    expect(movesTogether(link(0.7, []))).toBe(false);
+  });
+  it('filters with the change toggle', () => {
+    const links = [link(0.7, [], 40, { change: change(0.3) }), link(0.6, [])];
+    const filter = { categoryOf: () => null, categories: null, survive: false, within: false };
+    expect(filterLinks(links, { ...filter, change: true })).toEqual([links[0]]);
+    expect(filterLinks(links, filter)).toHaveLength(2);
+  });
+  it('opens Correlation 2D on the two % changes, each from its own earlier year', () => {
+    const l = link(0.7, [], 40, {
+      x: { datasetId: 'xx-a', indicatorId: 'a', period: '2025' },
+      change: { ...change(0.3), fromX: '2015', fromY: '2014' },
+    });
+    expect(changeLink(l, l.change!, 'lau')).toEqual({
+      commands: ['/analytics'],
+      queryParams: {
+        tab: 'correlation',
+        x: 'xx-a/a',
+        xperiod: '2025',
+        y: 'b/y',
+        yperiod: '2024',
+        level: 'lau',
+        xfrom: '2015',
+        yfrom: '2014',
+      },
+    });
   });
 });
 

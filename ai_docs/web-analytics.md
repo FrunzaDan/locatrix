@@ -8,13 +8,16 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
 
 - Explore URL (`shared/url/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`, `category`,
   `tab`; rewritten in place once `ready()`.
-- Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|gaps`.
+- Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|gaps|clusters|standouts`.
   Each panel parses its own keys and reports `{state, notices, query}`; the page owns the URL (`replaceUrl`).
   Correlation `x/xperiod/y/yperiod/level` (+ `z` on 3D), `xfrom`, `logx`, `lag`, `size`, matrix `cview=matrix…`
   ([web-correlation](web-correlation.md)); Groups `g*` ([web-groups](web-groups.md)); Gaps `gap*`
-  ([web-gaps](web-gaps.md)); Links found `l*`.
+  ([web-gaps](web-gaps.md)); Links found `l*`; Clusters `cl*`
+  ([web-clusters](web-clusters.md)); Stand-outs `so*` ([web-standouts](web-standouts.md)).
 - Links found (`features/analytics/links/`): reads `links.json` ([analytics-links](analytics-links.md)); verdicts
-  per control (holds/weakens/vanishes/flips); computed chips only, never a finding sentence; a row opens 2D or 3D.
+  per control (holds/weakens/vanishes/flips); computed chips only, never a finding sentence; a row opens 2D or 3D. Change chips (ADR-0088): "Changes
+  <from>→<to>: ρ, n" and a verdict (moves together: same sign, |ρ| ≥ 0.2; not in changes: |ρ| < 0.2; opposite);
+  filter `lchange=1`; "Open the changes" opens 2D with `xfrom`/`yfrom`; CSV `change_*` columns.
 - Bad-link notice (`lx-link-notice`): each page says which parameter it could not use and what it shows instead.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed

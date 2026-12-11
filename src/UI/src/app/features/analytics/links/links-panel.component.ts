@@ -32,6 +32,9 @@ import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import { LinksUrlState, parseLinks } from '../links-url-state';
 import {
+  ChangeVerdict,
+  changeLink,
+  changeVerdict,
   ControlVerdict,
   controlVerdict,
   correlationLink,
@@ -68,6 +71,13 @@ interface ControlView {
   readonly openLabel: string;
 }
 
+/** A link's change test (ADR-0088) as shown: the chip, the verdict chip and the link that opens the two changes. */
+interface ChangeView {
+  readonly text: string;
+  readonly verdict: string;
+  readonly toChanges: AppLink;
+}
+
 interface RowView {
   readonly key: string;
   readonly x: SideView;
@@ -79,6 +89,7 @@ interface RowView {
   readonly rValue: number;
   readonly controls: readonly ControlView[];
   readonly within: string | null;
+  readonly change: ChangeView | null;
   readonly to2d: AppLink;
   readonly datasetIds: readonly string[];
 }
@@ -116,6 +127,7 @@ export class LinksPanelComponent {
   readonly lcat = input<string>();
   readonly lsurvive = input<string>();
   readonly lwithin = input<string>();
+  readonly lchange = input<string>();
   readonly lsort = input<string>();
 
   readonly stateChange = output<PanelUrlReport<LinksUrlState>>();
@@ -130,6 +142,7 @@ export class LinksPanelComponent {
       lcat: this.lcat(),
       lsurvive: this.lsurvive(),
       lwithin: this.lwithin(),
+      lchange: this.lchange(),
       lsort: this.lsort(),
     }),
   );
@@ -139,6 +152,7 @@ export class LinksPanelComponent {
   protected readonly categoryChoice = linkedSignal(() => this.requested().categories);
   protected readonly surviveChoice = linkedSignal(() => this.requested().survive);
   protected readonly withinChoice = linkedSignal(() => this.requested().within);
+  protected readonly changeChoice = linkedSignal(() => this.requested().change);
   protected readonly sortChoice = linkedSignal(() => parseSort(this.requested().sort));
 
   /** Links shown so far (a page at a time); a new view starts over. */
@@ -148,6 +162,7 @@ export class LinksPanelComponent {
       this.categoryChoice(),
       this.surviveChoice(),
       this.withinChoice(),
+      this.changeChoice(),
       this.sortChoice(),
     ],
     computation: () => PAGE,
@@ -199,6 +214,7 @@ export class LinksPanelComponent {
         categories: this.categoryChoice(),
         survive: this.surviveChoice(),
         within: this.withinChoice(),
+        change: this.changeChoice(),
       }),
       this.sortChoice() ?? 'rho',
     );
@@ -237,6 +253,7 @@ export class LinksPanelComponent {
         lcat: this.lcat(),
         lsurvive: this.lsurvive(),
         lwithin: this.lwithin(),
+        lchange: this.lchange(),
         lsort: this.lsort(),
       };
       const state = this.resolved();
@@ -256,6 +273,7 @@ export class LinksPanelComponent {
       categories: chosen.length > 0 ? chosen : null,
       survive: this.surviveChoice(),
       within: this.withinChoice(),
+      change: this.changeChoice(),
       sort: this.sortChoice(),
     };
   }
@@ -321,6 +339,10 @@ export class LinksPanelComponent {
 
   protected setWithin(on: boolean): void {
     this.withinChoice.set(on);
+  }
+
+  protected setChange(on: boolean): void {
+    this.changeChoice.set(on);
   }
 
   protected setSort(sort: LinksSort): void {
@@ -393,6 +415,40 @@ export class LinksPanelComponent {
     }
   }
 
+  protected changeVerdictLabel(verdict: ChangeVerdict): string {
+    switch (verdict) {
+      case 'together':
+        return $localize`:Chip, the two indicators also changed together over the years (same sign, at least 0.2)@@links.panel.changeTogether:moves together`;
+      case 'opposite':
+        return $localize`:Chip, the changes of the two indicators go the other way than the link@@links.panel.changeOpposite:opposite in changes`;
+      default:
+        return $localize`:Chip, the link does not show in the changes of the two indicators@@links.panel.changeNone:not in changes`;
+    }
+  }
+
+  /** The change test's chips and link (ADR-0088); null when the build found no span to test. */
+  private changeView(k: IndicatorLink, level: LinkLevel): ChangeView | null {
+    const change = k.change;
+    if (!change) {
+      return null;
+    }
+    const from = this.changeSpan(change.fromX, k.x.period, change.fromY, k.y.period);
+    const rho = formatNumber(change.spearmanRho, 2);
+    const n = formatNumber(change.n);
+    return {
+      text: $localize`:Chip, the link tested on % changes; SPAN is like 2015→2025 (or 2015→2025 / 2014→2024 when the sides differ), RHO a coefficient, N a count of places@@links.panel.change:Changes ${from}:span:: ρ = ${rho}:rho:, n = ${n}:n:`,
+      verdict: this.changeVerdictLabel(changeVerdict(k.spearmanRho, change.spearmanRho)),
+      toChanges: changeLink(k, change, level.level),
+    };
+  }
+
+  /** "2015→2025", or one span per side when the two sides' years differ. */
+  private changeSpan(fromX: string, toX: string, fromY: string, toY: string): string {
+    const x = `${formatPeriod(fromX)}→${formatPeriod(toX)}`;
+    const y = `${formatPeriod(fromY)}→${formatPeriod(toY)}`;
+    return x === y ? x : `${x} / ${y}`;
+  }
+
   private row(k: IndicatorLink, level: LinkLevel): RowView {
     const controls = k.controls.map((c): ControlView => {
       const name = this.controlName(c.controlId);
@@ -423,6 +479,7 @@ export class LinksPanelComponent {
         within && within.groups > 0
           ? $localize`:Chip, in how many parent places the link has the same sign, e.g. 18 of 21 counties@@links.panel.within:Same sign in ${within.sameSign}:same: of ${within.groups}:groups: ${parentPlural}:places:`
           : null,
+      change: this.changeView(k, level),
       to2d: correlationLink(k, level.level),
       datasetIds: [k.x.datasetId, k.y.datasetId],
     };
@@ -459,6 +516,12 @@ export class LinksPanelComponent {
       'within_groups',
       'within_same_sign',
       'within_opposite_sign',
+      'change_kind',
+      'change_x_from',
+      'change_y_from',
+      'change_n',
+      'change_spearman_rho',
+      'change_verdict',
     ];
     const rows = links.map((k) => [
       ...side(k.x),
@@ -476,6 +539,12 @@ export class LinksPanelComponent {
       k.within?.groups ?? '',
       k.within?.sameSign ?? '',
       k.within?.oppositeSign ?? '',
+      k.change?.kind ?? '',
+      k.change?.fromX ?? '',
+      k.change?.fromY ?? '',
+      k.change?.n ?? '',
+      k.change ? k.change.spearmanRho.toFixed(4) : '',
+      k.change ? changeVerdict(k.spearmanRho, k.change.spearmanRho) : '',
     ]);
     const parts = links.flatMap((k) =>
       [k.x, k.y].map((s) => {
@@ -509,6 +578,7 @@ export class LinksPanelComponent {
       $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found by the build between published indicators, per ${this.catalog.levelName(level.level as GeoLevel)}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
       this.counts(level),
       $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
+      $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${this.appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
       ...controlIds.map((id) => {
         const c = level.controls.find((l) => l.id === id)!;
         const name = this.controlName(id);

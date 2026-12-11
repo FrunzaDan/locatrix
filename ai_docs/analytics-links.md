@@ -26,3 +26,8 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - A dependent of every dataset. Report codes `links.level`, `links.level-skipped`, `links.unreadable`,
   `links.control-missing`, `links.budget` (10 min per level). Writes only when content changes.
 - Coverage-gap values are kept, as in Correlation 2D, so a link opens with the same r.
+- Changes (ADR-0088, `LinkChanges`): a kept link whose periods are plain years gets the longest span of 3–10 years with
+  X at px−s and Y at py−s, ≥ 30 places with all four values and every earlier value > 0; % change per side (the
+  Correlation tab's change axes, coverage gaps left out) and Spearman ρ in `change` (`kind: percent`).
+  `LatestValues.ReadPeriods` reads only those years. Report `links.change`; counts toward the budget. 2026-12-11:
+  nuts3 130 of 300, lau 10 of 63.

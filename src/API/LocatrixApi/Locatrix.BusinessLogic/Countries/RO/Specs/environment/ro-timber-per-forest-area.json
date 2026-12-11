@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-timber-per-forest-area",
+  "title": {
+    "en": "Timber harvested per 1,000 ha of forest",
+    "ro": "Lemnul recoltat la 1.000 ha de pădure"
+  },
+  "description": {
+    "en": "Timber harvested (INS) per 1,000 hectares of forest, for every county, region and the country. Computed by Locatrix from INS's timber harvested and forest area.",
+    "ro": "Lemnul recoltat (INS) la 1.000 de hectare de pădure, pentru fiecare județ, regiune și pentru țară. Calculat de Locatrix din lemnul recoltat și suprafața pădurilor ale INS."
+  },
+  "category": "environment",
+  "tags": [
+    "forest",
+    "timber",
+    "logging",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "Harvested volume is INS's gross volume of standing timber harvested, not a measure of legality or of the sustainable yield; the ratio is the volume per hectare of forest of the same year, so a county with little forest and a large harvest scores high.",
+      "ro": "Volumul recoltat este volumul brut al lemnului pe picior recoltat, după INS, nu o măsură a legalității sau a posibilității de exploatare durabilă; raportul este volumul pe hectar de pădure din același an, deci un județ cu puțină pădure și o recoltă mare are valoare mare."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "timber_harvested_per_forest_ha",
+      "name": {
+        "en": "Timber harvested per 1,000 ha of forest",
+        "ro": "Lemnul recoltat la 1.000 ha de pădure"
+      },
+      "description": {
+        "en": "Timber harvested (all species) per 1,000 hectares of forest (the forest area of the same year, excluding other land of the forest fund).",
+        "ro": "Lemnul recoltat (toate speciile) la 1.000 de hectare de pădure (suprafața pădurilor din același an, fără celelalte terenuri din fondul forestier)."
+      },
+      "unit": {
+        "en": "m³ per 1,000 ha of forest",
+        "ro": "m³ la 1.000 ha de pădure"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "timber harvested (thousand m³) ÷ forest area (thousand ha) × 1,000",
+        "ro": "lemnul recoltat (mii m³) ÷ suprafața pădurilor (mii ha) × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-timber-harvested-county",
+        "indicator": "timber_harvested"
+      },
+      "denominator": {
+        "dataset": "ro-forest-fund-county",
+        "indicator": "forest_area"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Timber harvested in year Y (thousand m³) is divided by the forest area of year Y (thousand ha), both from INS; the unit is cubic metres per 1,000 hectares.",
+        "ro": "Lemnul recoltat în anul A (mii m³) este împărțit la suprafața pădurilor din anul A (mii ha), ambele de la INS; unitatea este metri cubi la 1.000 de hectare."
+      }
+    }
+  ]
+}

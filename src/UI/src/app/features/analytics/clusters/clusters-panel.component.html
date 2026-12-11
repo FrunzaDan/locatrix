@@ -1,0 +1,391 @@
+<section class="panel" aria-labelledby="clusters-heading">
+  <h3 id="clusters-heading">
+    <lx-icon class="lx-head-icon" name="hub" /><ng-container
+      i18n="Heading of the Clusters tab, a question@@clusters.panel.heading"
+    >
+      Are neighbouring places alike?
+    </ng-container>
+  </h3>
+  <p class="lx-muted intro" i18n="Introduction of the Clusters tab@@clusters.panel.intro">
+    Moran's I compares each place's value with the mean of its neighbours' values. The chips give
+    the computed numbers; the map shows where places sit among similar or different neighbours.
+  </p>
+
+  @if (noLevel()) {
+    <lx-view-state
+      kind="empty"
+      message="No level of places has boundaries and enough places for neighbours."
+      i18n-message="Empty state of the Clusters tab; no level@@clusters.panel.noLevel"
+    />
+  } @else {
+    <div class="controls">
+      <fieldset class="control">
+        <legend>
+          <lx-icon name="monitoring" [size]="16" /><ng-container
+            i18n="
+              Legend of the indicator controls of the Clusters tab@@clusters.panel.indicatorLegend"
+          >
+            Indicator
+          </ng-container>
+        </legend>
+        <lx-indicator-select
+          [groups]="indicatorGroups()"
+          [value]="indicatorKey()"
+          (valueChange)="setIndicator($event)"
+        />
+        @if (option(); as o) {
+          <lx-source-chip
+            class="source"
+            [sources]="indicatorSources()"
+            [datasetId]="o.dataset.id"
+            [indicatorId]="o.indicator.id"
+          />
+        }
+        @if (periodOptions().length > 0) {
+          <mat-form-field class="period-field" subscriptSizing="dynamic">
+            <mat-label i18n="Label of the period select of the Clusters tab@@clusters.panel.period"
+              >Period</mat-label
+            >
+            <mat-select [value]="period()" (valueChange)="setPeriod($event)">
+              @for (p of periodOptions(); track p.value) {
+                <mat-option [value]="p.value">{{ p.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      </fieldset>
+
+      <fieldset class="control">
+        <legend>
+          <lx-icon name="location_on" [size]="16" /><ng-container
+            i18n="
+              Legend of the places and significance controls of the Clusters
+              tab@@clusters.panel.placesLegend"
+          >
+            Places and significance
+          </ng-container>
+        </legend>
+        @if (levelOptions().length > 1) {
+          <mat-button-toggle-group
+            [value]="level()"
+            (change)="setLevel($event.value)"
+            aria-label="Level of places"
+            i18n-aria-label="
+              Accessible name of the switch of the level of places of the Clusters
+              tab@@clusters.panel.levelAria"
+            hideSingleSelectionIndicator
+          >
+            @for (l of levelOptions(); track l.id) {
+              <mat-button-toggle [value]="l.id">{{ l.label }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        } @else if (levelOptions().length === 1) {
+          <p class="hint">{{ levelOptions()[0].label }}</p>
+        }
+        <mat-button-toggle-group
+          [value]="significance()"
+          (change)="setSignificance($event.value)"
+          aria-label="Significance of the local clusters"
+          i18n-aria-label="
+            Accessible name of the switch of the significance level of the local
+            clusters@@clusters.panel.significanceAria"
+          aria-describedby="clusters-significance-hint"
+          hideSingleSelectionIndicator
+        >
+          @for (s of significanceLevels; track s) {
+            <mat-button-toggle [value]="s">{{ significanceLabel(s) }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        <p
+          id="clusters-significance-hint"
+          class="hint lx-muted"
+          i18n="
+            Hint under the significance switch of the Clusters tab@@clusters.panel.significanceHint"
+        >
+          A place is drawn as part of a cluster or as an outlier when its pseudo p is at or below
+          this level; the others are “not significant”.
+        </p>
+      </fieldset>
+    </div>
+
+    @if (fileMissing()) {
+      <lx-view-state
+        kind="empty"
+        message="No neighbours were published for this level in this build."
+        i18n-message="
+          Shown when the build published no clusters file for the level@@clusters.panel.noFile"
+      />
+    } @else if (fileLoading()) {
+      <lx-view-state
+        kind="loading"
+        message="Loading the neighbours…"
+        i18n-message="Shown while the clusters file loads@@clusters.panel.loadingFile"
+      />
+    } @else {
+      @if (!option()) {
+        <lx-view-state
+          kind="empty"
+          message="No numeric indicator is published at this level."
+          i18n-message="Empty state of the Clusters tab; no indicator@@clusters.panel.noIndicator"
+        />
+      } @else if (valuesFailed()) {
+        <lx-view-state
+          kind="error"
+          message="Observations could not be loaded."
+          i18n-message="Error in the Clusters tab@@clusters.panel.loadError"
+        />
+      } @else if (noValues()) {
+        <lx-view-state
+          kind="empty"
+          message="No place has a value of this indicator at this level."
+          i18n-message="Empty state of the Clusters tab; no values@@clusters.panel.empty"
+        />
+      } @else if (valuesLoading()) {
+        <lx-view-state
+          kind="loading"
+          message="Loading observations…"
+          i18n-message="Shown while the Clusters tab loads its observations@@clusters.panel.loading"
+        />
+      } @else if (!moran()) {
+        <lx-view-state
+          kind="empty"
+          message="Too few places have a value and a neighbour with a value, or every value is the same."
+          i18n-message="Empty state of the Clusters tab; nothing to compute@@clusters.panel.tooFew"
+        />
+      } @else {
+        @let c = chips()!;
+        <div class="stats" aria-live="polite">
+          <lx-correlation-stat icon="hub" [value]="c.moransI" [coefficient]="c.moransIValue"
+            ><ng-container i18n="Statistic of the Clusters tab@@clusters.panel.statI"
+              >Moran's I</ng-container
+            ></lx-correlation-stat
+          >
+          <lx-correlation-stat icon="functions" [value]="c.z"
+            ><ng-container i18n="Statistic of the Clusters tab@@clusters.panel.statZ"
+              >z-score</ng-container
+            ></lx-correlation-stat
+          >
+          <lx-correlation-stat icon="rule" [value]="c.p"
+            ><ng-container i18n="Statistic of the Clusters tab; two-sided@@clusters.panel.statP"
+              >p (normal)</ng-container
+            ></lx-correlation-stat
+          >
+          <lx-correlation-stat [icon]="statIcons.n" [value]="c.n"
+            ><ng-container
+              i18n="Statistic of the Clusters tab: the places counted@@clusters.panel.statN"
+              >Places (n)</ng-container
+            ></lx-correlation-stat
+          >
+          <lx-correlation-stat icon="grid_off" [value]="c.islands"
+            ><ng-container
+              i18n="
+                Statistic of the Clusters tab: places of the level touching no
+                other@@clusters.panel.statIslands"
+              >Islands</ng-container
+            ></lx-correlation-stat
+          >
+          <lx-correlation-stat icon="target" [value]="c.expected"
+            ><ng-container
+              i18n="
+                Statistic of the Clusters tab: the I expected with no pattern,
+                −1/(n−1)@@clusters.panel.statExpected"
+              >Expected I</ng-container
+            ></lx-correlation-stat
+          >
+        </div>
+
+        <ul class="notes lx-muted">
+          @for (line of notes(); track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+
+        <div class="views">
+          <lx-clusters-map
+            class="view"
+            [rows]="rows()"
+            [classes]="classes()"
+            [level]="level()!"
+            [split]="split()"
+            [option]="option()"
+            [significance]="significance()"
+            [placeLines]="placeLinesOf"
+          />
+
+          <section class="view" aria-labelledby="clusters-scatter-heading">
+            <div class="view-head">
+              <h4 id="clusters-scatter-heading">
+                <lx-icon class="lx-head-icon" name="scatter_plot" /><ng-container
+                  i18n="Heading of the Moran scatter@@clusters.panel.scatterHeading"
+                >
+                  Each place against its neighbours
+                </ng-container>
+              </h4>
+              <lx-image-export
+                [target]="scatter"
+                [footer]="scatterFooter()"
+                [fileName]="fileName()"
+                [compact]="true"
+              />
+            </div>
+            <lx-scatter-chart
+              #scatter
+              class="scatter"
+              [points]="scatterPoints()"
+              [x]="scatterX()"
+              [y]="scatterY()"
+              [trend]="moranLine()"
+              [labelOrder]="labelOrder()"
+              [positions]="!sensitive()"
+              [height]="340"
+            />
+            @let q = quadrants();
+            <div
+              class="quadrants"
+              role="group"
+              aria-label="Quadrants of the chart"
+              i18n-aria-label="
+                Accessible name of the key of the Moran scatter's
+                quadrants@@clusters.panel.quadrantsLabel"
+            >
+              <span class="quadrant tl"
+                ><span class="lx-muted" i18n="Quadrant key; top left@@clusters.panel.topLeft"
+                  >Top left:</span
+                >
+                {{ q.topLeft }}</span
+              >
+              <span class="quadrant tr"
+                ><span class="lx-muted" i18n="Quadrant key; top right@@clusters.panel.topRight"
+                  >Top right:</span
+                >
+                {{ q.topRight }}</span
+              >
+              <span class="quadrant bl"
+                ><span class="lx-muted" i18n="Quadrant key; bottom left@@clusters.panel.bottomLeft"
+                  >Bottom left:</span
+                >
+                {{ q.bottomLeft }}</span
+              >
+              <span class="quadrant br"
+                ><span
+                  class="lx-muted"
+                  i18n="Quadrant key; bottom right@@clusters.panel.bottomRight"
+                  >Bottom right:</span
+                >
+                {{ q.bottomRight }}</span
+              >
+            </div>
+            <p class="hint lx-muted">{{ quadrantNote }}</p>
+          </section>
+        </div>
+
+        <details class="table-details">
+          <summary>
+            <lx-icon name="table_rows" [size]="16" />
+            <ng-container
+              i18n="
+                Opens the table of the places of the Clusters tab; COUNT is the number of
+                places@@clusters.panel.tableSummary"
+              >Table of the {{ rowCount() }} places counted</ng-container
+            >
+            <lx-icon name="expand_more" class="chevron" [size]="16" />
+          </summary>
+          <div class="table-head">
+            <p
+              class="lx-muted hint"
+              i18n="
+                Above the table of the Clusters tab; the order of the
+                rows@@clusters.panel.tableOrder"
+            >
+              By category, then by name.
+            </p>
+            <button matButton="outlined" type="button" (click)="exportCsv()">
+              <lx-icon name="download" matButtonIcon /> CSV
+            </button>
+          </div>
+          <div
+            class="table-scroll"
+            lxScrollHint
+            tabindex="0"
+            role="region"
+            aria-label="Places and their clusters"
+            i18n-aria-label="
+              Accessible name of the scrolling table of the Clusters tab@@clusters.panel.tableRegion"
+          >
+            <table class="lx-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ levelNoun() }}</th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="Column of the clusters table@@clusters.panel.valueColumn"
+                  >
+                    Value
+                  </th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="
+                      Column of the clusters table: the mean of the neighbours'
+                      values@@clusters.panel.lagColumn"
+                  >
+                    Neighbours' mean
+                  </th>
+                  <th
+                    scope="col"
+                    i18n="Column of the clusters table@@clusters.panel.categoryColumn"
+                  >
+                    Category
+                  </th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="
+                      Column of the clusters table: the pseudo p-value of the local
+                      test@@clusters.panel.pColumn"
+                  >
+                    Pseudo p
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of rows(); track r.id) {
+                  <tr>
+                    <th scope="row">
+                      <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+                    </th>
+                    <td class="num lx-num">{{ formatValue(r.value) }}</td>
+                    <td class="num lx-num">{{ formatValue(r.neighboursMean) }}</td>
+                    <td>{{ rowLabel(r) }}</td>
+                    <td class="num lx-num">{{ pseudoP(r) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      }
+
+      @if (artifact(); as file) {
+        <lx-clusters-list
+          class="list"
+          [indicators]="file.indicators"
+          [level]="file.level"
+          [activeKey]="indicatorKey()"
+        />
+      }
+    }
+
+    <div class="credits lx-muted">
+      <span i18n="Before the sources of the Clusters tab@@clusters.panel.sources">Sources:</span>
+      @if (sources().length > 0) {
+        <lx-source-chip [sources]="sources()" />
+      }
+      <span i18n="Credit line of the Clusters tab@@clusters.panel.computedBy"
+        >Neighbours and Moran's I computed by {{ appName }} from the published values and
+        boundaries.</span
+      >
+    </div>
+  }
+</section>

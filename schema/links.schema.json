@@ -164,6 +164,10 @@
         "within": {
           "description": "The sign of r inside each parent place; null when the level has no usable parent level.",
           "$ref": "#/$defs/LinkWithin"
+        },
+        "change": {
+          "description": "Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified.",
+          "$ref": "#/$defs/LinkChange"
         }
       },
       "required": [
@@ -219,6 +223,40 @@
         "id",
         "name",
         "url"
+      ],
+      "additionalProperties": false
+    },
+    "LinkChange": {
+      "description": "The link tested on changes (ADR-0088): each side's change from an earlier period to the link's period, over the places with all four values, so a place's fixed traits drop out.",
+      "type": "object",
+      "properties": {
+        "fromX": {
+          "description": "X's earlier period.",
+          "type": "string"
+        },
+        "fromY": {
+          "description": "Y's earlier period (the same number of years before Y's period as FromX before X's).",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`difference` (later − earlier) or `percent` (% change, only where every earlier value is above 0), as the Correlation tab's change axes compute it.",
+          "type": "string"
+        },
+        "n": {
+          "description": "Places with all four values.",
+          "type": "integer"
+        },
+        "spearmanRho": {
+          "description": "Spearman's ρ of the two changes, four decimals.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fromX",
+        "fromY",
+        "kind",
+        "n",
+        "spearmanRho"
       ],
       "additionalProperties": false
     },

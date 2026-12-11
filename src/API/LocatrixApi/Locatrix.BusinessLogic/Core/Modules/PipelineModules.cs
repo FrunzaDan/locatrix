@@ -29,6 +29,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Parliament;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Seap;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 using Locatrix.BusinessLogic.Products.Checks;
+using Locatrix.BusinessLogic.Products.Clusters;
 using Locatrix.BusinessLogic.Products.Content;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Logos;
@@ -36,6 +37,7 @@ using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.BusinessLogic.Products.SearchIndex;
+using Locatrix.BusinessLogic.Products.Standouts;
 using Locatrix.BusinessLogic.Products.Twins;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Eurostat;
@@ -71,6 +73,7 @@ public static class PipelineModules
         new CestrinModule(),
         new ChecksModule(),
         new CkanModule(),
+        new ClustersModule(),
         new CnairModule(),
         new CnasModule(),
         new ContentModule(),
@@ -101,6 +104,7 @@ public static class PipelineModules
         new SeapModule(),
         new SearchIndexModule(),
         new SiturModule(),
+        new StandoutsModule(),
         new TabularModule(),
         new TempoModule(),
         new TwinsModule(),

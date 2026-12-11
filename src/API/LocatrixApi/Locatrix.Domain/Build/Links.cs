@@ -52,6 +52,7 @@ public sealed record LinkSide(string DatasetId, string IndicatorId, string Perio
 /// <param name="SpearmanRho">Spearman's ρ (rank correlation) over the same places; links are kept and sorted by it.</param>
 /// <param name="Controls">The partial ρ given each of the level's controls that has values for enough of these places.</param>
 /// <param name="Within">The sign of r inside each parent place; null when the level has no usable parent level.</param>
+/// <param name="Change">Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified.</param>
 public sealed record IndicatorLink(
     LinkSide X,
     LinkSide Y,
@@ -59,7 +60,19 @@ public sealed record IndicatorLink(
     double PearsonR,
     double SpearmanRho,
     IReadOnlyList<LinkControlResult> Controls,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkWithin? Within = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkWithin? Within = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkChange? Change = null);
+
+/// <summary>
+/// The link tested on changes (ADR-0088): each side's change from an earlier period to the link's period, over the
+/// places with all four values, so a place's fixed traits drop out.
+/// </summary>
+/// <param name="FromX">X's earlier period.</param>
+/// <param name="FromY">Y's earlier period (the same number of years before Y's period as <paramref name="FromX"/> before X's).</param>
+/// <param name="Kind"><c>difference</c> (later − earlier) or <c>percent</c> (% change, only where every earlier value is above 0), as the Correlation tab's change axes compute it.</param>
+/// <param name="N">Places with all four values.</param>
+/// <param name="SpearmanRho">Spearman's ρ of the two changes, four decimals.</param>
+public sealed record LinkChange(string FromX, string FromY, string Kind, int N, double SpearmanRho);
 
 /// <summary>A link tested against one control.</summary>
 /// <param name="ControlId">The <see cref="LinkControl.Id"/> of the level's control.</param>

@@ -49,6 +49,8 @@ public static class ArtifactSchemas
     public const string Checks = "checks.schema.json";
     public const string LinksFile = "links.schema.json";
     public const string TwinsFile = "twins.schema.json";
+    public const string ClustersFile = "clusters.schema.json";
+    public const string StandoutsFile = "standouts.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
     public const string TransitIndexFile = "transit-index.schema.json";
@@ -129,6 +131,12 @@ public static class ArtifactSchemas
             Document(TwinsFile, "Locatrix twins (twins/<CC>/<level>.json)",
                 "For every place of a level with every basis value, the places of the same level that started most alike at the start year: the basis indicators with the period used, each place's start values and its nearest places with their distance over percentile ranks (ADR-0066). Findings about places, never a verdict. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TwinsArtifact))),
+            Document(ClustersFile, "Locatrix clusters (clusters/<CC>/<level>.json)",
+                "Which places of a level touch which (queen contiguity, by index into the sorted ids) and the global Moran's I of every tested indicator at its latest period with its z-score and p-value (ADR-0086). The web app computes local clusters from the same neighbours. Findings about places, never causes. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(ClustersArtifact))),
+            Document(StandoutsFile, "Locatrix stand-outs (standouts/<CC>/<level>.json)",
+                "For every place of a level, the indicators on which its percentile rank sits far from the rank its controls' ranks predict (least squares on ranks, standardised residual), with the controls, every tested indicator's fit and each place's stand-outs (ADR-0087). Sensitive indicators never tested. Findings about places, never a verdict. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(StandoutsArtifact))),
             Document(RepresentationFile, "Locatrix representation (representation/<CC>.json)",
                 "The members of a country's chamber of deputies per legislature and constituency, as the chamber publishes them, with its official counters and credit (ADR-0048). No personal details beyond name and party. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(RepresentationArtifact))),
@@ -186,6 +194,12 @@ public static class ArtifactSchemas
         [(typeof(TwinsArtifact), nameof(TwinsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TwinsArtifact), nameof(TwinsArtifact.Level))] = Value(GeoLevel),
         [(typeof(TwinBasisIndicator), nameof(TwinBasisIndicator.Period))] = Value(Period),
+        [(typeof(ClustersArtifact), nameof(ClustersArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(ClustersArtifact), nameof(ClustersArtifact.Level))] = Value(GeoLevel),
+        [(typeof(ClusterIndicator), nameof(ClusterIndicator.Period))] = Value(Period),
+        [(typeof(StandoutsArtifact), nameof(StandoutsArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(StandoutsArtifact), nameof(StandoutsArtifact.Level))] = Value(GeoLevel),
+        [(typeof(StandoutIndicator), nameof(StandoutIndicator.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),

@@ -1,0 +1,157 @@
+@if (artifact(); as a) {
+  <section class="lx-card" aria-labelledby="place-standouts-heading" data-testid="place-standouts">
+    <h2 id="place-standouts-heading">
+      <lx-icon class="lx-head-icon" name="crisis_alert" /><ng-container
+        i18n="
+          Heading of the indicators on which a place sits furthest from what its size and wealth
+          predict (ADR-0087)@@standouts.place.heading"
+      >
+        Its largest deviations for its size and wealth
+      </ng-container>
+    </h2>
+    <p
+      class="lx-card-subtitle"
+      i18n="
+        What the section holds; Z is the threshold, e.g. 2, COUNT the number of indicators
+        tested@@standouts.place.intro"
+    >
+      The indicators on which this place’s rank sits furthest from the rank its size and wealth
+      predict, largest first: |z| of
+      {{
+        threshold() // i18n(ph="z")
+      }}
+      or more residual standard deviations, among
+      {{
+        tested() // i18n(ph="count")
+      }}
+      indicators tested at this level. Most places have some: every place differs from the
+      prediction somewhere.
+    </p>
+    <p class="caution">
+      <lx-icon name="info" [size]="16" /><span>{{ caution }}</span>
+    </p>
+
+    @if (rows().length > 0) {
+      <ul class="standouts" data-testid="place-standouts-list">
+        @for (r of rows(); track r.key) {
+          <li class="standout">
+            <div class="standout-head">
+              <span class="name">{{ r.name }}</span>
+              <span class="side"
+                ><span class="swatch" [style.background]="r.color" aria-hidden="true"></span
+                >{{ r.side }}</span
+              >
+            </div>
+            <dl class="figures">
+              <div>
+                <dt i18n="Label of a place's value of a stand-out indicator@@standouts.place.value">
+                  Value
+                </dt>
+                <dd>
+                  <span class="lx-num">{{ r.valueText }}</span>
+                  @if (r.flag; as flag) {
+                    <lx-value-flag [flag]="flag" />
+                  }
+                  ({{ r.periodText }})
+                  <lx-value-details
+                    [datasetId]="r.datasetId"
+                    [indicatorId]="r.indicatorId"
+                    [placeId]="place().id"
+                    [placeName]="place().name"
+                    [period]="r.period"
+                    [value]="r.value"
+                    [flag]="r.flagCode"
+                  />
+                </dd>
+              </div>
+              <div>
+                <dt
+                  i18n="
+                    Label of a place's percentile rank on a stand-out indicator, 0 lowest, 100
+                    highest@@standouts.place.rank"
+                >
+                  Rank (0–100)
+                </dt>
+                <dd class="lx-num">{{ r.rank }}</dd>
+              </div>
+              <div>
+                <dt
+                  i18n="
+                    Label of the rank a place's size and wealth predict on a stand-out
+                    indicator@@standouts.place.expected"
+                >
+                  Expected rank
+                </dt>
+                <dd class="lx-num">{{ r.expectedRank }}</dd>
+              </div>
+              <div>
+                <dt>z</dt>
+                <dd class="lx-num">{{ r.z }}</dd>
+              </div>
+            </dl>
+            <div class="standout-foot">
+              <lx-source-chip
+                [sources]="r.sources"
+                [datasetId]="r.datasetId"
+                [indicatorId]="r.indicatorId"
+                [compact]="true"
+              />
+              <a
+                class="open"
+                [routerLink]="r.open.commands"
+                [queryParams]="r.open.queryParams"
+                i18n="
+                  Link from a place's stand-out to the Analytics Stand-outs tab on that
+                  indicator@@standouts.place.open"
+                >Open in Stand-outs</a
+              >
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p
+        class="lx-muted"
+        data-testid="place-standouts-none"
+        i18n="
+          The place sits within the threshold on every tested indicator; Z is the threshold, e.g.
+          2@@standouts.place.none"
+      >
+        On no tested indicator is this place’s rank
+        {{
+          threshold() // i18n(ph="z")
+        }}
+        or more residual standard deviations from what its size and wealth predict.
+      </p>
+    }
+
+    <div class="controls">
+      <span
+        class="lx-muted"
+        i18n="Before the controls of the stand-outs with their periods@@standouts.place.controls"
+        >Controls:</span
+      >
+      @for (c of controls(); track c.id) {
+        <span class="control"
+          >{{ c.text }}
+          <lx-source-chip
+            [sources]="c.sources"
+            [datasetId]="c.datasetId"
+            [indicatorId]="c.indicatorId"
+            [compact]="true"
+        /></span>
+      }
+    </div>
+    <ul class="notes">
+      @for (note of notes; track note) {
+        <li>{{ note }}</li>
+      }
+    </ul>
+  </section>
+} @else if (loading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading this place’s largest deviations for its size and wealth…"
+    i18n-message="While the stand-outs file loads@@standouts.place.loading"
+  />
+}

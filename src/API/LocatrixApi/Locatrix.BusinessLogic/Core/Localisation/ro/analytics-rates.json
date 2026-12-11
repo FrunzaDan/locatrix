@@ -1,0 +1,21 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Locatrix's Romanian for the analytics wave (2026-12-11, ADR-0089): the texts of ro-mayor-continuity, a derived dataset built in C#. The rate datasets (spec files) carry their Romanian next to the English.",
+  "texts": {
+    "Mayor's party against the previous election (AEP)": "Partidul primarului față de scrutinul anterior (AEP)",
+    "For each municipality, town and commune, whether the party (or independent status) of the mayor elected in 2016, 2020 and 2024 is the one of the previous local election, computed from AEP's results.": "Pentru fiecare municipiu, oraș și comună, dacă partidul (sau statutul de independent) al primarului ales în 2016, 2020 și 2024 este cel de la scrutinul local anterior, calculat din rezultatele AEP.",
+    "Mayor's party against the previous election": "Partidul primarului față de scrutinul anterior",
+    "Whether the party (or independent status) of the elected mayor is the one of the election four years earlier, as AEP writes the parties. It compares parties, not persons: a mayor who changed party between elections, or an alliance whose name changed, reads as another party.": "Dacă partidul (sau statutul de independent) al primarului ales este cel de la scrutinul de acum patru ani, așa cum scrie AEP partidele. Compară partide, nu persoane: un primar care și-a schimbat partidul între scrutine, sau o alianță al cărei nume s-a schimbat, apare ca alt partid.",
+    "category": "categorie",
+    "same party as at the previous election": "același partid ca la scrutinul anterior",
+    "another party than at the previous election": "alt partid decât la scrutinul anterior",
+    "independent at both elections": "independent la ambele scrutine",
+    "independent before, a party now": "independent înainte, de partid acum",
+    "a party before, independent now": "de partid înainte, independent acum",
+    "Each election of 2016, 2020 and 2024 is compared with the previous one (2012, 2016, 2020) in the same UAT, from the published ro-mayor-party (see it for the sources, licences and gaps of each election).": "Fiecare scrutin din 2016, 2020 și 2024 este comparat cu cel anterior (2012, 2016, 2020) în aceeași UAT, din ro-mayor-party publicat (vezi-l pentru sursele, licențele și lacunele fiecărui scrutin).",
+    "It compares parties, not persons: AEP's files give the party of the winning candidate, no person is named, and a mayor who changed party between elections is not followed (ADR-0048).": "Compară partide, nu persoane: fișierele AEP dau partidul candidatului câștigător, nicio persoană nu este numită, iar un primar care și-a schimbat partidul între scrutine nu este urmărit (ADR-0048).",
+    "A UAT with no mayor's party in either election of a pair (a tie, a re-run, a UAT that did not exist, Bucharest's general mayor in 2024) has no value for that election; the build report counts them.": "O UAT fără partidul primarului la unul dintre cele două scrutine ale unei perechi (egalitate, reluare, o UAT care nu exista, primarul general al Bucureștiului în 2024) nu are valoare pentru acel scrutin; raportul de construire le numără.",
+    "Parties are compared by their name as AEP writes it (case, cedilla and comma letters ignored): an alliance that changed its name, or a party that merged into another, counts as another party, and an alliance that stood at one election only (the Social Liberal Union in 2012, for instance) cannot be the same party at the next. A party's name is not followed through mergers.": "Partidele sunt comparate după numele scris de AEP (majusculele și diferența dintre sedilă și virgulă ignorate): o alianță care și-a schimbat numele, sau un partid fuzionat cu altul, contează ca alt partid, iar o alianță care a candidat la un singur scrutin (de exemplu Uniunea Social Liberală în 2012) nu poate fi același partid la următorul. Numele unui partid nu este urmărit prin fuziuni."
+  }
+}

@@ -1,0 +1,723 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "clusters" area (ADR-0026, ai_docs/i18n.md): ids start with "clusters.". Analytics wave 2026-12-11c, agent B (the Clusters tab). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="clusters.analytics.tabClusters">
+      <notes>
+        <note category="description">Analytics tab on whether neighbouring places are alike on one indicator (Moran's I, local clusters; ADR-0086)</note>
+      </notes>
+      <segment>
+        <source>Clusters</source>
+        <target>Grupări</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.heading">
+      <notes>
+        <note category="description">Heading of the list of indicators whose neighbouring places are most
+        alike</note>
+      </notes>
+      <segment>
+        <source> Most alike neighbours </source>
+        <target>Vecinii cei mai asemănători</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.intro">
+      <notes>
+        <note category="description">Introduction of the list of most alike neighbours</note>
+      </notes>
+      <segment>
+        <source> Every indicator the build tested at this level, by how much neighbouring places are alike (Moran&apos;s I and its z-score), highest z first. Choose one to see its map. </source>
+        <target>Fiecare indicator testat la construirea datelor la acest nivel, după cât de asemănătoare sunt locurile vecine (I Moran și scorul său z), cu z cel mai mare întâi. Alegeți unul pentru a-i vedea harta.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.search">
+      <notes>
+        <note category="description">Label of the search box of the list of most alike neighbours</note>
+      </notes>
+      <segment>
+        <source>Search indicators</source>
+        <target>Căutați indicatori</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.categories">
+      <notes>
+        <note category="description">Label of the category chips of the list of most alike
+            neighbours</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.noMatch">
+      <notes>
+        <note category="description">Shown when the filters of the list of most alike neighbours leave
+        nothing</note>
+      </notes>
+      <segment>
+        <source> No indicator matches these choices. </source>
+        <target>Niciun indicator nu corespunde acestor alegeri.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.sensitive">
+      <notes>
+        <note category="description">Tag of a sensitive indicator in the list of most alike neighbours
+                (ADR-0048)</note>
+      </notes>
+      <segment>
+        <source>Sensitive: neutral colours</source>
+        <target>Sensibil: culori neutre</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.showMore">
+      <notes>
+        <note category="description">Button that shows more of the list of most alike neighbours</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+        <target>Afișează mai multe</target>
+      </segment>
+    </unit>
+    <unit id="clusters.list.counts">
+      <notes>
+        <note category="description">Counts line of the list of most alike neighbours; numbers of the build</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="tested" disp="formatNumber(this.entries().length)"/> indicators tested · <ph id="1" equiv="shown" disp="formatNumber(this.filteredCount())"/> shown</source>
+        <target><ph id="0" equiv="tested"/> indicatori testați · <ph id="1" equiv="shown"/> afișați</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.mapHeading">
+      <notes>
+        <note category="description">Heading of the map of the local clusters</note>
+      </notes>
+      <segment>
+        <source> Local clusters at p ≤ <ph id="0" equiv="INTERPOLATION" disp="{{ significance() }}"/> </source>
+        <target>Grupări locale la p ≤ <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.legendLabel">
+      <notes>
+        <note category="description">Accessible name of the legend of the clusters map</note>
+      </notes>
+      <segment>
+        <source>Map colours</source>
+        <target>Culorile hărții</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.boundariesFailed">
+      <notes>
+        <note category="description">Shown instead of the clusters map when the boundaries could not be
+        loaded</note>
+      </notes>
+      <segment>
+        <source> The boundaries could not be loaded; the table below has the same places. </source>
+        <target> Limitele nu au putut fi încărcate; tabelul de mai jos are aceleași locuri. </target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.notCounted">
+      <notes>
+        <note category="description">Legend entry of the clusters map for places without a value or without a neighbour with one</note>
+      </notes>
+      <segment>
+        <source>Not counted (no value, or no neighbour with one)</source>
+        <target>Neluate în calcul (fără valoare sau fără vecin cu valoare)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooltipGap">
+      <notes>
+        <note category="description">Tooltip of a place of the clusters map whose value is a coverage gap</note>
+      </notes>
+      <segment>
+        <source>Coverage gap: not counted</source>
+        <target>Lacună de acoperire: neluat în calcul</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooltipNotCounted">
+      <notes>
+        <note category="description">Tooltip of a place of the clusters map that is not counted</note>
+      </notes>
+      <segment>
+        <source>Not counted: no value, or no neighbour with one</source>
+        <target>Neluat în calcul: fără valoare sau fără vecin cu valoare</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.mapLabel">
+      <notes>
+        <note category="description">Accessible name of the clusters map; NAME is the indicator, PLACES the level in the plural</note>
+      </notes>
+      <segment>
+        <source>Map of the local clusters of <ph id="0" equiv="name" disp="this.option()?.indicator.name ?? &apos;&apos;"/> by <ph id="1" equiv="places" disp="lowerFirst(this.catalog.levelPlural(this.level()))"/></source>
+        <target>Harta grupărilor locale pentru <ph id="0" equiv="name"/>, pe <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.heading">
+      <notes>
+        <note category="description">Heading of the Clusters tab, a question</note>
+      </notes>
+      <segment>
+        <source> Are neighbouring places alike? </source>
+        <target>Seamănă locurile vecine între ele?</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.intro">
+      <notes>
+        <note category="description">Introduction of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source> Moran&apos;s I compares each place&apos;s value with the mean of its neighbours&apos; values. The chips give the computed numbers; the map shows where places sit among similar or different neighbours. </source>
+        <target>I Moran compară valoarea fiecărui loc cu media valorilor vecinilor săi. Casetele dau numerele calculate; harta arată unde se află locurile printre vecini asemănători sau diferiți.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.noLevel">
+      <notes>
+        <note category="description">Empty state of the Clusters tab; no level</note>
+      </notes>
+      <segment>
+        <source>No level of places has boundaries and enough places for neighbours.</source>
+        <target>Niciun nivel de locuri nu are limite și suficiente locuri pentru vecini.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.indicatorLegend">
+      <notes>
+        <note category="description">Legend of the indicator controls of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.period">
+      <notes>
+        <note category="description">Label of the period select of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.placesLegend">
+      <notes>
+        <note category="description">Legend of the places and significance controls of the Clusters
+              tab</note>
+      </notes>
+      <segment>
+        <source> Places and significance </source>
+        <target>Locuri și prag de semnificație</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.levelAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the level of places of the Clusters
+              tab</note>
+      </notes>
+      <segment>
+        <source>Level of places</source>
+        <target>Nivelul locurilor</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.significanceAria">
+      <notes>
+        <note category="description">Accessible name of the switch of the significance level of the local
+            clusters</note>
+      </notes>
+      <segment>
+        <source>Significance of the local clusters</source>
+        <target>Pragul de semnificație al grupărilor locale</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.significanceHint">
+      <notes>
+        <note category="description">Hint under the significance switch of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source> A place is drawn as part of a cluster or as an outlier when its pseudo p is at or below this level; the others are “not significant”. </source>
+        <target>Un loc este desenat ca parte a unei grupări sau ca excepție când pseudo p al său este cel mult acest prag; celelalte sunt „nesemnificative”.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.noFile">
+      <notes>
+        <note category="description">Shown when the build published no clusters file for the level</note>
+      </notes>
+      <segment>
+        <source>No neighbours were published for this level in this build.</source>
+        <target>Nu s-au publicat vecini pentru acest nivel în această versiune de date.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.loadingFile">
+      <notes>
+        <note category="description">Shown while the clusters file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the neighbours…</source>
+        <target>Se încarcă vecinii…</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.noIndicator">
+      <notes>
+        <note category="description">Empty state of the Clusters tab; no indicator</note>
+      </notes>
+      <segment>
+        <source>No numeric indicator is published at this level.</source>
+        <target>Niciun indicator numeric nu este publicat la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.loadError">
+      <notes>
+        <note category="description">Error in the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Observations could not be loaded.</source>
+        <target>Observațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.empty">
+      <notes>
+        <note category="description">Empty state of the Clusters tab; no values</note>
+      </notes>
+      <segment>
+        <source>No place has a value of this indicator at this level.</source>
+        <target>Niciun loc nu are o valoare a acestui indicator la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.loading">
+      <notes>
+        <note category="description">Shown while the Clusters tab loads its observations</note>
+      </notes>
+      <segment>
+        <source>Loading observations…</source>
+        <target>Se încarcă observațiile…</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooFew">
+      <notes>
+        <note category="description">Empty state of the Clusters tab; nothing to compute</note>
+      </notes>
+      <segment>
+        <source>Too few places have a value and a neighbour with a value, or every value is the same.</source>
+        <target>Prea puține locuri au o valoare și un vecin cu valoare, sau toate valorile sunt egale.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statI">
+      <notes>
+        <note category="description">Statistic of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Moran&apos;s I</source>
+        <target>I Moran</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statZ">
+      <notes>
+        <note category="description">Statistic of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>z-score</source>
+        <target>Scor z</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statP">
+      <notes>
+        <note category="description">Statistic of the Clusters tab; two-sided</note>
+      </notes>
+      <segment>
+        <source>p (normal)</source>
+        <target>p (normal)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statN">
+      <notes>
+        <note category="description">Statistic of the Clusters tab: the places counted</note>
+      </notes>
+      <segment>
+        <source>Places (n)</source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statIslands">
+      <notes>
+        <note category="description">Statistic of the Clusters tab: places of the level touching no
+                other</note>
+      </notes>
+      <segment>
+        <source>Islands</source>
+        <target>Insule</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.statExpected">
+      <notes>
+        <note category="description">Statistic of the Clusters tab: the I expected with no pattern,
+                −1/(n−1)</note>
+      </notes>
+      <segment>
+        <source>Expected I</source>
+        <target>I așteptat</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.scatterHeading">
+      <notes>
+        <note category="description">Heading of the Moran scatter</note>
+      </notes>
+      <segment>
+        <source> Each place against its neighbours </source>
+        <target>Fiecare loc față de vecinii săi</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.quadrantsLabel">
+      <notes>
+        <note category="description">Accessible name of the key of the Moran scatter&apos;s
+                quadrants</note>
+      </notes>
+      <segment>
+        <source>Quadrants of the chart</source>
+        <target>Cadranele graficului</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.topLeft">
+      <notes>
+        <note category="description">Quadrant key; top left</note>
+      </notes>
+      <segment>
+        <source>Top left:</source>
+        <target>Stânga sus:</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.topRight">
+      <notes>
+        <note category="description">Quadrant key; top right</note>
+      </notes>
+      <segment>
+        <source>Top right:</source>
+        <target>Dreapta sus:</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.bottomLeft">
+      <notes>
+        <note category="description">Quadrant key; bottom left</note>
+      </notes>
+      <segment>
+        <source>Bottom left:</source>
+        <target>Stânga jos:</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.bottomRight">
+      <notes>
+        <note category="description">Quadrant key; bottom right</note>
+      </notes>
+      <segment>
+        <source>Bottom right:</source>
+        <target>Dreapta jos:</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tableSummary">
+      <notes>
+        <note category="description">Opens the table of the places of the Clusters tab; COUNT is the number of
+                places</note>
+      </notes>
+      <segment>
+        <source>Table of the <ph id="0" equiv="INTERPOLATION" disp="{{ rowCount() }}"/> places counted</source>
+        <target>Tabelul locurilor luate în calcul (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tableOrder">
+      <notes>
+        <note category="description">Above the table of the Clusters tab; the order of the
+                rows</note>
+      </notes>
+      <segment>
+        <source> By category, then by name. </source>
+        <target>După categorie, apoi după nume.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tableRegion">
+      <notes>
+        <note category="description">Accessible name of the scrolling table of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Places and their clusters</source>
+        <target>Locurile și grupările lor</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.valueColumn">
+      <notes>
+        <note category="description">Column of the clusters table</note>
+      </notes>
+      <segment>
+        <source> Value </source>
+        <target>Valoare</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.lagColumn">
+      <notes>
+        <note category="description">Column of the clusters table: the mean of the neighbours&apos;
+                      values</note>
+      </notes>
+      <segment>
+        <source> Neighbours&apos; mean </source>
+        <target>Media vecinilor</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.categoryColumn">
+      <notes>
+        <note category="description">Column of the clusters table</note>
+      </notes>
+      <segment>
+        <source> Category </source>
+        <target>Categorie</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.pColumn">
+      <notes>
+        <note category="description">Column of the clusters table: the pseudo p-value of the local
+                      test</note>
+      </notes>
+      <segment>
+        <source> Pseudo p </source>
+        <target>Pseudo p</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.sources">
+      <notes>
+        <note category="description">Before the sources of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Sources:</source>
+        <target>Surse:</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.computedBy">
+      <notes>
+        <note category="description">Credit line of the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>Neighbours and Moran&apos;s I computed by <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> from the published values and boundaries.</source>
+        <target>Vecinii și I Moran sunt calculați de <ph id="0" equiv="INTERPOLATION"/> din valorile și limitele publicate.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.scatterX">
+      <notes>
+        <note category="description">X axis of the Moran scatter; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="this.indicator()?.name ?? &apos;&apos;"/> (standardised)</source>
+        <target><ph id="0" equiv="name"/> (standardizat)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.scatterY">
+      <notes>
+        <note category="description">Y axis of the Moran scatter; the mean of the neighbours&apos; values, standardised</note>
+      </notes>
+      <segment>
+        <source>Neighbours&apos; mean (standardised)</source>
+        <target>Media vecinilor (standardizată)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.manyTests">
+      <notes>
+        <note category="description">Note of the Clusters tab on many places tested at once; COUNT is like 42 counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count(m.n)"/> tested at once: if the values were shuffled at random, about <ph id="1" equiv="expected" disp="formatNumber(expectedByChance(m.n, alpha))"/> of them would still come out at p ≤ <ph id="2" equiv="alpha" disp="formatNumber(alpha, 2)"/>.</source>
+        <target><ph id="0" equiv="count"/> testate deodată: dacă valorile ar fi amestecate la întâmplare, aproximativ <ph id="1" equiv="expected"/> dintre ele ar ieși tot la p ≤ <ph id="2" equiv="alpha"/>.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.leftOut">
+      <notes>
+        <note category="description">Note of the Clusters tab on places left out; counts of places</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="noValue" disp="count(m.noValue)"/> without a value, <ph id="1" equiv="noNeighbour" disp="count(m.noNeighbour)"/> without a neighbour with a value (islands among them).</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="noValue"/> fără valoare, <ph id="1" equiv="noNeighbour"/> fără vecin cu valoare (printre ele, insulele).</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.gaps">
+      <notes>
+        <note category="description">Note of the Clusters tab on coverage gaps; LABELS are the flags&apos; labels</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count(split.gaps.size)"/> with a coverage gap (<ph id="1" equiv="labels" disp="split.labels.join(&apos;, &apos;)"/>) left out.</source>
+        <target><ph id="0" equiv="count"/> cu lacună de acoperire (<ph id="1" equiv="labels"/>) lăsate deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.method">
+      <notes>
+        <note category="description">Note of the Clusters tab on the local test; SEED is the view&apos;s key</note>
+      </notes>
+      <segment>
+        <source>Local clusters: Anselin&apos;s local Moran&apos;s I; each place&apos;s neighbours drawn <ph id="0" equiv="permutations" disp="formatNumber(PERMUTATIONS)"/> times at random from the other places (seed from “<ph id="1" equiv="seed" disp="this.selection.seedKey()"/>”, so the same view always draws the same); pseudo p = (k + 1) / <ph id="2" equiv="total" disp="formatNumber(PERMUTATIONS + 1)"/>, k the draws at least as far out as the place on its side.</source>
+        <target>Grupări locale: I Moran local al lui Anselin; vecinii fiecărui loc sunt extrași de <ph id="0" equiv="permutations"/> ori la întâmplare dintre celelalte locuri (sămânță din „<ph id="1" equiv="seed"/>”, deci aceeași vedere extrage mereu la fel); pseudo p = (k + 1) / <ph id="2" equiv="total"/>, k fiind extragerile cel puțin la fel de departe ca locul, de partea sa.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.lineNote">
+      <notes>
+        <note category="description">Note under the Moran scatter on what its line is</note>
+      </notes>
+      <segment>
+        <source>Each dot is a place: across, its value; up, the mean of its neighbours&apos; values, both in standard deviations from the mean. The dashed line&apos;s slope is Moran&apos;s I.</source>
+        <target>Fiecare punct este un loc: pe orizontală, valoarea sa; pe verticală, media valorilor vecinilor săi, ambele în abateri standard față de medie. Panta liniei punctate este I Moran.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooltipValue">
+      <notes>
+        <note category="description">Tooltip line of the clusters map; the place&apos;s value</note>
+      </notes>
+      <segment>
+        <source>Value: <ph id="0" equiv="value" disp="this.formatValue(r.value)"/></source>
+        <target>Valoare: <ph id="0" equiv="value"/></target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooltipNeighbours">
+      <notes>
+        <note category="description">Tooltip line of the clusters map; the mean of the neighbours&apos; values and how many neighbours</note>
+      </notes>
+      <segment>
+        <source>Neighbours&apos; mean: <ph id="0" equiv="value" disp="this.formatValue(r.neighboursMean)"/> (neighbours counted: <ph id="1" equiv="count" disp="formatNumber(r.neighbours)"/>)</source>
+        <target>Media vecinilor: <ph id="0" equiv="value"/> (vecini luați în calcul: <ph id="1" equiv="count"/>)</target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.tooltipP">
+      <notes>
+        <note category="description">Tooltip line of the clusters map; the pseudo p-value of the local test</note>
+      </notes>
+      <segment>
+        <source>Pseudo p: <ph id="0" equiv="p" disp="formatNumber(r.pseudoP, 3)"/></source>
+        <target>Pseudo p: <ph id="0" equiv="p"/></target>
+      </segment>
+    </unit>
+    <unit id="clusters.panel.imageTitle">
+      <notes>
+        <note category="description">Title of the Moran scatter image; NAME the indicator, PERIOD, PLACES the level in the plural</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="name" disp="o.indicator.name"/>, <ph id="1" equiv="period" disp="formatPeriod(period)"/>: each place against its neighbours, by <ph id="2" equiv="places" disp="lowerFirst(this.catalog.levelPlural(this.level()))"/></source>
+        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="period"/>: fiecare loc față de vecinii săi, pe <ph id="2" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.highHigh">
+      <notes>
+        <note category="description">Clusters map category; a high value among high neighbours (Moran&apos;s I High–High)</note>
+      </notes>
+      <segment>
+        <source>High among high</source>
+        <target>Ridicat între ridicate</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.lowLow">
+      <notes>
+        <note category="description">Clusters map category; a low value among low neighbours (Low–Low)</note>
+      </notes>
+      <segment>
+        <source>Low among low</source>
+        <target>Scăzut între scăzute</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.highLow">
+      <notes>
+        <note category="description">Clusters map category; a high value among low neighbours (High–Low outlier)</note>
+      </notes>
+      <segment>
+        <source>High among low</source>
+        <target>Ridicat între scăzute</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.lowHigh">
+      <notes>
+        <note category="description">Clusters map category; a low value among high neighbours (Low–High outlier)</note>
+      </notes>
+      <segment>
+        <source>Low among high</source>
+        <target>Scăzut între ridicate</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.notSignificant">
+      <notes>
+        <note category="description">Clusters map category; the place&apos;s local test is above the significance level</note>
+      </notes>
+      <segment>
+        <source>Not significant</source>
+        <target>Nesemnificativ</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.better">
+      <notes>
+        <note category="description">After a clusters category whose colour says the place&apos;s value is the better side</note>
+      </notes>
+      <segment>
+        <source>better side</source>
+        <target>partea mai bună</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.worse">
+      <notes>
+        <note category="description">After a clusters category whose colour says the place&apos;s value is the worse side</note>
+      </notes>
+      <segment>
+        <source>worse side</source>
+        <target>partea mai rea</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.indicatorNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s indicator is not available in the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>indicator</source>
+        <target>indicator</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.levelNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s level is not available in the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.periodNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s period is not available in the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>period</source>
+        <target>perioadă</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.significanceNoun">
+      <notes>
+        <note category="description">Noun in the notice that the link&apos;s significance level is not available in the Clusters tab</note>
+      </notes>
+      <segment>
+        <source>significance level</source>
+        <target>prag de semnificație</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.neighboursNote">
+      <notes>
+        <note category="description">Note of the Clusters tab; why neighbouring places may be alike</note>
+      </notes>
+      <segment>
+        <source>Neighbouring places share borders, history and landscape: being alike says nothing about why.</source>
+        <target>Locurile vecine au în comun granițe, istorie și relief: faptul că seamănă nu spune nimic despre motiv.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.placesNote">
+      <notes>
+        <note category="description">Note of the Clusters tab (ecological fallacy)</note>
+      </notes>
+      <segment>
+        <source>These are places, not people: a cluster of places says nothing about any person living there.</source>
+        <target>Acestea sunt locuri, nu persoane: o grupare de locuri nu spune nimic despre vreo persoană care locuiește acolo.</target>
+      </segment>
+    </unit>
+    <unit id="clusters.text.queenNote">
+      <notes>
+        <note category="description">Note of the Clusters tab on how neighbours are found</note>
+      </notes>
+      <segment>
+        <source>Neighbours are places whose boundaries touch, even at one point; each place&apos;s neighbours weigh the same and add up to 1.</source>
+        <target>Vecinii sunt locurile ale căror limite se ating, chiar și într-un singur punct; vecinii fiecărui loc au aceeași pondere, cu suma 1.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

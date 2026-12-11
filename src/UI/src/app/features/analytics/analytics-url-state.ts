@@ -5,6 +5,18 @@ import { GapsQuery, GapsUrlState, gapsParams, parseGaps } from './gaps-url-state
 import { GroupsQuery, GroupsUrlState, groupsParams } from './groups-url-state';
 import { LinksQuery, LinksUrlState, linksParams } from './links-url-state';
 import {
+  ClustersQuery,
+  ClustersUrlState,
+  clustersParams,
+  parseClusters,
+} from './clusters-url-state';
+import {
+  StandoutsQuery,
+  StandoutsUrlState,
+  parseStandouts,
+  standoutsParams,
+} from './standouts-url-state';
+import {
   MatrixQuery,
   MatrixUrlState,
   matrixParams,
@@ -27,6 +39,8 @@ import {
  * `correlation/matrix/matrix-url-state.ts`). Wave 19: the Groups tab (`g…` keys, `groups-url-state.ts`) and the Links tab (`l…` keys, `links-url-state.ts`); every
  * tab passes the others' parameters through.
  * Wave 20b: the Gaps tab (`gap…` keys, `gaps-url-state.ts`).
+ * Analytics wave (2026-12-11c): the Clusters tab (`cl…` keys, `clusters-url-state.ts`, ADR-0086) and the Stand-outs tab
+ * (`so…` keys, `standouts-url-state.ts`, ADR-0087).
  */
 export const ANALYTICS_TABS = [
   'compare',
@@ -35,6 +49,8 @@ export const ANALYTICS_TABS = [
   'groups',
   'links',
   'gaps',
+  'clusters',
+  'standouts',
 ] as const;
 export type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 export const DEFAULT_TAB: AnalyticsTab = 'compare';
@@ -89,7 +105,8 @@ export interface PanelUrlReport<T> {
 }
 
 /** Raw query parameters as bound to the page inputs (absent → undefined). */
-export interface AnalyticsQuery extends GroupsQuery, LinksQuery, MatrixQuery, GapsQuery {
+export interface AnalyticsQuery
+  extends GroupsQuery, LinksQuery, MatrixQuery, GapsQuery, ClustersQuery, StandoutsQuery {
   readonly tab?: string;
   readonly indicator?: string;
   readonly places?: string;
@@ -182,8 +199,12 @@ export function toQueryParams(
   links: LinksUrlState,
   matrix: MatrixUrlState = parseMatrix({}),
   gaps: GapsUrlState = parseGaps({}),
+  clusters: ClustersUrlState = parseClusters({}),
+  standouts: StandoutsUrlState = parseStandouts({}),
 ): Record<keyof AnalyticsQuery, string | null> {
   return {
+    ...clustersParams(clusters),
+    ...standoutsParams(standouts),
     ...matrixParams(matrix),
     ...groupsParams(groups),
     ...linksParams(links),

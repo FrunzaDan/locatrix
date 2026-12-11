@@ -15,6 +15,7 @@ public static class RatioPeriods
         ["next-year"] = NextYear,
         ["previous-year"] = PreviousYear,
         ["year-of-quarter"] = YearOfQuarter,
+        ["year-of-month"] = YearOfMonth,
         ["school-year-ending-in"] = SchoolYearEndingIn,
         ["school-year-population"] = SchoolYearPopulationPeriod,
         ["ins-school-year-label"] = InsSchoolYearLabel,
@@ -40,6 +41,12 @@ public static class RatioPeriods
     /// <summary>"2026-Q2" → "2026": a quarter over the population on 1 January of its year.</summary>
     public static string? YearOfQuarter(string period) =>
         period.Length == 7 && period[4..6] == "-Q" && period[6] is >= '1' and <= '4' ? SameYear(period[..4]) : null;
+
+    /// <summary>"2025-08" → "2025": a dated snapshot (a list cut on a month) over the population on 1 January of its year.</summary>
+    public static string? YearOfMonth(string period) =>
+        period.Length == 7 && period[4] == '-' && int.TryParse(period.AsSpan(5, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var month) && month is >= 1 and <= 12
+            ? SameYear(period[..4])
+            : null;
 
     /// <summary>A flow during year Y over the population on 1 January of Y (both annual periods "YYYY").</summary>
     public static string? SameYear(string period) => period.Length == 4 && int.TryParse(period, CultureInfo.InvariantCulture, out _) ? period : null;

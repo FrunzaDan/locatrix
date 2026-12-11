@@ -1,0 +1,174 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-safety-rates",
+  "title": {
+    "en": "Road accidents and emergency interventions per 100,000 residents",
+    "ro": "Accidente rutiere și intervenții de urgență la 100.000 de rezidenți"
+  },
+  "description": {
+    "en": "Road accidents with injuries (police) and emergency interventions (IGSU) per 100,000 residents, for every county, region and the country. Computed by Locatrix from the published datasets and Eurostat's population.",
+    "ro": "Accidentele rutiere cu victime (poliție) și intervențiile de urgență (IGSU) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Calculat de Locatrix din seturile de date publicate și din populația Eurostat."
+  },
+  "category": "safety",
+  "tags": [
+    "safety",
+    "road accidents",
+    "emergency",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "Counts follow the population; per 100,000 residents counties can be compared. Light road accidents are recorded from 2005, so the years from 2005 cannot be compared with the earlier ones (INS note).",
+      "ro": "Numărătorile urmează populația; la 100.000 de rezidenți județele pot fi comparate. Accidentele ușoare sunt înregistrate din 2005, deci anii de la 2005 nu pot fi comparați cu cei dinainte (nota INS)."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "road_accidents_injury_per_100k",
+      "name": {
+        "en": "Road accidents with injuries per 100,000 residents",
+        "ro": "Accidentele rutiere cu victime la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Road accidents with injured or killed people per 100,000 residents (Eurostat's population on 1 January).",
+        "ro": "Accidentele rutiere cu persoane rănite sau decedate la 100.000 de rezidenți (populația Eurostat la 1 ianuarie)."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "road accidents with injuries ÷ resident population × 100,000",
+        "ro": "accidentele rutiere cu victime ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-road-accidents-county",
+        "indicator": "road_accidents_injury"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "emergency_interventions_per_100k",
+      "name": {
+        "en": "Emergency interventions per 100,000 residents",
+        "ro": "Intervențiile de urgență la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "IGSU emergency interventions of all kinds per 100,000 residents (Eurostat's population on 1 January).",
+        "ro": "Intervențiile de urgență ale IGSU de toate tipurile la 100.000 de rezidenți (populația Eurostat la 1 ianuarie)."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "emergency interventions ÷ resident population × 100,000",
+        "ro": "intervențiile de urgență ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-emergency-interventions-county",
+        "indicator": "igsu_interventions"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "fire_interventions_per_100k",
+      "name": {
+        "en": "Fire interventions per 100,000 residents",
+        "ro": "Intervențiile pentru incendii la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "IGSU interventions for fires per 100,000 residents (Eurostat's population on 1 January).",
+        "ro": "Intervențiile IGSU pentru incendii la 100.000 de rezidenți (populația Eurostat la 1 ianuarie)."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "fire interventions ÷ resident population × 100,000",
+        "ro": "intervențiile pentru incendii ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-emergency-interventions-county",
+        "indicator": "igsu_fire_interventions"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "smurd_interventions_per_100k",
+      "name": {
+        "en": "SMURD interventions per 100,000 residents",
+        "ro": "Intervențiile SMURD la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "SMURD (mobile emergency, resuscitation and extrication service) interventions per 100,000 residents (Eurostat's population on 1 January).",
+        "ro": "Intervențiile SMURD (serviciul mobil de urgență, reanimare și descarcerare) la 100.000 de rezidenți (populația Eurostat la 1 ianuarie)."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "smurd interventions ÷ resident population × 100,000",
+        "ro": "intervențiile smurd ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-emergency-interventions-county",
+        "indicator": "igsu_smurd_interventions"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    }
+  ]
+}

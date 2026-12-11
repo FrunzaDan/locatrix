@@ -1,0 +1,559 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-deaths-by-cause-per-100k",
+  "title": {
+    "en": "Deaths by cause per 100,000 residents (crude)",
+    "ro": "Decese pe cauze la 100.000 de rezidenți (brute)"
+  },
+  "description": {
+    "en": "Deaths by cause of death (INS) per 100,000 residents, for every county, region and the country. Crude rates, not age-standardised. Computed by Locatrix from the published deaths and Eurostat's population.",
+    "ro": "Decesele pe cauze de deces (INS) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Rate brute, nestandardizate pe vârstă. Calculat de Locatrix din decesele publicate și din populația Eurostat."
+  },
+  "category": "health",
+  "tags": [
+    "health",
+    "deaths",
+    "causes of death",
+    "per capita",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "These are crude rates: they are not age-standardised, so a county with older residents shows more deaths from the causes of old age (circulatory, neoplasms) than a younger one with the same risk per person. INS counts the deaths of people with their domicile in Romania until 2011 and, from 2012, also those with their usual residence in Romania; the population here is Eurostat's resident population on 1 January.",
+      "ro": "Acestea sunt rate brute: nu sunt standardizate pe vârstă, deci un județ cu rezidenți mai în vârstă arată mai multe decese prin cauzele vârstei (aparat circulator, tumori) decât unul mai tânăr cu același risc pe persoană. INS numără decesele persoanelor cu domiciliul în România până în 2011 și, din 2012, și ale celor cu reședința obișnuită în România; populația de aici este populația rezidentă Eurostat la 1 ianuarie."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "deaths_all_causes_per_100k",
+      "name": {
+        "en": "Deaths from all causes per 100,000 residents",
+        "ro": "Decese din toate cauzele la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from all causes per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților din toate cauzele la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (all causes) ÷ resident population × 100,000",
+        "ro": "decese (toate cauzele) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_all_causes"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_infectious_per_100k",
+      "name": {
+        "en": "Deaths from infectious and parasitic diseases per 100,000 residents",
+        "ro": "Decese prin bolile infecțioase și parazitare la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from infectious and parasitic diseases, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile infecțioase și parazitare, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (infectious and parasitic diseases) ÷ resident population × 100,000",
+        "ro": "decese (bolile infecțioase și parazitare) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_infectious"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_neoplasms_per_100k",
+      "name": {
+        "en": "Deaths from neoplasms per 100,000 residents",
+        "ro": "Decese prin tumori la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from neoplasms, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin tumori, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (neoplasms) ÷ resident population × 100,000",
+        "ro": "decese (tumori) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_neoplasms"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_endocrine_per_100k",
+      "name": {
+        "en": "Deaths from endocrine, nutritional and metabolic diseases per 100,000 residents",
+        "ro": "Decese prin bolile endocrine, de nutriție și metabolism la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from endocrine, nutritional and metabolic diseases, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile endocrine, de nutriție și metabolism, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (endocrine, nutritional and metabolic diseases) ÷ resident population × 100,000",
+        "ro": "decese (bolile endocrine, de nutriție și metabolism) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_endocrine"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_mental_per_100k",
+      "name": {
+        "en": "Deaths from mental and behavioural disorders per 100,000 residents",
+        "ro": "Decese prin tulburările mintale și de comportament la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from mental and behavioural disorders, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin tulburările mintale și de comportament, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (mental and behavioural disorders) ÷ resident population × 100,000",
+        "ro": "decese (tulburările mintale și de comportament) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_mental"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_nervous_per_100k",
+      "name": {
+        "en": "Deaths from diseases of the nervous system per 100,000 residents",
+        "ro": "Decese prin bolile sistemului nervos la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from diseases of the nervous system, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile sistemului nervos, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (diseases of the nervous system) ÷ resident population × 100,000",
+        "ro": "decese (bolile sistemului nervos) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_nervous"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_circulatory_per_100k",
+      "name": {
+        "en": "Deaths from diseases of the circulatory system per 100,000 residents",
+        "ro": "Decese prin bolile aparatului circulator la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from diseases of the circulatory system, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile aparatului circulator, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (diseases of the circulatory system) ÷ resident population × 100,000",
+        "ro": "decese (bolile aparatului circulator) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_circulatory"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_respiratory_per_100k",
+      "name": {
+        "en": "Deaths from diseases of the respiratory system per 100,000 residents",
+        "ro": "Decese prin bolile aparatului respirator la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from diseases of the respiratory system, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile aparatului respirator, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (diseases of the respiratory system) ÷ resident population × 100,000",
+        "ro": "decese (bolile aparatului respirator) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_respiratory"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_digestive_per_100k",
+      "name": {
+        "en": "Deaths from diseases of the digestive system per 100,000 residents",
+        "ro": "Decese prin bolile aparatului digestiv la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from diseases of the digestive system, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile aparatului digestiv, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (diseases of the digestive system) ÷ resident population × 100,000",
+        "ro": "decese (bolile aparatului digestiv) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_digestive"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_genitourinary_per_100k",
+      "name": {
+        "en": "Deaths from diseases of the genitourinary system per 100,000 residents",
+        "ro": "Decese prin bolile aparatului genito-urinar la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from diseases of the genitourinary system, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin bolile aparatului genito-urinar, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (diseases of the genitourinary system) ÷ resident population × 100,000",
+        "ro": "decese (bolile aparatului genito-urinar) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_genitourinary"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_pregnancy_per_100k",
+      "name": {
+        "en": "Deaths from complications of pregnancy, childbirth and the puerperium per 100,000 residents",
+        "ro": "Decese prin complicațiile sarcinii, nașterii și lăuziei la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from complications of pregnancy, childbirth and the puerperium, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin complicațiile sarcinii, nașterii și lăuziei, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (complications of pregnancy, childbirth and the puerperium) ÷ resident population × 100,000",
+        "ro": "decese (complicațiile sarcinii, nașterii și lăuziei) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_pregnancy"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_perinatal_per_100k",
+      "name": {
+        "en": "Deaths from conditions of the perinatal period per 100,000 residents",
+        "ro": "Decese prin afecțiunile perioadei perinatale la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from conditions of the perinatal period, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin afecțiunile perioadei perinatale, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (conditions of the perinatal period) ÷ resident population × 100,000",
+        "ro": "decese (afecțiunile perioadei perinatale) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_perinatal"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_congenital_per_100k",
+      "name": {
+        "en": "Deaths from congenital malformations per 100,000 residents",
+        "ro": "Decese prin malformațiile congenitale la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from congenital malformations, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin malformațiile congenitale, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (congenital malformations) ÷ resident population × 100,000",
+        "ro": "decese (malformațiile congenitale) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_congenital"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_external_per_100k",
+      "name": {
+        "en": "Deaths from external causes of injury and poisoning per 100,000 residents",
+        "ro": "Decese prin traumatismele și otrăvirile (cauze externe) la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from external causes of injury and poisoning, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin traumatismele și otrăvirile (cauze externe), la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (external causes of injury and poisoning) ÷ resident population × 100,000",
+        "ro": "decese (traumatismele și otrăvirile (cauze externe)) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_external"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    },
+    {
+      "id": "deaths_other_causes_per_100k",
+      "name": {
+        "en": "Deaths from other causes per 100,000 residents",
+        "ro": "Decese prin alte cauze la 100.000 de rezidenți"
+      },
+      "description": {
+        "en": "Deaths of residents from other causes, per 100,000 residents: a crude rate, not age-standardised.",
+        "ro": "Decesele rezidenților prin alte cauze, la 100.000 de rezidenți: rată brută, nestandardizată pe vârstă."
+      },
+      "unit": {
+        "en": "per 100,000 residents",
+        "ro": "la 100.000 de rezidenți"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "deaths (other causes) ÷ resident population × 100,000",
+        "ro": "decese (alte cauze) ÷ populația rezidentă × 100.000"
+      },
+      "numerator": {
+        "dataset": "ro-deaths-by-cause-county",
+        "indicator": "deaths_other_causes"
+      },
+      "denominator": {
+        "dataset": "ro-population-change-nuts3",
+        "indicator": "population"
+      },
+      "scale": 100000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Counts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2000), the people who usually live in the county.",
+        "ro": "Numărătorile din anul A sunt împărțite la populația rezidentă la 1 ianuarie a anului A (Eurostat demo_r_pjanaggr3, din 2000), persoanele care locuiesc de obicei în județ."
+      },
+      "fromYear": 2000
+    }
+  ]
+}

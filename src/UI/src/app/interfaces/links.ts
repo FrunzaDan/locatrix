@@ -50,6 +50,18 @@ export interface IndicatorLink {
   readonly controls: readonly LinkControlResult[];
   /** The sign of r inside each parent place; absent when the level has no usable parent level. */
   readonly within?: LinkWithin;
+  /** The link tested on changes over the same span (ADR-0088); absent when no span qualified. */
+  readonly change?: LinkChange;
+}
+
+/** Each side's change from an earlier period to the link's period, correlated over the places with all four values. */
+export interface LinkChange {
+  readonly fromX: string;
+  readonly fromY: string;
+  /** `difference` or `percent`, as the Correlation tab's change axes compute it. */
+  readonly kind: string;
+  readonly n: number;
+  readonly spearmanRho: number;
 }
 
 export interface LinkControlResult {

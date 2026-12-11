@@ -40,6 +40,8 @@ import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TwinsArtifact } from '../../interfaces/twins';
+import { ClustersArtifact } from '../../interfaces/clusters';
+import { StandoutsArtifact } from '../../interfaces/standouts';
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
@@ -394,6 +396,20 @@ export class StaticDataSource extends LocatrixDataSource {
 
   override twins(countryCode: string, level: GeoLevel): Observable<TwinsArtifact> {
     return this.get<TwinsArtifact>(`twins/${countryCode}/${level}.json`, PREVIOUS_VERSION.newKind);
+  }
+
+  override clusters(countryCode: string, level: GeoLevel): Observable<ClustersArtifact> {
+    return this.get<ClustersArtifact>(
+      `clusters/${countryCode}/${level}.json`,
+      PREVIOUS_VERSION.newKind,
+    );
+  }
+
+  override standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
+    return this.get<StandoutsArtifact>(
+      `standouts/${countryCode}/${level}.json`,
+      PREVIOUS_VERSION.newKind,
+    );
   }
 
   artifactUrl(relativePath: string): string {

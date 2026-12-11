@@ -49,6 +49,7 @@ import { TabBarComponent } from '../../shared/ui/tab-bar/tab-bar.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
+import { PlaceStandoutsComponent } from './standouts/place-standouts.component';
 import { PlaceInsideMapsComponent } from './inside-maps/place-inside-maps.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
@@ -114,6 +115,7 @@ import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.
     PlaceNearbyComponent,
     PlaceRepresentationComponent,
     PlaceTwinsComponent,
+    PlaceStandoutsComponent,
     TabBarComponent,
     PlaceOverviewComponent,
     RankPlotComponent,

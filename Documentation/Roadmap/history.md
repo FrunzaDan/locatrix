@@ -68,3 +68,7 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
 - **Publishers' logos** (2026-12-11, ADR-0085): a `logos` step finds each source's icon and logo on its publisher's
   site (60 source files and 20 GTFS feeds point at it) or its CKAN organisation; 90 of 96 sources have one. White logos
   are flagged `logoLight` and drawn with a 1 px dark contour on light pages; `lx-source-logo` on About and dataset pages.
+- **Analytics wave** (2026-12-11, ADRs 0086–0089, eight agents): Clusters tab and `clusters` step (queen neighbours,
+  Moran's I, local clusters); Stand-outs tab, place-page section and `standouts` step (rank residuals on size and
+  wealth); links tested on changes; seven rate datasets (public money per inhabitant, Saligny paid share, safety,
+  deaths by cause, logging, fires) and `ro-mayor-continuity`; examples 90 → 149 correlations, 5 → 31 Groups, 6 → 21 Gaps.

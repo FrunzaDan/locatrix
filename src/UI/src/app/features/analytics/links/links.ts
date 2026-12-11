@@ -1,5 +1,11 @@
 import { indicatorKey } from '../../../interfaces/catalog';
-import { IndicatorLink, LinkLevel, LinkSide, LinkWithin } from '../../../interfaces/links';
+import {
+  IndicatorLink,
+  LinkChange,
+  LinkLevel,
+  LinkSide,
+  LinkWithin,
+} from '../../../interfaces/links';
 import { AppLink } from '../../../shared/url/app-links';
 
 /**
@@ -53,6 +59,27 @@ export function holdsWithin(within: LinkWithin | undefined): boolean {
   );
 }
 
+/** |ρ of the changes| under this size: the link does not show in changes (ADR-0088). */
+export const CHANGE_FLOOR = 0.2;
+
+/**
+ * What the change test (ADR-0088) says of a link, from ρ and the ρ of the two changes: `together` (same sign,
+ * |ρ of changes| ≥ 0.2), `none` (|ρ of changes| under 0.2) or `opposite` (the other sign, |ρ of changes| ≥ 0.2).
+ */
+export type ChangeVerdict = 'together' | 'none' | 'opposite';
+
+export function changeVerdict(rho: number, changeRho: number): ChangeVerdict {
+  if (!Number.isFinite(changeRho) || Math.abs(changeRho) < CHANGE_FLOOR) {
+    return 'none';
+  }
+  return Math.sign(changeRho) === Math.sign(rho) ? 'together' : 'opposite';
+}
+
+/** "Moves together in changes": the link has a change test and it shows the link's sign (a link without one does not qualify). */
+export function movesTogether(link: IndicatorLink): boolean {
+  return !!link.change && changeVerdict(link.spearmanRho, link.change.spearmanRho) === 'together';
+}
+
 export type LinksSort = 'rho' | 'partial' | 'n';
 export const LINKS_SORTS: readonly LinksSort[] = ['rho', 'partial', 'n'];
 
@@ -84,6 +111,8 @@ export interface LinksFilter {
   readonly categories: readonly string[] | null;
   readonly survive: boolean;
   readonly within: boolean;
+  /** Only links that move together in changes (ADR-0088); absent: no such filter. */
+  readonly change?: boolean;
 }
 
 export function filterLinks(links: readonly IndicatorLink[], filter: LinksFilter): IndicatorLink[] {
@@ -95,7 +124,11 @@ export function filterLinks(links: readonly IndicatorLink[], filter: LinksFilter
         return false;
       }
     }
-    return (!filter.survive || survivesControls(l)) && (!filter.within || holdsWithin(l.within));
+    return (
+      (!filter.survive || survivesControls(l)) &&
+      (!filter.within || holdsWithin(l.within)) &&
+      (!filter.change || movesTogether(l))
+    );
   });
 }
 
@@ -141,4 +174,16 @@ export function correlationLink(
     queryParams['zperiod'] = control.period;
   }
   return { commands: ['/analytics'], queryParams };
+}
+
+/**
+ * Where a link's change test opens: Correlation 2D with each axis the % change from the change's earlier period to the
+ * link's (`xfrom`, `yfrom`, ADR-0030), so the tab shows the same places and the same ρ as the chip.
+ */
+export function changeLink(link: IndicatorLink, change: LinkChange, level: string): AppLink {
+  const base = correlationLink(link, level);
+  return {
+    commands: base.commands,
+    queryParams: { ...base.queryParams, xfrom: change.fromX, yfrom: change.fromY },
+  };
 }

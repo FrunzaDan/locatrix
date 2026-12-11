@@ -1,0 +1,473 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-public-money-per-inhabitant",
+  "title": {
+    "en": "Public money per inhabitant: procurement, programmes and EU funds",
+    "ro": "Banii publici pe locuitor: achiziții, programe și fonduri UE"
+  },
+  "description": {
+    "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Locatrix from the published datasets of MDLPA, SEAP and the European-investment ministry and from INS's population by domicile.",
+    "ro": "Valoarea contractelor de achiziții (SEAP), alocările și plățile PNDL, Anghel Saligny și PNRR, fondurile UE și stațiile PNRR de încărcare pe locuitor după domiciliu, pentru fiecare localitate, județ și pentru țară. Calculat de Locatrix din seturile de date publicate ale MDLPA, SEAP și ministerului investițiilor europene și din populația după domiciliu a INS."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "procurement",
+    "programmes",
+    "EU funds",
+    "per capita",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "Counts and lei of the public programmes follow the size of a place; per inhabitant they can be compared. County and national values divide the county and national totals of both inputs; the county total is the sum of its municipalities and leaves out the county council's own indicators, which are separate.",
+      "ro": "Sumele și numărătorile programelor publice urmează mărimea localității; pe locuitor pot fi comparate. Valorile pe județ și pe țară împart totalurile pe județ și pe țară ale ambelor serii; totalul județului este suma localităților sale și nu cuprinde indicatorii proprii ai consiliului județean, care sunt separați."
+    },
+    {
+      "en": "Allocations are lists dated in one month (PNDL I and II: October 2018; Anghel Saligny: November 2022; EU projects: cut-off files of 2025) and are divided by the population by domicile of that year, not by the population of the years in which the money is paid. A place missing from the list has no value, never zero; an allocation, a contract and a payment are never added together (ADR-0046).",
+      "ro": "Alocările sunt liste datate într-o singură lună (PNDL I și II: octombrie 2018; Anghel Saligny: noiembrie 2022; proiectele UE: fișiere cu data de referință din 2025) și sunt împărțite la populația după domiciliu din acel an, nu la populația anilor în care se plătesc banii. O localitate care lipsește din listă nu are valoare, niciodată zero; o alocare, un contract și o plată nu se adună niciodată (ADR-0046)."
+    },
+    {
+      "en": "EU projects are the 2014–2020 programmes' projects placed on a municipality; projects reported as unplaced in ro-eu-projects (several counties, national, no locality) are in no value here.",
+      "ro": "Proiectele UE sunt proiectele programelor 2014–2020 plasate pe o localitate; proiectele raportate ca neplasate în ro-eu-projects (mai multe județe, naționale, fără localitate) nu intră în nicio valoare de aici."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "seap_local_per_inhabitant",
+      "name": {
+        "en": "Procurement contract value, town hall and its institutions per inhabitant",
+        "ro": "Valoarea contractelor de achiziții, primăria și instituțiile ei pe locuitor"
+      },
+      "description": {
+        "en": "Value of the procurement contracts (SEAP) signed by the town hall and its institutions, in lei, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Valoarea contractelor de achiziții publice (SEAP) încheiate de primărie și instituțiile ei, în lei, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "procurement contract value, town hall and its institutions (lei) ÷ population by domicile",
+        "ro": "valoarea contractelor de achiziții, primăria și instituțiile ei (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-seap-contracts",
+        "indicator": "seap_contract_value_local"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "contracted"
+    },
+    {
+      "id": "seap_town_hall_per_inhabitant",
+      "name": {
+        "en": "Procurement contract value, town hall per inhabitant",
+        "ro": "Valoarea contractelor de achiziții, primăria pe locuitor"
+      },
+      "description": {
+        "en": "Value of the procurement contracts (SEAP) signed by the town hall itself, in lei, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Valoarea contractelor de achiziții publice (SEAP) încheiate de primăria însăși, în lei, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "procurement contract value, town hall (lei) ÷ population by domicile",
+        "ro": "valoarea contractelor de achiziții, primăria (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-seap-contracts",
+        "indicator": "seap_contract_value_town_hall"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "contracted"
+    },
+    {
+      "id": "seap_county_council_per_inhabitant",
+      "name": {
+        "en": "Procurement contract value, county council per inhabitant",
+        "ro": "Valoarea contractelor de achiziții, consiliul județean pe locuitor"
+      },
+      "description": {
+        "en": "Value of the procurement contracts (SEAP) signed by the county council and its institutions, in lei, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Valoarea contractelor de achiziții publice (SEAP) încheiate de consiliul județean și instituțiile lui, în lei, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "procurement contract value, county council (lei) ÷ population by domicile",
+        "ro": "valoarea contractelor de achiziții, consiliul județean (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-seap-contracts",
+        "indicator": "seap_contract_value_county_council"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "contracted",
+      "excludePlaces": [
+        "RO"
+      ]
+    },
+    {
+      "id": "pndl1_allocated_per_inhabitant",
+      "name": {
+        "en": "PNDL I allocation per inhabitant",
+        "ro": "Alocarea PNDL I pe locuitor"
+      },
+      "description": {
+        "en": "The lei allocated to the municipality in PNDL I (list of 1 October 2018), per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii alocați localității în PNDL I (lista din 1 octombrie 2018), pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "pndl i allocation (lei) ÷ population by domicile",
+        "ro": "alocarea pndl i (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-pndl-allocations",
+        "indicator": "pndl1_allocated"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The list dated in month M of year Y is divided by the population by domicile on 1 January of Y (INS POP107D): the population of the year the list was cut, not an average over the years the money is spent.",
+        "ro": "Lista datată în luna L a anului A este împărțită la populația după domiciliu la 1 ianuarie a anului A (INS POP107D): populația anului în care a fost tăiată lista, nu o medie pe anii în care se cheltuiesc banii."
+      },
+      "moneyBasis": "allocated"
+    },
+    {
+      "id": "pndl2_allocated_per_inhabitant",
+      "name": {
+        "en": "PNDL II allocation per inhabitant",
+        "ro": "Alocarea PNDL II pe locuitor"
+      },
+      "description": {
+        "en": "The lei allocated to the municipality in PNDL II (list of 1 October 2018), per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii alocați localității în PNDL II (lista din 1 octombrie 2018), pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "pndl ii allocation (lei) ÷ population by domicile",
+        "ro": "alocarea pndl ii (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-pndl-allocations",
+        "indicator": "pndl2_allocated"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The list dated in month M of year Y is divided by the population by domicile on 1 January of Y (INS POP107D): the population of the year the list was cut, not an average over the years the money is spent.",
+        "ro": "Lista datată în luna L a anului A este împărțită la populația după domiciliu la 1 ianuarie a anului A (INS POP107D): populația anului în care a fost tăiată lista, nu o medie pe anii în care se cheltuiesc banii."
+      },
+      "moneyBasis": "allocated"
+    },
+    {
+      "id": "saligny_allocated_per_inhabitant",
+      "name": {
+        "en": "Anghel Saligny allocation per inhabitant",
+        "ro": "Alocarea Anghel Saligny pe locuitor"
+      },
+      "description": {
+        "en": "The lei allocated to the municipality in the Anghel Saligny programme (list of November 2022), per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii alocați localității în programul Anghel Saligny (lista din noiembrie 2022), pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "anghel saligny allocation (lei) ÷ population by domicile",
+        "ro": "alocarea anghel saligny (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-saligny-allocations",
+        "indicator": "saligny_allocated"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The list dated in month M of year Y is divided by the population by domicile on 1 January of Y (INS POP107D): the population of the year the list was cut, not an average over the years the money is spent.",
+        "ro": "Lista datată în luna L a anului A este împărțită la populația după domiciliu la 1 ianuarie a anului A (INS POP107D): populația anului în care a fost tăiată lista, nu o medie pe anii în care se cheltuiesc banii."
+      },
+      "moneyBasis": "allocated"
+    },
+    {
+      "id": "pndl_paid_per_inhabitant",
+      "name": {
+        "en": "PNDL paid per inhabitant",
+        "ro": "Plățile PNDL pe locuitor"
+      },
+      "description": {
+        "en": "The lei paid by the ministry to the municipality for PNDL in the year, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii plătiți de minister localității pentru PNDL în an, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "pndl paid (lei) ÷ population by domicile",
+        "ro": "plățile pndl (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-pndl-payments",
+        "indicator": "pndl_paid"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "paid"
+    },
+    {
+      "id": "saligny_paid_per_inhabitant",
+      "name": {
+        "en": "Anghel Saligny paid per inhabitant",
+        "ro": "Plățile Anghel Saligny pe locuitor"
+      },
+      "description": {
+        "en": "The lei paid by the ministry to the municipality for Anghel Saligny in the year, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii plătiți de minister localității pentru Anghel Saligny în an, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "anghel saligny paid (lei) ÷ population by domicile",
+        "ro": "plățile anghel saligny (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-saligny-payments",
+        "indicator": "saligny_paid"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "paid"
+    },
+    {
+      "id": "pnrr_mdlpa_paid_per_inhabitant",
+      "name": {
+        "en": "PNRR paid by MDLPA per inhabitant",
+        "ro": "Plățile PNRR ale MDLPA pe locuitor"
+      },
+      "description": {
+        "en": "The lei the development ministry paid to the municipality under PNRR in the year, per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii plătiți de ministerul dezvoltării localității în cadrul PNRR în an, pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "pnrr paid by mdlpa (lei) ÷ population by domicile",
+        "ro": "plățile pnrr ale mdlpa (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-pnrr-mdlpa-payments",
+        "indicator": "pnrr_mdlpa_paid"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      },
+      "moneyBasis": "paid"
+    },
+    {
+      "id": "eu_funds_per_inhabitant",
+      "name": {
+        "en": "EU funds contracted per inhabitant",
+        "ro": "Fondurile UE contractate pe locuitor"
+      },
+      "description": {
+        "en": "The EU funds in the projects contracted in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Fondurile UE din proiectele contractate în localitate (programele 2014–2020, fișiere cu data de referință din 2025), pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "eu funds contracted (lei) ÷ population by domicile",
+        "ro": "fondurile ue contractate (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-eu-projects",
+        "indicator": "eu_projects_funds"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The list dated in month M of year Y is divided by the population by domicile on 1 January of Y (INS POP107D): the population of the year the list was cut, not an average over the years the money is spent.",
+        "ro": "Lista datată în luna L a anului A este împărțită la populația după domiciliu la 1 ianuarie a anului A (INS POP107D): populația anului în care a fost tăiată lista, nu o medie pe anii în care se cheltuiesc banii."
+      },
+      "moneyBasis": "contracted"
+    },
+    {
+      "id": "eu_paid_per_inhabitant",
+      "name": {
+        "en": "EU projects paid per inhabitant",
+        "ro": "Plățile către proiectele UE pe locuitor"
+      },
+      "description": {
+        "en": "The lei paid to the beneficiaries of EU-funded projects in the municipality (2014–2020 programmes, cut-off files of 2025), per inhabitant by domicile (INS). A place with no value in the source has no ratio: zero is not filled in.",
+        "ro": "Leii plătiți beneficiarilor proiectelor finanțate din fonduri UE din localitate (programele 2014–2020, fișiere cu data de referință din 2025), pe locuitor după domiciliu (INS). O localitate fără valoare în sursă nu are raport: zero nu este completat."
+      },
+      "unit": {
+        "en": "lei per inhabitant",
+        "ro": "lei pe locuitor"
+      },
+      "decimals": 0,
+      "formula": {
+        "en": "eu projects paid (lei) ÷ population by domicile",
+        "ro": "plățile către proiectele ue (lei) ÷ populația după domiciliu"
+      },
+      "numerator": {
+        "dataset": "ro-eu-projects",
+        "indicator": "eu_projects_paid"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 1,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The list dated in month M of year Y is divided by the population by domicile on 1 January of Y (INS POP107D): the population of the year the list was cut, not an average over the years the money is spent.",
+        "ro": "Lista datată în luna L a anului A este împărțită la populația după domiciliu la 1 ianuarie a anului A (INS POP107D): populația anului în care a fost tăiată lista, nu o medie pe anii în care se cheltuiesc banii."
+      },
+      "moneyBasis": "paid"
+    },
+    {
+      "id": "pnrr_ev_stations_per_10k",
+      "name": {
+        "en": "PNRR EV charging stations per 10,000 inhabitants",
+        "ro": "Stații de încărcare PNRR pentru vehicule electrice la 10.000 de locuitori"
+      },
+      "description": {
+        "en": "EV charging stations funded by PNRR (list of 2024) per 10,000 inhabitants by domicile (INS). A place with none listed has no ratio.",
+        "ro": "Stațiile de încărcare pentru vehicule electrice finanțate prin PNRR (lista din 2024) la 10.000 de locuitori după domiciliu (INS). O localitate fără nicio stație listată nu are raport."
+      },
+      "unit": {
+        "en": "stations per 10,000 inhabitants",
+        "ro": "stații la 10.000 de locuitori"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "PNRR EV stations ÷ population by domicile × 10,000",
+        "ro": "stații PNRR pentru vehicule electrice ÷ populația după domiciliu × 10.000"
+      },
+      "numerator": {
+        "dataset": "ro-pnrr-ev-chargers",
+        "indicator": "pnrr_ev_stations"
+      },
+      "denominator": {
+        "dataset": "ro-population-uat",
+        "indicator": "population_domicile"
+      },
+      "scale": 10000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D), as the other UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele din anul A sunt împărțite la populația după domiciliu la 1 ianuarie a anului A (INS POP107D), ca în celelalte rapoarte pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+      }
+    }
+  ],
+  "checks": {
+    "coverage": [
+      {
+        "level": "nuts3",
+        "atLeast": 40
+      }
+    ]
+  }
+}

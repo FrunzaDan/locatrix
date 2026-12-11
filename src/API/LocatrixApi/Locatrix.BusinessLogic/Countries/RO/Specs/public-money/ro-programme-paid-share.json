@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-programme-paid-share",
+  "title": {
+    "en": "Anghel Saligny: share of the allocation paid each year",
+    "ro": "Anghel Saligny: ponderea din alocare plătită în fiecare an"
+  },
+  "description": {
+    "en": "The lei paid per municipality and year for the Anghel Saligny programme as a percentage of the municipality's allocation. Computed by Locatrix from MDLPA's lists of allocations and payments.",
+    "ro": "Leii plătiți pe localitate și pe an pentru programul Anghel Saligny ca procent din alocarea localității. Calculat de Locatrix din listele MDLPA de alocări și plăți."
+  },
+  "category": "public-money",
+  "tags": [
+    "public finance",
+    "programmes",
+    "Anghel Saligny",
+    "share",
+    "uat"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Yearly (follows its inputs)",
+    "ro": "Anual (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "The payments are by year of payment and the allocation is one list (November 2022), so a value is the share paid in that year only, not the share paid to date; the years of one place add up to the share paid so far, but the dataset does not add them. The latest year may be incomplete, and a share can pass 100 % where payments exceed the November 2022 allocation (projects added or enlarged since the list). A place paid but not on the list, or on the list and never paid, has no value (reported). PNDL is not given as a share: its payments are not split between PNDL I and II, and the two allocation lists cover different places.",
+      "ro": "Plățile sunt pe anul plății, iar alocarea este o singură listă (noiembrie 2022), deci o valoare este ponderea plătită doar în acel an, nu ponderea plătită până acum; anii unei localități se adună la ponderea plătită până acum, dar setul de date nu îi adună. Ultimul an poate fi incomplet, iar o pondere poate depăși 100 % unde plățile depășesc alocarea din noiembrie 2022 (proiecte adăugate sau mărite după listă). O localitate plătită dar care nu este în listă, sau în listă dar niciodată plătită, nu are valoare (raportat). PNDL nu este dat ca pondere: plățile sale nu sunt împărțite între PNDL I și II, iar cele două liste de alocări cuprind localități diferite."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "saligny_paid_share_of_allocation",
+      "name": {
+        "en": "Anghel Saligny paid in the year, as a share of the allocation",
+        "ro": "Anghel Saligny plătit în an, ca pondere din alocare"
+      },
+      "description": {
+        "en": "The lei the ministry paid to the municipality for Anghel Saligny in a year as a percentage of the lei allocated to it in the programme's list of November 2022. Payments of several years are not added: it is the share of the allocation paid in that one year.",
+        "ro": "Leii plătiți de minister localității pentru Anghel Saligny într-un an ca procent din leii alocați ei în lista programului din noiembrie 2022. Plățile mai multor ani nu sunt adunate: este ponderea din alocare plătită în acel an."
+      },
+      "unit": {
+        "en": "% of the allocation",
+        "ro": "% din alocare"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "Anghel Saligny paid in the year (lei) ÷ Anghel Saligny allocated (lei) × 100",
+        "ro": "Anghel Saligny plătit în an (lei) ÷ Anghel Saligny alocat (lei) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-saligny-payments",
+        "indicator": "saligny_paid"
+      },
+      "denominator": {
+        "dataset": "ro-saligny-allocations",
+        "indicator": "saligny_allocated"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Each year's payments are divided by the allocation of the one list of November 2022.",
+        "ro": "Plățile fiecărui an sunt împărțite la alocarea din singura listă din noiembrie 2022."
+      },
+      "snapshotDenominator": true
+    }
+  ]
+}

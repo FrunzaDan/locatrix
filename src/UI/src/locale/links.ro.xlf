@@ -126,8 +126,8 @@
         <note category="description">Accessible name of the chips of a found link</note>
       </notes>
       <segment>
-        <source>Controls and parent places</source>
-        <target>Controale și locuri-părinte</target>
+        <source>Controls, parent places and changes</source>
+        <target>Controale, locuri-părinte și schimbări</target>
       </segment>
     </unit>
     <unit id="links.panel.open2d">
@@ -344,6 +344,71 @@
       <segment>
         <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size and wealth controls and the parent places say.</source>
         <target>Acestea sunt asocieri între locuri, nu cauze, și nu spun nimic despre persoane. O legătură între locuri poate diferi în interiorul fiecărei regiuni; etichetele arată ce spun controalele pentru mărime și avere și locurile-părinte.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.changeFilter">
+      <notes>
+        <note category="description">Checkbox of the Links tab: keep links whose two indicators also changed together over the
+            years (ρ of the % changes at least 0.2 with the link&apos;s sign)</note>
+      </notes>
+      <segment>
+        <source>Moves together in changes</source>
+        <target>Se schimbă împreună</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.openChanges">
+      <notes>
+        <note category="description">Link that opens a found link&apos;s % changes in the 2D correlation tab (both axes
+                      as % change over the span of the change chip)</note>
+      </notes>
+      <segment>
+        <source>Open the changes</source>
+        <target>Deschide schimbările</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.changeTogether">
+      <notes>
+        <note category="description">Chip, the two indicators also changed together over the years (same sign, at least 0.2)</note>
+      </notes>
+      <segment>
+        <source>moves together</source>
+        <target>se schimbă împreună</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.changeOpposite">
+      <notes>
+        <note category="description">Chip, the changes of the two indicators go the other way than the link</note>
+      </notes>
+      <segment>
+        <source>opposite in changes</source>
+        <target>opus în schimbări</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.changeNone">
+      <notes>
+        <note category="description">Chip, the link does not show in the changes of the two indicators</note>
+      </notes>
+      <segment>
+        <source>not in changes</source>
+        <target>nu apare în schimbări</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.change">
+      <notes>
+        <note category="description">Chip, the link tested on % changes; SPAN is like 2015→2025 (or 2015→2025 / 2014→2024 when the sides differ), RHO a coefficient, N a count of places</note>
+      </notes>
+      <segment>
+        <source>Changes <ph id="0" equiv="span" disp="from"/>: ρ = <ph id="1" equiv="rho" disp="rho"/>, n = <ph id="2" equiv="n" disp="n"/></source>
+        <target>Schimbări <ph id="0" equiv="span"/>: ρ = <ph id="1" equiv="rho"/>, n = <ph id="2" equiv="n"/></target>
+      </segment>
+    </unit>
+    <unit id="links.panel.csv.change">
+      <notes>
+        <note category="description">CSV note, how the change test is computed and read (ADR-0088)</note>
+      </notes>
+      <segment>
+        <source>Change test: each side&apos;s % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link&apos;s year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman&apos;s ρ of the two changes, computed by <ph id="0" equiv="app" disp="this.appName"/>. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.</source>
+        <target>Testul schimbărilor: schimbarea % a fiecărei părți, (b − a) / a × 100, din anul din change_x_from sau change_y_from până la anul legăturii, pe cel mai lung interval de 3 până la 10 ani cu cel puțin 30 de locuri care au toate cele patru valori și fiecare valoare anterioară peste 0; change_spearman_rho este ρ Spearman al celor două schimbări, calculat de <ph id="0" equiv="app"/>. Verdicte: together (același semn ca ρ, cel puțin 0,2), none (sub 0,2), opposite (semnul celălalt, cel puțin 0,2). Gol: niciun interval nu s-a calificat.</target>
       </segment>
     </unit>
   </file>

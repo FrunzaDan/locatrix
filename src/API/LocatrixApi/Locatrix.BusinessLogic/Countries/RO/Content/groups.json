@@ -2,6 +2,294 @@
   "$schema": "../../../Products/Content/groups.schema.json",
   "groups": [
     {
+      "id": "procurement-by-mayor-party",
+      "title": {
+        "en": "Does procurement money per inhabitant differ by the mayor's party?",
+        "ro": "Diferă banii din achiziții pe locuitor după partidul primarului?"
+      },
+      "question": {
+        "en": "Did municipalities whose mayor was elected in 2020 for one party sign more procurement contracts per inhabitant in 2022 than those of another party?",
+        "ro": "Au încheiat în 2022 localitățile al căror primar a fost ales în 2020 din partea unui partid mai multe contracte de achiziții pe locuitor decât cele ale altui partid?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "seap_town_hall_per_inhabitant"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Parties are those of the mayor elected in 2020; a mayor who changed party since is not followed, and small groups have few municipalities.",
+          "ro": "Partidele sunt cele ale primarului ales în 2020; un primar care și-a schimbat între timp partidul nu este urmărit, iar grupurile mici au puține localități."
+        }
+      ]
+    },
+    {
+      "id": "saligny-paid-share-by-mayor-party",
+      "title": {
+        "en": "Does the share of Saligny paid follow the mayor's party?",
+        "ro": "Urmează ponderea plătită din Saligny partidul primarului?"
+      },
+      "question": {
+        "en": "Did municipalities whose mayor was elected in 2020 for one party see a larger share of their Anghel Saligny allocation paid in 2024 than those of another party?",
+        "ro": "Au văzut localitățile al căror primar a fost ales în 2020 din partea unui partid o pondere mai mare din alocarea Anghel Saligny plătită în 2024 decât cele ale altui partid?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-programme-paid-share",
+          "indicatorId": "saligny_paid_share_of_allocation"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Parties are those of the mayor elected in 2020; a mayor who changed party since is not followed, and small groups have few municipalities.",
+          "ro": "Partidele sunt cele ale primarului ales în 2020; un primar care și-a schimbat între timp partidul nu este urmărit, iar grupurile mici au puține localități."
+        }
+      ]
+    },
+    {
+      "id": "saligny-paid-by-mayor-continuity",
+      "title": {
+        "en": "Does Saligny money follow mayors who kept their party?",
+        "ro": "Urmează banii Saligny primarii care și-au păstrat partidul?"
+      },
+      "question": {
+        "en": "Did municipalities whose 2020 mayor stood for the same party as in 2016 get more Anghel Saligny lei paid per inhabitant in 2024 than those that changed party or had independents?",
+        "ro": "Au primit localitățile al căror primar din 2020 a candidat din partea aceluiași partid ca în 2016 mai mulți lei Anghel Saligny plătiți pe locuitor în 2024 decât cele care au schimbat partidul sau au avut independenți?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "saligny_paid_per_inhabitant"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-continuity",
+          "indicatorId": "mayor_continuity"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Continuity compares the party's name at two elections; an alliance that changed its name reads as another party.",
+          "ro": "Continuitatea compară numele partidului la două scrutine; o alianță care și-a schimbat numele apare ca alt partid."
+        }
+      ]
+    },
+    {
+      "id": "pndl-paid-by-mayor-continuity",
+      "title": {
+        "en": "Does PNDL money follow mayors who kept their party?",
+        "ro": "Urmează banii PNDL primarii care și-au păstrat partidul?"
+      },
+      "question": {
+        "en": "Did municipalities whose 2020 mayor stood for the same party as in 2016 get more PNDL lei paid per inhabitant in 2022 than those that changed party?",
+        "ro": "Au primit localitățile al căror primar din 2020 a candidat din partea aceluiași partid ca în 2016 mai mulți lei PNDL plătiți pe locuitor în 2022 decât cele care au schimbat partidul?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "pndl_paid_per_inhabitant"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-continuity",
+          "indicatorId": "mayor_continuity"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Continuity compares the party's name at two elections; an alliance that changed its name reads as another party.",
+          "ro": "Continuitatea compară numele partidului la două scrutine; o alianță care și-a schimbat numele apare ca alt partid."
+        }
+      ]
+    },
+    {
+      "id": "eu-funds-by-mayor-continuity",
+      "title": {
+        "en": "Do EU funds per inhabitant differ by the mayor's continuity?",
+        "ro": "Diferă fondurile europene pe locuitor după continuitatea primarului?"
+      },
+      "question": {
+        "en": "Do municipalities whose 2020 mayor stood for the same party as in 2016 have more EU funds per inhabitant contracted than those that changed party?",
+        "ro": "Au localitățile al căror primar din 2020 a candidat din partea aceluiași partid ca în 2016 mai multe fonduri europene pe locuitor contractate decât cele care au schimbat partidul?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "eu_funds_per_inhabitant"
+        },
+        "period": "2025-08"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-continuity",
+          "indicatorId": "mayor_continuity"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Continuity compares the party's name at two elections; an alliance that changed its name reads as another party.",
+          "ro": "Continuitatea compară numele partidului la două scrutine; o alianță care și-a schimbat numele apare ca alt partid."
+        }
+      ]
+    },
+    {
+      "id": "procurement-by-mayor-continuity",
+      "title": {
+        "en": "Does procurement money per inhabitant differ by the mayor's continuity?",
+        "ro": "Diferă banii din achiziții pe locuitor după continuitatea primarului?"
+      },
+      "question": {
+        "en": "Did municipalities whose mayor elected in 2024 stood for the same party as in 2020 sign more procurement contracts per inhabitant in 2025 than those that changed party?",
+        "ro": "Au încheiat în 2025 localitățile al căror primar ales în 2024 a candidat din partea aceluiași partid ca în 2020 mai multe contracte de achiziții pe locuitor decât cele care au schimbat partidul?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "seap_town_hall_per_inhabitant"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-continuity",
+          "indicatorId": "mayor_continuity"
+        },
+        "period": "2024"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Continuity compares the party's name at two elections; an alliance that changed its name reads as another party.",
+          "ro": "Continuitatea compară numele partidului la două scrutine; o alianță care și-a schimbat numele apare ca alt partid."
+        }
+      ]
+    },
+    {
+      "id": "pnrr-paid-by-size",
+      "title": {
+        "en": "How does PNRR money per inhabitant change with the size of the place?",
+        "ro": "Cum se schimbă banii PNRR pe locuitor cu mărimea localității?"
+      },
+      "question": {
+        "en": "How does the PNRR lei paid per inhabitant in 2024 compare between size bands of municipalities?",
+        "ro": "Cum se compară leii PNRR plătiți pe locuitor în 2024 între clasele de mărime ale localităților?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "pnrr_mdlpa_paid_per_inhabitant"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the medians climb or fall from the smallest bands to the largest, and which band has the longest tail.",
+        "ro": "Dacă medianele cresc sau scad de la clasele cele mai mici la cele mai mari și care clasă are coada cea mai lungă."
+      },
+      "caveats": [
+        {
+          "en": "Per inhabitant removes the size of the place but not the very small places, where one project moves the ratio a lot.",
+          "ro": "Pe locuitor elimină mărimea localității, dar nu și localitățile foarte mici, unde un singur proiect mișcă mult raportul."
+        }
+      ]
+    },
+    {
+      "id": "saligny-paid-share-by-region",
+      "title": {
+        "en": "Is the Saligny allocation paid evenly across the counties?",
+        "ro": "Se plătește alocarea Saligny uniform în județe?"
+      },
+      "question": {
+        "en": "How does the share of the Anghel Saligny allocation paid in 2024 compare between counties?",
+        "ro": "Cum se compară între județe ponderea din alocarea Anghel Saligny plătită în 2024?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-programme-paid-share",
+          "indicatorId": "saligny_paid_share_of_allocation"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "region",
+      "lookFor": {
+        "en": "Counties whose box sits apart from the largest county's, and counties with a long tail of municipalities far above the rest.",
+        "ro": "Județele a căror casetă stă separat de cea a județului cel mai mare și județele cu o coadă lungă de localități mult peste rest."
+      },
+      "caveats": [
+        {
+          "en": "An allocation is a list at one date and a payment is made later; the two are never the same lei, and a place missing from the source has no value, not zero.",
+          "ro": "O alocare este o listă la o dată, iar o plată se face mai târziu; cei doi nu sunt aceiași lei, iar o localitate care lipsește din sursă nu are valoare, nu zero."
+        }
+      ]
+    },
+    {
       "id": "pndl-by-mayor-party",
       "title": {
         "en": "Does government money follow the mayor's party?",
@@ -171,6 +459,634 @@
         {
           "en": "Own revenue includes shares of the income tax, which follow where people are employed and registered.",
           "ro": "Veniturile proprii includ cote din impozitul pe venit, care urmează locul unde oamenii sunt angajați și înregistrați."
+        }
+      ]
+    },
+    {
+      "id": "own-revenue-by-mayor-party",
+      "title": {
+        "en": "Do the parties' municipalities raise the same on their own?",
+        "ro": "Strâng la fel de mult singure localitățile conduse de partide diferite?"
+      },
+      "question": {
+        "en": "How does own revenue per inhabitant in 2022 compare between municipalities whose mayor was elected in 2020 for different parties?",
+        "ro": "Cum se compară în 2022 veniturile proprii pe locuitor între localitățile al căror primar a fost ales în 2020 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How far each party's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui partid cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localități cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Own revenue includes shares of the income tax, which follow where people are employed and registered, not who the mayor is.",
+          "ro": "Veniturile proprii includ cote din impozitul pe venit, care urmează locul unde oamenii sunt angajați și înregistrați, nu persoana primarului."
+        },
+        {
+          "en": "The party is the one the mayor was elected for in 2020; a mayor may have changed party since.",
+          "ro": "Partidul este cel din partea căruia a fost ales primarul în 2020; un primar poate să fi schimbat partidul între timp."
+        }
+      ]
+    },
+    {
+      "id": "transfers-by-mayor-party",
+      "title": {
+        "en": "Does money from above follow the mayor's party?",
+        "ro": "Urmează banii de sus partidul primarului?"
+      },
+      "question": {
+        "en": "How do the VAT amounts and subsidies received per inhabitant in 2022 compare between municipalities whose mayor was elected in 2020 for different parties?",
+        "ro": "Cum se compară în 2022 sumele din TVA și subvențiile primite pe locuitor între localitățile al căror primar a fost ales în 2020 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2020"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "The spread inside each party's group against the gap between the medians, and whether that gap holds inside each size band.",
+        "ro": "Împrăștierea din interiorul grupului fiecărui partid față de distanța dintre mediane și dacă acea distanță se menține în fiecare clasă de mărime."
+      },
+      "caveats": [
+        {
+          "en": "The figure adds amounts shared from VAT and subsidies; it does not separate those given by a formula from those given for a project.",
+          "ro": "Cifra adună sumele repartizate din TVA și subvențiile; nu separă ce se dă după o formulă de ce se dă pentru un proiect."
+        },
+        {
+          "en": "The party is the one the mayor was elected for in 2020; a mayor may have changed party since.",
+          "ro": "Partidul este cel din partea căruia a fost ales primarul în 2020; un primar poate să fi schimbat partidul între timp."
+        }
+      ]
+    },
+    {
+      "id": "capital-share-by-mayor-party",
+      "title": {
+        "en": "Do the parties' mayors build alike?",
+        "ro": "Construiesc la fel primarii partidelor diferite?"
+      },
+      "question": {
+        "en": "How does the share of the 2018 budget spent on capital investment compare between municipalities whose mayor was elected in 2016 for different parties?",
+        "ro": "Cum se compară ponderea cheltuielilor de capital din bugetul anului 2018 între localitățile al căror primar a fost ales în 2016 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-spending-shares",
+          "indicatorId": "capital_expenditure_share"
+        },
+        "period": "2018"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2016"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How far the boxes overlap, and how long each group's tail of places spending much more or much less than the rest.",
+        "ro": "Cât se suprapun casetele și cât de lungă este în fiecare grup coada localităților care cheltuiesc mult mai mult sau mult mai puțin decât restul."
+      },
+      "caveats": [
+        {
+          "en": "A share of one year's spending: a single large project can move it in a small budget.",
+          "ro": "Pondere din cheltuielile unui singur an: un proiect mare o poate muta într-un buget mic."
+        },
+        {
+          "en": "The party is the one the mayor was elected for in 2016; a mayor may have changed party since.",
+          "ro": "Partidul este cel din partea căruia a fost ales primarul în 2016; un primar poate să fi schimbat partidul între timp."
+        }
+      ]
+    },
+    {
+      "id": "eu-funds-by-mayor-party",
+      "title": {
+        "en": "Does European money follow the mayor's party?",
+        "ro": "Urmează banii europeni partidul primarului?"
+      },
+      "question": {
+        "en": "How do the EU funds contracted per inhabitant under the 2014-2020 programmes compare between municipalities whose mayor was elected in 2016 for different parties?",
+        "ro": "Cum se compară fondurile europene contractate pe locuitor prin programele 2014-2020 între localitățile al căror primar a fost ales în 2016 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-eu-projects",
+          "indicatorId": "eu_projects_funds"
+        },
+        "period": "2025-08"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2016"
+      },
+      "perInhabitant": true,
+      "within": true,
+      "lookFor": {
+        "en": "Whether the boxes overlap, how many places in each group have no project at all, and whether the gap holds inside each size band.",
+        "ro": "Dacă casetele se suprapun, câte localități din fiecare grup nu au niciun proiect și dacă diferența se menține în fiecare clasă de mărime."
+      },
+      "caveats": [
+        {
+          "en": "Funds contracted, not paid; projects of the whole 2014-2020 period, some contracted under a later mayor.",
+          "ro": "Fonduri contractate, nu plătite; proiecte din întreaga perioadă 2014-2020, unele contractate sub un alt primar."
+        },
+        {
+          "en": "Projects are applied for by many bodies; the list places each in a municipality and does not say who applied.",
+          "ro": "Proiectele sunt depuse de multe instituții; lista le plasează într-o localitate și nu spune cine le-a depus."
+        }
+      ]
+    },
+    {
+      "id": "transfers-by-size",
+      "title": {
+        "en": "Do small places receive more from above, per inhabitant?",
+        "ro": "Primesc locurile mici mai mult de sus, pe locuitor?"
+      },
+      "question": {
+        "en": "How do the VAT amounts and subsidies received per inhabitant in 2024 compare between the smallest and the largest municipalities?",
+        "ro": "Cum se compară în 2024 sumele din TVA și subvențiile primite pe locuitor între cele mai mici și cele mai mari localități?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the boxes move from one size band to the next, and how wide each band's spread is.",
+        "ro": "Dacă casetele se deplasează de la o clasă de mărime la următoarea și cât de largă este împrăștierea fiecărei clase."
+      },
+      "caveats": [
+        {
+          "en": "Shares of VAT and equalisation subsidies are set by formulas that may depend on population; the figure adds them without separating the rules.",
+          "ro": "Cotele din TVA și subvențiile de echilibrare sunt stabilite prin formule care pot depinde de populație; cifra le adună fără să separe regulile."
+        }
+      ]
+    },
+    {
+      "id": "health-spend-by-size",
+      "title": {
+        "en": "Does health spending per inhabitant change with the size of the place?",
+        "ro": "Se schimbă cheltuielile pentru sănătate pe locuitor odată cu mărimea localității?"
+      },
+      "question": {
+        "en": "How does the health spending of local budgets per inhabitant in 2024 compare between size bands of municipalities?",
+        "ro": "Cum se compară în 2024 cheltuielile pentru sănătate ale bugetelor locale pe locuitor între clasele de mărime ale localităților?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-health-per-capita",
+          "indicatorId": "health_spend_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the medians step up or down from one band to the next, and how many places in each band spend nothing at all.",
+        "ro": "Dacă medianele cresc sau scad de la o clasă la alta și câte localități din fiecare clasă nu cheltuiesc nimic."
+      },
+      "caveats": [
+        {
+          "en": "Local budgets pay for only part of health care; most health money goes through the national health insurance fund and is not in this figure.",
+          "ro": "Bugetele locale plătesc doar o parte din îngrijirea sănătății; cei mai mulți bani pentru sănătate trec prin casa națională de asigurări și nu sunt în această cifră."
+        }
+      ]
+    },
+    {
+      "id": "turnout-local-by-mayor-party",
+      "title": {
+        "en": "Do voters turn out alike under every party's mayor?",
+        "ro": "Votează oamenii la fel sub primarii oricărui partid?"
+      },
+      "question": {
+        "en": "How does turnout at the 2024 local elections compare between places where the winning mayor stood for different parties?",
+        "ro": "Cum se compară prezența la alegerile locale din 2024 între localitățile în care câștigătorul a candidat din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-local",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2024"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How far the boxes overlap, and whether the medians still differ among places of similar size.",
+        "ro": "Cât se suprapun casetele și dacă medianele diferă încă între localități de mărime asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "The party is the winner's; turnout counts every voter, including those who voted for others.",
+          "ro": "Partidul este al câștigătorului; prezența cuprinde toți alegătorii, inclusiv pe cei care au votat altfel."
+        },
+        {
+          "en": "The permanent electoral lists include people who live abroad, so places many people have left show a lower turnout.",
+          "ro": "Listele electorale permanente cuprind și oameni care locuiesc în străinătate, așa că locurile pe care mulți le-au părăsit arată o prezență mai mică."
+        }
+      ]
+    },
+    {
+      "id": "turnout-parliamentary-by-size",
+      "title": {
+        "en": "Does turnout change with the size of the place?",
+        "ro": "Se schimbă prezența la vot odată cu mărimea localității?"
+      },
+      "question": {
+        "en": "How does turnout at the 2024 parliamentary elections compare between size bands of municipalities?",
+        "ro": "Cum se compară prezența la alegerile parlamentare din 2024 între clasele de mărime ale localităților?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the boxes move from one size band to the next, and how wide each band's spread is.",
+        "ro": "Dacă casetele se deplasează de la o clasă de mărime la următoarea și cât de largă este împrăștierea fiecărei clase."
+      },
+      "caveats": [
+        {
+          "en": "The permanent electoral lists include people who live abroad, so places many people have left show a lower turnout.",
+          "ro": "Listele electorale permanente cuprind și oameni care locuiesc în străinătate, așa că locurile pe care mulți le-au părăsit arată o prezență mai mică."
+        }
+      ]
+    },
+    {
+      "id": "turnout-presidential-urban-rural",
+      "title": {
+        "en": "Do towns and villages vote alike for president?",
+        "ro": "Votează orașele și satele la fel la prezidențiale?"
+      },
+      "question": {
+        "en": "How does turnout in the first round of the 2025 presidential election compare between towns and communes?",
+        "ro": "Cum se compară prezența din primul tur al alegerilor prezidențiale din 2025 între orașe și comune?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r1_turnout"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "urban",
+      "within": true,
+      "lookFor": {
+        "en": "Whether the two boxes overlap, and whether the gap stays among places of the same size.",
+        "ro": "Dacă cele două casete se suprapun și dacă diferența rămâne între locurile de aceeași mărime."
+      },
+      "caveats": [
+        {
+          "en": "The permanent electoral lists include people who live abroad, so places many people have left show a lower turnout.",
+          "ro": "Listele electorale permanente cuprind și oameni care locuiesc în străinătate, așa că locurile pe care mulți le-au părăsit arată o prezență mai mică."
+        }
+      ]
+    },
+    {
+      "id": "turnout-european-by-county",
+      "title": {
+        "en": "Where do voters turn out for Europe, county by county?",
+        "ro": "Unde votează oamenii pentru Europa, județ cu județ?"
+      },
+      "question": {
+        "en": "How does turnout at the 2024 European Parliament elections compare between counties?",
+        "ro": "Cum se compară între județe prezența la alegerile europarlamentare din 2024?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-european",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "region",
+      "lookFor": {
+        "en": "Counties whose box sits apart from the largest county's, and counties with a long tail of places far above or below the rest.",
+        "ro": "Județele a căror casetă stă separat de cea a județului cel mai mare și județele cu o coadă lungă de localități mult deasupra sau sub rest."
+      },
+      "caveats": [
+        {
+          "en": "The permanent electoral lists include people who live abroad, so places many people have left show a lower turnout.",
+          "ro": "Listele electorale permanente cuprind și oameni care locuiesc în străinătate, așa că locurile pe care mulți le-au părăsit arată o prezență mai mică."
+        }
+      ]
+    },
+    {
+      "id": "bac-pass-rate-urban-rural",
+      "title": {
+        "en": "Do towns and villages pass the Bacalaureat alike?",
+        "ro": "Promovează orașele și satele Bacalaureatul la fel?"
+      },
+      "question": {
+        "en": "How does the Bacalaureat pass rate in 2025 compare between towns and communes that have a high school?",
+        "ro": "Cum se compară în 2025 rata de promovare la Bacalaureat între orașele și comunele care au liceu?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-baccalaureate",
+          "indicatorId": "bac_pass_rate"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "urban",
+      "within": true,
+      "lookFor": {
+        "en": "Whether the two boxes overlap, how few candidates the places in the tails have, and whether the gap stays among places of the same size.",
+        "ro": "Dacă cele două casete se suprapun, cât de puțini candidați au localitățile din cozi și dacă diferența rămâne între locurile de aceeași mărime."
+      },
+      "caveats": [
+        {
+          "en": "Candidates are counted where their high school is, not where they live; only places with a high school appear.",
+          "ro": "Candidații sunt numărați la locul liceului, nu al domiciliului; apar doar localitățile cu liceu."
+        },
+        {
+          "en": "Places with few candidates swing widely from a handful of results.",
+          "ro": "Localitățile cu puțini candidați variază mult din cauza câtorva rezultate."
+        }
+      ]
+    },
+    {
+      "id": "evaluation-score-by-size",
+      "title": {
+        "en": "Does the grade 8 average change with the size of the place?",
+        "ro": "Se schimbă media la evaluarea de clasa a VIII-a odată cu mărimea localității?"
+      },
+      "question": {
+        "en": "How does the mean final average at the 2025 national evaluation compare between size bands of municipalities that have candidates?",
+        "ro": "Cum se compară în 2025 media finală la evaluarea națională între clasele de mărime ale localităților care au candidați?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the medians step from one band to the next, and how much each band's places differ from each other.",
+        "ro": "Dacă medianele urcă sau coboară de la o clasă la alta și cât diferă între ele localitățile fiecărei clase."
+      },
+      "caveats": [
+        {
+          "en": "Candidates are counted where their school is, not where they live.",
+          "ro": "Candidații sunt numărați la locul școlii, nu al domiciliului."
+        },
+        {
+          "en": "Places with few candidates swing widely from a handful of results.",
+          "ro": "Localitățile cu puțini candidați variază mult din cauza câtorva rezultate."
+        }
+      ]
+    },
+    {
+      "id": "ageing-by-county",
+      "title": {
+        "en": "Where are the places that have aged most, county by county?",
+        "ro": "Unde sunt localitățile cele mai îmbătrânite, județ cu județ?"
+      },
+      "question": {
+        "en": "How does the ageing index of municipalities in 2025 compare between counties?",
+        "ro": "Cum se compară între județe indicele de îmbătrânire al localităților în 2025?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-ageing-index",
+          "indicatorId": "ageing_index"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "region",
+      "lookFor": {
+        "en": "Counties whose box sits apart from the largest county's, and counties where the places are very unlike each other.",
+        "ro": "Județele a căror casetă stă separat de cea a județului cel mai mare și județele în care localitățile diferă mult între ele."
+      },
+      "caveats": [
+        {
+          "en": "The index is a ratio of two small groups: in a village with few children it swings widely from a handful of births.",
+          "ro": "Indicele este un raport între două grupe mici: într-un sat cu puțini copii variază mult din câteva nașteri."
+        }
+      ]
+    },
+    {
+      "id": "occupied-dwellings-by-county",
+      "title": {
+        "en": "How many homes stand lived in, county by county?",
+        "ro": "Câte locuințe sunt locuite, județ cu județ?"
+      },
+      "question": {
+        "en": "How does the share of dwellings occupied on census day 2021 compare between the municipalities of different counties?",
+        "ro": "Cum se compară ponderea locuințelor ocupate la data recensământului din 2021 între localitățile din județe diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-census-housing-ratios",
+          "indicatorId": "occupied_dwellings_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "by": "region",
+      "lookFor": {
+        "en": "Counties whose box sits apart from the largest county's, and counties with a long tail of places with many unoccupied dwellings.",
+        "ro": "Județele a căror casetă stă separat de cea a județului cel mai mare și județele cu o coadă lungă de localități cu multe locuințe neocupate."
+      },
+      "caveats": [
+        {
+          "en": "A dwelling counted as unoccupied may be a second home, one used seasonally or one whose owners live abroad.",
+          "ro": "O locuință numărată ca neocupată poate fi o a doua casă, una folosită sezonier sau una ai cărei proprietari locuiesc în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "firms-per-1000-by-mayor-party",
+      "title": {
+        "en": "Do the parties' municipalities host as many firms?",
+        "ro": "Găzduiesc la fel de multe firme localitățile conduse de partide diferite?"
+      },
+      "question": {
+        "en": "How many firms in operation per 1,000 inhabitants stand in municipalities whose mayor was elected in 2024 for different parties?",
+        "ro": "Câte firme active la 1.000 de locuitori au localitățile al căror primar a fost ales în 2024 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2024"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How far the boxes overlap, and whether the medians still differ among places of similar size.",
+        "ro": "Cât se suprapun casetele și dacă medianele diferă încă între localități de mărime asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Firms are counted at their seat, which is not always where they work.",
+          "ro": "Firmele sunt numărate la sediu, care nu este întotdeauna locul unde lucrează."
+        },
+        {
+          "en": "The mayors were elected in 2024; the firms are those in the register in 2026, most of them founded before.",
+          "ro": "Primarii au fost aleși în 2024; firmele sunt cele din registru în 2026, cele mai multe înființate mai devreme."
+        }
+      ]
+    },
+    {
+      "id": "sole-trader-share-by-size",
+      "title": {
+        "en": "Does the weight of sole traders change with the size of the place?",
+        "ro": "Se schimbă ponderea persoanelor fizice autorizate odată cu mărimea localității?"
+      },
+      "question": {
+        "en": "How does the share of sole traders and family businesses among the firms in operation compare between size bands of municipalities?",
+        "ro": "Cum se compară ponderea persoanelor fizice autorizate și a întreprinderilor familiale în totalul firmelor active între clasele de mărime ale localităților?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-onrc-sole-trader-share",
+          "indicatorId": "sole_trader_share"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the boxes move from one size band to the next, and how wide each band's spread is.",
+        "ro": "Dacă casetele se deplasează de la o clasă de mărime la următoarea și cât de largă este împrăștierea fiecărei clase."
+      },
+      "caveats": [
+        {
+          "en": "A share of the firms in the register: it says nothing about how many people they employ.",
+          "ro": "Pondere din firmele din registru: nu spune câți oameni angajează."
+        },
+        {
+          "en": "Firms are counted at their seat, which is not always where they work.",
+          "ro": "Firmele sunt numărate la sediu, care nu este întotdeauna locul unde lucrează."
+        }
+      ]
+    },
+    {
+      "id": "hospital-distance-by-size",
+      "title": {
+        "en": "How far is the nearest hospital, by size of place?",
+        "ro": "Cât de departe este cel mai apropiat spital, după mărimea localității?"
+      },
+      "question": {
+        "en": "How does the mean straight-line distance of residents to the nearest mapped hospital compare between size bands of municipalities?",
+        "ro": "Cum se compară distanța medie în linie dreaptă a locuitorilor până la cel mai apropiat spital cartografiat între clasele de mărime ale localităților?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-osm-health-distance",
+          "indicatorId": "hospital_distance_km"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "by": "size",
+      "lookFor": {
+        "en": "Whether the boxes move from one size band to the next, and how long the tail of places far from any hospital is.",
+        "ro": "Dacă casetele se deplasează de la o clasă de mărime la următoarea și cât de lungă este coada localităților îndepărtate de orice spital."
+      },
+      "caveats": [
+        {
+          "en": "Straight-line distance, not travel time; hospitals are those mapped in OpenStreetMap.",
+          "ro": "Distanță în linie dreaptă, nu timp de drum; spitalele sunt cele cartografiate în OpenStreetMap."
+        }
+      ]
+    },
+    {
+      "id": "employees-urban-rural",
+      "title": {
+        "en": "Do towns and villages employ alike, per inhabitant?",
+        "ro": "Angajează orașele și satele la fel, pe locuitor?"
+      },
+      "question": {
+        "en": "How do the average employees per 1,000 inhabitants in 2024 compare between towns and communes?",
+        "ro": "Cum se compară în 2024 numărul mediu de salariați la 1.000 de locuitori între orașe și comune?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-employees-per-capita",
+          "indicatorId": "employees_per_1000"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "by": "urban",
+      "within": true,
+      "lookFor": {
+        "en": "Whether the two boxes overlap, and whether the gap stays among places of the same size.",
+        "ro": "Dacă cele două casete se suprapun și dacă diferența rămâne între locurile de aceeași mărime."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted where they work and divided by the people who live there: a place many commute into shows more per inhabitant.",
+          "ro": "Salariații sunt numărați acolo unde lucrează și împărțiți la oamenii care locuiesc acolo: o localitate în care fac naveta mulți oameni arată mai mult pe locuitor."
         }
       ]
     }

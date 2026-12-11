@@ -1,0 +1,47 @@
+<section aria-labelledby="clusters-map-heading">
+  <h4 id="clusters-map-heading">
+    <lx-icon class="lx-head-icon" name="map" /><ng-container
+      i18n="Heading of the map of the local clusters@@clusters.panel.mapHeading"
+    >
+      Local clusters at p ≤ {{ significance() }}
+    </ng-container>
+  </h4>
+  <lx-swatch-legend
+    class="legend"
+    [row]="true"
+    [entries]="legend()"
+    label="Map colours"
+    i18n-label="Accessible name of the legend of the clusters map@@clusters.panel.legendLabel"
+    (hovered)="hoverEntry($event)"
+  />
+  @if (boundariesFailed()) {
+    <p
+      class="lx-muted"
+      role="status"
+      i18n="
+        Shown instead of the clusters map when the boundaries could not be
+        loaded@@clusters.panel.boundariesFailed"
+    >
+      The boundaries could not be loaded; the table below has the same places.
+    </p>
+  } @else if (hasBoundaries()) {
+    @defer (on immediate) {
+      <lx-choropleth-map
+        class="map"
+        [boundaries]="boundaries()"
+        [values]="values()"
+        [scale]="scale()"
+        [bbox]="bbox()"
+        [basemapStyle]="null"
+        [showLegend]="false"
+        [highlight]="highlight()"
+        [describePlace]="describePlace()"
+        [placeName]="placeName"
+        [attribution]="attribution()"
+        [ariaLabel]="mapLabel()"
+      />
+    } @placeholder {
+      <div class="map map-placeholder"></div>
+    }
+  }
+</section>

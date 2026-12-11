@@ -68,6 +68,15 @@
           >Same sign in most parent places</ng-container
         >
       </mat-checkbox>
+      <mat-checkbox [checked]="changeChoice()" (change)="setChange($event.checked)">
+        <ng-container
+          i18n="
+            Checkbox of the Links tab: keep links whose two indicators also changed together over
+            the years (ρ of the % changes at least 0.2 with the link's
+            sign)@@links.panel.changeFilter"
+          >Moves together in changes</ng-container
+        >
+      </mat-checkbox>
     </div>
     @if (categories().length > 0) {
       <div role="group" class="categories" aria-labelledby="links-categories-label">
@@ -139,7 +148,7 @@
             </div>
             <ul
               class="chips"
-              aria-label="Controls and parent places"
+              aria-label="Controls, parent places and changes"
               i18n-aria-label="Accessible name of the chips of a found link@@links.panel.chipsLabel"
             >
               @for (c of row.controls; track c.id) {
@@ -149,6 +158,10 @@
               }
               @if (row.within) {
                 <li class="verdict">{{ row.within }}</li>
+              }
+              @if (row.change) {
+                <li class="verdict lx-num">{{ row.change.text }}</li>
+                <li class="verdict">{{ row.change.verdict }}</li>
               }
             </ul>
             @for (side of [row.x, row.y]; track $index) {
@@ -171,6 +184,20 @@
                   >Open in Correlation (2D)</ng-container
                 ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
               </a>
+              @if (row.change) {
+                <a
+                  matButton
+                  [routerLink]="row.change.toChanges.commands"
+                  [queryParams]="row.change.toChanges.queryParams"
+                >
+                  <ng-container
+                    i18n="
+                      Link that opens a found link's % changes in the 2D correlation tab (both axes
+                      as % change over the span of the change chip)@@links.panel.openChanges"
+                    >Open the changes</ng-container
+                  ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
+                </a>
+              }
               @for (c of row.controls; track c.id) {
                 <a matButton [routerLink]="c.to3d.commands" [queryParams]="c.to3d.queryParams"
                   >{{ c.openLabel }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="18"

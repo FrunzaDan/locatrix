@@ -1,0 +1,373 @@
+<p
+  class="question"
+  i18n="The question the Stand-outs tab asks (ADR-0087)@@standouts.panel.question"
+>
+  Which places sit far from what places of their size and wealth usually show?
+</p>
+
+<div class="controls">
+  <fieldset class="control">
+    <legend>
+      <lx-icon name="monitoring" [size]="16" /><ng-container
+        i18n="
+          Legend of the indicator controls of the Stand-outs tab@@standouts.panel.indicatorLegend"
+      >
+        Indicator
+      </ng-container>
+    </legend>
+    <lx-indicator-select
+      [groups]="indicatorGroups()"
+      [value]="indicatorKey()"
+      (valueChange)="setIndicator($event)"
+    />
+    @if (option(); as o) {
+      <lx-source-chip
+        class="source"
+        [sources]="indicatorSources()"
+        [datasetId]="o.dataset.id"
+        [indicatorId]="o.indicator.id"
+      />
+    }
+    <p
+      class="hint lx-muted"
+      i18n="Which indicators the Stand-outs tab offers (ADR-0087)@@standouts.panel.offeredHint"
+    >
+      Sensitive data (elections, census identity, justice), category codes, projections and
+      indicators from the same dataset as a control are not offered.
+    </p>
+  </fieldset>
+
+  <fieldset class="control">
+    <legend>
+      <lx-icon name="location_on" [size]="16" /><ng-container
+        i18n="Legend of the level and period controls of the Stand-outs tab@@standouts.panel.places"
+      >
+        Places
+      </ng-container>
+    </legend>
+    @if (levelOptions().length > 1) {
+      <mat-button-toggle-group
+        class="toggle"
+        [value]="level()"
+        (change)="level.set($event.value)"
+        aria-label="Level of places"
+        i18n-aria-label="
+          Accessible name of the switch of the level of places of the Stand-outs
+          tab@@standouts.panel.levelAria"
+        hideSingleSelectionIndicator
+      >
+        @for (l of levelOptions(); track l.id) {
+          <mat-button-toggle [value]="l.id">{{ l.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    } @else if (levelOptions().length === 1) {
+      <span>{{ levelOptions()[0].label }}</span>
+    }
+    @if (periodOptions().length > 0) {
+      <mat-form-field class="period-field" subscriptSizing="dynamic">
+        <mat-label i18n="Label of the period of the Stand-outs tab@@standouts.panel.period"
+          >Period</mat-label
+        >
+        <mat-select [value]="period()" (valueChange)="period.set($event)">
+          @for (p of periodOptions(); track p.value) {
+            <mat-option [value]="p.value">{{ p.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    @for (reason of levelReasons(); track reason) {
+      <p class="hint lx-muted">{{ reason }}</p>
+    }
+  </fieldset>
+
+  <fieldset class="control">
+    <legend>
+      <lx-icon name="swap_vert" [size]="16" /><ng-container
+        i18n="
+          Legend of the switch of the lists shown in the Stand-outs tab@@standouts.panel.showLegend"
+      >
+        Lists
+      </ng-container>
+    </legend>
+    <mat-button-toggle-group
+      class="toggle"
+      [value]="side() ?? 'both'"
+      (change)="setSide($event.value)"
+      aria-label="Lists shown"
+      i18n-aria-label="
+        Accessible name of the switch of the lists of the Stand-outs tab@@standouts.panel.showAria"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="both" i18n="Show both lists@@standouts.panel.showBoth"
+        >Both</mat-button-toggle
+      >
+      <mat-button-toggle
+        value="above"
+        i18n="Show only the list above the fit@@standouts.panel.showAbove"
+        >Above</mat-button-toggle
+      >
+      <mat-button-toggle
+        value="below"
+        i18n="Show only the list below the fit@@standouts.panel.showBelow"
+        >Below</mat-button-toggle
+      >
+    </mat-button-toggle-group>
+  </fieldset>
+</div>
+
+@if (noLinks()) {
+  <lx-view-state
+    kind="empty"
+    message="The build publishes no size and wealth controls, so no place can be fitted."
+    i18n-message="
+      Shown in the Stand-outs tab when no links file is published@@standouts.panel.noLinks"
+  />
+} @else if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="Observations could not be loaded."
+    i18n-message="Error in the Stand-outs tab@@standouts.panel.loadError"
+  />
+} @else if (!option()) {
+  @if (!loading()) {
+    <lx-view-state
+      kind="empty"
+      message="No indicator can be fitted at a level with controls."
+      i18n-message="
+        Shown in the Stand-outs tab when no indicator is offered@@standouts.panel.noIndicator"
+    />
+  }
+} @else if (fit()) {
+  <div class="stat-chips" data-testid="standouts-chips">
+    <span class="chip"
+      ><span class="chip-label">R²</span
+      ><span class="chip-value lx-num">{{ chips()?.rSquared }}</span></span
+    >
+    <span class="chip"
+      ><span class="chip-label">n</span
+      ><span class="chip-value lx-num">{{ chips()?.n }}</span></span
+    >
+    <span class="chip"
+      ><span
+        class="chip-label"
+        i18n="
+          Chip label: the standard deviation of the residuals in rank points@@standouts.panel.sdChip"
+        >Residual SD (rank points)</span
+      ><span class="chip-value lx-num">{{ chips()?.sd }}</span></span
+    >
+  </div>
+  <div class="controls-used" data-testid="standouts-controls">
+    <span
+      class="lx-muted"
+      i18n="Before the controls of the fit with their periods@@standouts.panel.controlsUsed"
+      >Controls:</span
+    >
+    @for (c of controls(); track c.id) {
+      <span class="control-chip"
+        >{{ c.label }}
+        @if (c.option; as o) {
+          <lx-source-chip
+            [sources]="c.sources"
+            [datasetId]="o.dataset.id"
+            [indicatorId]="o.indicator.id"
+            [compact]="true"
+          />
+        }
+      </span>
+    }
+  </div>
+  <p class="caution">
+    <lx-icon name="info" [size]="16" /><span>{{ caution }}</span>
+  </p>
+
+  @if (level(); as l) {
+    <lx-standouts-map
+      [level]="l"
+      [rows]="rows()"
+      [direction]="direction()"
+      [indicatorName]="option()?.indicator?.name ?? ''"
+      [datasets]="usedDatasets()"
+      [format]="valueFormat()"
+    />
+  }
+
+  <div class="lists">
+    @for (l of lists(); track l.side) {
+      <section
+        class="list"
+        [attr.aria-labelledby]="'standouts-' + l.side"
+        [attr.data-testid]="'standouts-' + l.side"
+      >
+        <h3 [id]="'standouts-' + l.side">
+          <lx-icon
+            class="lx-head-icon"
+            [name]="l.side === 'above' ? 'trending_up' : 'trending_down'"
+          />{{ l.heading }}
+        </h3>
+        @if (l.rows.length > 0) {
+          <div
+            class="table-scroll"
+            lxScrollHint
+            tabindex="0"
+            role="region"
+            [attr.aria-labelledby]="'standouts-' + l.side"
+          >
+            <table class="lx-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ levelNoun() }}</th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="Column of a place's value@@standouts.panel.valueColumn"
+                  >
+                    Value
+                  </th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="Column of a place's percentile rank 0–100@@standouts.panel.rankColumn"
+                  >
+                    Rank
+                  </th>
+                  <th
+                    scope="col"
+                    class="num"
+                    i18n="
+                      Column of the rank a place's size and wealth
+                      predict@@standouts.panel.expectedColumn"
+                  >
+                    Expected rank
+                  </th>
+                  <th scope="col" class="num">z</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of l.rows; track r.id) {
+                  <tr>
+                    <th scope="row">
+                      <span
+                        class="swatch"
+                        [style.background]="colorOf(r)"
+                        aria-hidden="true"
+                      ></span>
+                      <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+                      <span class="lx-visually-hidden">{{ sideOf(r) }}</span>
+                    </th>
+                    <td class="num lx-num">{{ formatValue(r.value) }}</td>
+                    <td class="num lx-num">{{ rank(r.rank) }}</td>
+                    <td class="num lx-num">{{ rank(r.expectedRank) }}</td>
+                    <td class="num lx-num">{{ z(r.z) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="lx-muted" i18n="No place is on this side of the fit@@standouts.panel.listEmpty">
+            No place on this side.
+          </p>
+        }
+      </section>
+    }
+  </div>
+  <p class="hint lx-muted" i18n="Size of each list; COUNT e.g. 10@@standouts.panel.listHint">
+    Each list holds at most
+    {{
+      listSize // i18n(ph="count")
+    }}
+    places, furthest from the fit first.
+  </p>
+
+  <details class="lx-details all">
+    <summary>
+      <lx-icon name="table_rows" [size]="16" /><ng-container
+        i18n="
+          Opens the table of every fitted place in the Stand-outs tab@@standouts.panel.allSummary"
+        >Every place fitted</ng-container
+      ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
+    </summary>
+    <div class="table-head">
+      <button matButton="outlined" type="button" (click)="exportCsv()">
+        <lx-icon name="download" matButtonIcon /> CSV
+      </button>
+    </div>
+    <div
+      class="table-scroll tall"
+      lxScrollHint
+      tabindex="0"
+      role="region"
+      aria-label="Every place fitted"
+      i18n-aria-label="
+        Accessible name of the scrolling table of every fitted place@@standouts.panel.allRegion"
+    >
+      <table class="lx-table" data-testid="standouts-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ levelNoun() }}</th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of a place's value@@standouts.panel.valueColumn"
+            >
+              Value
+            </th>
+            @for (c of controls(); track c.id; let i = $index) {
+              <th scope="col" class="num">{{ c.label }}</th>
+            }
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of a place's percentile rank 0–100@@standouts.panel.rankColumn"
+            >
+              Rank
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Column of the rank a place's size and wealth predict@@standouts.panel.expectedColumn"
+            >
+              Expected rank
+            </th>
+            <th scope="col" class="num">z</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.id) {
+            <tr>
+              <th scope="row">
+                <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+              </th>
+              <td class="num lx-num">{{ formatValue(r.value) }}</td>
+              @for (v of r.controls; track $index; let i = $index) {
+                <td class="num lx-num">{{ formatControl(v, i) }}</td>
+              }
+              <td class="num lx-num">{{ rank(r.rank) }}</td>
+              <td class="num lx-num">{{ rank(r.expectedRank) }}</td>
+              <td class="num lx-num">{{ z(r.z) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <ul class="notes lx-muted">
+    @for (n of notes; track n) {
+      <li>{{ n }}</li>
+    }
+    @for (n of traitNotes(); track n) {
+      <li>{{ n }}</li>
+    }
+  </ul>
+  <lx-source-attribution class="attribution" [sources]="sources()" />
+} @else if (noFit(); as reason) {
+  <p class="lx-muted" role="status" data-testid="standouts-no-fit">{{ reason }}</p>
+} @else if (loading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading observations…"
+    i18n-message="While the Stand-outs tab loads its observations@@standouts.panel.loading"
+  />
+}

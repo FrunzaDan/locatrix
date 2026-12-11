@@ -29,6 +29,8 @@ import { TimetableArtifact } from '../../interfaces/timetable';
 import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { TwinsArtifact } from '../../interfaces/twins';
+import { ClustersArtifact } from '../../interfaces/clusters';
+import { StandoutsArtifact } from '../../interfaces/standouts';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -111,6 +113,20 @@ export abstract class LocatrixDataSource {
    */
   twins(countryCode: string, level: GeoLevel): Observable<TwinsArtifact> {
     return throwError(() => new Error(`${countryCode}: no twins published for ${level}`));
+  }
+  /**
+   * The neighbours of a level's places and every tested indicator's global Moran's I (`clusters/<CC>/<level>.json`,
+   * ADR-0086); an error where none is published.
+   */
+  clusters(countryCode: string, level: GeoLevel): Observable<ClustersArtifact> {
+    return throwError(() => new Error(`${countryCode}: no clusters published for ${level}`));
+  }
+  /**
+   * What each place of a level stands out on for its size and wealth (`standouts/<CC>/<level>.json`, ADR-0087); an
+   * error where none is published.
+   */
+  standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
+    return throwError(() => new Error(`${countryCode}: no stand-outs published for ${level}`));
   }
   /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
   timetable(countryCode: string): Observable<TimetableArtifact> {

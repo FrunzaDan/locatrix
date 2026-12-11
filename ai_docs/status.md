@@ -1,22 +1,30 @@
 # Status (2026-12-11)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`; next and owner decisions:
-`Documentation/Roadmap/roadmap.md`. The layout wave (ADR-0081, 2026-12-11) is uncommitted except the data pointer (`82ed549`); no wave is running.
+`Documentation/Roadmap/roadmap.md`. The analytics wave (ADRs 0086–0089, 2026-12-11) is merged and uncommitted; the local data no longer matches the pinned bundle (new datasets and steps); no wave is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
   fingerprint. Last full plain build (2026-12-11): 284 steps, 0 failed, 631 s, peak 3.05 GB.
-- Data (`src/UI/public/data`, 2.4 GB, bundle `data-2026-12-11T07-09-54Z`, matching the local data): 244 datasets,
-  2,099 indicators, 26 overlays, 96 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 2.4 GB, pinned bundle `data-2026-12-11T07-09-54Z`, older than the local data): 251 datasets,
+  2,135 indicators, 26 overlays, 96 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, twins, checks, content and examples, MPs, rail timetables, 28 city GTFS feeds, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
-  Compare (up to three places), Analytics (compare, correlation 2D/3D, Groups, Links found, Gaps), About, Data
+  Compare (up to three places), Analytics (compare, correlation 2D/3D, Groups, Links found, Gaps, Clusters, Stand-outs), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-11, after the analytics wave ([clusters](clusters.md), [standouts](standouts.md), links on changes, ADR-0089
+rates): `./build-test.sh --skip-e2e` passed (.NET 2500; web 348 files / 2380 tests; i18n 2890/2890; e2e skipped, **no browser
+check**; initial bundle 709.82 kB). Examples 149 correlations, 31 Groups, 21 Gaps (content step 0 issues); links: nuts3
+130 of 300 tested on changes, lau 10 of 63; stand-outs lau 1,825 of 3,181 places at |z| ≥ 2; clusters nuts3 315, lau 193
+indicators. After the gate: a `mortality` link family (links rebuilt); stand-outs at |z| ≥ 2.5 (owner; lau 329 places,
+nuts3 13); 6 voters-by-age examples (155 correlations). Gate rerun after these: passed (.NET 2500; web 348 files / 2380 tests;
+i18n 2890/2890; e2e skipped, **no browser check**; initial bundle 709.82 kB).
 
 2026-12-11, after publishers' logos (ADR-0085, `Products/Logos`): `./build-test.sh --skip-e2e` passed (.NET 2462; web
 341 files / 2312 tests; i18n 2741/2741; e2e skipped, **no browser check**; initial bundle 709.49 kB). 90 of 96
@@ -60,6 +68,9 @@ datasets publish `items.json` (209,184 records, 43.6 MB, loaded on click); build
   `place-overview.component.scss` 7.84 kB (6 kB budget warning); 72 of 148 units have no plural forms by design
   (symbols, rates, shares, "million …"; ro "milioane lei" would need catalog rewording); Romanian unit forms await
   the native review (O1).
+- Analytics wave: Clusters, Stand-outs, the place-page section and the change chips never seen in a browser; the
+  pack change (`mortality` family) reruns every step once at the next full build; Stand-outs has no place key in the
+  URL; Saligny paid share is per year, not cumulative; Romanian labels of both tabs await the native review (O1).
 - Logos (ADR-0085): not yet seen in a browser; ANPM has none until www.anpm.ro resolves; a logo a site changes is
   picked up only with `--force --refresh`.
 - Icons wave: not yet seen in a browser (heading icons, nudges, lazy icon chunk timing); `shell.component.scss`

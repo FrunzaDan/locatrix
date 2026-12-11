@@ -1,7 +1,7 @@
 import { Provider } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { DatasetInfo } from '../interfaces/catalog';
-import { LinksArtifact, IndicatorLink } from '../interfaces/links';
+import { LinksArtifact, IndicatorLink, LinkChange } from '../interfaces/links';
 import { LocatrixDataSource } from '../core/data/data-source.service';
 import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
 
@@ -57,6 +57,7 @@ const link = (
   n: number,
   partials: [number, number],
   within?: [number, number, number],
+  change?: LinkChange,
 ): IndicatorLink => ({
   x: side(x),
   y: side(y),
@@ -77,9 +78,23 @@ const link = (
         },
       }
     : {}),
+  ...(change ? { change } : {}),
 });
 
-/** The strongest first: a link that holds everywhere, one a control removes, one that flips, one with a sensitive side. */
+/** A change test (ADR-0088) over 2014→2024 with the given ρ and n. */
+const change = (spearmanRho: number, n: number): LinkChange => ({
+  fromX: '2014',
+  fromY: '2014',
+  kind: 'percent',
+  n,
+  spearmanRho,
+});
+
+/**
+ * The strongest first: a link that holds everywhere, one a control removes, one that flips, one with a sensitive side.
+ * Changes (ADR-0088): the first moves together (ρ 0.41), the second not in changes (0.05), the third opposite (−0.35),
+ * the last two have no change test.
+ */
 export const TEST_LINKS: LinksArtifact = {
   schemaVersion: 4,
   generatedAt: '2026-01-01T00:00:00Z',
@@ -102,9 +117,9 @@ export const TEST_LINKS: LinksArtifact = {
       controls: CONTROLS,
       groupLevel: 'country',
       links: [
-        link('doctors', 'income', 0.92, 40, [0.7, 0.6], [3, 3, 0]),
-        link('crime', 'population', -0.81, 42, [-0.5, -0.4], [3, 1, 2]),
-        link('schools', 'income', 0.74, 38, [0.1, 0.5], [3, 2, 1]),
+        link('doctors', 'income', 0.92, 40, [0.7, 0.6], [3, 3, 0], change(0.41, 39)),
+        link('crime', 'population', -0.81, 42, [-0.5, -0.4], [3, 1, 2], change(0.05, 41)),
+        link('schools', 'income', 0.74, 38, [0.1, 0.5], [3, 2, 1], change(-0.35, 36)),
         link('doctors', 'schools', 0.66, 90, [-0.4, 0.5]),
         link('population', 'schools', 0.55, 30, [0.5, 0.45], [3, 3, 0]),
       ],

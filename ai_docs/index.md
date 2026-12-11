@@ -26,7 +26,8 @@ each source's defects) · [pipeline-specs](pipeline-specs.md) (adding data) · [
 kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tiles) · [database](database.md)
 (published files, versions, statuses) · [artifact-contract](artifact-contract.md) (records → schemas → TS) ·
 [place-files](place-files.md) · [indicator-kind](indicator-kind.md) (observed vs modelled) ·
-[analytics-links](analytics-links.md) (`links` step) · [twins](twins.md) · [two-source-checks](two-source-checks.md) ·
+[analytics-links](analytics-links.md) (`links` step, changes) · [twins](twins.md) · [clusters](clusters.md)
+(neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [two-source-checks](two-source-checks.md) ·
 [business-registers](business-registers.md) (ONRC, MF).
 
 Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-map](web-map.md) ·
@@ -35,7 +36,8 @@ Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-
 [web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) ·
 [web-compare](web-compare.md) (`/compare`, up to three places) ·
 [items](items.md) (records behind counts, "which ones?", ADR-0083) · [value-details](value-details.md) (ADR-0084) ·
-[web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-colour-a11y](web-colour-a11y.md) ·
+[web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-clusters](web-clusters.md) ·
+[web-standouts](web-standouts.md) · [web-colour-a11y](web-colour-a11y.md) ·
 [web-motion](web-motion.md) · [place-page-search](place-page-search.md) · [i18n](i18n.md).
 
 Working on the repo: [build-and-run](build-and-run.md) · [e2e-tests](e2e-tests.md) · [e2e-specs](e2e-specs.md) ·

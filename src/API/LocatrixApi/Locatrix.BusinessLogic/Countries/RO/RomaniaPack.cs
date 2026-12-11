@@ -206,6 +206,15 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-ins-business-per-1000", "staff_per_1000"),
             new("ro-mf-statements-ratios", "mf_employees_per_1000"),
         ]),
+        // Analytics wave (ADR-0089): deaths per 100,000 by cause and INS's crude death and natural-change rates count the
+        // same deaths (circulatory diseases are about half of them), so their links are true by definition.
+        new("mortality",
+        [
+            new("ro-deaths-by-cause-per-100k", "*"),
+            new("ro-vital-rates-uat", "deaths_per_1000"),
+            new("ro-population-change-rates", "natural_change_per_1000"),
+            new("ro-population-change-nuts3", "natural_change_rate"),
+        ]),
         new("firms",
         [
             new("ro-onrc-registrations", "*"),

@@ -20,7 +20,8 @@ namespace Locatrix.BusinessLogic.Products.Links;
 /// <summary>
 /// The links found by the build (ADR-0058, wave 19 L): for each country and level with enough places, every allowed pair
 /// of published, observed, non-categorical, non-total indicators at their latest period, tested with
-/// <see cref="LinkFinder"/>; the strongest written to <c>links.json</c> at the data root. One report step, <c>links</c>:
+/// <see cref="LinkFinder"/>; the strongest written to <c>links.json</c> at the data root, each tested on changes
+/// (ADR-0088, <see cref="LinkChanges"/>). One report step, <c>links</c>:
 /// a dependent of every dataset (ADR-0034), kept when the datasets' versions, the geography and the code are unchanged
 /// (ADR-0038). An unreadable dataset is a warning and is left out; a level not scanned is an info issue saying why.
 /// </summary>
@@ -43,6 +44,9 @@ public sealed class LinksStep : IPipelineStep
 
     /// <summary>Warning: a control the pack names has no values at a level; links there are not tested against it.</summary>
     public const string ControlMissingCode = "links.control-missing";
+
+    /// <summary>Info: a level's links tested on changes (ADR-0088), with the counts left without a change test and why.</summary>
+    public const string ChangeCode = "links.change";
 
     /// <summary>Warning: the pair loop of a level stopped at the time budget; its counts and links are partial.</summary>
     public const string BudgetCode = "links.budget";
@@ -112,7 +116,8 @@ public sealed class LinksStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(datasets);
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
         var spec = new StringBuilder()
-            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.MinGroupPlaces}\n");
+            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.MinGroupPlaces}\n")
+            .Append(CultureInfo.InvariantCulture, $"change {LinkChanges.MinSpan} {LinkChanges.MaxSpan} {LinkChanges.Percent}\n");
         foreach (var pack in _countries)
         {
             foreach (var control in pack.LinkControls)
@@ -317,7 +322,114 @@ public sealed class LinksStep : IPipelineStep
             }
         }
 
-        return (result, series.Values.Sum(r => r.Series.Sum(s => s.Count)));
+        var withChanges = TestChanges(pack.Code, result, published, id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, parallel, issues);
+        return (withChanges, series.Values.Sum(r => r.Series.Sum(s => s.Count)));
+    }
+
+    /// <summary>
+    /// Tests each kept link on changes (ADR-0088, <see cref="LinkChanges"/>): reads only the periods the links' sides
+    /// need (their own and 3–10 years before), coverage gaps left out, and sets <see cref="IndicatorLink.Change"/>.
+    /// One <see cref="ChangeCode"/> line per level with the counts; a dataset that cannot be read is a warning and its
+    /// links have no change test, as are the datasets not read once the reads passed the time budget (a
+    /// <see cref="BudgetCode"/> warning).
+    /// </summary>
+    private List<LinkLevel> TestChanges(
+        string country, List<LinkLevel> levels, IReadOnlyList<DatasetInfo> published, Func<string, (string Level, int Index)?> placeOf,
+        IReadOnlyDictionary<string, int> placeCounts, ParallelOptions parallel, IssueLog issues)
+    {
+        var timer = Stopwatch.StartNew();
+        var needs = new Dictionary<string, Dictionary<(string Indicator, string Level), HashSet<string>>>(StringComparer.Ordinal);
+        foreach (var level in levels)
+        {
+            foreach (var side in level.Links.SelectMany(l => new[] { l.X, l.Y }))
+            {
+                var periods = LinkChanges.PeriodsToRead(side.Period).ToList();
+                if (periods.Count == 0)
+                {
+                    continue;
+                }
+
+                if (!needs.TryGetValue(side.DatasetId, out var byIndicator))
+                {
+                    needs[side.DatasetId] = byIndicator = [];
+                }
+
+                if (!byIndicator.TryGetValue((side.IndicatorId, level.Level), out var set))
+                {
+                    byIndicator[(side.IndicatorId, level.Level)] = set = new HashSet<string>(StringComparer.Ordinal);
+                }
+
+                set.UnionWith(periods);
+            }
+        }
+
+        var reads = new ConcurrentDictionary<string, PeriodRead>(StringComparer.Ordinal);
+        var overBudget = 0;
+        Parallel.ForEach(needs, parallel, need =>
+        {
+            if (_options.Budget is { } budget && timer.Elapsed > budget)
+            {
+                Interlocked.Increment(ref overBudget);
+                return;
+            }
+
+            var dataset = published.First(d => d.Id == need.Key);
+            try
+            {
+                reads[need.Key] = LatestValues.ReadPeriods(_store, dataset,
+                    need.Value.ToDictionary(n => n.Key, n => (IReadOnlySet<string>)n.Value), placeOf, placeCounts);
+            }
+            catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
+            {
+                lock (issues)
+                {
+                    issues.Warning(UnreadableCode, $"{dataset.Id} could not be read for the change test ({ex.Message}): its links have no change test.", dataset.Id);
+                }
+            }
+        });
+
+        if (overBudget > 0)
+        {
+            issues.Warning(BudgetCode,
+                $"{country}: the change test stopped at its {_options.Budget?.TotalMinutes:0} minute budget: {overBudget} of {needs.Count} datasets were not read, and their links have no change test.", country);
+        }
+
+        var files = reads.Values.Sum(r => r.FilesRead);
+        var megabytes = reads.Values.Sum(r => r.BytesRead) / (1024.0 * 1024.0);
+        var result = new List<LinkLevel>();
+        foreach (var level in levels)
+        {
+            double[]? At(LinkSide side, string period) =>
+                reads.TryGetValue(side.DatasetId, out var read) && read.Values.TryGetValue((side.IndicatorId, level.Level, period), out var values) ? values : null;
+
+            var counts = new Dictionary<LinkChangeOutcome, int>();
+            var spans = new Dictionary<int, int>();
+            var links = new List<IndicatorLink>(level.Links.Count);
+            foreach (var link in level.Links)
+            {
+                var (change, outcome) = LinkChanges.Test(link.X.Period, link.Y.Period, p => At(link.X, p), p => At(link.Y, p), _options.MinPlaces);
+                counts[outcome] = counts.GetValueOrDefault(outcome) + 1;
+                if (change is not null)
+                {
+                    var span = int.Parse(link.X.Period, CultureInfo.InvariantCulture) - int.Parse(change.FromX, CultureInfo.InvariantCulture);
+                    spans[span] = spans.GetValueOrDefault(span) + 1;
+                }
+
+                links.Add(link with { Change = change });
+            }
+
+            result.Add(level with { Links = links });
+            issues.Info(ChangeCode, string.Create(CultureInfo.InvariantCulture,
+                $"{country} {level.Level}: {level.Links.Count} links, {counts.GetValueOrDefault(LinkChangeOutcome.Tested)} tested on changes " +
+                $"(% change over the longest span of {LinkChanges.MinSpan}–{LinkChanges.MaxSpan} years with {_options.MinPlaces} or more places having all four values, every earlier value above 0; " +
+                $"spans {(spans.Count == 0 ? "none" : string.Join(", ", spans.OrderByDescending(s => s.Key).Select(s => $"{s.Key} y: {s.Value}")))}); " +
+                $"skipped for periods (not plain years, or no earlier year {LinkChanges.MinSpan}–{LinkChanges.MaxSpan} years back on both sides): {counts.GetValueOrDefault(LinkChangeOutcome.Periods)}; " +
+                $"skipped for places (fewer than {_options.MinPlaces} with all four values): {counts.GetValueOrDefault(LinkChangeOutcome.Places)}; " +
+                $"skipped for an earlier value at or below 0: {counts.GetValueOrDefault(LinkChangeOutcome.NotPositive)}; " +
+                $"{country}: {files} files ({megabytes:0.0} MB) read for changes, {timer.Elapsed.TotalSeconds:0.0} s in all."), $"{country}/{level.Level}");
+        }
+
+        return result;
     }
 
     /// <summary>

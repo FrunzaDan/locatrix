@@ -1,0 +1,103 @@
+<section class="list" aria-labelledby="clusters-list-heading">
+  <h3 id="clusters-list-heading">
+    <lx-icon class="lx-head-icon" name="hub" /><ng-container
+      i18n="
+        Heading of the list of indicators whose neighbouring places are most
+        alike@@clusters.list.heading"
+    >
+      Most alike neighbours
+    </ng-container>
+  </h3>
+  <p
+    class="lx-muted intro"
+    i18n="Introduction of the list of most alike neighbours@@clusters.list.intro"
+  >
+    Every indicator the build tested at this level, by how much neighbouring places are alike
+    (Moran's I and its z-score), highest z first. Choose one to see its map.
+  </p>
+  <div class="filters">
+    <mat-form-field class="search" subscriptSizing="dynamic">
+      <mat-label
+        i18n="Label of the search box of the list of most alike neighbours@@clusters.list.search"
+        >Search indicators</mat-label
+      >
+      <lx-icon matPrefix name="search" [size]="18" />
+      <input matInput type="search" [value]="query()" (input)="setQuery($event)" />
+    </mat-form-field>
+    @if (categories().length > 1) {
+      <div role="group" class="categories" aria-labelledby="clusters-categories-label">
+        <span
+          id="clusters-categories-label"
+          class="lx-muted"
+          i18n="
+            Label of the category chips of the list of most alike
+            neighbours@@clusters.list.categories"
+          >Categories</span
+        >
+        @for (c of categories(); track c.id) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="selected(c.id)"
+            (click)="toggleCategory(c.id)"
+          >
+            <lx-icon [name]="c.icon" [size]="16" />{{ c.name }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  <p class="counts lx-muted lx-num" role="status">{{ counts() }}</p>
+  @if (rows().length === 0) {
+    <p
+      class="lx-muted"
+      i18n="
+        Shown when the filters of the list of most alike neighbours leave
+        nothing@@clusters.list.noMatch"
+    >
+      No indicator matches these choices.
+    </p>
+  } @else {
+    <ol class="rows">
+      @for (row of rows(); track row.key) {
+        <li class="row" [class.active]="row.active">
+          <a
+            class="open"
+            [routerLink]="row.link.commands"
+            [queryParams]="row.link.queryParams"
+            queryParamsHandling="merge"
+            [attr.aria-current]="row.active ? 'true' : null"
+          >
+            <lx-icon [name]="row.icon" [size]="18" />
+            <span class="name">{{ row.name }}</span>
+            <span class="meta lx-muted">{{ row.dataset }} · {{ row.period }}</span>
+          </a>
+          <span class="stats lx-num">
+            <span class="stat">I {{ row.moransI }}</span>
+            <span class="stat">z {{ row.z }}</span>
+            <span class="stat">p {{ row.p }}</span>
+            <span class="stat">n {{ row.n }}</span>
+          </span>
+          @if (row.sensitive) {
+            <span
+              class="sensitive lx-muted"
+              i18n="
+                Tag of a sensitive indicator in the list of most alike neighbours
+                (ADR-0048)@@clusters.list.sensitive"
+              >Sensitive: neutral colours</span
+            >
+          }
+        </li>
+      }
+    </ol>
+    @if (hasMore()) {
+      <button matButton="outlined" type="button" class="more" (click)="showMore()">
+        <lx-icon class="lx-nudge-down" name="expand_more" matButtonIcon />
+        <ng-container
+          i18n="Button that shows more of the list of most alike neighbours@@clusters.list.showMore"
+          >Show more</ng-container
+        >
+      </button>
+    }
+  }
+</section>
