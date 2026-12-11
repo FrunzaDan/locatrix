@@ -124,6 +124,17 @@ describe('VersusPanelComponent', () => {
     expect(text(el)).not.toContain('100 more');
     expect(el.querySelectorAll('lx-source-chip').length).toBeGreaterThan(0);
     expect(el.querySelectorAll('lx-versus-fingerprint .fp-row').length).toBeGreaterThan(0);
+    // A mark opens its value on the dataset's page and, under the pointer, names the place and its value.
+    const mark = el.querySelector<HTMLAnchorElement>('lx-versus-fingerprint .fp-dot.a')!;
+    expect(mark.getAttribute('href')).toMatch(/^\/datasets\/xx-/);
+    mark.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((r) => setTimeout(r));
+    const card = el.querySelector('lx-versus-fingerprint .fp-card');
+    expect(text(card?.querySelector('.place'))).toContain('North:');
+    expect(text(card?.querySelector('.lx-hc-hint'))).toBe('Click to open this value');
+    mark.dispatchEvent(new MouseEvent('mouseleave'));
+    await new Promise((r) => setTimeout(r));
+    expect(el.querySelector('lx-versus-fingerprint .fp-card')).toBeNull();
   });
 
   it('loads the other place’s file only once the tab is shown', async () => {

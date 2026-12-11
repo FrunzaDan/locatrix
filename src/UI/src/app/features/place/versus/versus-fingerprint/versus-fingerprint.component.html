@@ -7,7 +7,8 @@
 </h3>
 <p class="intro" i18n="What the two fingerprints show@@placeVersus.fingerprint.intro">
   Every ranked value of each place, one mark each, by category: further right is better, or higher
-  where neither side is better. The shaded ends are the top and bottom tenth.
+  where neither side is better. The shaded ends are the top and bottom tenth. Point at a mark to see
+  both places' values, click it to open it.
 </p>
 <p class="legend" aria-hidden="true">
   <span class="key"><span class="dot a"></span>{{ nameA() }}</span>
@@ -31,38 +32,82 @@
         <span class="fp-tenth high"></span>
         <span class="fp-mid"></span>
         @for (d of r.a; track d.key; let j = $index) {
-          <span
-            class="dot a"
+          <a
+            class="fp-dot a"
+            tabindex="-1"
+            [class.active]="isActive('a', d)"
             [style.left.%]="d.meter * 100"
             [style.--lx-j]="j"
-            [title]="
-              nameA() +
-              ' · ' +
-              d.view.row.indicator.name +
-              ': ' +
-              d.view.value +
-              ' (' +
-              d.view.period +
-              ')'
-            "
-          ></span>
+            [routerLink]="d.view.indicatorLink.commands"
+            [queryParams]="d.view.indicatorLink.queryParams"
+            [fragment]="d.view.indicatorLink.fragment"
+            (mouseenter)="enter(r, 'a', d)"
+            (mouseleave)="leave(d)"
+          ></a>
         }
         @for (d of r.b; track d.key; let j = $index) {
-          <span
-            class="dot b"
+          <a
+            class="fp-dot b"
+            tabindex="-1"
+            [class.active]="isActive('b', d)"
             [style.left.%]="d.meter * 100"
             [style.--lx-j]="j"
-            [title]="
-              nameB() +
-              ' · ' +
-              d.view.row.indicator.name +
-              ': ' +
-              d.view.value +
-              ' (' +
-              d.view.period +
-              ')'
-            "
-          ></span>
+            [routerLink]="d.view.indicatorLink.commands"
+            [queryParams]="d.view.indicatorLink.queryParams"
+            [fragment]="d.view.indicatorLink.fragment"
+            (mouseenter)="enter(r, 'b', d)"
+            (mouseleave)="leave(d)"
+          ></a>
+        }
+        @if (active(); as h) {
+          @if (h.row === r.id) {
+            <div
+              class="fp-card lx-hover-card"
+              [style.left.%]="h.dot.meter * 100"
+              [style.--fp-shift]="-h.dot.meter * 100 + '%'"
+            >
+              <strong class="lx-hc-title">{{ h.dot.view.row.indicator.name }}</strong>
+              <div class="lx-hc-sub">{{ h.dot.view.row.dataset.title }}</div>
+              <div class="lx-hc-line place">
+                <span class="dot in" [class]="h.side"></span>
+                <span
+                  ><span class="strong">{{ h.side === 'a' ? nameA() : nameB() }}:</span>
+                  <span class="lx-num">{{ h.dot.view.value }}</span> ({{ h.dot.view.period }})</span
+                >
+              </div>
+              @if (h.dot.view.comparison; as cmp) {
+                <div class="lx-hc-line" [class]="cmp.tone">{{ cmp.text }}</div>
+              }
+              @if (h.dot.view.percentile; as words) {
+                <div class="lx-hc-rank">
+                  {{ words }}
+                  @if (h.dot.view.rank) {
+                    ({{ h.dot.view.rank }})
+                  }
+                </div>
+              }
+              @if (h.other; as o) {
+                <div class="lx-hc-line place other">
+                  <span class="dot in" [class]="h.side === 'a' ? 'b' : 'a'"></span>
+                  <span
+                    ><span class="strong">{{ h.side === 'a' ? nameB() : nameA() }}:</span>
+                    <span class="lx-num">{{ o.view.value }}</span> ({{ o.view.period }})
+                    @if (o.view.percentile; as words) {
+                      · {{ words }}
+                    }
+                  </span>
+                </div>
+              }
+              <div
+                class="lx-hc-hint"
+                i18n="
+                  Hint on the card of one mark of two places' fingerprints: a click opens the value
+                  on its dataset's page@@placeVersus.fingerprint.dotHint"
+              >
+                Click to open this value
+              </div>
+            </div>
+          }
         }
       </div>
       <span class="fp-counts" aria-hidden="true">

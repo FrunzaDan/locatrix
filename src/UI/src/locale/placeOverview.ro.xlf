@@ -285,8 +285,8 @@
         <note category="description">What a place&apos;s fingerprint chart shows</note>
       </notes>
       <segment>
-        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to name it; open a category for its values. </source>
-        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea numele; deschideți o categorie pentru valorile ei. </target>
+        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to see its value, click it to open it; open a category for all its values. </source>
+        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea valoarea, faceți clic pe el pentru a o deschide; deschideți o categorie pentru toate valorile ei. </target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.low">
@@ -314,6 +314,15 @@
       <segment>
         <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> ranked values, <ph id="2" equiv="top" disp="t"/> in the top tenth, <ph id="3" equiv="bottom" disp="b"/> in the bottom tenth</source>
         <target><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> valori clasificate, <ph id="2" equiv="top" disp="t"/> în zecimea de sus, <ph id="3" equiv="bottom" disp="b"/> în zecimea de jos</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.fingerprint.dotHint">
+      <notes>
+        <note category="description">Hint on the card of one dot of a place&apos;s fingerprint chart: a click opens the value on its dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source> Click to open this value </source>
+        <target> Faceți clic pentru a deschide această valoare </target>
       </segment>
     </unit>
     <unit id="placeOverview.neighbours.heading">

@@ -104,23 +104,76 @@
     background: var(--lx-text);
   }
 }
-.fp-track .dot {
+// The marks on the track are links with a 14 px target around their 8 px shape, so each is easy to point at.
+.fp-dot {
   position: absolute;
-  margin-left: -4px;
-  opacity: 0.85;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  cursor: pointer;
   animation: vs-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
   animation-delay: calc(min(var(--lx-i, 0), 18) * 30ms + min(var(--lx-j, 0), 40) * 6ms);
-  transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    opacity: 0.85;
+    box-shadow: 0 0 0 1px var(--lx-surface);
+    transition: transform var(--lx-motion-fast) var(--lx-ease-out);
+  }
   &.a {
-    top: 7px;
+    top: 4px;
+    &::before {
+      border-radius: 50%;
+      background: var(--lx-accent);
+    }
   }
   &.b {
-    top: 19px;
+    top: 16px;
+    &::before {
+      border-radius: 1px;
+      background: var(--lx-text);
+    }
   }
-  &:hover {
-    transform: scale(1.9);
-    opacity: 1;
-    z-index: 1;
+  &:hover,
+  &.active {
+    z-index: 2;
+    &::before {
+      transform: scale(1.9);
+      opacity: 1;
+    }
+  }
+}
+// The mark's hover card, above the track; it slides from left-aligned to right-aligned along the track so it stays
+// inside the card at both ends.
+.fp-card {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  transform: translateX(var(--fp-shift, -50%));
+  padding: 8px 10px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-surface);
+  box-shadow: var(--lx-lift-shadow);
+  pointer-events: none;
+  animation: vs-card-in var(--lx-motion-fast) var(--lx-ease-out);
+  .strong {
+    font-weight: 600;
+  }
+  .place {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .other {
+    margin-top: 4px;
+    color: var(--lx-text-secondary);
+  }
+}
+@keyframes vs-card-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes vs-pop {

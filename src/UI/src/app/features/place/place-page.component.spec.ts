@@ -211,6 +211,18 @@ describe('PlacePageComponent', () => {
     expect(fp.map((r) => text(r.querySelector('.fp-name')))).toEqual(['Economy', 'Demographics']);
     expect(fp[0].querySelector('.fp-name')?.getAttribute('href')).toBe('/?tab=economy');
     expect(fp[0].querySelectorAll('.fp-dot')).toHaveLength(1);
+    // Each dot opens its value on the dataset's page and, under the pointer, shows a card naming it.
+    const dot = fp[0].querySelector<HTMLAnchorElement>('.fp-dot');
+    expect(dot?.getAttribute('href')).toBe('/datasets/xx-income#indicator-income');
+    expect(fp[0].querySelector('.fp-card')).toBeNull();
+    dot?.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((r) => setTimeout(r));
+    const card = fp[0].querySelector('.fp-card');
+    expect(text(card?.querySelector('.lx-hc-line'))).toContain('1,200 EUR');
+    expect(text(card?.querySelector('.lx-hc-hint'))).toBe('Click to open this value');
+    dot?.dispatchEvent(new MouseEvent('mouseleave'));
+    await new Promise((r) => setTimeout(r));
+    expect(fp[0].querySelector('.fp-card')).toBeNull();
     // Where it ranks: one key value per category with a position, its category linking to its tab.
     const ranks = [...overview.querySelectorAll('lx-place-rank-plot .row')];
     expect(ranks.map((r) => text(r.querySelector('.name')))).toEqual(['Economy', 'Demographics']);

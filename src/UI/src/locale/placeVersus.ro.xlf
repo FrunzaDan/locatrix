@@ -30,14 +30,22 @@
         <target> Amprente </target>
       </segment>
     </unit>
+    <unit id="placeVersus.fingerprint.dotHint">
+      <notes>
+        <note category="description">Hint on the card of one mark of two places&apos; fingerprints: a click opens the value on its dataset&apos;s page</note>
+      </notes>
+      <segment>
+        <source> Click to open this value </source>
+        <target> Faceți clic pentru a deschide această valoare </target>
+      </segment>
+    </unit>
     <unit id="placeVersus.fingerprint.intro">
       <notes>
         <note category="description">What the two fingerprints show</note>
       </notes>
       <segment>
-        <source> Every ranked value of each place, one mark each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth.
-</source>
-        <target> Fiecare valoare clasificată a fiecărui loc, câte un semn, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. </target>
+        <source> Every ranked value of each place, one mark each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth. Point at a mark to see both places&apos; values, click it to open it. </source>
+        <target> Fiecare valoare clasificată a fiecărui loc, câte un semn, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un semn pentru a vedea valorile ambelor locuri, faceți clic pe el pentru a o deschide. </target>
       </segment>
     </unit>
     <unit id="placeVersus.fingerprint.rowLabel">

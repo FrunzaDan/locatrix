@@ -16,7 +16,7 @@
   >
     Every ranked value of this place, one dot each, by category: further right is better, or higher
     where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to
-    name it; open a category for its values.
+    see its value, click it to open it; open a category for all its values.
   </p>
   <div class="fp-scale" aria-hidden="true">
     <span></span>
@@ -46,14 +46,54 @@
           <span class="fp-tenth high"></span>
           <span class="fp-mid"></span>
           @for (d of r.dots; track d.key; let j = $index) {
-            <span
+            <a
               class="fp-dot"
+              tabindex="-1"
               [class]="d.view.comparison?.tone ?? ''"
+              [class.active]="active()?.key === d.key"
               [style.left.%]="d.meter * 100"
               [style.--lane]="lane(j)"
               [style.--lx-j]="j"
-              [title]="d.view.row.indicator.name + ': ' + d.view.value + ' (' + d.view.period + ')'"
-            ></span>
+              [routerLink]="d.view.indicatorLink.commands"
+              [queryParams]="d.view.indicatorLink.queryParams"
+              [fragment]="d.view.indicatorLink.fragment"
+              (mouseenter)="active.set(d)"
+              (mouseleave)="leave(d)"
+            ></a>
+          }
+          @if (active(); as d) {
+            @if (inRow(r, d)) {
+              <div
+                class="fp-card lx-hover-card"
+                [style.left.%]="d.meter * 100"
+                [style.--fp-shift]="-d.meter * 100 + '%'"
+              >
+                <strong class="lx-hc-title">{{ d.view.row.indicator.name }}</strong>
+                <div class="lx-hc-sub">{{ d.view.row.dataset.title }}</div>
+                <div class="lx-hc-line">
+                  <span class="lx-num strong">{{ d.view.value }}</span> ({{ d.view.period }})
+                </div>
+                @if (d.view.comparison; as cmp) {
+                  <div class="lx-hc-line fp-cmp" [class]="cmp.tone">{{ cmp.text }}</div>
+                }
+                @if (d.view.percentile; as words) {
+                  <div class="lx-hc-rank">
+                    {{ words }}
+                    @if (d.view.rank) {
+                      ({{ d.view.rank }})
+                    }
+                  </div>
+                }
+                <div
+                  class="lx-hc-hint"
+                  i18n="
+                    Hint on the card of one dot of a place's fingerprint chart: a click opens the
+                    value on its dataset's page@@placeOverview.fingerprint.dotHint"
+                >
+                  Click to open this value
+                </div>
+              </div>
+            }
           }
         </div>
         <span class="fp-counts" aria-hidden="true">

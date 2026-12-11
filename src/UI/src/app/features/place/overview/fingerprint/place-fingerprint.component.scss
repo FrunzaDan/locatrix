@@ -105,26 +105,60 @@ h2 {
   background: var(--lx-text-secondary);
   opacity: 0.4;
 }
+// Each dot is a link with a 16 px target around its 8 px mark, so it is easy to point at.
 .fp-dot {
   position: absolute;
   top: calc(50% + var(--lane, 0) * 7px);
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
   color: var(--lx-accent);
-  background: currentColor;
-  opacity: 0.8;
-  box-shadow: 0 0 0 1px var(--lx-surface);
-  transition:
-    transform var(--lx-motion-fast) var(--lx-ease-out),
-    opacity var(--lx-motion-fast) var(--lx-ease-out);
+  cursor: pointer;
   animation: fp-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
   animation-delay: calc(min(var(--lx-i, 0), 18) * 30ms + min(var(--lx-j, 0), 40) * 6ms);
-  &:hover {
-    transform: scale(1.9);
-    opacity: 1;
-    z-index: 1;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+    box-shadow: 0 0 0 1px var(--lx-surface);
+    transition:
+      transform var(--lx-motion-fast) var(--lx-ease-out),
+      opacity var(--lx-motion-fast) var(--lx-ease-out);
+  }
+  &:hover,
+  &.active {
+    z-index: 2;
+    &::before {
+      transform: scale(1.9);
+      opacity: 1;
+    }
+  }
+}
+// The dot's hover card, above the track; it slides from left-aligned to right-aligned along the track so it stays
+// inside the card at both ends.
+.fp-card {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 3;
+  transform: translateX(var(--fp-shift, -50%));
+  padding: 8px 10px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  background: var(--lx-surface);
+  box-shadow: var(--lx-lift-shadow);
+  pointer-events: none;
+  animation: fp-card-in var(--lx-motion-fast) var(--lx-ease-out);
+  .strong {
+    font-weight: 600;
+  }
+}
+@keyframes fp-card-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes fp-pop {
