@@ -7,6 +7,8 @@ import {
   ScaleReference,
   verdictOf,
 } from '../../colour/color-scale';
+import { formatRank } from '../../../core/i18n/format';
+import { HoverCardModel, HoverPosition, shareOf } from '../../hover-card/hover-card';
 import { placeRank, PlaceRank, placeSummary, rankedPlaceIds } from '../map-places';
 import { placeIds } from './map-sources';
 import { isTiled, MapBoundaries } from './map-types';
@@ -27,6 +29,10 @@ export interface PlaceTextInputs {
   readonly valueNote: Signal<string | null>;
   readonly direction: Signal<IndicatorDirection | undefined>;
   readonly placeName: Signal<((id: string) => string | undefined) | null>;
+  /** The card's last line: what a click on a place does (idea 1); null: none. */
+  readonly hoverHint: Signal<string | null>;
+  /** The name of a place's parent ("Cluj"), for the card's second line. */
+  readonly parentName: (id: string) => string | undefined;
 }
 
 /** The words about the places of one map. */
@@ -56,7 +62,56 @@ export class PlaceText {
     return rankedPlaceIds(values, this.inputs.direction());
   });
 
+  /** The lowest and highest measured value (coverage gaps left out), for the card's bar; null for fewer than two. */
+  private readonly extent = computed(() => {
+    const gaps = this.inputs.scale().gap?.ids;
+    const values = [...this.inputs.values()]
+      .filter(([id, v]) => Number.isFinite(v) && !gaps?.has(id))
+      .map(([, v]) => v);
+    return values.length > 1 ? { low: Math.min(...values), high: Math.max(...values) } : null;
+  });
+
   constructor(private readonly inputs: PlaceTextInputs) {}
+
+  /**
+   * The hover card of a place (idea 1): name, parent, the tooltip lines, and, for a ranked value (not sensitive or
+   * categorical, not a bivariate cell, not a coverage gap), where it falls between the lowest and highest shown with
+   * the reference marked, and its rank in words.
+   */
+  card(id: string, featureName?: string): HoverCardModel {
+    const scale = this.inputs.scale();
+    const value = this.inputs.values().get(id);
+    const extent = this.extent();
+    const ranked =
+      !scale.unranked &&
+      !this.inputs.describePlace() &&
+      !scale.gap?.ids.has(id) &&
+      value !== undefined &&
+      extent !== null;
+    const format = this.inputs.format();
+    const reference = scale.reference?.value;
+    const positions: HoverPosition[] =
+      ranked && extent
+        ? [
+            {
+              share: shareOf(value, extent.low, extent.high),
+              reference:
+                reference !== undefined ? shareOf(reference, extent.low, extent.high) : null,
+              low: format(extent.low),
+              high: format(extent.high),
+            },
+          ]
+        : [];
+    const rank = ranked ? this.rankOf(id) : null;
+    return {
+      title: featureName ?? this.nameOf(id),
+      subtitle: this.inputs.parentName(id) ?? null,
+      lines: this.lines(id),
+      positions,
+      rank: rank ? formatRank(rank.rank, rank.of, rank.order) : null,
+      hint: this.inputs.hoverHint(),
+    };
+  }
 
   /** What the tooltip says under a place's name: its value (or both values), flag and better/worse, and the value note. */
   lines(id: string): readonly string[] {

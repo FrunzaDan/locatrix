@@ -95,3 +95,9 @@ li {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+// The place under the map's pointer, or under this pointer (idea 3).
+li.pointed,
+li:hover {
+  background: var(--lx-accent-soft);
+  border-radius: 4px;
+}

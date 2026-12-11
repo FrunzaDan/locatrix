@@ -85,3 +85,19 @@ them and for all places; "Show them on a map" (loads when opened) draws them blu
 colour, and a click on a place adds or removes it. Kept while indicators change, forgotten with the level; not in
 the 3D tab. Off for sensitive X or Y (ADR-0048: places are not singled out across the board, as the residual map
 already rules), with a sentence saying so. Nothing is concluded: medians beside medians, no sentence about them.
+
+## Amendment 2026-12-10: richer hovers (hover cards, legend counts, two-way hover)
+
+Owner: "do 1, 2 and 3" of the hover ideas. (1) One hover card for map places and chart dots
+(`shared/hover-card/`, `.lx-hover-card` in `styles.scss`), built as DOM from text only: name, parent (not the
+country; `PARENT_NAME`, which reaches the geography store only when a card asks), the host's own value lines, a bar
+from the lowest to the highest value shown with the reference ticked, the rank in words, and a hint. Explore's map adds
+a small trend of up to 10 periods from the place's file, appended when it loads. Sensitive, categorical, bivariate and
+coverage-gap values get no bar and no rank; sensitive charts get no bars. (2) Pointing at a legend entry says how many
+places it holds ("8 places here"; none for "No data", as tiled boundaries do not say how many places there are);
+the correlation maps' legends (`lx-swatch-legend`) now bring out their places as `lx-map-legend` already did, and the
+correlation chart's colour key gets one swatch per side of the reference that brings out its dots (ECharts'
+highlight, no redraw; off for sensitive data and on the 3D chart). (3) On Explore, the map, the ranking table and Top
+and bottom share the place pointed at: a row or a bar outlines its place on the map, and a place under the pointer
+marks its row and bar. The table does not scroll to the row (it is paged and would jump under the reader).
+

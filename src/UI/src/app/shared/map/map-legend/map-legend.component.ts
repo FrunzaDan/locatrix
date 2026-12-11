@@ -18,7 +18,7 @@ import {
   Verdict,
   verdictIcon,
 } from '../../colour/color-scale';
-import { LegendEntry } from '../map-motion';
+import { LegendEntry, legendEntryOf } from '../map-motion';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { upperFirst } from '../../analytics/coverage-gaps';
 import { IconName } from '../../../core/config/icons.constants';
@@ -112,6 +112,26 @@ export class MapLegendComponent {
     const focused = this.focused();
     const keys = this.keys();
     return focused && keys.includes(focused) ? focused : keys[0];
+  });
+
+  /**
+   * How many places of the values shown fall in the lit entry (idea 2 of the hover wave): the same match the map's
+   * highlight uses. Null for "No data" (tiled boundaries do not say how many places there are) and when nothing is lit.
+   */
+  protected readonly hotCount = computed<number | null>(() => {
+    const hot = this.hot();
+    if (hot === null || hot === 'noData') {
+      return null;
+    }
+    const scale = this.scale();
+    const gaps = scale.gap?.ids;
+    let count = 0;
+    for (const [id, value] of this.values()) {
+      if (legendEntryOf(scale, value, gaps?.has(id) ?? false) === hot) {
+        count++;
+      }
+    }
+    return count;
   });
 
   protected classKey(c: ColorClass): EntryKey {

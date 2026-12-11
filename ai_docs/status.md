@@ -6,7 +6,7 @@ after wave 22; wave 23 (CESTRIN and SITUR, ADR-0076) and wave 24 (the business s
 are done; the place page tabs (ADR-0078) and UX waves 3–5 (ADR-0079: dataset Overview, category pages, previews,
 search palette, inside maps, side by side, time on the map, phone layout, My places, page transitions) and UX waves
 6–7 (ADR-0080: among all places, what changed, swipe map, breaks and gaps on every series, Find places, share card
-and `/embed/chart`) are done, then Explore's top and bottom chart, saved views and picking out places on the correlation chart (ADR-0080 amendments); nothing is running.
+and `/embed/chart`) are done, then Explore's top and bottom chart, saved views, picking out places on the correlation chart and richer hovers (hover cards, legend counts, two-way hover; ADR-0080 amendments); nothing is running.
 
 ## Snapshot
 

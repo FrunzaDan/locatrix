@@ -1,0 +1,35 @@
+<ul class="legend" [attr.aria-label]="label()">
+  @for (entry of entries(); track entry.label; let at = $index) {
+    <li
+      tabindex="0"
+      [class.hot]="hot() === at"
+      (mouseenter)="enter(at)"
+      (mouseleave)="leave()"
+      (focus)="enter(at)"
+      (blur)="leave()"
+    >
+      <span class="swatch" [style.background]="entry.color" aria-hidden="true"></span>
+      {{ entry.label }}
+    </li>
+  }
+</ul>
+@if (hotCount(); as count) {
+  <p class="count" data-legend-count>
+    <ng-container
+      i18n="
+        Under a map legend while one of its entries is pointed at or focused; count is how many
+        places of the map fall in it@@hoverCard.legend.count"
+      >{count, plural, =1 {1 place here} other {{{count}} places here}}</ng-container
+    >
+  </p>
+} @else if (hotCount() === 0) {
+  <p
+    class="count"
+    data-legend-count
+    i18n="
+      Under a map legend while an entry with no place in it is pointed
+      at@@hoverCard.legend.countNone"
+  >
+    No place here
+  </p>
+}

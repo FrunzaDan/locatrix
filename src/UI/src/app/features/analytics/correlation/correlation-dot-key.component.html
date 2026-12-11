@@ -75,4 +75,16 @@
       }}). Green is better, yellow about the same, red worse; the darker, the further from it.
     </p>
   }
+  @if (groups().length > 1) {
+    <lx-swatch-legend
+      class="groups"
+      [row]="true"
+      [entries]="groups()"
+      label="Dot colours"
+      i18n-label="
+        Accessible name of the swatches under the correlation chart, one per side of the
+        reference@@hoverCard.dotKey.label"
+      (hovered)="focusGroup($event)"
+    />
+  }
 }

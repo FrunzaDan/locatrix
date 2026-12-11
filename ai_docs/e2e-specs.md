@@ -67,6 +67,8 @@ history. How the suite runs, its tiers and conventions: [e2e-tests](e2e-tests.md
   is most of the rest, 0.3 s on a real GPU).
 - 2026-12-10 (top and bottom, saved views): `explore-top-bottom` (two lists of 5, moves after Next period, axe,
   link to the place) and `saved-views` (save on Explore, dashboard list, axe, reopen, shared link in a new context);
+  `hover-cards` (Explore's card with bar, rank, trend and hint; legend counts; a bar marks its county; the
+  correlation key's sides add up to the counties on the chart; the trend map's legend by keyboard, axe);
   `correlation-linked` (highest fifth, a box over the whole chart, the map, axe, a map click picks a county; off for
   sensitive).
 - 2026-12-10 (after UX waves 6–7): map pages wait until no request starts for 2 s (`quiet`; God's Eye measured

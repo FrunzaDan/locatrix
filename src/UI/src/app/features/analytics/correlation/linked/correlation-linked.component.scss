@@ -75,24 +75,8 @@ h3 {
   }
 }
 .legend {
-  list-style: none;
+  display: block;
   margin: 8px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-}
-.swatch {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid var(--lx-border);
 }
 .map {
   display: block;

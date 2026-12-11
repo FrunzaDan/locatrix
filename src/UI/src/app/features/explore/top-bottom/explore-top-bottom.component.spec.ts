@@ -68,4 +68,17 @@ describe('ExploreTopBottomComponent', () => {
     const { el } = await render([5]);
     expect(el.querySelector('section')).toBeNull();
   });
+
+  it('says which bar is pointed at, and marks the place the map points at (hover wave, idea 3)', async () => {
+    const { fixture, el } = await render([1, 2, 3]);
+    const said: (string | null)[] = [];
+    fixture.componentInstance.hovered.subscribe((id) => said.push(id));
+    fixture.componentRef.setInput('hoveredId', 'XX2');
+    await fixture.whenStable();
+    const bar = (id: string) => el.querySelector<HTMLElement>(`[data-bar="${id}"]`)!;
+    expect(bar('XX2').classList).toContain('pointed');
+    bar('XX0').dispatchEvent(new MouseEvent('mouseenter'));
+    bar('XX0').dispatchEvent(new MouseEvent('mouseleave'));
+    expect(said).toEqual(['XX0', null]);
+  });
 });

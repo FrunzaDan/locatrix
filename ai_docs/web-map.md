@@ -12,6 +12,10 @@ The MapLibre choropleth map, its levels, basemap, tiled boundaries, overlays and
 
 ## How it works
 
+- Hover (2026-12-10, ADR-0080 amendment): `place-text` `card()` → `shared/hover-card` (bar, rank, parent via
+  `PARENT_NAME`, hint `hoverHint`, trend `hoverTrend`, added async); `map-hover` `MapHoverLink`: `placeHovered` out,
+  `hoverPlace` in (outlined while the pointer is off the map). Legend entries count their places; `lx-swatch-legend`.
+
 - Legend (wave 15): category labels, notes under the title, no strip for categorical indicators. Line chart: `LineSeries.band`
   is a stacked area named like its line, "Shaded band: <label>" under the chart.
 - Level roles (`shared/map/map-levels.ts`, ADR-0035): the two finest boundary levels are the drill-down pair (`coarse`,

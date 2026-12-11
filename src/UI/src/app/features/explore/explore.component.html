@@ -156,6 +156,10 @@
           [outlineWidth]="isFine() ? 0.4 : 1"
           [ariaLabel]="mapLabel()"
           (entitySelected)="selectEntity($event)"
+          [hoverPlace]="hoveredPlace()"
+          [hoverTrend]="hoverTrend()"
+          [hoverHint]="hoverHint"
+          (placeHovered)="hoveredPlace.set($event)"
           (placeRequested)="selectFromTable($event)"
           (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
         />
@@ -323,6 +327,8 @@
   [rankOrder]="rankOrder()"
   [format]="formatFn()"
   [placesNoun]="placesNoun()"
+  [hoveredId]="hoveredPlace()"
+  (hovered)="hoveredPlace.set($event)"
 />
 
 <section
@@ -341,6 +347,8 @@
         class="lx-enter-fade"
         [placeLinks]="true"
         [rows]="rankingRows()"
+        [hoveredId]="hoveredPlace()"
+        (rowHovered)="hoveredPlace.set($event)"
         [rankOrder]="rankOrder()"
         [unit]="unit()"
         [decimals]="decimals()"

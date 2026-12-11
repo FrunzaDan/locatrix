@@ -56,7 +56,15 @@
     <h3>{{ heading }}</h3>
     <ol [attr.data-list]="name">
       @for (b of bars; track b.id) {
-        <li [attr.data-bar]="b.id" [attr.data-share]="b.share">
+        <li
+          [attr.data-bar]="b.id"
+          [attr.data-share]="b.share"
+          [class.pointed]="b.id === hoveredId()"
+          (mouseenter)="hovered.emit(b.id)"
+          (mouseleave)="hovered.emit(null)"
+          (focusin)="hovered.emit(b.id)"
+          (focusout)="hovered.emit(null)"
+        >
           <span class="rank">{{ formatRank(b.rank) }}</span>
           <a class="name" [routerLink]="placeLink(b.id).commands" [lxPlacePreview]="b.id">{{
             b.name

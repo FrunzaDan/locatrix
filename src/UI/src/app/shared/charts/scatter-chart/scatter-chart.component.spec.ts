@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
+import { PARENT_NAME } from '../../hover-card/parent-name';
 import {
   identityLine,
   MOVE_MS,
@@ -40,7 +41,10 @@ const AXIS = { label: 'A', unit: '', decimals: 0 };
 
 function render(points: ScatterPoint[], inputs: Record<string, unknown> = {}): ChartOption {
   TestBed.configureTestingModule({
-    providers: [provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) })],
+    providers: [
+      provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
+      { provide: PARENT_NAME, useValue: (id: string) => (id === 'b' ? 'Sibiu' : undefined) },
+    ],
   });
   const fixture = TestBed.createComponent(ScatterChartComponent);
   fixture.componentRef.setInput('points', points);
@@ -114,9 +118,10 @@ describe('ScatterChartComponent', () => {
     const data = option.series[0].data as ScatterDatum[];
     expect(data.map((d) => d.symbolSize)).toEqual([30, 10]);
     expect(data[1].itemStyle?.borderType).toBe('dashed');
-    expect(option.tooltip.formatter({ data: { ...data[1], name: 'B' } })).toContain(
-      '<br>Population, published: 1 in 2020',
-    );
+    const card = option.tooltip.formatter({ data: { ...data[1], name: 'B' } });
+    expect(card).toContain('Population, published: 1 in 2020');
+    // The hover card (hover wave, idea 1): the parent's name under the title.
+    expect(card).toContain('Sibiu');
   });
 
   it('keys each dot by its place, so a new case moves every place from its old position to its new one', () => {

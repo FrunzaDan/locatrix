@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { IndicatorOption } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import {
@@ -37,6 +37,7 @@ import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
 import { CorrelationExamples } from './correlation-examples.service';
 import { CorrelationReading } from './correlation-reading.service';
+import { DotGroup, dotGroups } from './correlation-dot-groups';
 
 /** Everything the 2D chart draws (held while the next case loads). */
 export interface ChartFrame {
@@ -167,12 +168,39 @@ export class CorrelationChart {
     };
   });
 
+  /** The scale that colours the dots against the reference; null when they are not rated. */
+  private readonly ratingScale = computed(() => {
+    const rating = this.bubbleRating();
+    return rating
+      ? referenceScale(
+          this.data.points().map((p) => (rating.axis === 'x' ? p.x : p.y)),
+          rating.reference,
+        )
+      : null;
+  });
+
+  /** The dots by the side of the reference their colour says, for the key's swatches (hover wave, idea 2). */
+  readonly dotGroups = computed<DotGroup[]>(() => {
+    const rating = this.bubbleRating();
+    const scale = this.ratingScale();
+    return rating && scale
+      ? dotGroups(
+          this.data.points().map((p) => ({ id: p.id, value: rating.axis === 'x' ? p.x : p.y })),
+          scale,
+          rating.reference,
+        )
+      : [];
+  });
+
+  /** The dots brought out while the reader points at a swatch of the key; null when none. */
+  readonly focusIds = signal<readonly string[] | null>(null);
+
   /** The points as drawn: rating colour and its words, size, and the inputs of computed values in the tooltip. */
   readonly chartPoints = computed<CorrelationPoint[]>(() => {
     const points = this.data.points();
     const rating = this.bubbleRating();
     const ratedValue = (p: CorrelationPoint) => (rating?.axis === 'x' ? p.x : p.y);
-    const scale = rating ? referenceScale(points.map(ratedValue), rating.reference) : null;
+    const scale = this.ratingScale();
     const size = this.sizeKey();
     const sizeValues = this.data.sizeValues();
     const sizeOption = this.data.sizeOption();

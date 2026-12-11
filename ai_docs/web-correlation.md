@@ -58,6 +58,9 @@ downloads: [web-analytics](web-analytics.md).
   the chart (`lx-scatter-chart` `boxing`/`boxed`, own overlay + `convertToPixel`; Shift adds), above/below the trend
   (`residualsFromTrend`), highest fifth on X/Y; `selected` fades the other dots; names A–Z, medians picked vs all; a
   map on demand (blue/grey), a click toggles a place. Kept across indicators, reset by the level; off for sensitive.
+- Hover (2026-12-10): dots show the shared hover card (two bars, `positions` off for sensitive); the colour key's
+  sides (`dotGroups`, by colour class verdict) bring out their dots via `lx-scatter-chart` `focus`; the residual and
+  linked maps' legends (`lx-swatch-legend`) dim the other places and count theirs.
 - Wave 19 (Q): theme `hard-questions` („Întrebări dificile”, icon `help` via `THEME_OWN_ICONS`), 11 examples (7 2D, 4 3D
   with a control as Z: money vs need, doctors vs age, hospital distance vs infant mortality, old cars, domestic
   violence, turnout vs transfers, exams vs GDP and pupils per teacher); pointed titles, each with a "places, not

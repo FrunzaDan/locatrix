@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "hoverCard" area (ADR-0026, ai_docs/i18n.md): ids start with "hoverCard.". Hover cards, legend counts and two-way hover (hover wave, 2026-12-10). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="hoverCard.explore.hint">
+      <notes>
+        <note category="description">Last line of a place&apos;s hover card on Explore&apos;s map</note>
+      </notes>
+      <segment>
+        <source>Click for its details</source>
+        <target>Clic pentru detalii</target>
+      </segment>
+    </unit>
+    <unit id="hoverCard.legend.count">
+      <notes>
+        <note category="description">Under a map legend while one of its entries is pointed at or focused; count is how many
+        places of the map fall in it</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {1 place here} other {<ph id="0" equiv="INTERPOLATION"/> places here}}</source>
+        <target>{VAR_PLURAL, plural, =1 {un loc aici} few {<ph id="0" equiv="INTERPOLATION"/> locuri aici} other {<ph id="0" equiv="INTERPOLATION"/> de locuri aici}}</target>
+      </segment>
+    </unit>
+    <unit id="hoverCard.legend.countNone">
+      <notes>
+        <note category="description">Under a map legend while an entry with no place in it is pointed at</note>
+      </notes>
+      <segment>
+        <source> No place here </source>
+        <target> Niciun loc aici </target>
+      </segment>
+    </unit>
+    <unit id="hoverCard.dotKey.label">
+      <notes>
+        <note category="description">Accessible name of the swatches under the correlation chart, one per side of the
+        reference</note>
+      </notes>
+      <segment>
+        <source>Dot colours</source>
+        <target>Culorile punctelor</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

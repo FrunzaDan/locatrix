@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -28,6 +36,11 @@ import type { LinearFit } from '../../../shared/analytics/stats';
 import { lowerFirst } from '../../../core/i18n/text';
 import type { AxisSpec } from '../../../shared/charts/scatter-chart/scatter-chart.component';
 import { ChoroplethMapComponent } from '../../../shared/map/choropleth-map/choropleth-map.component';
+import { MapHighlight } from '../../../shared/map/map-highlight';
+import {
+  SwatchEntry,
+  SwatchLegendComponent,
+} from '../../../shared/map/swatch-legend/swatch-legend.component';
 import type {
   MapBoundaries,
   MapTileBoundaries,
@@ -58,6 +71,7 @@ import {
     MatButton,
     RouterLink,
     SourceAttributionComponent,
+    SwatchLegendComponent,
   ],
   templateUrl: './correlation-residuals.component.html',
   styleUrl: './correlation-residuals.component.scss',
@@ -122,16 +136,29 @@ export class CorrelationResidualsComponent {
   private readonly places = computed(() => this.geography.atLevel(this.level()));
 
   /** The legend: each class with places, in words, and "no value" when a place of the level has none. */
-  protected readonly legend = computed(() => {
+  /** The legend entry pointed at: the map dims its other places. */
+  protected readonly highlight = signal<MapHighlight>(null);
+  protected hoverEntry(at: number | null): void {
+    this.highlight.set(at === null ? null : (this.legend()[at]?.highlight ?? null));
+  }
+  protected readonly legend = computed((): (SwatchEntry & { highlight: MapHighlight })[] => {
     const scale = this.scaleOf();
     if (!scale) {
       return [];
     }
     const theme = this.theme();
-    const entries = scale.classes.map((c) => ({
-      color: themedColor(c.color, theme),
-      label: residualClassLabel(c),
-    }));
+    const counts = new Map<number, number>();
+    for (const i of this.mapValues().values()) {
+      counts.set(i, (counts.get(i) ?? 0) + 1);
+    }
+    const entries: (SwatchEntry & { highlight: MapHighlight })[] = scale.classes.map(
+      (c, index) => ({
+        color: themedColor(c.color, theme),
+        label: residualClassLabel(c),
+        highlight: { kind: 'class', index },
+        count: counts.get(index) ?? 0,
+      }),
+    );
     const missing = this.places().filter((p) => !this.byId().has(p.id)).length;
     return missing > 0 && this.hasBoundaries()
       ? [
@@ -139,6 +166,8 @@ export class CorrelationResidualsComponent {
           {
             color: themedColor(scale.noDataColor, theme),
             label: $localize`:Legend entry of the residual map for places without both values@@residuals.panel.noValue:No value for both indicators`,
+            highlight: { kind: 'noData' } as const,
+            count: missing,
           },
         ]
       : entries;

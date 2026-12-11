@@ -23,5 +23,6 @@ export class CorrelationChart2dComponent {
   protected readonly link = inject(CorrelationLink);
   protected readonly chartFrame = this.chart.chartFrame;
   protected readonly holding = this.chart.holding;
+  protected readonly focusIds = this.chart.focusIds;
   protected readonly imageFooter = inject(CorrelationExport).imageFooter;
 }

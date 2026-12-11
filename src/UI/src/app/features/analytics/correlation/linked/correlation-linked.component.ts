@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
@@ -14,6 +14,11 @@ import { themedColor } from '../../../../core/theme/palette';
 import { ColorScale } from '../../../../shared/colour/color-scale';
 import { mapAttribution } from '../../../../shared/map/attribution';
 import { ChoroplethMapComponent } from '../../../../shared/map/choropleth-map/choropleth-map.component';
+import { MapHighlight } from '../../../../shared/map/map-highlight';
+import {
+  SwatchEntry,
+  SwatchLegendComponent,
+} from '../../../../shared/map/swatch-legend/swatch-legend.component';
 import type {
   MapBoundaries,
   MapTileBoundaries,
@@ -41,7 +46,14 @@ const NOT_PICKED = CHART_INK.axis;
 @Component({
   selector: 'lx-correlation-linked',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChoroplethMapComponent, IconComponent, MatButton, PlacePreviewDirective, RouterLink],
+  imports: [
+    ChoroplethMapComponent,
+    IconComponent,
+    MatButton,
+    PlacePreviewDirective,
+    RouterLink,
+    SwatchLegendComponent,
+  ],
   templateUrl: './correlation-linked.component.html',
   styleUrl: './correlation-linked.component.scss',
   host: { '(document:keydown.escape)': 'link.boxing.set(false)' },
@@ -133,20 +145,33 @@ export class CorrelationLinkedComponent {
       value === undefined ? CHART_INK.noData : value === 1 ? PICKED : NOT_PICKED,
     unranked: true,
   };
-  protected readonly legend = computed(() => {
+  /** The legend entry pointed at: the map dims its other places. */
+  protected readonly highlight = signal<MapHighlight>(null);
+  protected hoverEntry(at: number | null): void {
+    this.highlight.set(at === null ? null : (this.legend()[at]?.highlight ?? null));
+  }
+  protected readonly legend = computed((): (SwatchEntry & { highlight: MapHighlight })[] => {
     const theme = this.theme();
+    const picked = this.link.selected().size;
+    const onChart = this.data.points().length;
     return [
       {
         color: themedColor(PICKED, theme),
         label: $localize`:Legend entry of the linked map for the places picked out on the chart@@linkedMap.legend.picked:Picked out`,
+        highlight: { kind: 'class', index: 1 },
+        count: picked,
       },
       {
         color: themedColor(NOT_PICKED, theme),
         label: $localize`:Legend entry of the linked map for the places on the chart not picked out@@linkedMap.legend.notPicked:On the chart, not picked out`,
+        highlight: { kind: 'class', index: 0 },
+        count: Math.max(0, onChart - picked),
       },
       {
         color: themedColor(CHART_INK.noData, theme),
         label: $localize`:Legend entry of the linked map for places without both values@@linkedMap.legend.noValue:No value for both indicators`,
+        highlight: { kind: 'noData' },
+        count: null,
       },
     ];
   });

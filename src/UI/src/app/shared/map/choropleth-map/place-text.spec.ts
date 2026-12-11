@@ -1,4 +1,14 @@
-import { valueTooltipLines } from './place-text';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { PlaceText, valueTooltipLines } from './place-text';
+import {
+  ColorScale,
+  quantileScale,
+  referenceScale,
+  sensitiveScale,
+} from '../../colour/color-scale';
+import { IndicatorDirection } from '../../../interfaces/catalog';
+import type { MapBoundaries } from './map-types';
 
 describe('map tooltip text', () => {
   const format = (v: number) => `${v.toLocaleString('en-GB')} people`;
@@ -17,5 +27,59 @@ describe('map tooltip text', () => {
     expect(value).toBe('100 people (estimated)');
     expect(verdict).toContain('Testland');
     expect(verdict).toContain('(300 people)');
+  });
+});
+
+describe('the hover card of a map place (hover wave, idea 1)', () => {
+  const values = new Map([
+    ['a', 100],
+    ['b', 200],
+    ['c', 300],
+  ]);
+  function textOf(
+    scale: ColorScale,
+    describePlace: ((id: string) => readonly string[]) | null = null,
+  ) {
+    return TestBed.runInInjectionContext(
+      () =>
+        new PlaceText({
+          boundaries: signal<MapBoundaries | undefined>(undefined),
+          values: signal(values),
+          scale: signal(scale),
+          format: signal((v: number) => `${v} people`),
+          describePlace: signal(describePlace),
+          flagOf: signal(null),
+          valueNote: signal(null),
+          direction: signal<IndicatorDirection | undefined>('higher-is-better'),
+          placeName: signal((id: string) => id.toUpperCase()),
+          hoverHint: signal('Click for its details'),
+          parentName: (id: string) => (id === 'b' ? 'Sibiu' : undefined),
+        }),
+    );
+  }
+
+  it('sets the value between the lowest and highest, with the reference and the rank', () => {
+    const scale = referenceScale([100, 200, 300], {
+      value: 150,
+      label: 'Testland',
+      direction: 'higher-is-better',
+    });
+    const card = textOf(scale).card('b');
+    expect(card.title).toBe('B');
+    expect(card.subtitle).toBe('Sibiu');
+    expect(card.positions).toEqual([
+      { share: 0.5, reference: 0.25, low: '100 people', high: '300 people' },
+    ]);
+    expect(card.rank).toContain('2');
+    expect(card.hint).toBe('Click for its details');
+  });
+
+  it('gives no bar and no rank to sensitive values or bivariate cells', () => {
+    const sensitive = sensitiveScale([100, 200, 300]);
+    expect(textOf(sensitive).card('b').positions).toEqual([]);
+    expect(textOf(sensitive).card('b').rank).toBeNull();
+    const cells = textOf(quantileScale([100, 200, 300]), () => ['cell']);
+    expect(cells.card('b').positions).toEqual([]);
+    expect(cells.card('b').rank).toBeNull();
   });
 });

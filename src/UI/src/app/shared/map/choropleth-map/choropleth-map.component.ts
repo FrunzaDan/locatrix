@@ -29,13 +29,15 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 import { BoundaryOverlay } from './boundary-overlay';
 import { FeatureLayers } from './feature-layers';
-import { currentBounds, currentView, fitBox, flyToView, roundedPosition } from './map-camera';
+import { currentBounds, currentView, fitBox, flyToView } from './map-camera';
 import { mapImage, pulseRing } from './map-export';
 import { MapKeyboard } from './map-keyboard';
+import { PARENT_NAME } from '../../hover-card/parent-name';
+import { MapHoverLink, reportPointer } from './map-hover';
 import { drawingMode, MapSelection, mapPopup, registerPointer, unlessDrawing } from './map-pointer';
 import { addControls, applyFallbackTheme, createMap, fallbackStyle } from './map-setup';
 import { followPartner } from './map-partner';
-import { MapSpots } from './map-spots';
+import { HoverTrendOf, MapSpots } from './map-spots';
 import {
   FitPadding,
   MapBoundaries,
@@ -202,6 +204,16 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly resetRequested = output<void>();
   /** A map sharing this one's camera both ways (Explore's swipe map, `map-partner.ts`); null: none. */
   readonly cameraPartner = input<ChoroplethMapComponent | null>(null);
+  /** A place pointed at outside the map (a row, a bar: idea 3), outlined unless the pointer is on the map. */
+  readonly hoverPlace = input<string | null>(null);
+  /** The hover card's last line, what a click on a place does ("Click to open"); null: none (idea 1). */
+  readonly hoverHint = input<string | null>(null);
+  /** A place's recent trend for its hover card, from the page (the place's file); null: no trend. */
+  readonly hoverTrend = input<HoverTrendOf | null>(null);
+  /** The card's second line: the place's parent, unless that is the country (idea 1). */
+  readonly parentName = inject(PARENT_NAME);
+  /** The place under the pointer as it changes (null when it leaves every place), for the page to light its row. */
+  readonly placeHovered = output<string | null>();
 
   private readonly mapNumber = nextMapId++;
   protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
@@ -254,7 +266,14 @@ export class ChoroplethMapComponent implements ImageTarget {
     selectedFeature: this.selectedFeature,
     theme: this.theme,
   });
-  private readonly spots = new MapSpots(this.places, this.features, this.text);
+  private readonly spots = new MapSpots(
+    this.places,
+    this.features,
+    this.text,
+    this.hoverTrend,
+    this.values,
+  );
+  private readonly hoverLink = new MapHoverLink(this.places, (id) => this.placeHovered.emit(id));
   /** While drawing, nothing is selected from the map (a click is `mapClicked`; Enter and Space do nothing). */
   private readonly selected: MapSelection = unlessDrawing(this.drawing, {
     feature: (pick) => this.featureSelected.emit(pick),
@@ -332,7 +351,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         this.boundsChanged.emit(currentBounds(map));
       });
       map.once('load', () => this.boundsChanged.emit(currentBounds(map)));
-      this.reportPointer(map);
+      reportPointer(map, (position) => this.pointerMoved.emit(position));
       // A still cannot follow the camera: a move ends the cross-fade at once.
       map.on('movestart', () => this.places.endFade());
       map.on('error', (event) => this.onError(map, event));
@@ -355,6 +374,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         clicked: (position) => this.mapClicked.emit(position),
       });
       this.keyboard.register(map, popup);
+      this.hoverLink.register(map, (point) => this.spots.placeAt(map, point), this.hoverPlace);
       this.map = map;
       this.created.set(map);
 
@@ -365,6 +385,9 @@ export class ChoroplethMapComponent implements ImageTarget {
         map.remove();
       });
     });
+
+    // A place pointed at outside the map is outlined as if hovered, unless the pointer is on a place of the map.
+    effect(() => this.hoverLink.follow(this.created(), this.hoverPlace()));
 
     // Re-sync whenever any input changes.
     effect(() => {
@@ -436,10 +459,6 @@ export class ChoroplethMapComponent implements ImageTarget {
   }
 
   /**
-   * Moves the camera to a [minLon, minLat, maxLon, maxLat] box; returns false before the map exists. With `minZoom`,
-   * a box that would need less zoom is centred at that zoom instead (a God's Eye scene drawn at the finer level).
-   */
-  /**
    * Puts a position at the centre at once, keeping zoom, pitch and bearing (wave B: the camera following a scheduled
    * vehicle while the clock plays, called each frame, or once a second under reduced motion). False before the map.
    */
@@ -460,6 +479,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     return this.map ? this.spots.settledPlace(this.map, position) : Promise.resolve(undefined);
   }
 
+  /** Moves the camera to a [minLon, minLat, maxLon, maxLat] box (`fitBox` in map-camera.ts); false before the map. */
   fitBox(
     bounds: readonly [number, number, number, number],
     padding: number | FitPadding = 48,
@@ -521,27 +541,6 @@ export class ChoroplethMapComponent implements ImageTarget {
    * A map error: a feature layer's or a boundary archive's tiles that could not be read are reported to the page (not
    * only in the console); an unreachable basemap (no SLA, risk R-06) falls back to boundaries-only rendering.
    */
-  /** `pointerMoved`: the mouse position at most once per animation frame, null when it leaves the map. */
-  private reportPointer(map: MapLibreMap): void {
-    let frame: number | null = null;
-    let last: MapPosition | null = null;
-    map.on('mousemove', (e) => {
-      last = roundedPosition(e.lngLat.lng, e.lngLat.lat);
-      frame ??= requestAnimationFrame(() => {
-        frame = null;
-        this.pointerMoved.emit(last);
-      });
-    });
-    map.on('mouseout', () => {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-        frame = null;
-      }
-      last = null;
-      this.pointerMoved.emit(null);
-    });
-  }
-
   private onError(map: MapLibreMap, event: unknown): void {
     // Source errors carry the source id (MapLibre adds it to the event object at runtime).
     const sourceId = (event as { sourceId?: unknown }).sourceId;

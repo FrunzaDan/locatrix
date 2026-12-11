@@ -18,6 +18,8 @@
     [logX]="f.logX"
     [logY]="f.logY"
     [selected]="link.selectedIds()"
+    [focus]="focusIds()"
+    [positions]="!link.sensitive()"
     [boxing]="link.allowed() && link.boxing()"
     (boxed)="link.boxed($event.ids, $event.add)"
   />

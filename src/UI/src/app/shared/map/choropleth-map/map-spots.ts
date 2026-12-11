@@ -2,6 +2,7 @@ import { Map as MapLibreMap } from 'maplibre-gl';
 import { opensCard } from '../line-layer';
 import { placeSummary } from '../map-places';
 import { FeatureHit, FeatureLayers } from './feature-layers';
+import { appendTrend, HoverTrend, renderHoverCard } from '../../hover-card/hover-card';
 import { MapFeaturePick } from './map-types';
 import { PlaceLayers } from './place-layers';
 import { PlaceText } from './place-text';
@@ -18,12 +19,20 @@ export interface MapSpot {
   readonly key: string;
 }
 
+/** A place's trend for its hover card (idea 1): the page's, from the place's file; null when it has none. */
+export type HoverTrendOf = (id: string) => Promise<HoverTrend | null> | null;
+
 /** Looks up what is at a screen point of one map. */
 export class MapSpots {
+  /** The last spot built, kept while the pointer stays on it so its card (and the trend it waits for) stays. */
+  private last: { key: string; values: unknown; spot: MapSpot } | null = null;
+
   constructor(
     private readonly places: PlaceLayers,
     private readonly features: FeatureLayers,
     private readonly text: PlaceText,
+    private readonly trendOf: () => HoverTrendOf | null = () => null,
+    private readonly values: () => unknown = () => null,
   ) {}
 
   /** The tooltip at a screen point: the top-most feature-layer feature and/or the place under it. */
@@ -31,7 +40,12 @@ export class MapSpots {
     const hit = this.features.featureAt(map, point);
     const place = this.places.featureAt(map, point);
     if (!hit && !place) {
+      this.last = null;
       return null;
+    }
+    if (!hit && place) {
+      const id = String(place.properties?.['id'] ?? place.id);
+      return this.placeCard(id, place.properties?.['name'] as string | undefined);
     }
     const element = document.createElement('div');
     const said: string[] = [];
@@ -52,6 +66,29 @@ export class MapSpots {
       key += `|${placeId}`;
     }
     return { element, text: said.join(' '), key };
+  }
+
+  /** A place alone under the point: its hover card, kept while the pointer stays and the values do not change. */
+  private placeCard(id: string, featureName: string | undefined): MapSpot {
+    const key = `|${id}`;
+    const values = this.values();
+    if (this.last?.key === key && this.last.values === values) {
+      return this.last.spot;
+    }
+    const card = this.text.card(id, featureName);
+    const element = renderHoverCard(card);
+    const spot = {
+      element,
+      text: placeSummary(card.title, card.lines, this.text.rankOf(id)),
+      key,
+    };
+    this.last = { key, values, spot };
+    void this.trendOf()?.(id)?.then((trend) => {
+      if (trend) {
+        appendTrend(element, trend);
+      }
+    });
+    return spot;
   }
 
   /** The top-most feature at a screen point when it opens a card (points and lines, unless `noCard`); else null. */

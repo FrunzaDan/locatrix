@@ -39,19 +39,14 @@
       @if (residuals()) {
         @if (hasBoundaries()) {
           <div class="map-block">
-            <ul
+            <lx-swatch-legend
               class="legend"
-              aria-label="Map colours"
-              i18n-aria-label="
+              [entries]="legend()"
+              label="Map colours"
+              i18n-label="
                 Accessible name of the legend of the residual map@@residuals.panel.legendLabel"
-            >
-              @for (entry of legend(); track entry.label) {
-                <li>
-                  <span class="swatch" [style.background]="entry.color" aria-hidden="true"></span>
-                  {{ entry.label }}
-                </li>
-              }
-            </ul>
+              (hovered)="hoverEntry($event)"
+            />
             @if (boundariesFailed()) {
               <p
                 class="lx-muted"
@@ -72,6 +67,7 @@
                   [bbox]="bbox()"
                   [basemapStyle]="null"
                   [showLegend]="false"
+                  [highlight]="highlight()"
                   [describePlace]="describePlace()"
                   [placeName]="placeName"
                   [attribution]="attribution()"

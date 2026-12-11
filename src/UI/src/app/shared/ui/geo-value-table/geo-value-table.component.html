@@ -241,7 +241,12 @@
       *matRowDef="let row; columns: columns()"
       [class.selected]="row.id === selectedId()"
       [class.clickable]="selectable()"
+      [class.pointed]="row.id === hoveredId()"
       (click)="selectable() && rowSelected.emit(row.id)"
+      (mouseenter)="rowHovered.emit(row.id)"
+      (mouseleave)="rowHovered.emit(null)"
+      (focusin)="rowHovered.emit(row.id)"
+      (focusout)="rowHovered.emit(null)"
     ></tr>
     <tr class="mat-mdc-row" *matNoDataRow>
       <td

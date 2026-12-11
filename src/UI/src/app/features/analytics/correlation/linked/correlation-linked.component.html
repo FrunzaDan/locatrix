@@ -138,18 +138,14 @@
           <lx-icon name="expand_more" class="chevron" [size]="16" />
         </summary>
         @if (link.mapOpen()) {
-          <ul
+          <lx-swatch-legend
             class="legend"
-            aria-label="Map colours"
-            i18n-aria-label="Accessible name of the linked map's legend@@linkedMap.legend.label"
-          >
-            @for (entry of legend(); track entry.label) {
-              <li>
-                <span class="swatch" [style.background]="entry.color" aria-hidden="true"></span>
-                {{ entry.label }}
-              </li>
-            }
-          </ul>
+            [entries]="legend()"
+            [row]="true"
+            label="Map colours"
+            i18n-label="Accessible name of the linked map's legend@@linkedMap.legend.label"
+            (hovered)="hoverEntry($event)"
+          />
           <p
             class="hint lx-muted"
             i18n="Under the linked map: clicking a place adds or removes it@@linkedMap.mapHint"
@@ -176,6 +172,7 @@
                 [bbox]="bbox()"
                 [basemapStyle]="null"
                 [showLegend]="false"
+                [highlight]="highlight()"
                 [describePlace]="describePlace()"
                 [placeName]="placeName"
                 [attribution]="attribution()"

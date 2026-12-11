@@ -165,6 +165,26 @@ describe('MapLegendComponent hover and focus (classHover)', () => {
     expect(items()[0].classList).not.toContain('hot');
   });
 
+  it('says how many places of the map fall in the entry pointed at (hover wave, idea 2)', async () => {
+    const scale = quantileScale([1, 2, 3, 4, 5, 6]);
+    const { fixture, el, items } = await render(scale);
+    const values = new Map([1, 2, 3, 4, 5, 6].map((v) => [`p${v}`, v]));
+    fixture.componentRef.setInput('values', values);
+    await fixture.whenStable();
+    const count = () => el.querySelector('[data-legend-count]')?.textContent?.trim();
+    expect(count()).toBeUndefined();
+    items()[0].dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    const inFirst = [...values.values()].filter(
+      (v) => scale.colorFor(v) === scale.classes[0].color,
+    ).length;
+    expect(count()).toBe(inFirst === 1 ? '1 place here' : `${inFirst} places here`);
+    // "No data": tiled boundaries do not say how many places have none, so no count.
+    items().at(-1)!.dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    expect(count()).toBeUndefined();
+  });
+
   it('says "no data" and the coverage gaps too', async () => {
     const scale = withCoverageGaps(quantileScale([1, 3, 5]), {
       measured: new Map(),

@@ -154,6 +154,10 @@ export class GeoValueTableComponent {
   readonly traits = input<TraitsOf | null>(null);
 
   readonly rowSelected = output<string>();
+  /** The place whose row is under the pointer or holds focus (null when it leaves): the page outlines it on its map. */
+  readonly rowHovered = output<string | null>();
+  /** The place under the map's pointer: its row is lit, if it is on the page shown (idea 3). */
+  readonly hoveredId = input<string | null>(null);
 
   /** Whether the rows are ranked at all (ADR-0048). */
   protected readonly ranked = computed(() => {

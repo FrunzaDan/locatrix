@@ -9,6 +9,7 @@ import {
   Injector,
   input,
   linkedSignal,
+  output,
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -51,6 +52,10 @@ export class ExploreTopBottomComponent {
   readonly format = input.required<(v: number) => string>();
   /** The places' noun, plural ("Counties"). */
   readonly placesNoun = input('');
+  /** The place under the map's pointer: its bar is lit (idea 3). */
+  readonly hoveredId = input<string | null>(null);
+  /** The place whose bar is under the pointer or holds focus; null when it leaves. */
+  readonly hovered = output<string | null>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

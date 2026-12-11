@@ -86,6 +86,25 @@ describe('GeoValueTableComponent', () => {
     }
   });
 
+  it('says which row is pointed at, and marks the row the map points at (hover wave, idea 3)', async () => {
+    const fixture = TestBed.createComponent(GeoValueTableComponent);
+    fixture.componentRef.setInput('rows', rows);
+    fixture.componentRef.setInput('unit', 'persons');
+    fixture.componentRef.setInput('exportName', 'population');
+    fixture.componentRef.setInput('hoveredId', 'XX3');
+    const said: (string | null)[] = [];
+    fixture.componentInstance.rowHovered.subscribe((id) => said.push(id));
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const row = (name: string) =>
+      [...el.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes(name))!;
+    expect(row('West').classList).toContain('pointed');
+    expect(row('North').classList).not.toContain('pointed');
+    row('North').dispatchEvent(new MouseEvent('mouseenter'));
+    row('North').dispatchEvent(new MouseEvent('mouseleave'));
+    expect(said).toEqual(['XX1', null]);
+  });
+
   describe('with a sensitive or categorical indicator (ADR-0048)', () => {
     const party = {
       sensitivity: 'civic' as const,

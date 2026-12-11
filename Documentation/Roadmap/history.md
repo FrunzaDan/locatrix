@@ -586,3 +586,14 @@ everywhere", transition animations), then "a bit more info on the overview", the
   place. Off for sensitive data. Box drawn by our own overlay (ECharts' brush resets on each redraw).
 - Checks: `./build-test.sh --skip-e2e` .NET 2229/2229, web 315 files / 2183 tests, initial bundle 713.97 kB (no
   change); browser tests desktop 302 passed, 2 skipped, timing 27/27 (new spec `correlation-linked`). Choices assumed: roadmap O25.
+
+## Richer hovers (2026-12-10, ADR-0080 amendment)
+
+- Owner: "do 1, 2 and 3". One hover card for map places and chart dots (parent, value lines, a bar between the lowest
+  and highest with the reference, rank, hint; a trend on Explore's map); legend entries count their places and the
+  correlation legends and colour key bring out their places or dots; on Explore the map, the ranking table and Top
+  and bottom point at each other. No scroll to the row (the table is paged).
+- Checks: `./build-test.sh --skip-e2e` .NET 2229/2229, web 321 files / 2202 tests, translations complete, initial
+  bundle 715.54 kB (+1.57 kB: the card's global styles); browser tests desktop 304 passed, 2 skipped, 1 failed
+  (`shell-nav` back to top on About, passed alone with the new `hover-cards` spec, 9/9), timing 27/27. Choices: O26.
+

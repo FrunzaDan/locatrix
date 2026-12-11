@@ -50,25 +50,7 @@
   overflow: hidden;
 }
 .legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.legend li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  line-height: 1.3;
-}
-.swatch {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid var(--lx-border);
+  display: block;
 }
 .notes {
   margin: 10px 0 0;

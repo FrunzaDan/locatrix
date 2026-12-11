@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -47,6 +48,11 @@ import { ExploreWords } from './explore-words.service';
 import { ExploreSwipe } from './swipe/explore-swipe.service';
 import { SwipeBarComponent } from './swipe/swipe-bar.component';
 import { SwipeMapComponent } from './swipe/swipe-map.component';
+import { firstValueFrom } from 'rxjs';
+import { PlaceStore } from '../../core/stores/place-store.service';
+import { isCategorical } from '../../shared/indicators/indicator-traits';
+import type { HoverTrendOf } from '../../shared/map/choropleth-map/map-spots';
+import { placeTrend } from './explore-hover';
 import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.component';
 
 /**
@@ -226,6 +232,22 @@ export class ExploreComponent {
           .join(', ')
       : '';
   });
+  /** A place's recent trend on its hover card, from its place file (idea 1); none for a categorical indicator. */
+  protected readonly hoverTrend = computed<HoverTrendOf | null>(() => {
+    const o = this.option();
+    const level = this.mapLevel();
+    if (!o || !level || isCategorical(o.indicator)) {
+      return null;
+    }
+    return (id) =>
+      firstValueFrom(this.placeFiles.place(level, id)).then((f) =>
+        placeTrend(f, o.dataset.id, o.indicator.id),
+      );
+  });
+  protected readonly hoverHint = $localize`:Last line of a place's hover card on Explore's map@@hoverCard.explore.hint:Click for its details`;
+  private readonly placeFiles = inject(PlaceStore);
+  /** The place pointed at on the map, in the ranking table or in Top and bottom: lit in all three (idea 3). */
+  protected readonly hoveredPlace = signal<string | null>(null);
   /** What the top and bottom chart ranks: its moves are only counted while this stays (idea 7). */
   protected readonly rankingKey = computed(
     () => `${this.indicatorKey() ?? ''}|${this.mapLevel() ?? ''}|${this.viewed()?.label ?? ''}`,

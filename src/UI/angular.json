@@ -123,7 +123,8 @@
               "src/locale/linkedMap.ro.xlf",
               "src/locale/seriesBreaks.ro.xlf",
               "src/locale/placeFinder.ro.xlf",
-              "src/locale/shareCard.ro.xlf"
+              "src/locale/shareCard.ro.xlf",
+              "src/locale/hoverCard.ro.xlf"
             ]
           }
         }

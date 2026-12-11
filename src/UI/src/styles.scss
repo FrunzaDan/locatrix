@@ -232,6 +232,87 @@ a {
   }
 }
 
+/* The hover card of map places and chart dots (idea 1, `shared/hover-card/hover-card.ts`). */
+.lx-hover-card {
+  min-width: 180px;
+  max-width: 260px;
+  font-family: var(--lx-font);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--lx-text);
+  white-space: normal;
+  .lx-hc-title {
+    display: block;
+    font-size: 13px;
+  }
+  .lx-hc-sub,
+  .lx-hc-ends,
+  .lx-hc-pos-label,
+  .lx-hc-trend span,
+  .lx-hc-hint {
+    color: var(--lx-text-secondary);
+    font-size: 11px;
+  }
+  .lx-hc-sub {
+    margin-bottom: 4px;
+  }
+  .lx-hc-pos {
+    margin-top: 6px;
+  }
+  .lx-hc-bar {
+    position: relative;
+    height: 6px;
+    margin: 3px 0 2px;
+    border-radius: 3px;
+    background: var(--lx-track);
+  }
+  .lx-hc-mark,
+  .lx-hc-ref {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .lx-hc-mark {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--lx-text);
+    border: 2px solid var(--lx-surface);
+  }
+  // The reference (the country's value): a thin tick, never a colour that says better or worse.
+  .lx-hc-ref {
+    width: 2px;
+    height: 12px;
+    background: var(--lx-text-secondary);
+  }
+  .lx-hc-ends {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lx-hc-rank {
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .lx-hc-trend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    path {
+      fill: none;
+      stroke: var(--lx-accent);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
+  }
+  .lx-hc-hint {
+    margin-top: 6px;
+    padding-top: 4px;
+    border-top: 1px solid var(--lx-border);
+  }
+}
+
 /*
  * MapLibre's controls, credits and popups follow the theme on screen (its stylesheet is light only): dark buttons with
  * inverted icons, credits in the secondary ink (6.4:1 on their dark backing), popups on the surface.

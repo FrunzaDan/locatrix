@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -13,6 +14,8 @@ import { chartSnapshot, ImageSnapshot, ImageTarget } from '../../export/image-cr
 import { formatAxisNumber, formatValue } from '../../../core/i18n/format';
 import { categoricalColor, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { HoverCardModel, hoverCardHtml, shareOf } from '../../hover-card/hover-card';
+import { PARENT_NAME } from '../../hover-card/parent-name';
 import type { LinearFit } from '../../analytics/stats';
 import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
 
@@ -89,10 +92,40 @@ export class ScatterChartComponent implements ImageTarget {
    * Empty or null: no dot is picked out.
    */
   readonly selected = input<readonly string[] | null>(null);
+  /**
+   * The hover card shows where each value falls among the plotted ones (idea 1). Off for sensitive data (ADR-0048), whose
+   * places are not set against each other in words.
+   */
+  readonly positions = input(true);
+  /**
+   * Ids of the dots to bring out for a moment, as when the reader points at a colour of the chart's key (hover wave,
+   * idea 2): those dots are emphasised and the others fade, with ECharts' own highlight, so nothing is redrawn. Null:
+   * none.
+   */
+  readonly focus = input<readonly string[] | null>(null);
   /** Dragging on the chart draws a box that selects the dots inside it (tooltips are off meanwhile). */
   readonly boxing = input(false);
   /** The places inside a box drawn on the chart; `add` when Shift was held. */
   readonly boxed = output<{ readonly ids: readonly string[]; readonly add: boolean }>();
+
+  constructor() {
+    effect(() => {
+      const chart = this.chart();
+      const focus = this.focus();
+      const points = this.points();
+      if (!chart) {
+        return;
+      }
+      chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+      if (focus && focus.length > 0) {
+        const wanted = new Set(focus);
+        const dataIndex = points.flatMap((p, i) => (wanted.has(p.id) ? [i] : []));
+        if (dataIndex.length > 0) {
+          chart.dispatchAction({ type: 'highlight', seriesIndex: 0, dataIndex });
+        }
+      }
+    });
+  }
 
   /** The box being drawn, in the chart's pixels. */
   protected readonly box = signal<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -107,6 +140,38 @@ export class ScatterChartComponent implements ImageTarget {
         }
       : null;
   });
+
+  private readonly parentName = inject(PARENT_NAME);
+
+  /** A dot's hover card: name, parent, both values, the extra lines, and where each value falls among the plotted. */
+  private cardOf(
+    d: { id: string; name: string; value: [number, number]; note?: string; details?: string[] },
+    x: AxisSpec,
+    y: AxisSpec,
+    extents: PlottedExtents | null,
+  ): HoverCardModel {
+    const fx = (v: number) => formatValue(v, x.unit, x.decimals);
+    const fy = (v: number) => formatValue(v, y.unit, y.decimals);
+    const bar = (label: string, v: number, e: Extent, f: (v: number) => string) => ({
+      label,
+      share: shareOf(e.log ? Math.log10(v) : v, e.at(e.low), e.at(e.high)),
+      low: f(e.low),
+      high: f(e.high),
+    });
+    return {
+      title: d.name,
+      subtitle: this.parentName(d.id) ?? null,
+      lines: [
+        `${x.label}: ${fx(d.value[0])}`,
+        `${y.label}: ${fy(d.value[1])}`,
+        ...(d.details ?? []),
+        ...(d.note ? [d.note] : []),
+      ],
+      positions: extents
+        ? [bar(x.label, d.value[0], extents.x, fx), bar(y.label, d.value[1], extents.y, fy)]
+        : [],
+    };
+  }
 
   protected boxStart(event: PointerEvent): void {
     const at = this.local(event);
@@ -173,6 +238,7 @@ export class ScatterChartComponent implements ImageTarget {
     const trend = this.trend();
     const logX = this.logX();
     const logY = this.logY();
+    const positions = this.positions() ? plottedExtents(points, logX, logY) : null;
     // The trend is a straight line in the plotted values: its ends are taken there and drawn back in data values.
     const xs = points.map((p) => (logX ? Math.log10(p.x) : p.x));
     const unplot = (v: number, log: boolean) => (log ? 10 ** v : v);
@@ -222,13 +288,16 @@ export class ScatterChartComponent implements ImageTarget {
       tooltip: {
         ...chrome.tooltipBase,
         trigger: 'item',
+        // The hover card (idea 1): built from text nodes, so its HTML is already escaped.
         formatter: (p: {
-          data: { name: string; value: [number, number]; note?: string; details?: string[] };
-        }) =>
-          `<strong>${escapeHtml(p.data.name)}</strong><br>${escapeHtml(x.label)}: ${formatValue(p.data.value[0], x.unit, x.decimals)}` +
-          `<br>${escapeHtml(y.label)}: ${formatValue(p.data.value[1], y.unit, y.decimals)}` +
-          (p.data.details ?? []).map((d) => `<br>${escapeHtml(d)}`).join('') +
-          (p.data.note ? `<br>${escapeHtml(p.data.note)}` : ''),
+          data: {
+            id: string;
+            name: string;
+            value: [number, number];
+            note?: string;
+            details?: string[];
+          };
+        }) => hoverCardHtml(this.cardOf(p.data, x, y, positions)),
       },
       xAxis: {
         ...chrome.valueAxisBase,
@@ -357,9 +426,41 @@ export const MOVE_MS = 700;
 /** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
 const LOG_AXIS = { type: 'log', logBase: 10 };
 
-function escapeHtml(text: string): string {
-  return text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
-  );
+/** The lowest and highest plotted value of an axis; on a log axis the bar is spaced by log10, as the axis is. */
+interface Extent {
+  readonly low: number;
+  readonly high: number;
+  readonly log: boolean;
+  at(v: number): number;
+}
+interface PlottedExtents {
+  readonly x: Extent;
+  readonly y: Extent;
+}
+
+/** Both axes' extents over the plotted points; null for fewer than two. */
+export function plottedExtents(
+  points: readonly { readonly x: number; readonly y: number }[],
+  logX: boolean,
+  logY: boolean,
+): PlottedExtents | null {
+  if (points.length < 2) {
+    return null;
+  }
+  const extent = (values: number[], log: boolean): Extent => ({
+    low: Math.min(...values),
+    high: Math.max(...values),
+    log,
+    at: (v) => (log ? Math.log10(v) : v),
+  });
+  return {
+    x: extent(
+      points.map((p) => p.x),
+      logX,
+    ),
+    y: extent(
+      points.map((p) => p.y),
+      logY,
+    ),
+  };
 }
