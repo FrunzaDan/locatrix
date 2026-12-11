@@ -40,7 +40,7 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
         var catalog = new PublishedCatalog(
             PublishedCatalog.CurrentSchemaVersion, context.BuildTime,
             packs.Select(pack => CountryEntry(context, pack)).ToList(),
-            ArtifactPublisher.Sources,
+            [.. ArtifactPublisher.Sources.Select(s => context.SourceImages.TryGetValue(s.Id, out var images) ? s with { Icon = images.Icon, Logo = images.Logo, LogoLight = images.LogoLight ? true : null } : s)],
             datasets.OrderBy(d => d.Category, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).ToList(),
             overlays.Count == 0 ? null : overlays.OrderBy(o => o.Category, StringComparer.Ordinal).ThenBy(o => o.Id, StringComparer.Ordinal).ToList(),
             CountryPacks.Published(CountryPacks.Categories(packs),

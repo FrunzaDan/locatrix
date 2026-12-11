@@ -89,3 +89,4 @@ each module is in `ai_docs/modules.md`. There is no ADR-0067.
 | [0082](0082-icons-everywhere-in-two-tables.md) | Icons beside words everywhere, in two tables | Proposed |
 | [0083](0083-records-behind-counts.md) | The records behind a count, one click away | Proposed |
 | [0084](0084-every-value-has-details.md) | Every value opens its details, its source table and, for counts, which ones | Proposed |
+| [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a contour for white ones | Proposed |

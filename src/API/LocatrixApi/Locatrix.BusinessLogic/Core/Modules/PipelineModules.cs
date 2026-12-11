@@ -31,6 +31,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 using Locatrix.BusinessLogic.Products.Checks;
 using Locatrix.BusinessLogic.Products.Content;
 using Locatrix.BusinessLogic.Products.Links;
+using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
@@ -83,6 +84,7 @@ public static class PipelineModules
         new InpModule(),
         new LinksModule(),
         new LocalBudgetsModule(),
+        new LogosModule(),
         new MdlpaModule(),
         new MfModule(),
         new MipeModule(),

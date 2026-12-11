@@ -17,5 +17,6 @@
     "CKAN package_show on 2026-12-06: license_id CC-BY-4.0, license_title \"Creative Commons Attribution 4.0\" (re-checked on every build): reuse, also commercial, with attribution. Organisation: Ministerul Mediului, Apelor și Pădurilor; metadata_modified 2026-03-24.",
     "The page states: \"Acest set de date reprezintă versiunea oficială a datelor privind drumurile principale din România administrate de CNAIR S.A., Consiliul Județean Timiș, Consiliul Județean Bihor și Primăria Voluntari, pentru care au fost realizate hărți strategice de zgomot aferente etapei a IV-a (termen 30 iunie 2022)\" and \"Utilizatorii au obligația de a indica în mod clar orice modificări aduse datelor și nu trebuie să creeze impresia că seturile de date modificate reprezintă informații oficiale.\" Hence the attribution names the changes (CRS conversion, simplification) and says it is not the official version. \"Setul de date se actualizează în 2027.\"",
     "File MajorRoadSource299_outsideagg.gpkg, 3,715,072 bytes (resource created 2025-02-05); one feature table MajorRoadSource, 299 LINESTRING rows in EPSG:3035, gpkg_contents last_change 2024-04-12, inspireId_versionId 2024. No person fields. Wave 20b, agent D3."
-  ]
+  ],
+  "logo": { "from": "https://mmediu.ro/" }
 }

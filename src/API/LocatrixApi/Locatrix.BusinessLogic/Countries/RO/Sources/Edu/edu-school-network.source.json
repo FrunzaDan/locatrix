@@ -10,5 +10,6 @@
     "url": "https://creativecommons.org/licenses/by/4.0/",
     "commercialUse": "allowed"
   },
-  "attribution": "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)"
+  "attribution": "Source: Ministry of Education, school network, via data.gov.ro (CC BY 4.0)",
+  "logo": { "from": "https://www.edu.ro/" }
 }

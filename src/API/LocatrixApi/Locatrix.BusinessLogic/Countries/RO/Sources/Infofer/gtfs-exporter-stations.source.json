@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "The station positions of the data.gov.ro GTFS exporter by Vasile Coțovanu (file cfr.webgis.ro/stops.geojson, the coordinates its gtfs-out/stops.txt is written from), MIT licence: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\" with \"The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software\" (LICENSE, \"Copyright (c) 2007-2025 Vasile Coțovanu\" for that folder; read 2026-12-04). The README asks: \"Please link back to this page if you are using this utility or the generated files in your projects\", so the attribution links to the repository. How the positions were made is not documented."
-  ]
+  ],
+  "logo": { "none": "A person's project on a code host: its picture there is the person's, and Locatrix shows no one's photo." }
 }

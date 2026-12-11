@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "CNAS's quarterly counts of clinical-specialty doctors under contract in outpatient specialty care, per county health insurance house (package date-statistice-cnas), CC BY 4.0 (verified 2026-12-03; re-checked on every build)."
-  ]
+  ],
+  "logo": { "from": "https://cnas.ro/" }
 }

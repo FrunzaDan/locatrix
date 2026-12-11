@@ -14,5 +14,6 @@
   "checked": "2026-12-09",
   "comments": [
     "The packages situatii_financiare_2008 … situatii_financiare_2018 (organisation mfp): CKAN license_id \"uk-ogl\", license_title \"OGL-ROU-1.0\", license_url https://data.gov.ro/pages/licence (verified 2026-12-09 with package_show; re-checked on every build). Commercial use allowed; the packages give no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for mdlpa-local-budgets-ogl). Files of 2011–2018 that MF republished in the CC BY 2020 and 2021 packages are read from those (source mf-statements)."
-  ]
+  ],
+  "logo": { "from": "https://mfinante.gov.ro/ro/web/site" }
 }

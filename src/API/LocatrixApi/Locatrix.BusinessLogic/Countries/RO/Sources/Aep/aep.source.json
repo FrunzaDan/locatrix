@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "AEP's 2020 election packages on data.gov.ro (locals of 27 September 2020, parliament of 6 December 2020): CKAN licence \"Creative Commons Attribution 4.0\" (CC-BY-4.0, package_search checked 2026-12-04; re-checked on every build). CC BY 4.0 allows commercial use with attribution."
-  ]
+  ],
+  "logo": { "from": "https://prezenta.roaep.ro/" }
 }

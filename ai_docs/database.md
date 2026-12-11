@@ -20,7 +20,7 @@ version and SHA-256; `tools/data/pack.sh`, `fetch.sh`). PostgreSQL + PostGIS arr
   A large point overlay: latest year in GeoJSON, every year in PMTiles (ADR-0045).
 - Also: `places/` ([place-files](place-files.md)), `checks.json` ([two-source-checks](two-source-checks.md)),
   `links.json`, `twins/`, `content/`, `representation/<CC>.json`, `timetables/<CC>.json`, `transit/<CC>/`,
-  `search/<CC>/features.json`, `changelog.json` (ADR-0034), `build-report.json`, `build-inputs.json` (ADR-0038,
+  `search/<CC>/features.json`, `logos/<hash>.<ext>` (publishers' images, ADR-0085), `changelog.json` (ADR-0034), `build-report.json`, `build-inputs.json` (ADR-0038,
   fingerprint inputs; never read by the app).
 - `licence` (ADR-0018) on a dataset or overlay: its own licence (ODbL for OSM-derived data); absent = each source's.
 - Credits (ADR-0025): every data file carries `attribution`, `licence?`, `sources`, `contents`, `disclaimer` before

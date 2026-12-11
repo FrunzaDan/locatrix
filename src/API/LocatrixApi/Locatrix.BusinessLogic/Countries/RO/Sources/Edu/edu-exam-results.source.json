@@ -13,5 +13,6 @@
   "attribution": "Source: Ministry of Education, Evaluarea Națională and Bacalaureat results, via data.gov.ro (CC BY 4.0)",
   "comments": [
     "Results of the national exams (Evaluarea Națională after grade 8, Bacalaureat sessions 1 and 2) published yearly by the Ministry of Education on data.gov.ro: one pseudonymised record per candidate. This entry covers the packages under CC BY 4.0 (2018–2026 and some earlier ones); those under OGL-ROU-1.0 are edu-exam-results-ogl. The builder reads each package's licence from CKAN. Only aggregates are published, with values from fewer than 10 candidates withheld (ADR-0020)."
-  ]
+  ],
+  "logo": { "from": "https://www.edu.ro/" }
 }

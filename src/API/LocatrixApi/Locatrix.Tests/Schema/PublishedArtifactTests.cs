@@ -41,6 +41,8 @@ public partial class PublishedArtifactTests
         _ when ContentExamplesPath().IsMatch(relative) => ArtifactSchemas.ContentExamplesFile,
         _ when ContentPath().IsMatch(relative) => ArtifactSchemas.ContentFile,
         _ when relative.EndsWith(".pmtiles", StringComparison.Ordinal) => null,
+        // Publishers' images (ADR-0085): not JSON; LogoImage checked each before it was published.
+        _ when relative.StartsWith("logos/", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
         _ when BoundariesPath().IsMatch(relative) => ArtifactSchemas.Boundaries,

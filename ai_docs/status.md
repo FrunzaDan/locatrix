@@ -18,7 +18,12 @@ Current state only. Done work: `Documentation/Roadmap/history.md`; next and owne
 
 ## Last verified
 
-2026-12-11, after the details wave ([value-details](value-details.md), ADR-0084; [items](items.md) split per county):
+2026-12-11, after publishers' logos (ADR-0085, `Products/Logos`): `./build-test.sh --skip-e2e` passed (.NET 2462; web
+341 files / 2312 tests; i18n 2741/2741; e2e skipped, **no browser check**; initial bundle 709.49 kB). 90 of 96
+sources have an icon or logo (98 files, 3.8 MB); 25 logos drawn with a contour; build report 2 `logo.unavailable`
+(ANPM does not resolve), 4 `logo.none`.
+
+Before that, 2026-12-11, after the details wave ([value-details](value-details.md), ADR-0084; [items](items.md) split per county):
 `./build-test.sh --skip-e2e` passed (.NET 2412; web 339 files / 2306 tests; i18n 2741/2741; e2e skipped, **no browser
 check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 files (99.7 MB, largest 1.64 MB);
 844 indicators link their source table; 189 counts say "totals only", 12 with a related list. Build report: 0
@@ -27,10 +32,6 @@ check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 fi
 Before that, 2026-12-11, after the "which ones?" wave ([items](items.md), ADR-0083): `./build-test.sh --skip-e2e` passed (.NET
 2348; web 337 files / 2293 tests; i18n 2705/2705; e2e skipped, **no browser check**; initial bundle 708.44 kB). 20
 datasets publish `items.json` (209,184 records, 43.6 MB, loaded on click); build report 0 `items.mismatch`.
-
-Before that, 2026-12-11, after the Compare page (`/compare`, [web-compare](web-compare.md)): `./build-test.sh` passed (.NET 2240;
-web 332 files / 2267 tests; i18n 2671/2671; e2e smoke + affected and timing passed, `layout-overflow` with the Compare
-page; initial bundle 708.15 kB, over the 695 kB warning).
 
 ## Known issues
 
@@ -59,6 +60,8 @@ page; initial bundle 708.15 kB, over the 695 kB warning).
   `place-overview.component.scss` 7.84 kB (6 kB budget warning); 72 of 148 units have no plural forms by design
   (symbols, rates, shares, "million …"; ro "milioane lei" would need catalog rewording); Romanian unit forms await
   the native review (O1).
+- Logos (ADR-0085): not yet seen in a browser; ANPM has none until www.anpm.ro resolves; a logo a site changes is
+  picked up only with `--force --refresh`.
 - Icons wave: not yet seen in a browser (heading icons, nudges, lazy icon chunk timing); `shell.component.scss`
   8.60 kB (6 kB budget warning).
 - Hosting: no host chosen (O8); `E2E_BASE_URL` untested.

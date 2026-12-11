@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "RO-ADAPT climate projections per UAT, county and development region (Administrația Națională de Meteorologie and the RO-ADAPT consortium; https://www.roadapt.ro, yearly CSV tables under /data/table/csv/{uat,jud,reg}/, files of 2023-09-18). Licence as the publisher's page states it (https://www.roadapt.ro/despre-licenta.php?lang=ro, read 2026-12-04): \"Datele publicate pe platforma RO-ADAPT sunt disponibile pentru utilizare/reutilizare sub termenii licenței Creative Commons Attribution 4.0\"; CC BY 4.0 allows commercial use with attribution. Terms (despre-termeni.php): a disclaimer of liability only. Wave 15 R."
-  ]
+  ],
+  "logo": { "from": "https://www.meteoromania.ro/" }
 }

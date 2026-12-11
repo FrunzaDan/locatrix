@@ -13,5 +13,6 @@
   "attribution": "Flood zones: IGSU, natural risk zones, via data.gov.ro (CC BY 4.0)",
   "comments": [
     "IGSU's natural risk zones (RORISK schemas extended to INSPIRE), one Esri FileGDB read by Locatrix's own reader (ADR-0017). Licence CC BY 4.0 as stated on the data.gov.ro package, checked on every build."
-  ]
+  ],
+  "logo": { "from": "https://igsu.ro/" }
 }

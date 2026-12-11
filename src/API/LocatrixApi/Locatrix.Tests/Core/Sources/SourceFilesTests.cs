@@ -115,7 +115,25 @@ public class SourceFilesTests
     {
         AssertShape(Schema.Value, typeof(SourceFile));
         AssertShape(Schema.Value["properties"]!["licence"]!.AsObject(), typeof(SourceLicenceFile));
+        AssertShape(Schema.Value["properties"]!["logo"]!.AsObject(), typeof(SourceLogoFile));
     }
+
+    [Fact]
+    public void A_logo_hint_is_carried_in_memory_and_not_published()
+    {
+        var json = Valid.Replace("\"checked\"", "\"logo\": { \"from\": \"https://example.org/\" },\n  \"checked\"", StringComparison.Ordinal);
+        var source = Assert.Single(SourceFiles.Load([(Path, json)]));
+        Assert.Equal(new SourceLogoHint(From: "https://example.org/"), source.LogoHint);
+        Assert.DoesNotContain("logoHint", JsonSerializer.Serialize(source, JsonSerializerOptions.Web), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("{ \"from\": \"https://example.org/\", \"none\": \"why\" }", "exactly one")]
+    [InlineData("{ }", "exactly one")]
+    [InlineData("{ \"image\": \"http://example.org/logo.png\" }", "logo.image")]
+    [InlineData("{ \"none\": \" \" }", "logo.none")]
+    public void A_bad_logo_hint_is_rejected(string logo, string expected) =>
+        Assert.Contains(expected, Rejects(Valid.Replace("\"checked\"", $"\"logo\": {logo},\n  \"checked\"", StringComparison.Ordinal)).Message, StringComparison.Ordinal);
 
     [Fact]
     public void The_schema_allows_the_commercial_use_values_the_loader_allows() =>

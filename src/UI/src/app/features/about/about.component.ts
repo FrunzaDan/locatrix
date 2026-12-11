@@ -45,6 +45,7 @@ import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-di
 import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
+import { SourceLogoComponent } from '../../shared/ui/source-logo/source-logo.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 
@@ -75,6 +76,7 @@ const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that 
     PageHeaderComponent,
     StatusTagComponent,
     ViewStateComponent,
+    SourceLogoComponent,
   ],
   templateUrl: './about.component.html',
   styleUrl: './about.component.scss',

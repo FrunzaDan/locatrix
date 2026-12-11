@@ -14,11 +14,13 @@ export const basemap = {
 /**
  * A language route to the other language's dev server. When that server is not running (the default `./run.sh` starts
  * one language), the proxy answers a small page that says so, instead of Vite's empty 502. Development only.
+ * The target is `localhost`, not 127.0.0.1: `ng serve` binds `localhost`, which Node resolves to IPv6 ::1 on macOS,
+ * so 127.0.0.1 is refused even while the other server runs.
  */
 export function otherLanguage(path, port, backPath, otherName) {
   return {
     [path]: {
-      target: `http://127.0.0.1:${port}`,
+      target: `http://localhost:${port}`,
       configure: (proxy) => {
         proxy.on('error', (_error, _request, response) => {
           if (!response || typeof response.writeHead !== 'function' || response.headersSent) {

@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "DRPCIV's registered vehicle fleet (\"parc auto\") on data.gov.ro, package parc-auto-romania: one package under OGL-ROU-1.0 (CKAN uk-ogl, verified 2026-12-03 with package_show; the builder re-checks it on every build). Commercial use allowed; the package gives no attribution text, so section C1 of the licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for anofm-ogl)."
-  ]
+  ],
+  "logo": { "from": "https://dgpci.mai.gov.ro/" }
 }

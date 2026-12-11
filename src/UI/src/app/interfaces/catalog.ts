@@ -297,6 +297,12 @@ export interface SourceInfo {
   readonly url: string;
   readonly licence: Licence;
   readonly attribution: string;
+  /** The publisher's small square icon, a path under the data folder (ADR-0085); absent when none was found. */
+  readonly icon?: string;
+  /** The publisher's logo, a path under the data folder (ADR-0085); absent when none was found. */
+  readonly logo?: string;
+  /** True when much of the logo is light on transparency: drawn with a thin dark contour on light pages (ADR-0085). */
+  readonly logoLight?: boolean;
 }
 
 /**

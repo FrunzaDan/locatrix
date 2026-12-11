@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "ANCPI's monthly \"Volumul datelor imobilelor gestionate la nivel de UAT\" (land properties, registered area, UAT area and apartments per UAT) on data.gov.ro, organisation ancpi: the packages of 2019 on are under CC BY 4.0 (CKAN license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\", license_url https://creativecommons.org/licenses/by/4.0/; the package pages' \"schema:license\" gives the same URL; checked 2026-12-04). Commercial use allowed. The 2016–2018 packages are under OGL-ROU-1.0: ancpi-cadastre-ogl. The builder reads each package's licence from CKAN. ANCPI published no month after February 2024 there (checked 2026-12-04 by package_search: 14 packages, the latest modified 2024-02-22)."
-  ]
+  ],
+  "logo": { "from": "https://www.ancpi.ro/" }
 }

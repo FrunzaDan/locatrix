@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "ANMCS's yearly lists of hospitals and their accreditation status (packages acreditarea-unitatilor-sanitare-YYYY, organisation autoritatea-nationala-de-managament-al-calitatii-in-sanatate), CC BY 4.0 for 2020–2025 (verified 2026-12-04; the builder reads each package's licence from CKAN). The 2018 list is anmcs-accreditation-ogl."
-  ]
+  ],
+  "logo": { "from": "https://anmcs.gov.ro/" }
 }

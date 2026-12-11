@@ -227,13 +227,41 @@ public static class RankingMode
     public const string Decline = "decline";
 }
 
+/// <param name="Icon">
+/// The publisher's square icon (its site's favicon or touch icon) as the pipeline fetched it, a path from the data root
+/// (<c>logos/&lt;sha&gt;.&lt;ext&gt;</c>, ADR-0085); absent when none was found. Shown only to identify the publisher.
+/// </param>
+/// <param name="Logo">
+/// The publisher's logo as its own site or portal page shows it (a header image, its structured-data or <c>og:logo</c>
+/// image, a portal's uploaded organisation image), a path like <see cref="Icon"/>; absent when none was found.
+/// </param>
+/// <param name="LogoLight">
+/// True when much of the <see cref="Logo"/>'s outline is light on transparency (made for a dark header, ADR-0085): the
+/// app draws it with a thin dark contour on light pages. Absent otherwise.
+/// </param>
+/// <param name="LogoHint">
+/// In memory only: where the pipeline looks for the publisher's logo (the source file's <c>logo</c>); null to look on
+/// the source's <see cref="Url"/>.
+/// </param>
 public sealed record SourceInfo(
     string Id,
     string Name,
     string Publisher,
     string Url,
     Licence Licence,
-    string Attribution);
+    string Attribution,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Logo = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? LogoLight = null,
+    [property: JsonIgnore] SourceLogoHint? LogoHint = null);
+
+/// <summary>
+/// Where the pipeline looks for a publisher's logo (ADR-0085): exactly one member is set. <see cref="From"/> is the
+/// publisher's own page, searched for icons and logos (a source reached through a portal or a code host would otherwise
+/// get the host's); <see cref="Image"/> is the image itself, when a page has none to find; <see cref="None"/> says why
+/// the source has no logo (a person: never a photo).
+/// </summary>
+public sealed record SourceLogoHint(string? From = null, string? Image = null, string? None = null);
 
 /// <param name="CommercialUse">One of <see cref="CommercialUse"/> values.</param>
 public sealed record Licence(string Id, string Name, string Url, string CommercialUse);

@@ -14,5 +14,6 @@
   "checked": "2026-12-02",
   "comments": [
     "ANOFM's packages published under OGL-ROU-1.0 (CKAN licence id uk-ogl, verified 2026-12-02 by package_search: 17 packages, August–December 2018 in somajul-inregistrat and every month from January 2019 to May 2020). Commercial use allowed (\"în scop comercial sau necomercial\"). The packages give no attribution text, so section C1 of the licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\". Full text: https://data.gov.ro/base/images/logoinst/OGL-ROU-1.0.pdf (review in Documentation/Research/06)."
-  ]
+  ],
+  "logo": { "from": "https://www.anofm.ro/" }
 }

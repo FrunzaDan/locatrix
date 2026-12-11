@@ -14,5 +14,6 @@
   "checked": "2026-12-06",
   "comments": [
     "data.gov.ro package repertoriul-arheologic-national: CKAN licence uk-ogl (OGL-ROU-1.0), but the 2025 EDM XML states edm:rights http://creativecommons.org/licenses/by-sa/4.0/ on every one of its 27,502 records. The stricter statement is followed: the file's licence is CC BY-SA 4.0 (commercial use allowed, share-alike), and the overlay is published under it (ADR-0018 mechanism). Both texts are quoted in Documentation/Research/01-data-sources.md; the builder checks the package licence and the rights of every record on each build."
-  ]
+  ],
+  "logo": { "from": "https://patrimoniu.ro/" }
 }

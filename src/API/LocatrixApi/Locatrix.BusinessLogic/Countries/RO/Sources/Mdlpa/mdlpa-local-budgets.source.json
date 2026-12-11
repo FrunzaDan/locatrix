@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "MDLPA's yearly \"Situația privind execuția veniturilor și cheltuielilor bugetelor locale pe unități administrativ-teritoriale\" (Annex 24) in the data.gov.ro package politici-fiscale-si-bugetare-locale (organisation mdrap), licence CC BY 4.0 as stated on the package (checked on every build; verified 2026-12-03)."
-  ]
+  ],
+  "logo": { "from": "https://www.mdlpa.ro/" }
 }

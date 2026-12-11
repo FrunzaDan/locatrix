@@ -14,5 +14,6 @@
   "checked": "2026-12-02",
   "comments": [
     "ANOFM's monthly packages on data.gov.ro under CC BY 4.0 (June 2020 onwards when checked on 2026-12-02). The older ones are under OGL-ROU-1.0: anofm-ogl. The builder reads each package's licence from CKAN."
-  ]
+  ],
+  "logo": { "from": "https://www.anofm.ro/" }
 }

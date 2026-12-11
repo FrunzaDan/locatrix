@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "CNAS's lists of the providers under contract with the health insurance houses on 31 March (packages lista-furnizori and denumire-furnizori-de-servicii-medicale-pe-specialitati-si-judete), CC BY 4.0 (verified 2026-12-04; re-checked on every build). Only counts are published, never names."
-  ]
+  ],
+  "logo": { "from": "https://cnas.ro/" }
 }

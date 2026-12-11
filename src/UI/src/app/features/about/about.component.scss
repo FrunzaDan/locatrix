@@ -210,6 +210,13 @@ tbody th code {
 .source-row {
   scroll-margin-top: 80px;
 }
+/* The publisher's logo above its name (ADR-0085): the column stays narrow. */
+.publisher {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
 .source-row:target th,
 .source-row:target td {
   background: var(--lx-surface-muted);

@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "The Ministry of Health's older hospital files on data.gov.ro, under OGL-ROU-1.0 (CKAN uk-ogl, verified 2026-12-03; re-checked on every build): the 2014 county table (package unitati-sanitare-si-paturi-in-unitati-sanitare), the lists of units with beds of 2015 and 2018 (packages nitati-sanitare-si-paturi-in-unitati-sanitare, lista-unitatilor-cu-paturi-publice) and the yearbook tables of hospitals and beds by county 1970–2014 (package resurse-unitatipaturi, compiled from INS and CNSISP-INSP). Attribution sentence of section C1 of the licence, as for drpciv-vehicles."
-  ]
+  ],
+  "logo": { "from": "https://www.ms.ro/ro/" }
 }

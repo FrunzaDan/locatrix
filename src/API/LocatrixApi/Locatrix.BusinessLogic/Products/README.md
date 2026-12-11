@@ -11,5 +11,6 @@ country; the pack and spec files say what to build. Each folder has a module cla
 - [Checks](Checks/README.md): two-source checks (`checks.json`)
 - [SearchIndex](SearchIndex/README.md): named features of the point overlays (`search/<CC>/features.json`)
 - [Content](Content/README.md): dashboard words and Analytics examples (`content/<CC>.json`)
+- [Logos](Logos/README.md): the publishers' icons and logos (`logos/`); the one product that downloads (their pages)
 
 Adding: see [modules](../../../../../ai_docs/modules.md).

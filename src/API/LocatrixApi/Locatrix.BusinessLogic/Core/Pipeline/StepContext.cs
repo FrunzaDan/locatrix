@@ -85,6 +85,12 @@ public sealed class StepContext
     /// <summary>Country code → its place files (the previous ones until the step publishes new ones).</summary>
     public Dictionary<string, Domain.Places.PlaceFiles?> PlaceFiles { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Source id → its publisher's icon and logo as published (ADR-0085, paths from the data root): the logos step's result,
+    /// or the previous catalog's while the step is kept or not run. The catalog's sources carry them.
+    /// </summary>
+    public Dictionary<string, SourceImages> SourceImages { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The catalog to publish (CatalogTexts phase).</summary>
     public PublishedCatalog? Catalog { get; set; }
 
@@ -175,3 +181,6 @@ public sealed class StepContext
         Steps.AddRange(PreviousReport?.Steps.Where(s => keptIds.Contains(s.Id)).Select(s => StepExecutor.WithFreshness(s, Freshness)) ?? []);
     }
 }
+
+/// <summary>A source's published icon and logo (ADR-0085); either may be absent. <paramref name="LogoLight"/>: the logo needs a contour on light pages.</summary>
+public sealed record SourceImages(string? Icon, string? Logo, bool LogoLight = false);

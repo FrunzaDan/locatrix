@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "The Ministry of Education's exam results and school networks published under OGL-ROU-1.0 (uk-ogl on data.gov.ro, checked per package on 2026-12-03): Evaluarea Națională 2014–2017 and 2019, Bacalaureat session 1 2014–2017 and 2019 and session 2 2014–2017, and the school networks 2013-2014 to 2019-2020. The licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for anofm-ogl)."
-  ]
+  ],
+  "logo": { "from": "https://www.edu.ro/" }
 }

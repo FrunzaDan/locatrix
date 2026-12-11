@@ -14,5 +14,6 @@
   "checked": "2026-12-07",
   "comments": [
     "Daily precipitation, minimum and maximum temperature grids, one NetCDF-4 file per variable and year (https://opendata.meteoromania.ro/data/daily/<var>/daily_<var>_<year>.nc), listed by the data.gov.ro package date-meteorologice-zilnice-gridate (organisation administratia-nationala-de-meteorologie): package_show read 2026-12-07 gives license_id \"CC-BY-4.0\" (\"Creative Commons Attribution 4.0\"), metadata modified 2026-06-16, 198 resources (1961–2026). ANM's open-data portal (https://opendata.geo.meteoromania.ro/, read 2026-12-07): \"Licență deschisă CC BY 4.0: reutilizare liberă, inclusiv în aplicații comerciale și cercetare, cu menționarea sursei ANM.\" The files' history attribute holds a person's name and e-mail: never copied (ADR-0048). ADR-0068, wave 21 C."
-  ]
+  ],
+  "logo": { "from": "https://www.meteoromania.ro/" }
 }

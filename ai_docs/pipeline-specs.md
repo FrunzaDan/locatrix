@@ -21,7 +21,7 @@ Always: steps 1, 4, 7–9 below. A bad spec file stops the build at start-up (ex
 1. Verify the source (URL, format, licence, commercial use, geo codes); cite it in
    `Documentation/Research/01-data-sources.md` and one `<id>.source.json` (ADR-0060) in the module folder
    (`Countries/<CC>/Sources/<P>/` or `Sources/<P>/`). `SourceFiles` checks it at start-up; `comments` hold reviewers'
-   notes (never published).
+   notes (never published); `logo` (`from`, `image` or `none`) points the `logos` step at the publisher (ADR-0085).
 2. Builder: `IDatasetBuilder` → `DatasetDraft` (indicators with unit, `Aggregation.Sum`/`None`, decimals,
    `DerivedLevels`), observations, source URLs, `RetrievedAt`, notes. `IndicatorIds` lists every indicator up front.
 3. Register it in the module class; list its ids in the README. Parsers `public static`, tested on real lines.

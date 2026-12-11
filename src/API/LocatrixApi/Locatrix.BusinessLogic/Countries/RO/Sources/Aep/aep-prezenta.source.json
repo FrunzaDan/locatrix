@@ -15,5 +15,6 @@
   "comments": [
     "AEP's turnout and results site prezenta.roaep.ro (elections of 2020–2025: <election>/data/csv/simpv/presence_now.csv per polling station with SIRUTA, voters per age group and sex included; 2019: <election>/data/presence/csv/presence_now.csv, the same layout (wave 16); <election>/data/csv/sicpv/pv_final_cnty_p_<county>.csv per UAT). **Licence not stated**: no licence or terms text on the site or on roaep.ro (checked 2026-12-04, Research 07 discovery §A; checked again 2026-12-05 for the 2019 and 2020 presence files: the site's pages hold no licence or terms text); used on the owner's decision O16 with the gap recorded, commercial use unconfirmed. Official results published by a public authority.",
     "2026-12-08: an INS statistician told the owner by phone that Romanian public-institution data is public and free to use with the source given and the original data unaltered; Law 179/2022 art. 2 allows reuse of public-sector documents for commercial or non-commercial purposes (Research 06). The licence stays recorded as not stated, because the site still states none, and commercial use stays unconfirmed, because the confirmation was verbal."
-  ]
+  ],
+  "logo": { "from": "https://prezenta.roaep.ro/" }
 }

@@ -317,7 +317,7 @@
               >
             </div>
             <div class="lx-muted">
-              {{ s.publisher }} ·
+              <lx-source-logo class="publisher-logo" [source]="s" />{{ s.publisher }} ·
               <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
             </div>
             <div

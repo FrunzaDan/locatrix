@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "The same organisation's older packages under OGL-ROU-1.0 (CKAN uk-ogl, shown as \"OGL-ROU-1.0\" on the package pages, read 2026-12-04, e.g. https://data.gov.ro/dataset/lista-obiective-de-investitii-si-sume-alocate-prin-pndl-i-2015-2019-la-01-10-2018): the PNDL I (2015–2019) and PNDL II (2017–2020) lists of objectives and allocations at 01.10.2018 and the PNDL payment lists of 2019-11 to 2020-06. Commercial use allowed; the packages give no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\"."
-  ]
+  ],
+  "logo": { "from": "https://www.mdlpa.ro/" }
 }

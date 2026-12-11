@@ -818,7 +818,20 @@
                 }
               },
               "attribution": { "$ref": "#/$defs/text", "description": "Names the operator and the licence (or its gap)." },
-              "checked": { "type": "string", "minLength": 1, "description": "For people, not published: when and where the licence was looked for, quoting the site." }
+              "checked": { "type": "string", "minLength": 1, "description": "For people, not published: when and where the licence was looked for, quoting the site." },
+              "logo": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "minProperties": 1,
+                "maxProperties": 1,
+                "description": "Where the pipeline looks for the operator's logo (ADR-0085); absent: on the site. One of: from (the operator's own page, e.g. agency_url of the feed's agency.txt), image (the image itself), none (why there is none).",
+                "properties": {
+                  "from": { "type": "string", "pattern": "^https://" },
+                  "image": { "type": "string", "pattern": "^https://" },
+                  "none": { "type": "string", "minLength": 1 }
+                }
+              }
             }
           }
         }

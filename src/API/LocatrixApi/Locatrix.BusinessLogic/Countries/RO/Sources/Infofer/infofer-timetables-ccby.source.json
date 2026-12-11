@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "Ferotrafic TFI's timetable package (mers-tren-2024-2025-ferotrafic-tfi) of the same organisation, under CC BY 4.0 (CKAN license_id CC-BY-4.0, \"Creative Commons Attribution 4.0\", checked 2026-12-04)."
-  ]
+  ],
+  "logo": { "from": "https://infofer.ro/" }
 }

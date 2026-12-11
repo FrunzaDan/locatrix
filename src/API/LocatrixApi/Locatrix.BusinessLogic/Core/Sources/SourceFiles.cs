@@ -65,7 +65,8 @@ public static partial class SourceFiles
 
             var licence = file.Licence;
             sources.Add(new SourceInfo(
-                file.Id, file.Name, file.Publisher, file.Url, new Licence(licence.Id, licence.Name, licence.Url, licence.CommercialUse), file.Attribution));
+                file.Id, file.Name, file.Publisher, file.Url, new Licence(licence.Id, licence.Name, licence.Url, licence.CommercialUse), file.Attribution,
+                LogoHint: file.Logo?.ToHint()));
         }
 
         return [.. sources.OrderBy(s => s.Id, StringComparer.Ordinal)];
@@ -101,6 +102,10 @@ public static partial class SourceFiles
         Require(
             file.Checked is null || DatePattern().IsMatch(file.Checked), path, $"checked \"{file.Checked}\" must be a date, yyyy-MM-dd.");
         Require(file.Research is null || file.Research.Trim().Length > 0, path, "research must not be empty; leave it out.");
+        if (file.Logo?.Problem() is { } logoProblem)
+        {
+            throw Problem(path, logoProblem);
+        }
     }
 
     private static void Text(string path, string member, string value) =>

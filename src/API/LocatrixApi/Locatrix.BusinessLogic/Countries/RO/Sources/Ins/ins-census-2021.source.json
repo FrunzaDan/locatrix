@@ -13,5 +13,6 @@
   "attribution": "Source: INS (www.insse.ro), Population and Housing Census 2021 (RPL2021), final results",
   "comments": [
     "Final results of the 2021 Population and Housing Census (RPL2021), tables published by INS on recensamantromania.ro. The site states no licence; INS's reuse terms for the statistics it produces apply (insse.ro re-use page, Law 179/2022), with the source quoted as in the tables (\"Sursa: INS, Recensământul populației și locuințelor din anul 2021, date definitive\"). Commercial use allowed on the owner's decision of 2026-12-02, which extends the TEMPO decision (Documentation/Research/06-ins-reuse-request.md) to the census tables."
-  ]
+  ],
+  "logo": { "from": "https://insse.ro/cms/" }
 }

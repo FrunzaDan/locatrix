@@ -10,5 +10,6 @@
     "url": "https://creativecommons.org/licenses/by/4.0/",
     "commercialUse": "allowed"
   },
-  "attribution": "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)"
+  "attribution": "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)",
+  "logo": { "from": "https://mmediu.ro/" }
 }

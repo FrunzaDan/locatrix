@@ -65,3 +65,6 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
 - **Icons wave** (2026-12-11, ADR-0082): section headings, actions, toggles and notices across every page lead with a
   thin Material Symbols icon (`lx-head-icon`; icon outside the i18n text); onward icons nudge, refresh-like ones
   turn; one spinner and shared keyframes; icons split into a first-download table and a lazy one (`withIcons()`).
+- **Publishers' logos** (2026-12-11, ADR-0085): a `logos` step finds each source's icon and logo on its publisher's
+  site (60 source files and 20 GTFS feeds point at it) or its CKAN organisation; 90 of 96 sources have one. White logos
+  are flagged `logoLight` and drawn with a 1 px dark contour on light pages; `lx-source-logo` on About and dataset pages.

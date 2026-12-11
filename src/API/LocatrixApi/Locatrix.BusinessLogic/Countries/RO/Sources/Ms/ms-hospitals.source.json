@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "The Ministry of Health's hospitals and hospital beds by county (package spitale-unitati-paturi, table compiled by its statistics centre), CC BY 4.0 (verified 2026-12-03; re-checked on every build)."
-  ]
+  ],
+  "logo": { "from": "https://www.ms.ro/ro/" }
 }

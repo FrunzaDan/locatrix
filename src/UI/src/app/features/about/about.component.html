@@ -629,7 +629,13 @@
                 <th scope="row">
                   <a lxNewTab [href]="u.source.url">{{ u.source.name }}</a>
                 </th>
-                <td>{{ u.source.publisher }}</td>
+                <td>
+                  <span class="publisher"
+                    ><lx-source-logo [source]="u.source" /><span>{{
+                      u.source.publisher
+                    }}</span></span
+                  >
+                </td>
                 <td>
                   <lx-icon
                     class="kind-icon"

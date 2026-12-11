@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "The Chamber of Deputies' own site: the deputies per constituency and each member's page with the official counters (ADR-0048; wave 15 M, checked 2026-12-04). robots.txt disallows only /declaratii/. No open licence. The legal notice (https://www.cdep.ro/ords/pls/dic/site2015.page?id=794) says the site's texts and multimedia are the Chamber's property and \"reproducerea lor nu este autorizată decât în scopuri necomerciale, cu respectarea integrităţii elementelor reproduse şi menţionarea sursei\". The owner's reading (2026-12-04, on legal advice, as for INS; roadmap O12): the lists are public information, reusable with the source named and linked, commercially too; Locatrix is non-commercial for now. Only names, parties, groups, page links and the counters are taken; never a birth date or age, address, photo, CV, declaration or sanction."
-  ]
+  ],
+  "logo": { "from": "https://www.cdep.ro/ords/pls/dic/site2015.home?idl=1" }
 }

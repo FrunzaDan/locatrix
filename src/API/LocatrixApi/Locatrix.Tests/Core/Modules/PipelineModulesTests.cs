@@ -46,7 +46,7 @@ public class PipelineModulesTests
 
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
             Assert.All(DatasetSpecs.Embedded.Files, f => Assert.Contains(f.DatasetId, ids));
-            Assert.Equal(["checks", "content", "links", "representation", "search-index", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
+            Assert.Equal(["checks", "content", "links", "logos", "representation", "search-index", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
         }
         finally
         {

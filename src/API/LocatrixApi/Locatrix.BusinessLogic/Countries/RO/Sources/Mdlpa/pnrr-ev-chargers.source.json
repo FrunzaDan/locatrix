@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "MDLPA's (then MDRAP) list of the electric-vehicle charging stations funded by PNRR components C5 and C10, grouped by UAT and county (package statii-reincarcare-vehicule-electrice-finantate-prin-pnrr on data.gov.ro, modified 2024-07-03). Licence as the publisher's page states it (read 2026-12-04): \"LICENȚĂ: Creative Commons Attribution 4.0\" (CKAN CC-BY-4.0); CC BY 4.0 allows commercial use with attribution. Re-checked on every build."
-  ]
+  ],
+  "logo": { "from": "https://www.mdlpa.ro/" }
 }

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.Domain.Catalog;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,13 +42,15 @@ public sealed partial class GtfsStaticKind : SpecKind<GtfsStaticSpecFile, GtfsSt
             check.That(commercial.Contains(feed.Licence.CommercialUse),
                 $"{where}: unknown commercialUse '{feed.Licence.CommercialUse}'; known: {string.Join(", ", commercial.Order(StringComparer.Ordinal))}.");
             check.That(!string.IsNullOrWhiteSpace(feed.Checked), $"{where}: 'checked' must say when and where the licence was looked for.");
+            check.That(feed.Logo?.Problem() is null, $"{where}: {feed.Logo?.Problem()}");
             var source = new SourceInfo(
                 feed.Source,
                 check.Text(feed.Name, $"{where} name"),
                 check.Text(feed.Operator, $"{where} operator"),
                 feed.Site,
                 new Licence(feed.Licence.Id, check.Text(feed.Licence.Name, $"{where} licence name"), feed.Licence.Url, feed.Licence.CommercialUse),
-                check.Text(feed.Attribution, $"{where} attribution"));
+                check.Text(feed.Attribution, $"{where} attribution"),
+                LogoHint: feed.Logo?.ToHint());
             feeds.Add(new GtfsFeedSpec(source, feed.Url));
         }
 
@@ -107,6 +110,7 @@ public sealed record GtfsStaticSpecFile(
 /// For people, not published: when and where the licence was looked for, quoting what the site says (owner rule O16 for
 /// a feed with no licence).
 /// </param>
+/// <param name="Logo">Where the operator's logo is looked for (ADR-0085); absent: on <paramref name="Site"/>.</param>
 public sealed record GtfsFeedSpecFile(
     string Source,
     LocalisedText Name,
@@ -115,7 +119,8 @@ public sealed record GtfsFeedSpecFile(
     string Site,
     GtfsLicenceSpecFile Licence,
     LocalisedText Attribution,
-    string Checked);
+    string Checked,
+    SourceLogoFile? Logo = null);
 
 /// <param name="CommercialUse">One of <see cref="Domain.Catalog.CommercialUse"/>'s values.</param>
 public sealed record GtfsLicenceSpecFile(string Id, LocalisedText Name, string Url, string CommercialUse);

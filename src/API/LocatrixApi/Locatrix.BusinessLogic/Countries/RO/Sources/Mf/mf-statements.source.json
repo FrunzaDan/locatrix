@@ -14,5 +14,6 @@
   "checked": "2026-12-09",
   "comments": [
     "Indicators from the annual financial statements filed with the tax administration, per filer type (data.gov.ro organisation mfp, packages situatii_financiare_2019 … situatii_financiare_2025, situatii_financiare2023, situatii_financiare_2024_actualizat; the 2020 and 2021 packages also republish 2011–2020 files with late filers). CKAN license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\", license_url https://creativecommons.org/licenses/by/4.0/ (verified 2026-12-09 with package_show for every package; the builder maps each package's licence on every build and stops on another one). Commercial use allowed with attribution. One row per filer (CUI, CAEN, 19–21 lines); Locatrix publishes only counts and sums per place (Research 13, ADR-0077)."
-  ]
+  ],
+  "logo": { "from": "https://mfinante.gov.ro/ro/web/site" }
 }

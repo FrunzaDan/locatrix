@@ -10,5 +10,6 @@
     "url": "https://creativecommons.org/licenses/by/4.0/",
     "commercialUse": "allowed"
   },
-  "attribution": "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)"
+  "attribution": "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)",
+  "logo": { "from": "https://www.anpm.ro/" }
 }

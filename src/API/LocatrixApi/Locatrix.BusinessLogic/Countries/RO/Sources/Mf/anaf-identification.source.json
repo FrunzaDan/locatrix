@@ -14,5 +14,6 @@
   "checked": "2026-12-09",
   "comments": [
     "Package date_de_identificare_platitori_actualizate_iunie_2026 (organisation mfp; 'Informații și date de identificare ale plătitorilor de impozite și taxe înregistrați, operatori economici și entități publice'): two '^'-separated halves of 428 and 447 MB (files …_a_actualizat_iulie.txt and …_b__actualizat_iulie.txt, UTF-8 with a byte-order mark). CKAN license_id \"CC-BY-4.0\", license_title \"Creative Commons Attribution 4.0\" (verified 2026-12-09 with package_show; re-checked on every build). Commercial use allowed with attribution. Used only as the bridge tax code → seat (county, locality, Bucharest sector). The files hold names, street addresses and phone numbers: the reader never keeps them (Research 13, DPIA); nothing per taxpayer is published."
-  ]
+  ],
+  "logo": { "from": "https://www.anaf.ro/portal" }
 }

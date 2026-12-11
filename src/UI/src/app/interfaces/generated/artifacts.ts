@@ -1943,6 +1943,21 @@ export interface SourceInfo {
   readonly url: string;
   readonly licence: Licence;
   readonly attribution: string;
+  /**
+   * The publisher's square icon (its site's favicon or touch icon) as the pipeline fetched it, a path from the data
+   * root (`logos/<sha>.<ext>`, ADR-0085); absent when none was found. Shown only to identify the publisher.
+   */
+  readonly icon?: string;
+  /**
+   * The publisher's logo as its own site or portal page shows it (a header image, its structured-data or `og:logo`
+   * image, a portal's uploaded organisation image), a path like SourceInfo.Icon; absent when none was found.
+   */
+  readonly logo?: string;
+  /**
+   * True when much of the SourceInfo.Logo's outline is light on transparency (made for a dark header, ADR-0085): the
+   * app draws it with a thin dark contour on light pages. Absent otherwise.
+   */
+  readonly logoLight?: boolean;
 }
 
 /**

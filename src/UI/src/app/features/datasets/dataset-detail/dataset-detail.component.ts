@@ -23,6 +23,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
 import { CopyLinkComponent } from '../../../shared/ui/copy-link/copy-link.component';
 import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 import { StatusTagComponent } from '../../../shared/ui/status-tag/status-tag.component';
+import { SourceLogoComponent } from '../../../shared/ui/source-logo/source-logo.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { TabBarComponent } from '../../../shared/ui/tab-bar/tab-bar.component';
 import {
@@ -119,6 +120,7 @@ const CSV_HEADER = [
     SourceChipComponent,
     TabBarComponent,
     DatasetOverviewComponent,
+    SourceLogoComponent,
   ],
   templateUrl: './dataset-detail.component.html',
   styleUrl: './dataset-detail.component.scss',

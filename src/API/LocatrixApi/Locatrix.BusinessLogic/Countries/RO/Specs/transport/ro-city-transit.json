@@ -109,7 +109,8 @@
         "en": "Source: CTP Arad timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul CTP Arad (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://ctparad.ro/" }
     },
     {
       "source": "gtfs-ro-bistrita",
@@ -136,7 +137,8 @@
         "en": "Source: TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul TRANSMIXT SA Bistrița, EXMITIANI ANI Tour Năsăud (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://tmxbn.ro/" }
     },
     {
       "source": "gtfs-ro-botosani",
@@ -190,7 +192,8 @@
         "en": "Source: Braicar Brăila timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Braicar Brăila (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.braicar.ro/new/" }
     },
     {
       "source": "gtfs-ro-brasov",
@@ -217,7 +220,8 @@
         "en": "Source: unofficial RATBV timetable (GTFS) generated from OpenStreetMap data by osm2gtfs (github.com/szjozsef/osm2gtfs); © OpenStreetMap contributors, ODbL 1.0",
         "ro": "Sursa: mers RATBV neoficial (GTFS) generat din datele OpenStreetMap cu osm2gtfs (github.com/szjozsef/osm2gtfs); © contribuitorii OpenStreetMap, ODbL 1.0"
       },
-      "checked": "2026-12-06: the feed is an unofficial one (feed_info.txt: publisher \"unofficial\", https://github.com/szjozsef/osm2gtfs, valid 2026-11-05 to 2028-03-05) built from OpenStreetMap by the osm2gtfs tool; the repository states GPL-3.0 for the code only. openstreetmap.org/copyright: \"OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF).\" ODbL asks for attribution and share-alike for a derived database; Locatrix publishes only counts per place (a produced work), with this attribution, and never the feed. Commercial use is allowed by ODbL."
+      "checked": "2026-12-06: the feed is an unofficial one (feed_info.txt: publisher \"unofficial\", https://github.com/szjozsef/osm2gtfs, valid 2026-11-05 to 2028-03-05) built from OpenStreetMap by the osm2gtfs tool; the repository states GPL-3.0 for the code only. openstreetmap.org/copyright: \"OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF).\" ODbL asks for attribution and share-alike for a derived database; Locatrix publishes only counts per place (a produced work), with this attribution, and never the feed. Commercial use is allowed by ODbL.",
+      "logo": { "from": "https://www.ratbv.ro/" }
     },
     {
       "source": "gtfs-ro-buzau",
@@ -271,7 +275,8 @@
         "en": "Source: Ali Trans Com Călărași timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Ali Trans Com Călărași (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://alitrans.ro/" }
     },
     {
       "source": "gtfs-ro-cluj",
@@ -298,7 +303,8 @@
         "en": "Source: CTP Cluj timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul CTP Cluj (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://ctpcj.ro/index.php/ro/" }
     },
     {
       "source": "gtfs-ro-constanta",
@@ -325,7 +331,8 @@
         "en": "Source: CT BUS SA timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul CT BUS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.ctbus.ro/" }
     },
     {
       "source": "gtfs-ro-craiova",
@@ -352,7 +359,8 @@
         "en": "Source: RAT Craiova timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul RAT Craiova (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://rat-craiova.ro/" }
     },
     {
       "source": "gtfs-ro-dej",
@@ -379,7 +387,8 @@
         "en": "Source: Transurb Dej timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Transurb Dej (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://transurbdej.ro/" }
     },
     {
       "source": "gtfs-ro-focsani",
@@ -406,7 +415,8 @@
         "en": "Source: TRANSPORT PUBLIC S.A Focșani timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul TRANSPORT PUBLIC S.A Focșani (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.tpfocsani.ro/" }
     },
     {
       "source": "gtfs-ro-galati-transurb",
@@ -433,7 +443,8 @@
         "en": "Source: unofficial Transurb Galați timetable (GTFS) by the public-transport project on Codeberg (CC BY 4.0), built with OpenStreetMap data (© OpenStreetMap contributors, ODbL)",
         "ro": "Sursa: mers Transurb Galați neoficial (GTFS) din proiectul public-transport de pe Codeberg (CC BY 4.0), construit cu date OpenStreetMap (© contribuitorii OpenStreetMap, ODbL)"
       },
-      "checked": "2026-12-06: codeberg.org/rapiteanu/public-transport: the repository's LICENSE file is \"Attribution 4.0 International\" (Creative Commons); its README says missing routes \"should be fixed in OSM\", so the data also draws on OpenStreetMap (ODbL). The feed is unofficial (its producer says it is not the operator's dataset); its feed_info.txt and attributions.txt name the producer as publisher; valid 2026-01-01 to 2026-12-31, so it expires on the last day of the year and then warns gtfs.expired. Commercial use allowed by CC BY 4.0. Only counts per place are published."
+      "checked": "2026-12-06: codeberg.org/rapiteanu/public-transport: the repository's LICENSE file is \"Attribution 4.0 International\" (Creative Commons); its README says missing routes \"should be fixed in OSM\", so the data also draws on OpenStreetMap (ODbL). The feed is unofficial (its producer says it is not the operator's dataset); its feed_info.txt and attributions.txt name the producer as publisher; valid 2026-01-01 to 2026-12-31, so it expires on the last day of the year and then warns gtfs.expired. Commercial use allowed by CC BY 4.0. Only counts per place are published.",
+      "logo": { "from": "https://transurbgalati.ro/" }
     },
     {
       "source": "gtfs-ro-iasi",
@@ -460,7 +471,8 @@
         "en": "Source: SCTP Iasi timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul SCTP Iasi (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.sctpiasi.ro/" }
     },
     {
       "source": "gtfs-ro-medias",
@@ -487,7 +499,8 @@
         "en": "Source: Meditur Mediaș timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Meditur Mediaș (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://meditur.ro/" }
     },
     {
       "source": "gtfs-ro-odorheiu-secuiesc",
@@ -514,7 +527,8 @@
         "en": "Source: Urbana Odorheiu Secuiesc timetable (GTFS), gtfs.opendev.ro (licence not stated)",
         "ro": "Sursa: mersul Urbana Odorheiu Secuiesc (GTFS), gtfs.opendev.ro (licență nemenționată)"
       },
-      "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. Hosted at gtfs.opendev.ro (a community GTFS host; its root page returns 404, so there is no terms text). Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://urbanaodorhei.ro/start/" }
     },
     {
       "source": "gtfs-ro-oradea",
@@ -541,7 +555,8 @@
         "en": "Source: S.C. OTL S.A. timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul S.C. OTL S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.otl.ro/index.php/ro/" }
     },
     {
       "source": "gtfs-ro-ramnicu-sarat",
@@ -622,7 +637,8 @@
         "en": "Source: Transurban S.A. timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Transurban S.A. (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.tusm.ro/" }
     },
     {
       "source": "gtfs-ro-sibiu",
@@ -676,7 +692,8 @@
         "en": "Source: Transport Urban Sinaia timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul Transport Urban Sinaia (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://sinaiago.ro/" }
     },
     {
       "source": "gtfs-ro-suceava",
@@ -757,7 +774,8 @@
         "en": "Source: STPT Timișoara (SMTT) timetable (GTFS), smtt.ro (licence not stated)",
         "ro": "Sursa: mersul STPT Timișoara (SMTT) (GTFS), smtt.ro (licență nemenționată)"
       },
-      "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. feed_info.txt names SMTT (Societatea Metropolitană de Transport Timișoara, the authority) as publisher, version 4.36, valid 2026-12-07 to 2027-03-31; smtt.ro/transit/gtfs/ answers 403. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-06: Feeds listed on external.gtfs.ro/metadata/feeds.json (a mirror index, no licence or terms text on the site), downloaded from the operator's or community URL it names. Neither the download nor the operator's site states a licence or terms for the feed; no licence file or licence field inside it. feed_info.txt names SMTT (Societatea Metropolitană de Transport Timișoara, the authority) as publisher, version 4.36, valid 2026-12-07 to 2027-03-31; smtt.ro/transit/gtfs/ answers 403. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://stpt.ro/" }
     },
     {
       "source": "gtfs-ro-tulcea",
@@ -784,7 +802,8 @@
         "en": "Source: TRANSPORT PUBLIC SA Tulcea timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul TRANSPORT PUBLIC SA Tulcea (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://stp-tulcea.ro/" }
     },
     {
       "source": "gtfs-ro-zalau",
@@ -811,7 +830,8 @@
         "en": "Source: SC TRANSURBIS SA timetable (GTFS) via external.gtfs.ro (licence not stated)",
         "ro": "Sursa: mersul SC TRANSURBIS SA (GTFS) prin external.gtfs.ro (licență nemenționată)"
       },
-      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published."
+      "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
+      "logo": { "from": "https://www.tuz.ro/" }
     }
   ]
 }

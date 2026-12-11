@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "The National Heritage Institute's museum guide on data.gov.ro (package ghidul-muzeelor-din-romania, organisation institutul-national-al-patrimoniului): CKAN licence uk-ogl, \"OGL-ROU-1.0\" (verified 2026-12-04 with package_show; the builder re-checks it on every build). Commercial use allowed; the package gives no attribution text, so section C1 of the licence asks for \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\"."
-  ]
+  ],
+  "logo": { "from": "https://patrimoniu.ro/" }
 }

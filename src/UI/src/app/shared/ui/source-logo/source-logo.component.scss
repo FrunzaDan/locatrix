@@ -1,0 +1,26 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  vertical-align: middle;
+}
+img {
+  display: block;
+  width: auto;
+  max-width: 128px;
+  height: auto;
+  max-height: 24px;
+  object-fit: contain;
+}
+:host(.icon) img {
+  width: 16px;
+  height: 16px;
+  max-height: none;
+}
+/* A logo made for a dark bar (white on transparency): a 1 px dark outline on light pages, nothing on dark ones
+   (ADR-0085). The colour follows the theme through color-scheme, as every other colour does. */
+img.light {
+  --lx-logo-contour: light-dark(rgb(0 0 0 / 0.75), transparent);
+  filter: drop-shadow(1px 0 0 var(--lx-logo-contour)) drop-shadow(-1px 0 0 var(--lx-logo-contour))
+    drop-shadow(0 1px 0 var(--lx-logo-contour)) drop-shadow(0 -1px 0 var(--lx-logo-contour));
+}

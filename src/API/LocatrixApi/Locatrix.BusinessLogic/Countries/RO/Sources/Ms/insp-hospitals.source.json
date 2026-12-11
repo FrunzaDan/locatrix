@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "INSP's county tables on data.gov.ro (package unitati-cu-paturi, organisation institutul-national-de-sanatate-publica), CC BY 4.0 (verified 2026-12-04; re-checked on every build): the Ministry of Health's hospital table \"Spitale (unitati-paturi)\" for 31 December 2020, 2021 and 2022, compiled by INSP's statistics centre (CNSISP)."
-  ]
+  ],
+  "logo": { "from": "https://insp.gov.ro/" }
 }

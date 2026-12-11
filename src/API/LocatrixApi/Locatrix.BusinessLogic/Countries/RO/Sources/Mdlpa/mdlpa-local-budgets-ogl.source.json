@@ -14,5 +14,6 @@
   "checked": "2026-12-03",
   "comments": [
     "MDRAP's (now MDLPA's) archive of the same table for 1999–2014 on data.gov.ro, package situatia-venituri-si-cheltuieli-uat-uri-1999-2014 (organisation mdrap): one XLS workbook per year, under OGL-ROU-1.0 (CKAN uk-ogl, verified 2026-12-03 with package_show; re-checked on every build). Commercial use allowed; the package gives no attribution text, so section C1 of the licence asks for the sentence \"Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0\" (as for anofm-ogl)."
-  ]
+  ],
+  "logo": { "from": "https://www.mdlpa.ro/" }
 }

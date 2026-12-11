@@ -14,5 +14,6 @@
   "checked": "2026-12-04",
   "comments": [
     "ANMCS's December 2018 list (package acreditarea-unitatilor-sanitare), under OGL-ROU-1.0 (CKAN uk-ogl, verified 2026-12-04). Attribution sentence of section C1 of the licence, as for drpciv-vehicles."
-  ]
+  ],
+  "logo": { "from": "https://anmcs.gov.ro/" }
 }

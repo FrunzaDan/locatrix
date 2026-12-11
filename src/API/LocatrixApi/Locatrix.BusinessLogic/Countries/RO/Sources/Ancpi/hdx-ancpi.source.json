@@ -10,5 +10,6 @@
     "url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode",
     "commercialUse": "allowed"
   },
-  "attribution": "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)"
+  "attribution": "Boundaries: ANCPI via OCHA HDX (CC BY-IGO)",
+  "logo": { "from": "https://www.ancpi.ro/" }
 }
