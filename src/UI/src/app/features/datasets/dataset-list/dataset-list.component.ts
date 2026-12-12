@@ -25,6 +25,7 @@ import { levelSegments } from '../dataset-strips';
 import { navIcon } from '../../../core/config/nav-items.constants';
 import { isRecentVersion } from '../dataset-freshness';
 import { highlightSegments, HighlightSegment } from '../highlight';
+import { fold } from '../../../core/i18n/text';
 import { AppLink, datasetLink } from '../../../shared/url/app-links';
 import {
   KindFilter,
@@ -188,9 +189,8 @@ export class DatasetListComponent {
     });
   }
 
-  protected readonly terms = computed(() =>
-    this.query().trim().toLowerCase().split(/\s+/).filter(Boolean),
-  );
+  /** The search words, folded (case and diacritics ignored: "somaj" and "şomaj" find "Șomajul"). */
+  protected readonly terms = computed(() => fold(this.query().trim()).split(/\s+/).filter(Boolean));
 
   /** Datasets that match every filter except the facet named (so a chip's count shows what picking it would give). */
   private matching(skip: 'category' | 'level' | 'status' | null): readonly DatasetInfo[] {
@@ -215,10 +215,9 @@ export class DatasetListComponent {
         d.category,
         ...d.tags,
         ...d.indicators.map((i) => i.name),
-      ]
-        .join(' ')
-        .toLowerCase();
-      return terms.every((t) => haystack.includes(t));
+      ].join(' ');
+      const folded = fold(haystack);
+      return terms.every((t) => folded.includes(t));
     });
   }
 

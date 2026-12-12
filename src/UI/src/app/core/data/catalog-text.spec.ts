@@ -6,7 +6,13 @@ import {
   testDetails,
   testOverlay,
 } from '../../testing/fake-data-source';
-import { localiseCatalog, localisedUnitForms, localiseDetails, TextTable } from './catalog-text';
+import {
+  localiseCatalog,
+  localisedUnitForms,
+  localiseDetails,
+  TextTable,
+  untranslatedUnit,
+} from './catalog-text';
 
 /** A catalog as the pipeline publishes it for a two-language app (English texts; the Romanian table in `RO`). */
 function bilingualCatalog(): Catalog {
@@ -116,6 +122,15 @@ describe('localiseCatalog (ADR-0029)', () => {
     expect(units).toEqual(['persons', 'EUR pe locuitor', 'percent']);
   });
 
+  it('keeps the published unit of a translated one for the checks on its words', () => {
+    const indicators = localiseCatalog(bilingualCatalog(), RO).datasets[0].indicators;
+    expect(indicators.map(untranslatedUnit)).toEqual(['persons', 'EUR per inhabitant', 'percent']);
+    // Only a translated unit carries it: an untranslated or app-worded one is its own.
+    expect(indicators.map((i) => 'sourceUnit' in i)).toEqual([false, true, false]);
+    const en = localiseCatalog(bilingualCatalog(), undefined).datasets[0].indicators;
+    expect(en.map(untranslatedUnit)).toEqual(en.map((i) => i.unit));
+  });
+
   it("translates a cited target's label and act and keeps its value, URL and year (ADR-0057)", () => {
     const source = bilingualCatalog();
     const share = source.datasets[0].indicators[2];
@@ -146,6 +161,38 @@ describe('localiseCatalog (ADR-0029)', () => {
       ...reference,
       label: 'ținta la nivelul UE pentru 2030',
     });
+  });
+
+  it("translates a categorical indicator's value labels and a band's label, keeping codes, colours and bounds", () => {
+    const source = bilingualCatalog();
+    const share = source.datasets[0].indicators[2];
+    const band = { low: 'low', high: 'high', label: '10th–90th percentile of the models' };
+    const categories = [
+      { code: 1, label: 'same party as at the previous election', color: '#123456' },
+      { code: 2, label: 'PSD' },
+    ];
+    const catalog: Catalog = {
+      ...source,
+      datasets: [
+        {
+          ...source.datasets[0],
+          indicators: [
+            ...source.datasets[0].indicators.slice(0, 2),
+            { ...share, categories, band },
+          ],
+        },
+        ...source.datasets.slice(1),
+      ],
+    };
+    const ro = localiseCatalog(catalog, {
+      '10th–90th percentile of the models': 'percentilele 10–90 ale modelelor',
+      'same party as at the previous election': 'același partid ca la scrutinul anterior',
+    }).datasets[0].indicators[2];
+    expect(ro.categories).toEqual([
+      { code: 1, label: 'același partid ca la scrutinul anterior', color: '#123456' },
+      { code: 2, label: 'PSD' },
+    ]);
+    expect(ro.band).toEqual({ ...band, label: 'percentilele 10–90 ale modelelor' });
   });
 
   it('keeps ids, codes, paths and the per-language count forms', () => {

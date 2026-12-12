@@ -39,19 +39,23 @@ export interface PlaceTextInputs {
 export class PlaceText {
   /**
    * Every place in keyboard order: those with a value by rank (rank 1 first), then the others by name. In bivariate
-   * mode (`describePlace`) the values are colour cells, so all places go by name and none has a rank.
+   * mode (`describePlace`) the values are colour cells, and categorical or sensitive values are never ranked (ADR-0048),
+   * so all places go by name and none has a rank. Without boundaries, the places with a value.
    */
   readonly keyboardOrder = computed(() => {
     const boundaries = this.inputs.boundaries();
     const ranked = this.ranked();
     const known = new Set(ranked);
-    const rest = (boundaries ? placeIds(boundaries) : []).filter((id) => !known.has(id));
+    const rest = (boundaries ? placeIds(boundaries) : [...this.inputs.values().keys()]).filter(
+      (id) => !known.has(id),
+    );
     const names = new Map(rest.map((id) => [id, this.nameOf(id)]));
     rest.sort((a, b) => names.get(a)!.localeCompare(names.get(b)!));
     return [...ranked, ...rest];
   });
   private readonly ranked = computed(() => {
-    if (this.inputs.describePlace()) {
+    // Bivariate cells, and categorical or sensitive values (ADR-0048), are never ranked or used to order places.
+    if (this.inputs.describePlace() || this.inputs.scale().unranked) {
       return [];
     }
     // Coverage gaps ("none mapped", ADR-0027) are not measurements: they get no rank.
@@ -121,7 +125,10 @@ export class PlaceText {
   }
 
   rankOf(id: string): PlaceRank | null {
-    return placeRank(this.ranked(), id, this.inputs.direction());
+    if (this.inputs.scale().unranked) {
+      return null;
+    }
+    return placeRank(this.ranked(), id, this.inputs.direction(), this.inputs.values());
   }
 
   /** "North: 100 people; Worse than Testland (300 people); 2nd highest of 2." */

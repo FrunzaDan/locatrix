@@ -98,6 +98,26 @@ public class AnarHydrographyTests
     }
 
     [Fact]
+    public void Leaves_out_a_dam_whose_position_lies_far_outside_the_country()
+    {
+        // Romania's bounding box in the published catalog, and the positions of the two dams in no UAT polygon.
+        double[] bbox = [20.2631, 43.6195, 29.7153, 48.2654];
+        var wgs = new GeometryFactory(new PrecisionModel(), 4326);
+
+        // CD_1185 "Pozitie lipsa în REBAR" (position missing in REBAR): a placeholder in the Southern Ocean.
+        var reason = AnarDamsOverlayBuilder.OutsideCountry(wgs.CreatePoint(new Coordinate(24.99836, -46.23571)), bbox);
+        Assert.NotNull(reason);
+        Assert.Contains("(24.99836, -46.23571)", reason, StringComparison.Ordinal);
+
+        // AB_0118 Iron Gates II on the Danube, on the border: in no UAT polygon, but in the country's box; it stays.
+        Assert.Null(AnarDamsOverlayBuilder.OutsideCountry(wgs.CreatePoint(new Coordinate(22.56578, 44.30493)), bbox));
+        // Just outside the box, within the margin; and with no box known, nothing is left out.
+        Assert.Null(AnarDamsOverlayBuilder.OutsideCountry(wgs.CreatePoint(new Coordinate(20.0, 44.0)), bbox));
+        Assert.NotNull(AnarDamsOverlayBuilder.OutsideCountry(wgs.CreatePoint(new Coordinate(25.0, 42.5)), bbox));
+        Assert.Null(AnarDamsOverlayBuilder.OutsideCountry(wgs.CreatePoint(new Coordinate(24.99836, -46.23571)), null));
+    }
+
+    [Fact]
     public void Turns_a_polygon_ring_counted_counter_clockwise_into_a_hole_of_the_shell_holding_it()
     {
         // A shapefile polygon record: a clockwise 10×10 shell and a counter-clockwise 2×2 hole.

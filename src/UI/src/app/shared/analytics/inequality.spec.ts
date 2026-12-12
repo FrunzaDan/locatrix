@@ -1,3 +1,5 @@
+import { localiseCatalog } from '../../core/data/catalog-text';
+import { testCatalog, testDataset } from '../../testing/fake-data-source';
 import {
   catchUp,
   coefficientOfVariation,
@@ -140,6 +142,42 @@ describe('inequality (wave 20b, the Gaps tab)', () => {
     expect(ratioBasis({ aggregation: 'none', unit: 'years' })).toBeNull();
     expect(ratioBasis({ aggregation: 'none', unit: 'points (1–10)' })).toBeNull();
     expect(ratioBasis({ aggregation: 'none', unit: 'km', concept: 'area.km2' })).toBe('total');
+  });
+
+  it('keeps the rate basis of an indicator whose unit the catalog translated (ro)', () => {
+    const indicator = (id: string, unit: string) => ({
+      id,
+      name: id,
+      unit,
+      aggregation: 'none' as const,
+      decimals: 0,
+      derivedLevels: [],
+    });
+    const ro = localiseCatalog(
+      testCatalog([
+        testDataset({
+          indicators: [
+            indicator('spend', 'lei per inhabitant'),
+            indicator('births', 'per 1,000 inhabitants'),
+            indicator('age', 'years'),
+          ],
+        }),
+      ]),
+      {
+        'lei per inhabitant': 'lei pe locuitor',
+        'per 1,000 inhabitants': 'la 1.000 de locuitori',
+        years: 'ani',
+      },
+    );
+    const [spend, births, age] = ro.datasets[0].indicators;
+    expect([spend.unit, births.unit, age.unit]).toEqual([
+      'lei pe locuitor',
+      'la 1.000 de locuitori',
+      'ani',
+    ]);
+    expect(ratioBasis(spend)).toBe('rate');
+    expect(ratioBasis(births)).toBe('rate');
+    expect(ratioBasis(age)).toBeNull();
   });
 
   it('sets each county’s 2012 GDP per inhabitant against its change to 2022', () => {

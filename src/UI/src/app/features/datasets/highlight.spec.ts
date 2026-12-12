@@ -26,4 +26,26 @@ describe('highlightSegments', () => {
       { text: ' and axb', match: false },
     ]);
   });
+
+  it('ignores diacritics and marks the original letters, precomposed or decomposed', () => {
+    expect(highlightSegments('Rata șomajului', ['somaj'])).toEqual([
+      { text: 'Rata ', match: false },
+      { text: 'șomaj', match: true },
+      { text: 'ului', match: false },
+    ]);
+    // A cedilla term finds a comma-below letter.
+    expect(highlightSegments('Șomaj și ocupare', ['şi'])).toEqual([
+      { text: 'Șomaj ', match: false },
+      { text: 'și', match: true },
+      { text: ' ocupare', match: false },
+    ]);
+    // "s" + combining comma below: the mark stays with its letter.
+    const decomposed = 'Ias\u0326i';
+    expect(highlightSegments(decomposed, ['iasi'])).toEqual([{ text: decomposed, match: true }]);
+    expect(highlightSegments(decomposed, ['as'])).toEqual([
+      { text: 'I', match: false },
+      { text: 'as\u0326', match: true },
+      { text: 'i', match: false },
+    ]);
+  });
 });

@@ -117,6 +117,33 @@ public class AnofmParsingTests
         Assert.DoesNotContain(output, o => o.GeoId == "RO121");
     }
 
+    [Fact]
+    public void Leaves_out_a_month_whose_file_repeats_the_previous_month()
+    {
+        // data.gov.ro's May 2020 package holds the bytes of April 2020's file (verified in the raw cache).
+        var (_, april) = Run(SemicolonLayout);
+        var (_, march) = Run(SemicolonLayout.Replace("ALBA ; 5.942", "ALBA ; 5.943", StringComparison.Ordinal));
+        var months = new Dictionary<string, IReadOnlyList<Observation>>(StringComparer.Ordinal)
+        {
+            ["2020-05"] = [.. april.Select(o => o with { Period = "2020-05" })],
+            ["2020-04"] = [.. april.Select(o => o with { Period = "2020-04" })],
+            ["2020-03"] = [.. march.Select(o => o with { Period = "2020-03" })],
+        };
+        var issues = new IssueLog();
+        var copies = new List<(string Period, string Original)>();
+
+        var kept = AnofmUnemploymentBuilder.LeaveOutCopies(months, issues, copies);
+
+        Assert.Equal(["2020-03", "2020-04"], kept.Select(o => o.Period).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(april.Count + march.Count, kept.Count);
+        Assert.Equal([("2020-05", "2020-04")], copies);
+        var warning = Assert.Single(issues.Issues);
+        Assert.Equal(IssueSeverity.Warning, warning.Severity);
+        Assert.Equal(IssueCodes.DuplicateObservation, warning.Code);
+        Assert.Contains("2020-05", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("2020-04", warning.Message, StringComparison.Ordinal);
+    }
+
     private static (BuildContext Context, List<Observation> Output) Run(string csv)
     {
         using var http = new HttpClient();

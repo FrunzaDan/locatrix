@@ -42,6 +42,26 @@ public class CnasOutpatientIncomeTests
     }
 
     [Fact]
+    public void A_duplicated_county_row_is_reported_and_counted_once_in_the_county_and_the_national_total()
+    {
+        // The table's headers, Bucharest and Caraș (both consistent, so the national mean is defined), Caraș twice.
+        var lines = CountyFixtures.Rows(Table);
+        List<string[]> once = [lines[0], lines[1], lines[2], lines[3], lines[5], lines[6]];
+        List<string[]> twice = [.. once, lines[6]];
+        var reference = CountyFixtures.Context();
+        var context = CountyFixtures.Context();
+
+        var expected = CnasOutpatientIncomeBuilder.Observations(CnasOutpatientIncomeBuilder.ReadTable(once, "2026-Q2", reference.Issues), null, CnasOutpatientIncomeBuilder.Programme.Reduced, "2026-Q2", reference);
+        var observations = CnasOutpatientIncomeBuilder.Observations(CnasOutpatientIncomeBuilder.ReadTable(twice, "2026-Q2", context.Issues), null, CnasOutpatientIncomeBuilder.Programme.Reduced, "2026-Q2", context);
+
+        Assert.Equal(12, CountyFixtures.Value(observations, "outpatient_doctors_reduced", "RO422", "2026-Q2"));
+        Assert.Equal(110 + 12, CountyFixtures.Value(observations, "outpatient_doctors_reduced", "RO", "2026-Q2"));
+        Assert.Equal(CountyFixtures.Value(expected, "outpatient_doctor_mean_income_reduced", "RO", "2026-Q2"), CountyFixtures.Value(observations, "outpatient_doctor_mean_income_reduced", "RO", "2026-Q2"));
+        Assert.NotNull(CountyFixtures.Value(observations, "outpatient_doctor_mean_income_reduced", "RO", "2026-Q2"));
+        Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.DuplicateObservation && i.Message.Contains("RO422", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Recognises_a_table_that_repeats_the_previous_one()
     {
         var issues = new IssueLog();

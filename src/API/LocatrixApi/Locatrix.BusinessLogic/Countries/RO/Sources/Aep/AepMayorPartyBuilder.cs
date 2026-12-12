@@ -173,8 +173,13 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
         }
     }
 
-    /// <summary>The party with the most votes per place; a tie for first place is reported and the place left out.</summary>
-    private static Dictionary<string, string> PickWinners(Dictionary<string, Dictionary<string, double>> tally, BuildContext context, string period)
+    /// <summary>
+    /// The party of the candidate with the most votes per place; a tie for first place between candidates is reported and
+    /// the place left out. Votes are tallied per candidate, never per party: several independents in one UAT are separate
+    /// candidates, and adding them up would elect "independent" over a party's single candidate who beat each of them.
+    /// </summary>
+    private static Dictionary<string, string> PickWinners<TCandidate>(Dictionary<string, Dictionary<TCandidate, double>> tally, Func<TCandidate, string> partyOf, BuildContext context, string period)
+        where TCandidate : notnull
     {
         var winners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (place, votes) in tally.OrderBy(p => p.Key, StringComparer.Ordinal))
@@ -193,7 +198,7 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
                 continue;
             }
 
-            winners[place] = ranked[0].Key;
+            winners[place] = partyOf(ranked[0].Key);
         }
 
         return winners;

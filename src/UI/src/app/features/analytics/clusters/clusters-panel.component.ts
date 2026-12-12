@@ -214,7 +214,9 @@ export class ClustersPanelComponent {
       return o ? `${o.indicator.name} (${o.dataset.title})` : null;
     });
     push(s.periodChoice(), last?.period, PERIOD_NOUN, formatPeriod);
-    push(s.significanceChoice(), last?.significance, SIGNIFICANCE_NOUN, (v) => `p ≤ ${v}`);
+    push(s.significanceChoice(), last?.significance, SIGNIFICANCE_NOUN, (v) =>
+      this.significanceLabel(v),
+    );
     return notices;
   }
 
@@ -380,9 +382,11 @@ export class ClustersPanelComponent {
       NEIGHBOURS_NOTE,
       PLACES_NOTE,
     ];
-    if (m.noValue > 0 || m.noNeighbour > 0) {
+    // Coverage gaps reach the test as places without a value; the next note counts them apart.
+    const noValue = m.noValue - (split?.gaps.size ?? 0);
+    if (noValue > 0 || m.noNeighbour > 0) {
       notes.push(
-        $localize`:Note of the Clusters tab on places left out; counts of places@@clusters.panel.leftOut:Left out: ${count(m.noValue)}:noValue: without a value, ${count(m.noNeighbour)}:noNeighbour: without a neighbour with a value (islands among them).`,
+        $localize`:Note of the Clusters tab on places left out; counts of places@@clusters.panel.leftOut:Left out: ${count(noValue)}:noValue: without a value, ${count(m.noNeighbour)}:noNeighbour: without a neighbour with a value (islands among them).`,
       );
     }
     if (split && split.gaps.size > 0) {

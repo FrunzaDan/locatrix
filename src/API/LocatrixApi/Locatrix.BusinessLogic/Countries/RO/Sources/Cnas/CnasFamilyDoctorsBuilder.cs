@@ -228,13 +228,13 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
             {
                 var detail = string.Join("; ", inconsistent.Take(3).Select(i => string.Create(CultureInfo.InvariantCulture,
                     $"{row.Doctors[i]} doctors, min {row.MinIncome?[i]?.ToString("0.##", CultureInfo.InvariantCulture) ?? "?"}, mean {row.MeanIncome[i]:0.##}, max {row.MaxIncome?[i]?.ToString("0.##", CultureInfo.InvariantCulture) ?? "?"}")));
-                context.Issues.Warning(IssueCodes.ValueOutOfRange, $"'{row.Name}': {withoutIncome:N0} of {doctors:N0} doctors are in classes whose mean income is 0 or outside the class's minimum–maximum range ({detail}); the count is published, the average income is not.", period);
+                context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"'{row.Name}': {withoutIncome:N0} of {doctors:N0} doctors are in classes whose mean income is 0 or outside the class's minimum–maximum range ({detail}); the count is published, the average income is not."), period);
                 nationalIncomeComplete = false;
             }
 
             if (row.TotalColumn is { } total && Math.Abs(total - doctors) > 0.5)
             {
-                context.Issues.Info(IssueCodes.ValueOutOfRange, $"'{row.Name}': the classes add up to {doctors:N0} doctors, the table's total column says {total:N0} (classes published).", period);
+                context.Issues.Info(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"'{row.Name}': the classes add up to {doctors:N0} doctors, the table's total column says {total:N0} (classes published)."), period);
             }
 
             if (previous?.Rows.FirstOrDefault(p => NameNormalizer.Key(p.Name) == NameNormalizer.Key(row.Name)) is { } before &&
@@ -244,8 +244,6 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
             }
 
             var income = row.Doctors.Zip(row.MeanIncome).Sum(p => p.First * p.Second);
-            nationalDoctors += doctors;
-            nationalIncome += income;
             var key = NameNormalizer.Key(row.Name);
             if (key is CnasOutpatientDoctorsBuilder.NonCountyHouse or "OPSNAJ")
             {
@@ -254,6 +252,8 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
                     houseWithoutData.Add(row.Name);
                 }
 
+                nationalDoctors += doctors;
+                nationalIncome += income;
                 continue;
             }
 
@@ -268,6 +268,11 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
                 context.Issues.Warning(IssueCodes.DuplicateObservation, $"Duplicate row for {id} ('{row.Name}').", period);
                 continue;
             }
+
+            // Summed only once the row is known not to repeat a county: a duplicate row is reported and left out of the
+            // national total too.
+            nationalDoctors += doctors;
+            nationalIncome += income;
 
             result.Add(new Observation(Doctors.Id, id, period, doctors));
             if (doctors > 0 && withoutIncome == 0)
@@ -295,7 +300,7 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 
         if (table.TotalDoctors is { } tableTotal && Math.Abs(tableTotal - nationalDoctors) > 0.5)
         {
-            context.Issues.Warning(IssueCodes.ValueOutOfRange, $"The houses add up to {nationalDoctors:N0} doctors, CNAS's TOTAL row says {tableTotal:N0} (sum published).", period);
+            context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"The houses add up to {nationalDoctors:N0} doctors, CNAS's TOTAL row says {tableTotal:N0} (sum published)."), period);
         }
 
         result.Add(new Observation(Doctors.Id, country, period, nationalDoctors));

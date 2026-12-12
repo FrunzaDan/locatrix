@@ -246,7 +246,7 @@ public sealed class ClustersStep : IPipelineStep
             try
             {
                 series[w.Dataset.Id] = LatestValues.Read(_store, w.Dataset, w.Indicators,
-                    id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, MinPlaces);
+                    id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, MinPlaces, skipCoverageGaps: true);
             }
             catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
             {
@@ -283,8 +283,7 @@ public sealed class ClustersStep : IPipelineStep
                     }
 
                     results.Add(new ClusterIndicator(dataset.Id, s.IndicatorId, s.Period, moran.N,
-                        Math.Round(moran.I, 4, MidpointRounding.AwayFromZero), Math.Round(moran.Z, 2, MidpointRounding.AwayFromZero),
-                        Math.Round(moran.P, 4, MidpointRounding.AwayFromZero)));
+                        Round(moran.I, 4), Round(moran.Z, 2), Round(moran.P, 4)));
                 }
             }
 
@@ -369,4 +368,7 @@ public sealed class ClustersStep : IPipelineStep
 
         _store.Write(path, JsonSerializer.SerializeToUtf8Bytes(artifact, Json));
     }
+
+    /// <summary>Rounds half away from zero; + 0.0 turns a rounded -0 into 0 (no "-0" z-scores in the file).</summary>
+    private static double Round(double value, int digits) => Math.Round(value, digits, MidpointRounding.AwayFromZero) + 0.0;
 }

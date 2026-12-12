@@ -14,7 +14,8 @@ public static class CatalogProvenance
     {
         ArgumentNullException.ThrowIfNull(sourceUrls);
         ArgumentNullException.ThrowIfNull(notes);
-        return new(sourceUrls.Distinct().Take(ListedSourceUrls).ToList(), retrievedAt, sourceUpdatedAt, geographyEdition,
-            sourceUrls.Count > ListedSourceUrls ? [.. notes, $"{sourceUrls.Count} source files in total; first {ListedSourceUrls} listed."] : notes);
+        var distinct = sourceUrls.Distinct().ToList();
+        return new([.. distinct.Take(ListedSourceUrls)], retrievedAt, sourceUpdatedAt, geographyEdition,
+            distinct.Count > ListedSourceUrls ? [.. notes, $"{distinct.Count} source files in total; first {ListedSourceUrls} listed."] : notes);
     }
 }

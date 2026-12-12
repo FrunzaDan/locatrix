@@ -99,4 +99,10 @@ describe('format', () => {
     expect(formatDelta(1.234, '%')).toBe('+1.2 %');
     expect(formatDelta(-0.4, 'pp')).toBe('−0.4 pp');
   });
+
+  it('gives a change that rounds to zero no sign', () => {
+    expect(formatDelta(-0.03, '%')).toBe('0.0 %');
+    expect(formatDelta(0.04, 'pp')).toBe('0.0 pp');
+    expect(formatDelta(-0.04, '%', 0)).toBe('0 %');
+  });
 });

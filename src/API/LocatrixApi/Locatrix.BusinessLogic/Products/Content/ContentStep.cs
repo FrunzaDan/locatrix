@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -258,8 +259,8 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
 
         var versioned = artifact switch
         {
-            CountryContentArtifact c => (object)(c with { Version = $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}" }),
-            ContentExamplesArtifact e => e with { Version = $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}" },
+            CountryContentArtifact c => (object)(c with { Version = string.Create(CultureInfo.InvariantCulture, $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}") }),
+            ContentExamplesArtifact e => e with { Version = string.Create(CultureInfo.InvariantCulture, $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}") },
             _ => throw new ArgumentException($"Not a content artifact: {typeof(T).Name}.", nameof(artifact)),
         };
         _store.Write(path, JsonSerializer.SerializeToUtf8Bytes(versioned, versioned.GetType(), Json));

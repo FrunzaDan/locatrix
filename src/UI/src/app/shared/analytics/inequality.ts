@@ -1,3 +1,4 @@
+import { UntranslatedUnit, untranslatedUnit } from '../../core/data/catalog-text';
 import { IndicatorDefinition } from '../../interfaces/catalog';
 import { mean, median, partialCorrelation, spearman, standardDeviation } from './stats';
 
@@ -16,13 +17,17 @@ export const LORENZ_MAX_POINTS = 201;
 /**
  * Whether Gini, the coefficient of variation and the top/bottom ratio mean anything for an indicator, from its catalog
  * traits: `total` for a count or a sum over places (`aggregation: sum`, or a population or an area concept), `rate` for
- * a value per something or a percentage (`aggregation: none` with a unit "per …", "%" or "percent"). Anything else
- * (degrees, years, scores, distances) has no true zero or is not a share of a whole: null.
+ * a value per something or a percentage (`aggregation: none` with a unit "per …", "%" or "percent"; the published unit,
+ * `untranslatedUnit`, as a translated one says "per" in other words). Anything else (degrees, years, scores, distances)
+ * has no true zero or is not a share of a whole: null.
  */
 export type RatioBasis = 'total' | 'rate';
 
 export function ratioBasis(
-  indicator: Pick<IndicatorDefinition, 'aggregation' | 'unit' | 'concept'> | null | undefined,
+  indicator:
+    | (Pick<IndicatorDefinition, 'aggregation' | 'unit' | 'concept'> & UntranslatedUnit)
+    | null
+    | undefined,
 ): RatioBasis | null {
   if (!indicator) {
     return null;
@@ -30,7 +35,7 @@ export function ratioBasis(
   if (indicator.aggregation === 'sum' || indicator.concept !== undefined) {
     return 'total';
   }
-  return /%|\bpercent\b|\bper\b/i.test(indicator.unit) ? 'rate' : null;
+  return /%|\bpercent\b|\bper\b/i.test(untranslatedUnit(indicator)) ? 'rate' : null;
 }
 
 /** Gini of non-negative values (0 = all equal, towards 1 = one place has it all); null under 2 values, a negative or a sum of 0. */

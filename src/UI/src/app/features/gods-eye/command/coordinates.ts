@@ -20,9 +20,12 @@ const DOT_PAIR = new RegExp(
   String.raw`^(${NUMBER_DOT})${LAT_SIDE}\s*(?:[,;]\s*|\s+)(${NUMBER_DOT})${LNG_SIDE}$`,
   'i',
 );
-/** "45,75 21,23", "45,75; 21,23" (a comma is the decimal mark, so the pair is split by a space or a semicolon). */
+/**
+ * "45,75 21,23", "45,75; 21,23" (a comma is the decimal mark, so the pair is split by a space or a semicolon), and
+ * "45,74887° N, 21,22724° E" as the app writes it in Romanian: a comma and a space after the N or S letter.
+ */
 const COMMA_PAIR = new RegExp(
-  String.raw`^(${NUMBER_COMMA})${LAT_SIDE}\s*(?:;\s*|\s+)(${NUMBER_COMMA})${LNG_SIDE}$`,
+  String.raw`^(${NUMBER_COMMA})${LAT_SIDE}\s*(?:;\s*|(?<=[NS]),\s+|\s+)(${NUMBER_COMMA})${LNG_SIDE}$`,
   'i',
 );
 /** "geo:45.75,21.23", "geo:45.75,21.23,120;u=35" (altitude and parameters ignored). */

@@ -63,7 +63,7 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
         var packages = await ckan.PackageSearchAsync("somajul inregistrat", $"organization:{Organization}", 500, ct);
 
-        var observations = new List<Observation>();
+        var months = new Dictionary<string, IReadOnlyList<Observation>>(StringComparer.Ordinal);
         var urls = new List<string>();
         var retrievedAt = DateTimeOffset.MinValue;
         var periods = new SortedSet<string>(StringComparer.Ordinal);
@@ -112,19 +112,33 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
                 retrievedAt = file.RetrievedAt;
             }
 
-            var before = observations.Count;
-            ParseMonth(Decode(file.ReadAllBytes()), period, context, observations);
-            if (observations.Count == before)
+            var monthly = new List<Observation>();
+            ParseMonth(Decode(file.ReadAllBytes()), period, context, monthly);
+            if (monthly.Count == 0)
             {
                 periods.Remove(period);
+                continue;
             }
-            else if (oglPackage)
+
+            months[period] = monthly;
+            if (oglPackage)
             {
                 oglPeriods.Add(period);
             }
         }
 
+        // A copied month stays in `periods`: data.gov.ro has a package for it, so it is not listed as missing.
+        var copies = new List<(string Period, string Original)>();
+        var observations = LeaveOutCopies(months, context.Issues, copies);
+        oglPeriods.ExceptWith(copies.Select(c => c.Period));
         ReportMissingMonths(periods, context.Issues);
+        var copyNotes = copies.Count == 0
+            ? []
+            : new[]
+            {
+                $"Months left out because their file repeats an earlier month's values: {string.Join(", ", copies.Select(c => $"{c.Period} (= {c.Original})"))}.",
+            };
+
         var licenceNotes = oglPeriods.Count == 0
             ? []
             : new[]
@@ -144,6 +158,7 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
                 "Counties are published by name; matched to SIRUTA counties by normalized name, alias, or wildcard for damaged characters.",
                 "The registered unemployment rate (ANOFM) differs from the ILO unemployment rate (Eurostat/INS labour force survey).",
                 .. licenceNotes,
+                .. copyNotes,
             ]);
 
         return new DatasetBuildOutput(draft, observations);
@@ -318,6 +333,40 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
 
         return monthly.Where(o => !(rejected.Contains(o.IndicatorId) && o.GeoId != countryId));
     }
+
+    /// <summary>
+    /// Leaves out a month whose values are exactly an earlier month's (verified: data.gov.ro's May 2020 file holds the
+    /// bytes of April 2020's, and November 2025's those of October 2025's): a republished file, not that month's count.
+    /// Each copy is reported as a warning naming both months and added to <paramref name="copies"/>. Mirrors
+    /// <c>AncpiCadastreBuilder.LeaveOutCopies</c>.
+    /// </summary>
+    public static List<Observation> LeaveOutCopies(
+        IReadOnlyDictionary<string, IReadOnlyList<Observation>> months, IssueLog issues, List<(string Period, string Original)> copies)
+    {
+        var seen = new Dictionary<string, string>(StringComparer.Ordinal);
+        var kept = new List<Observation>();
+        foreach (var (period, monthly) in months.OrderBy(m => m.Key, StringComparer.Ordinal))
+        {
+            var fingerprint = Fingerprint(monthly);
+            if (seen.TryGetValue(fingerprint, out var original))
+            {
+                issues.Warning(IssueCodes.DuplicateObservation,
+                    $"The file for {period} holds exactly the values of {original}'s file ({monthly.Count} values); {period} is left out.", period);
+                copies.Add((period, original));
+                continue;
+            }
+
+            seen[fingerprint] = period;
+            kept.AddRange(monthly);
+        }
+
+        return kept;
+    }
+
+    /// <summary>A month's values without its period: indicator, place and value of every row, in a fixed order.</summary>
+    private static string Fingerprint(IEnumerable<Observation> monthly) => string.Join('\n', monthly
+        .Select(o => $"{o.IndicatorId}|{o.GeoId}|{o.Value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}")
+        .Order(StringComparer.Ordinal));
 
     /// <summary>Files are UTF-8 in recent months but Windows-1250 in some older ones.</summary>
     public static string Decode(byte[] bytes)

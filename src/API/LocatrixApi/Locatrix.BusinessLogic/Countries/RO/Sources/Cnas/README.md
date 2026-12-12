@@ -18,6 +18,7 @@ contracted-provider lists.
 ## Known source defects
 
 - The AOPSNAJ house is national only (`geo.not_a_county`).
+- A county row repeated in a table is reported (`DuplicateObservation`) and counted once, in the county and nationally.
 - Family doctors per 10,000 have no direction (no cited norm).
 - Income: a county mean only if every class and specialty is consistent (min <= mean <= max); a table repeating the
   previous quarter in every row is dropped.

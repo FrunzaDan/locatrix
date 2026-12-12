@@ -82,4 +82,12 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
     expect(cells.card('b').positions).toEqual([]);
     expect(cells.card('b').rank).toBeNull();
   });
+
+  it('never ranks an unranked scale, nor orders its places by value', () => {
+    const sensitive = sensitiveScale([100, 200, 300]);
+    const text = textOf(sensitive);
+    expect(text.rankOf('c')).toBeNull();
+    expect(text.summary('c')).not.toMatch(/highest|best/);
+    expect(text.keyboardOrder()).toEqual(['a', 'b', 'c']); // by name, not by value
+  });
 });

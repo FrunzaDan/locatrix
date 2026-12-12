@@ -1,5 +1,6 @@
 using System.Text;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Inp;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Items;
@@ -95,6 +96,49 @@ public class InpMuseumsTests
         Assert.Contains("Muzee#9", warning.Message, StringComparison.Ordinal);
         Assert.Contains("Muzee#10", warning.Message, StringComparison.Ordinal);
         Assert.Contains("2 museum records match no UAT", warning.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Places_a_seat_in_a_village_or_an_old_spelling_through_the_shared_matcher_and_reports_it()
+    {
+        // As the guide writes "Răscruci, com. Răscruci, jud. Cluj" (a village of Bonțida) and "Roșiorii de Vede" (SIRUTA:
+        // Roșiori de Vede): here a village of Aiud (a SIRUTA row made for the test) and Aiud with an article.
+        const string Seats = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <rdf:RDF xmlns:edm="http://www.europeana.eu/schemas/edm/" xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+              xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+              <edm:Agent rdf:about="Muzee#1">
+                <skos:note xml:lang="ro">sediu: Strada Principală nr. 1, Ciumbrud, com. Ciumbrud, jud. Alba, CP 515201</skos:note>
+              </edm:Agent>
+              <edm:Agent rdf:about="Muzee#2">
+                <skos:note xml:lang="ro">sediu: Strada Morii nr. 2, Aiudul, jud. Alba, CP 515200</skos:note>
+              </edm:Agent>
+              <edm:Agent rdf:about="Muzee#3">
+                <skos:note xml:lang="ro">sediu: Strada Principală nr. 1, Nicăieri, jud. Alba, CP 000000</skos:note>
+              </edm:Agent>
+            </rdf:RDF>
+            """;
+        var geography = TestGeography.Create();
+        var localities = UatLocalities.FromSiruta([new SirutaRecord("1240", "CIUMBRUD", "1", "1213", 23, 3, 2, "RO121", "")], geography);
+        var museums = InpMuseumsBuilder.Parse(Encoding.UTF8.GetBytes(Seats));
+        var issues = new IssueLog();
+        var withoutLocalities = new IssueLog();
+
+        var placed = InpMuseumsBuilder.Place(museums, new BuildContext(null!, geography, issues), "2025", localities);
+        var plain = InpMuseumsBuilder.Place(museums, new BuildContext(null!, geography, withoutLocalities), "2025");
+
+        Assert.Equal(["Muzee#1", "Muzee#2"], placed["RO_1213"].Select(m => m.Id));
+        Assert.Single(placed);
+        var fuzzy = Assert.Single(issues.Issues, i => i.Code == IssueCodes.GeoFuzzyMatch);
+        Assert.Contains("Muzee#1: 'Ciumbrud' (Alba) is RO_1213", fuzzy.Message, StringComparison.Ordinal);
+        Assert.Contains("Muzee#2: 'Aiudul' (Alba) is RO_1213", fuzzy.Message, StringComparison.Ordinal);
+        var unmatched = Assert.Single(issues.Issues, i => i.Code == IssueCodes.GeoUnmatched);
+        Assert.Contains("1 museum records match no UAT", unmatched.Message, StringComparison.Ordinal);
+        Assert.Contains("Muzee#3", unmatched.Message, StringComparison.Ordinal);
+        Assert.Contains(issues.Issues, i => i.Code == "geo.match_tally" && i.Message.Contains("1 village", StringComparison.Ordinal));
+        // Without SIRUTA's localities the village is not tried: still reported, never dropped silently.
+        Assert.Equal(["Muzee#2"], plain["RO_1213"].Select(m => m.Id));
+        Assert.Contains(withoutLocalities.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("Muzee#1", StringComparison.Ordinal));
     }
 
     [Fact]

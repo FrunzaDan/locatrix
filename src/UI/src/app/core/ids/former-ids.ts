@@ -94,6 +94,8 @@ export const ID_PARAMS: Readonly<Record<string, IdParam>> = {
   gby: { kind: 'datasets', part: 'beforeSlash' },
   gapind: { kind: 'datasets', part: 'beforeSlash' },
   mind: { kind: 'datasets', part: 'listBeforeSlash' },
+  clind: { kind: 'datasets', part: 'beforeSlash' },
+  soind: { kind: 'datasets', part: 'beforeSlash' },
   overlays: { kind: 'overlays', part: 'list' },
   feature: { kind: 'overlays', part: 'beforeSlash' },
   measures: { kind: 'overlays', part: 'listBeforeColon' },

@@ -21,14 +21,26 @@ export function rankedPlaceIds(
   return [...values].sort((a, b) => sign * (b[1] - a[1])).map(([id]) => id);
 }
 
-/** A place's rank in `ranked` (from {@link rankedPlaceIds}); null when it has no value. */
+/**
+ * A place's rank in `ranked` (from {@link rankedPlaceIds}); null when it has no value. Given the `values`, tied
+ * places share the better rank (1, 2, 2, 4; ADR-0037).
+ */
 export function placeRank(
   ranked: readonly string[],
   id: string,
   direction?: IndicatorDirection,
+  values?: ReadonlyMap<string, number>,
 ): PlaceRank | null {
   const i = ranked.indexOf(id);
-  return i < 0 ? null : { rank: i + 1, of: ranked.length, order: rankOrder(direction) };
+  if (i < 0) {
+    return null;
+  }
+  let first = i;
+  const value = values?.get(id);
+  while (value !== undefined && first > 0 && values?.get(ranked[first - 1]) === value) {
+    first--;
+  }
+  return { rank: first + 1, of: ranked.length, order: rankOrder(direction) };
 }
 
 /**

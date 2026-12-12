@@ -1,3 +1,4 @@
+import { UntranslatedUnit, untranslatedUnit } from '../../core/data/catalog-text';
 import { isModelled } from '../../core/data/indicator-kind';
 import {
   CategoryInfo,
@@ -139,7 +140,7 @@ export function keyValueScore(
   if (indicator.direction) {
     score += 4;
   }
-  if (isRate(indicator.unit)) {
+  if (isRate(indicator)) {
     score += 2;
   }
   if (dataset.periods.length >= LONG_SERIES) {
@@ -155,9 +156,12 @@ export function keyValueScore(
   return score;
 }
 
-/** A unit of a rate or share: a percentage or "per …" (per inhabitant, per 1,000 inhabitants, per km²). */
-export function isRate(unit: string): boolean {
-  return /%|\bper\b|\//i.test(unit);
+/**
+ * An indicator of a rate or share: its unit a percentage or "per …" (per inhabitant, per 1,000 inhabitants, per km²).
+ * Read from the published unit (`untranslatedUnit`): a translated one ("lei pe locuitor") says "per" in other words.
+ */
+export function isRate(indicator: Pick<IndicatorDefinition, 'unit'> & UntranslatedUnit): boolean {
+  return /%|\bper\b|\//i.test(untranslatedUnit(indicator));
 }
 
 /** The year a period starts with ("2024", "2024-Q3"), or null. */

@@ -19,7 +19,10 @@ public sealed class FormerFolders(IArtifactStore store)
         var used = catalog.Datasets.Select(d => d.ObservationsPath)
             .Concat((catalog.Overlays ?? []).SelectMany(o => o.Tiles is { } t ? new[] { o.Path, t.Path } : [o.Path]))
             .ToList();
-        var folders = catalog.Datasets.SelectMany(d => (d.FormerIds ?? []).SelectMany(f => new[] { $"datasets/{f}/years", $"datasets/{f}" }))
+        // A former id that is again a current dataset's id is never cleared (its records folder is not in `used`).
+        var current = catalog.Datasets.Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+        var folders = catalog.Datasets.SelectMany(d => (d.FormerIds ?? []).Where(f => !current.Contains(f))
+                .SelectMany(f => new[] { $"datasets/{f}/years", $"datasets/{f}/items", $"datasets/{f}" }))
             .Concat((catalog.Overlays ?? []).SelectMany(o => (o.FormerIds ?? []).Select(f => $"overlays/{f}")))
             .Where(folder => !used.Any(path => path.StartsWith(folder + "/", StringComparison.Ordinal)));
         var deleted = new List<string>();

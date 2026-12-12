@@ -1,4 +1,4 @@
-import { FakeDataSource, testOverlay } from '../../testing/fake-data-source';
+import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import {
   OneFeatureDataSource,
@@ -74,6 +74,24 @@ describe("God's Eye keyboard and table view", () => {
     const features = tablePanel(el)!.querySelector<HTMLElement>('lx-feature-table')!;
     return features.querySelector('[lxFeatureCount]')!.textContent!.replace(/\s+/g, ' ').trim();
   };
+
+  it('lists only the features of the year the map shows for an overlay by year (ADR-0045)', async () => {
+    // Hilltop's "since" is 1961; Valley has none, so it belongs to no year.
+    const timed = testOverlay({
+      period: '1960–1961',
+      time: { property: 'since', resolution: 'year' },
+    });
+    const { el, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-stations',
+      new FakeDataSource({ ...testCatalog(), overlays: [timed] }),
+    );
+    await openTable(el, stable);
+    const features = tablePanel(el)!.querySelector<HTMLElement>('lx-feature-table')!;
+    expect(features.querySelector('tbody')?.textContent).toContain('Hilltop');
+    expect(features.querySelector('tbody')?.textContent).not.toContain('Valley');
+    const count = features.querySelector('[lxFeatureCount]')!.textContent!;
+    expect(count.replace(/\s+/g, ' ').trim()).toBe('1 point');
+  });
 
   it('counts the rows of an overlay table in the plural form: several points', async () => {
     expect(await overlayCount(new OverlayDataSource())).toBe('2 points');

@@ -137,6 +137,30 @@ describe('DatasetListComponent', () => {
     expect(titles(el)).toHaveLength(2);
   });
 
+  it('finds and marks words whatever their diacritics: comma below, cedilla or none', async () => {
+    const fixture = await render(
+      (catalog) =>
+        new FakeDataSource({
+          ...catalog,
+          datasets: [
+            ...catalog.datasets,
+            testDataset({
+              id: 'xx-somaj',
+              title: 'Șomajul înregistrat',
+              category: 'Labour market',
+            }),
+          ],
+        }),
+    );
+    const el = fixture.nativeElement as HTMLElement;
+    for (const q of ['somaj', 'şomaj', 'ȘOMAJ inregistrat']) {
+      fixture.componentRef.setInput('q', q);
+      await fixture.whenStable();
+      expect(titles(el)).toEqual(['Șomajul înregistrat']);
+      expect(el.querySelector('.card h2 mark')?.textContent).toBe('Șomaj');
+    }
+  });
+
   const facts = (card: Element) =>
     Object.fromEntries(
       [...card.querySelectorAll('dl > div')].map((d) => [

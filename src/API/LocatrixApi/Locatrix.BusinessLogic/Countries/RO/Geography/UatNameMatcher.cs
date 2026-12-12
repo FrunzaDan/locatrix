@@ -55,6 +55,8 @@ public static partial class UatNameMatcher
             [("RO111", "LUNGASU DE JOS")] = ("RO_29902", "SIRUTA spells it Lugașu de Jos (29902)"),
             [("RO113", "UNGUARS")] = ("RO_59880", "AEP's 2012 parliament file misspells Unguraș (59880)"),
             [("RO317", "MOVRODIN")] = ("RO_153204", "SIRUTA spells it Mavrodin (153204)"),
+            [("RO124", "GHEORGHIENI")] = ("RO_83561", "INP's museum list misspells Gheorgheni (83561)"),
+            [("RO313", "MOROIENI")] = ("RO_68182", "INP's museum list misspells Moroeni (68182)"),
         };
 
     /// <summary>The words a source puts before a UAT's name: the plain type ("Comuna X") and its kind in SIRUTA.</summary>

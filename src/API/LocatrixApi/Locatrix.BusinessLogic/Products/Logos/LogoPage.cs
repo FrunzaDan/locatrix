@@ -159,7 +159,9 @@ public static partial class LogoPage
             return 1000;
         }
 
-        var best = SizeToken().Matches(sizes ?? "").Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Max();
+        var best = SizeToken().Matches(sizes ?? "")
+            .Select(m => int.TryParse(m.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var size) ? size : 0)
+            .DefaultIfEmpty(0).Max();
         return best > 0 ? best : null;
     }
 

@@ -230,13 +230,25 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
 
     public string OverlayId => "ro-dams";
 
+    /// <summary>
+    /// Degrees added on every side of the country's bounding box (about 40-55 km) before a dam's position counts as
+    /// impossible: a dam on a border river (Iron Gates II on the Danube) stays, a placeholder far away is left out.
+    /// </summary>
+    public const double FrameMarginDegrees = 0.5;
+
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
         var layer = await AnarHydrography.LoadAsync(context.Raw, context.Issues, "baraje.zip", "Baraje", 0, ct);
         context.RowsRead = layer.Records.Count;
         var locator = await placing.LocatorAsync(context.Geography, ct);
+        if (context.Bbox is null)
+        {
+            context.Issues.Warning(IssueCodes.ValueInvalid, "The country's bounding box is not known (county boundaries missing): dam positions are not checked against it.", layer.SourceUrl);
+        }
+
         var ids = new Dictionary<string, int>(StringComparer.Ordinal);
         var outside = 0;
+        var leftOut = 0;
         var otherCategory = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var otherClass = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var features = new List<OverlayFeature>(layer.Records.Count);
@@ -245,6 +257,15 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
             var row = record.Attributes;
             var point = (Point)record.Geometry!;
             var baseId = AnarHydrography.Text(row, "rebar_id") ?? $"record-{record.Number}";
+            if (OutsideCountry(point, context.Bbox) is { } reason)
+            {
+                // Seen: CD_1185 "Pozitie lipsa în REBAR" (position missing in REBAR) at 46.2° S, a placeholder, not a dam's position.
+                leftOut++;
+                context.Issues.Warning(IssueCodes.ValueInvalid,
+                    $"Dam {baseId} ('{AnarHydrography.Text(row, "denumire") ?? "no name"}') is left out: {reason}.", layer.SourceUrl);
+                continue;
+            }
+
             // The source repeats some ids; the later ones get a suffix so every feature can be selected.
             var seen = ids.GetValueOrDefault(baseId);
             ids[baseId] = seen + 1;
@@ -296,6 +317,9 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
         }
 
         LowestLevelPlacing.ReportOutside(context.Issues, outside, features.Count, "dams", UatBoundaryBuilder.ServiceUrl);
+        var leftOutNotes = leftOut == 0
+            ? []
+            : new[] { string.Create(CultureInfo.InvariantCulture, $"Dams left out because their position lies far outside the country (more than {FrameMarginDegrees}° beyond its bounding box): {leftOut}; the build report lists them.") };
 
         var draft = new OverlayDraft(
             OverlayId,
@@ -323,9 +347,30 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
                 "The source is in the Stereo70 grid (EPSG:3844); Locatrix converts it to WGS 84 with the EPSG transformation 15995 (accuracy about 3 m).",
                 "Each dam's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons.",
                 "The dam's holder is not shown.",
+                .. leftOutNotes,
             ],
             Decimals: 5);
         return new OverlayBuildOutput(draft, features);
+    }
+
+    /// <summary>
+    /// Why a dam's position cannot be in the country: it lies more than <see cref="FrameMarginDegrees"/> outside the
+    /// country's bounding box <paramref name="bbox"/> [west, south, east, north]. Null when it can, or no box is known.
+    /// </summary>
+    public static string? OutsideCountry(Point point, double[]? bbox)
+    {
+        ArgumentNullException.ThrowIfNull(point);
+        if (bbox is not [var west, var south, var east, var north])
+        {
+            return null;
+        }
+
+        var inside = point.X >= west - FrameMarginDegrees && point.X <= east + FrameMarginDegrees
+            && point.Y >= south - FrameMarginDegrees && point.Y <= north + FrameMarginDegrees;
+        return inside
+            ? null
+            : string.Create(CultureInfo.InvariantCulture,
+                $"its position ({point.X:0.#####}, {point.Y:0.#####}) is more than {FrameMarginDegrees}° outside the country's bounding box [{west}, {south}, {east}, {north}]");
     }
 
     /// <summary>The source's importance class as a Roman numeral I–V (it writes some as digits or in lower case); null otherwise.</summary>

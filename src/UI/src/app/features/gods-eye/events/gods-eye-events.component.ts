@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { formatDate, formatNumber } from '../../../core/i18n/format';
+import { formatDate, formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { FreshnessStore } from '../../../core/stores/freshness-store.service';
 import { recentChanges, RecentChange } from '../../../core/stores/whats-new';
@@ -168,6 +168,10 @@ export class GodsEyeEventsComponent {
       return sameDay ? clock : `${formatDate(new Date(e.time).toISOString())} ${clock}`;
     }
     const text = e.dateText ?? '';
+    // A date without a time is a calendar day (parsed as UTC midnight): written in UTC, never a day early.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+      return formatUtcDate(text);
+    }
     return /^\d{4}-\d{2}-\d{2}/.test(text) ? formatDate(text) : text;
   }
 
@@ -198,7 +202,7 @@ export class GodsEyeEventsComponent {
       key: `${c.kind}/${c.id}`,
       title: c.title,
       what,
-      date: formatDate(c.date),
+      date: formatUtcDate(c.date), // a changelog day (yyyy-MM-dd), as the dashboard writes it
       link: c.kind === 'dataset' && c.listed ? datasetLink(c.id).commands : null,
     };
   }

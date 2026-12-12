@@ -189,7 +189,7 @@ public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder, IRom
             {
                 outsideCounties = values.Single(v => v.Indicator == Doctors).Value!.Value;
                 context.Issues.Info("geo.not_a_county",
-                    $"{outsideCounties:N0} doctors under contract with {NonCountyHouse} (the health insurance house of the defence, public order, national security and judiciary staff) are in no county; they count in the national total only.", period);
+                    string.Create(CultureInfo.InvariantCulture, $"{outsideCounties:N0} doctors under contract with {NonCountyHouse} (the health insurance house of the defence, public order, national security and judiciary staff) are in no county; they count in the national total only."), period);
                 continue;
             }
 
@@ -217,7 +217,7 @@ public sealed partial class CnasOutpatientDoctorsBuilder : IDatasetBuilder, IRom
             var parts = place.Where(o => o.IndicatorId != Doctors.Id).Sum(o => o.Value);
             if (Math.Abs(parts - total) > 0.5)
             {
-                context.Issues.Warning(IssueCodes.ValueOutOfRange, $"{place.Key}: specialists + senior specialists ({parts:N0}) ≠ total ({total:N0}).", period);
+                context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"{place.Key}: specialists + senior specialists ({parts:N0}) ≠ total ({total:N0})."), period);
             }
         }
 

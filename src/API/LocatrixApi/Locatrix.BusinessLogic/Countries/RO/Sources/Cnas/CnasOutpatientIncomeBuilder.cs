@@ -288,8 +288,6 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
             }
 
             var income = problems.Count == 0 ? withDoctors.Sum(g => g.Doctors * g.Mean!.Value) : 0;
-            nationalDoctors += doctors;
-            nationalIncome += income;
             if (NameNormalizer.Key(row.Name) == CnasOutpatientDoctorsBuilder.NonCountyHouse)
             {
                 if (doctors == 0)
@@ -297,6 +295,8 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
                     houseWithoutData.Add(row.Name);
                 }
 
+                nationalDoctors += doctors;
+                nationalIncome += income;
                 continue;
             }
 
@@ -311,6 +311,11 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
                 context.Issues.Warning(IssueCodes.DuplicateObservation, $"Duplicate row for {id} ('{row.Name}', {label}).", period);
                 continue;
             }
+
+            // Summed only once the row is known not to repeat a county: a duplicate row is reported and left out of the
+            // national total too.
+            nationalDoctors += doctors;
+            nationalIncome += income;
 
             result.Add(new Observation(doctorsId, id, period, doctors));
             if (doctors > 0 && problems.Count == 0)
@@ -343,7 +348,7 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
 
         if (table.TotalDoctors is { } tableTotal && Math.Abs(tableTotal - nationalDoctors) > 0.5)
         {
-            context.Issues.Warning(IssueCodes.ValueOutOfRange, $"{label}: the houses add up to {nationalDoctors:N0} doctors, CNAS's total row says {tableTotal:N0} (sum published).", period);
+            context.Issues.Warning(IssueCodes.ValueOutOfRange, string.Create(CultureInfo.InvariantCulture, $"{label}: the houses add up to {nationalDoctors:N0} doctors, CNAS's total row says {tableTotal:N0} (sum published)."), period);
         }
 
         result.Add(new Observation(doctorsId, country, period, nationalDoctors));

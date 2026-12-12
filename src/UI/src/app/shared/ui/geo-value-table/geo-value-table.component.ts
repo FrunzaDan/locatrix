@@ -38,6 +38,7 @@ import {
 } from '../../indicators/indicator-traits';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { fold } from '../../../core/i18n/text';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import {
@@ -223,6 +224,8 @@ export class GeoValueTableComponent {
   protected readonly matches = signal(0);
   private readonly sort = viewChild(MatSort);
   private readonly paginator = viewChild(MatPaginator);
+  /** Place names in the country's order ("Ștefănești" after "Suceava", "Întorsura" with the "I"s). */
+  private readonly byName = inject(ContentStore).byName;
   /** The paginator's name and the start of its buttons' labels: the caption, else "Places". */
   protected readonly tableCaption = computed(() => {
     const caption = this.caption() || this.entityLabel();
@@ -308,12 +311,44 @@ export class GeoValueTableComponent {
           return row.name;
       }
     };
+    // Names compare in the country's collation (the default sort compares code units: "Ș" after "Z"); numbers keep
+    // the accessor's order, missing values last.
+    this.dataSource.sortData = (data, sort) => {
+      const column = sort.active;
+      if (!column || sort.direction === '') {
+        return data;
+      }
+      const sign = sort.direction === 'asc' ? 1 : -1;
+      const byName = this.byName();
+      const accessor = this.dataSource.sortingDataAccessor;
+      return data.sort((a, b) => {
+        const x = accessor(a, column);
+        const y = accessor(b, column);
+        const order =
+          typeof x === 'string' && typeof y === 'string'
+            ? byName(x, y)
+            : Number(x) > Number(y)
+              ? 1
+              : Number(x) < Number(y)
+                ? -1
+                : 0;
+        return sign * order;
+      });
+    };
     this.dataSource.filterPredicate = (row, filter) => fold(row.name).includes(filter);
+    // New rows (every clock frame, live poll or player frame) keep the reader's page; the data source moves a page
+    // past the new end back to the last one. Only a new filter starts again at page 1.
+    let lastFilter: string | undefined;
     effect(() => {
+      this.byName(); // re-sorts once the country's collation arrives
       this.dataSource.data = [...this.rows()];
-      this.dataSource.filter = fold(this.query().trim());
+      const filter = fold(this.query().trim());
+      this.dataSource.filter = filter;
       this.matches.set(this.dataSource.filteredData.length);
-      this.dataSource.paginator?.firstPage();
+      if (filter !== lastFilter) {
+        lastFilter = filter;
+        this.dataSource.paginator?.firstPage();
+      }
     });
     effect(() => {
       this.dataSource.sort = this.sort() ?? null;

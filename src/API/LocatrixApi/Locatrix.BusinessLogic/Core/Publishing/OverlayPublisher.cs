@@ -1,3 +1,4 @@
+using System.Globalization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
@@ -68,7 +69,7 @@ public sealed class OverlayPublisher(IArtifactStore store, IReadOnlyList<SourceI
         if (archive.Length > OverlayTiling.WarnBytes)
         {
             issues.Warning("overlay.tiles.size",
-                $"The tile archive is {archive.Length / (1024 * 1024)} MB, above {OverlayTiling.WarnBytes / (1024 * 1024)} MB: reconsider the zooms or the hosting (ADR-0016).");
+                string.Create(CultureInfo.InvariantCulture, $"The tile archive is {archive.Length / (1024.0 * 1024):0.0} MB, above {OverlayTiling.WarnBytes / (1024 * 1024)} MB: reconsider the zooms or the hosting (ADR-0016)."));
         }
 
         return tiles;

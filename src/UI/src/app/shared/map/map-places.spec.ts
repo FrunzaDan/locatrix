@@ -20,6 +20,19 @@ describe('map places (keyboard order and what the map says)', () => {
     expect(placeRank(ranked, 'Z')).toBeNull();
   });
 
+  it('gives tied values the better shared rank (1, 2, 2, 4)', () => {
+    const tied = new Map([
+      ['A', 5],
+      ['B', 3],
+      ['C', 3],
+      ['D', 1],
+    ]);
+    const ranked = rankedPlaceIds(tied);
+    expect(['A', 'B', 'C', 'D'].map((id) => placeRank(ranked, id, undefined, tied)?.rank)).toEqual([
+      1, 2, 2, 4,
+    ]);
+  });
+
   it('steps through the places in order, wrapping around, from the selection or from either end', () => {
     const ranked = ['B', 'C', 'A'];
     expect(stepPlace(ranked, null, 1)).toBe('B');

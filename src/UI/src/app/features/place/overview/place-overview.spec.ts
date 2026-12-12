@@ -1,4 +1,6 @@
+import { localiseCatalog } from '../../../core/data/catalog-text';
 import { IndicatorDefinition } from '../../../interfaces/catalog';
+import { testCatalog, testDataset } from '../../../testing/fake-data-source';
 import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
 import {
@@ -64,10 +66,30 @@ function section(id: string, rows: RowView[]): SectionView {
 
 describe('the Overview’s choices', () => {
   it('knows a rate or share by its unit', () => {
-    expect(isRate('%')).toBe(true);
-    expect(isRate('lei per inhabitant')).toBe(true);
-    expect(isRate('per 1,000 inhabitants')).toBe(true);
-    expect(isRate('persons')).toBe(false);
+    expect(isRate({ unit: '%' })).toBe(true);
+    expect(isRate({ unit: 'lei per inhabitant' })).toBe(true);
+    expect(isRate({ unit: 'per 1,000 inhabitants' })).toBe(true);
+    expect(isRate({ unit: 'persons' })).toBe(false);
+  });
+
+  it('knows a rate by its published unit in a translated catalog, so both languages pick alike', () => {
+    const income: IndicatorDefinition = {
+      id: 'income',
+      name: 'Income',
+      unit: 'lei per inhabitant',
+      aggregation: 'none',
+      decimals: 0,
+      derivedLevels: [],
+    };
+    const ro = localiseCatalog(testCatalog([testDataset({ indicators: [income] })]), {
+      'lei per inhabitant': 'lei pe locuitor',
+    });
+    const translated = ro.datasets[0].indicators[0];
+    expect(translated.unit).toBe('lei pe locuitor');
+    expect(isRate(translated)).toBe(true);
+    // a rate 2 + a recent series 1, in both languages
+    expect(overviewScore(row('a', income), 2026)).toBe(3);
+    expect(overviewScore(row('a', translated), 2026)).toBe(3);
   });
 
   it('never picks an ancestor’s, sensitive, modelled or band-bound value', () => {

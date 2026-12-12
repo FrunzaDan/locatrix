@@ -118,11 +118,18 @@ export class FeatureTableComponent {
       }
     });
     this.dataSource.filterPredicate = (row, filter) => fold(row.name).includes(filter);
+    // New rows (every clock frame, live poll or player frame) keep the reader's page; the data source moves a page
+    // past the new end back to the last one. Only a new filter starts again at page 1.
+    let lastFilter: string | undefined;
     effect(() => {
       this.dataSource.data = [...this.rows()];
-      this.dataSource.filter = fold(this.query().trim());
+      const filter = fold(this.query().trim());
+      this.dataSource.filter = filter;
       this.matches.set(this.dataSource.filteredData.length);
-      this.dataSource.paginator?.firstPage();
+      if (filter !== lastFilter) {
+        lastFilter = filter;
+        this.dataSource.paginator?.firstPage();
+      }
     });
     effect(() => {
       this.dataSource.paginator = this.paginator() ?? null;

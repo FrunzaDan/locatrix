@@ -22,6 +22,16 @@ describe('command coordinates', () => {
     expect(parseCoordinates('45,75° N 21,23° V')).toEqual({ lat: 45.75, lng: -21.23 });
   });
 
+  it('reads back what the Romanian build writes: comma decimals, a comma after the N or S letter', () => {
+    expect(parseCoordinates('45,74887° N, 21,22724° E')).toEqual({
+      lat: 45.74887,
+      lng: 21.22724,
+    });
+    expect(parseCoordinates('1,5° S, 70,25° V')).toEqual({ lat: -1.5, lng: -70.25 });
+    // Without a letter a comma stays the decimal mark, so "45,75, 21,23" is no pair.
+    expect(parseCoordinates('45,75, 21,23')).toBeNull();
+  });
+
   it('reads geo: URIs, without altitude or parameters', () => {
     expect(parseCoordinates('geo:45.75,21.23')).toEqual({ lat: 45.75, lng: 21.23 });
     expect(parseCoordinates('GEO:45.75,21.23,120;u=35')).toEqual({ lat: 45.75, lng: 21.23 });

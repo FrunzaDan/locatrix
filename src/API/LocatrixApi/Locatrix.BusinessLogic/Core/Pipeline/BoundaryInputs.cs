@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -125,7 +126,7 @@ public static class BoundaryInputs
 
         var issues = previous.Issues.Where(i => i.Code != IssueCodes.BuildUnchanged).ToList();
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
-            $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {files.Count} source file(s)): " +
+            string.Create(CultureInfo.InvariantCulture, $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {files.Count} source file(s)): ") +
             $"the published files are kept. --only {previous.Id} or --refresh rebuilds them."));
         return previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues, KeptSince = inputs.BuiltAt };
     }

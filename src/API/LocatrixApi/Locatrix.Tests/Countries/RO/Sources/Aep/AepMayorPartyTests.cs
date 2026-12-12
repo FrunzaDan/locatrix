@@ -95,6 +95,54 @@ public class AepMayorPartyTests
     }
 
     [Fact]
+    public void Two_2020_independents_are_two_candidates_whose_votes_are_never_added_together()
+    {
+        // Leliceni (Harghita, SIRUTA 86479) in the 2020 file: UDMR's single candidate 334 votes, two independents whose votes
+        // add up to 496 but each has fewer than 334 (split here as 250 + 246); moved to Alba Iulia, placeholder candidates.
+        // Aiud: two independents tie for first place, ahead of a party: a tie between candidates, so no value.
+        const string Locals =
+            "Tip;county_nce;county_name;nr_sv;den_sv;uat_name;uat_siruta;a;a1;a2;a3;a4;b;b1;b2;b3;b4;c;d;e;f;Competitor;VVE\r\n" +
+            "P;1;ALBA;1;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;UNIUNEA DEMOCRATĂ MAGHIARĂ DIN ROMÂNIA;200\r\n" +
+            "P;1;ALBA;1;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-POPESCU ION-MARIAN;150\r\n" +
+            "P;1;ALBA;1;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-IONESCU ANA;146\r\n" +
+            "P;1;ALBA;2;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;UNIUNEA DEMOCRATĂ MAGHIARĂ DIN ROMÂNIA;134\r\n" +
+            "P;1;ALBA;2;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-POPESCU ION-MARIAN;100\r\n" +
+            "P;1;ALBA;2;S;MUNICIPIUL ALBA IULIA;1017;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-IONESCU ANA;100\r\n" +
+            "P;1;ALBA;9;S;MUNICIPIUL AIUD;1213;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-GEORGESCU DAN-ALIN;40\r\n" +
+            "P;1;ALBA;9;S;MUNICIPIUL AIUD;1213;1;1;0;0;0;1;1;0;0;0;1;0;1;0;CANDIDAT INDEPENDENT-VASILESCU MIHAI;40\r\n" +
+            "P;1;ALBA;9;S;MUNICIPIUL AIUD;1213;1;1;0;0;0;1;1;0;0;0;1;0;1;0;PARTIDUL SOCIAL DEMOCRAT;30\r\n";
+        var context = CountyFixtures.Context();
+
+        var winners = AepMayorPartyBuilder.Winners2020(Rows(Locals), context);
+
+        Assert.Equal("UNIUNEA DEMOCRATĂ MAGHIARĂ DIN ROMÂNIA", winners["RO_1017"]);
+        Assert.False(winners.ContainsKey("RO_1213"));
+        var tie = Assert.Single(context.Issues.Issues, i => i.Code == "source.mayor_tie");
+        Assert.Contains("RO_1213", tie.Message, StringComparison.Ordinal);
+        Assert.Contains("(40 votes each)", tie.Message, StringComparison.Ordinal);
+        Assert.All(CandidateNames, n => Assert.DoesNotContain(n.Split(' ')[0], tie.Message, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Two_2024_independent_columns_are_two_candidates_whose_votes_are_never_added_together()
+    {
+        // A county file with two independents' columns ("<candidate>-voturi", no party part) and one party's candidate:
+        // Alba Iulia's independents have 250 and 246 (496 together), PSD's candidate 334.
+        const string County =
+            "﻿county_nce,county_name,uat_name,uat_siruta,report_version,report_stage_code,a,b," +
+            "\"IONESCU ANA-PARTIDUL SOCIAL DEMOCRAT-voturi\",\"POPESCU ION-MARIAN-voturi\",\"VASILESCU MIHAI-voturi\"\n" +
+            "1,ALBA,ALBA IULIA,1017,1,FINAL,100,90,334,250,246\n" +
+            "1,ALBA,AIUD,1213,1,FINAL,100,90,10,60,0\n";
+        var context = CountyFixtures.Context();
+        var parties = AepMayorPartyBuilder.PartiesOfNationalFile(Rows(National2024));
+
+        var winners = AepMayorPartyBuilder.Winners2024(Rows(County), parties, context, "ab");
+
+        Assert.Equal("PARTIDUL SOCIAL DEMOCRAT", winners["RO_1017"]);
+        Assert.Equal(AepMayorPartyBuilder.Independent, winners["RO_1213"]);
+    }
+
+    [Fact]
     public void A_vote_count_of_nan_is_left_out_of_2020_and_reported()
     {
         const string Locals =

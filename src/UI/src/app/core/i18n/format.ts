@@ -184,12 +184,14 @@ export function formatDelta(
   if (value === null || value === undefined || Number.isNaN(value)) {
     return NONE;
   }
-  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  // Sign from the rounded value, so -0.03 at one decimal reads "0.0", not "−0.0".
+  const rounded = Number(value.toFixed(decimals));
+  const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '';
   const unit =
     suffix === 'pp'
       ? $localize`:Abbreviation of "percentage points", after a change such as "−0.4 pp"@@core.format.percentagePoints:pp`
       : suffix;
-  return `${sign}${formatNumber(Math.abs(value), decimals)} ${unit}`;
+  return `${sign}${formatNumber(Math.abs(rounded), decimals)} ${unit}`;
 }
 
 /**

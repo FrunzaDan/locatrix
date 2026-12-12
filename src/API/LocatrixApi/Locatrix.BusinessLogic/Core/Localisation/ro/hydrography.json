@@ -43,5 +43,8 @@
     "The dam's holder is not shown.": "Deținătorul barajului nu este afișat.",
     "Urban waste water treatment: Directive 91/271/EEC reporting (ANAR)": "Epurarea apelor uzate urbane: raportarea conform Directivei 91/271/CEE (ANAR)",
     "Source: ANAR (Administrația Națională „Apele Române”), Directive 91/271/EEC reporting, via data.gov.ro (CC BY 4.0)": "Sursa: ANAR (Administrația Națională „Apele Române”), raportarea conform Directivei 91/271/CEE, prin data.gov.ro (CC BY 4.0)"
+  },
+  "patterns": {
+    "Dams left out because their position lies far outside the country (more than {margin:n}° beyond its bounding box): {count:n}; the build report lists them.": "Baraje lăsate deoparte pentru că poziția lor se află mult în afara țării (cu peste {margin:n}° dincolo de dreptunghiul care o încadrează): {count:n}; raportul de construire le listează."
   }
 }

@@ -97,7 +97,10 @@ public sealed partial class AepMayorPartyBuilder
     public static string PartyOrIndependent2024(string column, IReadOnlyList<string> parties) =>
         Party2024(column, parties) ?? Independent;
 
-    /// <summary>The winning party per UAT of one 2024 county file (a row per UAT, final count). Public for tests.</summary>
+    /// <summary>
+    /// The winning party per UAT of one 2024 county file (a row per UAT, final count): the candidate (column) with the most
+    /// votes, then read as its party, so independents' columns are never added together. Public for tests.
+    /// </summary>
     public static Dictionary<string, string> Winners2024(IReadOnlyList<string[]> rows, IReadOnlyList<string> parties, BuildContext context, string county)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -133,7 +136,7 @@ public sealed partial class AepMayorPartyBuilder
             context.Issues.Info("source.independent_columns", $"2024 ({county}): {unknown} candidate columns name no party of the national file: read as independent candidates.", "2024");
         }
 
-        var tally = new Dictionary<string, Dictionary<string, double>>(StringComparer.Ordinal);
+        var tally = new Dictionary<string, Dictionary<int, double>>(StringComparer.Ordinal);
         var nonFinite = 0;
         foreach (var row in rows.Skip(1))
         {
@@ -157,12 +160,13 @@ public sealed partial class AepMayorPartyBuilder
                 continue;
             }
 
-            var votesOf = tally.TryGetValue(uat.Id, out var existing) ? existing : tally[uat.Id] = new Dictionary<string, double>(StringComparer.Ordinal);
-            foreach (var (column, party) in partyOf)
+            // Tallied per candidate (the column), not per party: independents' columns are not pooled.
+            var votesOf = tally.TryGetValue(uat.Id, out var existing) ? existing : tally[uat.Id] = [];
+            foreach (var column in partyOf.Keys)
             {
                 if (column < row.Length && Numbers.TryParseFinite(row[column], out var v) && v > 0)
                 {
-                    votesOf[party] = votesOf.GetValueOrDefault(party) + v;
+                    votesOf[column] = votesOf.GetValueOrDefault(column) + v;
                 }
                 else if (column < row.Length && Numbers.IsNonFinite(row[column]))
                 {
@@ -172,6 +176,6 @@ public sealed partial class AepMayorPartyBuilder
         }
 
         ReportNonFiniteVotes(nonFinite, $"2024 ({county})", "2024", context);
-        return PickWinners(tally, context, "2024");
+        return PickWinners(tally, column => partyOf[column], context, "2024");
     }
 }

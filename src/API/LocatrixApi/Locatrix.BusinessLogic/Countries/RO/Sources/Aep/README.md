@@ -32,8 +32,10 @@ direction, no rank, never suppressed. No candidate is named (a test greps 3,449 
   reported). SIRUTA 63171 (Baneasa, 2020) is not in SIRUTA 2026: placed by name, reported.
 - Age bands differ from the total at 80 (European 2019) and 82 (referendum 2019) stations: warned, published.
 - Locals re-runs 2012 (24 June) and 2016 (19 June: Sag, Valcelele) are reported, not merged. 2016 winners come from
-  `exportmandate.csv`, not summed votes (independents can share one `CodUnic`). Ties give no value. Bucharest general
-  mayor 2024: no file. Locals 2008: no source (reCAPTCHA, not bypassed).
+  `exportmandate.csv`, not summed votes (independents can share one `CodUnic`). 2020 and 2024 votes are tallied per
+  candidate (2020: the competitor as written; 2024: the column), never per party, so independents are not pooled; the
+  winner is then read as its party. Ties give no value. Bucharest general mayor 2024: no file. Locals 2008: no source
+  (reCAPTCHA, not bypassed).
 - Candidate names are never read; a party named after a person shows its abbreviation (PP-DD). AEP's party names keep
   cedillas and straight quotes (`Localisation/ro/elections-source.json`, `origin: source`).
 - Voters by age 2019-2020 are SIMPV presence counts, not final results; voters, not turnout; single-year columns unread.

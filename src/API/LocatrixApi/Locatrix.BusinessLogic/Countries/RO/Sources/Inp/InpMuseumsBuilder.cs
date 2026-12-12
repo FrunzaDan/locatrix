@@ -28,8 +28,8 @@ public sealed record MuseumAddress(string? Commune, string? Locality, string? Co
 /// Museums per municipality (UAT) from the National Heritage Institute's museum guide ("Ghidul muzeelor din România") on
 /// data.gov.ro, package <c>ghidul-muzeelor-din-romania</c>: the Europeana EDM XML of 2025-10-18 (1,117 records). The XML
 /// has no coordinates and no SIRUTA code, only the seat as text ("Strada X nr. 1, Sibiel, com. Săliște, jud. Sibiu, CP
-/// 557234"): the UAT is found through the geography's names, by commune then locality within the county; what cannot be
-/// found is reported, not guessed. No geocoding. Only the address is read; museum names and descriptions are not published.
+/// 557234"): the UAT is found through the shared matcher (<see cref="UatNameMatcher.Resolve"/>, ADR-0046) with SIRUTA's
+/// localities, by commune then locality within the county; what cannot be found is reported, not guessed. No geocoding. Only the address is read; museum names and descriptions are not published.
 /// </summary>
 public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
 {
@@ -69,7 +69,9 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
         var museums = Parse(file.ReadAllBytes());
         context.RowsRead = museums.Count;
 
-        var placedMuseums = Place(museums, context, date);
+        // SIRUTA's localities, so a village or a town's locality named in the seat is rolled up to its UAT (ADR-0046).
+        var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
+        var placedMuseums = Place(museums, context, date, localities);
         var perUat = placedMuseums.ToDictionary(p => p.Key, p => p.Value.Count, StringComparer.Ordinal);
         var observations = InpCounts.Observations(Museums.Id, period, perUat, context.Geography, context.Issues);
         var placed = perUat.Values.Sum();
@@ -166,15 +168,21 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
     }
 
     /// <summary>
-    /// The museums per UAT id. A record whose address names no county, or no UAT of that county, is reported.
-    /// A commune that is not a UAT of the county but a locality that is (a typing slip in the guide) is read as that
-    /// locality, reported as information.
+    /// The museums per UAT id, through the shared matcher (<see cref="UatNameMatcher.Resolve"/>) with
+    /// <paramref name="localities"/>: a UAT's name in an old spelling, a village or a town's locality (rolled up to its
+    /// UAT) are matched and reported as information. A record whose address names no county, or no UAT of that county, is
+    /// reported. A commune that is not a UAT of the county but a locality that is (a typing slip in the guide) is read as
+    /// that locality, reported as information. Without <paramref name="localities"/> villages are not tried.
     /// </summary>
-    public static Dictionary<string, List<InpMuseum>> Place(IReadOnlyList<InpMuseum> museums, BuildContext context, string period)
+    public static Dictionary<string, List<InpMuseum>> Place(IReadOnlyList<InpMuseum> museums, BuildContext context, string period, UatLocalities? localities = null)
     {
+        ArgumentNullException.ThrowIfNull(museums);
+        ArgumentNullException.ThrowIfNull(context);
         var placed = new Dictionary<string, List<InpMuseum>>(StringComparer.Ordinal);
         var unmatched = new List<string>();
         var viaLocality = new List<string>();
+        var fuzzy = new List<string>();
+        var tally = new UatMatchTally();
         var duplicates = museums.Where(m => m.Id.Length > 0).GroupBy(m => m.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (duplicates.Count > 0)
         {
@@ -196,28 +204,42 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
                 continue;
             }
 
-            GeoEntity? uat = null;
+            UatMatch? match;
             if (address.Sector)
             {
-                uat = Find(context, county.Name, county.Id);
+                match = Find(context, county, county.Name, localities);
             }
             else
             {
-                uat = address.Commune is null ? null : Find(context, address.Commune, county.Id);
-                if (uat is null && address.Locality is not null)
+                match = address.Commune is null ? null : Find(context, county, address.Commune, localities);
+                if (match?.Uat is null && address.Locality is not null)
                 {
-                    uat = Find(context, address.Locality, county.Id);
-                    if (uat is not null && address.Commune is not null)
+                    var byLocality = Find(context, county, address.Locality, localities);
+                    if (byLocality.Uat is not null && address.Commune is not null)
                     {
                         viaLocality.Add($"{museum.Id}: '{address.Commune}' is no UAT of {county.Name}, read as '{address.Locality}'");
                     }
+
+                    // An ambiguous commune stays the reason when the locality matches nothing either.
+                    match = byLocality.Uat is not null || match is null ? byLocality : match;
                 }
             }
 
-            if (uat is null)
+            if (match is not null)
             {
-                unmatched.Add($"{museum.Id}: no UAT of {county.Name} named '{address.Commune ?? address.Locality}' ('{museum.Address}')");
+                tally.Add(match);
+            }
+
+            if (match?.Uat is not { } uat)
+            {
+                var why = match?.Kind == UatMatchKind.Ambiguous ? $"more than one UAT of {county.Name} ({match.Detail}) for" : $"no UAT of {county.Name} named";
+                unmatched.Add($"{museum.Id}: {why} '{address.Commune ?? address.Locality}' ('{museum.Address}')");
                 continue;
+            }
+
+            if (match.Kind is UatMatchKind.Renamed or UatMatchKind.Spelling or UatMatchKind.Village)
+            {
+                fuzzy.Add($"{museum.Id}: '{match.Label}' ({county.Name}) is {uat.Id} ({uat.Name}): {match.Detail}");
             }
 
             if (!placed.TryGetValue(uat.Id, out var list))
@@ -226,6 +248,11 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
             }
 
             list.Add(museum);
+        }
+
+        if (fuzzy.Count > 0)
+        {
+            context.Issues.Info(IssueCodes.GeoFuzzyMatch, $"{fuzzy.Count} seat addresses name a UAT in another spelling, by a former name or by one of its villages or localities: {string.Join("; ", fuzzy)}.", period);
         }
 
         if (viaLocality.Count > 0)
@@ -238,12 +265,13 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
             context.Issues.Warning(IssueCodes.GeoUnmatched, $"{unmatched.Count} museum records match no UAT and are not counted: {string.Join("; ", unmatched)}.", period);
         }
 
+        tally.Report(context.Issues, "Museum seats", withMoney: false, period);
         context.Issues.Info("museums.summary", $"{museums.Count} records, {placed.Values.Sum(l => l.Count)} placed in {placed.Count} UATs, {unmatched.Count} unmatched.", period);
         return placed;
     }
 
-    private static GeoEntity? Find(BuildContext context, string name, string countyId) =>
-        context.Geography.Matcher.MatchName(GeoLevels.Lau, name, countyId) is { Entity: { } e } ? e : null;
+    private static UatMatch Find(BuildContext context, GeoEntity county, string name, UatLocalities? localities) =>
+        UatNameMatcher.Resolve(context.Geography, county, name, localities);
 
     /// <summary>The text after "<paramref name="label"/>" of the first value that starts with it; null when none or empty.</summary>
     private static string? After(IEnumerable<string> values, string label) =>

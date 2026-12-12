@@ -123,6 +123,22 @@ describe("God's Eye view summary: Events tab", () => {
     expect(panel()?.textContent).toContain('Switch on a live layer');
   });
 
+  it('writes date-only days as published, in UTC, never a day early west of UTC', async () => {
+    const { panel } = await open('/gods-eye?overlays=xx-stations&otime=xx-stations:1961');
+    const text = panel()?.textContent ?? '';
+    // Hilltop's "since" is 1961-01-01 (formatUtcDate: "1 Jan 1961"; local time would say "31 Dec 1960" there).
+    expect(text).toContain('1 Jan 1961');
+    expect(text).not.toContain('01 Jan 1961');
+    expect(text).not.toContain('31 Dec 1960');
+    const updates = [...panel()!.querySelectorAll('section')].find((s) =>
+      s.textContent?.includes('Data updates'),
+    );
+    // The test changelog's entries are dated 2026-01-01.
+    expect(updates?.textContent).toContain('1 Jan 2026');
+    expect(updates?.textContent).not.toContain('01 Jan 2026');
+    expect(updates?.textContent).not.toContain('31 Dec 2025');
+  });
+
   it('shows 50 rows, then more on request, and counts what is listed', async () => {
     const { panel, stable } = await open(
       '/gods-eye?overlays=xx-stations&otime=xx-stations:1961',

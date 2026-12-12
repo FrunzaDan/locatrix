@@ -20,19 +20,23 @@ public sealed record PeriodRead(IReadOnlyDictionary<(string Indicator, string Le
 /// <summary>
 /// Reads the published observations of a dataset (ADR-0009) for the links step: only the wanted indicators at the
 /// scanned levels, as doubles by place index, and only the latest period with values for at least the minimum places.
-/// A dataset published in yearly parts is read newest year first, and only as far back as an indicator needs (at most
-/// <see cref="MaxParts"/> parts), so a scan reads a small part of the published data.
+/// A dataset published in yearly parts is read newest year first, skipping years where no unresolved indicator has
+/// values, and only as far back as an indicator needs (at most <see cref="MaxParts"/> parts holding its values), so a
+/// scan reads a small part of the published data.
 /// </summary>
 public static class LatestValues
 {
-    /// <summary>The most yearly parts read for one dataset.</summary>
+    /// <summary>The most yearly parts holding an indicator's values read for it before it is given up.</summary>
     public const int MaxParts = 3;
 
     /// <param name="placeOf">geo id → (level, place index at that level); null for places of a level not scanned.</param>
     /// <param name="placeCounts">level → its number of places (the length of the value arrays).</param>
+    /// <param name="skipCoverageGaps">Leave out values the catalog flags as coverage gaps (ADR-0027), as the browser's
+    /// Clusters and Stand-outs tabs do; Links keeps them (documented there).</param>
     public static LatestRead Read(
         IArtifactStore store, DatasetInfo dataset, IReadOnlySet<string> indicators,
-        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts, int minPlaces)
+        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts, int minPlaces,
+        bool skipCoverageGaps = false)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dataset);
@@ -41,30 +45,37 @@ public static class LatestValues
         ArgumentNullException.ThrowIfNull(placeCounts);
         var bytes = store.Read(dataset.ObservationsPath) ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
         var collected = new Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>>();
-        var filter = new RowFilter(indicators, null, null);
+        var gaps = skipCoverageGaps
+            ? (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal)
+            : [];
+        var filter = new RowFilter(indicators, null, gaps.Count > 0 ? gaps : null);
         var root = ParseFile(bytes, filter, placeOf, collected);
         var filesRead = 1;
         long bytesRead = bytes.Length;
-        if (root.Parts.Count > 0)
+        var tried = new Dictionary<(string Indicator, string Level), int>();
+        foreach (var (year, path) in root.Parts.OrderByDescending(p => p.Year, StringComparer.Ordinal))
         {
-            var partsRead = 0;
-            foreach (var (year, path) in root.Parts.OrderByDescending(p => p.Year, StringComparer.Ordinal))
+            // Read a year only when a wanted indicator has no period with enough places yet, has values that year and
+            // has not yet been looked for in MaxParts parts. A year without such an indicator is skipped, not the end:
+            // an indicator whose newest values are older than other indicators' is still read.
+            var keys = root.Coverage
+                .Where(c => indicators.Contains(c.Key.Indicator) && placeCounts.ContainsKey(c.Key.Level))
+                .Where(c => !Resolved(collected, c.Key, minPlaces) && tried.GetValueOrDefault(c.Key) < MaxParts)
+                .Where(c => c.Value.Any(p => p.StartsWith(year, StringComparison.Ordinal)))
+                .Select(c => c.Key)
+                .ToList();
+            if (keys.Count == 0)
             {
-                // Read a year only while a wanted indicator has no period with enough places yet and has values that year.
-                var unresolved = root.Coverage
-                    .Where(c => indicators.Contains(c.Key.Indicator) && placeCounts.ContainsKey(c.Key.Level))
-                    .Where(c => !Resolved(collected, c.Key, minPlaces))
-                    .Any(c => c.Value.Any(p => p.StartsWith(year, StringComparison.Ordinal)));
-                if (!unresolved || partsRead == MaxParts)
-                {
-                    break;
-                }
+                continue;
+            }
 
-                var part = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
-                ParseFile(part, filter, placeOf, collected);
-                partsRead++;
-                filesRead++;
-                bytesRead += part.Length;
+            var part = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
+            ParseFile(part, filter, placeOf, collected);
+            filesRead++;
+            bytesRead += part.Length;
+            foreach (var key in keys)
+            {
+                tried[key] = tried.GetValueOrDefault(key) + 1;
             }
         }
 

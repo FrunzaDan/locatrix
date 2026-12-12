@@ -172,7 +172,7 @@ public static class StandoutFit
     }
 
     /// <summary>Rounds half away from zero (as the other products do).</summary>
-    public static double Round(double value, int digits) => Math.Round(value, digits, MidpointRounding.AwayFromZero);
+    public static double Round(double value, int digits) => Math.Round(value, digits, MidpointRounding.AwayFromZero) + 0.0; // + 0.0 turns -0 into 0
 
     /// <summary>Gaussian elimination with partial pivoting; null when the system is singular.</summary>
     private static double[]? Solve(double[,] a, double[] b)

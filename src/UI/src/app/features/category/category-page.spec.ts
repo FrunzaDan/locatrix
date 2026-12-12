@@ -1,5 +1,6 @@
+import { localiseCatalog } from '../../core/data/catalog-text';
 import { CategoryInfo, DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
-import { testDataset, testOverlay } from '../../testing/fake-data-source';
+import { testCatalog, testDataset, testOverlay } from '../../testing/fake-data-source';
 import {
   categoryCounts,
   datasetGroups,
@@ -169,10 +170,24 @@ describe('datasetGroups', () => {
 
 describe('small helpers', () => {
   it('tells rates and shares from counts', () => {
-    expect(isRate('%')).toBe(true);
-    expect(isRate('per 1,000 inhabitants')).toBe(true);
-    expect(isRate('persons/km²')).toBe(true);
-    expect(isRate('persons')).toBe(false);
+    expect(isRate({ unit: '%' })).toBe(true);
+    expect(isRate({ unit: 'per 1,000 inhabitants' })).toBe(true);
+    expect(isRate({ unit: 'persons/km²' })).toBe(true);
+    expect(isRate({ unit: 'persons' })).toBe(false);
+  });
+
+  it('tells a rate by its published unit in a translated catalog, so both languages score alike', () => {
+    const births = indicator('births', { unit: 'per 1,000 inhabitants', aggregation: 'none' });
+    const en = dataset('d', [births]);
+    const ro = localiseCatalog(testCatalog([en]), {
+      'per 1,000 inhabitants': 'la 1.000 de locuitori',
+    }).datasets[0];
+    const translated = ro.indicators[0];
+    expect(translated.unit).toBe('la 1.000 de locuitori');
+    expect(isRate(translated)).toBe(true);
+    // a rate 2 + a recent series 1 + published at the level 1, in both languages
+    expect(keyValueScore(en, births, 'nuts3', 2024)).toBe(4);
+    expect(keyValueScore(ro, translated, 'nuts3', 2024)).toBe(4);
   });
 
   it('finds the newest observed year', () => {

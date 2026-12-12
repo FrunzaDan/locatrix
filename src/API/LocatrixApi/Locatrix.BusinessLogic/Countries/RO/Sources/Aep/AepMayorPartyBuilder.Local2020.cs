@@ -17,7 +17,9 @@ public sealed partial class AepMayorPartyBuilder
 
     /// <summary>
     /// The winning party per UAT in the 2020 polling-station file: valid votes ("VVE") summed per UAT and competitor on the
-    /// mayor ballot ("P"); Bucharest's general-mayor ballot ("PG") summed over its sectors. Public for tests.
+    /// mayor ballot ("P"); Bucharest's general-mayor ballot ("PG") summed over its sectors. The competitor as written is one
+    /// candidate (each independent is its own "CANDIDAT INDEPENDENT-&lt;name&gt;"): the winner is the candidate with the most
+    /// votes, then read as its party. Public for tests.
     /// </summary>
     public static Dictionary<string, string> Winners2020(IEnumerable<string[]> rows, BuildContext context, UatLocalities? localities = null)
     {
@@ -86,9 +88,10 @@ public sealed partial class AepMayorPartyBuilder
                 continue;
             }
 
-            var party = Party2020(row[competitor]);
+            // Tallied per candidate (the competitor as written), not per party: independents are not pooled.
+            var candidate = row[competitor].Trim();
             var votesOf = tally.TryGetValue(place, out var existing) ? existing : tally[place] = new Dictionary<string, double>(StringComparer.Ordinal);
-            votesOf[party] = votesOf.GetValueOrDefault(party) + v;
+            votesOf[candidate] = votesOf.GetValueOrDefault(candidate) + v;
         }
 
         if (sectors.Count > 0)
@@ -103,7 +106,7 @@ public sealed partial class AepMayorPartyBuilder
 
         ReportNonFiniteVotes(nonFinite, "2020", "2020", context);
 
-        return PickWinners(tally, context, "2020");
+        return PickWinners(tally, Party2020, context, "2020");
 
         // A code SIRUTA 2026 no longer has (Băneasa, Constanța: 63171 in 2020): the UAT by its name, reported once.
         GeoEntity? NamedUat(string code, string county, string uat)

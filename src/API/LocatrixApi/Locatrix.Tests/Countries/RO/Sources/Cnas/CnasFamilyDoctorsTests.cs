@@ -59,6 +59,26 @@ public class CnasFamilyDoctorsTests
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.SourceMissingResource && i.Message.StartsWith("AOPSNAJ", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void A_duplicated_county_row_is_reported_and_counted_once_in_the_county_and_the_national_total()
+    {
+        // The 2021 table's header, Alba and Caraș (OPSNAJ and TOTAL left out so the national mean is defined), Caraș twice.
+        var lines = CountyFixtures.Rows(Table2021);
+        List<string[]> once = [lines[0], lines[1], lines[2], lines[3]];
+        List<string[]> twice = [.. once, lines[3]];
+        var reference = CountyFixtures.Context();
+        var context = CountyFixtures.Context();
+
+        var expected = CnasFamilyDoctorsBuilder.Observations(CnasFamilyDoctorsBuilder.ReadTable(once, "2021-Q1", reference.Issues), null, "2021-Q1", reference);
+        var observations = CnasFamilyDoctorsBuilder.Observations(CnasFamilyDoctorsBuilder.ReadTable(twice, "2021-Q1", context.Issues), null, "2021-Q1", context);
+
+        Assert.Equal(139, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO422", "2021-Q1"));
+        Assert.Equal(192 + 139, CountyFixtures.Value(observations, "family_doctors_full_quarter", "RO", "2021-Q1"));
+        Assert.Equal(CountyFixtures.Value(expected, "family_doctor_mean_income", "RO", "2021-Q1"), CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
+        Assert.NotNull(CountyFixtures.Value(observations, "family_doctor_mean_income", "RO", "2021-Q1"));
+        Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.DuplicateObservation && i.Message.Contains("RO422", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("Veniturile medicilor de familie tr I 2021.xlsx", true)]
     [InlineData("Venituri medici de medicina primara, pe judete in trim II 2022", true)]

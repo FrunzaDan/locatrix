@@ -25,7 +25,7 @@ code). Parish, clergy, legal regime, descriptions, discoverers and contributors 
 ## Known source defects
 
 - Museum guide: no SIRUTA or coordinates; the UAT is found by name (the commune after "com.", else the locality
-  before the county).
+  before the county) through `UatNameMatcher.Resolve` with SIRUTA's localities (villages, old spellings; reported).
 - Places of worship: `|`-separated CSV with bare quotes; record numbers repeat (361), so rows are counted.
 - RAN: 27,502 sites, only 949 with a position (the 2017 CSV had 6,447 of 16,133), as degrees-minutes-seconds text.
   20 do not read (minutes or seconds of 60 or more), 3 lie outside the country (2 look like swapped coordinates), 110

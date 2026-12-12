@@ -52,6 +52,8 @@ describe('former ids (ADR-0063)', () => {
           gind: 'old-people/b',
           gapind: 'old-people/c',
           mind: 'old-people/d,xx-other/e,old-people/f',
+          clind: 'old-people/g',
+          soind: 'old-people/h',
           period: 'quakes',
           place: 'stations',
           scene: 'quakes',
@@ -71,6 +73,8 @@ describe('former ids (ADR-0063)', () => {
       gind: `${people}/b`,
       gapind: `${people}/c`,
       mind: `${people}/d,xx-other/e,${people}/f`,
+      clind: `${people}/g`,
+      soind: `${people}/h`,
     });
   });
 

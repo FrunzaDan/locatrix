@@ -342,7 +342,7 @@
         "ro": "EUR pe locuitor"
       },
       "aggregation": "none",
-      "decimals": 1,
+      "decimals": 2,
       "direction": "higher-is-better",
       "filters": {
         "unit": "EUR_HAB"
@@ -452,7 +452,7 @@
         "ro": "SPC pe locuitor la prețurile din 2005"
       },
       "aggregation": "none",
-      "decimals": 1,
+      "decimals": 2,
       "direction": "higher-is-better",
       "filters": {
         "unit": "PPS_HAB_KP05"

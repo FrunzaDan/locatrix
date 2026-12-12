@@ -17,6 +17,25 @@ import {
  */
 export const APP_FORMATTED_UNITS: ReadonlySet<string> = new Set(['percent', 'persons']);
 
+/**
+ * The untranslated unit `localiseCatalog` keeps on an indicator whose unit it translates: an app-only member, never in
+ * a published file (so not on `IndicatorDefinition`, which mirrors the contract). Read it with {@link untranslatedUnit}.
+ */
+export interface UntranslatedUnit {
+  /** The unit as published ("lei per inhabitant") when `unit` holds its translation ("lei pe locuitor"). */
+  readonly sourceUnit?: string;
+}
+
+/**
+ * The indicator's unit as published, whatever the language: what code that decides from a unit's words (a rate, a
+ * percentage) must read, since the shown `unit` may be a translation. Display code keeps reading `unit`.
+ */
+export function untranslatedUnit(
+  indicator: Pick<IndicatorDefinition, 'unit'> & UntranslatedUnit,
+): string {
+  return indicator.sourceUnit ?? indicator.unit;
+}
+
 /** A language's translations of catalog texts: English text → translation (`CatalogTexts.texts`, ADR-0029). */
 export type TextTable = Readonly<Record<string, string>>;
 
@@ -68,22 +87,32 @@ export function localiseCatalog(
     licence: licence(s.licence),
   });
 
-  const indicator = (i: IndicatorDefinition): IndicatorDefinition => ({
-    ...i,
-    name: t(i.name),
-    unit: APP_FORMATTED_UNITS.has(i.unit) ? i.unit : t(i.unit),
-    ...(i.formula === undefined ? {} : { formula: t(i.formula) }),
-    // A cited target's label and act (ADR-0057); value, URL and year untouched.
-    ...(i.reference === undefined
-      ? {}
-      : {
-          reference: {
-            ...i.reference,
-            label: t(i.reference.label),
-            citation: t(i.reference.citation),
-          },
-        }),
-  });
+  const indicator = (i: IndicatorDefinition): IndicatorDefinition & UntranslatedUnit => {
+    const unit = APP_FORMATTED_UNITS.has(i.unit) ? i.unit : t(i.unit);
+    return {
+      ...i,
+      name: t(i.name),
+      unit,
+      // The published unit stays readable for the checks on its words (`untranslatedUnit`).
+      ...(unit === i.unit ? {} : { sourceUnit: i.unit }),
+      ...(i.formula === undefined ? {} : { formula: t(i.formula) }),
+      // ADR-0048 category values and the ADR-0041 band label (the pipeline's CatalogLocaliser publishes both).
+      ...(i.categories === undefined
+        ? {}
+        : { categories: i.categories.map((c) => ({ ...c, label: t(c.label) })) }),
+      ...(i.band === undefined ? {} : { band: { ...i.band, label: t(i.band.label) } }),
+      // A cited target's label and act (ADR-0057); value, URL and year untouched.
+      ...(i.reference === undefined
+        ? {}
+        : {
+            reference: {
+              ...i.reference,
+              label: t(i.reference.label),
+              citation: t(i.reference.citation),
+            },
+          }),
+    };
+  };
 
   const dataset = (d: DatasetInfo): DatasetInfo => ({
     ...d,

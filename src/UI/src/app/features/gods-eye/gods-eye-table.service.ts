@@ -25,6 +25,7 @@ import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyeValues } from './gods-eye-values.service';
+import { inYear, yearFilter } from '../../shared/map/overlay-time';
 import { propertyText, shownProperties } from './overlay-entry';
 
 /** An active overlay in the table view: its features as rows, or why they cannot be listed. */
@@ -184,7 +185,7 @@ export class GodsEyeTable {
     ];
   });
 
-  /** Each active overlay's features with the properties its tooltips show. */
+  /** Each active overlay's features of the year the map shows (all, without years) with its tooltips' properties. */
   readonly overlayTables = computed<OverlayTable[]>(() =>
     !this.panels.tableOpen()
       ? []
@@ -193,17 +194,20 @@ export class GodsEyeTable {
           .filter((e) => e.active)
           .map((e) => {
             const shown = shownProperties(e);
+            const filter = yearFilter(e.info, e.year);
             return {
               info: e.info,
               tiled: !!e.info.tiles,
               columns: shown.map((p) => p.name),
               rows:
                 typeof e.state === 'object' && !e.info.tiles
-                  ? e.state.features.map((f) => ({
-                      id: f.id,
-                      name: String(f.properties.name ?? f.id),
-                      cells: shown.map((p) => propertyText(e.info, p, f.properties[p.id])),
-                    }))
+                  ? e.state.features
+                      .filter((f) => inYear(f, filter))
+                      .map((f) => ({
+                        id: f.id,
+                        name: String(f.properties.name ?? f.id),
+                        cells: shown.map((p) => propertyText(e.info, p, f.properties[p.id])),
+                      }))
                   : null,
             };
           }),

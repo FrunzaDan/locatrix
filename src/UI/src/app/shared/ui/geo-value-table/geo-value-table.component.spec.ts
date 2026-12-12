@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { FakeDataSource, provideFakeData, TEST_CONTENT } from '../../../testing/fake-data-source';
 import { coverageGapCatalog, flaggedCatalog } from '../../../testing/flagged-data';
 import { valueFlag } from '../../analytics/flags';
 import { GeoValueRow, GeoValueTableComponent } from './geo-value-table.component';
@@ -12,7 +14,9 @@ describe('GeoValueTableComponent', () => {
     { id: 'XX3', name: 'West', value: 50, rank: 3, flag: null },
   ];
 
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] }),
+  );
 
   async function render(input: readonly GeoValueRow[], extra: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(GeoValueTableComponent);
@@ -400,13 +404,82 @@ describe('GeoValueTableComponent', () => {
       await fixture.whenStable();
       expect(live(el)).toBe('1 of 1,203 places match “zarn”');
     });
+
+    it('keeps the page when new rows arrive, and moves back only past the new end', async () => {
+      const fixture = TestBed.createComponent(GeoValueTableComponent);
+      fixture.componentRef.setInput('rows', many);
+      fixture.componentRef.setInput('entityLabel', 'places');
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const range = () => el.querySelector('.mat-mdc-paginator-range-label')!.textContent!.trim();
+      button(el, 'next').click();
+      await fixture.whenStable();
+      button(el, 'next').click();
+      await fixture.whenStable();
+      expect(range()).toBe('Places 21–30 of 1,203');
+      const said = live(el);
+
+      // A clock frame or live poll: the same places with new values, as a new array.
+      fixture.componentRef.setInput(
+        'rows',
+        many.map((r) => ({ ...r, value: r.value === null ? null : r.value + 1 })),
+      );
+      await fixture.whenStable();
+      expect(range()).toBe('Places 21–30 of 1,203');
+      expect(live(el)).toBe(said);
+
+      // Fewer rows than the page needs: the last page that exists.
+      fixture.componentRef.setInput('rows', many.slice(0, 15));
+      await fixture.whenStable();
+      expect(range()).toBe('Places 11–15 of 15');
+    });
+  });
+
+  it('sorts names in the country’s collation, not by code unit', async () => {
+    (TestBed.inject(LocatrixDataSource) as FakeDataSource).contentValue = {
+      ...TEST_CONTENT,
+      collation: 'ro',
+    };
+    const names = [
+      'Zvoriștea',
+      'Ștefănești',
+      'Suceava',
+      'Sălaj',
+      'Țicleni',
+      'Întorsura Buzăului',
+      'Iași',
+    ];
+    const fixture = TestBed.createComponent(GeoValueTableComponent);
+    fixture.componentRef.setInput(
+      'rows',
+      names.map((name, i) => ({ id: `XX${i}`, name, value: i, rank: i + 1 })),
+    );
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const nameHeader = [...el.querySelectorAll<HTMLElement>('th')].find((th) =>
+      th.textContent?.trim().startsWith('Name'),
+    )!;
+    nameHeader.click();
+    await fixture.whenStable();
+    const shown = [...el.querySelectorAll('tbody tr')].map((tr) =>
+      names.find((n) => tr.textContent?.includes(n)),
+    );
+    expect(shown).toEqual([
+      'Iași',
+      'Întorsura Buzăului',
+      'Sălaj',
+      'Suceava',
+      'Ștefănești',
+      'Țicleni',
+      'Zvoriștea',
+    ]);
   });
 
   it('links each name to its place page only when asked, next to the select button', async () => {
     const plain = await render(rows);
     expect(plain.querySelector('a.place-link')).toBeNull();
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
     const el = await render(rows, { placeLinks: true });
     const link = el.querySelector('a.place-link')!;
     expect(link.getAttribute('href')).toBe('/places/XX2');

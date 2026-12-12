@@ -1,3 +1,4 @@
+using System.Globalization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -48,7 +49,7 @@ public sealed class ObservationsWriter(IArtifactStore store)
         store.Write(relative, ArtifactJson.Write(PublishedJson.Compact, [("schemaVersion", ContractVersion.Current), ("datasetId", datasetId), ("version", version)], credits,
             [("columns", table.Columns), ("parts", parts), ("coverage", coverage), ("earlier", earlier)]));
         issues.Info(IssueCodes.ObservationsSplit,
-            $"{single.Length / (1024 * 1024)} MB of observations published as {parts.Count} yearly files (above {SplitBytes / (1024 * 1024)} MB).");
+            string.Create(CultureInfo.InvariantCulture, $"{single.Length / (1024.0 * 1024):0.0} MB of observations published as {parts.Count} yearly files (above {SplitBytes / (1024 * 1024)} MB)."));
         return relative;
     }
 

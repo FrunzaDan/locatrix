@@ -55,6 +55,7 @@
     "Passenger cars registered on 31 December whose fuel is one of DRPCIV's \"HIBRID 01\"–\"HIBRID 06\" codes. The source does not say what each code stands for (for example plug-in or not), so they are counted together.": "Autoturismele înmatriculate la 31 decembrie al căror combustibil este unul dintre codurile DRPCIV „HIBRID 01”–„HIBRID 06”. Sursa nu spune ce înseamnă fiecare cod (de exemplu reîncărcabil de la priză sau nu), deci sunt numărate împreună."
   },
   "patterns": {
+    "Months left out because their file repeats an earlier month's values: {months}.": "Luni lăsate deoparte pentru că fișierul lor repetă valorile unei luni anterioare: {months}.",
     "Licences differ by package on data.gov.ro: {months} are under OGL-ROU-1.0 (https://data.gov.ro/pages/licence), the other months under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Commercial use is allowed under both.": "Licențele diferă de la un pachet la altul pe data.gov.ro: {months} sunt sub OGL-ROU-1.0 (https://data.gov.ro/pages/licence), celelalte luni sub CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Utilizarea comercială este permisă de ambele.",
     "Passenger cars aged {band} years": "Autoturisme cu vechimea de {band} ani",
     "Passenger cars aged over {age:nd} years": "Autoturisme mai vechi de {age:nd} ani",

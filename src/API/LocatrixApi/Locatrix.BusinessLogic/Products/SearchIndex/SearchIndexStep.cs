@@ -270,7 +270,7 @@ public sealed class SearchIndexStep : IPipelineStep, ICountryFileStep
         var bytes = _store.Read(path);
         if (bytes is null || Parse(bytes) is not { } stored || ContentHash(stored) != hash)
         {
-            bytes = JsonSerializer.SerializeToUtf8Bytes(artifact with { Version = $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}" }, Json);
+            bytes = JsonSerializer.SerializeToUtf8Bytes(artifact with { Version = string.Create(CultureInfo.InvariantCulture, $"{buildTime.UtcDateTime:yyyyMMdd}-{hash}") }, Json);
             _store.Write(path, bytes);
         }
 

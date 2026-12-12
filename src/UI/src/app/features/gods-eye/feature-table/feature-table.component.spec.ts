@@ -116,5 +116,42 @@ describe('FeatureTableComponent', () => {
         'Points 21–25 of 25',
       );
     });
+
+    it('keeps the page while the rows are recomputed, and moves back only past the new end', async () => {
+      const { el, fixture } = await render({ rows: many });
+      const range = () => el.querySelector('.mat-mdc-paginator-range-label')!.textContent!.trim();
+      button(el, 'next').click();
+      await fixture.whenStable();
+      expect(range()).toBe('Points 11–20 of 25');
+      const said = live(el);
+
+      // A clock frame: the same stations with new values, as a new array.
+      fixture.componentRef.setInput(
+        'rows',
+        many.map((r) => ({ ...r, cells: ['Synoptic', '1.0 °C'] })),
+      );
+      await fixture.whenStable();
+      expect(range()).toBe('Points 11–20 of 25');
+      expect(live(el)).toBe(said);
+
+      // Fewer rows than the page needs: the last page that exists.
+      button(el, 'next').click();
+      await fixture.whenStable();
+      expect(range()).toBe('Points 21–25 of 25');
+      fixture.componentRef.setInput('rows', many.slice(0, 15));
+      await fixture.whenStable();
+      expect(range()).toBe('Points 11–15 of 15');
+
+      // A new filter starts again at page 1.
+      fixture.componentRef.setInput('rows', many);
+      await fixture.whenStable();
+      button(el, 'next').click();
+      await fixture.whenStable();
+      const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = 'station';
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(range()).toBe('Points 1–10 of 25');
+    });
   });
 });

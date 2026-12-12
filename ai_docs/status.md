@@ -76,3 +76,8 @@ datasets publish `items.json` (209,184 records, 43.6 MB, loaded on click); build
 - Icons wave: not yet seen in a browser (heading icons, nudges, lazy icon chunk timing); `shell.component.scss`
   8.60 kB (6 kB budget warning).
 - Hosting: no host chosen (O8); `E2E_BASE_URL` untested.
+- Bug hunt 2026-12-11, found and not fixed: `CsvReader` and `XlsxReader` accept an unclosed quote or a bad
+  shared-string index silently (throwing could fail sources that build today; needs a full run); the changelog
+  keeps overlay ids from before their rename; the place page's stand-out "Rank (0–100)" is a value percentile,
+  not direction-aware. The fixes were rebuilt into the published data on 2026-12-12 (full build, not yet packed
+  as a data release).
