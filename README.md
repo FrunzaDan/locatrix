@@ -45,7 +45,7 @@ build.sh, build-test.sh, run.sh, global.json
 
 ## Build and run
 
-Needs Node.js 26 with npm 12 and the .NET SDK 10.0.401 or a later 10.0 feature band (`global.json`). No secrets or API
+Needs Node.js 26 with npm 12 and the .NET SDK 10.0.405 or a later 10.0 feature band (`global.json`). No secrets or API
 keys: every source is public. Internet access is needed for the pipeline and, optionally, the basemap.
 
 ```bash

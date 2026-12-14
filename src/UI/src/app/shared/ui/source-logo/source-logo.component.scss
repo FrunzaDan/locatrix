@@ -4,12 +4,14 @@
   flex: none;
   vertical-align: middle;
 }
+/* A fixed 24 px tall box, kept before the lazy image loads: a height that came with the image shifted every row
+   below it (hundreds on the about page), which stopped long scrolls short of where they were going. A logo wider
+   than the box fits inside it. */
 img {
   display: block;
   width: auto;
   max-width: 128px;
-  height: auto;
-  max-height: 24px;
+  height: 24px;
   object-fit: contain;
 }
 :host(.icon) img {

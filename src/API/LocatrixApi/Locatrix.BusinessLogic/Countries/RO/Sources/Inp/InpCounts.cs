@@ -28,7 +28,8 @@ public static class InpCounts
             return null;
         }
 
-        var match = System.Text.RegularExpressions.Regex.Match(text, @"(?<!\d)(?<year>(19|20)\d{2})-(?<month>\d{2})-(?<day>\d{2})(?!\d)", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
+        // No match timeout (it measures wall time and fires on a CPU-starved machine): no nested quantifiers, so linear.
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"(?<!\d)(?<year>(19|20)\d{2})-(?<month>\d{2})-(?<day>\d{2})(?!\d)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         return match.Success ? match.Groups["year"].Value : null;
     }
 
@@ -40,7 +41,7 @@ public static class InpCounts
             return null;
         }
 
-        var match = System.Text.RegularExpressions.Regex.Match(text, @"(?<!\d)(?<date>(19|20)\d{2}-\d{2}-\d{2})(?!\d)", System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(200));
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"(?<!\d)(?<date>(19|20)\d{2}-\d{2}-\d{2})(?!\d)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         return match.Success ? match.Groups["date"].Value : null;
     }
 

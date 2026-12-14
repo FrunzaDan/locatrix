@@ -114,7 +114,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
     {
         var pattern = new Regex(
             "href=\"(https://www\\.recensamantromania\\.ro/wp-content/uploads/[^\"]*/(?:RPL2021_)?(?:Tabel[-_.])?" + Regex.Escape(table) + "(?:[-_][^\"/]*)?\\.xlsx?)\"",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         var links = pattern.Matches(html).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
         return links.Count == 1
             ? links[0]

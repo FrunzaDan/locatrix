@@ -97,6 +97,6 @@ public sealed partial record SiturSheet(string Title, DateOnly? UpdatedOn, IRead
     private static string Collapse(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     // NameNormalizer.Key upper-cases, drops diacritics and turns punctuation into spaces: "actualizată la 08.12.2026" → "ACTUALIZATA LA 08 12 2026".
-    [GeneratedRegex(@"ACTUALIZATA LA (?<date>\d{1,2} \d{1,2} \d{4})", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"ACTUALIZATA LA (?<date>\d{1,2} \d{1,2} \d{4})", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex UpdatedRegex();
 }

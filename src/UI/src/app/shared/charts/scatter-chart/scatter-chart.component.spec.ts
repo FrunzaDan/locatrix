@@ -5,6 +5,7 @@ import { chartChrome } from '../chart-theme';
 import { labelOption } from './scatter-labels';
 import {
   identityLine,
+  MOVE_MAX_DOTS,
   MOVE_MS,
   ScatterChartComponent,
   ScatterPoint,
@@ -33,6 +34,7 @@ interface ChartOption {
     readonly universalTransition?: { readonly enabled: boolean };
     readonly labelLayout?: unknown;
     readonly animationDurationUpdate?: number;
+    readonly animationThreshold?: number;
   }[];
   readonly tooltip: { formatter: (p: { data: ScatterDatum & { name: string } }) => string };
 }
@@ -140,6 +142,9 @@ describe('ScatterChartComponent', () => {
     // jsdom has no matchMedia: motion is on, with the universal transition between cases.
     expect(option.series[0].universalTransition).toEqual({ enabled: true });
     expect(option.series[0].animationDurationUpdate).toBe(MOVE_MS);
+    // Every municipality still moves: past ECharts' default of 2000 elements the series would not animate at all.
+    expect(option.series[0].animationThreshold).toBe(MOVE_MAX_DOTS);
+    expect(MOVE_MAX_DOTS).toBeGreaterThan(2000);
   });
 
   it('does not move the dots under reduced motion', () => {

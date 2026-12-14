@@ -63,6 +63,22 @@ public class LogoPageTests
         Assert.Equal(["https://example.org/ro/img/mark.svg", "https://example.org/logo.png", "https://example.org/brand.png"], logos);
     }
 
+    [Fact]
+    public void A_short_site_name_counts_only_as_a_word_of_its_own()
+    {
+        // "mai" inside "email" does not name the site; "MAI" (case ignored) between non-letters does.
+        const string html = """
+            <html><body>
+            <img class="logo" src="/img/email.png" alt="email">
+            <img class="logo" src="/img/sigla-MAI_2024.png" alt="sigla">
+            </body></html>
+            """;
+        var logos = LogoPage.Find(html, new Uri("https://www.mai.gov.ro/")).Where(c => c.Kind == LogoKind.Logo).ToList();
+        Assert.Equal("https://www.mai.gov.ro/img/sigla-MAI_2024.png", logos[0].Url);
+        Assert.Equal(3, logos[0].Rank);
+        Assert.Equal(10, logos.Single(c => c.Url.EndsWith("email.png", StringComparison.Ordinal)).Rank);
+    }
+
     [Theory]
     [InlineData("https://dgpci.mai.gov.ro/", new[] { "dgpci", "mai" })]
     [InlineData("https://www.anofm.ro/", new[] { "anofm" })]

@@ -41,7 +41,7 @@ test('filters municipalities by name and shows one with its rank among all of th
   await page.getByLabel('Filter municipalities by name').fill('cluj-nap');
   // Exact: the filter's live region repeats the count with the query ("… match “cluj-nap”").
   await expect(page.getByText(`1 of ${total} municipalities`, { exact: true })).toBeVisible();
-  await page.getByRole('cell', { name: uat.name }).click();
+  await page.getByRole('cell', { name: uat.name, exact: true }).click();
 
   const panel = page.locator('lx-entity-panel');
   await expect(panel.getByRole('heading', { level: 2 })).toHaveText(uat.name);

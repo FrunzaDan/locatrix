@@ -107,7 +107,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder, IRomaniaSpecific
     {
         var pattern = new Regex(
             "href=\"(https://www\\.recensamantromania\\.ro/wp-content/uploads/[^\"]*Tabel-" + Regex.Escape(table) + "[^\"]*\\.xlsx?)\"",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
         var links = pattern.Matches(html).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
         return links.Count == 1
             ? links[0]

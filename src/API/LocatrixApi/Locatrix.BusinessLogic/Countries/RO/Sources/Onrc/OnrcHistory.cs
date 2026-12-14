@@ -372,9 +372,9 @@ public static partial class OnrcHistory
     /// <summary>The registration year held in a key of <see cref="TryCodeKey"/>.</summary>
     public static int YearOfKey(long key) => (int)((key >> 24) / 128 % 256) + 1900;
 
-    [GeneratedRegex(@"^firme-(?<d>\d{2})-(?<m>\d{2})-(?<y>\d{4})$", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^firme-(?<d>\d{2})-(?<m>\d{2})-(?<y>\d{4})$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex NameRegex();
 
-    [GeneratedRegex(@"(?<d>\d{1,2})[ .](?<m>\d{2}|[a-zăâîșşțţ]+)[ .](?<y>\d{4})$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"(?<d>\d{1,2})[ .](?<m>\d{2}|[a-zăâîșşțţ]+)[ .](?<y>\d{4})$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex TitleRegex();
 }

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.Domain.Geography;
 
@@ -118,10 +117,8 @@ public sealed class GeoMatcher
 
         if (key.Contains('?', StringComparison.Ordinal))
         {
-            var pattern = new Regex("^" + Regex.Escape(key).Replace("\\?", ".", StringComparison.Ordinal) + "$",
-                RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
             var candidates = _byName
-                .Where(kv => kv.Key.Level == level && pattern.IsMatch(kv.Key.Key))
+                .Where(kv => kv.Key.Level == level && WildcardEquals(key, kv.Key.Key))
                 .SelectMany(kv => kv.Value)
                 .Where(e => parentId is null || e.ParentId == parentId)
                 .ToList();
@@ -137,6 +134,29 @@ public sealed class GeoMatcher
         }
 
         return new GeoMatch(MatchKind.Unmatched, null, rawName);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="candidate"/> equals <paramref name="pattern"/> where each '?' of the pattern stands for any
+    /// one character (ordinal). A plain comparison, not a regex: a regex match timeout measures wall time and fired on a
+    /// CPU-starved machine (parallel builds).
+    /// </summary>
+    private static bool WildcardEquals(string pattern, string candidate)
+    {
+        if (pattern.Length != candidate.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < pattern.Length; i++)
+        {
+            if (pattern[i] != '?' && pattern[i] != candidate[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private List<GeoEntity> Resolve(string level, string key, string? parentId)

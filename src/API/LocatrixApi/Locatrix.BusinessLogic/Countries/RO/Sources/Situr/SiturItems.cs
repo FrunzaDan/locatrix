@@ -187,12 +187,12 @@ public static partial class SiturItems
     }
 
     // Keys come from NameNormalizer.Key: upper case, no diacritics, punctuation as spaces ("S.R.L." → "S R L", "P.F.A." → "P F A").
-    [GeneratedRegex(@"\b(SRL|S R L|SRLD|S R L D|SA|S A|SNC|S N C|SCS|S C S|SCA|S C A|SC|S C)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\b(SRL|S R L|SRLD|S R L D|SA|S A|SNC|S N C|SCS|S C S|SCA|S C A|SC|S C)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex CompanyRegex();
 
-    [GeneratedRegex(@"^(PRIMARIA|CONSILIUL|COMUNA|ORASUL|MUNICIPIUL|UNIVERSITATEA|ASOCIATIA|FUNDATIA|PAROHIA|MANASTIREA|EPISCOPIA|ARHIEPISCOPIA|REGIA|COMPANIA|SOCIETATEA|COOPERATIVA|INSTITUTUL|CLUBUL|SCOALA|LICEUL|COLEGIUL|DIRECTIA|SPITALUL|CENTRUL)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^(PRIMARIA|CONSILIUL|COMUNA|ORASUL|MUNICIPIUL|UNIVERSITATEA|ASOCIATIA|FUNDATIA|PAROHIA|MANASTIREA|EPISCOPIA|ARHIEPISCOPIA|REGIA|COMPANIA|SOCIETATEA|COOPERATIVA|INSTITUTUL|CLUBUL|SCOALA|LICEUL|COLEGIUL|DIRECTIA|SPITALUL|CENTRUL)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex InstitutionRegex();
 
-    [GeneratedRegex(@"\b(PFA|P F A|II|I I|IF|I F|IIF|I I F|INTREPRINDERE|PERSOANA FIZICA|FAMILIALA|FAMILIAL|AUTORIZATA)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\b(PFA|P F A|II|I I|IF|I F|IIF|I I F|INTREPRINDERE|PERSOANA FIZICA|FAMILIALA|FAMILIAL|AUTORIZATA)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex SoleTraderRegex();
 }

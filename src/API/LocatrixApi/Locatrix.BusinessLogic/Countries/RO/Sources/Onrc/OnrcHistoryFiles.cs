@@ -257,16 +257,16 @@ public static partial class OnrcHistoryFiles
         return (!letters.Contains("neradiate", StringComparison.Ordinal), !letters.Contains("farasediu", StringComparison.Ordinal));
     }
 
-    [GeneratedRegex(@"^(sat(ul)?|loc\.?|localitatea)\s", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^(sat(ul)?|loc\.?|localitatea)\s", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex VillageRegex();
 
-    [GeneratedRegex(@"^(comuna|ora[şșs](ul)?|municipiul)\s", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^(comuna|ora[şșs](ul)?|municipiul)\s", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex UatRegex();
 
-    [GeneratedRegex(@"^jude[țţt]\s+(?<county>.+)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^jude[țţt]\s+(?<county>.+)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex CountyRegex();
 
-    [GeneratedRegex(@"^bucure[şșs]ti\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^bucure[şșs]ti\b", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex BucharestRegex();
 }
 

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { ObservationsArtifact } from '../../../interfaces/observations';
+import { fakeTimeoutsOnly, realTimers } from '../../../testing/fake-timeouts';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
@@ -78,11 +79,11 @@ async function open(url = LAYER) {
 
 describe("God's Eye command box", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    fakeTimeoutsOnly();
     sessionStorage.clear();
   });
   afterEach(() => {
-    vi.useRealTimers();
+    realTimers();
     TestBed.resetTestingModule();
   });
 

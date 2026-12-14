@@ -89,6 +89,9 @@ test('a long page shows a back-to-top button that returns to the heading', async
   await page.goto('about');
   const top = page.getByRole('button', { name: 'Back to top' });
   await expect(top).toBeHidden();
+  // Scroll only once the page has rendered its data: swapping the loading state for the content resets the scroll.
+  await expect(page.locator('#about-what')).toBeVisible();
+  await expect(page.locator('main lx-view-state')).toHaveCount(0);
   // Make sure the page is longer than two screens.
   await page.evaluate(() => {
     const spacer = document.createElement('div');
@@ -105,15 +108,23 @@ test('a long page shows a back-to-top button that returns to the heading', async
 test('a link with a fragment scrolls to its element once the page has rendered it, and focuses it', async ({
   page,
 }) => {
-  // Stands in for the targets pages render after their data loads.
+  // Stands in for the targets pages render after their data loads: it appears once the page has rendered its data
+  // (content rendered later above it would push it away) and no sooner than 800 ms, so it is never there at once.
   await page.addInitScript(() => {
-    setTimeout(() => {
+    const start = performance.now();
+    const timer = setInterval(() => {
+      const rendered =
+        document.getElementById('about-what') && !document.querySelector('main lx-view-state');
+      if (!rendered || performance.now() - start < 800) {
+        return;
+      }
+      clearInterval(timer);
       const target = document.createElement('div');
       target.id = 'lx-probe';
       target.style.cssText = 'margin-top: 3000px; height: 40px';
       target.textContent = 'probe';
       document.querySelector('main')?.append(target);
-    }, 800);
+    }, 50);
   });
   await page.goto('about#lx-probe');
   const probe = page.locator('#lx-probe');

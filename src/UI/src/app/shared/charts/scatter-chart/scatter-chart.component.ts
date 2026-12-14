@@ -432,6 +432,7 @@ export class ScatterChartComponent implements ImageTarget {
           ...(motion['animation']
             ? {
                 universalTransition: { enabled: true },
+                animationThreshold: MOVE_MAX_DOTS,
                 animationDurationUpdate: MOVE_MS,
                 animationEasingUpdate: 'cubicInOut',
               }
@@ -509,6 +510,12 @@ export function identityLine(
 
 /** How long the dots take to move to a new case (ms): long enough to follow one place, short enough to wait for. */
 export const MOVE_MS = 700;
+
+/**
+ * The most dots that still move to a new case. ECharts stops animating a series past 2000 elements (its default
+ * `animationThreshold`), which left every municipality case still; this covers them, and a much larger set jumps.
+ */
+export const MOVE_MAX_DOTS = 5000;
 
 /** A log axis (base 10): ECharts takes the data values and spaces them by their logarithm. */
 const LOG_AXIS = { type: 'log', logBase: 10 };

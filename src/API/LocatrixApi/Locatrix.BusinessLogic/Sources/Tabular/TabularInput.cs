@@ -13,6 +13,7 @@ public sealed record TabularInputSpecFile(string? Url = null, CkanInputSpecFile?
 /// <param name="Portal">The portal's https address, such as "https://data.gov.ro".</param>
 /// <param name="Resource">
 /// A regular expression (case ignored) that exactly one resource's name or file name matches; none or several fail the build.
+/// It is matched with <see cref="RegexOptions.NonBacktracking"/>, so it may not use backreferences, lookarounds or atomic groups.
 /// </param>
 /// <param name="Licence">The package's CKAN licence id, checked on every build (a changed licence fails it).</param>
 public sealed record CkanInputSpecFile(string Portal, string Package, string Resource, string Licence);
@@ -34,7 +35,7 @@ public static class TabularInput
         {
             check.That(IsHttps(ckan.Portal) && !ckan.Portal.EndsWith('/'), $"{where}'portal' must be an https address without a trailing '/'.");
             check.That(!string.IsNullOrWhiteSpace(ckan.Package) && !string.IsNullOrWhiteSpace(ckan.Licence), $"{where}'package' and 'licence' must not be empty.");
-            check.That(IsPattern(ckan.Resource), $"{where}'resource' is not a valid regular expression.");
+            check.That(IsPattern(ckan.Resource), $"{where}'resource' is not a valid regular expression (no backreferences, lookarounds or atomic groups).");
         }
     }
 
@@ -70,7 +71,7 @@ public static class TabularInput
     public static CkanResource ChooseResource(CkanPackage package, string pattern)
     {
         ArgumentNullException.ThrowIfNull(package);
-        var regex = new Regex(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+        var regex = Pattern(pattern);
         var matches = package.Resources
             .Where(r => regex.IsMatch(r.Name ?? "") || regex.IsMatch(Path.GetFileName(Uri.UnescapeDataString(r.Url))))
             .ToList();
@@ -96,12 +97,23 @@ public static class TabularInput
 
         try
         {
-            _ = new Regex(pattern, RegexOptions.None, TimeSpan.FromSeconds(1));
+            _ = Pattern(pattern);
             return true;
         }
         catch (ArgumentException)
         {
             return false;
         }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
     }
+
+    /// <summary>
+    /// The resource pattern, matched in time linear in the name, so it needs no match timeout: a timeout measures wall time
+    /// and fired on a CPU-starved machine (parallel builds). A construct the engine lacks throws <see cref="NotSupportedException"/>.
+    /// </summary>
+    private static Regex Pattern(string pattern) =>
+        new(pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking);
 }

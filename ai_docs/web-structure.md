@@ -15,7 +15,9 @@ folders (ADR-0062). It reads only the published artifacts.
 - `features/<page>/`: one folder per lazy route (`app.routes.ts`); a page's private parts live in its folder; large
   pages split into page-provided services with a README (ADR-0062). `shell/`: frame, search palette, language switch.
 - `interfaces/`: contract; `generated/artifacts.ts` from `schema/` ([artifact-contract](artifact-contract.md)).
-  `testing/`: `FakeDataSource` (fictional country "XX"), fixtures. Specs sit beside their file.
+  `testing/`: `FakeDataSource` (fictional country "XX"), fixtures. Specs sit beside their file. A page spec that
+  steps a timeout uses `fakeTimeoutsOnly()`, never bare `toFake: ['setTimeout']`: jsdom 31.1+ runs frames on
+  `setTimeout`, so change detection would stall and `whenStable()` never settle.
 - Import rules (ESLint `no-restricted-imports`): features → shared, core, interfaces; a page never imports another
   page or the shell; shared → shared, core, interfaces; core → interfaces; only specs import `testing/`.
   `NO_COUNTRY_IDS` refuses `'ro-…'` strings; never `'nuts3'`/`'lau'` in the app.

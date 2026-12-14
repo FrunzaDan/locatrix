@@ -135,7 +135,7 @@ public sealed partial class OnrcPlacer(GeographyReference geography, UatLocaliti
     }
 
     /// <summary>"Sat ", "Loc. ", "Localitatea " before a village's or a town's locality's name.</summary>
-    [GeneratedRegex(@"^\s*(sat(ul)?|loc\.?|localitatea)\s+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^\s*(sat(ul)?|loc\.?|localitatea)\s+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex LocalityWordRegex();
 
     /// <summary>Counts as text for the report: "1,234".</summary>

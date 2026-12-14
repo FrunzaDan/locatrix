@@ -27,10 +27,12 @@ public sealed partial record SenateOption(string Value, string Text, bool Select
     /// <summary>A session's number ("100" of "100: 21/12/2020 - 31/12/2020"), or null for another text.</summary>
     public int? SessionNumber => SessionText().Match(Text) is { Success: true } m ? int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) : null;
 
-    [GeneratedRegex(@"^(?<start>\d{4})\s*-\s*(?<end>\d{4})$", RegexOptions.CultureInvariant, 1000)]
+    // NonBacktracking matches in time linear in the text, so these need no match timeout: a timeout only measures wall
+    // time and fires on a CPU-starved machine (parallel builds).
+    [GeneratedRegex(@"^(?<start>\d{4})\s*-\s*(?<end>\d{4})$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex LegislatureYears();
 
-    [GeneratedRegex(@"^(?<n>\d+):", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"^(?<n>\d+):", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex SessionText();
 }
 
@@ -60,38 +62,43 @@ public static partial class SenateParser
 
     public static string MemberUrl(string id) => $"{Site}/FisaSenator.aspx?ParlamentarID={id}";
 
-    [GeneratedRegex(@"<div class=""new-card-without-pics"">(?<card>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    // NonBacktracking matches in time linear in the page, so these need no match timeout: a timeout only measures wall
+    // time and fires on a CPU-starved machine (parallel builds).
+    [GeneratedRegex(@"<div class=""new-card-without-pics"">(?<card>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex Card();
 
-    [GeneratedRegex(@"FisaSenator\.aspx\?ParlamentarID=(?<id>[0-9a-fA-F-]{36})'>(?<name>[^<]+)</a>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"FisaSenator\.aspx\?ParlamentarID=(?<id>[0-9a-fA-F-]{36})'>(?<name>[^<]+)</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Link();
 
-    [GeneratedRegex(@"<p>Circumscrip\S* electoral\S* nr\.(?<number>\d+)\s+(?<name>[^<]+?)\s*</p>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<p>Circumscrip\S* electoral\S* nr\.(?<number>\d+)\s+(?<name>[^<]+?)\s*</p>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Constituency();
 
-    [GeneratedRegex(@"<p>(?<group>Grupul parlamentar[^<]*)</p>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<p>(?<group>Grupul parlamentar[^<]*)</p>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex GroupLine();
 
-    [GeneratedRegex(@"<p>Partid:(?<party>[^<]*)</p>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<p>Partid:(?<party>[^<]*)</p>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PartyLine();
 
-    [GeneratedRegex(@"<form\b[^>]*\bid=""aspnetForm""[^>]*>(?<body>.*?)</form>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 5000)]
+    [GeneratedRegex(@"<form\b[^>]*\bid=""aspnetForm""[^>]*>(?<body>.*?)</form>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex Form();
 
-    [GeneratedRegex(@"<input\b(?<attrs>[^>]*)>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 5000)]
+    [GeneratedRegex(@"<input\b(?<attrs>[^>]*)>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex Input();
 
-    [GeneratedRegex(@"<select\b(?<attrs>[^>]*)>(?<options>.*?)</select>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline, 5000)]
+    [GeneratedRegex(@"<select\b(?<attrs>[^>]*)>(?<options>.*?)</select>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex Select();
 
-    [GeneratedRegex(@"<textarea\b(?<attrs>[^>]*)>(?<text>.*?)</textarea>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline, 5000)]
+    [GeneratedRegex(@"<textarea\b(?<attrs>[^>]*)>(?<text>.*?)</textarea>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex TextArea();
 
-    [GeneratedRegex(@"<option\b(?<attrs>[^>]*)>(?<text>.*?)</option>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<option\b(?<attrs>[^>]*)>(?<text>.*?)</option>", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex Option();
 
-    [GeneratedRegex(@"(?<name>[A-Za-z_:][-A-Za-z0-9_:.]*)(?:\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)'|(?<v>[^\s""'>]+)))?", RegexOptions.CultureInvariant, 5000)]
+    [GeneratedRegex(@"(?<name>[A-Za-z_:][-A-Za-z0-9_:.]*)(?:\s*=\s*(?:""(?<v>[^""]*)""|'(?<v>[^']*)'|(?<v>[^\s""'>]+)))?", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Attribute();
+
+    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex Whitespace();
 
     /// <summary>
     /// The senators of the page, one per id, with the group from the card under the groups and the parties from the cards
@@ -208,7 +215,7 @@ public static partial class SenateParser
 
     /// <summary>Source names use cedilla letters (ş ţ); the published text uses the correct comma-below ones, and straight quotes are kept.</summary>
     public static string Clean(string text) =>
-        Regex.Replace(WebUtility.HtmlDecode(text).Replace('Ş', 'Ș').Replace('ş', 'ș').Replace('Ţ', 'Ț').Replace('ţ', 'ț').Replace(' ', ' '), @"\s+", " ", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)).Trim();
+        Whitespace().Replace(WebUtility.HtmlDecode(text).Replace('Ş', 'Ș').Replace('ş', 'ș').Replace('Ţ', 'Ț').Replace('ţ', 'ț').Replace(' ', ' '), " ").Trim();
 
     private static IReadOnlyList<SenateOption> OptionsOf(string optionsHtml) =>
         [.. Option().Matches(optionsHtml).Select(o =>

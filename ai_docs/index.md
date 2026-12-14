@@ -72,4 +72,7 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
 - Romanian catalog texts: one English text has one translation; two `Localisation/ro/*.json` files with the same key
   fail loading; at a merge keep one copy.
 - Tests: parsers and analytics get unit tests from real sample data; UI specs use `FakeDataSource`.
+- UI specs run isolated (`angular.json` → test `isolate: true`): jsdom 31.1+ takes its frame timer from the global
+  `setTimeout`, so a spec that fakes it while a frame is due stops frames in its window for good; shared, that hung
+  whichever spec ran next in the worker. Within one file, put timers back before a test that needs a frame.
 - The owner handles git and CI: don't commit unless asked.

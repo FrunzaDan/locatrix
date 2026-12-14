@@ -81,9 +81,21 @@ describe('ComparePanelComponent ranks', () => {
     const fixture = TestBed.createComponent(ComparePanelComponent);
     fixture.componentRef.setInput('indicator', 'xx-population/population');
     fixture.componentRef.setInput('places', places);
+    const panel = fixture.componentInstance as unknown as {
+      switching(): boolean;
+      rankLoading(): boolean;
+    };
     const settle = async () => {
-      // The chart is drawn a frame after the click (the pressed button paints first).
-      await new Promise((resolve) => setTimeout(resolve, 80));
+      // The chart is drawn a frame and a task after the click (the pressed button paints first), then the ranks load:
+      // wait for that, not for a fixed time a busy machine can overrun.
+      await vi.waitFor(
+        async () => {
+          await fixture.whenStable();
+          fixture.detectChanges();
+          expect(panel.switching() || panel.rankLoading()).toBe(false);
+        },
+        { timeout: 5000, interval: 10 },
+      );
       for (let i = 0; i < 3; i++) {
         await fixture.whenStable();
         fixture.detectChanges();

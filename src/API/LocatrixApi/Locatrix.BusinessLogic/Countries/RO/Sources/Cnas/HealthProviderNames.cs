@@ -91,18 +91,20 @@ public static partial class HealthProviderNames
     }
 
     // Keys come from NameNormalizer.Key: upper case, no diacritics, punctuation as spaces ("S.R.L." → "S R L").
-    [GeneratedRegex(@"\b(SRL|S R L|SRLD|SRL D|S R L D|SA|S A|SNC|S N C|SCS|S C S|SC|S C|SOCIETATEA COMERCIALA|COMPANIA|REGIA)\b", RegexOptions.CultureInvariant, 200)]
+    // NonBacktracking matches in time linear in the key, so these need no match timeout: a timeout only measures wall
+    // time and fired on a CPU-starved machine (a parallel build) though the patterns are plain word alternations.
+    [GeneratedRegex(@"\b(SRL|S R L|SRLD|SRL D|S R L D|SA|S A|SNC|S N C|SCS|S C S|SC|S C|SOCIETATEA COMERCIALA|COMPANIA|REGIA)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex CompanyRegex();
 
-    [GeneratedRegex(@"\b(DR|DOCTOR|DOCTORUL|MEDIC|PROF|CMI|C M I|CMF|CMMF|CMD|CMS|CM|SCM|S C M|CAB|CABINET|INDIVIDUAL|IND|MED GEN|PFA|P F A|II|I I|IF|I F|PERSOANA FIZICA|SOCIETATE CIVILA|SOCIETATEA CIVILA)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\b(DR|DOCTOR|DOCTORUL|MEDIC|PROF|CMI|C M I|CMF|CMMF|CMD|CMS|CM|SCM|S C M|CAB|CABINET|INDIVIDUAL|IND|MED GEN|PFA|P F A|II|I I|IF|I F|PERSOANA FIZICA|SOCIETATE CIVILA|SOCIETATEA CIVILA)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PersonRegex();
 
-    [GeneratedRegex(@"^(IP )?(SPITALUL|SPITAL|INSTITUTUL|SANATORIUL|PREVENTORIUL)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^(IP )?(SPITALUL|SPITAL|INSTITUTUL|SANATORIUL|PREVENTORIUL)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PublicInstitutionRegex();
 
-    [GeneratedRegex(@"\b(MINISTERUL|CONSILIUL|PRIMARIA|UAT|MUNICIPIUL|ORASUL|COMUNA|DIRECTIA|ADMINISTRATIA|UNIVERSITATEA|ACADEMIA|INSPECTORATUL|AGENTIA|ARHIEPISCOPIA|EPISCOPIA|MITROPOLIA|PATRIARHIA|CASA NATIONALA)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\b(MINISTERUL|CONSILIUL|PRIMARIA|UAT|MUNICIPIUL|ORASUL|COMUNA|DIRECTIA|ADMINISTRATIA|UNIVERSITATEA|ACADEMIA|INSPECTORATUL|AGENTIA|ARHIEPISCOPIA|EPISCOPIA|MITROPOLIA|PATRIARHIA|CASA NATIONALA)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PublicBodyRegex();
 
-    [GeneratedRegex(@"\b(SPITALUL|SPITAL|INSTITUTUL|SANATORIUL|SANATORIU|PREVENTORIUL|SERVICIUL|UNIVERSITATEA|DIRECTIA|PRIMARIA|CONSILIUL|MINISTERUL|INSPECTORATUL|AGENTIA|ADMINISTRATIA|ASOCIATIA|FUNDATIA|FEDERATIA|PAROHIA|ARHIEPISCOPIA|EPISCOPIA|COOPERATIVA|CRUCEA ROSIE|UNITATEA ADMINISTRATIV)\b", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\b(SPITALUL|SPITAL|INSTITUTUL|SANATORIUL|SANATORIU|PREVENTORIUL|SERVICIUL|UNIVERSITATEA|DIRECTIA|PRIMARIA|CONSILIUL|MINISTERUL|INSPECTORATUL|AGENTIA|ADMINISTRATIA|ASOCIATIA|FUNDATIA|FEDERATIA|PAROHIA|ARHIEPISCOPIA|EPISCOPIA|COOPERATIVA|CRUCEA ROSIE|UNITATEA ADMINISTRATIV)\b", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex InstitutionRegex();
 }

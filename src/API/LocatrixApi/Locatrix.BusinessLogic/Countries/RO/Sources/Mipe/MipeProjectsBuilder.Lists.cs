@@ -29,10 +29,10 @@ public sealed partial class MipeProjectsBuilder
     /// <summary>One list read: its data rows (all rows with a SMIS code), whether it has a locality column, and the file's own cut-off line.</summary>
     public sealed record ProgrammeSheet(IReadOnlyList<ProjectRow> Rows, bool HasLocality, string? Header, int NonDataRows);
 
-    [GeneratedRegex(@"(?<d>\d{1,2})[\.\s-]+(?<m>\d{1,2})[\.\s-]+(?<y>\d{4})", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"(?<d>\d{1,2})[\.\s-]+(?<m>\d{1,2})[\.\s-]+(?<y>\d{4})", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex NumericDate();
 
-    [GeneratedRegex(@"(?:(?<d>\d{1,2})[\s-]*)?(?<m>ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|dececembrie)[\s-]*(?<y>\d{4})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"(?:(?<d>\d{1,2})[\s-]*)?(?<m>ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie|dececembrie)[\s-]*(?<y>\d{4})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex NamedDate();
 
     private static readonly string[] MonthPrefixes = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "noi", "dec"];

@@ -35,15 +35,17 @@ public sealed partial class MipeProjectsBuilder
         "ORASUL", "COMUNA", "MUN", "OR", "COM",
     ];
 
-    [GeneratedRegex(@"\s(?:și|şi|si|SI|ȘI|ŞI|Si|Și|Şi)\s", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\s(?:și|şi|si|SI|ȘI|ŞI|Si|Și|Şi)\s", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex AndRegex();
 
     /// <summary>In a name key: "SC" before a word of two or more letters (not "sc. A", a block's staircase), or "SRL" glued to a name ("MIXTSRL").</summary>
-    [GeneratedRegex(@"(?:^| )(?:SC [A-Z0-9]{2,}|[A-Z0-9]+SRL)(?: |$)", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"(?:^| )(?:SC [A-Z0-9]{2,}|[A-Z0-9]+SRL)(?: |$)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex CompanyKeyRegex();
 
     /// <summary>"SA" or "S.A." written in capitals as a word of the title (case-sensitive: "sa", "să" are words of the language).</summary>
-    [GeneratedRegex(@"(?<![\p{L}\p{N}])S\.?A\.?(?![\p{L}\p{N}])", RegexOptions.CultureInvariant, 200)]
+    // The default engine (NonBacktracking has no lookarounds) without a match timeout: a timeout measures wall time and
+    // fires on a CPU-starved machine; this pattern has no nested quantifiers, so matching stays linear in the text.
+    [GeneratedRegex(@"(?<![\p{L}\p{N}])S\.?A\.?(?![\p{L}\p{N}])", RegexOptions.CultureInvariant)]
     private static partial Regex JointStockRegex();
 
     /// <summary>
@@ -65,11 +67,11 @@ public sealed partial class MipeProjectsBuilder
     }
 
     /// <summary>A date cell as the workbook reader writes it (invariant culture: month first, with a time).</summary>
-    [GeneratedRegex(@"^(?<m>\d{2})/(?<d>\d{2})/(?<y>\d{4}) \d{2}:\d{2}:\d{2}$", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^(?<m>\d{2})/(?<d>\d{2})/(?<y>\d{4}) \d{2}:\d{2}:\d{2}$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex InvariantDate();
 
     /// <summary>A date written as text, the Romanian way: day first ("01.08.2017", "30/06/2019").</summary>
-    [GeneratedRegex(@"^(?<d>\d{1,2})[./](?<m>\d{1,2})[./](?<y>\d{4})$", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^(?<d>\d{1,2})[./](?<m>\d{1,2})[./](?<y>\d{4})$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex DayFirstDate();
 
     /// <summary>

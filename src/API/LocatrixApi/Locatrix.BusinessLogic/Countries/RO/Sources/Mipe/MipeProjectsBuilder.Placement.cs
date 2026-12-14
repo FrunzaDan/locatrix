@@ -250,10 +250,12 @@ public sealed partial class MipeProjectsBuilder
         return null;
     }
 
-    [GeneratedRegex(@"\bTG\.?\s*(?=\p{L})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    // The default engine (NonBacktracking has no lookarounds) without a match timeout: a timeout measures wall time and
+    // fires on a CPU-starved machine; these patterns have no nested quantifiers, so matching stays linear in the text.
+    [GeneratedRegex(@"\bTG\.?\s*(?=\p{L})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex TargAbbreviation();
 
-    [GeneratedRegex(@"\bRM\.?\s*(?=\p{L})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"\bRM\.?\s*(?=\p{L})", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex RamnicuAbbreviation();
 
     /// <summary>The text as written, then with "Tg."/"Rm." spelled out, then the part before a street address ("Drobeta-Turnu Severin, str. …").</summary>

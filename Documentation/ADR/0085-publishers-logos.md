@@ -24,7 +24,7 @@ shadow, or contour, how it looks better").
   2026-12-11 with a soft contour, a shadow and a dark plate: the crisp contour kept thin white type readable without
   changing the mark. A light icon is refused (at 16 px a contour is the whole icon).
 - No person's picture: a source run by a person gets `none`.
-- Web: `lx-source-logo` shows the logo (or the icon) beside the publisher's name, decorative (`alt=""`), lazy.
+- Web: `lx-source-logo` shows the logo (or the icon) beside the publisher's name, decorative (`alt=""`), lazy, in a fixed 24 px tall box so rows do not shift as logos load.
 
 ## Consequences
 - 90 of 96 sources have an icon or a logo (2026-12-11); the logos of 25 carry `logoLight`; 98 files, 3.8 MB in the bundle.

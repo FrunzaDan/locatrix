@@ -283,6 +283,6 @@ public sealed partial class OnrcDatasetBuilder(OnrcDataset dataset, IComputeCach
         return stream.ReadByte() == '\n';
     }
 
-    [GeneratedRegex(@"^(?<kind>firme|nomenclatoare)-(?<date>\d{2}-\d{2}-\d{4})$", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"^(?<kind>firme|nomenclatoare)-(?<date>\d{2}-\d{2}-\d{4})$", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PackageRegex();
 }

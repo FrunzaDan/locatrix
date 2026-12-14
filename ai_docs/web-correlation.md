@@ -19,7 +19,7 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   3D chart: echarts-gl in a lazy chunk (`charts/echarts-gl-setup.ts`); no WebGL → message.
 - Options (`correlation-options.ts`): % change axes (computed, labelled), log axes (only if all > 0), lag (2D,
   |k| ≤ 10), dot size ∝ population.
-- Gallery (`correlation-gallery.ts`): search, theme chips, stepper; dots move between examples.
+- Gallery (`correlation-gallery.ts`): search, theme chips, stepper; dots move between examples (up to `MOVE_MAX_DOTS`, 5000: ECharts stops animating past 2000 by default).
 - Residuals ("Above or below the trend", 2D): a map of standardised distance from the chart's own fit (±0.5/1/2 SD;
   rating colours only with a direction on Y), table, CSV. Sensitive X or Y: only named ≥ 2 SD places, A–Z.
 - Paradox check: r within each parent (groups ≥ 8); chip "Same sign in k of m"; a sentence only when most flip.

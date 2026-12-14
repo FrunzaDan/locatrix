@@ -75,7 +75,7 @@ test('explore maps an indicator and opens a county with its trend', async ({ pag
   await page.goto('explore?dataset=ro-registered-unemployment&indicator=unemployment_rate');
   await mapReady(page);
   await page.getByLabel('Filter counties by name').fill('vaslui');
-  await page.getByRole('cell', { name: 'Vaslui' }).click();
+  await page.getByRole('cell', { name: 'Vaslui', exact: true }).click();
   await expect(
     page.locator('lx-entity-panel').getByRole('heading', { name: 'Vaslui' }),
   ).toBeVisible();
@@ -130,7 +130,7 @@ test('colours an indicator with a direction as better or worse than the national
       : `${rank}${rank % 100 >= 11 && rank % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][rank % 10] ?? 'th')} `;
 
   await page.getByLabel('Filter counties by name').fill('vaslui');
-  await page.getByRole('cell', { name: 'Vaslui' }).click();
+  await page.getByRole('cell', { name: 'Vaslui', exact: true }).click();
   await expect(page.locator('lx-entity-panel')).toContainText(
     `${ordinal}best of ${countyValues.length}`,
   );

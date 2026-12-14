@@ -39,65 +39,72 @@ public static partial class CdepParser
 
     public static string MemberUrl(int memberId, int legislature) => $"{Site}/ords/pls/parlam/structura2015.mp?idm={memberId}&cam=2&leg={legislature}";
 
-    [GeneratedRegex(@"structura2015\.ce\?idl=1&(?:amp;)?(?:cir=(?<cir>\d+)&(?:amp;)?leg=\d+|leg=\d+&(?:amp;)?cir=(?<cir>\d+))""[^>]*>(?:&nbsp;|\s)*(?<number>\d+)\.\s*(?<name>[^<]+?)\s*</a>", RegexOptions.CultureInvariant, 1000)]
+    // NonBacktracking matches in time linear in the page, so these need no match timeout: a timeout only measures wall
+    // time and fires on a CPU-starved machine (parallel builds).
+    [GeneratedRegex(@"structura2015\.ce\?idl=1&(?:amp;)?(?:cir=(?<cir>\d+)&(?:amp;)?leg=\d+|leg=\d+&(?:amp;)?cir=(?<cir>\d+))""[^>]*>(?:&nbsp;|\s)*(?<number>\d+)\.\s*(?<name>[^<]+?)\s*</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex MenuLink();
 
-    [GeneratedRegex(@"Circumscrip\S* electoral\S*\s*(?:nr\.(\d+)\s*-\s*)?([^<]+?)\s*</h1>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"Circumscrip\S* electoral\S*\s*(?:nr\.(\d+)\s*-\s*)?([^<]+?)\s*</h1>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Heading();
 
-    [GeneratedRegex(@"<h3>Legislatura (\d{4})-(\d{4}|prezent)</h3>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<h3>Legislatura (\d{4})-(\d{4}|prezent)</h3>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Years();
 
-    [GeneratedRegex(@"<tr[^>]*>(?<row>(?:(?!</tr>).)*?structura2015\.mp\?idm=(?<idm>\d+)&(?:amp;)?cam=2&(?:amp;)?leg=\d+.*?)(?=</tr>|<tr)", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    // The row patterns keep the default engine (NonBacktracking has no lookarounds) with a generous timeout: the timeout
+    // measures wall time, and only a page far beyond cdep.ro's size should reach it on a CPU-starved machine.
+    [GeneratedRegex(@"<tr[^>]*>(?<row>(?:(?!</tr>).)*?structura2015\.mp\?idm=(?<idm>\d+)&(?:amp;)?cam=2&(?:amp;)?leg=\d+.*?)(?=</tr>|<tr)", RegexOptions.CultureInvariant | RegexOptions.Singleline, 30_000)]
     private static partial Regex MemberRow();
 
-    [GeneratedRegex(@"<a href=""(?<href>[^""]*structura2015\.mp\?idm=\d+&(?:amp;)?cam=2&(?:amp;)?leg=\d+)"">(?<name>[^<]+)</a>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<a href=""(?<href>[^""]*structura2015\.mp\?idm=\d+&(?:amp;)?cam=2&(?:amp;)?leg=\d+)"">(?<name>[^<]+)</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex MemberLink();
 
-    [GeneratedRegex(@"structura2015\.fp\?[^""]*"">(?<party>[^<]+)</a>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"structura2015\.fp\?[^""]*"">(?<party>[^<]+)</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PartyLink();
 
-    [GeneratedRegex(@"structura2015\.gp\?[^""]*"">(?<group>[^<]+)(?:<br\s*/?>)?</a>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"structura2015\.gp\?[^""]*"">(?<group>[^<]+)(?:<br\s*/?>)?</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex GroupLink();
 
-    [GeneratedRegex(@"<h4>Activitatea parlamentar\S* \S+ cifre:?</h4>\s*<p>(?<block>.*?)</p>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<h4>Activitatea parlamentar\S* \S+ cifre:?</h4>\s*<p>(?<block>.*?)</p>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex CountersBlock();
 
-    [GeneratedRegex(@"<h4>Grupul parlamentar:?</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<h4>Grupul parlamentar:?</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex GroupBlock();
 
-    [GeneratedRegex("<[^>]*>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex("<[^>]*>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Tags();
 
-    [GeneratedRegex(@"structura2015\.de\?par=(?<par>[A-Z]+)&(?:amp;)?leg=", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"structura2015\.de\?par=(?<par>[A-Z]+)&(?:amp;)?leg=", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex LetterLink();
 
-    [GeneratedRegex(@"<tr[^>]*>(?<row>(?:(?!</tr>).)*?structura2015\.mp\?idm=(?<idm>\d+)&(?:amp;)?cam=2&(?:amp;)?leg=\d+.*?)</tr>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<tr[^>]*>(?<row>(?:(?!</tr>).)*?structura2015\.mp\?idm=(?<idm>\d+)&(?:amp;)?cam=2&(?:amp;)?leg=\d+.*?)</tr>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 30_000)]
     private static partial Regex AlphabeticalRowPattern();
 
-    [GeneratedRegex(@"structura2015\.ce\?cir=\d*&(?:amp;)?leg=\d+""[^>]*>\s*\d+\s*/\s*(?<name>[^<]+?)\s*</a>", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"structura2015\.ce\?cir=\d*&(?:amp;)?leg=\d+""[^>]*>\s*\d+\s*/\s*(?<name>[^<]+?)\s*</a>", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex RowConstituency();
 
-    [GeneratedRegex(@"<h4>Organiza\S* minorit\S* na\S*:</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<h4>Organiza\S* minorit\S* na\S*:</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex OrganisationBlock();
 
-    [GeneratedRegex(@"<h4>Formaţiunea politic\S*:?</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline, 2000)]
+    [GeneratedRegex(@"<h4>Formaţiunea politic\S*:?</h4>(?<block>.*?)</div>", RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.NonBacktracking)]
     private static partial Regex PartyBlock();
 
-    [GeneratedRegex(@"<a href=""[^""]*structura2015\.fp\?[^""]*"">(?<party>[^<]+)</a>(?<after>[^<]*)", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"<a href=""[^""]*structura2015\.fp\?[^""]*"">(?<party>[^<]+)</a>(?<after>[^<]*)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex PartyEntry();
 
-    [GeneratedRegex(@"cuv\S*:\s*la\s+(\d+)", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"cuv\S*:\s*la\s+(\d+)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Speeches();
 
-    [GeneratedRegex(@"Propuneri legislative ini\S*:\s*(\d+)(?:\s*,\s*din care\s+(\d+)\s+promulgat)?", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"Propuneri legislative ini\S*:\s*(\d+)(?:\s*,\s*din care\s+(\d+)\s+promulgat)?", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Bills();
 
-    [GeneratedRegex(@"interpel\S*:\s*(\d+)", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"interpel\S*:\s*(\d+)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Questions();
 
-    [GeneratedRegex(@"iuni:\s*(\d+)", RegexOptions.CultureInvariant, 1000)]
+    [GeneratedRegex(@"iuni:\s*(\d+)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex Motions();
+
+    [GeneratedRegex(@"\s+", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex Whitespace();
 
     /// <summary>
     /// Whether the site answered with its firewall's captcha page ("Firewall Captcha", "Security check") instead of the
@@ -239,7 +246,7 @@ public static partial class CdepParser
     public static string Clean(string text) =>
         WebUtility.HtmlDecode(text).Replace('Ş', 'Ș').Replace('ş', 'ș').Replace('Ţ', 'Ț').Replace('ţ', 'ț').Replace(' ', ' ').Trim();
 
-    private static string Name(string text) => Regex.Replace(Clean(text), @"\s+", " ", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+    private static string Name(string text) => Whitespace().Replace(Clean(text), " ");
 
     private static int? Number(Match match, int group) =>
         match.Success && match.Groups[group].Success ? int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture) : null;

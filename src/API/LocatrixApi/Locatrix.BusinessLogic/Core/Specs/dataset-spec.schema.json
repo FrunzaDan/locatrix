@@ -961,7 +961,7 @@
       "properties": {
         "portal": { "type": "string", "pattern": "^https://[^/]+$", "description": "The portal's address, such as https://data.gov.ro." },
         "package": { "type": "string", "minLength": 1 },
-        "resource": { "type": "string", "minLength": 1, "description": "A regular expression on the resource's name or file name, such as \"\\\\.xlsx$\"." },
+        "resource": { "type": "string", "minLength": 1, "description": "A regular expression (case ignored) on the resource's name or file name, such as \"\\\\.xlsx$\"; no backreferences, lookarounds or atomic groups (matched with the linear-time engine)." },
         "licence": { "type": "string", "minLength": 1, "description": "The package's CKAN licence id (such as CC-BY-4.0); another licence fails the build." }
       }
     },

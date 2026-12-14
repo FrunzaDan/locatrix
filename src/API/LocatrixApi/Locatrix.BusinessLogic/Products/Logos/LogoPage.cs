@@ -138,9 +138,27 @@ public static partial class LogoPage
 
     /// <summary>A long name anywhere in the text; a short one (2–3 letters) only as a word of its own.</summary>
     private static bool NamesSite(string text, string name) =>
-        name.Length >= 4
-            ? text.Contains(name, StringComparison.OrdinalIgnoreCase)
-            : Regex.IsMatch(text, $@"(?<![a-z]){Regex.Escape(name)}(?![a-z])", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        name.Length >= 4 ? text.Contains(name, StringComparison.OrdinalIgnoreCase) : NamesWord(text, name);
+
+    /// <summary>
+    /// Whether <paramref name="name"/> occurs (case ignored) with no Latin letter right before or after it. A plain
+    /// search, not a regex: the check needs lookarounds, which only the backtracking engine has, and its match timeout
+    /// measures wall time and fired on a CPU-starved machine (parallel builds).
+    /// </summary>
+    private static bool NamesWord(string text, string name)
+    {
+        for (var at = text.IndexOf(name, StringComparison.OrdinalIgnoreCase); at >= 0;
+             at = text.IndexOf(name, at + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            var end = at + name.Length;
+            if ((at == 0 || !char.IsAsciiLetter(text[at - 1])) && (end == text.Length || !char.IsAsciiLetter(text[end])))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Icons: an SVG or the largest declared size first, up to 512 px (a larger one is a splash image); unknown sizes after.</summary>
     private static int IconRank(int size, int tie) => size switch

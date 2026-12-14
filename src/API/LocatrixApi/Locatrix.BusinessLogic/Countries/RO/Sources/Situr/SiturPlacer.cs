@@ -191,17 +191,17 @@ public static partial class SiturPlacer
     private static string WithoutLocalityWord(string part) => LocalityWordRegex().Replace(part, "").Trim();
 
     /// <summary>"Sat ", "Loc. ", "Localitatea " before a village's or a town's locality's name.</summary>
-    [GeneratedRegex(@"^\s*(sat(ul)?|loc\.?|localitatea)\s+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^\s*(sat(ul)?|loc\.?|localitatea)\s+", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex LocalityWordRegex();
 
     /// <summary>"a comunei X", "a orașului X", ", comuna X", "orașul X", "(municipiul X)": the UAT a resort's text names.</summary>
-    [GeneratedRegex(@"(?:\ba\s+)?\b(?:comunei|ora[șşs]ului|municipiului|comuna|ora[șşs]ul|municipiul)\s+(?<name>[^,()]+)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"(?:\ba\s+)?\b(?:comunei|ora[șşs]ului|municipiului|comuna|ora[șşs]ul|municipiul)\s+(?<name>[^,()]+)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex NamedUatRegex();
 
-    [GeneratedRegex(@"\((?<inner>[^)]*)\)", RegexOptions.CultureInvariant, 200)]
+    [GeneratedRegex(@"\((?<inner>[^)]*)\)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex BracketRegex();
 
-    [GeneratedRegex(@"^\s*zona(\s+turistic[ăa])?(\s+de\s+agrement)?\s*", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^\s*zona(\s+turistic[ăa])?(\s+de\s+agrement)?\s*", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex ZoneRegex();
 }
 

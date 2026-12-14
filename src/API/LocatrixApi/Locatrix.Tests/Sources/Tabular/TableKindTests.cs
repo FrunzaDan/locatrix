@@ -111,6 +111,8 @@ public class TableKindTests
         Assert.Contains("exactly one of 'url' and 'ckan'", Problem(o => o["input"]!["url"] = "https://example.org/a.csv"));
         Assert.Contains("https address", Problem(o => o["input"] = new JsonObject { ["url"] = "http://example.org/a.csv" }));
         Assert.Contains("not a valid regular expression", Problem(o => o["input"]!["ckan"]!["resource"] = "(["));
+        // The pattern is matched by the linear-time engine, which has no lookarounds.
+        Assert.Contains("not a valid regular expression", Problem(o => o["input"]!["ckan"]!["resource"] = @"(?<!old-)lista\.xlsx$"));
         Assert.Contains("unknown format type", Problem(o => o["format"]!["type"] = "pdf"));
         Assert.Contains("'delimiter' is one character, for csv only", Problem(o => o["format"]!["delimiter"] = ";"));
         Assert.Contains("'sheet' is only for xls and xlsx", Problem(o => o["format"] = new JsonObject { ["type"] = "ods", ["sheet"] = "A" }));

@@ -3,6 +3,7 @@ import { Observable, of } from 'rxjs';
 import { OverlayCollection } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { ObservationsArtifact } from '../../../interfaces/observations';
+import { fakeTimeoutsOnly, realTimers } from '../../../testing/fake-timeouts';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
@@ -113,11 +114,11 @@ async function open(data = new AnalystDataSource()) {
 
 describe("God's Eye command box: analyst questions", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    fakeTimeoutsOnly();
     sessionStorage.clear();
   });
   afterEach(() => {
-    vi.useRealTimers();
+    realTimers();
     TestBed.resetTestingModule();
   });
 

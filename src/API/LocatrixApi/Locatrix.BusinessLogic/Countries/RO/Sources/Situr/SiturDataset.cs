@@ -351,6 +351,6 @@ public static partial class SiturDatasets
     /// <summary>The classification column: "Tip categorie" in the list of classified units, "Categorie" in the struck-off and withdrawn lists.</summary>
     private static string Category(SiturRow r) => r["Tip categorie"].Length > 0 ? "Tip categorie" : "Categorie";
 
-    [GeneratedRegex(@"^\s*(?<n>[1-5])(?!\d)\s*(-|STE|FLO|MARG|$)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, 200)]
+    [GeneratedRegex(@"^\s*(?<n>[1-5])\s*(-|STE|FLO|MARG|$)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex ClassRegex();
 }
