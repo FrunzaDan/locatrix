@@ -36,8 +36,8 @@
   },
   "notes": [
     {
-      "en": "Departures per weekday: for each trip, the share of the Monday–Friday dates of its feed's calendar (from the first to the last date of calendar.txt and calendar_dates.txt) on which its service runs (the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes), summed over the trips leaving the stop. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
-      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă, ponderea zilelor de luni–vineri din calendarul fluxului său (de la prima la ultima dată din calendar.txt și calendar_dates.txt) în care circulă serviciul ei (zilele săptămânii date de calendar.txt între datele de început și de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt), însumată pe cursele care pleacă din stație. Este o zi lucrătoare medie: mersurile de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
+      "en": "Departures per weekday: for each trip, the share of the Monday–Friday dates of its feed's calendar (from the first to the last date of calendar.txt and calendar_dates.txt; of a calendar over ten years, from the build date, or its start if later, to the end of its dated service with the most trips among those that end within ten years, or one year when every service runs on) on which its service runs (the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes), summed over the trips leaving the stop. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
+      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă, ponderea zilelor de luni–vineri din calendarul fluxului său (de la prima la ultima dată din calendar.txt și calendar_dates.txt; dintr-un calendar mai lung de zece ani, de la data construirii sau de la începutul lui, dacă acesta e mai târziu, până la sfârșitul serviciului său datat cu cele mai multe curse dintre cele care se încheie în zece ani, sau un an când toate serviciile continuă) în care circulă serviciul ei (zilele săptămânii date de calendar.txt între datele de început și de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt), însumată pe cursele care pleacă din stație. Este o zi lucrătoare medie: mersurile de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
     },
     {
       "en": "Each served stop is placed in a municipality (UAT) by Locatrix with ANCPI's UAT polygons; stops outside every UAT are listed in the build report. Only the municipalities with at least one stop of a feed have values: a municipality without a city public transport feed has no value, not 0.",
@@ -557,6 +557,33 @@
       },
       "checked": "2026-12-05: external.gtfs.ro (the GTFS Inspector page and metadata/feeds.json) and gtfs.ro (an empty page: \"Oops Aici nu pare să se afle nimic...\") show no licence or terms text. Inside the feeds, agency.txt names the operator; where present, feed_info.txt names TransitData (https://transitdata.eu, which did not resolve on 2026-12-05) as publisher and attributions.txt FlashWeb IT as producer; no file has a licence field. Used on the owner's rule O16, the gap recorded; only counts per place are published.",
       "logo": { "from": "https://www.otl.ro/index.php/ro/" }
+    },
+    {
+      "source": "gtfs-ro-ploiesti",
+      "name": {
+        "en": "Public transport timetable (GTFS): Ploiești, Transport Călători Express Ploiești",
+        "ro": "Mersul transportului public (GTFS): Ploiești, Transport Călători Express Ploiești"
+      },
+      "operator": {
+        "en": "Transport Călători Express Ploiești",
+        "ro": "Transport Călători Express Ploiești"
+      },
+      "url": "https://gtfs.opendev.ro/GTFS-305.zip",
+      "site": "https://tceph.ro/",
+      "licence": {
+        "id": "not-stated",
+        "name": {
+          "en": "Licence not stated (no licence or terms on the feed's page or in the feed)",
+          "ro": "Licență nemenționată (fără licență sau termeni pe pagina fluxului sau în flux)"
+        },
+        "url": "https://tceph.ro/",
+        "commercialUse": "unconfirmed"
+      },
+      "attribution": {
+        "en": "Source: Transport Călători Express Ploiești timetable (GTFS), gtfs.opendev.ro (licence not stated)",
+        "ro": "Sursa: mersul Transport Călători Express Ploiești (GTFS), gtfs.opendev.ro (licență nemenționată)"
+      },
+      "checked": "2026-12-14: Listed on external.gtfs.ro/metadata/feeds.json as GTFS-305 (\"agency+self\", a mirror index with no licence or terms text). The download (Last-Modified 2026-12-10) has agency.txt naming S.C. Transport Călători Express S.A. Ploiești (agency_url ratph.ro, which now only points to tceph.ro) and no licence file or field; tceph.ro's home page has no licence, terms or copyright text. gtfs.opendev.ro's root page returns 404 (no terms text). Its calendar runs to 2080-12-31: averaged from the build date to the end of its dated service with the most trips (LV_An scolar, 2,685 trips, to 2027-06-18; plan 2026-12-14, question 9, amended). Used on the owner's rule O16, the gap recorded."
     },
     {
       "source": "gtfs-ro-ramnicu-sarat",

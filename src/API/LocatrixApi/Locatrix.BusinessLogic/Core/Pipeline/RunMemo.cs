@@ -5,6 +5,35 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// <summary>When a <see cref="RunMemo{T}"/> lets its result go.</summary>
 public static class RunMemo
 {
+    private static readonly Lock Gate = new();
+    private static readonly List<WeakReference<IRunMemo>> Live = [];
+
+    /// <summary>
+    /// Lets every memo's result go once the run is past the last phase that reads it (the runner calls it after the
+    /// derived datasets): each is then held only weakly, so it goes at the next collection unless a step still uses it,
+    /// and a later reader (the timetable stops) loads it again with the same files and issues. Returns how many results
+    /// were held.
+    /// </summary>
+    public static int LetGoAll()
+    {
+        List<IRunMemo> memos;
+        lock (Gate)
+        {
+            Live.RemoveAll(w => !w.TryGetTarget(out _));
+            memos = [.. Live.Select(w => w.TryGetTarget(out var m) ? m : null).OfType<IRunMemo>()];
+        }
+
+        return memos.Count(m => m.LetGo());
+    }
+
+    internal static void Register(IRunMemo memo)
+    {
+        lock (Gate)
+        {
+            Live.Add(new WeakReference<IRunMemo>(memo));
+        }
+    }
+
     /// <summary>Whether the last collection left memory short: the heap above half of what the process may use, or the load high.</summary>
     public static bool UnderPressure(long heapBytes, long availableBytes, long memoryLoadBytes, long highLoadBytes) =>
         heapBytes > availableBytes / 2 || memoryLoadBytes >= highLoadBytes;
@@ -21,7 +50,7 @@ public static class RunMemo
 /// uses it (the next caller then loads it again).
 /// </para>
 /// </summary>
-public sealed class RunMemo<T> : IDisposable
+public sealed class RunMemo<T> : IRunMemo, IDisposable
     where T : class
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -72,6 +101,7 @@ public sealed class RunMemo<T> : IDisposable
             {
                 _watching = true;
                 _ = new PressureWatch(new WeakReference<RunMemo<T>>(this));
+                RunMemo.Register(this);
             }
 
             return value;
@@ -82,8 +112,11 @@ public sealed class RunMemo<T> : IDisposable
         }
     }
 
-    /// <summary>Keeps the result only while some caller still uses it (what a collection under memory pressure does).</summary>
-    public void LetGo() => Volatile.Write(ref _strong, null);
+    /// <summary>
+    /// Keeps the result only while some caller still uses it (what a collection under memory pressure does, and the run
+    /// past its last reader, <see cref="RunMemo.LetGoAll"/>). Returns whether a result was held.
+    /// </summary>
+    public bool LetGo() => Interlocked.Exchange(ref _strong, null) is not null;
 
     public void Dispose() => _gate.Dispose();
 
@@ -131,4 +164,10 @@ public sealed class RunMemo<T> : IDisposable
             }
         }
     }
+}
+
+/// <summary>A <see cref="RunMemo{T}"/> as <see cref="RunMemo.LetGoAll"/> sees it.</summary>
+internal interface IRunMemo
+{
+    bool LetGo();
 }

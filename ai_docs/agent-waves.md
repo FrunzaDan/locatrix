@@ -19,6 +19,8 @@ only on the owner's go. Scripts and the brief template: `tools/agents/` (README,
   repo while cloning.
 - Pipeline only via `run-locked.sh pipeline <clone> build --only <ids>`; `npm run build` and e2e only via
   `run-locked.sh e2e <clone> …` with the agent's `E2E_PORT`. A pipeline and an e2e run never overlap (8 GB machine).
+- `dotnet build`/`test`/`format` via `tools/agents/dotnet-queued.sh <command…>` (two machine-wide slots), in the
+  foreground; never a second build in one clone (F3: 12 agents without it reached load 56 and builds never finished).
 - `wave-status.sh <wave-dir>`: changed files per clone, lock holders.
 
 ## Rules every agent follows

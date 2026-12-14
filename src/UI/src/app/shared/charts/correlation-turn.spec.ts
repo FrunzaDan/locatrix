@@ -1,4 +1,4 @@
-import { orbitControlOf, quarterTurned } from './correlation-turn';
+import { betaOf, quarterTurned, TURN_DEGREES_PER_SECOND, turnOption } from './correlation-turn';
 
 describe('quarterTurned', () => {
   it('is true from a quarter turn either way', () => {
@@ -9,23 +9,29 @@ describe('quarterTurned', () => {
   });
 });
 
-describe('orbitControlOf', () => {
-  const control = {
-    autoRotate: false,
-    autoRotateSpeed: 10,
-    autoRotateAfterStill: 3,
-    getBeta: () => 35,
-  };
-
-  it('finds the 3D grid view’s orbit control among the component views', () => {
-    const chart = { _componentsViews: [{ type: 'title' }, null, { _control: control }] };
-    expect(orbitControlOf(chart)).toBe(control);
+describe('turnOption', () => {
+  it('starts the camera’s auto-rotate at the turn speed, never resuming after a stop', () => {
+    expect(turnOption(true).grid3D.viewControl).toEqual({
+      autoRotate: true,
+      autoRotateSpeed: TURN_DEGREES_PER_SECOND,
+      autoRotateAfterStill: 0,
+    });
   });
 
-  it('is null without component views or without a control that looks like one', () => {
-    expect(orbitControlOf({})).toBeNull();
-    expect(orbitControlOf({ _componentsViews: 'no' })).toBeNull();
-    expect(orbitControlOf({ _componentsViews: [{ _control: { getBeta: 1 } }] })).toBeNull();
-    expect(orbitControlOf({ _componentsViews: [{ _control: { getBeta: () => 0 } }] })).toBeNull();
+  it('stops it without touching the camera angles', () => {
+    expect(turnOption(false).grid3D.viewControl).toEqual({ autoRotate: false });
+  });
+});
+
+describe('betaOf', () => {
+  it('reads beta from a camera event', () => {
+    expect(betaOf({ type: 'grid3dcamerachanged', beta: 41.5 })).toBe(41.5);
+  });
+
+  it('is null without a finite beta', () => {
+    expect(betaOf(null)).toBeNull();
+    expect(betaOf({})).toBeNull();
+    expect(betaOf({ beta: 'x' })).toBeNull();
+    expect(betaOf({ beta: NaN })).toBeNull();
   });
 });

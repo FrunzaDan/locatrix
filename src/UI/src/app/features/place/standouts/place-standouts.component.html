@@ -65,23 +65,11 @@
                 </dd>
               </div>
               <div>
-                <dt
-                  i18n="
-                    Label of a place's percentile rank on a stand-out indicator, 0 lowest, 100
-                    highest@@standouts.place.rank"
-                >
-                  Rank (0–100)
-                </dt>
+                <dt>{{ r.rankLabel }}</dt>
                 <dd class="lx-num">{{ r.rank }}</dd>
               </div>
               <div>
-                <dt
-                  i18n="
-                    Label of the rank a place's size and wealth predict on a stand-out
-                    indicator@@standouts.place.expected"
-                >
-                  Expected rank
-                </dt>
+                <dt>{{ r.expectedLabel }}</dt>
                 <dd class="lx-num">{{ r.expectedRank }}</dd>
               </div>
               <div>

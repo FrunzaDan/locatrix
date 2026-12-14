@@ -148,6 +148,17 @@
         "freshness": {
           "description": "The last `build --changed` check of this step: when, what each source said, and whether it ran.",
           "$ref": "#/$defs/StepFreshness"
+        },
+        "issuesFile": {
+          "description": "Set in the published report when the step reported many issues (ADR-0038, 2026-12-14 amendment on the report's size): the file that lists them all, a BuildStepIssues (`build-report/<id>.json`, relative to the data folder). BuildStepResult.Issues is then empty and BuildStepResult.IssueCounts counts them; the pipeline puts them back when it reads the report. Absent when the issues are listed here.",
+          "type": "string"
+        },
+        "issueCounts": {
+          "description": "With BuildStepResult.IssuesFile: how many issues of each severity and code it lists, errors first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IssueCount"
+          }
         }
       },
       "required": [
@@ -194,12 +205,52 @@
       ],
       "additionalProperties": false
     },
+    "IssueCount": {
+      "type": "object",
+      "properties": {
+        "severity": {
+          "description": "IssueSeverity.",
+          "$ref": "#/$defs/IssueSeverity"
+        },
+        "code": {
+          "type": "string"
+        },
+        "count": {
+          "description": "How many issues of the step have this severity and code.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "count"
+      ],
+      "additionalProperties": false
+    },
     "IssueSeverity": {
       "enum": [
         "info",
         "warning",
         "error"
       ]
+    },
+    "OutputFile": {
+      "description": "A published file of a step (relative to the data folder, '/') and its SHA-256 as published.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
     },
     "SchemaVersion": {
       "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
@@ -355,6 +406,13 @@
           "type": "object",
           "additionalProperties": {
             "type": "string"
+          }
+        },
+        "outputs": {
+          "description": "The files the step published (its observations file, yearly files and records, an overlay's files, every place file), each with its SHA-256 as published (ADR-0038, 2026-12-14 amendment): a kept step's check re-hashes them and the step runs when one is missing or differs. Not part of StepInputs.Hash. Like StepInputs.Files, written to `build-inputs.json` and absent in the report; absent for steps recorded before the amendment.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputFile"
           }
         }
       },

@@ -17,7 +17,7 @@ namespace Locatrix.BusinessLogic.Products.Logos;
 /// out (<see cref="WithoutStockIcons"/>). Files no source names any more are deleted. A
 /// source whose search failed (no answer, an HTTP error) keeps its previous icon and logo, with a warning; one whose
 /// pages hold none gets none, with an info line. Kept while the code, the sources' URLs and hints and the cached files
-/// are unchanged (ADR-0038); a failed request makes the next build try again.
+/// are unchanged (ADR-0038); a failed request is reported and does not make the next build try again (only <c>--refresh</c> or a changed input does).
 /// </summary>
 public sealed class LogosStep(IArtifactStore store) : IPipelineStep
 {
@@ -63,23 +63,72 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
         }
 
         var sources = ArtifactPublisher.Sources;
-        var files = previous.Values.SelectMany(i => new[] { i.Icon, i.Logo }).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
-        await context.Executor.KeepOrRunAsync(new StepWork(
-            StepId, StepId, Fingerprint(sources), files, ReadsSources: true,
-            reason => context.Logger.LogInformation("Looking for the publishers' icons and logos ({Reason})", reason),
-            ex => context.Logger.LogError(ex, "The logos step failed."),
-            async (issues, token) =>
-            {
-                var result = await RunAsync(new LogoFinder(context.Raw, RequestTimeout), sources, previous, issues, context.BuildTime, token);
-                context.SourceImages.Clear();
-                foreach (var (id, images) in result.Images)
-                {
-                    context.SourceImages[id] = images;
-                }
+        var files = FilesOf(previous);
+        var owned = new PublishedParts(() => FilesOf(context.SourceImages), context.PartHasher);
+        var (kept, reason, runIssue) = await context.Executor.KeepAsync(StepId, Fingerprint(sources), files, ct, owned: owned);
+        if (kept)
+        {
+            return;
+        }
 
-                return result.Step;
-            }), ct);
+        context.Logger.LogInformation("Looking for the publishers' icons and logos ({Reason})", reason);
+        // Not StepExecutor.KeepOrRunAsync: it records no fingerprint after a failed request, so a source whose site does not
+        // answer would make every plain build search again. Here a failed fetch is reported (logo.unavailable) and the
+        // fingerprint is recorded all the same; the failed URL is not among the recorded source files, so only --refresh
+        // (which the keep check reads as "not in the cache") or a changed input (code, source list, URL, hint) tries again.
+        using var requests = RawRequestLog.Begin(refresh: context.Freshness is not null);
+        var issues = new IssueLog();
+        if (runIssue is not null)
+        {
+            issues.Info(runIssue.Code, runIssue.Message);
+        }
+
+        var timer = Stopwatch.StartNew();
+        BuildStepResult? result = null;
+        var ran = await StepExecutor.TryAsync(issues, async () =>
+        {
+            var found = await RunAsync(new LogoFinder(context.Raw, RequestTimeout), sources, previous, issues, context.BuildTime, ct);
+            context.SourceImages.Clear();
+            foreach (var (id, images) in found.Images)
+            {
+                context.SourceImages[id] = images;
+            }
+
+            result = found.Step;
+        }, ex => context.Logger.LogError(ex, "The logos step failed."), ct);
+        if (!ran)
+        {
+            result = StepExecutor.Step(StepId, StepId, issues, context.BuildTime, timer, 0, 0);
+        }
+
+        if (runIssue is not null && !result!.Issues.Any(i => i.Code == runIssue.Code))
+        {
+            result = result with { Issues = [.. result.Issues, runIssue] };
+        }
+
+        context.Steps.Add(Recorded(result!, Fingerprint(sources), requests.Log, context.BuildTime, () => owned.Hasher.Hash(owned.Paths(), ct)));
     }
+
+    /// <summary>
+    /// A step that ran, with its fingerprint (ADR-0038) when it published, failed requests or not: the recorded source files
+    /// are the requests that got a file. A failed step records none.
+    /// </summary>
+    public static BuildStepResult Recorded(BuildStepResult step, FingerprintParts parts, RawRequestLog requests, DateTimeOffset buildTime, Func<IReadOnlyList<OutputFile>> outputs)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        ArgumentNullException.ThrowIfNull(requests);
+        ArgumentNullException.ThrowIfNull(outputs);
+        return step.Status is DatasetStatus.Published or DatasetStatus.Partial
+            ? step with
+            {
+                Inputs = StepFingerprint.Record(parts, [.. requests.Requests, .. requests.Shared], buildTime) with { Outputs = outputs() },
+                KeptSince = null,
+            }
+            : step;
+    }
+
+    private static IReadOnlyList<string> FilesOf(IReadOnlyDictionary<string, SourceImages> images) =>
+        [.. images.Values.SelectMany(i => new[] { i.Icon, i.Logo }).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
     /// <summary>What the files are made from (ADR-0038): the code and each source's URL and logo hint.</summary>
     public static FingerprintParts Fingerprint(IReadOnlyList<SourceInfo> sources)

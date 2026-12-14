@@ -318,13 +318,19 @@
       },
       {
         "level": "nuts3",
-        "atLeast": 42
+        "atLeast": 42,
+        "indicators": ["units_total", "units_pre", "units_compulsory", "units_compulsory_mass", "units_upper_secondary"]
       }
     ],
     "noRepeatedPeriod": [
       {
-        "level": "nuts3"
+        "level": "nuts3",
+        "indicators": ["units_total", "units_ante", "units_pre", "units_compulsory", "units_compulsory_mass", "units_upper_secondary", "units_post_secondary"]
       }
+    ],
+    "comments": [
+      "nuts3 coverage is declared only for the levels every county has (total, pre-school, primary and lower secondary, upper secondary): crèches, special schools, vocational, post-secondary, foremen and higher education exist in only some counties, and INS gives a county without such an institution no row (measured in the last build: bachelor-level higher education 13-26 of 42 counties, crèches 13-18, special schools 34-38).",
+      "noRepeatedPeriod leaves out the indicators that count a handful of institutions per county (special, vocational, foremen, higher education): a county keeps the same 0, 1 or 2 units for years, so a whole year repeating the last is what INS's counts look like, not a copy (e.g. 2010 vocational: all 5 counties with a unit have 1)."
     ]
   }
 }

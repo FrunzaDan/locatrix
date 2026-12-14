@@ -20,8 +20,11 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
   look-for and caveats; opening writes every layer param + `scene=<id>`; changing layer, period, overlays etc. drops
   `scene=`; camera, place, basemap keep it.
 - Scheduled trains (ADR-0051, `features/gods-eye/timetable`): `timetables/<CC>.json` on first need; "scheduled, not
-  live"; `trains=1`, `tdate`, `ttime`. Dossier departures behind "Show departures".
-- Points nearby (`lx-nearby-points`, `shared/map/nearby.ts`): loaded point overlays within 5/10/25 km of the place.
+  live"; `trains=1`, `tdate`, `ttime`. Dossier departures behind "Show departures", offered only where the list can find a rail station
+  (`timetable-stops`, at the stations' level, over the place and the places inside it; regions get none; shown as
+  before if the index fails).
+- Points nearby (`lx-nearby-points`, `shared/map/nearby.ts`): loaded point overlays within 5/10/25 km of the place; each
+  checkbox and overlay switch shows the download size (`shared/map/overlay-size.ts`).
 - Live layers (ADR-0050): `LiveLayerService` polls `liveUrl(layer, window)`; paused when hidden, in History, idle
   10 min or `saveData`; `live=`, `lwin=`. Feed adapters by `feed` kind (`usgs-geojson`, `emsc-fdsn-geojson`; never
   merged; `shared/live/README.md`); an unknown kind is said, never drawn. No key in the browser.

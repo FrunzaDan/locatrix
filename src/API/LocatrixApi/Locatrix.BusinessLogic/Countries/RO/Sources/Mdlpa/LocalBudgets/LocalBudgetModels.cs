@@ -25,7 +25,8 @@ public sealed record LocalBudgetEdition(
     IReadOnlyList<double>? NationalCouncils,
     IReadOnlyList<BuildIssue> CommonIssues,
     IReadOnlyList<BuildIssue> UatIssues,
-    IReadOnlyList<BuildIssue> CouncilIssues);
+    IReadOnlyList<BuildIssue> CouncilIssues,
+    IReadOnlySet<string>? NotApplicable = null);
 
 /// <summary>Every year read, with the issues found reading the packages, and the packages' metadata.</summary>
 public sealed record LocalBudgetSnapshot(

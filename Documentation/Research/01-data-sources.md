@@ -739,3 +739,38 @@ Never downloaded: `OD_REPREZENTANTI_LEGALI`, `OD_REPREZENTANTI_IF`; `OD_CAEN_AUT
 - Eurostat data browser `https://ec.europa.eu/eurostat/databrowser/view/<code>/default/table`: HTTP 200 for
   `bd_hgnace2_r3` and `demo_r_pjanaggr3` (2026-12-11; the page is an app, so the dissemination API was asked too: it
   knows `bd_hgnace2_r3`). Licence as recorded: Eurostat reuse, commercial use allowed with "Source: Eurostat".
+
+### B (wave F)
+- No new source: local budgets 2025 from the page already used (`mdlpa-local-budgets-site`, raw `mdlpa-dpfbl`),
+  http://www.dpfbl.mdrap.ro/sit_ven_si_chelt_uat.html, checked 2026-12-14 (one request each, generic User-Agent): the
+  page is unchanged (SHA-256 a4c2753e…), links "Situaţia veniturilor şi cheltuielilor - Anul 2025 - lei RON"
+  (`venituri_si_cheltuieli_uat/Anexa24_2025.xlsx`, 3,527,187 bytes, Last-Modified 27 Aug 2026) and nothing for 2026.
+  Licence as recorded (O16): still none stated; footer "Copyright © 2009 - DIRECŢIA PENTRU POLITICI FISCALE ŞI BUGETARE
+  LOCALE - Toate drepturile rezervate"; commercial use unconfirmed. Not on data.gov.ro (package
+  `politici-fiscale-si-bugetare-locale` lists 2024 only in the cached copy of 2026-12-02, metadata 2026-04-03).
+- The 2025 workbook: six sheets stacking the 42 counties, columns 1–50 of the 2024 table (same codes); rows give the town
+  hall's fiscal code, not SIRUTA. Read into the same lines (module README).
+
+### G (wave F)
+- **Ploiești city transit** (`gtfs-ro-ploiesti`, in `ro-city-transit` and the `transit` step): Transport Călători Express
+  Ploiești, `https://gtfs.opendev.ro/GTFS-305.zip` (listed on `https://external.gtfs.ro/metadata/feeds.json` as
+  "agency+self"; Last-Modified 2026-12-10; 839,279 B). **Licence not stated** (O16, commercial use unconfirmed), checked
+  2026-12-14: no licence file or field in the feed; `agency_url` ratph.ro now only says "Ne-am mutat pe tceph.ro";
+  tceph.ro's home page has no licence, terms or copyright text; gtfs.opendev.ro's root returns 404. Calendar
+  2024-07-01 to 2080-12-31: averaged from the build date to the end of its dated service with the most trips
+  (`LV_An scolar`, 2,685 trips, to 2027-06-18; plan 2026-12-14, question 9, amended).
+- `ro-wastewater-agglomerations`: the generated load (`aggGenerated`, "247,953") is now read as a number with the
+  `points` option `thousandsSeparator` ","; same source and licence (ANAR, data.gov.ro, CC BY 4.0).
+
+### M (wave F3)
+- **INS CAEN Rev.2 - CAEN Rev.3 correspondence** (`ins-caen`, in `ro-mf-statements-caen` for 2025): page
+  https://insse.ro/cms/ro/caen, file
+  `https://insse.ro/cms/files/CAEN/Tabel-Corespondenta-CAEN-Rev.2-CAEN-Rev.3_septembrie-2026.xlsx` (65,800 B,
+  Last-Modified 14 Sep 2026, SHA-256 19a1f2e6…c4b68e; sheet "CAEN Rev.2 - CAEN Rev.3", 975 rows, 615 Rev.2 and 651
+  Rev.3 classes; the page also links the 30 May 2025 edition, which the September 2026 one corrects after Eurostat's
+  July 2026 changes to the NACE Rev.2 - Rev.2.1 table). Checked 2026-12-14 (one request each, generic User-Agent). The
+  page says CAEN Rev.3 is NACE Rev.2.1 one to one, in force from 1 January 2025 (INS Order 377/2024). **Licence**: none
+  on the page or the file; INS's re-use conditions (https://insse.ro/cms/en/content/re-use-ess-statistics): "the Source
+  of information has to be very precise quoted, with reference to the title of the survey and to the year of the
+  datasets", "any distorsion from the original meaning of data is not allowed"; commercial use as recorded for INS
+  (Research 06, owner 2026-12-02). Kept unaltered as code pairs in `Countries/RO/Sources/Mf/CaenRev3Table.cs`.

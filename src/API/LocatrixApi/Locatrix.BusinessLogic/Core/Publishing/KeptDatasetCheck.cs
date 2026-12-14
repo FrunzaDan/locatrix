@@ -91,6 +91,51 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
             : null;
     }
 
+    /// <summary>
+    /// Every file a dataset publishes (ADR-0038, 2026-12-14 amendment: what a kept step's check re-hashes): its observations
+    /// file, the yearly files its manifest lists and its records files (ADR-0083). An observations file that is missing or
+    /// not JSON gives itself alone (the keep check then finds it missing or changed).
+    /// </summary>
+    public IReadOnlyList<string> Parts(DatasetInfo dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var paths = new List<string> { dataset.ObservationsPath };
+        if (store.Read(dataset.ObservationsPath) is { } bytes)
+        {
+            try
+            {
+                var reader = new Utf8JsonReader(bytes, isFinalBlock: true, state: default);
+                if (reader.Read() && reader.TokenType == JsonTokenType.StartObject)
+                {
+                    while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+                    {
+                        var name = reader.GetString();
+                        reader.Read();
+                        if (name == "parts" && reader.TokenType == JsonTokenType.StartArray)
+                        {
+                            ReadPartPaths(ref reader, paths);
+                        }
+                        else
+                        {
+                            reader.Skip();
+                        }
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // A cut file lists what was read before the cut; the keep check finds the file itself changed.
+            }
+        }
+
+        if (dataset.Items is { } items)
+        {
+            paths.AddRange(items.Parts.SelectMany(p => p.Value.Select(part => ItemsWriter.PartPath(items.Path, p.Key, part))));
+        }
+
+        return [.. paths.Distinct(StringComparer.Ordinal)];
+    }
+
     /// <summary>Why a kept dataset's records file (ADR-0083) cannot stay: missing, not whole JSON, or another id or version.</summary>
     private string? ItemsProblem(string path, DatasetInfo dataset)
     {

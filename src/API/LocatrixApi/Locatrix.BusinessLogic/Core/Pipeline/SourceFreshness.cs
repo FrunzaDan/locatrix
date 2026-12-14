@@ -20,10 +20,30 @@ public enum ChangedMode
 /// <summary>The outcome of checking every candidate step: which run, and the freshness to record for each.</summary>
 public sealed record FreshnessPlan(IReadOnlyDictionary<string, StepFreshness> Steps)
 {
-    public IReadOnlySet<string> ToRun { get; } =
+    public IReadOnlySet<string> ToRun { get; init; } =
         Steps.Where(s => s.Value.Ran).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
 
     public StepFreshness? For(string stepId) => Steps.GetValueOrDefault(stepId);
+
+    /// <summary>
+    /// The plan with the steps whose code changed (<see cref="CodeChanges"/>) run too: a checked step that its sources
+    /// would skip runs, its reason saying so; <see cref="ToRun"/> holds every code-changed id, checked or not (a derived
+    /// dataset, the place files, a product).
+    /// </summary>
+    public FreshnessPlan WithCodeChanges(IReadOnlyDictionary<string, string> codeChanged)
+    {
+        ArgumentNullException.ThrowIfNull(codeChanged);
+        if (codeChanged.Count == 0)
+        {
+            return this;
+        }
+
+        var steps = Steps.ToDictionary(
+            s => s.Key,
+            s => codeChanged.TryGetValue(s.Key, out var why) && !s.Value.Ran ? s.Value with { Ran = true, Reason = $"Runs for its code: {why}. Its sources: {s.Value.Reason}" } : s.Value,
+            StringComparer.Ordinal);
+        return new FreshnessPlan(steps) { ToRun = Steps.Where(s => s.Value.Ran).Select(s => s.Key).Concat(codeChanged.Keys).ToHashSet(StringComparer.Ordinal) };
+    }
 }
 
 /// <summary>

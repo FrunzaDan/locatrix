@@ -6,27 +6,35 @@ import {
   input,
   linkedSignal,
 } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { CatalogStore } from '../../../../core/stores/catalog-store.service';
+import { GeographyStore } from '../../../../core/stores/geography-store.service';
+import { LocatrixDataSource } from '../../../../core/data/data-source.service';
+import { placeAndInside } from '../../../../shared/items/items-select';
 import { TimetableClock } from '../timetable-clock.service';
 import { ViewStateComponent } from '../../../../shared/ui/view-state/view-state.component';
 import { SourceAttributionComponent } from '../../../../shared/ui/source-attribution/source-attribution.component';
 import { formatUtcDate } from '../../../../core/i18n/format';
-import { clockText, nextDeparturesAcrossDays, stationsOfPlace } from '../timetable-clock';
+import { clockText, nextDeparturesAcrossDays, stationsIn } from '../timetable-clock';
+import { offersDepartures, TimetableStopsState } from '../timetable-stops';
 
 /**
  * "Next scheduled departures (timetable)" in the place dossier (ADR-0051): the next three trains the published
  * timetable schedules to leave the place's stations, on the clock's date from its time (today and now unless the
  * scheduled trains clock is set): train, destination and time; after the day's last train, the next days' first ones
  * with their date. Behind a "Show departures" button (wave 17): the timetable file is not fetched before it, unless the
- * trains overlay already loaded it. Scheduled, never live: no delay, no "on time".
+ * trains overlay already loaded it. Scheduled, never live: no delay, no "on time". Offered only where the stop index
+ * (`timetable-stops/<CC>.json`) counts a rail station in the place or a place inside it, so the button never opens an
+ * empty list (a region, which the app links to no county, gets none); a county lists the departures of the stations of
+ * its places. Without the index (not published, or it failed to load) it is offered everywhere, quietly, as before.
  */
 @Component({
   selector: 'lx-timetable-departures',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, SourceAttributionComponent, ViewStateComponent],
   template: `
-    @if (clock.available()) {
+    @if (clock.available() && offered()) {
       <section class="departures" aria-labelledby="timetable-departures-title">
         <h3
           id="timetable-departures-title"
@@ -150,6 +158,26 @@ export class TimetableDeparturesComponent {
 
   protected readonly clock = inject(TimetableClock);
   private readonly catalog = inject(CatalogStore);
+  private readonly geography = inject(GeographyStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+
+  /** The stop index (a few kB), fetched once a country has a timetable; a failure is not an error the reader sees. */
+  private readonly stopsResource = rxResource({
+    params: () => (this.clock.available() ? this.catalog.country()?.code : undefined),
+    stream: ({ params }) => this.dataSource.timetableStops(params),
+  });
+  private readonly stops = computed<TimetableStopsState>(() => {
+    if (this.stopsResource.isLoading()) {
+      return 'loading';
+    }
+    return this.stopsResource.hasValue() ? this.stopsResource.value() : 'unavailable';
+  });
+  /** The place and every place inside it (the app's parent links): where the list looks for stations. */
+  private readonly placeIds = computed(() =>
+    placeAndInside(this.placeId(), (id) => this.geography.children(id)),
+  );
+  /** "Show departures" only where the list can find a rail station (always without an index). */
+  protected readonly offered = computed(() => offersDepartures(this.stops(), this.placeIds()));
 
   /** The button was pressed for this place (the next place starts closed). */
   private readonly asked = linkedSignal({ source: this.placeId, computation: () => false });
@@ -166,7 +194,8 @@ export class TimetableDeparturesComponent {
 
   protected readonly stations = computed(() => {
     const t = this.clock.timetable();
-    return t ? stationsOfPlace(t, this.placeId()) : new Set<string>();
+    // A county's departures are those of the stations of its places (the app's parent links).
+    return t ? stationsIn(t, this.placeIds()) : new Set<string>();
   });
 
   protected readonly departures = computed(() => {

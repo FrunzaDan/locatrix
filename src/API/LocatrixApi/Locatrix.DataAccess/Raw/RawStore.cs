@@ -51,7 +51,17 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     }
 
     public async Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
-        options.Refresh ? null : await ReadCachedAsync(PathsOf(sourceId, url, jsonBody), url, ct);
+        options.Refresh ? null : Remembered(await ReadCachedAsync(PathsOf(sourceId, url, jsonBody), url, ct));
+
+    private static RawFile? Remembered(RawFile? file)
+    {
+        if (file is not null)
+        {
+            RawFile.Remember(file);
+        }
+
+        return file;
+    }
 
     private (string Dir, string Data, string Meta) PathsOf(string sourceId, string url, string? body)
     {
@@ -91,6 +101,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
             throw;
         }
 
+        RawFile.Remember(file);
         RawRequestLog.Current?.Add(new RawRequest(sourceId, url, body, file));
         return file;
     }

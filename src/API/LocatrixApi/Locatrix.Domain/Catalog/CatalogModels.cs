@@ -175,6 +175,11 @@ public sealed record CategoryInfo(
 /// Path of the country's <c>search/&lt;CC&gt;/features.json</c> (ADR-0075: the named features of its point overlays);
 /// absent when none is published (an additive optional member, ADR-0070).
 /// </param>
+/// <param name="TimetableStops">
+/// Path of the country's <c>timetable-stops/&lt;CC&gt;.json</c>: which places, at every level, hold a stop of the published
+/// rail timetable or city transit feeds (<see cref="Timetables.TimetableStopsArtifact"/>); absent when none is published
+/// (an additive optional member, ADR-0070).
+/// </param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -190,7 +195,8 @@ public sealed record CountryInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Timetable = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Content = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Transit = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SearchIndex = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SearchIndex = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TimetableStops = null);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its

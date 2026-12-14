@@ -193,8 +193,14 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
     /// Each section's line, less the parts already counted for its stage (<see cref="CountOnce"/>), clipped by every place
     /// polygon it crosses (longitude/latitude) and measured with <see cref="RoadLength"/>.
     /// </summary>
-    public static ClipResult Clip(IReadOnlyList<RoadSection> sections, IReadOnlyDictionary<string, Geometry> places)
+    public static ClipResult Clip(IReadOnlyList<RoadSection> sections, IReadOnlyDictionary<string, Geometry> places) =>
+        Clip(sections, places, s => (s.Stage, s.RoadClass));
+
+    /// <summary><see cref="Clip(IReadOnlyList{RoadSection}, IReadOnlyDictionary{string, Geometry})"/> with the metres grouped by <paramref name="key"/> (the overlap rule still works within a stage).</summary>
+    public static ClipResult Clip(
+        IReadOnlyList<RoadSection> sections, IReadOnlyDictionary<string, Geometry> places, Func<RoadSection, (string, string)> key)
     {
+        ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(sections);
         ArgumentNullException.ThrowIfNull(places);
         var tree = new STRtree<(string Id, Geometry Polygon, IPreparedGeometry Prepared)>();
@@ -238,8 +244,8 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
                     metres[id] = byKey = [];
                 }
 
-                var key = (s.Stage, s.RoadClass);
-                byKey[key] = byKey.GetValueOrDefault(key) + length;
+                var group = key(s);
+                byKey[group] = byKey.GetValueOrDefault(group) + length;
                 inside[s.ObjectId] += length;
             }
         }

@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -90,7 +91,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
     StripChartComponent,
     ViewStateComponent,
   ],
-  providers: [GroupsSelection, GroupsValues],
+  providers: [FORM_FIELD_DEFAULTS, GroupsSelection, GroupsValues],
   templateUrl: './groups-panel.component.html',
   styleUrl: './groups-panel.component.scss',
 })

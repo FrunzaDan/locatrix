@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Build;
@@ -25,8 +26,8 @@ public class BoundaryInputsTests
         var geography = TestGeography.Create();
         var previous = Step(BoundaryInputs.Record(geography, _requests, Built));
 
-        var kept = await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, BoundaryInputs.GeographyHash(geography),
-            new Cache(_requests), Files, _ => true, Now, TestContext.Current.CancellationToken);
+        var kept = (await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, BoundaryInputs.GeographyHash(geography),
+            new Cache(_requests), Files, _ => true, Now, TestContext.Current.CancellationToken)).Kept;
 
         Assert.NotNull(kept);
         Assert.Equal(Now, kept.StartedAt);
@@ -35,8 +36,8 @@ public class BoundaryInputsTests
         Assert.Contains("Unchanged since 2026-12-04 04:05 UTC", kept.Issues[^1].Message, StringComparison.Ordinal);
 
         // Kept again: one "unchanged" note, still dated from the build that made the files.
-        var again = await BoundaryInputs.UnchangedAsync(kept, false, BoundaryInputs.CodeVersion, BoundaryInputs.GeographyHash(geography),
-            new Cache(_requests), Files, _ => true, Now.AddDays(1), TestContext.Current.CancellationToken);
+        var again = (await BoundaryInputs.UnchangedAsync(kept, false, BoundaryInputs.CodeVersion, BoundaryInputs.GeographyHash(geography),
+            new Cache(_requests), Files, _ => true, Now.AddDays(1), TestContext.Current.CancellationToken)).Kept;
         Assert.Single(again!.Issues, i => i.Code == IssueCodes.BuildUnchanged);
         Assert.Contains("2026-12-04 04:05", again.Issues[^1].Message, StringComparison.Ordinal);
     }
@@ -50,16 +51,16 @@ public class BoundaryInputsTests
         var ct = TestContext.Current.CancellationToken;
         var changedFile = _requests.Select((r, i) => i == 1 ? r with { File = r.File with { Sha256 = "ccc" } } : r).ToArray();
 
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, forced: true, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, "other code", hash, new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, "other geography", new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(changedFile), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache([]), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, f => !f.EndsWith(".pmtiles", StringComparison.Ordinal), Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Inputs = null }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Inputs = previous.Inputs! with { Files = null } }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous with { Status = DatasetStatus.Failed }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
-        Assert.Null(await BoundaryInputs.UnchangedAsync(null, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct));
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, forced: true, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, "other code", hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, "other geography", new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(changedFile), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache([]), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, f => !f.EndsWith(".pmtiles", StringComparison.Ordinal), Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous with { Inputs = null }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous with { Inputs = previous.Inputs! with { Files = null } }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous with { Status = DatasetStatus.Failed }, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
+        Assert.Null((await BoundaryInputs.UnchangedAsync(null, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, _ => true, Now, ct)).Kept);
     }
 
     [Fact]
@@ -72,12 +73,12 @@ public class BoundaryInputsTests
             new Dictionary<string, BoundaryTiles> { ["lau"] = new(Files[1], "lau", 0, 10, Files[2]) });
         var asked = new List<string>();
 
-        var kept = await BoundaryInputs.UnchangedAsync(previous, false, geography, "lau", country, new Cache(_requests),
-            f => { asked.Add(f); return true; }, Now, TestContext.Current.CancellationToken);
+        var kept = (await BoundaryInputs.UnchangedAsync(previous, false, geography, "lau", country, new Cache(_requests),
+            f => { asked.Add(f); return true; }, Now, TestContext.Current.CancellationToken)).Kept;
 
         Assert.NotNull(kept);
         Assert.Equal(Files, asked);
-        Assert.Null(await BoundaryInputs.UnchangedAsync(previous, false, geography, "lau", null, new Cache(_requests), _ => true, Now, TestContext.Current.CancellationToken));
+        Assert.Null((await BoundaryInputs.UnchangedAsync(previous, false, geography, "lau", null, new Cache(_requests), _ => true, Now, TestContext.Current.CancellationToken)).Kept);
     }
 
     [Fact]
@@ -118,6 +119,107 @@ public class BoundaryInputsTests
         var edited = covered.Select(f => f.Path.EndsWith("/UatBoundaryBuilder.cs", StringComparison.Ordinal) ? (f.Path, Sha256: "edited") : f).ToList();
         Assert.NotEqual(StepCode.SharedHash, StepCode.Hash(edited, runtime));
     }
+
+    [Fact]
+    public async Task A_level_kept_since_before_the_amendment_records_its_published_files_then_an_unchanged_one_stays_kept()
+    {
+        var geography = TestGeography.Create();
+        var hash = BoundaryInputs.GeographyHash(geography);
+        var files = PublishedBytes();
+        var hasher = new PartHasher(files.GetValueOrDefault);
+        var ct = TestContext.Current.CancellationToken;
+        var previous = Step(BoundaryInputs.Record(geography, _requests, Built));
+        Assert.Null(previous.Inputs!.Outputs);
+
+        var first = (await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, files.ContainsKey, Now, ct, hasher)).Kept!;
+        Assert.Equal(Files.Order(StringComparer.Ordinal), first.Inputs!.Outputs!.Select(f => f.Path));
+        Assert.Equal(Sha(files[Files[0]]), first.Inputs.Outputs!.Single(f => f.Path == Files[0]).Sha256);
+        Assert.Equal(previous.Inputs.Hash, first.Inputs.Hash);
+
+        var again = await BoundaryInputs.UnchangedAsync(first, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, files.ContainsKey, Now.AddDays(1), ct, hasher);
+        Assert.NotNull(again.Kept);
+        Assert.Same(first.Inputs.Outputs, again.Kept.Inputs!.Outputs);
+        Assert.Empty(again.Damaged);
+        Assert.Equal(6L, hasher.Files);
+    }
+
+    [Fact]
+    public async Task A_boundary_file_cut_short_rebuilds_the_level_and_names_the_file_to_delete()
+    {
+        var geography = TestGeography.Create();
+        var hash = BoundaryInputs.GeographyHash(geography);
+        var files = PublishedBytes();
+        var hasher = new PartHasher(files.GetValueOrDefault);
+        var ct = TestContext.Current.CancellationToken;
+        var previous = Recorded(geography, files, hasher);
+        files[Files[0]] = files[Files[0]][..10];
+
+        var decision = await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, files.ContainsKey, Now, ct, hasher);
+
+        Assert.Null(decision.Kept);
+        Assert.Equal([Files[0]], decision.Damaged);
+        Assert.StartsWith("published part changed since it was published (cut short or edited): geo/RO/boundaries-lau.geojson", decision.Reason, StringComparison.Ordinal);
+        Assert.Equal(PartHasher.ChangedCode, decision.RunIssue!.Code);
+    }
+
+    [Fact]
+    public async Task A_missing_tile_archive_rebuilds_the_level_whether_the_catalog_lists_it_or_only_the_record_does()
+    {
+        var geography = TestGeography.Create();
+        var hash = BoundaryInputs.GeographyHash(geography);
+        var files = PublishedBytes();
+        var hasher = new PartHasher(files.GetValueOrDefault);
+        var ct = TestContext.Current.CancellationToken;
+        var previous = Recorded(geography, files, hasher);
+        files.Remove(Files[1]);
+
+        // Listed in the catalog: the existence check finds it gone.
+        var listed = await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), Files, files.ContainsKey, Now, ct, hasher);
+        Assert.Null(listed.Kept);
+        Assert.Equal("published file missing: geo/RO/boundaries-lau.pmtiles", listed.Reason);
+
+        // Only recorded (a catalog that lost the tiles entry): the re-hash finds it gone.
+        var recorded = await BoundaryInputs.UnchangedAsync(previous, false, BoundaryInputs.CodeVersion, hash, new Cache(_requests), [Files[0], Files[2]], files.ContainsKey, Now, ct, hasher);
+        Assert.Null(recorded.Kept);
+        Assert.Equal("published part missing: geo/RO/boundaries-lau.pmtiles (1 of 3 parts)", recorded.Reason);
+        Assert.Empty(recorded.Damaged);
+        Assert.Equal(PartHasher.ChangedCode, recorded.RunIssue!.Code);
+    }
+
+    [Fact]
+    public void Dependents_follow_the_published_bytes_not_the_inputs()
+    {
+        var geography = TestGeography.Create();
+        var files = PublishedBytes();
+        var hasher = new PartHasher(files.GetValueOrDefault);
+        var step = Recorded(geography, files, hasher);
+
+        // Rebuilt from other source files into the same bytes: the same version, so the place files and clusters are kept.
+        var otherInputs = Step(BoundaryInputs.Record(geography, [_requests[0]], Now) with { Outputs = step.Inputs!.Outputs });
+        Assert.NotEqual(step.Inputs.Hash, otherInputs.Inputs!.Hash);
+        Assert.Equal(BoundaryInputs.PublishedVersion(step), BoundaryInputs.PublishedVersion(otherInputs));
+
+        // Other bytes: another version; no record (a failed level): none, and the dependents run.
+        files[Files[2]] = Bytes("""{"bounds":"other"}""");
+        var changed = Step(step.Inputs with { Outputs = hasher.Hash(Files, TestContext.Current.CancellationToken) });
+        Assert.NotEqual(BoundaryInputs.PublishedVersion(step), BoundaryInputs.PublishedVersion(changed));
+        Assert.Null(BoundaryInputs.PublishedVersion(step with { Inputs = null }));
+        Assert.Null(BoundaryInputs.PublishedVersion(null));
+    }
+
+    private BuildStepResult Recorded(GeographyReference geography, Dictionary<string, byte[]> files, PartHasher hasher) =>
+        Step(BoundaryInputs.Record(geography, _requests, Built) with { Outputs = hasher.Hash(Files, TestContext.Current.CancellationToken) });
+
+    private static Dictionary<string, byte[]> PublishedBytes() => new(StringComparer.Ordinal)
+    {
+        [Files[0]] = Bytes("""{"type":"FeatureCollection","features":[{"type":"Feature","id":"RO1"}]}"""),
+        [Files[1]] = [0x50, 0x4D, 0x54, 0x69, 0x6C, 0x65, 0x73, 3, 1, 2, 3, 4, 5, 6, 7, 8],
+        [Files[2]] = Bytes("""{"RO1":[20,43,21,44]}"""),
+    };
+
+    private static byte[] Bytes(string text) => System.Text.Encoding.UTF8.GetBytes(text);
+
+    private static string Sha(byte[] bytes) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
 
     private static BuildStepResult Step(StepInputs inputs) =>
         new("boundaries-lau", "boundaries", DatasetStatus.Published, Built, 8000, 3181, 3181,

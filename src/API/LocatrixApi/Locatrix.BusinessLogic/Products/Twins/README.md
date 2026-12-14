@@ -3,7 +3,9 @@
 `TwinsStep` (ADR-0066, `--only twins`): for each level the pack gives a basis for (`TwinBasis`), every place's 5
 nearest places of the same level at the start year, by Euclidean distance over percentile ranks of the basis
 indicators (`TwinFinder`). `TwinBasisRules` refuses sensitive, modelled and categorical entries and caps the basis at
-6. Writes `twins/<CC>/<level>.json`. No source of its own. Rules: `ai_docs/twins.md`.
+6. Writes `twins/<CC>/<level>.json`; a level whose file would pass 100 kB (`DefaultSplitBytes`) is split per parent:
+that file becomes an index of `twins/<CC>/<level>/<parentId>.json` parts (wave F2). No source of its own. Rules:
+`ai_docs/twins.md`.
 
 ## Known source defects
 

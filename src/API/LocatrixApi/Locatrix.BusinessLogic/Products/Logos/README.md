@@ -16,7 +16,7 @@ one product that downloads: the publishers' own pages, all under the raw folder 
   previous icon and logo; files no source names are deleted.
 
 Build report: `logo.found` (info, what was kept and from where), `logo.none` (info: nothing usable, or a `none` hint),
-`logo.unavailable` (warning: a page or image did not answer; the step reruns next build).
+`logo.unavailable` (warning: a page or image did not answer; the fingerprint is recorded all the same; `--refresh` tries again).
 
 ## Known defects of the sources (2026-12-11)
 

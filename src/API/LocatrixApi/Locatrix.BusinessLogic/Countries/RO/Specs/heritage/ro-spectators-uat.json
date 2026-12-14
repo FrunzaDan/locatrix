@@ -68,10 +68,6 @@
       {
         "level": "country",
         "atLeast": 1
-      },
-      {
-        "level": "nuts3",
-        "atLeast": 42
       }
     ],
     "noRepeatedPeriod": [
@@ -80,7 +76,8 @@
       }
     ],
     "comments": [
-      "Sparse matrix: localities outside INS's list have no value; sums compare only where every part has one."
+      "Sparse matrix: localities outside INS's list have no value; sums compare only where every part has one.",
+      "No nuts3 coverage check: INS lists only the localities with a performing institution (see the dataset note), so a county without one has no row in that year; measured in the last build: 38 of 42 counties in 2005-2010, 39 in 2011, 41 in 2012. A county missing is the source's own absence, not a gap in our reading."
     ]
   }
 }

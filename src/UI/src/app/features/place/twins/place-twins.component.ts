@@ -45,7 +45,7 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 import { reducedMotion } from '../../../shared/ui/motion';
 import { holdInView } from '../hold-in-view';
 import { whenVisible } from '../when-visible';
-import { defaultTwinIndicator, pathSource, placeTwins, twinColors } from './twins';
+import { defaultTwinIndicator, pathSource, placeTwins, twinColors, twinsPartOf } from './twins';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { VersusLinkComponent } from '../versus/versus-link/versus-link.component';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
@@ -64,7 +64,9 @@ interface BasisColumn {
  * distance, each linking to its page; then the paths of one indicator the reader picks (the first headline indicator
  * by default), read from the dataset when it is small and from the places' files otherwise. Ask and point (ADR-0048
  * amendment): no verdict, no rank; a sensitive indicator's lines are neutral. Nothing is shown where the country
- * publishes no twins for the level. The level's file loads only when the section nears the viewport (`whenVisible`).
+ * publishes no twins for the level. The level's file (for a level split per parent, its index and the part of the
+ * place's parent: a municipality loads its county's part only) loads only when the section nears the viewport
+ * (`whenVisible`).
  */
 @Component({
   selector: 'lx-place-twins',
@@ -99,11 +101,23 @@ export class PlaceTwinsComponent {
   private readonly observations = inject(ObservationStore);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
 
-  /** Set when the section nears the viewport (or a link asked for it): only then is the level's file loaded. */
+  /**
+   * Set when the section nears the viewport (or a link asked for it): only then is the level's file loaded, and for a
+   * level split per parent (wave F2) the part of the place's parent.
+   */
   private readonly wanted = signal(false);
   private readonly twinsFile = rxResource({
-    params: () => (this.wanted() || this.reveal() ? { level: this.place().level } : undefined),
-    stream: ({ params }) => this.dataSource.twins(this.countryCode, params.level),
+    params: () =>
+      this.wanted() || this.reveal()
+        ? { level: this.place().level, parentId: this.place().parentId }
+        : undefined,
+    stream: ({ params }) =>
+      this.dataSource.twins(this.countryCode, params.level).pipe(
+        switchMap((file) => {
+          const part = twinsPartOf(file, params.parentId);
+          return part ? this.dataSource.twinsPart(part) : of(file);
+        }),
+      ),
   });
   private readonly artifact = computed(() => valueOf(this.twinsFile));
   protected readonly loading = computed(() => this.twinsFile.isLoading());

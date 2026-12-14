@@ -94,11 +94,16 @@ export function coefficientOfVariation(values: readonly number[]): number | null
   return m > 0 ? standardDeviation(values) / m : null;
 }
 
-/** The places of one fifth and their values' mean and median. */
-export interface Fifth {
-  readonly ids: readonly string[];
+/** How many places one fifth holds, and their values' mean and median. */
+export interface FifthSummary {
+  readonly count: number;
   readonly mean: number;
   readonly median: number;
+}
+
+/** The places of one fifth and their values' mean and median. */
+export interface Fifth extends FifthSummary {
+  readonly ids: readonly string[];
 }
 
 /**
@@ -118,9 +123,55 @@ export function fifths(
   const k = Math.floor(n / 5);
   const part = (rows: readonly (readonly [string, number])[]): Fifth => {
     const vs = rows.map((r) => r[1]);
-    return { ids: rows.map((r) => r[0]), mean: mean(vs), median: median(vs) };
+    return { ids: rows.map((r) => r[0]), count: rows.length, mean: mean(vs), median: median(vs) };
   };
   return { bottom: part(sorted.slice(0, k)), top: part(sorted.slice(n - k)) };
+}
+
+/**
+ * One period's measures that need no ratio basis (wave F3, plan question 4): what the pipeline publishes per period in
+ * `gaps/<CC>/<level>/<dataset id>.json` (`GapsPeriod`) and what {@link summarise} computes from loaded values, the same
+ * formulas on both sides (the shared fixture `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json` pins them).
+ */
+export interface PeriodSummary {
+  readonly period: string;
+  /** Places with a value (coverage gaps apart). */
+  readonly n: number;
+  /** Absent with no place. */
+  readonly mean?: number;
+  /** The population standard deviation; absent with no place. */
+  readonly sd?: number;
+  /** Gini of the values; absent under 2 places, with a value below 0 or a sum of 0. */
+  readonly gini?: number;
+  /** Absent under {@link MIN_INEQUALITY_PLACES} places. */
+  readonly bottom?: FifthSummary;
+  readonly top?: FifthSummary;
+  /** Values below 0; absent when none. */
+  readonly negatives?: number;
+}
+
+/** A period's {@link PeriodSummary} from its values (in the places' order: the sums follow it). */
+export function summarise(period: string, values: ReadonlyMap<string, number>): PeriodSummary {
+  const vs = [...values.values()];
+  if (vs.length === 0) {
+    return { period, n: 0 };
+  }
+  const split = fifths(values);
+  const g = gini(vs);
+  const negatives = vs.filter((v) => v < 0).length;
+  return {
+    period,
+    n: vs.length,
+    mean: mean(vs),
+    sd: standardDeviation(vs),
+    ...(g !== null ? { gini: g } : {}),
+    ...(split ? { bottom: summaryOf(split.bottom), top: summaryOf(split.top) } : {}),
+    ...(negatives > 0 ? { negatives } : {}),
+  };
+}
+
+function summaryOf(fifth: Fifth): FifthSummary {
+  return { count: fifth.count, mean: fifth.mean, median: fifth.median };
 }
 
 /** The spread of one period's values over the places. */
@@ -135,8 +186,8 @@ export interface PeriodSpread {
   /** Null without a ratio basis, with a negative value or a sum of 0. */
   readonly gini: number | null;
   /** Null under {@link MIN_INEQUALITY_PLACES} places. */
-  readonly bottom: Fifth | null;
-  readonly top: Fifth | null;
+  readonly bottom: FifthSummary | null;
+  readonly top: FifthSummary | null;
   /** Top fifth's mean ÷ bottom fifth's; null without a ratio basis or a bottom mean ≤ 0. */
   readonly ratio: number | null;
   /** Top fifth's mean − bottom fifth's, in the indicator's unit. */
@@ -145,31 +196,40 @@ export interface PeriodSpread {
   readonly negatives: number;
 }
 
+/**
+ * The spread a {@link PeriodSummary} gives for an indicator's ratio basis: `basis` null leaves Gini, the coefficient of
+ * variation and the ratio out; a value below 0 leaves the coefficient of variation and the ratio out.
+ */
+export function spreadOf(summary: PeriodSummary, basis: RatioBasis | null): PeriodSpread {
+  const { n } = summary;
+  const m = summary.mean ?? NaN;
+  const sd = summary.sd ?? NaN;
+  const negatives = summary.negatives ?? 0;
+  const bottom = summary.bottom ?? null;
+  const top = summary.top ?? null;
+  return {
+    period: summary.period,
+    n,
+    mean: m,
+    sd,
+    cv: basis && negatives === 0 && n >= 2 && m > 0 ? sd / m : null,
+    gini: basis ? (summary.gini ?? null) : null,
+    bottom,
+    top,
+    ratio:
+      basis && bottom && top && negatives === 0 && bottom.mean > 0 ? top.mean / bottom.mean : null,
+    gap: bottom && top ? top.mean - bottom.mean : null,
+    negatives,
+  };
+}
+
 /** The spread of a period's values; `basis` null leaves the ratio measures out. */
 export function periodSpread(
   period: string,
   values: ReadonlyMap<string, number>,
   basis: RatioBasis | null,
 ): PeriodSpread {
-  const vs = [...values.values()];
-  const split = fifths(values);
-  const negatives = vs.filter((v) => v < 0).length;
-  return {
-    period,
-    n: vs.length,
-    mean: mean(vs),
-    sd: standardDeviation(vs),
-    cv: basis && negatives === 0 ? coefficientOfVariation(vs) : null,
-    gini: basis ? gini(vs) : null,
-    bottom: split?.bottom ?? null,
-    top: split?.top ?? null,
-    ratio:
-      basis && split && negatives === 0 && split.bottom.mean > 0
-        ? split.top.mean / split.bottom.mean
-        : null,
-    gap: split ? split.top.mean - split.bottom.mean : null,
-    negatives,
-  };
+  return spreadOf(summarise(period, values), basis);
 }
 
 /** How a place's change from the start is measured: the difference, or the % change (base above 0 only). */

@@ -169,7 +169,7 @@ public class LocalBudgetTests
     [Fact]
     public void Every_year_has_one_layout_and_every_line_one_meaning()
     {
-        foreach (var year in Enumerable.Range(1999, 26).Select(y => y.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+        foreach (var year in Enumerable.Range(1999, 27).Select(y => y.ToString(System.Globalization.CultureInfo.InvariantCulture)))
         {
             var layout = LocalBudgetLayouts.ForYear(year);
             Assert.Contains(year, layout.Years);
@@ -185,7 +185,8 @@ public class LocalBudgetTests
         Assert.Equal(
             [36, 39, 39, 39, 40, 40, 40, 42, 49],
             Enumerable.Range(2015, 9).Select(y => LocalBudgetLayouts.ForYear(y.ToString(System.Globalization.CultureInfo.InvariantCulture)).Columns.Count));
-        Assert.Throws<InvalidDataException>(() => LocalBudgetLayouts.ForYear("2025"));
+        Assert.Equal(Layout2024.Columns, LocalBudgetLayouts.ForYear("2025").Columns); // 2025: the 2024 columns in stacked sheets
+        Assert.Throws<InvalidDataException>(() => LocalBudgetLayouts.ForYear("2026"));
     }
 
     [Fact]
@@ -514,6 +515,8 @@ public class LocalBudgetTests
     [InlineData("MUNICIPIU DROBETA TR.SEVERIN", "DROBETA TR SEVERIN")]
     [InlineData("MUNTENI DE JOS", "MUNTENI DE JOS")]
     [InlineData("ORASU NOU", "ORASU NOU")]
+    [InlineData("MUNICIPIULUI MANGALIA", "MANGALIA")] // Constanța 2025
+    [InlineData("SECTORUL 2 AL MUNICIPIULUI BUCURESTI", "SECTORUL 2 AL MUNICIPIULUI BUCURESTI")]
     public void Strips_institutional_prefixes_from_row_names(string name, string expected) =>
         Assert.Equal(expected, LocalBudgetBuilder.CleanName(name));
 

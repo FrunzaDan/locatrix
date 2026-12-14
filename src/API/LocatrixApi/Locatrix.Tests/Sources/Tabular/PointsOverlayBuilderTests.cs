@@ -54,6 +54,26 @@ public class PointsOverlayBuilderTests
     }
 
     [Fact]
+    public void Real_rows_of_the_agglomerations_file_read_the_comma_between_thousands()
+    {
+        // The first three rows of ANAR's "UWWTD Art.15 Aglomerari 2022.csv" (data.gov.ro), bytes as downloaded on
+        // 2026-12-06: the generated load is quoted with a comma between thousands ("247,953"), the shares use '.'.
+        var spec = DatasetSpecs.Embedded.Of<PointsSpec>().Single(s => s.Id == "ro-wastewater-agglomerations");
+        var bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "anar-uwwtd-agglomerations-2022-sample.csv"));
+        var rows = PointsReader.Read(bytes, spec.Format, [.. spec.Columns.Select(c => c.Column), spec.IdColumn, spec.NameColumn]);
+        var issues = new IssueLog();
+        var features = PointsOverlayBuilder.Features(spec, rows, Locator, Geography, issues);
+
+        Assert.Equal(3, features.Count);
+        var oradea = features.Single(f => f.Id == "ROAG_26564");
+        Assert.Equal(("ORADEA", 21.941, 47.089), (oradea.Name, oradea.Geometry.Coordinate.X, oradea.Geometry.Coordinate.Y));
+        Assert.Equal(247953.0, oradea.Properties["generatedLoad"]);
+        Assert.Equal(92.83, oradea.Properties["collected"]);
+        Assert.Equal([20599.0, 16080.0], features.Where(f => f.Id != "ROAG_26564").Select(f => f.Properties["generatedLoad"]));
+        Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid);
+    }
+
+    [Fact]
     public void Bad_rows_repeated_ids_and_unreadable_values_are_reported_not_dropped_silently()
     {
         const string Csv = """
@@ -136,6 +156,44 @@ public class PointsOverlayBuilderTests
         var ex = Assert.Throws<InvalidDataException>(() =>
             PointsReader.Read(Encoding.UTF8.GetBytes("﻿code,lat,lon\nA,1,2\n"), new PointsFormatSpecFile(PointsKind.Csv, "lat", "lon"), ["code", "label"]));
         Assert.Equal("The header has no column 'label'; it has: code, lat, lon.", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("44,4268", ",", null, 44.4268)]
+    [InlineData("-26,1025", ",", null, -26.1025)]
+    [InlineData("1.234,5", ",", ".", 1234.5)]
+    [InlineData("1234,5", ",", ".", 1234.5)]
+    [InlineData("12.345.678", ",", ".", 12345678.0)]
+    [InlineData("20,599", null, ",", 20599.0)]
+    [InlineData("1,842,880", null, ",", 1842880.0)]
+    [InlineData("47.089", null, ",", 47.089)]
+    [InlineData("1 234,5", ",", " ", 1234.5)]
+    [InlineData("12,34", null, ",", null)]
+    [InlineData("1,2345", null, ",", null)]
+    [InlineData("44.4268", ",", null, null)]
+    [InlineData("1.234,5", ",", null, null)]
+    [InlineData("1e3", ",", null, null)]
+    [InlineData("NaN", ",", ".", null)]
+    [InlineData("", ",", ".", null)]
+    [InlineData("1e3", null, null, 1000.0)]
+    [InlineData("1,990", null, null, null)]
+    public void A_number_reads_in_the_files_separators_or_not_at_all(string text, string? point, string? thousands, double? expected) =>
+        Assert.Equal(expected, PointsReader.Number(text, new PointsFormatSpecFile(PointsKind.Csv, "lat", "lon", ";", point, thousands)));
+
+    [Fact]
+    public void Coordinates_and_numbers_with_a_decimal_comma_and_thousands_dots_are_read()
+    {
+        // A semicolon file as Romanian spreadsheets export it: decimal comma, '.' between thousands.
+        const string Csv = "code;label;lat;lon;type;size;date\nA;Alpha;44,4268;26,1025;a;1.234,5;2024-01-01\nB;Beta;44.4268;26,1025;a;12,34;2024-01-02\n";
+        var spec = Spec() with { Format = new PointsFormatSpecFile(PointsKind.Csv, "lat", "lon", ";", ",", ".") };
+        var rows = PointsReader.Read(Encoding.UTF8.GetBytes(Csv), spec.Format, ["code", "label", "type", "size", "date"]);
+        var issues = new IssueLog();
+        var feature = Assert.Single(PointsOverlayBuilder.Features(spec, rows, Locator, Geography, issues));
+
+        Assert.Equal((26.1025, 44.4268), (feature.Geometry.Coordinate.X, feature.Geometry.Coordinate.Y));
+        Assert.Equal(1234.5, feature.Properties["size"]);
+        // "44.4268" is no number with a decimal comma: row B has no point and is reported, not guessed.
+        Assert.Contains(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.StartsWith("1 rows have no point or no id", StringComparison.Ordinal));
     }
 
     private static PointsSpec Spec() => new(

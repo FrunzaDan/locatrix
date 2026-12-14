@@ -51,6 +51,8 @@ public class SiturTests
     [InlineData("Mun. Alba Iulia, Loc. Miceşti", "Alba Iulia", new[] { "Mun. Alba Iulia", "Mun. Alba Iulia, Loc. Miceşti", "Miceşti", "Alba Iulia" })]
     [InlineData("Oraş Abrud", "", new[] { "Oraş Abrud" })]
     [InlineData("", "Bucuresti", new[] { "Bucuresti" })]
+    [InlineData("BRAN - POARTA", "", new[] { "BRAN - POARTA", "BRAN", "POARTA" })]
+    [InlineData("Câmpulung-Muscel", "", new[] { "Câmpulung-Muscel" })]
     public void Locality_candidates_put_the_uat_first(string locality, string component, string[] expected) =>
         Assert.Equal(expected, SiturPlacer.LocalityCandidates(locality, component));
 
@@ -159,6 +161,30 @@ public class SiturTests
         Assert.Contains(unmatched, m => m.Contains("1 rows with a blank county", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == "situr.placement" && i.Message.Contains("8 rows, 6 placed on a UAT, 2 on no place", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == "situr.cell" && i.Message.Contains("1 of 8 rows have no number of spaces", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Flags_a_zero_that_is_not_none_there_and_counts_the_places_without_entries()
+    {
+        var issues = new IssueLog();
+        var perUat = new Dictionary<(string, string), double>
+        {
+            [("accommodation_units", "RO_1017")] = 2,
+            [("accommodation_spaces", "RO_1017")] = 10, // bed places: none given, 0
+            [("accommodation_units", "RO_1213")] = 1,
+            [("accommodation_spaces", "RO_1213")] = 20,
+            [("bed_places", "RO_1213")] = 40,
+        };
+
+        SiturDatasetBuilder.ReportZeros(SiturDatasets.Accommodation, perUat, Fixture.Geography, issues);
+
+        var total = Fixture.Geography.AtLevel(GeoLevels.Lau).Count();
+        Assert.Contains(issues.Issues, i => i.Severity == IssueSeverity.Info && i.Code == "situr.zeros" && i.Message.StartsWith($"{total - 2} of {total} UATs have no entry", StringComparison.Ordinal));
+        var flag = Assert.Single(issues.Issues, i => i.Code == "situr.zero_with_entries");
+        Assert.Equal(IssueSeverity.Warning, flag.Severity);
+        Assert.StartsWith("1 UATs have accommodation_units above 0 but bed_places 0 (2 units there:", flag.Message, StringComparison.Ordinal);
+        Assert.Contains("Municipiul Alba Iulia (2)", flag.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Aiud", flag.Message, StringComparison.Ordinal);
     }
 
     [Fact]

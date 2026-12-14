@@ -1,4 +1,4 @@
-# Handoff (2026-12-11)
+# Handoff (2026-12-14)
 
 ## Opening prompt for the next session
 
@@ -6,12 +6,18 @@
 
 ## Where it stopped
 
-- The analytics wave (ADRs 0086–0089) is merged but uncommitted (no e2e, not seen in a browser); its assumed
-  decisions are roadmap O27; state and issues in [status](status.md).
-- The local data is newer than the pinned bundle `data-2026-12-11T07-09-54Z` (7 new datasets, `clusters/`,
-  `standouts/`, links and content rebuilt); a new release only on the owner's word.
-- Open owner items (roadmap): ADRs 0071–0089 still "proposed", the IGSU flood package (warns from
-  2026-12-26), a host (O8), review of Research 13 (business DPIA).
+- Finishing waves 1–3 (2026-12-14, leftovers first) are merged but uncommitted; their assumed choices are the
+  roadmap's "Wave F", "Wave F2" and "Wave F3" rows; state and issues in [status](status.md). Earlier waves are committed.
+- The local data (full plain build 2026-12-14, after F3) is newer than the pinned bundle `data-2026-12-11T07-09-54Z`;
+  a new release only on the owner's word.
+- Open owner items (roadmap): ADRs 0071–0089 still "proposed", a host (O8), review of Research 13 (business DPIA), and
+  from F3: MF 2025 by CAEN strict rule vs reading shared codes as Rev.2; withholding local-budget totals printed below
+  their parts; a plain build probing ONRC's catalogue (Core change); 10 short-form budget aliases to review; placing
+  15 ski slopes and 11 resorts needs an outside gazetteer. The IGSU flood expiry is set aside by the owner.
+- Next leftovers: a browser look at everything since ADR-0081 (3D turn, low-zoom dots, Gaps series, Data operations
+  issue lists); e2e full desktop speed (615 s vs 480); the weighted Gaps view still loads every year; PNDL/PNRR
+  payment names unaliased; packed UAT polygon coordinates (~¼ of 476 MB) if build memory matters; with 12+ agents on
+  8 GB, builds need `tools/agents/dotnet-queued.sh` (two slots) from the start.
 
 ## Owner rules (standing; newest decisions win)
 

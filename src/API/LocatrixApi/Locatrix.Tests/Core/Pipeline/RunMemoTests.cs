@@ -60,6 +60,35 @@ public class RunMemoTests
         GC.KeepAlive(held);
     }
 
+    [Fact]
+    public async Task Past_the_last_reader_every_result_is_let_go_and_a_later_reader_loads_it_again()
+    {
+        using var memo = new RunMemo<object>();
+        var ct = TestContext.Current.CancellationToken;
+        var weak = LoadedWeakly(memo, ct);
+
+        Assert.True(RunMemo.LetGoAll() >= 1);
+        Assert.False(memo.LetGo()); // nothing left to let go
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.False(weak.TryGetTarget(out _));
+        var issues = new IssueLog();
+        await memo.GetAsync("k", issues, (log, _) =>
+        {
+            log.Info("test.loaded", "loaded again");
+            return Task.FromResult(new object());
+        }, ct);
+        Assert.Equal(2, memo.Loads);
+        Assert.Equal("loaded again", Assert.Single(issues.Issues).Message);
+    }
+
+    /// <summary>Loads a result and returns only a weak reference to it (no local of the test keeps it alive).</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference<object> LoadedWeakly(RunMemo<object> memo, CancellationToken ct) =>
+        new(memo.GetAsync("k", new IssueLog(), (_, _) => Task.FromResult(new object()), ct).GetAwaiter().GetResult());
+
     [Theory]
     [InlineData(1000, 3000, 100, 900, false)]
     [InlineData(1600, 3000, 100, 900, true)]

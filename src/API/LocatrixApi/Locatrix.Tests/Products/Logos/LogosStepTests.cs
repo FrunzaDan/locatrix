@@ -61,6 +61,51 @@ public class LogosStepTests
         Assert.Contains(issues.Issues, i => i.Code == LogosStep.FoundCode && i.Message.StartsWith("ok: icon logos/", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task A_failed_fetch_still_records_the_fingerprint_and_the_next_build_keeps_the_step_until_refresh()
+    {
+        var store = new MemoryStore();
+        using var raw = new LoggingRawStoreWithMisses();
+        raw.Bodies["https://ok.example/"] = "<html><head><link rel='icon' sizes='192x192' href='/icon.jpg'></head></html>"u8.ToArray();
+        raw.Bodies["https://ok.example/icon.jpg"] = Fixture("anar-icon.jpg");
+        raw.Down.Add("https://down.example/");
+        IReadOnlyList<SourceInfo> sources = [Source("ok", "https://ok.example/"), Source("down", "https://down.example/")];
+        using var scope = RawRequestLog.Begin();
+        var (step, _) = await new LogosStep(store).RunAsync(
+            new LogoFinder(raw, TimeSpan.FromSeconds(5)), sources, new Dictionary<string, SourceImages>(), new IssueLog(), DateTimeOffset.UnixEpoch,
+            TestContext.Current.CancellationToken);
+        var parts = LogosStep.Fingerprint(sources);
+        Assert.NotEmpty(scope.Log.Unresolved);
+        Assert.Equal(DatasetStatus.Partial, step.Status);
+
+        var recorded = LogosStep.Recorded(step, parts, scope.Log, DateTimeOffset.UnixEpoch, () => []);
+
+        Assert.NotNull(recorded.Inputs?.Code);
+        Assert.DoesNotContain(recorded.Inputs!.Files!, f => f.Url.StartsWith("https://down.example", StringComparison.Ordinal));
+        var files = new[] { store.List("logos")[0] };
+        var next = await StepFingerprint.DecideAsync(
+            recorded, parts, raw, files, store.Exists, DateTimeOffset.UnixEpoch.AddHours(1), TestContext.Current.CancellationToken);
+        Assert.NotNull(next.Kept);
+
+        // --refresh: the store has nothing in its cache, so the step runs again and tries the failed source.
+        raw.Cached.Clear();
+        var refreshed = await StepFingerprint.DecideAsync(
+            recorded, parts, raw, files, store.Exists, DateTimeOffset.UnixEpoch.AddHours(1), TestContext.Current.CancellationToken);
+        Assert.Null(refreshed.Kept);
+        Assert.Contains("raw cache", refreshed.Reason, StringComparison.Ordinal);
+
+        // A changed source list or URL changes the fingerprint.
+        Assert.NotEqual(recorded.Inputs.Hash, StepFingerprint.Hash(LogosStep.Fingerprint([Source("ok", "https://ok.example/"), Source("down", "https://down2.example/")]), recorded.Inputs.Files!));
+    }
+
+    [Fact]
+    public void A_failed_step_records_no_fingerprint()
+    {
+        using var scope = RawRequestLog.Begin();
+        var failed = new BuildStepResult("logos", "logos", DatasetStatus.Failed, DateTimeOffset.UnixEpoch, 1, 0, 0, []);
+        Assert.Null(LogosStep.Recorded(failed, LogosStep.Fingerprint([]), scope.Log, DateTimeOffset.UnixEpoch, () => []).Inputs);
+    }
+
     private sealed class LoggingRawStoreWithMisses : IRawStore, IDisposable
     {
         private readonly string _folder = Directory.CreateTempSubdirectory("locatrix-logos-step-").FullName;
@@ -73,18 +118,29 @@ public class LogosStepTests
         {
             if (Down.Any(d => url.StartsWith(d, StringComparison.Ordinal)))
             {
+                RawRequestLog.Current?.AddFailure(new RawFailure(sourceId, url, null, 503));
                 throw new SourceUnavailableException(url, 503);
             }
 
             if (!Bodies.TryGetValue(url, out var body))
             {
+                RawRequestLog.Current?.AddFailure(new RawFailure(sourceId, url, null, 404));
                 throw new SourceUnavailableException(url, 404);
             }
 
             var path = Path.Combine(_folder, $"{Guid.NewGuid():N}.bin");
             File.WriteAllBytes(path, body);
-            return Task.FromResult(new RawFile(url, path, "", DateTimeOffset.UnixEpoch, FromCache: true));
+            var file = new RawFile(url, path, "", DateTimeOffset.UnixEpoch, FromCache: true);
+            Cached[url] = file;
+            RawRequestLog.Current?.Add(new RawRequest(sourceId, url, null, file));
+            return Task.FromResult(file);
         }
+
+        /// <summary>The files got so far: what the keep check finds in the cache (none after <c>--refresh</c>, when this is empty).</summary>
+        public Dictionary<string, RawFile> Cached { get; } = new(StringComparer.Ordinal);
+
+        public Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
+            Task.FromResult(Cached.GetValueOrDefault(url));
 
         public Task<RawFile> PostJsonAsync(string sourceId, string url, string jsonBody, CancellationToken ct) => throw new NotSupportedException();
 

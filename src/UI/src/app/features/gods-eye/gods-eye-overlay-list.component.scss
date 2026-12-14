@@ -61,6 +61,12 @@
   color: var(--lx-text-secondary);
   opacity: 0.8;
 }
+/* What switching a layer on downloads, after its pictures. */
+.overlay-size {
+  flex: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
 /* An overlay's details fold open and closed (height and fade; clipped only while folding, so focus rings show). */
 .overlay-detail.overlay-unfold,
 .overlay-detail.overlay-fold {

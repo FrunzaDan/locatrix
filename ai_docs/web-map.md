@@ -14,7 +14,8 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
 - Basemap (ADR-0019): `APP_CONFIG.basemaps[].sources` in order (self-hosted `pmtiles`, then a `style` URL);
   `BasemapService.styleOf()`; style from `@protomaps/basemaps` (`shared/map/basemap-style.ts`); dark mode switches flavor.
 - Tiled boundaries (`country.boundaryTiles`, ADR-0016): `{url, layer, ids}`; places framed from `bounds-<level>.json`,
-  never tile geometry; tile failure → GeoJSON fallback.
+  never tile geometry; tile failure → GeoJSON fallback. A place under ~1 px is a point feature in the tiles, drawn by
+  the `lx-dot` circle layer with its fill colour (wave F3), so no UAT vanishes at low zoom.
 - Overlays: `?overlays=` (fetched on use; a former id is rewritten by `core/ids/former-ids.guard.ts`), points and
   lines clickable (`?feature=`), polygons hover-only; tiled overlays drawn from `pmtiles://`, card from tile
   properties. Property `bands` → `STATUS` colours + icon; else quantiles on `SEQUENTIAL_ORANGE`. Every point carries

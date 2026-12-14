@@ -30,15 +30,6 @@
         <target> Limitele nu au putut fi încărcate; listele și tabelul de mai jos au aceleași locuri. </target>
       </segment>
     </unit>
-    <unit id="standouts.panel.tooltipRanks">
-      <notes>
-        <note category="description">Tooltip line of the stand-out map; RANK and EXPECTED are percentile ranks 0–100</note>
-      </notes>
-      <segment>
-        <source>Rank <ph id="0" equiv="rank" disp="rank"/>; expected <ph id="1" equiv="expected" disp="expected"/></source>
-        <target>Rang <ph id="0" equiv="rank" disp="rank"/>; așteptat <ph id="1" equiv="expected" disp="expected"/></target>
-      </segment>
-    </unit>
     <unit id="standouts.panel.mapLabel">
       <notes>
         <note category="description">Accessible name of the stand-out map; INDICATOR e.g. Doctors per 1,000, LEVEL e.g. counties</note>
@@ -211,25 +202,6 @@
       <segment>
         <source> Value </source>
         <target> Valoare </target>
-      </segment>
-    </unit>
-    <unit id="standouts.panel.rankColumn">
-      <notes>
-        <note category="description">Column of a place&apos;s percentile rank 0–100</note>
-      </notes>
-      <segment>
-        <source> Rank </source>
-        <target> Rang </target>
-      </segment>
-    </unit>
-    <unit id="standouts.panel.expectedColumn">
-      <notes>
-        <note category="description">Column of the rank a place&apos;s size and wealth
-                      predict</note>
-      </notes>
-      <segment>
-        <source> Expected rank </source>
-        <target> Rang așteptat </target>
       </segment>
     </unit>
     <unit id="standouts.panel.listEmpty">
@@ -417,26 +389,6 @@
         <target> Valoare </target>
       </segment>
     </unit>
-    <unit id="standouts.place.rank">
-      <notes>
-        <note category="description">Label of a place&apos;s percentile rank on a stand-out indicator, 0 lowest, 100
-                    highest</note>
-      </notes>
-      <segment>
-        <source> Rank (0–100) </source>
-        <target> Rang (0–100) </target>
-      </segment>
-    </unit>
-    <unit id="standouts.place.expected">
-      <notes>
-        <note category="description">Label of the rank a place&apos;s size and wealth predict on a stand-out
-                    indicator</note>
-      </notes>
-      <segment>
-        <source> Expected rank </source>
-        <target> Rang așteptat </target>
-      </segment>
-    </unit>
     <unit id="standouts.place.open">
       <notes>
         <note category="description">Link from a place&apos;s stand-out to the Analytics Stand-outs tab on that
@@ -604,6 +556,69 @@
       <segment>
         <source>A place without a value of the indicator or of a control is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the controls&apos; own datasets are not tested.</source>
         <target>Un loc fără o valoare a indicatorului sau a unui control este lăsat deoparte; un indicator cu mai puțin de 30 de astfel de locuri sau cu o valoare comună celor mai multe dintre ele, unul sensibil (alegeri, identitate la recensământ, justiție), codurile de categorii, proiecțiile și seturile de date ale controalelor nu sunt testate.</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.percentile">
+      <notes>
+        <note category="description">Label of a place&apos;s value percentile on an indicator without a better side, 0 is the lowest value</note>
+      </notes>
+      <segment>
+        <source>Value percentile (0 = lowest)</source>
+        <target>Percentila valorii (0 = cea mai mică)</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.expectedPercentile">
+      <notes>
+        <note category="description">Label of the value percentile its size and wealth predict, on an indicator without a better side</note>
+      </notes>
+      <segment>
+        <source>Expected value percentile</source>
+        <target>Percentila așteptată a valorii</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.ranksAbove">
+      <notes>
+        <note category="description">Label of the share of places a place does better than on an indicator with a better side</note>
+      </notes>
+      <segment>
+        <source>Ranks above (% of places)</source>
+        <target>Se clasează peste (% din localități)</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.expectedRanksAbove">
+      <notes>
+        <note category="description">Label of the share of places its size and wealth predict it to do better than</note>
+      </notes>
+      <segment>
+        <source>Expected to rank above (% of places)</source>
+        <target>Așteptat să se claseze peste (% din localități)</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.tooltipShare">
+      <notes>
+        <note category="description">Tooltip line of the stand-out map on an indicator with a better side; SHARE and EXPECTED are percentages of places</note>
+      </notes>
+      <segment>
+        <source>Ranks above <ph id="0" equiv="share" disp="share"/> % of places; expected <ph id="1" equiv="expected" disp="expected"/> %</source>
+        <target>Se clasează peste <ph id="0" equiv="share" disp="share"/> % din localități; așteptat <ph id="1" equiv="expected" disp="expected"/> %</target>
+      </segment>
+    </unit>
+    <unit id="standouts.text.tooltipPercentile">
+      <notes>
+        <note category="description">Tooltip line of the stand-out map on an indicator without a better side; PERCENTILE and EXPECTED are value percentiles 0–100</note>
+      </notes>
+      <segment>
+        <source>Value percentile <ph id="0" equiv="percentile" disp="percentile"/> (0 = lowest); expected <ph id="1" equiv="expected" disp="expected"/></source>
+        <target>Percentila valorii <ph id="0" equiv="percentile" disp="percentile"/> (0 = cea mai mică); așteptat <ph id="1" equiv="expected" disp="expected"/></target>
+      </segment>
+    </unit>
+    <unit id="standouts.panel.pick">
+      <notes>
+        <note category="description">Button in the Stand-outs table that selects a place and frames it on the map; NAME is the place</note>
+      </notes>
+      <segment>
+        <source>Show <ph id="0" equiv="name" disp="name"/> on the map</source>
+        <target>Arată <ph id="0" equiv="name" disp="name"/> pe hartă</target>
       </segment>
     </unit>
   </file>

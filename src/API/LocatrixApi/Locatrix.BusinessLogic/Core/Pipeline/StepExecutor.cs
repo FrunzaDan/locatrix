@@ -18,10 +18,13 @@ public sealed class StepExecutor(StepContext run)
     /// <summary>
     /// Whether a selected step whose inputs are unchanged keeps its published files and report entry (then added to the
     /// report), unless <c>--force</c> or it was asked for by name; a step named in <c>--keep</c> keeps them whatever changed
-    /// (<see cref="StepFingerprint.KeepByRequest"/>, ADR-0071). The reason is what the log says either way.
+    /// (<see cref="StepFingerprint.KeepByRequest"/>, ADR-0071). The reason is what the log says either way; the issue, when
+    /// there is one, goes into the report entry of the step that runs (a published file found missing or changed).
     /// </summary>
-    public async Task<(bool Kept, string Reason)> KeepAsync(
-        string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles, CancellationToken ct, Func<string?>? publishedProblem = null)
+    /// <param name="owned">Every file the step publishes, re-hashed by the keep check (ADR-0038, 2026-12-14 amendment).</param>
+    public async Task<(bool Kept, string Reason, BuildIssue? RunIssue)> KeepAsync(
+        string id, FingerprintParts parts, IReadOnlyList<string> publishedFiles, CancellationToken ct, Func<string?>? publishedProblem = null,
+        PublishedParts? owned = null)
     {
         if (run.Options.KeepsByRequest(id))
         {
@@ -31,7 +34,7 @@ public sealed class StepExecutor(StepContext run)
             {
                 run.Steps.Add(WithFreshness(keptByRequest, run.Freshness));
                 run.Logger.LogWarning("{Id} {Reason}", id, byRequest.Reason);
-                return (true, byRequest.Reason);
+                return (true, byRequest.Reason, null);
             }
 
             run.Logger.LogWarning("{Id}: {Reason}; it runs as usual.", id, byRequest.Reason);
@@ -39,19 +42,28 @@ public sealed class StepExecutor(StepContext run)
 
         if (!run.Options.MayKeep(run.Selection, id))
         {
-            return (false, run.Options.Force ? "--force" : "asked for");
+            return (false, run.Options.Force ? "--force" : "asked for", null);
         }
 
         var decision = await StepFingerprint.DecideAsync(
-            run.PreviousReport?.Steps.FirstOrDefault(s => s.Id == id), parts, run.Raw, publishedFiles, run.Publisher.Exists, run.BuildTime, ct, publishedProblem);
+            run.PreviousReport?.Steps.FirstOrDefault(s => s.Id == id), parts, run.Raw, publishedFiles, run.Publisher.Exists, run.BuildTime, ct, publishedProblem,
+            owned);
         if (decision.Kept is not { } kept)
         {
-            return (false, decision.Reason);
+            // A published file cut short or edited is deleted first: a writer that skips a file whose version it already
+            // has (the place files) then writes it whole again.
+            foreach (var damaged in decision.Damaged)
+            {
+                run.Logger.LogWarning("{Id}: deleting {File}, changed since it was published, so the step writes it again", id, damaged);
+                run.Publisher.DeleteArtifact(damaged);
+            }
+
+            return (false, decision.Reason, decision.RunIssue);
         }
 
         run.Steps.Add(WithFreshness(kept, run.Freshness));
         run.Logger.LogInformation("{Id} {Reason}", id, decision.Reason);
-        return (true, decision.Reason);
+        return (true, decision.Reason, null);
     }
 
     /// <summary>Whether the step is selected; when it is not, its previous report entry is carried into this report.</summary>
@@ -95,7 +107,8 @@ public sealed class StepExecutor(StepContext run)
     public async Task KeepOrRunAsync(StepWork work, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(work);
-        var (kept, reason) = await KeepAsync(work.Id, work.Parts, work.Files, ct);
+        var owned = new PublishedParts(work.AllFiles ?? (() => work.Files), run.PartHasher);
+        var (kept, reason, runIssue) = await KeepAsync(work.Id, work.Parts, work.Files, ct, owned: owned);
         if (kept)
         {
             return;
@@ -104,6 +117,11 @@ public sealed class StepExecutor(StepContext run)
         work.LogRunning(reason);
         using var requests = work.ReadsSources ? RawRequestLog.Begin(refresh: run.Freshness is not null) : null;
         var issues = new IssueLog();
+        if (runIssue is not null)
+        {
+            issues.Info(runIssue.Code, runIssue.Message);
+        }
+
         var timer = Stopwatch.StartNew();
         BuildStepResult? result = null;
         if (!await TryAsync(issues, async () => result = await work.Run(issues, ct), work.LogFailure, ct))
@@ -111,7 +129,13 @@ public sealed class StepExecutor(StepContext run)
             result = Step(work.Id, work.Kind, issues, run.BuildTime, timer, 0, 0);
         }
 
-        run.Steps.Add(WithInputs(result!, work.Parts, requests?.Log, run.BuildTime));
+        // The step's own issues as given (a step that builds its entry from the log it was given carries them already).
+        if (runIssue is not null && !result!.Issues.Any(i => i.Code == runIssue.Code))
+        {
+            result = result with { Issues = [.. result.Issues, runIssue] };
+        }
+
+        run.Steps.Add(WithInputs(result!, work.Parts, requests?.Log, run.BuildTime, () => owned.Hasher.Hash(owned.Paths(), ct)));
     }
 
     /// <summary>
@@ -208,13 +232,20 @@ public sealed class StepExecutor(StepContext run)
     /// <summary>
     /// A step that ran, with its fingerprint (ADR-0038) when it published: the requests are its own and those of a shared
     /// computation it reused. A failed or stale step records none, so the next build runs it again; nor does a step that
-    /// went on without a file a request failed to get (<see cref="RawRequestLog.Unresolved"/>).
+    /// went on without a file a request failed to get (<see cref="RawRequestLog.Unresolved"/>). With the files it published
+    /// and their SHA-256 (<paramref name="outputs"/>, asked only when the fingerprint is recorded; ADR-0038 2026-12-14
+    /// amendment), which the keep check of the next build re-hashes.
     /// </summary>
-    public static BuildStepResult WithInputs(BuildStepResult step, FingerprintParts parts, RawRequestLog? requests, DateTimeOffset buildTime)
+    public static BuildStepResult WithInputs(
+        BuildStepResult step, FingerprintParts parts, RawRequestLog? requests, DateTimeOffset buildTime, Func<IReadOnlyList<OutputFile>>? outputs = null)
     {
         ArgumentNullException.ThrowIfNull(step);
         return step.Status is DatasetStatus.Published or DatasetStatus.Partial && (requests?.Unresolved.Count ?? 0) == 0
-            ? step with { Inputs = StepFingerprint.Record(parts, [.. requests?.Requests ?? [], .. requests?.Shared ?? []], buildTime), KeptSince = null }
+            ? step with
+            {
+                Inputs = StepFingerprint.Record(parts, [.. requests?.Requests ?? [], .. requests?.Shared ?? []], buildTime) with { Outputs = outputs?.Invoke() },
+                KeptSince = null,
+            }
             : step;
     }
 }
@@ -226,6 +257,11 @@ public sealed class StepExecutor(StepContext run)
 /// <param name="LogRunning">The log line saying the step runs, with the reason.</param>
 /// <param name="LogFailure">The log line of a throw.</param>
 /// <param name="Run">The work: its report entry, with the issues it was given or its own.</param>
+/// <remarks>
+/// <see cref="AllFiles"/>: every file the step publishes, when <paramref name="Files"/> names only its main ones (the
+/// place files: one country file listed, thousands written); the keep check re-hashes them (ADR-0038, 2026-12-14
+/// amendment). Asked after the step ran and, the first time it is kept since the amendment, before.
+/// </remarks>
 public sealed record StepWork(
     string Id,
     string Kind,
@@ -234,4 +270,7 @@ public sealed record StepWork(
     bool ReadsSources,
     Action<string> LogRunning,
     Action<Exception> LogFailure,
-    Func<IssueLog, CancellationToken, Task<BuildStepResult>> Run);
+    Func<IssueLog, CancellationToken, Task<BuildStepResult>> Run)
+{
+    public Func<IReadOnlyList<string>>? AllFiles { get; init; }
+}

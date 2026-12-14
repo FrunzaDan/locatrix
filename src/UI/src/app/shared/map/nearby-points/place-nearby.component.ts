@@ -10,12 +10,14 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, Observable } from 'rxjs';
-import { OverlayCollection } from '../../../interfaces/catalog';
+import { OverlayCollection, OverlayInfo } from '../../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { featureBounds } from '../geometry';
+import { byteSizeText } from '../overlay-size';
+import { formatLocale } from '../../../core/i18n/locale';
 import { Box, isListable, NearbyLayerInput } from '../nearby';
 import { valueOf } from '../../../core/stores/resource-value';
 import { NearbyPointsComponent } from './nearby-points.component';
@@ -60,6 +62,10 @@ type FileState = OverlayCollection | 'loading' | 'failed';
                 [attr.data-testid]="'nearby-layer-' + o.id"
               />
               <span>{{ o.title }}</span>
+              @if (sizeText(o); as size) {
+                <!-- What ticking it downloads (the layer's file as published). -->
+                <span class="lx-muted size">{{ size }}</span>
+              }
             </label>
           }
         </fieldset>
@@ -116,6 +122,10 @@ type FileState = OverlayCollection | 'loading' | 'failed';
       gap: 8px;
       min-height: 32px;
       cursor: pointer;
+    }
+    .size {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
     }
     .layer-choice input {
       width: 18px;
@@ -176,6 +186,14 @@ export class PlaceNearbyComponent {
     () =>
       $localize`:What the checkboxes near a place do@@placeFix.nearby.intro:Tick a map layer to list its points near this place, measured in a straight line. Nothing is downloaded until you tick one.`,
   );
+
+  /** "· 1.3 MB": what ticking the layer downloads; empty when the catalog gives no size. */
+  protected sizeText(info: OverlayInfo): string {
+    const size = byteSizeText(info.byteSize, formatLocale());
+    return size
+      ? $localize`:Beside a layer checkbox, the size of the file ticking it downloads, e.g. "1.3 MB"@@nearby.place.size:· ${size}:size:`
+      : '';
+  }
 
   protected isTicked(id: string): boolean {
     return this.ticked().has(id);

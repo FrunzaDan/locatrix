@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -35,6 +36,7 @@ export interface OpChoice {
 @Component({
   selector: 'lx-find-condition',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [
     IconComponent,
     IndicatorSelectComponent,

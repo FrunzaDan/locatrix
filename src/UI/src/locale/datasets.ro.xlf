@@ -66,6 +66,24 @@
         <target>Se încarcă raportul de rulare…</target>
       </segment>
     </unit>
+    <unit id="datasets.admin.issuesLoading">
+      <notes>
+        <note category="description">Shown while the issues of a build step with many issues load from their own file</note>
+      </notes>
+      <segment>
+        <source>Loading the step&apos;s issues…</source>
+        <target>Se încarcă problemele pasului…</target>
+      </segment>
+    </unit>
+    <unit id="datasets.admin.issuesError">
+      <notes>
+        <note category="description">Error when the file listing a build step&apos;s issues is missing or from another build</note>
+      </notes>
+      <segment>
+        <source>The step&apos;s issues could not be loaded. Close and open the step to try again.</source>
+        <target>Problemele pasului nu au putut fi încărcate. Închideți și deschideți din nou pasul pentru a reîncerca.</target>
+      </segment>
+    </unit>
     <unit id="datasets.admin.colStep">
       <notes>
         <note category="description">Build report column: the pipeline step&apos;s id</note>

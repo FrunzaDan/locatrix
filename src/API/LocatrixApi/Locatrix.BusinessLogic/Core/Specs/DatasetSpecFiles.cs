@@ -10,6 +10,7 @@ namespace Locatrix.BusinessLogic.Core.Specs;
 // modelled, refused otherwise): IndicatorKind, ADR-0041.
 
 /// <param name="Option">The label of the matrix's first (category) dimension holding the indicator; absent when the matrix has no category dimension.</param>
+/// <param name="Fixed">tempo-county only: dimension label → option label, read for this indicator in place of the file's <c>fixed</c> option (SCL109B's levels × forms cross).</param>
 public sealed record TempoIndicatorSpecFile(
     string Matrix,
     string Id,
@@ -26,7 +27,8 @@ public sealed record TempoIndicatorSpecFile(
     string? MoneyBasis = null,
     string? Concept = null,
     CitedReferenceSpecFile? Reference = null,
-    IndicatorListingSpecFile? Listing = null);
+    IndicatorListingSpecFile? Listing = null,
+    IReadOnlyDictionary<string, string>? Fixed = null);
 
 /// <summary>
 /// <see cref="IndicatorListing"/> (ADR-0084): the indicator counts things (units, institutions, enterprises) that its

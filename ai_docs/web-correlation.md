@@ -21,7 +21,7 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   |k| ≤ 10), dot size ∝ population.
 - Gallery (`correlation-gallery.ts`): search, theme chips, stepper; dots move between examples (up to `MOVE_MAX_DOTS`, 5000: ECharts stops animating past 2000 by default).
 - Residuals ("Above or below the trend", 2D): a map of standardised distance from the chart's own fit (±0.5/1/2 SD;
-  rating colours only with a direction on Y), table, CSV. Sensitive X or Y: only named ≥ 2 SD places, A–Z.
+  rating colours only with a direction on Y), table, CSV (a percentage Y's difference in "pp", ro "p.p."; "%" only in the ratio mode). Sensitive X or Y: only named ≥ 2 SD places, A–Z.
 - Paradox check: r within each parent (groups ≥ 8); chip "Same sign in k of m"; a sentence only when most flip.
 - Matrix (`correlation/matrix/`): ≤ 12 indicators, Spearman ρ from n ≥ 10, forbidden pairs "×", blue/orange by
   sign (never better/worse), a cell opens 2D.

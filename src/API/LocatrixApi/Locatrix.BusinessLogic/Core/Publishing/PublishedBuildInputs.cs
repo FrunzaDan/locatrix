@@ -8,7 +8,8 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 /// The build report's sidecar (<c>build-inputs.json</c>, ADR-0038 2026-12-04 amendment). Every step's source file list
 /// (<see cref="StepInputs.Files"/>, thousands of TEMPO queries with their bodies) made the report twice its size, and the
 /// web app never reads it: the report is written without the lists and the sidecar holds them, keyed by step id and
-/// fingerprint hash. Reading the report puts them back, so the step fingerprints see the report as before. A step whose
+/// fingerprint hash, with the files each step published and their SHA-256 (<see cref="StepInputs.Outputs"/>, 2026-12-14
+/// amendment). Reading the report puts them back, so the step fingerprints see the report as before. A step whose
 /// entry is missing (no sidecar, a sidecar from another build) keeps no file list and so runs once, which writes it.
 /// A report written before the amendment still carries its lists and is read as it is.
 /// </summary>
@@ -24,16 +25,16 @@ public static class PublishedBuildInputs
         ArgumentNullException.ThrowIfNull(report);
         var entries = report.Steps
             .Where(s => s.Inputs?.Files is not null)
-            .Select(s => new StepInputFiles(s.Id, s.Inputs!.Hash, s.Inputs.Files!))
+            .Select(s => new StepInputFiles(s.Id, s.Inputs!.Hash, s.Inputs.Files!) { Outputs = s.Inputs.Outputs })
             .ToList();
         var steps = report.Steps
-            .Select(s => s.Inputs is { Files: not null } inputs ? s with { Inputs = inputs with { Files = null } } : s)
+            .Select(s => s.Inputs is { Files: not null } inputs ? s with { Inputs = inputs with { Files = null, Outputs = null } } : s)
             .ToList();
         return (report with { Steps = steps }, new BuildInputs(BuildInputs.CurrentSchemaVersion, entries));
     }
 
     /// <summary>
-    /// The report with each step's file list put back from the sidecar entry of the same id and hash. Steps that already
+    /// The report with each step's file list (and published files) put back from the sidecar entry of the same id and hash. Steps that already
     /// carry a list (a report written before the sidecar) keep it; steps without a matching entry stay without one.
     /// </summary>
     public static BuildReport Merge(BuildReport report, BuildInputs? inputs)
@@ -44,15 +45,15 @@ public static class PublishedBuildInputs
             return report;
         }
 
-        var byStep = new Dictionary<(string Id, string Hash), IReadOnlyList<InputFile>>();
+        var byStep = new Dictionary<(string Id, string Hash), StepInputFiles>();
         foreach (var entry in inputs.Steps)
         {
-            byStep.TryAdd((entry.Id, entry.Hash), entry.Files);
+            byStep.TryAdd((entry.Id, entry.Hash), entry);
         }
 
         var steps = report.Steps
-            .Select(s => s.Inputs is { Files: null } stepInputs && byStep.TryGetValue((s.Id, stepInputs.Hash), out var files)
-                ? s with { Inputs = stepInputs with { Files = files } }
+            .Select(s => s.Inputs is { Files: null } stepInputs && byStep.TryGetValue((s.Id, stepInputs.Hash), out var entry)
+                ? s with { Inputs = stepInputs with { Files = entry.Files, Outputs = entry.Outputs } }
                 : s)
             .ToList();
         return report with { Steps = steps };

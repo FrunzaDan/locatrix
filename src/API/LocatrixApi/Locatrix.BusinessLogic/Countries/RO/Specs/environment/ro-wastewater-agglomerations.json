@@ -23,27 +23,41 @@
   "format": {
     "type": "csv",
     "latitude": "aggLatitude",
-    "longitude": "aggLongitude"
+    "longitude": "aggLongitude",
+    "thousandsSeparator": ","
   },
   "idColumn": "aggCode",
   "nameColumn": "aggName",
   "period": "2022",
   "coordinateDecimals": 3,
   "checks": {
-    "range": [{ "indicators": ["collected", "individual", "withoutTreatment", "primary", "stringent"], "min": 0, "max": 100 }],
+    "range": [
+      { "indicators": ["collected", "individual", "withoutTreatment", "primary", "stringent"], "min": 0, "max": 100 },
+      { "indicators": ["generatedLoad"], "min": 0 }
+    ],
     "comments": [
-      "Shares of the generated load lie in 0-100 (2,978 agglomerations on 2026-12-07). 'secondary' is not declared: the 2022 report has values from -24.31 to 1.2 there (a source defect, reported rather than widened to fit)."
+      "Shares of the generated load lie in 0-100 (2,978 agglomerations on 2026-12-07). 'secondary' is not declared: the 2022 report has values from -24.31 to 1.2 there (a source defect, reported rather than widened to fit).",
+      "The generated load is never negative (1 to 1,842,880 population equivalents on 2026-12-14)."
     ]
+  },
+  "style": {
+    "sizeBy": "generatedLoad",
+    "sizeDomain": [0, 1000000]
   },
   "properties": [
     {
       "column": "aggGenerated",
       "id": "generatedLoad",
       "name": {
-        "en": "Generated load (population equivalent, as published)",
-        "ro": "Încărcare generată (locuitori echivalenți, cum a fost publicată)"
+        "en": "Generated load",
+        "ro": "Încărcare generată"
       },
-      "type": "text"
+      "type": "number",
+      "unit": {
+        "en": "population equivalent",
+        "ro": "locuitori echivalenți"
+      },
+      "decimals": 0
     },
     {
       "column": "aggCode",
@@ -172,8 +186,8 @@
       "ro": "Fiecare rând al fișierului ANAR cu aglomerări pentru 2022 este afișat așa cum a fost publicat, inclusiv înregistrările pe care fișierul le marchează ca încheiate (vezi „Înregistrare încheiată la”). Ponderile sunt cele raportate de operator; nu sunt verificate față de testele de conformitate ale directivei, pe care ANAR le publică într-un fișier separat, fără coordonate (articolul 17)."
     },
     {
-      "en": "The generated load is shown as ANAR wrote it: a comma separates the thousands (\"20,599\" is 20 599 population equivalents; one population equivalent is an organic load of 60 g of BOD5 a day, Directive 91/271/EEC, Article 2). It is text, so points are not sized by it.",
-      "ro": "Încărcarea generată este afișată așa cum a scris-o ANAR: o virgulă separă miile („20,599” înseamnă 20 599 de locuitori echivalenți; un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2). Este text, deci punctele nu sunt dimensionate după ea."
+      "en": "The generated load is in population equivalents (one population equivalent is an organic load of 60 g of BOD5 a day, Directive 91/271/EEC, Article 2); ANAR's file separates the thousands with a comma (\"20,599\" is 20 599), read as such. Points are sized by it.",
+      "ro": "Încărcarea generată este în locuitori echivalenți (un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2); fișierul ANAR separă miile cu virgulă („20,599” înseamnă 20 599), citite ca atare. Punctele sunt dimensionate după ea."
     },
     {
       "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",

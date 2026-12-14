@@ -28,7 +28,8 @@ source_dir="$(cd "$source_dir" && pwd)"
 case "$out/" in "$root"/*) echo "pack.sh: --out must be outside the repository ($root)" >&2; exit 2 ;; esac
 
 # A release is a real build (ADR-0071): a step kept by `build --keep` was not checked against its code, spec or sources.
-kept_by_request="$(jq -r '[.steps[]? | select(any(.issues[]?; .code == "build.kept-by-request")) | .id] | join(", ")' "$source_dir/build-report.json")"
+# A step with many issues lists them in build-report/<id>.json and only counts them in the report (`issueCounts`).
+kept_by_request="$(jq -r '[.steps[]? | select(any(.issues[]?, .issueCounts[]?; .code == "build.kept-by-request")) | .id] | join(", ")' "$source_dir/build-report.json")"
 [[ -z "$kept_by_request" ]] || {
   echo "pack.sh: the build report holds steps kept by request (build --keep): $kept_by_request. Run a build without --keep first." >&2; exit 1; }
 

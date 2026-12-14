@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -112,7 +113,11 @@ export interface SecondValue {
   templateUrl: './geo-value-table.component.html',
   styleUrl: './geo-value-table.component.scss',
   // Each table names its own paginator buttons and range ("Counties: next page", "Counties 11–20 of 42").
-  providers: [TablePaginatorIntl, { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl }],
+  providers: [
+    FORM_FIELD_DEFAULTS,
+    TablePaginatorIntl,
+    { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl },
+  ],
 })
 export class GeoValueTableComponent {
   readonly rows = input.required<readonly GeoValueRow[]>();

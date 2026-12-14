@@ -16,6 +16,12 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import {
+  differenceDecimals,
+  differenceUnit,
+  formatDifference,
+  isPercentUnit,
+} from '../../../shared/analytics/value-view-difference';
 import { placeLink } from '../../../shared/url/app-links';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { ColorScale } from '../../../shared/colour/color-scale';
@@ -281,8 +287,17 @@ export class CorrelationResidualsComponent {
   }
 
   protected formatDifference(p: PlaceResidual): string {
-    return this.ratio()
-      ? signed(`${formatNumber(p.difference * 100, 0)} %`, p.difference)
+    if (this.ratio()) {
+      return signed(`${formatNumber(p.difference * 100, 0)} %`, p.difference);
+    }
+    const y = this.y();
+    // A difference of two percentages is in percentage points, "%" only for a relative change (the ratio above).
+    return isPercentUnit(y.unit)
+      ? formatDifference(
+          p.difference,
+          differenceUnit(y.unit),
+          differenceDecimals(y.unit, y.decimals),
+        )
       : signed(this.formatY(p.difference), p.difference);
   }
 
@@ -312,7 +327,9 @@ export class CorrelationResidualsComponent {
       `${x.label} [${x.unit}]`,
       `${y.label} [${y.unit}]`,
       `expected_y [${y.unit}]`,
-      r.ratio ? 'y_over_expected_minus_1' : `difference [${y.unit}]`,
+      r.ratio
+        ? 'y_over_expected_minus_1'
+        : `difference [${isPercentUnit(y.unit) ? differenceUnit(y.unit) : y.unit}]`,
       sensitive ? 'side' : 'residual_sd',
     ];
     const rows = this.rows().map((p) => [

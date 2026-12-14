@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale: ponderea cheltuielilor de capital și a proiectelor cu finanțare UE"
   },
   "description": {
-    "en": "Capital expenditure, projects financed from non-reimbursable external (EU) funds and PNRR projects as shares of the total expenditure of the budget of every municipality, town and commune (UAT), with county and national values, 1999–2024. Computed by Locatrix from MDLPA's local budget execution.",
-    "ro": "Cheltuielile de capital, proiectele cu finanțare din fonduri externe nerambursabile (UE) și proiectele PNRR ca ponderi în cheltuielile totale ale bugetului fiecărui municipiu, oraș și comune (UAT), cu valori pe județe și pe țară, 1999–2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA."
+    "en": "Capital expenditure, projects financed from non-reimbursable external (EU) funds and PNRR projects as shares of the total expenditure of the budget of every municipality, town and commune (UAT), with county and national values, 1999–2025. Computed by Locatrix from MDLPA's local budget execution.",
+    "ro": "Cheltuielile de capital, proiectele cu finanțare din fonduri externe nerambursabile (UE) și proiectele PNRR ca ponderi în cheltuielile totale ale bugetului fiecărui municipiu, oraș și comune (UAT), cu valori pe județe și pe țară, 1999–2025. Calculat de Locatrix din execuția bugetelor locale a MDLPA."
   },
   "category": "public-money",
   "tags": [
@@ -31,8 +31,8 @@
         "ro": "Ponderea cheltuielilor de capital"
       },
       "description": {
-        "en": "Capital expenditure (title 70) as a percentage of total expenditure. From 2009 investments in EU-funded projects (title 56, and from 2016 title 58) and from 2022 in PNRR projects (titles 60 and 61) are reported under those titles, not as capital expenditure, so the share is lower where such projects are large. 1999–2024. County values cover the UATs of the county, not the county council.",
-        "ro": "Cheltuielile de capital (titlul 70) ca procent din cheltuielile totale. Din 2009 investițiile din proiectele cu finanțare UE (titlul 56 și, din 2016, titlul 58), iar din 2022 cele din proiectele PNRR (titlurile 60 și 61) sunt raportate la aceste titluri, nu drept cheltuieli de capital, așa că ponderea este mai mică acolo unde astfel de proiecte sunt mari. 1999–2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+        "en": "Capital expenditure (title 70) as a percentage of total expenditure. From 2009 investments in EU-funded projects (title 56, and from 2016 title 58) and from 2022 in PNRR projects (titles 60 and 61) are reported under those titles, not as capital expenditure, so the share is lower where such projects are large. 1999–2025. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile de capital (titlul 70) ca procent din cheltuielile totale. Din 2009 investițiile din proiectele cu finanțare UE (titlul 56 și, din 2016, titlul 58), iar din 2022 cele din proiectele PNRR (titlurile 60 și 61) sunt raportate la aceste titluri, nu drept cheltuieli de capital, așa că ponderea este mai mică acolo unde astfel de proiecte sunt mari. 1999–2025. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
       },
       "unit": "%",
       "decimals": 1,
@@ -62,8 +62,8 @@
         "ro": "Ponderea proiectelor cu finanțare UE"
       },
       "description": {
-        "en": "Expenditure on projects with non-reimbursable external (EU) funds (title 56 and, from 2016, title 58) as a percentage of total expenditure. 2009–2024. County values cover the UATs of the county, not the county council.",
-        "ro": "Cheltuielile cu proiectele cu finanțare din fonduri externe nerambursabile (UE) (titlul 56 și, din 2016, titlul 58) ca procent din cheltuielile totale. 2009–2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+        "en": "Expenditure on projects with non-reimbursable external (EU) funds (title 56 and, from 2016, title 58) as a percentage of total expenditure. 2009–2025. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile cu proiectele cu finanțare din fonduri externe nerambursabile (UE) (titlul 56 și, din 2016, titlul 58) ca procent din cheltuielile totale. 2009–2025. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
       },
       "unit": "%",
       "decimals": 1,
@@ -93,8 +93,8 @@
         "ro": "Ponderea proiectelor PNRR"
       },
       "description": {
-        "en": "Expenditure on projects financed from Romania's Recovery and Resilience Plan (PNRR; titles 60 and 61) as a percentage of total expenditure. 2022–2024. County values cover the UATs of the county, not the county council.",
-        "ro": "Cheltuielile cu proiectele finanțate din Planul Național de Redresare și Reziliență (PNRR; titlurile 60 și 61) ca procent din cheltuielile totale. 2022–2024. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
+        "en": "Expenditure on projects financed from Romania's Recovery and Resilience Plan (PNRR; titles 60 and 61) as a percentage of total expenditure. 2022–2025. County values cover the UATs of the county, not the county council.",
+        "ro": "Cheltuielile cu proiectele finanțate din Planul Național de Redresare și Reziliență (PNRR; titlurile 60 și 61) ca procent din cheltuielile totale. 2022–2025. Valorile județene acoperă UAT-urile din județ, nu consiliul județean."
       },
       "unit": "%",
       "decimals": 1,
@@ -125,6 +125,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "comments": [
+      "Shares above 100 % (108 capital, 45 EU-project values, 2008 and 2017-2019) are the source's: the Ministry's Annex 24 defines total expenditure as the sum of the titles (2008 column 13 \"CHELTUIELI TOTALE (col.14+...+22)\", 2016-2018 column 15 \"(col.16+17+...+28)\"), but in Prahova's towns 2008 (e.g. RO_130954 Azuga: 20,000 against capital 1,926,780), Giurgiu's communes 2017 and Buzau's communes 2018-2019 the cell holds another column's amount (checked against the raw workbooks, 2026-12-14; see Mdlpa/LocalBudgets/README.md). Each row is warned in the build report and published as printed; the check is not loosened."
     ]
   }
 }

@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,6 +49,7 @@ interface ListRow {
 @Component({
   selector: 'lx-clusters-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [IconComponent, MatButton, MatFormFieldModule, MatInputModule, RouterLink],
   templateUrl: './clusters-list.component.html',
   styleUrl: './clusters-list.component.scss',

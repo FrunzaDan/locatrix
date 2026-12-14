@@ -45,3 +45,5 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
 
 A matrix: a `tempo-locality` or `tempo-county` spec; no code. A county matrix with a second category (SCL109B) uses
 `fixed` in one file per dimension (`ro-graduates-county`, `ro-graduates-form-county`).
+The levels × forms cross (`ro-graduates-level-form-county`) names the level in `option` and the form in the indicator's own
+`fixed` (it replaces the file's `fixed` for that dimension); one query per matrix and set of fixed options.

@@ -28,7 +28,7 @@ public sealed class TransitStepTests
     {
         var feeds = TransitStep.FeedsOf(DatasetSpecs.Embedded);
 
-        Assert.Equal(28, feeds.Count);
+        Assert.Equal(29, feeds.Count); // 28, and Ploiești since wave F (its calendar to 2080 read for ten years)
         Assert.All(feeds, f => Assert.Equal("RO", f.CountryCode));
         Assert.Equal(feeds.Count, feeds.Select(f => f.Feed.Source.Id).Distinct().Count());
         Assert.Equal("Iași, SCTP Iasi", TransitStep.DisplayName(Iasi.Feed.Source));
@@ -111,6 +111,40 @@ public sealed class TransitStepTests
             Assert.Contains(failed.Issues, i => i.Code == IssueCodes.BuildFailed && i.Message.Contains("transit/RO/gtfs-ro-iasi.json is kept", StringComparison.Ordinal));
             Assert.Equal(before.Keys.Order(), store.Files.Keys.Order());
             Assert.Equal(before["transit/RO/gtfs-ro-iasi.json"], store.Files["transit/RO/gtfs-ro-iasi.json"]);
+        }
+        finally
+        {
+            File.Delete(broken);
+        }
+    }
+
+    [Fact]
+    public async Task A_feed_file_with_an_unclosed_quote_fails_that_feed_and_keeps_its_previous_file()
+    {
+        var store = new Store();
+        var step = new TransitStep(store, [Iasi]);
+        var ct = TestContext.Current.CancellationToken;
+        await step.RunAsync(new FixedRaw(Fixture), December5, ct);
+        var before = store.Files["transit/RO/gtfs-ro-iasi.json"];
+        var broken = Path.Combine(Path.GetTempPath(), $"transit-quote-{Guid.NewGuid():N}.zip");
+        File.Copy(Fixture, broken);
+        try
+        {
+            using (var zip = System.IO.Compression.ZipFile.Open(broken, System.IO.Compression.ZipArchiveMode.Update))
+            {
+                zip.GetEntry("routes.txt")!.Delete();
+                using var writer = new StreamWriter(zip.CreateEntry("routes.txt").Open());
+                await writer.WriteAsync("route_id,agency_id,route_short_name,route_type\n1,1,\"13,0\n2,1,43,3\n");
+            }
+
+            var failed = await step.RunAsync(new FixedRaw(broken), December5.AddDays(1), ct);
+
+            Assert.Equal(DatasetStatus.Failed, failed.Status);
+            var issue = Assert.Single(failed.Issues, i => i.Code == IssueCodes.BuildFailed);
+            Assert.Contains("Unclosed quote", issue.Message, StringComparison.Ordinal);
+            Assert.Contains("record 2", issue.Message, StringComparison.Ordinal);
+            Assert.Contains("transit/RO/gtfs-ro-iasi.json is kept", issue.Message, StringComparison.Ordinal);
+            Assert.Equal(before, store.Files["transit/RO/gtfs-ro-iasi.json"]);
         }
         finally
         {

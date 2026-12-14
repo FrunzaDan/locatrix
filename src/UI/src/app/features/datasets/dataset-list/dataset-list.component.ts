@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -40,6 +41,7 @@ import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-tran
 @Component({
   selector: 'lx-dataset-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [
     MorphLinkDirective,
     RouterLink,

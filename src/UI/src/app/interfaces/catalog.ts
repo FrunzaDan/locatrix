@@ -23,6 +23,7 @@ import type {
   TemporalResolution,
 } from './generated/artifacts';
 import { GeoLevel } from './geography';
+import type { OverlayTiles, OverlayTime } from './overlay-parts';
 import type { PlaceFiles } from './place';
 import type { UnitForms } from './catalog-texts';
 
@@ -187,6 +188,7 @@ export interface CountryInfo {
   readonly searchIndex?: string; // Path of `search/<CC>/features.json` (ADR-0075, overlay feature names), if published.
   /** Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published. */
   readonly content?: string;
+  readonly timetableStops?: string; // Path of `timetable-stops/<CC>.json` (places with a timetable stop), if published.
 }
 
 /**
@@ -490,20 +492,7 @@ export interface OverlayInfo {
   readonly time?: OverlayTime;
   /** The ids it was published under before (ADR-0063: `earthquakes`); links naming one are rewritten to `id`. */
   readonly formerIds?: readonly string[];
-}
-
-/** How an overlay is filtered in time (ADR-0045): a `date` property and the period length. */
-export interface OverlayTime {
-  readonly property: string;
-  readonly resolution: OverlayTimeResolution;
-}
-
-/** A PMTiles archive with one MVT layer; its features carry `id`, `name` and the properties that have a value. */
-export interface OverlayTiles {
-  readonly path: string;
-  readonly layer: string;
-  readonly minZoom: number;
-  readonly maxZoom: number;
+  readonly byteSize?: number; // Bytes of `path` as published: what an untiled layer loads when on, nearby or downloaded.
 }
 
 export interface OverlayProperty {

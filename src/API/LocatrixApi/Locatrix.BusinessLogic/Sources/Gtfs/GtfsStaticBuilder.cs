@@ -19,7 +19,9 @@ public sealed record GtfsPlacedStop(string SourceId, GtfsStopService Stop, strin
 /// as the railway stations are (<see cref="LowestLevelPlacing"/>). Per UAT: stops, routes and average weekday departures. Only
 /// UATs with at least one placed stop get values: a UAT without a feed has no value, never 0. County and national
 /// values add up those UATs; where not every UAT of the county (or country) has a value they carry a coverage-gap flag
-/// (ADR-0027) and are never ranked. A feed whose calendar ended before the build date is not counted (a warning).
+/// (ADR-0027) and are never ranked. A feed whose calendar ended before the build date is not counted (a warning). A
+/// calendar over ten years is averaged over a window from the build date (<see cref="GtfsCalendarSpan"/>,
+/// <c>gtfs.calendar-clipped</c>, and said in the feed's note).
 /// </summary>
 public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing placing, TimeProvider clock) : IDatasetBuilder
 {
@@ -69,10 +71,12 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
             {
                 try
                 {
-                    service = GtfsFeed.Read(stream);
+                    service = GtfsFeed.Read(stream, today);
                 }
-                catch (InvalidDataException ex)
+                catch (Exception ex) when (ex is InvalidDataException or FormatException)
                 {
+                    // A broken feed file (a missing column, or an unclosed quote the CSV reader refuses) fails the
+                    // dataset with the feed named.
                     throw new InvalidDataException($"GTFS feed {feed.Url}: {ex.Message}", ex);
                 }
             }
@@ -91,6 +95,11 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
 
             sourceIds.Add(feed.Source.Id);
             urls.Add(feed.Url);
+            if (service.Clipped is { } span)
+            {
+                context.Issues.Info(GtfsCalendarSpan.IssueCode, span.Message(name), feed.Url);
+            }
+
             ReportLeftOut(context.Issues, name, feed.Url, service);
             var outside = new List<GtfsStopService>();
             foreach (var stop in service.Stops)
@@ -111,8 +120,11 @@ public sealed class GtfsStaticBuilder(GtfsStaticSpec spec, LowestLevelPlacing pl
                     $"{name}: {outside.Count} of {service.Stops.Count} served stops lie outside every UAT polygon and are in no count ({outside.Sum(s => s.DeparturesPerWeekday):0.#} departures per weekday): {Listed(outside.Select(s => $"{s.Name} ({s.Key})"))}."), feed.Url);
             }
 
-            notes.Add(string.Create(CultureInfo.InvariantCulture,
-                $"{name}: calendar from {service.From:yyyy-MM-dd} to {service.To:yyyy-MM-dd} ({service.Weekdays} Monday–Friday dates)."));
+            notes.Add(service.Clipped is { } clipped
+                ? string.Create(CultureInfo.InvariantCulture,
+                    $"{name}: calendar from {service.From:yyyy-MM-dd} to {service.To:yyyy-MM-dd} ({service.Weekdays} Monday–Friday dates) of a calendar that runs from {clipped.FeedFrom:yyyy-MM-dd} to {clipped.FeedTo:yyyy-MM-dd}: {clipped.Why}.")
+                : string.Create(CultureInfo.InvariantCulture,
+                    $"{name}: calendar from {service.From:yyyy-MM-dd} to {service.To:yyyy-MM-dd} ({service.Weekdays} Monday–Friday dates)."));
         }
 
         var period = today.Year.ToString("D4", CultureInfo.InvariantCulture);

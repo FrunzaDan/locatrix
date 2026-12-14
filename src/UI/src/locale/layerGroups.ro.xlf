@@ -47,5 +47,23 @@
         <target><ph id="0" equiv="count"/> în zona vizibilă</target>
       </segment>
     </unit>
+    <unit id="layerGroups.size">
+      <notes>
+        <note category="description">Beside a layer switch, the size of the file switching it on downloads, e.g. &quot;1.3 MB&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="size" disp="size"/></source>
+        <target><ph id="0" equiv="size"/></target>
+      </segment>
+    </unit>
+    <unit id="layerGroups.sizeTiles">
+      <notes>
+        <note category="description">Beside a layer switch drawn from map tiles, the most its tiles can download, e.g. &quot;tiles, up to 8.5 MB&quot;</note>
+      </notes>
+      <segment>
+        <source>tiles, up to <ph id="0" equiv="size" disp="size"/></source>
+        <target>dale, cel mult <ph id="0" equiv="size"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

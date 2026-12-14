@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -46,7 +47,11 @@ export interface FeatureTableRow {
   templateUrl: './feature-table.component.html',
   styleUrl: './feature-table.component.scss',
   // Each table names its own paginator buttons and range ("Weather stations: next page", "Points 11–20 of 160").
-  providers: [TablePaginatorIntl, { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl }],
+  providers: [
+    FORM_FIELD_DEFAULTS,
+    TablePaginatorIntl,
+    { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl },
+  ],
 })
 export class FeatureTableComponent {
   /** Column headers after the name, e.g. "Elevation". */

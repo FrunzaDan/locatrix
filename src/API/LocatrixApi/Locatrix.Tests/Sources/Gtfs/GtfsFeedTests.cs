@@ -11,10 +11,13 @@ namespace Locatrix.Tests.Sources.Gtfs;
 /// </summary>
 public class GtfsFeedTests
 {
+    /// <summary>The build date of these tests: within every short calendar here, so nothing is clipped or expired.</summary>
+    private static readonly DateOnly BuildDate = new(2026, 12, 5);
+
     private static GtfsFeedService ReadFixture()
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "gtfs-iasi-sample.zip"));
-        return GtfsFeed.Read(stream);
+        return GtfsFeed.Read(stream, BuildDate);
     }
 
     [Fact]
@@ -59,7 +62,7 @@ public class GtfsFeedTests
             ("stop_times.txt",
                 "trip_id,stop_id,stop_sequence,pickup_type\nT1,P1,1,\nT1,P2,2,0\nT1,Q,3,\nT2,Q,1,\nT2,X,2,\nT3,Q,1,\nT4,X,1,0\nT4,Q,2,1\nT4,P1,3,\nT9,Q,1,\n"));
 
-        var feed = GtfsFeed.Read(zip);
+        var feed = GtfsFeed.Read(zip, BuildDate);
 
         Assert.Equal((new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13), 5), (feed.From, feed.To, feed.Weekdays));
         Assert.Equal((4, 3, 1, 0), (feed.TripsRead, feed.TripsCounted, feed.TripsWithoutService, feed.TripsNoDay));
@@ -89,12 +92,12 @@ public class GtfsFeedTests
             ("trips.txt", "route_id,service_id,trip_id\nR1,WK,T1\nR2,WK,T2\nR3,WK,T3\n"),
             ("stop_times.txt", "trip_id,stop_id,stop_sequence\nT1,S,1\nT1,Q,2\nT2,Q,1\nT2,S,2\nT3,Z,1\nT3,S,2\n"),
         ];
-        var feed = GtfsFeed.Read(Zip([("agency.txt", "agency_id,agency_name,agency_url,agency_timezone\nB,Transurb SA,https://b.example,Europe/Bucharest\nA,Autotrans SRL,https://a.example,Europe/Bucharest\n"), .. files]));
+        var feed = GtfsFeed.Read(Zip([("agency.txt", "agency_id,agency_name,agency_url,agency_timezone\nB,Transurb SA,https://b.example,Europe/Bucharest\nA,Autotrans SRL,https://a.example,Europe/Bucharest\n"), .. files]), BuildDate);
 
         Assert.Equal(["Autotrans SRL", "Transurb SA"], feed.Stops.Single(s => s.Key == "S").Agencies);
         Assert.Equal(["Autotrans SRL", "Transurb SA"], feed.Stops.Single(s => s.Key == "Q").Agencies);
         Assert.Empty(feed.Stops.Single(s => s.Key == "Z").Agencies!);
-        Assert.All(GtfsFeed.Read(Zip(files)).Stops, s => Assert.Empty(s.Agencies!));
+        Assert.All(GtfsFeed.Read(Zip(files), BuildDate).Stops, s => Assert.Empty(s.Agencies!));
     }
 
     [Fact]
@@ -103,12 +106,95 @@ public class GtfsFeedTests
         var noStopTimes = Zip(
             ("stops.txt", "stop_id,stop_lat,stop_lon\nA,45,25\n"), ("routes.txt", "route_id\nR\n"),
             ("calendar_dates.txt", "service_id,date,exception_type\nS,20261207,1\n"), ("trips.txt", "route_id,service_id,trip_id\nR,S,T\n"));
-        Assert.Contains("stop_times.txt", Assert.Throws<InvalidDataException>(() => GtfsFeed.Read(noStopTimes)).Message, StringComparison.Ordinal);
+        Assert.Contains("stop_times.txt", Assert.Throws<InvalidDataException>(() => GtfsFeed.Read(noStopTimes, BuildDate)).Message, StringComparison.Ordinal);
 
         var noCalendar = Zip(
             ("stops.txt", "stop_id,stop_lat,stop_lon\nA,45,25\n"), ("routes.txt", "route_id\nR\n"),
             ("trips.txt", "route_id,service_id,trip_id\nR,S,T\n"), ("stop_times.txt", "trip_id,stop_id,stop_sequence\nT,A,1\n"));
-        Assert.Contains("calendar", Assert.Throws<InvalidDataException>(() => GtfsFeed.Read(noCalendar)).Message, StringComparison.Ordinal);
+        Assert.Contains("calendar", Assert.Throws<InvalidDataException>(() => GtfsFeed.Read(noCalendar, BuildDate)).Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A made-up feed shaped like Ploiești's (GTFS-305: calendar from 2024-07-01 to 2080-12-31): LONG runs Monday–Friday
+    /// to 2080, SCHOOL Monday–Friday for one school year, OLD only before the build date. One trip each, two calls.
+    /// </summary>
+    internal static MemoryStream LongCalendarFeed() => Zip(
+        ("agency.txt", "agency_name,agency_timezone\nTest,Europe/Bucharest\n"),
+        ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,44.94,26.02\nB,Beta,44.95,26.03\n"),
+        ("routes.txt", "route_id,route_short_name,route_type\nR1,1,3\n"),
+        ("calendar.txt",
+            "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n" +
+            "LONG,1,1,1,1,1,0,0,20240701,20801231\nSCHOOL,1,1,1,1,1,0,0,20260907,20270618\nOLD,1,1,1,1,1,0,0,20240701,20250630\n"),
+        ("trips.txt", "route_id,service_id,trip_id\nR1,LONG,T1\nR1,SCHOOL,T2\nR1,OLD,T3\n"),
+        ("stop_times.txt",
+            "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT1,06:00:00,06:00:00,A,1\nT1,06:10:00,06:10:00,B,2\n" +
+            "T2,07:00:00,07:00:00,A,1\nT2,07:10:00,07:10:00,B,2\nT3,08:00:00,08:00:00,A,1\nT3,08:10:00,08:10:00,B,2\n"));
+
+    [Fact]
+    public void A_calendar_over_ten_years_is_averaged_to_the_end_of_its_main_dated_service()
+    {
+        var feed = GtfsFeed.Read(LongCalendarFeed(), new DateOnly(2026, 12, 14));
+
+        // From the build date to SCHOOL's end, 2027-06-18 (LONG runs to 2080, OLD ended before the build); the whole
+        // calendar is named for the report.
+        Assert.Equal((new DateOnly(2026, 12, 14), new DateOnly(2027, 6, 18)), (feed.From, feed.To));
+        Assert.Equal(new GtfsCalendarSpan(new DateOnly(2026, 12, 14), new DateOnly(2027, 6, 18), new DateOnly(2024, 7, 1), new DateOnly(2080, 12, 31), "SCHOOL", 1), feed.Clipped);
+        Assert.Contains("runs from 2024-07-01 to 2080-12-31", feed.Clipped!.Message("Ploiești"), StringComparison.Ordinal);
+        Assert.Contains("the dated service with the most trips among those that end within 10 years (SCHOOL, 1 trips)", feed.Clipped.Message("Ploiești"), StringComparison.Ordinal);
+        // 135 Monday–Friday dates: LONG and SCHOOL run on all of them, OLD on none (left out, no day).
+        Assert.Equal(135, feed.Weekdays);
+        Assert.Equal((3, 2, 1), (feed.TripsRead, feed.TripsCounted, feed.TripsNoDay));
+        Assert.Equal(2, Assert.Single(feed.Stops, s => s.Key == "A").DeparturesPerWeekday, 9);
+    }
+
+    [Fact]
+    public void A_small_service_ending_after_the_main_one_does_not_stretch_the_window()
+    {
+        // Like Ploiești's MV (5 trips to 2027-12-31) beside LV_An scolar (2,685 trips to 2027-06-18): MAIN has three trips,
+        // LATE one, LONG runs to 2080.
+        var feed = GtfsFeed.Read(Zip(
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,44.94,26.02\nB,Beta,44.95,26.03\n"),
+            ("routes.txt", "route_id,route_short_name,route_type\nR1,1,3\n"),
+            ("calendar.txt",
+                "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n" +
+                "LONG,1,1,1,1,1,0,0,20240701,20801231\nMAIN,1,1,1,1,1,0,0,20260907,20270618\nLATE,0,1,1,1,1,0,0,20251231,20271231\n"),
+            ("trips.txt", "route_id,service_id,trip_id\nR1,LONG,T1\nR1,MAIN,T2\nR1,MAIN,T3\nR1,MAIN,T4\nR1,LATE,T5\n"),
+            ("stop_times.txt", "trip_id,stop_id,stop_sequence\nT1,A,1\nT1,B,2\nT2,A,1\nT2,B,2\nT3,A,1\nT3,B,2\nT4,A,1\nT4,B,2\nT5,A,1\nT5,B,2\n")),
+            new DateOnly(2026, 12, 14));
+
+        Assert.Equal((new DateOnly(2026, 12, 14), new DateOnly(2027, 6, 18)), (feed.From, feed.To));
+        Assert.Equal(("MAIN", 3), (feed.Clipped!.MainService, feed.Clipped.MainTrips));
+        // 135 weekdays, 27 whole weeks: LONG 1 + MAIN 3 + LATE 108/135 (Tuesday–Friday) departures at A.
+        Assert.Equal(135, feed.Weekdays);
+        Assert.Equal(4.8, Assert.Single(feed.Stops, s => s.Key == "A").DeparturesPerWeekday, 9);
+    }
+
+    [Fact]
+    public void A_calendar_whose_every_service_is_open_ended_is_averaged_over_one_year()
+    {
+        var feed = GtfsFeed.Read(Zip(
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,44.94,26.02\nB,Beta,44.95,26.03\n"),
+            ("routes.txt", "route_id,route_short_name,route_type\nR1,1,3\n"),
+            ("calendar.txt",
+                "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n" +
+                "WK,1,1,1,1,1,0,0,20240701,20801231\nWE,0,0,0,0,0,1,1,20240701,20801231\n"),
+            ("trips.txt", "route_id,service_id,trip_id\nR1,WK,T1\nR1,WE,T2\n"),
+            ("stop_times.txt", "trip_id,stop_id,stop_sequence\nT1,A,1\nT1,B,2\nT2,A,1\nT2,B,2\n")), new DateOnly(2026, 12, 14));
+
+        Assert.Equal((new DateOnly(2026, 12, 14), new DateOnly(2027, 12, 13)), (feed.From, feed.To));
+        Assert.True(feed.Clipped!.AllOpenEnded);
+        Assert.Contains("one year, as every service runs past 10 years", feed.Clipped.Message("X"), StringComparison.Ordinal);
+        Assert.Equal(1, Assert.Single(feed.Stops, s => s.Key == "A").DeparturesPerWeekday, 9);
+    }
+
+    [Theory]
+    [InlineData("20200101", "2024-07-01", "2027-06-18")] // built before the feed starts: from its start; OLD and SCHOOL tie on trips, SCHOOL ends later
+    [InlineData("20901231", "2080-12-31", "2080-12-31")] // built after it ends: its last day, so it is still expired
+    public void A_long_calendar_starts_at_the_feeds_first_day_when_that_is_later(string build, string from, string to)
+    {
+        var feed = GtfsFeed.Read(LongCalendarFeed(), GtfsFeed.Date(build));
+        Assert.Equal((DateOnly.Parse(from, System.Globalization.CultureInfo.InvariantCulture), DateOnly.Parse(to, System.Globalization.CultureInfo.InvariantCulture)), (feed.From, feed.To));
+        Assert.True(feed.Clipped!.IsClipped);
     }
 
     [Fact]

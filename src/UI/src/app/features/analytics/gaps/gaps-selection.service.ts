@@ -25,6 +25,7 @@ import { Choice, ON, resolveChoice } from '../analytics-url-state';
 import { populationPeriod } from '../correlation/correlation-options';
 import { changeModes, offeredMeasures, sizeControl } from './gaps-measures';
 import { periodValues } from './gaps-report';
+import { loadedRows, seriesFile, seriesRows, shownPeriods } from './gaps-series';
 import { CATCH_NEEDS_TWO, GapMeasure } from './gaps-texts';
 import { weightNeeds, weightReason, weightSources } from './gaps-weights';
 
@@ -141,21 +142,90 @@ export class GapsSelection {
   });
   /** The indicator's periods at the level, earliest first. */
   readonly periods = computed(() => this.periodsOf(valueOf(this.outline), this.option()));
+  // ---- The measures over time from the pipeline's file (wave F3, plan question 4) ----
+
+  /** Whether the indicator's dataset is published per year (its outline says so): only then is a file looked for. */
+  private readonly perYear = computed(() => {
+    const outline = valueOf(this.outline);
+    return !!outline && outline.datasetId === this.option()?.dataset.id && outline.perYear;
+  });
+  /** The country's index of Gaps series files; idle for a dataset published as one file. */
+  readonly seriesIndex = rxResource({
+    params: () => (this.perYear() ? this.geography.countryCode : undefined),
+    stream: ({ params }) => this.dataSource.gapsSeriesIndex(params),
+  });
+  private readonly seriesEntry = computed(() =>
+    seriesFile(valueOf(this.seriesIndex), this.option()?.dataset, this.level()),
+  );
+  readonly seriesArtifact = rxResource({
+    params: () => this.seriesEntry() ?? undefined,
+    stream: ({ params }) => this.dataSource.gapsSeries(params),
+  });
+  /** The indicator's rows from the file, for exactly the listed periods; null without one (or a file that differs). */
+  private readonly fileRows = computed(() =>
+    seriesRows(
+      valueOf(this.seriesArtifact),
+      this.option()?.dataset,
+      this.option()?.indicator.id,
+      this.level(),
+      this.periods(),
+    ),
+  );
+  /** Still looking for the file: no observations are asked for until it is known whether every year is needed. */
+  private readonly seriesPending = computed(
+    () =>
+      this.perYear() &&
+      (this.seriesIndex.isLoading() || (!!this.seriesEntry() && this.seriesArtifact.isLoading())),
+  );
+  /**
+   * Whether the measures come from the file: there is one for the dataset version, level, indicator and periods, and the
+   * view is not weighted (the weights are per place, so the weighted measures need every period's values). A missing or
+   * failed file quietly falls back to loading every year.
+   */
+  readonly fromFile = computed(() => !this.weightActive() && this.fileRows() !== null);
+
+  /** The observations asked for: every year, or while the file is used only the periods shown (`shownPeriods`). */
   readonly request = computed(
-    () => yearsRequest(valueOf(this.outline), this.option()?.dataset.id, this.periods()),
+    () =>
+      this.seriesPending()
+        ? undefined
+        : yearsRequest(
+            valueOf(this.outline),
+            this.option()?.dataset.id,
+            this.fromFile()
+              ? shownPeriods(
+                  this.period(),
+                  this.catchActive() ? { from: this.from(), end: this.end() } : null,
+                )
+              : this.periods(),
+          ),
     { equal: sameYearsRequest },
   );
   readonly index = rxResource({
     params: () => this.request(),
     stream: ({ params }) => this.observations.request(params),
   });
-  /** Every period's measured values at the level (coverage gaps apart, ADR-0027), breaks noted. */
+  /** The loaded periods' measured values at the level (coverage gaps apart, ADR-0027), breaks noted: every period without the file. */
   readonly periodValues = computed(() => {
     const index = valueOf(this.index);
     const option = this.option();
     return index && option && index.datasetId === option.dataset.id
-      ? periodValues(index, option.dataset, option.indicator.id, this.periods(), this.placeIds())
+      ? periodValues(
+          index,
+          option.dataset,
+          option.indicator.id,
+          this.periods().filter((p) => index.holds(p)),
+          this.placeIds(),
+        )
       : [];
+  });
+  /**
+   * Every period's measures and break, and the coverage gaps left out: from the file when it is used, else computed from
+   * every period's loaded values.
+   */
+  readonly rows = computed(() => {
+    const file = this.fileRows();
+    return this.fromFile() && file ? file : loadedRows(this.periodValues());
   });
   readonly valuesAt = computed(() => new Map(this.periodValues().map((p) => [p.period, p.values])));
   /** Whether the periods are known (the outline loaded or failed): before, the link's period choices are kept. */

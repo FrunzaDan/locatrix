@@ -66,6 +66,7 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
         var perUat = Count(dataset, files, context.Geography, localities, context.Issues, records);
         var items = Items(records, period);
         var observations = Observations(dataset, period, perUat, context.Geography, context.Issues);
+        ReportZeros(dataset, perUat, context.Geography, context.Issues);
         var lists = string.Join(", ", files.Select(f => $"{f.List.Type} ({f.Sheet.UpdatedOn!.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)})"));
         var draft = new DatasetDraft(
             dataset.Id,
@@ -201,6 +202,40 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
             .ToList();
         values.AddRange(LevelSums.Derive(values, geography, issues, "INS"));
         return values;
+    }
+
+    /// <summary>
+    /// What a 0 in the published values means, measured on the built values (never changed): the UATs with no entry in the
+    /// lists (the register has none there, as the notes say) and, for each declared <see cref="SiturZeroCheck"/>, the UATs
+    /// that have entries but a 0 of the measure, because the register gives no number for them (warning, with the places).
+    /// The register prints no 0 in any measured column of the 2026-12-08 exports: every 0 is an absence of entries or of a number.
+    /// </summary>
+    public static void ReportZeros(SiturDataset dataset, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, GeographyReference geography, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        ArgumentNullException.ThrowIfNull(perUat);
+        ArgumentNullException.ThrowIfNull(geography);
+        ArgumentNullException.ThrowIfNull(issues);
+        var uats = geography.AtLevel(GeoLevels.Lau).ToList();
+        var first = dataset.Measures[0].Indicator;
+        var none = uats.Count(u => perUat.GetValueOrDefault((first.Id, u.Id)) == 0);
+        issues.Info("situr.zeros", string.Create(CultureInfo.InvariantCulture,
+            $"{none:N0} of {uats.Count:N0} UATs have no entry in the lists of {dataset.Id} ({first.Id} is 0): published as 0, meaning the register has none there."), dataset.Lists[0].Url);
+        foreach (var check in dataset.ZeroChecks ?? [])
+        {
+            var total = dataset.Measures.Single(m => m.Indicator.Id == check.Total).Indicator;
+            var measure = dataset.Measures.Single(m => m.Indicator.Id == check.Measure).Indicator;
+            var places = uats
+                .Where(u => perUat.GetValueOrDefault((total.Id, u.Id)) > 0 && perUat.GetValueOrDefault((measure.Id, u.Id)) == 0)
+                .OrderBy(u => u.Name, StringComparer.Ordinal)
+                .ToList();
+            if (places.Count > 0)
+            {
+                var entries = places.Sum(u => perUat.GetValueOrDefault((total.Id, u.Id)));
+                issues.Warning("situr.zero_with_entries", string.Create(CultureInfo.InvariantCulture,
+                    $"{places.Count:N0} UATs have {total.Id} above 0 but {measure.Id} 0 ({entries:N0} {total.Unit} there: {check.What}); published as 0, which is not \"none there\": {string.Join("; ", places.Select(u => $"{u.Name} ({perUat.GetValueOrDefault((total.Id, u.Id)):N0})"))}"), dataset.Lists[0].Url);
+            }
+        }
     }
 
     private static List<SiturRow> Distinct(SiturList list, IReadOnlyList<SiturRow> rows, IssueLog issues)

@@ -79,6 +79,7 @@ function state(overrides: Partial<GapsUrlState>): GapsUrlState {
     from: null,
     change: null,
     weighted: false,
+    theme: null,
     ...overrides,
   };
 }

@@ -5,7 +5,6 @@ using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
-using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using NetTopologySuite.Geometries;
@@ -95,7 +94,7 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
             foreach (var column in spec.Columns)
             {
                 var raw = Cell(row, column.Column);
-                var value = raw is null ? null : Value(raw, column.Property.Kind);
+                var value = raw is null ? null : Value(raw, column.Property.Kind, spec.Format);
                 if (raw is not null && value is null)
                 {
                     invalid[column.Property.Id].Add($"{id}: \"{raw}\"");
@@ -147,12 +146,13 @@ public sealed partial class PointsOverlayBuilder(PointsSpec spec, LowestLevelPla
     }
 
     /// <summary>
-    /// A cell's value as its declared kind, or null when it does not read as one: a number (<see cref="Numbers"/>), a date
-    /// (ISO 8601 day or date-time), an absolute http(s) URL, or the text itself.
+    /// A cell's value as its declared kind, or null when it does not read as one: a number (<see cref="PointsReader.Number"/>,
+    /// in the file's decimal and thousands separators), a date (ISO 8601 day or date-time), an absolute http(s) URL, or the
+    /// text itself.
     /// </summary>
-    public static object? Value(string text, string kind) => kind switch
+    public static object? Value(string text, string kind, PointsFormatSpecFile? format = null) => kind switch
     {
-        OverlayPropertyKind.Number => Numbers.TryParseFinite(text, out var number) ? number : null,
+        OverlayPropertyKind.Number => PointsReader.Number(text, format),
         OverlayPropertyKind.Date => IsoDate().IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out _) ? text : null,
         OverlayPropertyKind.Url => Uri.TryCreate(text, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) ? text : null,
         _ => text,

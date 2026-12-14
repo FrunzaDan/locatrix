@@ -1,26 +1,18 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
-  Injector,
   LOCALE_ID,
   signal,
-  viewChild,
 } from '@angular/core';
 import { PlatformLocation } from '@angular/common';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { CatalogStore } from '../core/stores/catalog-store.service';
 import { IconComponent } from '../shared/ui/icon/icon.component';
-import { formatDate } from '../core/i18n/format';
-import { DataDisclaimerComponent } from '../shared/ui/data-disclaimer/data-disclaimer.component';
-import { APP_CONFIG } from '../core/config/app-config.constants';
-import { ADMIN_ITEMS, NAV_ITEMS } from '../core/config/nav-items.constants';
 import { LANGUAGE_STORAGE_KEY, LANGUAGES } from '../core/config/languages.constants';
 import { languageUrl } from './language-url';
 import { GlobalSearchComponent } from './global-search/global-search.component';
@@ -29,6 +21,7 @@ import { IconName } from '../core/config/icons.constants';
 import { NavStateService } from '../core/stores/nav-state.service';
 import { FragmentScrollService } from './fragment-scroll.service';
 import { RouteProgressComponent } from './route-progress/route-progress.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
 import { ShortcutsSheetComponent } from './shortcuts-sheet/shortcuts-sheet.component';
 import {
   isInMap,
@@ -65,9 +58,6 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
   },
 ];
 
-const COLLAPSE_LABEL = $localize`:Button at the bottom of the sidebar that shrinks it to icons@@nav.sidebar.collapse:Collapse sidebar`;
-const EXPAND_LABEL = $localize`:Button at the bottom of the icon rail that restores the full sidebar@@nav.sidebar.expand:Expand sidebar`;
-
 const NARROW_QUERY = '(max-width: 960px)';
 
 /** Application frame: sidebar navigation (collapsible on small screens), top bar, routed content. */
@@ -77,9 +67,8 @@ const NARROW_QUERY = '(max-width: 960px)';
   imports: [
     RouterOutlet,
     RouterLink,
-    RouterLinkActive,
     IconComponent,
-    DataDisclaimerComponent,
+    SidebarComponent,
     GlobalSearchComponent,
     RouteProgressComponent,
     ShortcutsSheetComponent,
@@ -96,9 +85,6 @@ const NARROW_QUERY = '(max-width: 960px)';
 })
 export class ShellComponent {
   private readonly catalogStore = inject(CatalogStore);
-  protected readonly appName = inject(APP_CONFIG).appName;
-  protected readonly navItems = NAV_ITEMS;
-  protected readonly adminItems = ADMIN_ITEMS;
   protected readonly navOpen = signal(false);
   private readonly themes = inject(ThemeService);
   protected readonly themeOptions = THEME_OPTIONS;
@@ -109,15 +95,6 @@ export class ShellComponent {
   protected readonly nav = inject(NavStateService);
   /** The icon rail: the reader's choice, on wide screens only (below 960 px the full sidebar slides in). */
   protected readonly rail = computed(() => this.nav.railed() && !this.narrow());
-  protected readonly railLabel = computed(() => (this.rail() ? EXPAND_LABEL : COLLAPSE_LABEL));
-  private readonly navElement = viewChild<ElementRef<HTMLElement>>('nav');
-  private readonly injector = inject(Injector);
-
-  /** The active link's highlight is one element that slides between the links. */
-  protected readonly pillY = signal(0);
-  protected readonly pillHeight = signal(0);
-  protected readonly pillReady = signal(false);
-  protected readonly pillAnimated = signal(false);
 
   protected readonly helpOpen = signal(false);
   /** Set by `/` or `Ctrl+K` / `⌘K` before the deferred search has loaded: loads it at once and opens the palette. */
@@ -131,9 +108,6 @@ export class ShellComponent {
   private readonly router = inject(Router);
 
   protected readonly country = this.catalogStore.country;
-  protected readonly dataUpdated = computed(() =>
-    formatDate(this.catalogStore.catalog()?.generatedAt),
-  );
   protected readonly catalogError = this.catalogStore.error;
 
   /** This build's language ('en-US' in unit tests → 'en') and the others, each named in itself (ADR-0026). */
@@ -154,9 +128,7 @@ export class ShellComponent {
       .subscribe(() => {
         this.navOpen.set(false);
         this.updateLanguageHrefs();
-        afterNextRender(() => this.positionPill(), { injector: this.injector });
       });
-    afterNextRender(() => this.positionPill());
     inject(DestroyRef).onDestroy(() => clearTimeout(this.goTimer));
     this.updateLanguageHrefs();
 
@@ -179,22 +151,6 @@ export class ShellComponent {
 
   protected chooseTheme(choice: ThemeChoice): void {
     this.themes.choose(choice);
-  }
-
-  /** Moves the highlight under the active link (its position does not change between the rail and the full sidebar). */
-  private positionPill(): void {
-    const active = this.navElement()?.nativeElement.querySelector<HTMLElement>('a.active');
-    if (!active) {
-      this.pillReady.set(false);
-      return;
-    }
-    this.pillY.set(active.offsetTop);
-    this.pillHeight.set(active.offsetHeight);
-    if (!this.pillReady()) {
-      this.pillReady.set(true);
-      // Slide only from the second position on: the first one is placed without moving from the top.
-      requestAnimationFrame(() => this.pillAnimated.set(true));
-    }
   }
 
   /** Global keys (one list: shortcuts-sheet/shortcuts.ts); Escape closes the narrow sidebar or the sheet. */
@@ -282,10 +238,6 @@ export class ShellComponent {
       }
       target.focus({ preventScroll: true });
     }
-  }
-
-  protected toggleRail(): void {
-    this.nav.toggle();
   }
 
   protected toggleNav(): void {

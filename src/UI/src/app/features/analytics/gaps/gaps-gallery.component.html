@@ -6,7 +6,7 @@
       i18n="Opens the list of the Gaps tab's example questions@@gaps.gallery.summary"
       >Example questions</span
     >
-    <span class="summary-count lx-num">{{ cards().length }}</span>
+    <span class="summary-count lx-num">{{ shown().length }}</span>
     <span
       class="lx-muted summary-hint"
       i18n="Next to Example questions on the Gaps tab@@gaps.gallery.hint"
@@ -17,8 +17,44 @@
   <!-- Drawn only while open: Chrome keeps a closed <details>'s content rendered-but-skipped, so a transition inside it
        (a card's hover lift) would never end. -->
   @if (open()) {
+    @if (themes().length > 1) {
+      <div
+        class="themes"
+        role="group"
+        aria-label="Themes"
+        i18n-aria-label="
+          Accessible name of the theme filter of the Gaps example questions@@gaps.gallery.themesAria"
+      >
+        <button
+          type="button"
+          class="theme-chip"
+          [attr.aria-pressed]="theme() === null"
+          (click)="theme.set(null)"
+        >
+          <span
+            i18n="
+              Theme filter chip of the Gaps examples that shows every theme@@gaps.gallery.allThemes"
+            >All</span
+          >
+          <span class="chip-count lx-num">{{ cards().length }}</span>
+        </button>
+        @for (t of themes(); track t.id) {
+          <button
+            type="button"
+            class="theme-chip"
+            [attr.aria-pressed]="theme() === t.id"
+            [attr.data-theme]="t.id"
+            (click)="pickTheme(t.id)"
+          >
+            <lx-icon class="chip-icon" [name]="t.icon" [size]="16" />
+            <span>{{ t.label }}</span>
+            <span class="chip-count lx-num">{{ t.count }}</span>
+          </button>
+        }
+      </div>
+    }
     <ul class="example-list">
-      @for (c of cards(); track c.template.id) {
+      @for (c of shown(); track c.template.id) {
         <li>
           <a
             class="example lx-hover-lift"

@@ -132,11 +132,11 @@
                 }
               </td>
               <td>
-                @if (step.issues.length) {
+                @if (issueTotal(step)) {
                   <button
                     matButton
                     type="button"
-                    (click)="toggle(step.id)"
+                    (click)="toggle(step)"
                     [attr.aria-expanded]="expanded().has(step.id)"
                   >
                     <lx-icon
@@ -169,40 +169,59 @@
                     }
                     <lx-source-chip [sources]="sourcesOf(step)" />
                   </div>
-                  @for (g of groups(step); track g.severity) {
-                    <div class="group">
-                      <button
-                        matButton
-                        type="button"
-                        class="group-head"
-                        [attr.aria-expanded]="groupOpen(step, g.severity)"
-                        (click)="toggleGroup(step, g.severity)"
-                      >
-                        <lx-icon
-                          class="fold"
-                          [class.open]="groupOpen(step, g.severity)"
-                          name="chevron_right"
-                          matButtonIcon
-                        />
-                        <lx-status-tag [status]="g.severity" />
-                        <span class="lx-num">{{ g.label }}</span>
-                      </button>
-                      <div class="lx-expand" [class.open]="groupOpen(step, g.severity)">
-                        <div [attr.inert]="groupOpen(step, g.severity) ? null : ''">
-                          <ul class="issues">
-                            @for (issue of g.issues; track $index) {
-                              <li>
-                                <code>{{ issue.code }}</code>
-                                <span>{{ issue.message }}</span>
-                                @if (issue.context) {
-                                  <span class="context">{{ issue.context }}</span>
-                                }
-                              </li>
-                            }
-                          </ul>
+                  @let list = issuesOf(step);
+                  @if (list.state === 'loading') {
+                    <lx-view-state
+                      kind="loading"
+                      message="Loading the step's issues…"
+                      i18n-message="
+                        Shown while the issues of a build step with many issues load from their own
+                        file@@datasets.admin.issuesLoading"
+                    />
+                  } @else if (list.state === 'error') {
+                    <lx-view-state
+                      kind="error"
+                      message="The step's issues could not be loaded. Close and open the step to try again."
+                      i18n-message="
+                        Error when the file listing a build step's issues is missing or from another
+                        build@@datasets.admin.issuesError"
+                    />
+                  } @else {
+                    @for (g of groups(list.issues); track g.severity) {
+                      <div class="group">
+                        <button
+                          matButton
+                          type="button"
+                          class="group-head"
+                          [attr.aria-expanded]="groupOpen(step, g.severity)"
+                          (click)="toggleGroup(step, g.severity)"
+                        >
+                          <lx-icon
+                            class="fold"
+                            [class.open]="groupOpen(step, g.severity)"
+                            name="chevron_right"
+                            matButtonIcon
+                          />
+                          <lx-status-tag [status]="g.severity" />
+                          <span class="lx-num">{{ g.label }}</span>
+                        </button>
+                        <div class="lx-expand" [class.open]="groupOpen(step, g.severity)">
+                          <div [attr.inert]="groupOpen(step, g.severity) ? null : ''">
+                            <ul class="issues">
+                              @for (issue of g.issues; track $index) {
+                                <li>
+                                  <code>{{ issue.code }}</code>
+                                  <span>{{ issue.message }}</span>
+                                  @if (issue.context) {
+                                    <span class="context">{{ issue.context }}</span>
+                                  }
+                                </li>
+                              }
+                            </ul>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    }
                   }
                 </td>
               </tr>

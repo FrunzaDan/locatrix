@@ -154,6 +154,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "memberOf": {
+          "description": "Ids of coarser places that wholly contain this one besides ParentId (a county: its NUTS 2 region); null when none. Set by the country's geography code, so apps never derive it from ids.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [

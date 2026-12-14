@@ -102,3 +102,26 @@ test('an example opens from the keyboard and the gallery passes axe', async ({ p
   await expect(card).toBeHidden();
   await audit(page);
 });
+
+test('the theme chips filter the examples from the keyboard, write gtheme and pass axe', async ({
+  page,
+}) => {
+  await page.goto('analytics?tab=gaps');
+  const panel = page.locator('lx-gaps-panel');
+  const chips = panel.locator('lx-gaps-gallery .theme-chip[data-theme]');
+  test.skip((await chips.count()) < 2, 'the published examples have one theme only');
+  const chip = chips.first();
+  const theme = (await chip.getAttribute('data-theme')) ?? '';
+  const total = await panel.locator('lx-gaps-gallery a.example').count();
+  await chip.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => param(page, 'gtheme')).toBe(theme);
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  expect(await panel.locator('lx-gaps-gallery a.example').count()).toBeLessThan(total);
+  await audit(page);
+  // A link with the filter selects it; an unknown theme is ignored (every example shows).
+  await page.goto(`analytics?tab=gaps&gtheme=${theme}`);
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('analytics?tab=gaps&gtheme=no-such-theme');
+  await expect(panel.locator('lx-gaps-gallery a.example')).toHaveCount(total);
+});

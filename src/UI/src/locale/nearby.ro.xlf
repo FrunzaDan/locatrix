@@ -173,5 +173,14 @@
         <target> Limitele locului nu au putut fi încărcate, deci nu se poate măsura nicio distanță. </target>
       </segment>
     </unit>
+    <unit id="nearby.place.size">
+      <notes>
+        <note category="description">Beside a layer checkbox, the size of the file ticking it downloads, e.g. &quot;1.3 MB&quot;</note>
+      </notes>
+      <segment>
+        <source>· <ph id="0" equiv="size" disp="size"/></source>
+        <target>· <ph id="0" equiv="size"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

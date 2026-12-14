@@ -144,7 +144,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             if (failures.Count > 0)
             {
                 Add(issues, check.Severity, SumsCode,
-                    $"{indicator}: {failures.Count} of {compared} {check.To} values differ from the sum of their {check.From} places by more than {(check.Tolerance is { } t ? Format(t) : "the rounding")}: {List(failures)}.",
+                    $"{indicator}: {failures.Count} of {compared} {check.To} values differ from the sum of their {check.From} places by more than {(check.Tolerance is { } t ? Format(t) : "the rounding")}: {List(failures)} (each value published as the source gives it, none changed).",
                     indicator);
             }
         }
@@ -175,7 +175,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             if (failures.Count > 0)
             {
                 Add(issues, check.Severity, RangeCode,
-                    $"{indicator}: {failures.Count} values outside {Format(check.Min)}–{Format(check.Max)}: {List(failures)}.", indicator);
+                    $"{indicator}: {failures.Count} values outside {Format(check.Min)}–{Format(check.Max)}: {List(failures)} (published as the source gives them).", indicator);
             }
         }
     }
@@ -240,7 +240,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             if (failures.Count > 0)
             {
                 Add(issues, check.Severity, CoverageCode,
-                    $"{indicator}: {failures.Count} periods within the {check.Level} series ({atLevel[0]}–{atLevel[^1]}) with fewer than {check.AtLeast} places: {List(failures)}.", indicator);
+                    $"{indicator}: {failures.Count} periods within the {check.Level} series ({atLevel[0]}–{atLevel[^1]}) with fewer than {check.AtLeast} places: {List(failures)} (no value is filled in for the missing ones).", indicator);
             }
         }
     }
@@ -282,7 +282,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             if (failures.Count > 0)
             {
                 Add(issues, check.Severity, RepeatedPeriodCode,
-                    $"{indicator}: {failures.Count} {check.Level} periods look repeated: {List(failures)}.", indicator);
+                    $"{indicator}: {failures.Count} {check.Level} periods look repeated: {List(failures)} (published as the source gives them).", indicator);
             }
         }
     }

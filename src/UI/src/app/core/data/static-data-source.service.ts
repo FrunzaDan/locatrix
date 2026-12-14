@@ -11,7 +11,7 @@ import {
   throwError,
 } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config.constants';
-import { BuildReport } from '../../interfaces/build-report';
+import { BuildReport, BuildStepIssues } from '../../interfaces/build-report';
 import {
   Catalog,
   CatalogDescriptions,
@@ -39,10 +39,12 @@ import {
 import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
-import { TwinsArtifact } from '../../interfaces/twins';
+import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
 import { StandoutsArtifact } from '../../interfaces/standouts';
+import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 import { TimetableArtifact } from '../../interfaces/timetable';
+import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { ContentExamplesArtifact, CountryContentArtifact } from '../../interfaces/content';
@@ -354,6 +356,10 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.get<BuildReport>('build-report.json', PREVIOUS_VERSION.none);
   }
 
+  buildStepIssues(url: string): Observable<BuildStepIssues> {
+    return this.get<BuildStepIssues>(url, PREVIOUS_VERSION.none);
+  }
+
   changelog(): Observable<Changelog> {
     return this.get<Changelog>('changelog.json', PREVIOUS_VERSION.own);
   }
@@ -398,6 +404,10 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.get<TwinsArtifact>(`twins/${countryCode}/${level}.json`, PREVIOUS_VERSION.newKind);
   }
 
+  override twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
+    return this.get<TwinsArtifact>(`${part.path}?v=${part.hash}`, PREVIOUS_VERSION.newKind);
+  }
+
   override clusters(countryCode: string, level: GeoLevel): Observable<ClustersArtifact> {
     return this.get<ClustersArtifact>(
       `clusters/${countryCode}/${level}.json`,
@@ -410,6 +420,15 @@ export class StaticDataSource extends LocatrixDataSource {
       `standouts/${countryCode}/${level}.json`,
       PREVIOUS_VERSION.newKind,
     );
+  }
+
+  override gapsSeriesIndex(countryCode: string): Observable<GapsSeriesIndex> {
+    return this.get<GapsSeriesIndex>(`gaps/${countryCode}/index.json`, PREVIOUS_VERSION.newKind);
+  }
+
+  /** The hash in the query keeps a browser cache from mixing two builds' files. */
+  override gapsSeries(file: GapsSeriesFile): Observable<GapsSeriesArtifact> {
+    return this.get<GapsSeriesArtifact>(`${file.path}?v=${file.hash}`, PREVIOUS_VERSION.newKind);
   }
 
   artifactUrl(relativePath: string): string {
@@ -432,6 +451,16 @@ export class StaticDataSource extends LocatrixDataSource {
         c.timetable
           ? this.get<TimetableArtifact>(c.timetable, PREVIOUS_VERSION.own)
           : throwError(() => new Error(`No timetable published for ${countryCode}`)),
+      ),
+    );
+  }
+
+  override timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {
+    return this.country(countryCode).pipe(
+      switchMap((c) =>
+        c.timetableStops
+          ? this.get<TimetableStopsArtifact>(c.timetableStops, PREVIOUS_VERSION.newKind)
+          : throwError(() => new Error(`No timetable stops published for ${countryCode}`)),
       ),
     );
   }

@@ -59,7 +59,12 @@ describe('PlaceStandoutsComponent', () => {
     );
     expect(items[0].textContent).toContain('42');
     expect(items[0].textContent).toContain('100');
-    expect(items[0].textContent).toContain('55.6');
+    expect(items[0].textContent).toContain('56');
+    // A direction: the rank is the share of places it does better than; no direction: a value percentile.
+    expect(items[0].textContent).toContain('Ranks above (% of places)');
+    expect(items[0].textContent).not.toContain('Rank (0–100)');
+    expect(items[1].textContent).toContain('Value percentile (0 = lowest)');
+    expect(items[1].textContent).not.toContain('Ranks above');
     expect(items[0].textContent).toContain('+2.41');
     expect(items[0].querySelector('[data-testid="value-details"]')).not.toBeNull();
     // Schools has no direction (below, never worse) and no value in North's file (no details button).

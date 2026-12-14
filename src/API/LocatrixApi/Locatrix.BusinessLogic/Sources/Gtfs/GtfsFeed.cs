@@ -27,6 +27,7 @@ public sealed record GtfsStopService(
 /// <param name="TripsNoDay">Trips whose service runs on no date of the calendar: not counted.</param>
 /// <param name="StopTimesUnknown">Rows of <c>stop_times.txt</c> naming a trip or stop the feed does not define: not counted.</param>
 /// <param name="StopsWithoutPosition">Served stops without usable coordinates: not placed, not counted.</param>
+/// <param name="Clipped">The feed's whole calendar when it is over ten years and only a window of it was read (<see cref="GtfsCalendarSpan"/>); else null.</param>
 public sealed record GtfsFeedService(
     DateOnly From,
     DateOnly To,
@@ -39,7 +40,39 @@ public sealed record GtfsFeedService(
     int TripsNoDay,
     int StopTimesRead,
     int StopTimesUnknown,
-    IReadOnlyList<string> StopsWithoutPosition);
+    IReadOnlyList<string> StopsWithoutPosition,
+    GtfsCalendarSpan? Clipped = null);
+
+/// <summary>
+/// The dates of a feed's calendar that are read (<see cref="From"/>–<see cref="To"/>) and the feed's whole calendar, the
+/// earliest to the latest date of <c>calendar.txt</c> and <c>calendar_dates.txt</c> (<see cref="FeedFrom"/>–<see cref="FeedTo"/>).
+/// They are the same unless the calendar is over <see cref="GtfsFeed.MaxCalendarYears"/> years (Ploiești's runs to
+/// 2080): then the window starts at the build date (the feed's start when that is later) and ends where the dated
+/// service with the most trips ends (<see cref="MainService"/>, <see cref="MainTrips"/>), among those that end within ten
+/// years of the start (open-ended services repeat the same weeks); one year after the start when every service is
+/// open-ended (<see cref="AllOpenEnded"/>).
+/// </summary>
+public sealed record GtfsCalendarSpan(DateOnly From, DateOnly To, DateOnly FeedFrom, DateOnly FeedTo, string? MainService = null, int MainTrips = 0)
+{
+    /// <summary>The issue code of a clipped calendar (information: the rule is the owner's, plan 2026-12-14 question 9).</summary>
+    public const string IssueCode = "gtfs.calendar-clipped";
+
+    /// <summary>Whether only part of the feed's calendar is read.</summary>
+    public bool IsClipped => From != FeedFrom || To != FeedTo;
+
+    /// <summary>A clipped calendar whose every service runs past ten years: read for one year.</summary>
+    public bool AllOpenEnded => IsClipped && MainService is null;
+
+    /// <summary>Why the window ends where it does, as the message and the feed's note say it.</summary>
+    public string Why => AllOpenEnded
+        ? string.Create(CultureInfo.InvariantCulture, $"one year, as every service runs past {GtfsFeed.MaxCalendarYears} years")
+        : string.Create(CultureInfo.InvariantCulture,
+            $"to the end of the dated service with the most trips among those that end within {GtfsFeed.MaxCalendarYears} years ({MainService}, {MainTrips:N0} trips), as the open-ended ones repeat the same weeks");
+
+    /// <summary>The build-report message of a clipped calendar, naming the feed.</summary>
+    public string Message(string feed) => string.Create(CultureInfo.InvariantCulture,
+        $"{feed}: the feed's calendar runs from {FeedFrom:yyyy-MM-dd} to {FeedTo:yyyy-MM-dd}, over {GtfsFeed.MaxCalendarYears} years; it is averaged from {From:yyyy-MM-dd} (the build date, or the feed's start if later) to {To:yyyy-MM-dd}: {Why}. Trips that run only outside them are left out.");
+}
 
 /// <summary>
 /// Reads a static GTFS zip (https://gtfs.org/documentation/schedule/reference/) in one pass per file: <c>stops</c>,
@@ -49,16 +82,20 @@ public sealed record GtfsFeedService(
 /// </summary>
 public static class GtfsFeed
 {
+    /// <summary>The longest calendar read whole (a longer one is read for this many years, <see cref="Span"/>).</summary>
+    public const int MaxCalendarYears = 10;
+
     /// <summary>
     /// The served stops of a feed with their average weekday departures. The calendar is the span from the earliest to the
-    /// latest date of <c>calendar.txt</c> and <c>calendar_dates.txt</c>. A trip's weekday share is the number of
+    /// latest date of <c>calendar.txt</c> and <c>calendar_dates.txt</c>, at most its first ten years from
+    /// <paramref name="buildDate"/> (<see cref="Span"/>). A trip's weekday share is the number of
     /// Monday–Friday dates of that span on which its service runs (the weekday flags between <c>start_date</c> and
     /// <c>end_date</c>, then <c>calendar_dates</c>: type 1 adds a date, type 2 removes it) divided by the number of
     /// Monday–Friday dates of the span. A stop's departures per weekday is the sum of the shares of the trips that leave
     /// it: every call of a trip except its last one (by <c>stop_sequence</c>), and not where <c>pickup_type</c> is 1
     /// (no pick-up).
     /// </summary>
-    public static GtfsFeedService Read(Stream zip)
+    public static GtfsFeedService Read(Stream zip, DateOnly buildDate)
     {
         ArgumentNullException.ThrowIfNull(zip);
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
@@ -93,7 +130,8 @@ public static class GtfsFeed
             throw new InvalidDataException("The feed has neither calendar.txt nor calendar_dates.txt rows: no service day is known.");
         }
 
-        var (from, to) = Span(calendars, exceptions);
+        var span = Span(calendars, exceptions, buildDate, () => TripsPerService(archive));
+        var (from, to) = (span.From, span.To);
         var weekdays = Dates(from, to).Where(IsWeekday).ToList();
         var services = new Dictionary<string, (double Share, bool RunsAtAll)>(StringComparer.Ordinal);
         foreach (var serviceId in calendars.Select(c => c.ServiceId).Concat(exceptions.Keys).Distinct(StringComparer.Ordinal))
@@ -201,7 +239,8 @@ public static class GtfsFeed
         }
 
         return new GtfsFeedService(
-            from, to, weekdays.Count, result, routes.Count, tripsRead, trips.Count, withoutService, noDay, stopTimes, unknown, withoutPosition);
+            from, to, weekdays.Count, result, routes.Count, tripsRead, trips.Count, withoutService, noDay, stopTimes, unknown, withoutPosition,
+            span.IsClipped ? span : null);
     }
 
     /// <summary>One feed's stop as read: the key it is counted under (its parent station, if any) and its position.</summary>
@@ -274,17 +313,47 @@ public static class GtfsFeed
         return byService;
     }
 
-    internal static (DateOnly From, DateOnly To) Span(List<CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions)
+    /// <summary>
+    /// The dates of the calendar to read: the earliest to the latest date of both calendar files, or, when they are more
+    /// than ten years apart (366 × 10 days), a window from <paramref name="buildDate"/> (from the feed's first date when that
+    /// is later; from its last date when the build is after it, so an expired feed stays expired). It ends where the service
+    /// with the most trips (<paramref name="tripsPerService"/>, read only then) ends, among the services whose end (last
+    /// <c>end_date</c> or added date) is on or after the start and before ten years from it (a tie: the later end); one year
+    /// after the start when there is none; at the feed's last date at most.
+    /// </summary>
+    internal static GtfsCalendarSpan Span(
+        IReadOnlyList<CalendarRow> calendars, IReadOnlyDictionary<string, List<(DateOnly Date, bool Added)>> exceptions, DateOnly buildDate,
+        Func<IReadOnlyDictionary<string, int>> tripsPerService)
     {
+        ArgumentNullException.ThrowIfNull(calendars);
+        ArgumentNullException.ThrowIfNull(exceptions);
+        ArgumentNullException.ThrowIfNull(tripsPerService);
         var dates = calendars.SelectMany(c => new[] { c.Start, c.End }).Concat(exceptions.Values.SelectMany(l => l.Select(e => e.Date))).ToList();
         var (from, to) = (dates.Min(), dates.Max());
-        if (to.DayNumber - from.DayNumber > 366 * 10)
+        if (to.DayNumber - from.DayNumber <= 366 * MaxCalendarYears)
         {
-            throw new InvalidDataException($"The calendar spans {from:yyyy-MM-dd} to {to:yyyy-MM-dd}, more than ten years: not a timetable to average.");
+            return new GtfsCalendarSpan(from, to, from, to);
         }
 
-        return (from, to);
+        var start = buildDate < from ? from : buildDate > to ? to : buildDate;
+        var limit = start.AddYears(MaxCalendarYears);
+        var trips = tripsPerService();
+        var main = calendars.Select(c => (c.ServiceId, Date: c.End))
+            .Concat(exceptions.SelectMany(e => e.Value.Where(x => x.Added).Select(x => (ServiceId: e.Key, x.Date))))
+            .GroupBy(e => e.ServiceId, StringComparer.Ordinal)
+            .Select(g => (Service: g.Key, End: g.Max(e => e.Date), Trips: trips.GetValueOrDefault(g.Key)))
+            .Where(s => s.End >= start && s.End < limit)
+            .OrderByDescending(s => s.Trips).ThenByDescending(s => s.End).ThenBy(s => s.Service, StringComparer.Ordinal)
+            .Select(s => ((string Service, DateOnly End, int Trips)?)s)
+            .FirstOrDefault();
+        var end = main?.End ?? start.AddYears(1).AddDays(-1);
+        return new GtfsCalendarSpan(start, end < to ? end : to, from, to, main?.Service, main?.Trips ?? 0);
     }
+
+    /// <summary>The rows of <c>trips.txt</c> per <c>service_id</c> (for <see cref="Span"/>).</summary>
+    internal static Dictionary<string, int> TripsPerService(ZipArchive archive) =>
+        Rows(archive, "trips.txt", isRequired: true, "service_id").GroupBy(r => r["service_id"], StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
     internal static HashSet<DateOnly> ServiceDates(
         string serviceId, List<CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions, DateOnly from, DateOnly to)

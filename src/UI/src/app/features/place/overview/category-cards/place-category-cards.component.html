@@ -1,0 +1,121 @@
+<section aria-labelledby="place-overview-categories" class="categories">
+  <h2 id="place-overview-categories">
+    <lx-icon class="lx-head-icon" name="category" /><ng-container
+      i18n="
+        Heading of the cards of a place's key values by category on its
+        overview@@placeOverview.card.heading"
+    >
+      Key values by category
+    </ng-container>
+  </h2>
+  <div class="cards lx-stagger">
+    @for (h of highlights(); track h.id; let i = $index) {
+      <article
+        class="card lx-card lx-hover-lift"
+        [style.--lx-i]="i"
+        [attr.aria-labelledby]="'place-overview-card-' + h.id"
+      >
+        <header>
+          <a class="card-title" [routerLink]="['/categories', h.id]" lxMorph="h3">
+            <span class="badge"><lx-icon [name]="h.icon" [size]="18" /></span>
+            <h3 [id]="'place-overview-card-' + h.id">{{ h.name }}</h3>
+            <lx-icon class="arrow" name="arrow_forward" [size]="18" />
+          </a>
+        </header>
+        @if (h.metrics.length > 0) {
+          <ul class="metrics">
+            @for (m of h.metrics; track m.row.indicator.id) {
+              <li class="metric">
+                <a
+                  class="metric-name"
+                  [routerLink]="m.indicatorLink.commands"
+                  [fragment]="m.indicatorLink.fragment"
+                  >{{ m.row.indicator.name }}</a
+                >
+                <div class="metric-main">
+                  <span class="metric-value">
+                    @if (m.explore; as q) {
+                      <a class="lx-num" routerLink="/explore" [queryParams]="q">{{ m.value }}</a>
+                    } @else {
+                      <span class="lx-num">{{ m.value }}</span>
+                    }
+                    @if (m.flag; as flag) {
+                      <lx-value-flag [flag]="flag" />
+                    }
+                    <span class="period">{{ m.period }}</span>
+                  </span>
+                  @if (m.row.series.length > 1) {
+                    <lx-sparkline
+                      [points]="m.row.series"
+                      [dataset]="m.row.dataset"
+                      [unit]="m.row.indicator.unit"
+                      [decimals]="m.row.indicator.decimals"
+                      [width]="88"
+                      [height]="28"
+                    />
+                  }
+                </div>
+                @if (m.meter !== null) {
+                  <div class="meter" aria-hidden="true">
+                    <span class="meter-fill" [style.transform]="'scaleX(' + m.meter + ')'"></span>
+                  </div>
+                }
+                @if (m.comparison; as c) {
+                  <span class="comparison" [class]="c.tone">
+                    @if (c.icon) {
+                      <lx-icon [name]="c.icon" [size]="14" />
+                    }
+                    {{ c.text }}
+                  </span>
+                } @else if (m.percentile) {
+                  <span class="comparison lx-muted">{{ m.percentile }}</span>
+                }
+                @if (hasMap() && m.explore) {
+                  <button
+                    type="button"
+                    class="map-it"
+                    [attr.aria-pressed]="mapKey() === m.row.dataset.id + '/' + m.row.indicator.id"
+                    (click)="showOnMap(m)"
+                  >
+                    <lx-icon name="map" [size]="14" />
+                    <ng-container
+                      i18n="
+                        Button under a key value on a place's overview that colours the map above
+                        with it@@placeOverview.card.mapIt"
+                      >Map it</ng-container
+                    >
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p
+            class="lx-muted small"
+            i18n="
+              A category card on a place's overview with no value that can be
+              ranked@@placeOverview.card.none"
+          >
+            No ranked value here; the tab lists every value.
+          </p>
+        }
+        <a
+          class="card-foot"
+          [routerLink]="[]"
+          [queryParams]="{ tab: tabQuery(h.id) }"
+          queryParamsHandling="merge"
+          >{{ countValues(h.valueCount) }}
+          <lx-icon class="lx-nudge" name="chevron_right" [size]="16" />
+        </a>
+      </article>
+    }
+  </div>
+  <p
+    class="lx-muted small how"
+    i18n="How a place's overview picks the key values it shows@@placeOverview.card.how"
+  >
+    Up to three values per category, one per dataset: a population first, then values with a better
+    side, rates and shares, and long, recent series. Each category’s tab lists every value with its
+    sources.
+  </p>
+</section>

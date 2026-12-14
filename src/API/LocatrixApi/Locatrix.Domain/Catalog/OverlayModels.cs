@@ -15,6 +15,12 @@ namespace Locatrix.Domain.Catalog;
 /// The ids the overlay was published under before (ADR-0063: <c>earthquakes</c> before <c>ro-earthquakes</c>): links
 /// naming one still open it, the web app rewriting them to <paramref name="Id"/>. Null (omitted) when it has none.
 /// </param>
+/// <param name="ByteSize">
+/// The size in bytes of <paramref name="Path"/> as published (uncompressed; a server may send it gzipped): the file the
+/// web app loads whole when the overlay is switched on without tiles, listed in "Points nearby" or downloaded. A tiled
+/// overlay is drawn from <see cref="OverlayTiles"/> instead (its own <see cref="OverlayTiles.ByteSize"/>). Measured when
+/// the file is written, or by the catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.
+/// </param>
 public sealed record OverlayInfo(
     string Id,
     string Title,
@@ -34,7 +40,8 @@ public sealed record OverlayInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTiles? Tiles = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTime? Time = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ByteSize = null);
 
 /// <summary>
 /// An overlay shown one period at a time (ADR-0045): <paramref name="Property"/> is one of its <c>date</c> properties;
@@ -54,7 +61,13 @@ public static class OverlayTimeResolution
 /// A PMTiles archive of the overlay's features (ADR-0016), drawn instead of the GeoJSON file. Tiles hold one MVT
 /// layer named <paramref name="Layer"/> with <c>id</c>, <c>name</c> and the declared properties that have a value.
 /// </summary>
-public sealed record OverlayTiles(string Path, string Layer, int MinZoom, int MaxZoom);
+/// <param name="ByteSize">
+/// The archive's size in bytes as published: the most a reader can fetch, since the map reads only the tiles in view
+/// (HTTP Range requests). Measured as for <see cref="OverlayInfo.ByteSize"/>; absent in older catalogs.
+/// </param>
+public sealed record OverlayTiles(
+    string Path, string Layer, int MinZoom, int MaxZoom,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ByteSize = null);
 
 /// <param name="Kind">One of <see cref="OverlayPropertyKind"/> values.</param>
 /// <param name="Bands">

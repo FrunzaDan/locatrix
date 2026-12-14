@@ -46,7 +46,7 @@ public partial class StepKeepTests
 
         // Every published file has the same bytes, the catalog (its time included) and the changelog too; only the report differs.
         Assert.Equal(first.Keys.Order(StringComparer.Ordinal), store.Files.Keys.Order(StringComparer.Ordinal));
-        Assert.All(first.Where(f => f.Key != "build-report.json"), f => Assert.Equal(f.Value, store.Files[f.Key]));
+        Assert.All(first.Where(f => !IsReport(f.Key)), f => Assert.Equal(f.Value, store.Files[f.Key]));
     }
 
     [Fact]
@@ -239,7 +239,7 @@ public partial class StepKeepTests
         }
 
         Assert.Equal(first.Keys.Order(StringComparer.Ordinal), store.Files.Keys.Order(StringComparer.Ordinal));
-        Assert.All(first.Where(f => f.Key != "build-report.json"), f => Assert.Equal(f.Value, store.Files[f.Key]));
+        Assert.All(first.Where(f => !IsReport(f.Key)), f => Assert.Equal(f.Value, store.Files[f.Key]));
 
         // The issue is replaced, not repeated, by the next build; a later date clears nothing it should not.
         await Runner(raw, store, [people, flood], [ratio], new FixedClock(Day)).RunAsync(new PipelineOptions(null), ct);
@@ -373,9 +373,12 @@ public partial class StepKeepTests
             CountryPacks.StandardCountryInfo(this, geography, boundaries);
     }
 
-    private sealed class Squares : IBoundarySource
+    /// <summary>One square per province, moved up by <paramref name="shift"/>; counts its builds.</summary>
+    private sealed class Squares(double shift = 0) : IBoundarySource
     {
         private static readonly GeometryFactory Factory = new();
+
+        public int Builds { get; private set; }
 
         public string Level => GeoLevels.Nuts3;
 
@@ -383,7 +386,8 @@ public partial class StepKeepTests
 
         public Task<BoundaryArtifact> BuildAsync(GeographyReference geography, IssueLog issues, CancellationToken ct)
         {
-            var places = geography.AtLevel(GeoLevels.Nuts3).Select((e, i) => (e, (Geometry)Factory.ToGeometry(new Envelope(i, i + 1, 0, 1)))).ToList();
+            Builds++;
+            var places = geography.AtLevel(GeoLevels.Nuts3).Select((e, i) => (e, (Geometry)Factory.ToGeometry(new Envelope(i, i + 1, shift, shift + 1)))).ToList();
             return Task.FromResult(new BoundaryArtifact(GeoLevels.Nuts3, BoundaryGeoJson.Write(places), BoundaryGeoJson.Bbox(new Envelope(0, 2, 0, 1)),
                 places.Count, "test://XF/boundaries", "xf-survey", BoundaryTiling.Build(GeoLevels.Nuts3, "Provinces", places, 0, 2, 2, "Source: XF survey")));
         }
@@ -493,4 +497,8 @@ public partial class StepKeepTests
         public Task<byte[]> ReadRangeAsync(string url, long offset, int length, string? expectedETag, CancellationToken ct) =>
             throw new NotSupportedException();
     }
+
+    /// <summary>The build report and the issue files of its steps with many issues: written anew by every build.</summary>
+    private static bool IsReport(string path) =>
+        path == "build-report.json" || path.StartsWith(PublishedBuildIssues.Folder + "/", StringComparison.Ordinal);
 }

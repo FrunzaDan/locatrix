@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -138,6 +138,20 @@ export interface BuildRun {
   readonly notRebuilt?: readonly string[];
 }
 
+/**
+ * `build-report/<step id>.json`: every issue of one step that reported many (BuildStepResult.IssuesFile), in the
+ * order the step reported them.
+ */
+export interface BuildStepIssues {
+  /** The contract's version (ContractVersion.Current). */
+  readonly schemaVersion: SchemaVersion;
+  /** The step's id. */
+  readonly id: string;
+  /** The report's BuildReport.GeneratedAt: the file belongs to that report. */
+  readonly generatedAt: string;
+  readonly issues: readonly BuildIssue[];
+}
+
 /** Outcome of one pipeline step (a dataset build, geography, or boundaries). */
 export interface BuildStepResult {
   readonly id: string;
@@ -165,6 +179,15 @@ export interface BuildStepResult {
   readonly keptSince?: string;
   /** The last `build --changed` check of this step: when, what each source said, and whether it ran. */
   readonly freshness?: StepFreshness;
+  /**
+   * Set in the published report when the step reported many issues (ADR-0038, 2026-12-14 amendment on the report's
+   * size): the file that lists them all, a BuildStepIssues (`build-report/<id>.json`, relative to the data folder).
+   * BuildStepResult.Issues is then empty and BuildStepResult.IssueCounts counts them; the pipeline puts them back
+   * when it reads the report. Absent when the issues are listed here.
+   */
+  readonly issuesFile?: string;
+  /** With BuildStepResult.IssuesFile: how many issues of each severity and code it lists, errors first. */
+  readonly issueCounts?: readonly IssueCount[];
 }
 
 /** A calendar date, `yyyy-MM-dd`. */
@@ -312,6 +335,12 @@ export interface ChangelogEntry {
    * from its version (the day its current content was first published), not from a record of when it was added.
    */
   readonly seeded?: boolean;
+  /**
+   * The id the entry was written under when the dataset or overlay has since been renamed (ADR-0063): Id is then its
+   * current id, rewritten by a later build from the catalog's `formerIds`, so the entry links to what is published.
+   * Absent when the entry was written under the current id.
+   */
+  readonly formerId?: string;
 }
 
 /** What a changelog entry is about. */
@@ -678,6 +707,12 @@ export interface CountryInfo {
    * when none is published (an additive optional member, ADR-0070).
    */
   readonly searchIndex?: string;
+  /**
+   * Path of the country's `timetable-stops/<CC>.json`: which places, at every level, hold a stop of the published
+   * rail timetable or city transit feeds (TimetableStopsArtifact); absent when none is published (an additive
+   * optional member, ADR-0070).
+   */
+  readonly timetableStops?: string;
 }
 
 export interface CreditContent {
@@ -819,12 +854,118 @@ export interface GapsExample {
   readonly caveats?: readonly string[];
 }
 
+/** A fifth of the places: how many, and their values' mean and median. */
+export interface GapsFifth {
+  readonly count: number;
+  readonly mean: number;
+  readonly median: number;
+}
+
 /**
  * The measures a GapsExample may draw over time (the web app's `gapmeasure`). `gini`: The Gini coefficient. `cv`: The
  * coefficient of variation. `ratio`: The top fifth's mean ÷ the bottom fifth's. `gap`: The top fifth's mean − the
  * bottom fifth's. `sd`: The standard deviation.
  */
 export type GapsMeasure = 'gini' | 'cv' | 'ratio' | 'gap' | 'sd';
+
+/** The spread of one period's values over the places of the level (coverage gaps left out). */
+export interface GapsPeriod {
+  readonly period: Period;
+  /** Places with a value. */
+  readonly n: number;
+  /** The places' mean; absent with no place. */
+  readonly mean?: number;
+  /** The population standard deviation (divides by n); absent with no place. */
+  readonly sd?: number;
+  /** Gini of the values; absent under 2 places, with a value below 0 or a sum of 0. */
+  readonly gini?: number;
+  /** The bottom fifth by value (⌊n/5⌋ places, ties by id); absent under 5 places. */
+  readonly bottom?: GapsFifth;
+  /** The top fifth; absent under 5 places. */
+  readonly top?: GapsFifth;
+  /** Values below 0; absent when none. */
+  readonly negatives?: number;
+  /**
+   * The first flag code (ordinal order) of the period's values, coverage gaps included, that the catalog marks as a
+   * series break; absent when none.
+   */
+  readonly breakFlag?: string;
+}
+
+/**
+ * `gaps/<CC>/<level>/<dataset id>.json`: for every ranked indicator of a dataset (not sensitive, not categorical,
+ * ADR-0048) and every period it has at the level, the spread of the places' values, each place counted once, computed
+ * as the web app's Gaps tab computes it (`shared/analytics/inequality.ts`; a shared fixture pins both). Values the
+ * catalog flags as coverage gaps are left out (ADR-0027). Measures that need a ratio basis (the coefficient of
+ * variation, the ratio of the fifths) are left to the reader, which knows the indicator's basis; Gini is given
+ * wherever it is defined. No generation time, so an unchanged file keeps its bytes and hash.
+ */
+export interface GapsSeriesArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country. */
+  readonly level: GeoLevel;
+  readonly datasetId: string;
+  /** The dataset version the measures were computed from. */
+  readonly datasetVersion: Version;
+  /** The dataset's ranked indicators with a period at the level, by id. */
+  readonly indicators: readonly GapsSeriesIndicator[];
+  /** The dataset's sources (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** One dataset's measures at one level. */
+export interface GapsSeriesFile {
+  readonly datasetId: string;
+  /**
+   * The dataset version the measures were computed from; a reader uses the file only when the catalog's version is
+   * the same.
+   */
+  readonly datasetVersion: Version;
+  readonly level: GeoLevel;
+  /** The file's path, relative to the data root: `gaps/<CC>/<level>/<dataset id>.json`. */
+  readonly path: string;
+  /**
+   * The first 8 hex characters of the SHA-256 of the file's bytes: a reader appends it to the path so a changed file
+   * is fetched anew.
+   */
+  readonly hash: string;
+  /** Indicators in the file. */
+  readonly indicators: number;
+}
+
+/**
+ * `gaps/<CC>/index.json` (wave F3, plan question 4): which datasets have their Gaps measures over time published, one
+ * file per dataset and level. Only datasets published per year are listed (ADR-0009): the Analytics "Gaps" tab reads
+ * a listed file for its line over time instead of every yearly file, and still loads the observations of the period
+ * it shows. A dataset or level not listed, or listed for another dataset version, is read as before. New in contract
+ * 4 as an additive kind (ADR-0070): absent means none.
+ */
+export interface GapsSeriesIndex {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** The fewest places a level has to be listed (as the tab's fifths need). */
+  readonly minPlaces: number;
+  /** Every file, by dataset id then level. */
+  readonly files: readonly GapsSeriesFile[];
+}
+
+/** One indicator's measures, period by period. */
+export interface GapsSeriesIndicator {
+  readonly indicatorId: string;
+  /** Every period the dataset lists for the indicator at the level, earliest first. */
+  readonly periods: readonly GapsPeriod[];
+  /** Places with a coverage-gap value (ADR-0027) at one period at least, counted once; absent when none. */
+  readonly gapPlaces?: number;
+  /**
+   * The coverage-gap flag codes those values carry (the catalog's labels say what they mean), sorted; absent when
+   * none.
+   */
+  readonly gapFlags?: readonly string[];
+}
 
 /**
  * One code of a place in a named scheme (ADR-0063): `{"scheme": "nuts", "value": "RO121"}`. A place's codes are
@@ -862,6 +1003,11 @@ export interface GeoEntity {
    * former id is never the id of another entity.
    */
   readonly formerIds?: readonly string[];
+  /**
+   * Ids of coarser places that wholly contain this one besides ParentId (a county: its NUTS 2 region); null when
+   * none. Set by the country's geography code, so apps never derive it from ids.
+   */
+  readonly memberOf?: readonly string[];
 }
 
 /**
@@ -1088,6 +1234,14 @@ export interface InputFile {
   readonly url: string;
   readonly sha256: string;
   readonly body?: string;
+}
+
+export interface IssueCount {
+  /** IssueSeverity. */
+  readonly severity: IssueSeverity;
+  readonly code: string;
+  /** How many issues of the step have this severity and code. */
+  readonly count: number;
 }
 
 export type IssueSeverity = 'info' | 'warning' | 'error';
@@ -1478,6 +1632,12 @@ export interface ObservationsYearPart {
   readonly rows: readonly ObservationRow[];
 }
 
+/** A published file of a step (relative to the data folder, '/') and its SHA-256 as published. */
+export interface OutputFile {
+  readonly path: string;
+  readonly sha256: string;
+}
+
 export interface OverlayCategory {
   readonly value: string;
   readonly label: string;
@@ -1566,6 +1726,13 @@ export interface OverlayInfo {
    * one still open it, the web app rewriting them to Id. Null (omitted) when it has none.
    */
   readonly formerIds?: readonly string[];
+  /**
+   * The size in bytes of Path as published (uncompressed; a server may send it gzipped): the file the web app loads
+   * whole when the overlay is switched on without tiles, listed in "Points nearby" or downloaded. A tiled overlay is
+   * drawn from OverlayTiles instead (its own OverlayTiles.ByteSize). Measured when the file is written, or by the
+   * catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.
+   */
+  readonly byteSize?: number;
 }
 
 export interface OverlayProperty {
@@ -1617,6 +1784,11 @@ export interface OverlayTiles {
   readonly layer: string;
   readonly minZoom: number;
   readonly maxZoom: number;
+  /**
+   * The archive's size in bytes as published: the most a reader can fetch, since the map reads only the tiles in view
+   * (HTTP Range requests). Measured as for OverlayInfo.ByteSize; absent in older catalogs.
+   */
+  readonly byteSize?: number;
 }
 
 /**
@@ -2128,6 +2300,11 @@ export interface StepInputFiles {
   readonly hash: string;
   /** The source files the step read: source, URL, request body and SHA-256 as cached. */
   readonly files: readonly InputFile[];
+  /**
+   * The files the step published with their SHA-256 (StepInputs.Outputs, ADR-0038 2026-12-14 amendment); absent in
+   * sidecars written before it.
+   */
+  readonly outputs?: readonly OutputFile[];
 }
 
 export interface StepInputs {
@@ -2158,6 +2335,13 @@ export interface StepInputs {
    * boundaries).
    */
   readonly other?: Readonly<Record<string, string>>;
+  /**
+   * The files the step published (its observations file, yearly files and records, an overlay's files, every place
+   * file), each with its SHA-256 as published (ADR-0038, 2026-12-14 amendment): a kept step's check re-hashes them
+   * and the step runs when one is missing or differs. Not part of StepInputs.Hash. Like StepInputs.Files, written to
+   * `build-inputs.json` and absent in the report; absent for steps recorded before the amendment.
+   */
+  readonly outputs?: readonly OutputFile[];
 }
 
 export interface StepSources {
@@ -2253,6 +2437,47 @@ export interface TimetableStop {
   readonly arrival?: number;
   /** The same for its departure; null at its last stop. */
   readonly departure?: number;
+}
+
+/** One level's places that hold a stop, sorted by id. */
+export interface TimetableStopLevel {
+  /** The level id ("lau", "county"). */
+  readonly level: string;
+  readonly places: readonly TimetableStopPlace[];
+}
+
+/** A place with at least one stop. */
+export interface TimetableStopPlace {
+  /** The place's id. */
+  readonly id: string;
+  /** How many stations of the rail timetable lie in it (0 when none). */
+  readonly rail: number;
+  /** How many stops of the city transit feeds lie in it (0 when none); a stop two feeds share counts twice. */
+  readonly transit: number;
+}
+
+/**
+ * `timetable-stops/<CC>.json`: which places hold a stop of the published timetables, so the web app offers "Show
+ * departures" only where a stop exists. Read from the published files, never from a source: the rail stations of
+ * `timetables/<CC>.json` (ADR-0051) by the place the timetable gives them, the stops of every city transit feed of
+ * `transit/<CC>/` (ADR-0074) by the lowest-level place their position lies in. A place at a higher level holds a stop
+ * when any place below it does. Places without a stop are not listed; stops in no place (abroad, at sea) are counted
+ * in the build report, never spread.
+ */
+export interface TimetableStopsArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** The version of the rail timetable read; absent when none is published. */
+  readonly timetable?: string;
+  /** The version of the city transit index read; absent when none is published. */
+  readonly transit?: string;
+  /** Every level of the country, from the lowest, with its places that hold a stop. */
+  readonly levels: readonly TimetableStopLevel[];
+  /** The credits (ADR-0025) of the files read: the timetable's and the transit index's sources. */
+  readonly credits: ArtifactCredits;
 }
 
 /** One train of the timetable. */
@@ -2426,7 +2651,11 @@ export interface TwinPlace {
  * density, wealth and a few more published indicators), each at its period nearest the start year; each basis value
  * becomes a percentile rank among the level's places that have every basis value, and twins are the nearest places by
  * Euclidean distance over those ranks. A finding about places, never a verdict: no similarity percentage, no rank,
- * not coloured better or worse.
+ * not coloured better or worse. A level whose file would pass 100 kB (the municipalities) is split per parent
+ * (ADR-0070: optional members within contract v4): `twins/<CC>/<level>.json` is then an index with no
+ * TwinsArtifact.Places and the TwinsArtifact.Parts, one per parent; each part, `twins/<CC>/<level>/<parentId>.json`,
+ * holds the parent's places (TwinsArtifact.ParentId) and the start values of their twins under other parents
+ * (TwinsArtifact.Others). A reader loads the index, then the part of the place's parent.
  */
 export interface TwinsArtifact {
   readonly schemaVersion: SchemaVersion;
@@ -2441,12 +2670,47 @@ export interface TwinsArtifact {
   readonly toleranceYears: number;
   /** The basis indicators, in the order of every place's TwinPlace.Values, with the period used. */
   readonly basis: readonly TwinBasisIndicator[];
-  /** Places of the level missing at least one basis value: they have no twins and are not listed. */
+  /**
+   * Places of the level (in a part: of its parent) missing at least one basis value: they have no twins and are not
+   * listed.
+   */
   readonly placesWithout: number;
-  /** Every place with all basis values, by id. */
+  /** Every place with all basis values, by id (in a part: the parent's; in an index: none). */
   readonly places: readonly TwinPlace[];
   /** The sources of the basis indicators (ADR-0025). */
   readonly credits?: ArtifactCredits;
+  /** An index's parts, one per parent with a compared place, by parent id; absent in a whole file and in a part. */
+  readonly parts?: readonly TwinsPart[];
+  /** A part's parent: every place in TwinsArtifact.Places has it as its parent; absent otherwise. */
+  readonly parentId?: string;
+  /**
+   * A part's twins under another parent, with their start values, by id (a twin under the same parent is in
+   * TwinsArtifact.Places); absent otherwise.
+   */
+  readonly others?: readonly TwinStart[];
+}
+
+/** One part of a level's twins split per parent: the file holding the places under one parent. */
+export interface TwinsPart {
+  /** The parent's canonical id. */
+  readonly parentId: string;
+  /** The part's path, relative to the data root: `twins/<CC>/<level>/<parentId>.json`. */
+  readonly path: string;
+  /** How many places of the parent the part compares. */
+  readonly places: number;
+  /**
+   * The first 8 hex characters of the SHA-256 of the part's bytes: a reader appends it to the path so a changed part
+   * is fetched anew.
+   */
+  readonly hash: string;
+}
+
+/** A twin under another parent than the part's: its start values, as TwinPlace.Values gives them. */
+export interface TwinStart {
+  /** The twin's canonical id. */
+  readonly id: string;
+  /** Its value of each basis indicator at its period, as published, in the basis order. */
+  readonly values: readonly number[];
 }
 
 /**

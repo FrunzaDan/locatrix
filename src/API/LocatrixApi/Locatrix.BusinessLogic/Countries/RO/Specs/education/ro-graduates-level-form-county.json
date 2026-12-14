@@ -1,0 +1,496 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-graduates-level-form-county",
+  "title": {
+    "en": "Graduates by level and form of education per county",
+    "ro": "Absolvenți pe niveluri și forme de învățământ, pe județe"
+  },
+  "description": {
+    "en": "Number of graduates by level of education (pre-university, primary and lower secondary, upper secondary, post-secondary, university) crossed with form of education (full-time, evening, reduced attendance, distance), per county, development region and for the country, from 1990, at the end of the school or university year (INS).",
+    "ro": "Numărul absolvenților pe niveluri de învățământ (preuniversitar, primar și gimnazial, secundar ciclul 2, postliceal, universitar) încrucișat cu forme de învățământ (cu frecvență, seral, frecvență redusă, la distanță), pe județe, regiuni de dezvoltare și pe țară, din 1990, la sfârșitul anului școlar sau universitar (INS)."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "graduates",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "For the early years INS may give Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); that row is published for the București-Ilfov development region.",
+        "ro": "Pentru primii ani INS poate da municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acest rând este publicat pentru regiunea de dezvoltare București-Ilfov."
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Source: INS TEMPO, matrix SCL109B, the cross of its level and form dimensions for five levels. The level totals of all forms are in ro-graduates-county, the form totals of all levels in ro-graduates-form-county. The levels overlap (pre-university contains the primary, upper secondary and post-secondary rows), so they are never added together; the finer sub-levels of the matrix (each type of high school) are not crossed with forms.",
+      "ro": "Sursa: INS TEMPO, matricea SCL109B, încrucișarea dimensiunilor nivel și formă pentru cinci niveluri. Totalurile pe niveluri, pentru toate formele, sunt în ro-graduates-county, iar totalurile pe forme, pentru toate nivelurile, în ro-graduates-form-county. Nivelurile se suprapun (preuniversitarul cuprinde rândurile primar, secundar ciclul 2 și postliceal), deci nu se adună niciodată; subnivelurile mai fine ale matricei (fiecare tip de liceu) nu sunt încrucișate cu formele."
+    },
+    {
+      "en": "INS's year Y is the school or university year Y/Y+1 (INS: \"from the year 2011 (the university year 2011/2012)\"); graduates are counted at its end, after the autumn re-sit exams.",
+      "ro": "Anul Y al INS este anul școlar sau universitar Y/Y+1 (INS: „începând din anul 2011 (anul universitar 2011/2012)”); absolvenții sunt numărați la sfârșitul lui, după examenele de corigență."
+    },
+    {
+      "en": "Cells INS publishes no number for are left out, not written as zero: primary and lower secondary education has no distance-learning row, and university education has no values before 2014 (INS's series for it starts then).",
+      "ro": "Celulele pentru care INS nu publică un număr lipsesc, nu sunt scrise ca zero: învățământul primar și gimnazial nu are rând pentru învățământul la distanță, iar învățământul universitar nu are valori înainte de 2014 (seria INS începe atunci)."
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant preuniversitar",
+      "fixed": {
+        "Forme de invatamant": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)"
+      },
+      "id": "graduates_pre_university_full_time",
+      "name": {
+        "en": "Graduates: pre-university education, full-time",
+        "ro": "Absolvenți: învățământ preuniversitar, cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of pre-university education (primary to post-secondary) who studied in the full-time form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului preuniversitar (primar până la postliceal) care au studiat în forma „cu frecvență, program de zi”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant preuniversitar",
+      "fixed": {
+        "Forme de invatamant": "Invatamant seral/cu frecventa - program seral"
+      },
+      "id": "graduates_pre_university_evening",
+      "name": {
+        "en": "Graduates: pre-university education, evening courses",
+        "ro": "Absolvenți: învățământ preuniversitar, program seral"
+      },
+      "description": {
+        "en": "Graduates of pre-university education (primary to post-secondary) who studied in the evening courses form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului preuniversitar (primar până la postliceal) care au studiat în forma „program seral”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant preuniversitar",
+      "fixed": {
+        "Forme de invatamant": "Invatamant cu frecventa redusa"
+      },
+      "id": "graduates_pre_university_reduced_attendance",
+      "name": {
+        "en": "Graduates: pre-university education, reduced attendance",
+        "ro": "Absolvenți: învățământ preuniversitar, frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of pre-university education (primary to post-secondary) who studied in the reduced attendance form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului preuniversitar (primar până la postliceal) care au studiat în forma „frecvență redusă”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant preuniversitar",
+      "fixed": {
+        "Forme de invatamant": "Invatamant la distanta"
+      },
+      "id": "graduates_pre_university_distance",
+      "name": {
+        "en": "Graduates: pre-university education, distance learning",
+        "ro": "Absolvenți: învățământ preuniversitar, la distanță"
+      },
+      "description": {
+        "en": "Graduates of pre-university education (primary to post-secondary) who studied in the distance learning form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului preuniversitar (primar până la postliceal) care au studiat în forma „la distanță”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamant special)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)"
+      },
+      "id": "graduates_primary_lower_secondary_full_time",
+      "name": {
+        "en": "Graduates: primary and lower secondary, full-time",
+        "ro": "Absolvenți: primar și gimnazial, cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of primary and lower secondary education (special education included) who studied in the full-time form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului primar și gimnazial (cu învățământ special) care au studiat în forma „cu frecvență, program de zi”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamant special)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant seral/cu frecventa - program seral"
+      },
+      "id": "graduates_primary_lower_secondary_evening",
+      "name": {
+        "en": "Graduates: primary and lower secondary, evening courses",
+        "ro": "Absolvenți: primar și gimnazial, program seral"
+      },
+      "description": {
+        "en": "Graduates of primary and lower secondary education (special education included) who studied in the evening courses form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului primar și gimnazial (cu învățământ special) care au studiat în forma „program seral”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant primar si gimnazial (inclusiv invatamant special)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant cu frecventa redusa"
+      },
+      "id": "graduates_primary_lower_secondary_reduced_attendance",
+      "name": {
+        "en": "Graduates: primary and lower secondary, reduced attendance",
+        "ro": "Absolvenți: primar și gimnazial, frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of primary and lower secondary education (special education included) who studied in the reduced attendance form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului primar și gimnazial (cu învățământ special) care au studiat în forma „frecvență redusă”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant secundar ciclul 2 (liceal si profesional)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)"
+      },
+      "id": "graduates_upper_secondary_full_time",
+      "name": {
+        "en": "Graduates: upper secondary, full-time",
+        "ro": "Absolvenți: secundar ciclul 2, cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of upper secondary education (high school and vocational) who studied in the full-time form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului secundar ciclul 2 (liceal și profesional) care au studiat în forma „cu frecvență, program de zi”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant secundar ciclul 2 (liceal si profesional)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant seral/cu frecventa - program seral"
+      },
+      "id": "graduates_upper_secondary_evening",
+      "name": {
+        "en": "Graduates: upper secondary, evening courses",
+        "ro": "Absolvenți: secundar ciclul 2, program seral"
+      },
+      "description": {
+        "en": "Graduates of upper secondary education (high school and vocational) who studied in the evening courses form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului secundar ciclul 2 (liceal și profesional) care au studiat în forma „program seral”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant secundar ciclul 2 (liceal si profesional)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant cu frecventa redusa"
+      },
+      "id": "graduates_upper_secondary_reduced_attendance",
+      "name": {
+        "en": "Graduates: upper secondary, reduced attendance",
+        "ro": "Absolvenți: secundar ciclul 2, frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of upper secondary education (high school and vocational) who studied in the reduced attendance form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului secundar ciclul 2 (liceal și profesional) care au studiat în forma „frecvență redusă”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant secundar ciclul 2 (liceal si profesional)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant la distanta"
+      },
+      "id": "graduates_upper_secondary_distance",
+      "name": {
+        "en": "Graduates: upper secondary, distance learning",
+        "ro": "Absolvenți: secundar ciclul 2, la distanță"
+      },
+      "description": {
+        "en": "Graduates of upper secondary education (high school and vocational) who studied in the distance learning form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului secundar ciclul 2 (liceal și profesional) care au studiat în forma „la distanță”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant postliceal si de maistri",
+      "fixed": {
+        "Forme de invatamant": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)"
+      },
+      "id": "graduates_post_secondary_full_time",
+      "name": {
+        "en": "Graduates: post-secondary and foremen, full-time",
+        "ro": "Absolvenți: postliceal și de maiștri, cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of post-secondary and foremen schools who studied in the full-time form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului postliceal și de maiștri care au studiat în forma „cu frecvență, program de zi”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant postliceal si de maistri",
+      "fixed": {
+        "Forme de invatamant": "Invatamant seral/cu frecventa - program seral"
+      },
+      "id": "graduates_post_secondary_evening",
+      "name": {
+        "en": "Graduates: post-secondary and foremen, evening courses",
+        "ro": "Absolvenți: postliceal și de maiștri, program seral"
+      },
+      "description": {
+        "en": "Graduates of post-secondary and foremen schools who studied in the evening courses form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului postliceal și de maiștri care au studiat în forma „program seral”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant postliceal si de maistri",
+      "fixed": {
+        "Forme de invatamant": "Invatamant cu frecventa redusa"
+      },
+      "id": "graduates_post_secondary_reduced_attendance",
+      "name": {
+        "en": "Graduates: post-secondary and foremen, reduced attendance",
+        "ro": "Absolvenți: postliceal și de maiștri, frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of post-secondary and foremen schools who studied in the reduced attendance form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului postliceal și de maiștri care au studiat în forma „frecvență redusă”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant postliceal si de maistri",
+      "fixed": {
+        "Forme de invatamant": "Invatamant la distanta"
+      },
+      "id": "graduates_post_secondary_distance",
+      "name": {
+        "en": "Graduates: post-secondary and foremen, distance learning",
+        "ro": "Absolvenți: postliceal și de maiștri, la distanță"
+      },
+      "description": {
+        "en": "Graduates of post-secondary and foremen schools who studied in the distance learning form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului postliceal și de maiștri care au studiat în forma „la distanță”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant universitar - absolventi cu diploma (licenta, master, cursuri postuniversitare, doctorat si programe postdoctorale de cercetare avansata)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant de zi/Invatamant cu frecventa - program de zi/Invatamant cu frecventa (invatamant superior)"
+      },
+      "id": "graduates_university_full_time",
+      "name": {
+        "en": "Graduates: university, full-time",
+        "ro": "Absolvenți: universitar, cu frecvență, program de zi"
+      },
+      "description": {
+        "en": "Graduates of university education (graduates with a diploma: bachelor, master, postgraduate, doctorate) who studied in the full-time form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului universitar (absolvenți cu diplomă: licență, master, postuniversitar, doctorat) care au studiat în forma „cu frecvență, program de zi”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant universitar - absolventi cu diploma (licenta, master, cursuri postuniversitare, doctorat si programe postdoctorale de cercetare avansata)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant seral/cu frecventa - program seral"
+      },
+      "id": "graduates_university_evening",
+      "name": {
+        "en": "Graduates: university, evening courses",
+        "ro": "Absolvenți: universitar, program seral"
+      },
+      "description": {
+        "en": "Graduates of university education (graduates with a diploma: bachelor, master, postgraduate, doctorate) who studied in the evening courses form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului universitar (absolvenți cu diplomă: licență, master, postuniversitar, doctorat) care au studiat în forma „program seral”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant universitar - absolventi cu diploma (licenta, master, cursuri postuniversitare, doctorat si programe postdoctorale de cercetare avansata)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant cu frecventa redusa"
+      },
+      "id": "graduates_university_reduced_attendance",
+      "name": {
+        "en": "Graduates: university, reduced attendance",
+        "ro": "Absolvenți: universitar, frecvență redusă"
+      },
+      "description": {
+        "en": "Graduates of university education (graduates with a diploma: bachelor, master, postgraduate, doctorate) who studied in the reduced attendance form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului universitar (absolvenți cu diplomă: licență, master, postuniversitar, doctorat) care au studiat în forma „frecvență redusă”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "SCL109B",
+      "option": "Invatamant universitar - absolventi cu diploma (licenta, master, cursuri postuniversitare, doctorat si programe postdoctorale de cercetare avansata)",
+      "fixed": {
+        "Forme de invatamant": "Invatamant la distanta"
+      },
+      "id": "graduates_university_distance",
+      "name": {
+        "en": "Graduates: university, distance learning",
+        "ro": "Absolvenți: universitar, la distanță"
+      },
+      "description": {
+        "en": "Graduates of university education (graduates with a diploma: bachelor, master, postgraduate, doctorate) who studied in the distance learning form, at the end of the school or university year (INS). Counted where the school is; higher education by the location of the faculty. A cell INS publishes no number for (a form that does not exist at this level) has no value.",
+        "ro": "Absolvenții învățământului universitar (absolvenți cu diplomă: licență, master, postuniversitar, doctorat) care au studiat în forma „la distanță”, la sfârșitul anului școlar sau universitar (INS). Numărați unde se află școala; învățământul superior după localitatea facultății. O celulă pentru care INS nu publică un număr (o formă care nu există la acest nivel) nu are valoare."
+      },
+      "unit": {
+        "en": "graduates",
+        "ro": "absolvenți"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "graduates_pre_university_full_time"
+        ]
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8,
+        "indicators": [
+          "graduates_pre_university_full_time"
+        ]
+      }
+    ]
+  }
+}

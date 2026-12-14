@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -15,6 +16,7 @@ let nextId = 0;
 @Component({
   selector: 'lx-value-view-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [MatFormFieldModule, MatSelectModule],
   templateUrl: './value-view-control.component.html',
   styleUrl: './value-view-control.component.scss',

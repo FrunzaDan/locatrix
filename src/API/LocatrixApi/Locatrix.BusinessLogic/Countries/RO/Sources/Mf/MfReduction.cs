@@ -39,6 +39,28 @@ public sealed class MfYear
     /// <summary>Filers whose CAEN code names no CAEN Rev.2 section (their values count in no section).</summary>
     public long NoSection { get; set; }
 
+    /// <summary>
+    /// Years whose codes mix CAEN Rev.2 and Rev.3 (<see cref="CaenRev3"/>): per code as written and the sections it can
+    /// mean ("4791 GN"; "4689 " for none), filers, employees and net turnover of the filers counted in no section.
+    /// </summary>
+    public Dictionary<string, double[]> SectionLeftOut { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>Tallies a filer of a mixed-code year that counts in no section (<see cref="SectionLeftOut"/>).</summary>
+    public void LeaveOutOfSections(string caen, string sections, MfStatement statement)
+    {
+        ArgumentNullException.ThrowIfNull(caen);
+        ArgumentNullException.ThrowIfNull(statement);
+        var key = $"{caen.Trim()} {sections}";
+        if (!SectionLeftOut.TryGetValue(key, out var values))
+        {
+            SectionLeftOut[key] = values = new double[3];
+        }
+
+        values[0]++;
+        values[1] += statement.Values[(int)MfMeasure.Employees];
+        values[2] += statement.Values[(int)MfMeasure.NetTurnover];
+    }
+
     /// <summary>Adds a statement at a place (and its county and the country); <paramref name="section"/> -1 for none.</summary>
     public void Add(string? uat, string? county, string country, MfStatement statement, int section)
     {

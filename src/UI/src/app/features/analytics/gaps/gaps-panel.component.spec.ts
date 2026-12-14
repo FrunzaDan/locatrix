@@ -1,13 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { DatasetInfo } from '../../../interfaces/catalog';
 import { GeographyArtifact } from '../../../interfaces/geography';
 import { LinksArtifact } from '../../../interfaces/links';
-import { ObservationsArtifact } from '../../../interfaces/observations';
+import {
+  ObservationPart,
+  ObservationsArtifact,
+  ObservationsManifest,
+  ObservationsYearPart,
+} from '../../../interfaces/observations';
 import { GapsExample } from '../../../interfaces/content';
 import {
   FakeDataSource,
@@ -16,7 +21,12 @@ import {
   testCatalog,
   testDataset,
 } from '../../../testing/fake-data-source';
-import { PeriodSpread } from '../../../shared/analytics/inequality';
+import {
+  GapsSeriesArtifact,
+  GapsSeriesFile,
+  GapsSeriesIndex,
+} from '../../../interfaces/gaps-series';
+import { PeriodSpread, summarise } from '../../../shared/analytics/inequality';
 import { PanelUrlReport } from '../analytics-url-state';
 import { GapsUrlState } from '../gaps-url-state';
 import { GapsPanelComponent } from './gaps-panel.component';
@@ -202,6 +212,167 @@ class Testland extends FakeDataSource {
   }
 }
 
+/**
+ * Testland whose density is published per year (ADR-0009, as `ro-population-density` is: 16 yearly files of 161 kB):
+ * it logs every density year fetched and every whole-dataset read.
+ */
+class PerYearDensity extends Testland {
+  readonly densityYears: string[] = [];
+  readonly wholeReads: string[] = [];
+
+  override observationsFile(
+    datasetId: string,
+  ): Observable<ObservationsArtifact | ObservationsManifest> {
+    if (datasetId !== 'xx-density') {
+      return super.observationsFile(datasetId);
+    }
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      parts: ['2011', '2024'].map((year) => ({
+        year,
+        path: `datasets/xx-density/years/${year}.json`,
+        observationCount: IDS.length,
+        hash: year,
+      })),
+      coverage: { density: { nuts3: ['2011', '2024'] } },
+      earlier: {},
+    });
+  }
+
+  override observationPart(
+    manifest: ObservationsManifest,
+    part: ObservationPart,
+  ): Observable<ObservationsYearPart> {
+    this.densityYears.push(part.year);
+    return super.observations(manifest.datasetId).pipe(
+      map((all) => ({
+        datasetId: manifest.datasetId,
+        year: part.year,
+        columns: all.columns,
+        rows: all.rows.filter((r) => r[2] === part.year),
+      })),
+    );
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    this.wholeReads.push(datasetId);
+    return super.observations(datasetId);
+  }
+}
+
+/**
+ * Testland whose GDP is published per year (2012, 2022), with or without the pipeline's Gaps series file (wave F3): it
+ * logs every GDP year fetched and every whole-dataset read. `seriesVersion` is the dataset version the file says it was
+ * computed from; `scale` multiplies the file's means so a test can tell the file's numbers from the browser's.
+ */
+class PerYearGdp extends Testland {
+  readonly gdpYears: string[] = [];
+  readonly wholeReads: string[] = [];
+  readonly seriesReads: string[] = [];
+
+  constructor(
+    private readonly series: 'file' | 'none' | 'failed' = 'file',
+    private readonly seriesVersion = '20260101-abcdef12',
+    private readonly scale = 1,
+  ) {
+    super();
+  }
+
+  override observationsFile(
+    datasetId: string,
+  ): Observable<ObservationsArtifact | ObservationsManifest> {
+    if (datasetId !== 'xx-gdp') {
+      return super.observationsFile(datasetId);
+    }
+    return of({
+      datasetId,
+      version: 'test',
+      columns: ['indicator', 'geo', 'period', 'value'],
+      parts: ['2012', '2022'].map((year) => ({
+        year,
+        path: `datasets/xx-gdp/years/${year}.json`,
+        observationCount: IDS.length,
+        hash: year,
+      })),
+      coverage: { gdp_per_inhabitant: { nuts3: ['2012', '2022'] } },
+      earlier: {},
+    });
+  }
+
+  override observationPart(
+    manifest: ObservationsManifest,
+    part: ObservationPart,
+  ): Observable<ObservationsYearPart> {
+    this.gdpYears.push(part.year);
+    return super.observations(manifest.datasetId).pipe(
+      map((all) => ({
+        datasetId: manifest.datasetId,
+        year: part.year,
+        columns: all.columns,
+        rows: all.rows.filter((r) => r[2] === part.year),
+      })),
+    );
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    this.wholeReads.push(datasetId);
+    return super.observations(datasetId);
+  }
+
+  private get file(): GapsSeriesFile {
+    return {
+      datasetId: 'xx-gdp',
+      datasetVersion: this.seriesVersion,
+      level: 'nuts3',
+      path: 'gaps/XX/nuts3/xx-gdp.json',
+      hash: 'abcd1234',
+      indicators: 1,
+    };
+  }
+
+  override gapsSeriesIndex(countryCode: string): Observable<GapsSeriesIndex> {
+    if (this.series === 'none') {
+      return throwError(() => new Error('404'));
+    }
+    return of({
+      schemaVersion: 4,
+      generatedAt: '2026-12-14T00:00:00Z',
+      countryCode,
+      minPlaces: 5,
+      files: [this.file],
+    });
+  }
+
+  override gapsSeries(file: GapsSeriesFile): Observable<GapsSeriesArtifact> {
+    this.seriesReads.push(file.path);
+    if (this.series === 'failed') {
+      return throwError(() => new Error('500'));
+    }
+    const periods = [
+      ['2012', GDP_2012],
+      ['2022', GDP_2022],
+    ] as const;
+    return of({
+      schemaVersion: 4,
+      countryCode: 'XX',
+      level: 'nuts3',
+      datasetId: 'xx-gdp',
+      datasetVersion: file.datasetVersion,
+      indicators: [
+        {
+          indicatorId: 'gdp_per_inhabitant',
+          periods: periods.map(([period, values]) => {
+            const s = summarise(period, new Map(IDS.map((id, i) => [id, values[i]])));
+            return { ...s, mean: s.mean! * this.scale };
+          }),
+        },
+      ],
+    });
+  }
+}
+
 interface Internals {
   spreads: () => readonly PeriodSpread[];
   notes: () => readonly string[];
@@ -241,8 +412,8 @@ async function open(
   inputs: Record<string, string>,
   gaps?: readonly GapsExample[],
   withPopulation = false,
+  source: Testland = new Testland(withPopulation),
 ) {
-  const source = new Testland(withPopulation);
   if (gaps) {
     source.examplesValue = { ...TEST_EXAMPLES, gaps };
   }
@@ -311,6 +482,7 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
       from: null,
       change: null,
       weighted: false,
+      theme: null,
     });
     expect(element.querySelectorAll('.gaps-table tbody tr')).toHaveLength(2);
     expect(element.querySelector('lx-source-attribution')?.textContent).toContain('Test');
@@ -350,6 +522,70 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     expect(element.textContent).not.toMatch(/caught up\./);
   });
 
+  it('catching up reads only the start year of a size control published per year, never the whole file', async () => {
+    const source = new PerYearDensity();
+    const { panel } = await open(
+      { gapind: GDP, gapcatch: '1', gapchange: 'diff' },
+      undefined,
+      false,
+      source,
+    );
+    expect(panel.catchChips()!.partialN).toBe('6');
+    // From 2012: the control's latest year at or before the start is 2011; 2024 is never fetched.
+    expect(source.densityYears).toEqual(['2011']);
+    expect(source.wholeReads).not.toContain('xx-density');
+  });
+
+  describe('Measures over time from the Gaps series file (wave F3)', () => {
+    it('draws every period from the file and loads only the shown year', async () => {
+      const source = new PerYearGdp('file', '20260101-abcdef12', 2);
+      const { panel } = await open({ gapind: GDP, gaplevel: 'nuts3' }, undefined, false, source);
+      const [first, last] = panel.spreads();
+      expect([first.period, last.period]).toEqual(['2012', '2022']);
+      // The file's numbers (its means doubled here), not the browser's own.
+      expect(last.mean).toBeCloseTo((2 * GDP_2022.reduce((a, b) => a + b, 0)) / 6, 6);
+      expect(last.gini).toBeCloseTo(0.3055, 4);
+      expect(last.ratio).toBeCloseTo(42800 / 8800, 10);
+      expect(panel.lorenz()?.at(-1)).toEqual({ places: 1, total: 1 });
+      expect(source.seriesReads).toEqual(['gaps/XX/nuts3/xx-gdp.json']);
+      expect(source.gdpYears).toEqual(['2022']);
+      expect(source.wholeReads).not.toContain('xx-gdp');
+    });
+
+    it('loads the start year too once catching up is open', async () => {
+      const source = new PerYearGdp();
+      const { panel } = await open(
+        { gapind: GDP, gaplevel: 'nuts3', gapcatch: '1', gapchange: 'diff' },
+        undefined,
+        false,
+        source,
+      );
+      expect(panel.catchChips()!.n).toBe('6');
+      expect([...source.gdpYears].sort()).toEqual(['2012', '2022']);
+    });
+
+    it('falls back quietly to every year without a file, with a failed one or one of another version', async () => {
+      for (const source of [
+        new PerYearGdp('none'),
+        new PerYearGdp('failed'),
+        new PerYearGdp('file', '20251231-00000000', 2),
+      ]) {
+        TestBed.resetTestingModule();
+        const { panel, reports } = await open(
+          { gapind: GDP, gaplevel: 'nuts3' },
+          undefined,
+          false,
+          source,
+        );
+        const last = panel.spreads().at(-1)!;
+        expect(last.mean).toBeCloseTo(GDP_2022.reduce((a, b) => a + b, 0) / 6, 6);
+        expect(last.gini).toBeCloseTo(0.3055, 4);
+        expect([...source.gdpYears].sort()).toEqual(['2012', '2022']);
+        expect(reports.at(-1)!.notices).toEqual([]);
+      }
+    });
+  });
+
   it('refuses catching up for an indicator with one period and says why', async () => {
     const { reports } = await open({ gapind: TEMP, gapcatch: '1' });
     const report = reports.at(-1)!;
@@ -378,6 +614,21 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     // Catching up is closed: not the example yet.
     expect(element.querySelector('.look-for')).toBeNull();
     expect(element.querySelector('[aria-current]')).toBeNull();
+  });
+
+  it('keeps the gallery theme of the link while an example has it', async () => {
+    const kept = await open({ gapind: GDP, gaplevel: 'nuts3', gtheme: 'economy' }, GAPS_EXAMPLES);
+    expect(kept.reports.at(-1)?.state.theme).toBe('economy');
+    expect(kept.reports.at(-1)?.notices).toEqual([]);
+  });
+
+  it('ignores a gallery theme no example has', async () => {
+    const unknown = await open(
+      { gapind: GDP, gaplevel: 'nuts3', gtheme: 'no-such' },
+      GAPS_EXAMPLES,
+    );
+    expect(unknown.reports.at(-1)?.state.theme).toBeNull();
+    expect(unknown.element.querySelectorAll('lx-gaps-gallery a.example')).toHaveLength(1);
   });
 
   it('shows what to look for when a shared link is an example', async () => {

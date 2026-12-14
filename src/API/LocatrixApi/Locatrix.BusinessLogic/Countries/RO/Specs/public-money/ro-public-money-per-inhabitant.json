@@ -466,8 +466,18 @@
     "coverage": [
       {
         "level": "nuts3",
-        "atLeast": 40
+        "atLeast": 40,
+        "indicators": ["seap_local_per_inhabitant", "seap_town_hall_per_inhabitant", "seap_county_council_per_inhabitant", "pndl1_allocated_per_inhabitant", "pndl2_allocated_per_inhabitant", "saligny_allocated_per_inhabitant", "pndl_paid_per_inhabitant", "eu_funds_per_inhabitant", "eu_paid_per_inhabitant", "pnrr_ev_stations_per_10k"]
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 40,
+        "indicators": ["saligny_paid_per_inhabitant", "pnrr_mdlpa_paid_per_inhabitant"],
+        "fromYear": 2023
       }
+    ],
+    "comments": [
+      "saligny_paid_per_inhabitant and pnrr_mdlpa_paid_per_inhabitant start coverage in 2023: in 2022, the first year of payments, only 15 and 14 counties had a payment, and a place without a payment has no value, never zero. The other indicators keep the 40-county check from their first year."
     ]
   }
 }

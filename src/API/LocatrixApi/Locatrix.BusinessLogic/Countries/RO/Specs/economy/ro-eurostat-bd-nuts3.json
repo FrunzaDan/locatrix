@@ -262,6 +262,9 @@
           "enterprises_deaths"
         ]
       }
+    ],
+    "comments": [
+      "Eurostat's national value of enterprise deaths for 2011 (110,789) differs from the sum of its regions (110,677); published as Eurostat gives it, so sumsTo reports it."
     ]
   }
 }

@@ -24,6 +24,7 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         check.Common(file.Id, file.Category, file.Tags);
         check.That(file.Indicators.Count > 0, "'indicators' is empty.");
         check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
+        check.That(file.Indicators.All(i => i.Fixed is null), "an indicator's 'fixed' is read by tempo-county files only.");
         foreach (var matrix in file.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
         {
             check.That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as LOC104B).");

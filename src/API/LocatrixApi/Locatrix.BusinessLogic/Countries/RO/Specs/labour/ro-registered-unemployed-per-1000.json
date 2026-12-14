@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-registered-unemployed-per-1000",
+  "title": {
+    "en": "Registered unemployed per 1,000 residents, monthly",
+    "ro": "Șomeri înregistrați la 1.000 de rezidenți, lunar"
+  },
+  "description": {
+    "en": "People registered as unemployed with the employment agencies at the end of each month (ANOFM) per 1,000 residents, for every county and the country. Computed by Locatrix from ANOFM's monthly reports and Eurostat's resident population.",
+    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul fiecărei luni (ANOFM) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Locatrix din rapoartele lunare ANOFM și populația rezidentă Eurostat."
+  },
+  "category": "labour",
+  "tags": [
+    "unemployment",
+    "labour market",
+    "per capita",
+    "monthly",
+    "county"
+  ],
+  "temporalResolution": "monthly",
+  "updateFrequency": {
+    "en": "Monthly (follows its inputs)",
+    "ro": "Lunar (urmează seriile de intrare)"
+  },
+  "notes": [
+    {
+      "en": "The denominator is all residents, children and pensioners included, not the active population: this is not ANOFM's registered unemployment rate (ro-registered-unemployment), which divides by the active civilian population. It shows how many residents are on the registers, comparable between counties of different size.",
+      "ro": "Numitorul este toată populația rezidentă, cu copii și pensionari, nu populația activă: aceasta nu este rata șomajului înregistrat ANOFM (ro-registered-unemployment), care împarte la populația activă civilă. Arată câți rezidenți sunt în evidențe, comparabil între județe de mărimi diferite."
+    },
+    {
+      "en": "Population is a 1 January figure, so the twelve months of a year share one denominator; a month of a year whose population is not published yet has no value, never an estimate.",
+      "ro": "Populația este o cifră de la 1 ianuarie, deci cele douăsprezece luni ale unui an au același numitor; o lună dintr-un an a cărui populație nu este încă publicată nu are valoare, niciodată o estimare."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "unemployed_registered_per_1000",
+      "name": {
+        "en": "Registered unemployed per 1,000 residents",
+        "ro": "Șomeri înregistrați la 1.000 de rezidenți"
+      },
+      "description": {
+        "en": "Registered unemployed at the end of the month (ANOFM) per 1,000 residents. No direction: the denominator is all residents, so a cited reference cannot say which side is better.",
+        "ro": "Șomerii înregistrați la sfârșitul lunii (ANOFM) la 1.000 de rezidenți. Fără sens de evaluare: numitorul este toată populația rezidentă, deci nicio referință citată nu spune ce valori sunt mai bune."
+      },
+      "unit": {
+        "en": "per 1,000 residents",
+        "ro": "la 1.000 de rezidenți"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "registered unemployed at month end ÷ resident population × 1,000",
+        "ro": "șomeri înregistrați la sfârșitul lunii ÷ populația rezidentă × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-registered-unemployment",
+        "indicator": "unemployed_total"
+      },
+      "denominator": {
+        "dataset": "ro-population-nuts3",
+        "indicator": "population"
+      },
+      "scale": 1000,
+      "period": "year-of-month",
+      "periodRule": {
+        "en": "The month M of year Y is divided by the resident population on 1 January of Y (Eurostat); months of years whose population is not published yet get no value.",
+        "ro": "Luna L a anului A este împărțită la populația rezidentă de la 1 ianuarie a anului A (Eurostat); lunile anilor a căror populație nu este încă publicată nu primesc valoare."
+      }
+    }
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 1000 }
+    ],
+    "coverage": [
+      { "level": "country", "atLeast": 1 },
+      { "level": "nuts3", "atLeast": 42 }
+    ]
+  }
+}

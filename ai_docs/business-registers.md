@@ -21,7 +21,8 @@ tables they are checked against. Counts and sums only (DPIA: Research 13). Defec
   earlier one closed in that interval, at its later seat; old and new code forms are one key. Per 100 firms uses the
   `previous-year` ratio rule.
 - **MF**: statements 2008–2025, CUI → seat from ANAF's 2026 identification (2021 fallback); lines I1–I20 summed;
-  CAEN sections 2008–2024. Unit "lei, current prices", no `moneyBasis`.
+  CAEN sections 2008–2025 (2025 mixes Rev.2/Rev.3 codes: placed through INS's correspondence only where both readings
+  agree, the rest listed per code; series-break flag `caen_rev3`). Unit "lei, current prices", no `moneyBasis`.
 
 ## Gotchas / conventions
 
@@ -30,4 +31,4 @@ tables they are checked against. Counts and sums only (DPIA: Research 13). Defec
 - Seat ≠ place of activity (Bucharest, Ilfov, county seats inflated); today's seat is used for every past year. Every
   example using turnover or employees says so.
 - MF before ~2015: filers missing from ANAF's file count nationally only. ANAF's `DATA_RADIERE` is not a closure source.
-- Counties hold unplaced firms, so UAT → county sums are info checks. Per-1,000 ratios have no region values.
+- Counties hold unplaced firms, so UAT → county sums are info checks. Per-1,000 ratios have region values (F3: `ro-population-uat` sums counties into regions for years every county has).

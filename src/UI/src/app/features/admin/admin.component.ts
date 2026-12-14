@@ -1,9 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
-import { BuildStepResult, IssueSeverity } from '../../interfaces/build-report';
+import { BuildIssue, BuildReport, BuildStepResult } from '../../interfaces/build-report';
 import { RouterLink } from '@angular/router';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
 import { sourceLink, datasetLink } from '../../shared/url/app-links';
@@ -18,6 +25,20 @@ import { formatDate, formatNumber, formatTime } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { valueOf } from '../../core/stores/resource-value';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
+import {
+  checkedIssues,
+  issueGroups,
+  issueTotal,
+  SEVERITIES,
+  severityCounts,
+  stepIssuesUrl,
+} from './step-issues';
+
+/** A step's issues as the expanded row shows them: listed in the report, or loaded from the step's own file. */
+export type StepIssues =
+  | { readonly state: 'loading' }
+  | { readonly state: 'error' }
+  | { readonly state: 'ready'; readonly issues: readonly BuildIssue[] };
 
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
   const next = new Set(set);
@@ -26,8 +47,6 @@ function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
   }
   return next;
 }
-
-const SEVERITY_ORDER: Record<IssueSeverity, number> = { error: 0, warning: 1, info: 2 };
 
 /**
  * "2 errors", "1 warning": a count of a build step's issues of one severity in the plural form of the language
@@ -86,6 +105,7 @@ function severityCount(severity: string, count: number): string {
 export class AdminComponent {
   protected readonly catalog = inject(CatalogStore);
   private readonly dataSource = inject(LocatrixDataSource);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly report = rxResource({ stream: () => this.dataSource.buildReport() });
   protected readonly reportValue = computed(() => valueOf(this.report));
@@ -93,15 +113,22 @@ export class AdminComponent {
   protected readonly expanded = signal<ReadonlySet<string>>(new Set());
   /** Groups whose open state differs from their default (see `groupOpen`). */
   private readonly flipped = signal<ReadonlySet<string>>(new Set());
+  /**
+   * The issues of steps with many, which the report keeps in a file per step (`issuesFile`), by step id: fetched when
+   * the step is first opened.
+   */
+  private readonly loaded = signal<ReadonlyMap<string, StepIssues>>(new Map());
 
   protected readonly statusCounts = computed(() =>
     this.countBy(this.steps().map((s) => s.status)).map(([status, count]) => ({ status, count })),
   );
   protected readonly severityCounts = computed(() =>
-    this.countBy(this.steps().flatMap((s) => s.issues.map((i) => i.severity)))
-      .sort(([a], [b]) => SEVERITY_ORDER[a as IssueSeverity] - SEVERITY_ORDER[b as IssueSeverity])
-      .map(([severity, count]) => ({ severity, count })),
+    SEVERITIES.map((severity) => ({
+      severity,
+      count: this.steps().reduce((sum, s) => sum + (severityCounts(s).get(severity) ?? 0), 0),
+    })).filter((s) => s.count > 0),
   );
+  protected readonly issueTotal = issueTotal;
 
   protected readonly sourceLink = sourceLink;
   protected readonly headerIcon = navIcon('/admin');
@@ -122,30 +149,43 @@ export class AdminComponent {
     return $localize`:Accessible name of the link to a source's entry on the About page@@datasetsUx.admin.aboutLabel:About the source ${source}:source:`;
   }
 
-  protected toggle(id: string): void {
-    this.expanded.update((set) => toggled(set, id));
+  protected toggle(step: BuildStepResult): void {
+    this.expanded.update((set) => toggled(set, step.id));
+    const report = this.reportValue();
+    const state = this.loaded().get(step.id)?.state;
+    if (
+      !this.expanded().has(step.id) ||
+      !report ||
+      !step.issuesFile ||
+      state === 'loading' ||
+      state === 'ready'
+    ) {
+      return;
+    }
+    this.load(step, report);
+  }
+
+  /** The issues the expanded row of a step lists: the report's own, or those of the step's file once loaded. */
+  protected issuesOf(step: BuildStepResult): StepIssues {
+    return step.issuesFile
+      ? (this.loaded().get(step.id) ?? { state: 'loading' })
+      : { state: 'ready', issues: step.issues };
   }
 
   protected issueSummary(step: BuildStepResult): string {
-    return this.countBy(step.issues.map((i) => i.severity))
-      .sort(([a], [b]) => SEVERITY_ORDER[a as IssueSeverity] - SEVERITY_ORDER[b as IssueSeverity])
-      .map(([severity, count]) => severityCount(severity, count))
+    const counts = severityCounts(step);
+    return SEVERITIES.filter((s) => counts.has(s))
+      .map((severity) => severityCount(severity, counts.get(severity)!))
       .join(', ');
   }
 
   /** A step's issues grouped by severity (errors, warnings, info), each with its count. */
-  protected groups(step: BuildStepResult) {
-    return (['error', 'warning', 'info'] as const)
-      .map((severity) => {
-        const issues = step.issues.filter((i) => i.severity === severity);
-        return {
-          severity,
-          issues,
-          count: issues.length,
-          label: severityCount(severity, issues.length),
-        };
-      })
-      .filter((g) => g.count > 0);
+  protected groups(issues: readonly BuildIssue[]) {
+    return issueGroups(issues).map((g) => ({
+      ...g,
+      count: g.issues.length,
+      label: severityCount(g.severity, g.issues.length),
+    }));
   }
 
   /** Errors and warnings start open; info messages (often one per source file) start folded. */
@@ -171,6 +211,26 @@ export class AdminComponent {
 
   protected dateTime(iso: string): string {
     return `${formatDate(iso)} ${formatTime(iso)}`;
+  }
+
+  /** Fetches a step's issues file; a failure (or a file of another build) shows an error in the row, and opening it again retries. */
+  private load(step: BuildStepResult, report: BuildReport): void {
+    const set = (state: StepIssues) =>
+      this.loaded.update((map) => new Map(map).set(step.id, state));
+    set({ state: 'loading' });
+    this.dataSource
+      .buildStepIssues(stepIssuesUrl(step, report)!)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (file) => {
+          try {
+            set({ state: 'ready', issues: checkedIssues(step, report, file) });
+          } catch {
+            set({ state: 'error' });
+          }
+        },
+        error: () => set({ state: 'error' }),
+      });
   }
 
   private countBy(values: readonly string[]): [string, number][] {

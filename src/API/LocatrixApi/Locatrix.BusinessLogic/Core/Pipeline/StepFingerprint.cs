@@ -26,7 +26,33 @@ public sealed record FingerprintParts(string Code, string Geography)
 
 /// <param name="Kept">The step to report when it is kept; null when it must run.</param>
 /// <param name="Reason">Why it is kept or must run, in words, for the log.</param>
-public sealed record KeepDecision(BuildStepResult? Kept, string Reason);
+public sealed record KeepDecision(BuildStepResult? Kept, string Reason)
+{
+    /// <summary>
+    /// An issue the step's report entry carries when it runs for this reason: a published file of it was missing or had
+    /// changed (<see cref="PartHasher.ChangedCode"/>), which the report says rather than rebuilding silently.
+    /// </summary>
+    public BuildIssue? RunIssue { get; init; }
+
+    /// <summary>The published files found changed (cut short or edited): deleted before the step runs to write them again.</summary>
+    public IReadOnlyList<string> Damaged { get; init; } = [];
+
+    /// <summary>
+    /// The decision for a step whose inputs are unchanged but whose published files are not as recorded
+    /// (<see cref="PartHasher.Problem"/>): it runs, says why in its report entry, and its changed files are deleted first.
+    /// </summary>
+    public static KeepDecision PartChanged(PartProblem problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        return new KeepDecision(null, problem.Reason)
+        {
+            RunIssue = new BuildIssue(IssueSeverity.Info, PartHasher.ChangedCode,
+                $"Rebuilt although its inputs were unchanged: {problem.Reason}. Published files are written whole, so it was changed " +
+                "or removed after the build (by hand, a copy or a cut transfer); a changed file was deleted and the step ran again to write it (ADR-0038)."),
+            Damaged = problem.Changed,
+        };
+    }
+}
 
 /// <summary>
 /// Step fingerprints (ADR-0038, extending the boundary rule of ADR-0034 to every step): each step that ran records the
@@ -34,7 +60,8 @@ public sealed record KeepDecision(BuildStepResult? Kept, string Reason);
 /// raw cache (their recorded SHA-256, no download, no re-hashing) and the current code, spec, geography and inputs, and
 /// keeps the step's published files when nothing changed. When in doubt the step runs: no fingerprint, a failed last
 /// build, no source file list (its <c>build-inputs.json</c> entry missing, 2026-12-04 amendment), a published file
-/// missing or unreadable, a source file not cached (or <c>--refresh</c>) or different.
+/// missing or unreadable, a source file not cached (or <c>--refresh</c>) or different, and (2026-12-14 amendment) a
+/// published file it recorded missing or with another SHA-256 (a yearly file cut short, a records file deleted).
 /// </summary>
 public static class StepFingerprint
 {
@@ -113,9 +140,15 @@ public static class StepFingerprint
     /// A closer look at the step's published files, asked last (it may read them): why they cannot be kept (cut short,
     /// another version, a listed file missing), or null when they can.
     /// </param>
+    /// <param name="owned">
+    /// Every file the step publishes (2026-12-14 amendment), checked after everything else: each file recorded with its
+    /// SHA-256 (<see cref="StepInputs.Outputs"/>) is re-hashed and must be there unchanged. A step recorded before the
+    /// amendment has none: the files as published now are hashed and recorded with the kept step, so the next build
+    /// checks them. Null skips the check (and keeps the recorded files as they are).
+    /// </param>
     public static async Task<KeepDecision> DecideAsync(
         BuildStepResult? previous, FingerprintParts parts, IRawStore raw, IReadOnlyList<string> publishedFiles, Func<string, bool> exists,
-        DateTimeOffset buildTime, CancellationToken ct, Func<string?>? publishedProblem = null)
+        DateTimeOffset buildTime, CancellationToken ct, Func<string?>? publishedProblem = null, PublishedParts? owned = null)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(raw);
@@ -176,12 +209,33 @@ public static class StepFingerprint
             return new KeepDecision(null, problem);
         }
 
+        var outputs = inputs.Outputs;
+        if (owned is not null)
+        {
+            if (outputs is null)
+            {
+                outputs = owned.Hasher.Hash(owned.Paths(), ct);
+            }
+            else if (owned.Hasher.Problem(outputs, ct) is { } partProblem)
+            {
+                return KeepDecision.PartChanged(partProblem);
+            }
+        }
+
         var since = inputs.BuiltAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-        var issues = previous.Issues.Where(i => i.Code != IssueCodes.BuildUnchanged).ToList();
+        // The notes of the run that made the files: "kept" is written again, "rebuilt for a changed file" was that run's.
+        var issues = previous.Issues.Where(i => i.Code is not (IssueCodes.BuildUnchanged or PartHasher.ChangedCode)).ToList();
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
             $"Kept: unchanged since {since} UTC (same code, geography, spec, input datasets and {files.Count} source file(s)); " +
             $"the published files were not rebuilt. --only {previous.Id} or --force rebuilds them (ADR-0038)."));
-        var kept = previous with { StartedAt = buildTime, DurationMs = timer.ElapsedMilliseconds, Issues = issues, KeptSince = inputs.BuiltAt };
+        var kept = previous with
+        {
+            StartedAt = buildTime,
+            DurationMs = timer.ElapsedMilliseconds,
+            Issues = issues,
+            KeptSince = inputs.BuiltAt,
+            Inputs = ReferenceEquals(outputs, inputs.Outputs) ? inputs : inputs with { Outputs = outputs },
+        };
         return new KeepDecision(kept, $"kept (unchanged since {since} UTC)");
     }
 

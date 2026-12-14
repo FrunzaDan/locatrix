@@ -1,3 +1,4 @@
+import { ECHARTS_PROVIDER } from '../../../core/config/echarts-provider';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -31,6 +32,7 @@ interface AxisParam {
 @Component({
   selector: 'lx-rank-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ECHARTS_PROVIDER],
   imports: [NgxEchartsDirective],
   templateUrl: './rank-chart.component.html',
   styleUrl: './rank-chart.component.scss',

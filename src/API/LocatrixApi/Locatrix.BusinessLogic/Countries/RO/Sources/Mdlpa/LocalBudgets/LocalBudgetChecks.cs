@@ -61,8 +61,57 @@ public sealed class LocalBudgetChecks(BudgetLayout layout, double tolerance, dou
         var gap = Math.Max(Math.Abs(titles - v[expenditureAt]), hasChapters ? Math.Abs(chapters - v[expenditureAt]) : 0);
         if (gap > tolerance)
         {
-            Report(gap, $"{what}: total expenditure {Format(v[expenditureAt])}, sum of titles {Format(titles)}{(hasChapters ? $", sum of chapters {Format(chapters)}" : "")} differ.", issues);
+            Report(gap, $"{what}: total expenditure {Format(v[expenditureAt])}, sum of titles {Format(titles)}{(hasChapters ? $", sum of chapters {Format(chapters)}" : "")} differ.{Neighbour(v, expenditureAt, "total expenditure")}", issues);
         }
+    }
+
+    /// <summary>
+    /// " The cell holds the amount of the column next to it, …" when a stated total equals the amount of the column left or
+    /// right of it (not 0): the workbook's cell was filled from the neighbouring column (Prahova towns 2008 and Buzău
+    /// communes 2018–2019: "Alte venituri"; Giurgiu communes 2017: "Cheltuieli de personal"), as printed, not a misread
+    /// column (the other rows of the same sheet add up). Otherwise empty.
+    /// </summary>
+    public string Neighbour(IReadOnlyList<double> v, int at, string what)
+    {
+        foreach (var c in new[] { at - 1, at + 1 })
+        {
+            if (c >= 0 && c < n && v[at] != 0 && Math.Abs(v[c] - v[at]) < 0.005)
+            {
+                return $" The sheet's {what} cell holds the same amount as the next column, {layout.Columns[c].Id}, as the source prints it (published as printed).";
+            }
+        }
+
+        return "";
+    }
+
+    /// <summary>
+    /// The section an unlabelled row stands for when it can only be one: the one section after the open one that has not
+    /// been read yet (D after C), and the row equals the county total minus every section read so far in every column the
+    /// total has (within half a unit of the sheet). Otherwise null: the row stays an unnamed row, reported.
+    /// </summary>
+    public static char? LastSectionLeft(IReadOnlyDictionary<char, IReadOnlyList<double>> subtotals, char open, IReadOnlyList<double> values)
+    {
+        var left = "ABCD".Where(s => s > open && !subtotals.ContainsKey(s)).ToList();
+        if (left.Count != 1 || !subtotals.TryGetValue('T', out var total))
+        {
+            return null;
+        }
+
+        for (var c = 0; c < values.Count; c++)
+        {
+            if (double.IsNaN(total[c]))
+            {
+                continue;
+            }
+
+            var rest = total[c] - subtotals.Where(p => p.Key != 'T').Sum(p => p.Value[c]);
+            if (double.IsNaN(values[c]) || Math.Abs(values[c] - rest) > 0.5)
+            {
+                return null;
+            }
+        }
+
+        return left[0];
     }
 
     private void Report(double gap, string message, IssueLog issues)
@@ -100,6 +149,11 @@ public sealed class LocalBudgetChecks(BudgetLayout layout, double tolerance, dou
 
                 ReportDifferences(row.Values, LocalBudgetSource.Section(entry.Sheet, summary.Section, n),
                     $"{year}: summary '{summary.SheetName}' row {row.Number} ('{row.Name}')", $"section {summary.Section} of sheet {entry.Sheet.SheetName}", log);
+            }
+
+            if (summary.Total is null && summary.CountiesOnly)
+            {
+                continue; // the county subtotal sheets of a stacked workbook have no national TOTAL row
             }
 
             if (summary.Total is null)

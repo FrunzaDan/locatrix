@@ -16,39 +16,55 @@ public sealed class LowestLevelPlacing(IEnumerable<ICountryPack> packs) : IDispo
 {
     private readonly IReadOnlyList<ICountryPack> packs = [.. packs];
     private readonly SemaphoreSlim gate = new(1, 1);
-    private readonly Dictionary<string, (string Edition, LowestLevelLocator Locator, IReadOnlyList<RawRequest> Requests)> cached = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The locator per country (<see cref="RunMemo{T}"/>, keyed by the geography's edition), with the polygon requests of
+    /// the step that built it. Let go with the other shared results once the run is past the derived datasets
+    /// (<see cref="RunMemo.LetGoAll"/>): a later step (the timetable stops) builds it again from the same files.
+    /// </summary>
+    private readonly Dictionary<string, RunMemo<Located>> memos = new(StringComparer.Ordinal);
 
     /// <summary>The locator over the polygons of the geography's country (its pack is found by the geography's code).</summary>
     public async Task<LowestLevelLocator> LocatorAsync(GeographyReference geography, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(geography);
+        RunMemo<Located> memo;
         await gate.WaitAsync(ct);
         try
         {
-            if (cached.TryGetValue(geography.CountryCode, out var hit) && hit.Edition == geography.Edition)
+            if (!memos.TryGetValue(geography.CountryCode, out memo!))
             {
-                // The polygon requests were made by the step that filled the cache: this step's fingerprint needs them too (ADR-0038).
-                RawRequestLog.Current?.AddShared(hit.Requests);
-                return hit.Locator;
+                memos[geography.CountryCode] = memo = new RunMemo<Located>();
             }
-
-            var source = CountryPacks.LowestLevelPolygonsOf(CountryPacks.Of(packs, geography.CountryCode));
-            var mark = RawRequestLog.Current?.Count ?? 0;
-            var issues = new IssueLog();
-            var polygons = await source.LoadAsync(geography, issues, ct);
-            if (issues.HasErrors)
-            {
-                throw new InvalidDataException("UAT polygons could not be loaded: " + string.Join("; ", issues.Issues.Select(i => i.Message)));
-            }
-
-            var locator = new LowestLevelLocator(polygons, geography);
-            cached[geography.CountryCode] = (geography.Edition, locator, RawRequestLog.Current?.Since(mark) ?? []);
-            return locator;
         }
         finally
         {
             gate.Release();
         }
+
+        var built = false;
+        var located = await memo.GetAsync(geography.Edition, new IssueLog(), async (_, token) =>
+        {
+            built = true;
+            var source = CountryPacks.LowestLevelPolygonsOf(CountryPacks.Of(packs, geography.CountryCode));
+            var mark = RawRequestLog.Current?.Count ?? 0;
+            var issues = new IssueLog();
+            var polygons = await source.LoadAsync(geography, issues, token);
+            if (issues.HasErrors)
+            {
+                throw new InvalidDataException("UAT polygons could not be loaded: " + string.Join("; ", issues.Issues.Select(i => i.Message)));
+            }
+
+            return new Located(new LowestLevelLocator(polygons, geography), RawRequestLog.Current?.Since(mark) ?? []);
+        }, ct);
+
+        if (!built)
+        {
+            // The polygon requests were made by the step that built the locator: this step's fingerprint needs them too (ADR-0038).
+            RawRequestLog.Current?.AddShared(located.Requests);
+        }
+
+        return located.Locator;
     }
 
     /// <summary>
@@ -86,5 +102,14 @@ public sealed class LowestLevelPlacing(IEnumerable<ICountryPack> packs) : IDispo
             $"{outside} of {total} {what} lie outside every UAT polygon (abroad or at sea): they stay on the map, with no UAT or municipality.", url);
     }
 
-    public void Dispose() => gate.Dispose();
+    public void Dispose()
+    {
+        gate.Dispose();
+        foreach (var memo in memos.Values)
+        {
+            memo.Dispose();
+        }
+    }
+
+    private sealed record Located(LowestLevelLocator Locator, IReadOnlyList<RawRequest> Requests);
 }

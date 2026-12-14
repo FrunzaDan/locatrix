@@ -281,6 +281,12 @@
                 "minLength": 1,
                 "description": "The category option holding the indicator, as INS labels it; absent when the matrix has no category dimension (then the matrix holds one indicator)."
               },
+              "fixed": {
+                "type": "object",
+                "minProperties": 1,
+                "description": "tempo-county only: dimension label → option label read for this indicator in place of the file's 'fixed' option (SCL109B: the levels × forms cross, the level in 'option', the form here).",
+                "additionalProperties": { "type": "string", "minLength": 1 }
+              },
               "id": { "$ref": "#/$defs/code" },
               "name": { "$ref": "#/$defs/text" },
               "description": { "$ref": "#/$defs/text" },
@@ -583,9 +589,11 @@
             "type": { "enum": ["csv", "geojson"] },
             "latitude": { "type": "string", "minLength": 1, "description": "csv: the WGS 84 latitude column." },
             "longitude": { "type": "string", "minLength": 1, "description": "csv: the WGS 84 longitude column." },
-            "delimiter": { "type": "string", "minLength": 1, "maxLength": 1, "description": "csv: the field separator; ',' when absent." }
+            "delimiter": { "type": "string", "minLength": 1, "maxLength": 1, "description": "csv: the field separator; ',' when absent." },
+            "decimalSeparator": { "enum": [".", ","], "description": "csv: the decimal mark of the coordinates and number properties ('44,4268'); '.' when absent." },
+            "thousandsSeparator": { "enum": [",", ".", " "], "description": "csv: the separator between groups of three digits ('1.234,5', '20,599'); none when absent; differs from the decimal mark. With either option a number is digits, an optional sign, groups and decimals (no exponent)." }
           },
-          "description": "csv: a header row, then one point per row (needs latitude and longitude). geojson: a FeatureCollection of Point features; columns are property names (takes no latitude, longitude or delimiter)."
+          "description": "csv: a header row, then one point per row (needs latitude and longitude). geojson: a FeatureCollection of Point features; columns are property names (takes no latitude, longitude, delimiter or separators). XML is not read."
         },
         "idColumn": { "type": "string", "minLength": 1, "description": "The column of each point's id (unique; repeats are reported and left out)." },
         "nameColumn": { "type": "string", "minLength": 1, "description": "The column of each point's name (empty: the id is shown)." },

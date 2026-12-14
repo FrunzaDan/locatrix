@@ -22,16 +22,18 @@ import { cardOf3d, extentsOf3d } from './scatter3d-card';
 import { AxisSpec } from '../scatter-chart/scatter-chart.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import {
-  orbitControlOf,
+  betaOf,
+  CAMERA_EVENT,
   quarterTurned,
-  TURN_DEGREES_PER_SECOND,
+  START_BETA,
   TURN_MAX_MS,
+  turnOption,
 } from '../correlation-turn';
 
+/** Frames to wait for the 3D grid's options before giving up on the turn. */
+const TURN_FIND_FRAMES = 60;
 /** The first-draw quarter turn plays once per visit to the app (UX wave 2): later cases and tab switches stay still. */
 let turnPlayed = false;
-/** Frames to wait for the 3D grid to be drawn before giving up on the turn. */
-const TURN_FIND_FRAMES = 60;
 
 export interface Scatter3dPoint {
   readonly id: string;
@@ -104,54 +106,57 @@ export class Scatter3dChartComponent implements ImageTarget {
   }
 
   /**
-   * One slow quarter turn around the vertical axis (UX wave 2), so the depth reads at once: the camera's own auto-rotate,
-   * started once the grid is drawn and stopped after 90°, on any press, wheel, touch or key on the chart (the camera
-   * then stays where it is: no jump back), or when the chart goes. Motion only: the same chart without it.
+   * One slow quarter turn around the vertical axis (UX wave 2), so the depth reads at once: the camera's own auto-rotate
+   * (public `viewControl` options), stopped after 90° (read from the public camera event), on any press, wheel, touch or
+   * key on the chart (the camera then stays where it is: no jump back), or when the chart goes. Motion only: the same
+   * chart without it.
    */
   private quarterTurn(chart: ECharts): void {
+    const dom = chart.getDom();
+    const inputs = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
+    let timer = 0;
+    let running = true;
+    const stop = (): void => {
+      if (!running) {
+        return;
+      }
+      running = false;
+      clearTimeout(timer);
+      inputs.forEach((type) => dom.removeEventListener(type, stop, true));
+      if (!chart.isDisposed()) {
+        chart.off(CAMERA_EVENT, onCamera);
+        chart.setOption(turnOption(false));
+      }
+    };
+    const onCamera = (event: unknown): void => {
+      const beta = betaOf(event);
+      if (beta !== null && quarterTurned(START_BETA, beta)) {
+        stop();
+      }
+    };
+    // The chart's options arrive just after it is created: start once the 3D grid is in them (public `getOption`).
     let frame = 0;
     let tries = 0;
-    let stop = (): void => cancelAnimationFrame(frame);
-    const find = (): void => {
-      const control = chart.isDisposed() ? null : orbitControlOf(chart);
-      if (!control) {
-        if (++tries < TURN_FIND_FRAMES && !chart.isDisposed()) {
-          frame = requestAnimationFrame(find);
+    const start = (): void => {
+      if (!running || chart.isDisposed()) {
+        return;
+      }
+      if (!('grid3D' in chart.getOption())) {
+        if (++tries < TURN_FIND_FRAMES) {
+          frame = requestAnimationFrame(start);
         }
         return;
       }
-      const dom = chart.getDom();
-      const inputs = ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const;
-      const start = control.getBeta();
-      const started = performance.now();
-      stop = () => {
-        cancelAnimationFrame(frame);
-        inputs.forEach((type) => dom.removeEventListener(type, stop, true));
-        if (!chart.isDisposed()) {
-          control.autoRotate = false;
-        }
-      };
       inputs.forEach((type) => dom.addEventListener(type, stop, { capture: true, passive: true }));
-      // After an input the turn never resumes (0: no restart after the chart is still).
-      control.autoRotateAfterStill = 0;
-      control.autoRotateSpeed = TURN_DEGREES_PER_SECOND;
-      control.autoRotate = true;
-      const watch = (): void => {
-        if (
-          chart.isDisposed() ||
-          !control.autoRotate ||
-          quarterTurned(start, control.getBeta()) ||
-          performance.now() - started > TURN_MAX_MS
-        ) {
-          stop();
-          return;
-        }
-        frame = requestAnimationFrame(watch);
-      };
-      frame = requestAnimationFrame(watch);
+      chart.on(CAMERA_EVENT, onCamera);
+      timer = window.setTimeout(stop, TURN_MAX_MS);
+      chart.setOption(turnOption(true));
     };
-    frame = requestAnimationFrame(find);
-    this.destroyRef.onDestroy(() => stop());
+    frame = requestAnimationFrame(start);
+    this.destroyRef.onDestroy(() => {
+      cancelAnimationFrame(frame);
+      stop();
+    });
   }
 
   /** The chart as a PNG at twice the pixel ratio ("Download image", wave 11). */
@@ -306,7 +311,7 @@ export class Scatter3dChartComponent implements ImageTarget {
           distance: narrow ? 215 : 190,
           center: [0, narrow ? -2 : -6, 0],
           alpha: 18,
-          beta: 35,
+          beta: START_BETA,
           autoRotate: false,
           // Camera moves glide, except under reduced motion.
           animation: !prefersReducedMotion(),

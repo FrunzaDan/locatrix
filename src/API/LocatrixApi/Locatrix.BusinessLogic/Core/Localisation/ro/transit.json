@@ -16,6 +16,8 @@
   },
   "patterns": {
     "{feed:t}: calendar from {from} to {to} ({weekdays:n} Monday–Friday dates).": "{feed:t}: calendar de la {from} la {to} ({weekdays:n} zile de luni–vineri).",
+    "{feed:t}: calendar from {from} to {to} ({weekdays:n} Monday–Friday dates) of a calendar that runs from {start} to {end}: to the end of the dated service with the most trips among those that end within {years:n} years ({service}, {trips:n} trips), as the open-ended ones repeat the same weeks.": "{feed:t}: calendar de la {from} la {to} ({weekdays:n} zile de luni–vineri) dintr-un calendar care se întinde de la {start} la {end}: până la sfârșitul serviciului datat cu cele mai multe curse dintre cele care se încheie în {years:n} ani ({service}, {trips:n} curse), deoarece cele fără sfârșit repetă aceleași săptămâni.",
+    "{feed:t}: calendar from {from} to {to} ({weekdays:n} Monday–Friday dates) of a calendar that runs from {start} to {end}: one year, as every service runs past {years:n} years.": "{feed:t}: calendar de la {from} la {to} ({weekdays:n} zile de luni–vineri) dintr-un calendar care se întinde de la {start} la {end}: un an, deoarece fiecare serviciu circulă peste {years:n} ani.",
     "Not counted: {feed:t}, whose calendar ended on {to}.": "Nenumărat: {feed:t}, al cărui calendar s-a încheiat la {to}.",
     "The period {period} is the year of the build that read the feeds.": "Perioada {period} este anul construirii în care au fost citite fluxurile."
   }

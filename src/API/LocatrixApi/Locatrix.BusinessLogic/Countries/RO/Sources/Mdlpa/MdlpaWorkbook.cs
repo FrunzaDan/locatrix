@@ -20,6 +20,7 @@ public static class MdlpaWorkbook
     {
         ArgumentNullException.ThrowIfNull(workbook);
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        BiffValidator.Validate(workbook);
         using var stream = new MemoryStream(workbook, writable: false);
         using var reader = ExcelReaderFactory.CreateReader(stream);
         var sheets = new List<MdlpaSheet>();

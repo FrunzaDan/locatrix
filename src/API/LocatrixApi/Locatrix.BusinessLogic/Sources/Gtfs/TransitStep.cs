@@ -138,7 +138,7 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
                     GtfsTransitFeed transit;
                     await using (var stream = file.OpenRead())
                     {
-                        transit = GtfsTransit.Read(stream);
+                        transit = GtfsTransit.Read(stream, buildTime);
                     }
 
                     read += transit.TripsRead;
@@ -160,7 +160,8 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
                     published += artifact.Trips.Count;
                     entries.Add((Entry(feed, name, path, artifact), transit.TimeZone));
                 }
-                catch (Exception ex) when (ex is InvalidDataException or IOException or HttpRequestException)
+                // FormatException: an unclosed quote in a feed file (CsvFormatException) fails that feed only, like a bad zip.
+                catch (Exception ex) when (ex is InvalidDataException or FormatException or IOException or HttpRequestException)
                 {
                     var kept = previous?.Feeds.FirstOrDefault(f => f.Id == feed.Source.Id && store.Exists(f.Path));
                     issues.Error(IssueCodes.BuildFailed, $"{name}: {ex.Message} " +
@@ -295,6 +296,11 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
 
     private static void Report(IssueLog issues, string name, string url, GtfsTransitFeed transit)
     {
+        if (transit.Clipped is { } clipped)
+        {
+            issues.Info(GtfsCalendarSpan.IssueCode, clipped.Message(name), url);
+        }
+
         foreach (var defect in transit.Defects)
         {
             var message = string.Create(CultureInfo.InvariantCulture,
@@ -330,7 +336,7 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
     }
 
     /// <summary>The build date in the feed's time zone (UTC when unknown or not found on this machine).</summary>
-    private static DateOnly Today(DateTimeOffset buildTime, string? timeZone)
+    internal static DateOnly Today(DateTimeOffset buildTime, string? timeZone)
     {
         var zone = timeZone is not null && TimeZoneInfo.TryFindSystemTimeZoneById(timeZone, out var found) ? found : TimeZoneInfo.Utc;
         return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(buildTime, zone).DateTime);

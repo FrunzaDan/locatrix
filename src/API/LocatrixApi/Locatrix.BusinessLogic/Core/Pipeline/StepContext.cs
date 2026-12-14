@@ -34,6 +34,7 @@ public sealed class StepContext
         BuildTime = buildTime;
         Packs = packs;
         Executor = new StepExecutor(this);
+        PartHasher = new PartHasher(publisher.ReadArtifact);
     }
 
     public IRawStore Raw { get; }
@@ -59,6 +60,13 @@ public sealed class StepContext
     public IReadOnlyList<ICountryPack> Packs { get; }
 
     public StepExecutor Executor { get; }
+
+    /// <summary>Hashes the steps' published files for the keep check (ADR-0038, 2026-12-14 amendment); its totals are logged.</summary>
+    public PartHasher PartHasher { get; }
+
+    /// <summary>A dataset's published files now (observations, yearly and records files) for the keep check, or none.</summary>
+    public PublishedParts DatasetParts(Func<DatasetInfo?> entry) =>
+        new(() => entry() is { } dataset ? Publisher.DatasetParts(dataset) : [], PartHasher);
 
     /// <summary>The report's steps so far, in run order.</summary>
     public List<BuildStepResult> Steps { get; } = [];
@@ -124,6 +132,14 @@ public sealed class StepContext
 
         return levels;
     }
+
+    /// <summary>
+    /// The version of a boundary level's published files as this build has them (<see cref="BoundaryInputs.PublishedVersion"/>):
+    /// what the place files and clusters record, so a level rebuilt into the same bytes keeps them. Null when the level's
+    /// step recorded no files this build (it failed): its dependents then run.
+    /// </summary>
+    public string? BoundaryVersion(ICountryPack pack, string level) =>
+        BoundaryInputs.PublishedVersion(Steps.LastOrDefault(s => s.Id == StepId(pack, $"boundaries-{level}")));
 
     public DatasetInfo? PreviousDataset(string id) => Previous?.Datasets.FirstOrDefault(d => d.Id == id);
 

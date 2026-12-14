@@ -61,13 +61,16 @@ public enum OpeningKind
     /// <summary>"ANUL 2013" or a bare "2024": a year.</summary>
     Year,
 
-    /// <summary>A full date "30.07.2018".</summary>
+    /// <summary>A full date "30.07.2018" (also after "DESCHIDERE TRAFIC").</summary>
     Date,
+
+    /// <summary>A Romanian month and year, "IUNIE 2024": the year only (the month is not kept).</summary>
+    Month,
 
     /// <summary>"ESTIMAT …" with one year: a planned year, never an opening.</summary>
     Planned,
 
-    /// <summary>Anything else (months, stages, several dates, words): not read.</summary>
+    /// <summary>Anything else (stages, several years or dates, words): not read.</summary>
     Unread,
 }
 
@@ -317,9 +320,10 @@ public static class RoadProgrammeSource
     };
 
     /// <summary>
-    /// Reads an opening-year text (<c>an_deschidere</c>, ADR-0076): "ANUL 2013" and a bare "2024" are a year, "30.07.2018" a
-    /// full date, "ESTIMAT …" with exactly one year a planned year; blank is blank; anything else (a month and year, stages,
-    /// several dates, words) is not read.
+    /// Reads an opening-year text (<c>an_deschidere</c>, ADR-0076): "ANUL 2013" and a bare "2024" are a year, "30.07.2018"
+    /// (also "DESCHIDERE TRAFIC 23.12.2024") a full date, "IUNIE 2024" a month and year (the year is read; a bracket after
+    /// it counts only when every year in it is the same), "ESTIMAT …" with exactly one year a planned year; blank is blank;
+    /// anything else (stages, several years or dates, deadlines, words) is not read.
     /// </summary>
     public static OpeningYear ReadOpening(string? text)
     {
@@ -339,7 +343,13 @@ public static class RoadProgrammeSource
             return new OpeningYear(OpeningKind.Year, bare, null);
         }
 
-        if (DateTime.TryParseExact(t, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && Plausible(date.Year))
+        if (ReadMonth(t) is { } month)
+        {
+            return new OpeningYear(OpeningKind.Month, month, null);
+        }
+
+        var dateText = t.StartsWith("DESCHIDERE TRAFIC ", StringComparison.Ordinal) ? t["DESCHIDERE TRAFIC ".Length..] : t;
+        if (DateTime.TryParseExact(dateText, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && Plausible(date.Year))
         {
             return new OpeningYear(OpeningKind.Date, date.Year, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         }
@@ -372,6 +382,36 @@ public static class RoadProgrammeSource
         var plain = new string(text.Normalize(System.Text.NormalizationForm.FormD)
             .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray());
         return string.Join(' ', plain.ToUpperInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    private static readonly string[] MonthNames =
+        ["IANUARIE", "FEBRUARIE", "MARTIE", "APRILIE", "MAI", "IUNIE", "IULIE", "AUGUST", "SEPTEMBRIE", "OCTOMBRIE", "NOIEMBRIE", "DECEMBRIE"];
+
+    /// <summary>
+    /// "IUNIE 2024", or "SEPTEMBRIE 2023 (IN DATA DE 21.09.2023, ...)": the year after a month name, with nothing after it
+    /// or a bracket in which every year is that year; null otherwise (a deadline, another year, other words).
+    /// </summary>
+    private static int? ReadMonth(string t)
+    {
+        var words = t.Split(' ');
+        if (words.Length < 2 || !MonthNames.Contains(words[0]) || Year(words[1]) is not { } year)
+        {
+            return null;
+        }
+
+        if (words.Length == 2)
+        {
+            return year;
+        }
+
+        var rest = string.Join(' ', words.Skip(2));
+        if (!rest.StartsWith('(') || !rest.EndsWith(')'))
+        {
+            return null;
+        }
+
+        var years = System.Text.RegularExpressions.Regex.Matches(rest, @"(?<!\d)\d{4}(?!\d)").Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture));
+        return years.All(y => y == year) ? year : null;
     }
 
     private static int? Year(string word) =>

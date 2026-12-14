@@ -49,7 +49,16 @@ public sealed record PointsSpecFile(
 /// <paramref name="Longitude"/> name the WGS 84 decimal-degree columns; <paramref name="Delimiter"/> one character, ","
 /// when absent) or "geojson" (a FeatureCollection of Point features; columns are the features' property names).
 /// </summary>
-public sealed record PointsFormatSpecFile(string Type, string? Latitude = null, string? Longitude = null, string? Delimiter = null);
+/// <param name="DecimalSeparator">
+/// csv only: "." (when absent) or ",": the decimal mark of the coordinates and the number properties ("44,4268").
+/// </param>
+/// <param name="ThousandsSeparator">
+/// csv only: ",", "." or " " between groups of three digits ("1.234,5", "20,599"); absent: none. It differs from the
+/// decimal mark. With either option a number is digits with an optional sign, groups and decimals (no exponent), read by
+/// <see cref="PointsReader.Number"/>.
+/// </param>
+public sealed record PointsFormatSpecFile(
+    string Type, string? Latitude = null, string? Longitude = null, string? Delimiter = null, string? DecimalSeparator = null, string? ThousandsSeparator = null);
 
 /// <summary>
 /// One published property: the value of <paramref name="Column"/> as <paramref name="Type"/> (text, number, date or url,

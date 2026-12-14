@@ -17,7 +17,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// One indicator read from a TEMPO matrix: the option of the matrix's first (category) dimension that holds it, or null
 /// when the matrix has no category dimension (it starts with the county: "… pe judete si localitati").
 /// </summary>
-public sealed record TempoIndicator(string Matrix, string? Option, IndicatorDefinition Definition);
+public sealed record TempoIndicator(string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null);
 
 /// <param name="SumOver">
 /// Labels of dimensions between the category and the county that have no "Total" option and whose options Locatrix adds

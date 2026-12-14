@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +84,7 @@ function matchCount(n: number): string {
 @Component({
   selector: 'lx-indicator-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [MatFormFieldModule, MatInputModule, MatAutocompleteModule, IconComponent],
   templateUrl: './indicator-select.component.html',
   styleUrl: './indicator-select.component.scss',

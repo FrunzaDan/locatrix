@@ -72,3 +72,21 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
   Moran's I, local clusters); Stand-outs tab, place-page section and `standouts` step (rank residuals on size and
   wealth); links tested on changes; seven rate datasets (public money per inhabitant, Saligny paid share, safety,
   deaths by cause, logging, fires) and `ro-mayor-continuity`; examples 90 → 149 correlations, 5 → 31 Groups, 6 → 21 Gaps.
+- **Finishing wave** (2026-12-14, seven agents, leftovers first): CSV/XLSX readers fail loudly (whole raw cache scanned,
+  0 hits); changelog ids rewritten after renames (`formerId`); overlay byte sizes; `timetable-stops` index and "Show
+  departures" only where a station is found; direction-aware stand-out rank, `soplace`, Gaps theme chips, "pp" in
+  residuals; shell and place-overview styles under budget; `ro-road-opened-km` from CESTRIN dates; SITUR zeros
+  reported; `points` decimal and thousands options; Ploiești as the 29th city feed (long calendar averaged to its main
+  dated service); local budgets 2025 (series 1999–2025).
+- **Finishing wave 3** (2026-12-14, thirteen agents): boundary levels re-hashed on keep and logos kept after a failed
+  fetch (a no-change plain build keeps 297 of 299 steps); SEAP's 78 MB XLS validated from disk (~4 MB); build report
+  6.06 → 0.88 MB (issue lists per step, loaded on demand); Gaps measures per period (`gaps-series`; lau example 2.71 MB
+  → 136 kB gzip); region population sums, so business per-1,000 ratios have region values; MF 2025 by CAEN Rev.3;
+  `ro-graduates-level-form-county` and `ro-registered-unemployed-per-1000`; 218 old budget names aliased (627 → 27
+  unmatched); Suceava 2017 communes subtotal and Vrancea 2008 transfers fixed; check warnings 72 → 53, each worded;
+  2 ski slopes placed; UATs under ~1 px drawn as dots; the 3D turn by public API; two e2e specs fixed.
+- **Finishing wave 2** (2026-12-14, five agents): `build --changed` also runs code-changed steps; every published file
+  hashed and re-checked on keep (`build.part-changed`, ADR-0038 amended); strict XLS (`BiffValidator`) and ODS, reader
+  errors name the raw file on an exact match; twins split per county (172 → ~17 kB gzip per page); `GeoEntity.memberOf`
+  (county → region) and "Show departures" for regions; initial bundle 710.6 → 567.8 kB (providers per component, guard
+  spec). Owner: 2025 budget "X" lines publish no value; 5 misspelt UAT names aliased (`LocalBudgetSpellings`).

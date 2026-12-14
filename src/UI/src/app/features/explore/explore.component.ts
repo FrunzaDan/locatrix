@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -100,6 +101,7 @@ import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.compo
     SwipeBarComponent,
   ],
   providers: [
+    FORM_FIELD_DEFAULTS,
     ExploreQuery,
     ExploreSelection,
     ExploreValues,

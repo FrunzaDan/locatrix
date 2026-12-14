@@ -39,7 +39,8 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
 
           (no option)        Build everything, but keep the published files of every step whose code,
                              spec, geography, input datasets and cached source files are unchanged
-                             since its last build ("kept"; ADR-0038)
+                             since its last build ("kept"; ADR-0038) and whose published files are
+                             all there with the SHA-256 they were published with
           --force            Run every step, even an unchanged one
           --refresh          Ignore the raw download cache and fetch every source again (and compute
                              the flood analysis and the climate reduction again)
@@ -53,8 +54,10 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
                              (--with-dependents, the default, does)
           --changed          Ask every dataset's and overlay's sources for their own "last modified"
                              (CKAN, Eurostat, INS TEMPO, HTTP Last-Modified) and build only the ones
-                             that changed since their last build, or that cannot be checked
-          --changed=strict   The same, but a step that cannot be checked is not built
+                             that changed since their last build, or that cannot be checked; also every
+                             step whose code changed since its last build, as a plain build would
+                             (--dry-run prints each with its module)
+          --changed=strict   The same, but a step whose sources cannot be checked is not built
           --keep <ids>       Keep these steps' published files whatever changed (code, spec, source
                              files), for local work such as skipping the flood analysis; each gets the
                              warning build.kept-by-request and the steps that read it see it unchanged.

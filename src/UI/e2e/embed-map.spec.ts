@@ -60,12 +60,17 @@ test('a bad parameter falls back like Explore and says so', async ({ page }) => 
 test('a computed view is embedded marked, and its link keeps the view', async ({ page }) => {
   await page.goto(`embed/map?${SCHOOLS}&values=km2`);
   await mapReady(page);
-  const href = await page.getByRole('link', { name: /^View on Locatrix/ }).getAttribute('href');
-  const params = new URL(href!).searchParams;
   // Either the view is offered (marked "computed") or the notice says why it is not, and the link then drops it.
-  if (params.get('values') === 'km2') {
-    await expect(page.locator('.computed')).toContainText(/computed/i);
+  // Wait for one of the two before reading the link: the view settles after the map's first paint.
+  const computed = page.locator('.computed');
+  const notice = page.locator('.notice');
+  await expect(computed.or(notice).first()).toBeVisible();
+  const link = page.getByRole('link', { name: /^View on Locatrix/ });
+  if (await computed.isVisible()) {
+    await expect(computed).toContainText(/computed/i);
+    await expect(link).toHaveAttribute('href', /[?&]values=km2(&|$)/);
   } else {
-    await expect(page.locator('.notice')).toContainText('values=km2');
+    await expect(notice).toContainText('values=km2');
+    await expect(link).not.toHaveAttribute('href', /values=km2/);
   }
 });

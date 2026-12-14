@@ -4,8 +4,9 @@ import type { Page } from '@playwright/test';
 import { audit } from './axe';
 import { expect, mapReady, published, test } from './fixtures';
 
-// Wave 18, agent C: the place-page fixes. "Show departures" says what it loads and, for a place without a station,
-// says so; the printed place page includes "Two sources" without opening its tab ("Data and sources", 2026-12-09).
+// Wave 18, agent C: the place-page fixes. "Show departures" says what it loads; the printed place page includes "Two
+// sources" without opening its tab ("Data and sources", 2026-12-09). Since finishing wave 1 (2026-12-14) a place without a
+// station is not offered the button at all (the stop index `timetable-stops/<CC>.json` says which places have one).
 
 const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
@@ -17,7 +18,7 @@ const stations = (
   JSON.parse(readFileSync(join(DATA, 'timetables', 'RO.json'), 'utf8')) as { stations: Station[] }
 ).stations;
 
-test('"Show departures" says what it loads, and says so for a place without a station', async ({
+test('"Show departures" says what it loads, and is not offered for a place without a station', async ({
   page,
 }) => {
   test.slow(); // the map page, then the timetable file
@@ -33,17 +34,18 @@ test('"Show departures" says what it loads, and says so for a place without a st
 
   await page.goto(`gods-eye?place=${without.id}`);
   await mapReady(page);
-  await expect(dossier(page)).toContainText('Only places with a railway station have departures');
+  await expect(dossier(page)).toContainText(without.name);
+  await expect(dossier(page).getByTestId('timetable-show-departures')).toHaveCount(0);
   expect(downloads).toEqual([]);
-  await dossier(page).getByTestId('timetable-show-departures').click();
-  await expect(dossier(page).getByTestId('timetable-no-station')).toBeVisible();
-  await expect(dossier(page)).toContainText('no train leaves from here');
-  await audit(page);
 
   await page.goto(`gods-eye?place=${withStation}`);
   await mapReady(page);
+  await expect(dossier(page)).toContainText('Loads the timetable');
+  expect(downloads).toEqual([]);
   await dossier(page).getByTestId('timetable-show-departures').click();
+  await expect(dossier(page).getByTestId('timetable-departures')).toBeVisible();
   await expect(dossier(page).getByTestId('timetable-no-station')).toHaveCount(0);
+  await audit(page);
 });
 
 test('a place page printed before opening the tab of "Two sources" prints it', async ({ page }) => {

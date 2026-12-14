@@ -13,7 +13,8 @@ public static partial class LocalBudgetUatMatcher
 {
     /// The UAT of a row: by its SIRUTA code (a UAT or, for Bucharest's sectors, a locality of one) within the sheet's
     /// county; otherwise by name within the county (<see cref="UatNameMatcher.Match"/>), then by a cited rename
-    /// (<see cref="LocalBudgetRenames"/>), then by a unique loose match (<see cref="LooseMatch"/>). A row that matches no
+    /// (<see cref="LocalBudgetRenames"/>), then by a listed misspelling (<see cref="LocalBudgetSpellings"/>), then by a
+    /// unique loose match (<see cref="LooseMatch"/>). A row that matches no
     /// UAT of today (one that no longer exists, or a name that changed with no cited act) is reported with its revenue.
     /// </summary>
     public static GeoEntity? Row(GeographyReference geography, GeoEntity county, LocalBudgetRow row, List<string> namesDiffer, List<string> loose, IssueLog issues, string where, BudgetLayout layout)
@@ -57,6 +58,14 @@ public static partial class LocalBudgetUatMatcher
                 $"{where}, row {row.Line}: '{row.Name.Trim()}' is {renamed.Uat.Id} ({renamed.Uat.Name}), renamed by {renamed.Rename.Act}{(renamed.Rename.Remark is null ? "" : $"; {renamed.Rename.Remark}")} ({renamed.Rename.Url}).",
                 county.Id);
             return renamed.Uat;
+        }
+
+        if (match.Entity is null && match.Kind != MatchKind.Ambiguous && LocalBudgetSpellings.Find(geography, county, name) is { } spelt)
+        {
+            issues.Info("geo.spelling",
+                $"{where}, row {row.Line}: '{row.Name.Trim()}' is {spelt.Uat.Id} ({spelt.Uat.Name}): {spelt.Spelling.Reason}.",
+                county.Id);
+            return spelt.Uat;
         }
 
         if (match.Entity is null && match.Kind != MatchKind.Ambiguous && LooseMatch(geography, county, name) is { } similar)

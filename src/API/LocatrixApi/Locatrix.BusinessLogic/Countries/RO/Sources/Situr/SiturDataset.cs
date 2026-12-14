@@ -15,7 +15,14 @@ public sealed record SiturMeasure(IndicatorDefinition Indicator, SiturList List,
 /// <summary>A cell problem reported per list with its row count (never fixed, never spread): what it is and what it means.</summary>
 public sealed record SiturCellCheck(SiturList List, string What, Func<SiturRow, bool> IsProblem);
 
-/// <summary>A dataset counted from SITUR lists: its catalog texts, its measures and the cell problems it reports.</summary>
+/// <summary>
+/// A zero that is not "the list has none there": in a UAT where <paramref name="Total"/> (an indicator id) is above 0 the
+/// <paramref name="Measure"/> (an indicator id) is 0, because the register gives no number for those entries ("-" or blank).
+/// Published as it is (a zero), reported per dataset with the places and the entries there.
+/// </summary>
+public sealed record SiturZeroCheck(string Total, string Measure, string What);
+
+/// <summary>A dataset counted from SITUR lists: its catalog texts, its measures, the cell problems it reports and the zeros it flags.</summary>
 public sealed record SiturDataset(
     string Id,
     string Title,
@@ -23,7 +30,8 @@ public sealed record SiturDataset(
     IReadOnlyList<string> Tags,
     IReadOnlyList<SiturMeasure> Measures,
     IReadOnlyList<SiturCellCheck> CellChecks,
-    IReadOnlyList<string> Notes)
+    IReadOnlyList<string> Notes,
+    IReadOnlyList<SiturZeroCheck>? ZeroChecks = null)
 {
     /// <summary>The lists the measures read, each once, in measure order.</summary>
     public IReadOnlyList<SiturList> Lists => [.. Measures.Select(m => m.List).Distinct()];
@@ -197,11 +205,16 @@ public static partial class SiturDatasets
                 "Classifications are counted by their level whatever the symbol: stars, flowers (agritourism guesthouses) or daisies (campsites and similar).",
                 "Spaces are SITUR's \"Număr spații\": rooms, apartments, cabins or pitches, depending on the type. Bed places are \"Număr locuri\". Entries with \"-\" in either are counted as units only; how many is in the build report.",
                 "INS's tourism statistics (TEMPO TUR101C) count units of at least 5 bed places existing in a year; the indicator of units with at least 5 bed places is the closest to it, and the two are compared per county in the two-source checks.",
+                "A 0 of spaces or bed places in a municipality that has units is not \"none there\": the register gives no number (\"-\") for those units; the build report names these municipalities.",
                 PlacementNote,
                 SumsNote,
                 RecordsNote,
                 "Every count lists its units: the units of a type or a classification as one entry each, the bed places (in total and by type) weighing each unit's number of bed places; a unit without the number is not in that list. The spaces are counted from the same entries and not listed again (each unit's entry shows its spaces).",
                 PrivacyNote,
+            ],
+            [
+                new("accommodation_units", "accommodation_spaces", "units whose number of spaces the register gives as \"-\" or blank"),
+                new("accommodation_units", "bed_places", "units whose number of bed places the register gives as \"-\" or blank"),
             ]);
     }
 
@@ -315,7 +328,8 @@ public static partial class SiturDatasets
                 "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres.",
                 SumsNote,
                 "Each count lists its slopes with the difficulty, the place and the length the list gives, the administrator when it is a company or a public body, and the certificate number; the length of a slope weighs its metres. A slope's name is listed only when its administrator is a company or a public body and the name is not only a given name.",
-            ]);
+            ],
+            [new("ski_slopes", "ski_slope_length", "slopes whose length the list gives as blank or unreadable")]);
     }
 
     private static SiturDataset BuildResorts()

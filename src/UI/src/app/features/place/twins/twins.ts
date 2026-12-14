@@ -1,5 +1,5 @@
 import { IndicatorRef, indicatorKey } from '../../../interfaces/catalog';
-import { TwinBasisIndicator, TwinsArtifact } from '../../../interfaces/twins';
+import { TwinBasisIndicator, TwinsArtifact, TwinsPart } from '../../../interfaces/twins';
 import { CATEGORICAL, SEQUENTIAL_NEUTRAL } from '../../../core/theme/palette';
 
 /**
@@ -30,13 +30,31 @@ export type PlaceTwins =
     }
   | { readonly kind: 'missing'; readonly basis: readonly TwinBasisIndicator[] };
 
-/** The place's twins with every row's start values; `missing` when the file does not list the place (a basis value lacks). */
+/**
+ * The part of a level's twins split per parent (wave F2) that holds a place under `parentId`; null for a whole file, a
+ * place without a parent, or a parent with no compared place (its places lack a basis value).
+ */
+export function twinsPartOf(
+  artifact: TwinsArtifact,
+  parentId: string | undefined,
+): TwinsPart | null {
+  return (parentId && artifact.parts?.find((p) => p.parentId === parentId)) || null;
+}
+
+/**
+ * The place's twins with every row's start values (a part gives its twins under other parents in `others`); `missing`
+ * when the file does not list the place (a basis value lacks).
+ */
 export function placeTwins(artifact: TwinsArtifact, placeId: string): PlaceTwins {
   const byId = new Map(artifact.places.map((p) => [p.id, p] as const));
   const self = byId.get(placeId);
   if (!self) {
     return { kind: 'missing', basis: artifact.basis };
   }
+  const values = new Map<string, readonly number[]>([
+    ...(artifact.others ?? []).map((o) => [o.id, o.values] as const),
+    ...artifact.places.map((p) => [p.id, p.values] as const),
+  ]);
   return {
     kind: 'twins',
     basis: artifact.basis,
@@ -44,7 +62,7 @@ export function placeTwins(artifact: TwinsArtifact, placeId: string): PlaceTwins
       { id: self.id, values: self.values, distance: null, self: true },
       ...self.twins.map((t) => ({
         id: t.id,
-        values: byId.get(t.id)?.values ?? [],
+        values: values.get(t.id) ?? [],
         distance: t.distance,
         self: false,
       })),

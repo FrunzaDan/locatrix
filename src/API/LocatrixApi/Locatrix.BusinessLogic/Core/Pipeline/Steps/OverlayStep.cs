@@ -22,6 +22,11 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: its builder's module.</summary>
+
+    public string? CodeHash => StepCode.HashOf(builder.GetType());
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -47,8 +52,8 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
             },
         };
         var previousEntry = context.PreviousOverlay(Id);
-        var (kept, reason) = await context.Executor.KeepAsync(Id, parts,
-            previousEntry is null ? [] : [previousEntry.Path, .. previousEntry.Tiles is { } t ? new[] { t.Path } : []], ct);
+        var (kept, reason, runIssue) = await context.Executor.KeepAsync(Id, parts, FilesOf(previousEntry), ct,
+            owned: new PublishedParts(() => FilesOf(previousEntry), context.PartHasher));
         if (kept)
         {
             context.Overlays.Add(previousEntry!);
@@ -57,6 +62,11 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
 
         using var requests = RawRequestLog.Begin(refresh: context.Freshness is not null);
         var issues = new IssueLog();
+        if (runIssue is not null)
+        {
+            issues.Info(runIssue.Code, runIssue.Message);
+        }
+
         var overlayContext = new OverlayContext(context.Raw, geography, issues, bbox, context.BuildTime, context.PackOf(builder));
         var timer = Stopwatch.StartNew();
         OverlayInfo? entry = null;
@@ -96,8 +106,13 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
 
         var step = new BuildStepResult(Id, "overlay", entry?.Status ?? (skipped ? DatasetStatus.Published : DatasetStatus.Failed), context.BuildTime, timer.ElapsedMilliseconds,
             overlayContext.RowsRead, entry?.Status is DatasetStatus.Published or DatasetStatus.Partial ? entry.FeatureCount : 0, issues.Issues);
-        context.Steps.Add(StepExecutor.WithInputs(StepExecutor.WithSources(step, requests.Log, context.Freshness), parts, requests.Log, context.BuildTime));
+        context.Steps.Add(StepExecutor.WithInputs(StepExecutor.WithSources(step, requests.Log, context.Freshness), parts, requests.Log, context.BuildTime,
+            () => context.PartHasher.Hash(FilesOf(entry), ct)));
     }
+
+    /// <summary>An overlay's published files: its features and, when it has them, its tiles.</summary>
+    private static IReadOnlyList<string> FilesOf(OverlayInfo? entry) =>
+        entry is null ? [] : [entry.Path, .. entry.Tiles is { } t ? new[] { t.Path } : []];
 
     /// <summary>The number properties of the features as observations (indicator = property id, place = feature id, no period).</summary>
     public static IReadOnlyList<Observation> FeatureValues(IReadOnlyList<OverlayFeature> features)

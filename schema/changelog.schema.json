@@ -86,6 +86,10 @@
         "seeded": {
           "description": "True for the entries written when the file was first made: one \"added\" per published dataset and overlay, dated from its version (the day its current content was first published), not from a record of when it was added.",
           "type": "boolean"
+        },
+        "formerId": {
+          "description": "The id the entry was written under when the dataset or overlay has since been renamed (ADR-0063): Id is then its current id, rewritten by a later build from the catalog's `formerIds`, so the entry links to what is published. Absent when the entry was written under the current id.",
+          "type": "string"
         }
       },
       "required": [

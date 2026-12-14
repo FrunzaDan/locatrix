@@ -25,6 +25,10 @@
                 [name]="geometryIcon(o.info.geometry)"
                 [size]="14"
               />
+              @if (loadSize(o.info); as size) {
+                <!-- What switching it on downloads, from the catalog (a tiled layer: at most its tiles). -->
+                <span class="overlay-size lx-muted">{{ size }}</span>
+              }
             </span>
           </mat-slide-toggle>
           <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->

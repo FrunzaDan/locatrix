@@ -34,12 +34,61 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
     private static readonly IndicatorDefinition Population = new(
         "population_domicile", "Population by domicile",
         "Population by domicile (legal residence) on 1 January. Differs from the resident population published by Eurostat.",
-        "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3, GeoLevels.Country], Concept: IndicatorConcept.PopulationDomicile,
+        "persons", Aggregation.Sum, 0, [GeoLevels.Nuts3, GeoLevels.Nuts2, GeoLevels.Country], Concept: IndicatorConcept.PopulationDomicile,
         Table: TempoClient.Table(Matrix));
 
     public string DatasetId => "ro-population-uat";
 
     /// <summary>The indicators of every build's draft.</summary>
+    /// <summary>
+    /// Each development region's sum of its counties' values (NUTS codes nest, as in the county builder), for each year in
+    /// which every county of the region has one, so that a per-inhabitant ratio has a region value; a region with a
+    /// county missing in a year is reported, never summed from fewer parts. Public for tests.
+    /// </summary>
+    public static List<Observation> RegionSums(IEnumerable<Observation> countyObservations, GeographyReference geography, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(countyObservations);
+        ArgumentNullException.ThrowIfNull(geography);
+        ArgumentNullException.ThrowIfNull(issues);
+        var counties = geography.AtLevel(GeoLevels.Nuts3).ToList();
+        var values = countyObservations.Where(o => geography.Matcher.ById(o.GeoId)?.Level == GeoLevels.Nuts3)
+            .ToDictionary(o => (o.IndicatorId, o.GeoId, o.Period), o => o.Value);
+        var keys = values.Keys.Select(k => (k.IndicatorId, k.Period)).Distinct().ToList();
+        var result = new List<Observation>();
+        var incomplete = new List<string>();
+        foreach (var region in geography.AtLevel(GeoLevels.Nuts2))
+        {
+            var members = counties.Where(c => NutsOf(c).StartsWith(NutsOf(region), StringComparison.Ordinal)).ToList();
+            if (members.Count == 0)
+            {
+                continue;
+            }
+
+            foreach (var (indicator, period) in keys)
+            {
+                var parts = members.Select(c => values.TryGetValue((indicator, c.Id, period), out var v) ? (double?)v : null).ToList();
+                if (parts.All(v => v is not null))
+                {
+                    result.Add(new Observation(indicator, region.Id, period, parts.Sum(v => v!.Value)));
+                }
+                else
+                {
+                    incomplete.Add($"{region.Id} {period}");
+                }
+            }
+        }
+
+        if (incomplete.Count > 0)
+        {
+            issues.Info("value.region_incomplete",
+                $"{incomplete.Count} region-years have a county without a value, so no region value is published: {string.Join(", ", incomplete.Take(15))}{(incomplete.Count > 15 ? ", …" : "")}");
+        }
+
+        return result;
+    }
+
+    private static string NutsOf(GeoEntity entity) => entity.Codes.Code(GeoCodeSchemes.Nuts) ?? entity.Id;
+
     private static IReadOnlyList<IndicatorDefinition> DraftIndicators => [Population];
 
     public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
@@ -155,7 +204,9 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             }
         }
 
-        observations.AddRange(LevelSums.Derive(observations, geography, context.Issues, context.Country.StatisticsOffice, insTotals));
+        var levelSums = LevelSums.Derive(observations, geography, context.Issues, context.Country.StatisticsOffice, insTotals).ToList();
+        observations.AddRange(levelSums);
+        observations.AddRange(RegionSums(levelSums, geography, context.Issues));
 
         var draft = new DatasetDraft(
             DatasetId,
@@ -168,6 +219,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
                 $"INS TEMPO matrix {Matrix}: {matrix.MatrixName.Trim()}",
                 "UATs are joined by the SIRUTA code embedded in TEMPO locality labels.",
                 "County and national values are sums of UAT values (derived by Locatrix), checked against INS's own totals.",
+                "Development-region values are sums of their counties' values, published only for years in which every county of the region has one (a ratio per inhabitant of a region divides two such sums).",
                 "UATs created after 1992 have no values for the years before they existed; for a county (and the country) with such a UAT in a year, INS's own total is published instead of a sum.",
             ]);
 

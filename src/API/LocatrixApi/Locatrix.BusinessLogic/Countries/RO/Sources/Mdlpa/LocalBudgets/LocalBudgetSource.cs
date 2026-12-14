@@ -16,8 +16,9 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mdlpa.LocalBudgets;
 /// <summary>
 /// Reads MDLPA's local budget workbooks once per build for the ten local-budget datasets: the current package
 /// (<see cref="CurrentPackage"/>, CC BY 4.0, 2024) and the archive package (<see cref="ArchivePackage"/>, OGL-ROU-1.0,
-/// 1999–2014), each package's licence read from CKAN on every build; then the years neither package has (2015–2023) from
-/// the Ministry's own page <see cref="SitePage"/> (licence not stated, O16). A year in a package is always taken from it.
+/// 1999–2014), each package's licence read from CKAN on every build; then the years neither package has (2015–2023 and
+/// 2025) from the Ministry's own page <see cref="SitePage"/> (licence not stated, O16). A year in a package is always taken
+/// from it; a year with no table layout (a later year, or a part-year file) is reported and not read.
 /// </summary>
 public sealed partial class LocalBudgetSource : IDisposable
 {
@@ -153,7 +154,7 @@ public sealed partial class LocalBudgetSource : IDisposable
                     var workbook = LocalBudgetReader.ReadWorkbook(sheets, year);
                     var log = new LocalBudgetIssues();
                     log.Common.Info("source.edition",
-                        $"{year}: \"{resource.Name}\" ({source.Id}), {workbook.Counties.Count} county sheets and {workbook.Summaries.Count} summary sheets, table layout {workbook.Layout.Name} ({workbook.Layout.Columns.Count} columns){(workbook.Scale == 1 ? "" : ", amounts in millions of old lei converted to lei")}.",
+                        $"{year}: \"{resource.Name}\" ({source.Id}), {(workbook.Stacked ? $"{workbook.Counties.Count} county tables read from stacked sheets and {workbook.Summaries.Count} per-county summaries" : $"{workbook.Counties.Count} county sheets and {workbook.Summaries.Count} summary sheets")}, table layout {workbook.Layout.Name} ({workbook.Layout.Columns.Count} columns){(workbook.Scale == 1 ? "" : ", amounts in millions of old lei converted to lei")}.",
                         resource.Url);
                     var matched = Match(workbook, context.Geography, log, year == newest);
                     editions.Add(matched with
@@ -196,6 +197,12 @@ public sealed partial class LocalBudgetSource : IDisposable
         var n = layout.Columns.Count;
         var tolerance = workbook.Scale == 1 ? 0.5 : 0.05 * workbook.Scale;
         var checks = new LocalBudgetChecks(layout, tolerance, workbook.Scale == 1 ? 2 : 0.5 * workbook.Scale);
+        if (workbook.Stacked)
+        {
+            issues.Common.Info("source.layout_break",
+                $"{year}: the workbook has a new form: the counties are stacked one below the other in a few sheets, each holding a part of the table, instead of one sheet per county with national summary sheets. Its columns keep the numbers, budget codes and headings of the {LocalBudgetLayouts.All.First(l => l.Columns.SequenceEqual(layout.Columns)).Name} table, so they are read into the same lines and the series continue; the rows give the town hall's fiscal code instead of the SIRUTA code, so every UAT is matched by name within its county, and there is no national row (\"total TARA\", \"total CJ\") to check against.");
+        }
+
         foreach (var remark in workbook.Remarks)
         {
             issues.Common.Info("source.sheet_form", $"{year}: {remark}.");
@@ -269,7 +276,7 @@ public sealed partial class LocalBudgetSource : IDisposable
                 continue;
             }
 
-            counties[county.Id] = Sum(n, Section(sheet, 'B', n), Section(sheet, 'C', n), Section(sheet, 'D', n));
+            counties[county.Id] = WithSummaryValues(workbook, sheet, Sum(n, Section(sheet, 'B', n), Section(sheet, 'C', n), Section(sheet, 'D', n)), where, issues.Uat, county.Id);
             if (sheet.Subtotals.TryGetValue('A', out var council))
             {
                 councils[county.Id] = council;
@@ -347,9 +354,20 @@ public sealed partial class LocalBudgetSource : IDisposable
             }
         }
 
+        var gaps = Enumerable.Range(0, n)
+            .Where(c => layout.Columns[c].Group != BudgetGroup.NotBudget)
+            .Select(c => (Line: layout.Columns[c].Id, Without: counties.Where(p => double.IsNaN(p.Value[c])).Select(p => geography.AtLevel(GeoLevels.Nuts3).FirstOrDefault(e => e.Id == p.Key)?.Name ?? p.Key).Order(StringComparer.Ordinal).ToList()))
+            .Where(g => g.Without.Count > 0)
+            .ToList();
+        if (gaps.Count > 0)
+        {
+            issues.Uat.Info("value.national_incomplete",
+                $"{year}: no national UAT value for {gaps.Count} lines, because a county has no amount there: {string.Join("; ", gaps.Select(g => $"{g.Line} ({string.Join(", ", g.Without)})"))}.");
+        }
+
         var national = NationalCouncils(workbook, bySheet, councils, geography, tolerance, issues.Council);
         return new LocalBudgetEdition(year, SourceRegistry.MdlpaLocalBudgets, year, "", DateTimeOffset.MinValue, layout, workbook.Scale,
-            uats, counties, councils, national, [], [], []);
+            uats, counties, councils, national, [], [], [], workbook.NotApplicable);
     }
 
     /// <summary>
@@ -416,6 +434,45 @@ public sealed partial class LocalBudgetSource : IDisposable
         issues.Info("source.national_total_differs",
             $"{year}: the Ministry's \"total CJ\" row ({Format(total[0])} lei revenue) is not the sum of the {withCouncil.Count} county councils ({Format(sum[0])} lei; {differing.Count} columns differ){(isBucharest ? "; the difference is section A of the Bucharest sheet, the general budget of the Municipality of Bucharest, which is not a county council" : "")}. The national value published is the sum of the county councils, computed by Locatrix.");
         return sum;
+    }
+
+    /// <summary>
+    /// A county's UAT value (sections B+C+D) with the lines its sheet leaves out taken from the Ministry's national
+    /// summary sheets: a column the county sheet has no heading and no amount for (Vrancea 2008: 11.02.04, which every
+    /// other sheet lists) has no value in the sheet, while the summary sheets for municipalities, towns and communes give the
+    /// county's amount of that line (0 lei for Vrancea 2008). Their sum is the county value of the line, so the national
+    /// sum has it; the county's UATs still have no value for it. A line with no summary row stays without a value. Reported.
+    /// </summary>
+    public static IReadOnlyList<double> WithSummaryValues(LocalBudgetWorkbook workbook, LocalBudgetSheet sheet, IReadOnlyList<double> county, string where, IssueLog issues, string? context = null)
+    {
+        var missing = Enumerable.Range(0, county.Count).Where(c => double.IsNaN(county[c])).ToList();
+        if (missing.Count == 0)
+        {
+            return county;
+        }
+
+        var rows = "BCD".Select(s => workbook.Summaries.FirstOrDefault(x => x.Section == s)?.Rows.FirstOrDefault(r => r.Number == sheet.Number)).ToList();
+        if (rows.Any(r => r is null))
+        {
+            return county;
+        }
+
+        var filled = county.ToList();
+        var taken = new List<string>();
+        foreach (var c in missing.Where(c => rows.All(r => !double.IsNaN(r!.Values[c]))))
+        {
+            filled[c] = rows.Sum(r => r!.Values[c]);
+            taken.Add($"{workbook.Layout.Columns[c].Id} {Format(filled[c])} lei");
+        }
+
+        if (taken.Count > 0)
+        {
+            issues.Info("source.summary_value",
+                $"{where} (sheet {sheet.SheetName}): the county sheet has no amount column for {string.Join(", ", taken.Select(t => t.Split(' ')[0]))}; the county value of {(taken.Count == 1 ? "that line" : "those lines")} is the sum of the county's rows in the Ministry's national summary sheets for municipalities, towns and communes ({string.Join("; ", taken)}), so the national value has it. The county's UATs have no value for {(taken.Count == 1 ? "it" : "them")}.",
+                context);
+        }
+
+        return filled;
     }
 
     /// <summary>The county of a sheet: the county the national summary lists under the sheet's number, checked against the sheet's title.</summary>

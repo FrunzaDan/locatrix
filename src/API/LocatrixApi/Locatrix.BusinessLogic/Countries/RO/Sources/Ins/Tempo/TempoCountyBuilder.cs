@@ -74,11 +74,12 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
         var countrySummed = new HashSet<string>(StringComparer.Ordinal);
         var zeros = 0;
 
-        foreach (var group in spec.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
+        foreach (var group in spec.Indicators.GroupBy(i => (i.Matrix, Fixed: FixedKey(i.Fixed))))
         {
-            var code = group.Key;
+            var code = group.Key.Matrix;
             var matrix = await tempo.GetMatrixAsync(code, ct);
-            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null), spec.Fixed);
+            var fixedHere = MergeFixed(spec.Fixed, group.First().Fixed);
+            var layout = CountyLayout.Of(code, matrix, group.Any(i => i.Option is not null), fixedHere);
             var options = Options(code, layout, [.. group]);
             var years = layout.Years.Options
                 .Where(o => NameNormalizer.Key(o.Label).StartsWith("ANUL ", StringComparison.Ordinal) && TempoLocalityBuilder.ParseYear(o.Label) >= firstYear)

@@ -18,6 +18,11 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: its builder's module.</summary>
+
+    public string? CodeHash => StepCode.HashOf(builder.GetType());
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -35,8 +40,8 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
             Spec = StepFingerprint.SpecHash(Id),
         };
         var previousEntry = context.PreviousDataset(Id);
-        var (kept, reason) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
-            () => context.PublishedProblem(previousEntry!));
+        var (kept, reason, runIssue) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
+            () => context.PublishedProblem(previousEntry!), context.DatasetParts(() => previousEntry));
         if (kept)
         {
             context.Datasets.Add(previousEntry!);
@@ -45,6 +50,11 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
 
         context.RanIds.Add(Id);
         var issues = new IssueLog();
+        if (runIssue is not null)
+        {
+            issues.Info(runIssue.Code, runIssue.Message);
+        }
+
         var buildContext = new BuildContext(context.Raw, geography, issues, context.PackOf(builder));
         var timer = Stopwatch.StartNew();
         context.Logger.LogInformation("Building dataset {DatasetId} ({Reason})", Id, reason);
@@ -67,8 +77,10 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
             context.Executor.PublishDataset(Id, null, issues, timer, buildContext.RowsRead, buildContext.Geography);
         }
 
+        var publishedParts = context.DatasetParts(() => context.CurrentDataset(Id));
         context.Steps[^1] = StepExecutor.WithInputs(
-            StepExecutor.WithSources(context.Steps[^1], requests.Log, context.Freshness), parts, requests.Log, context.BuildTime);
+            StepExecutor.WithSources(context.Steps[^1], requests.Log, context.Freshness), parts, requests.Log, context.BuildTime,
+            () => publishedParts.Hasher.Hash(publishedParts.Paths(), ct));
     }
 
     /// <summary>A builder publishes only the indicators it declares, so the start-up check of ratio inputs stays true.</summary>

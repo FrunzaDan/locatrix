@@ -33,10 +33,20 @@ describe('standouts report (ADR-0087)', () => {
       'Doctors 2024 [per 1,000]',
       'Size: Density 2024 [inhabitants/km²]',
       'Wealth: Income 2024 [EUR]',
-      'rank_0_100',
-      'expected_rank',
+      'value_percentile_0_100',
+      'expected_value_percentile',
       'z',
     ]);
     expect(csv.rows[0]).toEqual(['P9', 'Place P9', 45, 90, 6.5, 100, 52.8889, 1.9982]);
+  });
+
+  it('says the share of places for a direction, flipped when lower is better', () => {
+    const columns = { levelNoun: 'county', indicator: 'X', unit: 'u', controls: [] };
+    const higher = standoutsCsv(rows, { ...columns, direction: 'higher-is-better' });
+    const lower = standoutsCsv(rows, { ...columns, direction: 'lower-is-better' });
+    expect(higher.header).toContain('ranks_above_pct_of_places');
+    expect(higher.rows[0][5]).toBe(100);
+    expect(lower.rows[0][5]).toBe(0);
+    expect(lower.rows[0][6]).toBeCloseTo(100 - 52.8889, 3);
   });
 });

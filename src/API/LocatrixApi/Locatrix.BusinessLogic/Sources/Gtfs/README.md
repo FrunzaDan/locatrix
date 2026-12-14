@@ -7,7 +7,8 @@ counts stops, routes and weekday departures per UAT (kind `gtfs-static`). The `t
 `--only transit`, ADR-0074) publishes each feed's scheduled trips for the God's Eye map: `transit/<CC>/<feed>.json`
 (routes, stops, services, trips; credits of the feed) and `transit/<CC>/index.json` (per feed bbox, calendar, counts,
 modes; time zone). A feed that cannot be read is an error and keeps its previous file. Over 5 MB gzipped per file
-warns. Build of 2026-12-08: 28 feeds, 173,104 trips, 46.5 MB raw, 4.75 MB gzipped.
+warns. Build of 2026-12-14 (wave F): 29 feeds, 181,696 trips, 48.1 MB raw, 4.91 MB gzipped (Ploiești 8,592 trips,
+1.59 MB, 160 KB gzipped).
 
 A call without a time is interpolated by stop order: `transit.interpolated` (`timepoint=0`) or
 `transit.interpolated-unmarked` (owner, 2026-12-08). A trip with unmarked blanks averaging under 5 or over 150 km/h is
@@ -16,7 +17,7 @@ decreasing times, unknown routes or services, no service date, `frequencies.txt`
 
 ## Sources
 
-28 feeds, each with its licence in the spec file: TPBI (Bucharest), 16 from external.gtfs.ro, 9 from gtfs.opendev.ro
+29 feeds, each with its licence in the spec file: TPBI (Bucharest), 16 from external.gtfs.ro, 10 from gtfs.opendev.ro
 or operators' sites, 2 community feeds from OpenStreetMap. Licence not stated for all but two (open question O16):
 recorded as such and drawn on the owner's decision of 2026-12-07 (ADR-0074; dropped if a publisher objects). Checked
 2026-12-06. TPBI, an association of public authorities, adds "public information, reusable with credit (Law
@@ -28,10 +29,15 @@ recorded as such and drawn on the owner's decision of 2026-12-07 (ADR-0074; drop
 | `gtfs-ro-timisoara` | STPT (SMTT) | smtt.ro | not stated | 2026-12-07 to 2027-03-31 |
 | `gtfs-ro-brasov` | RATBV (unofficial, osm2gtfs) | github.com/szjozsef/osm2gtfs | ODbL 1.0 (OpenStreetMap; share-alike) | 2026-11-05 to 2028-03-05 |
 | `gtfs-ro-galati-transurb` | Transurb Galați (unofficial) | codeberg.org/rapiteanu/public-transport | CC BY 4.0 + OpenStreetMap ODbL | 2026-01-01 to 2026-12-31 |
-| `gtfs-ro-resita`, `-botosani`, `-buzau`, `-targoviste`, `-suceava`, `-ramnicu-sarat`, `-odorheiu-secuiesc` | TUR, Eltrans, Transbus, SPM, TPL, TUC, Urbana | gtfs.opendev.ro | not stated | see the build report |
+| `gtfs-ro-resita`, `-botosani`, `-buzau`, `-ploiesti`, `-targoviste`, `-suceava`, `-ramnicu-sarat`, `-odorheiu-secuiesc` | TUR, Eltrans, Transbus, TCE, SPM, TPL, TUC, Urbana | gtfs.opendev.ro | not stated | see the build report |
 
-Left out: Ploiești (calendar to 2080-12-31, over the ten-year limit), the county coach feeds of Buzău and Vrancea,
-Tegaltrans (Galați–Târgu Bujor) and Navrom Bac: not city transport.
+Ploiești (`gtfs-ro-ploiesti`, TCE, gtfs.opendev.ro GTFS-305, licence not stated, checked 2026-12-14) has a calendar
+from 2024-07-01 to 2080-12-31. A calendar over ten years is averaged from the build date (its start if later) to the
+end of the dated service with the most trips among those ending within ten years of that (tie: the later end; Ploiești:
+`LV_An scolar`, 2,685 trips, to 2027-06-18), or over one year when every service is open-ended (plan 2026-12-14
+question 9, amended twice); `gtfs.calendar-clipped`
+(information) in both steps names the window and why, and the feed's note says so. Left out: the county coach feeds of Buzău and Vrancea, Tegaltrans (Galați–Târgu Bujor) and Navrom Bac:
+not city transport.
 
 ## Builds
 

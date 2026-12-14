@@ -1,3 +1,4 @@
+import { ECHARTS_PROVIDER } from '../../../core/config/echarts-provider';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -84,6 +85,7 @@ interface LegendSelectChanged {
 @Component({
   selector: 'lx-line-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ECHARTS_PROVIDER],
   imports: [NgxEchartsDirective],
   templateUrl: './line-chart.component.html',
   styleUrl: './line-chart.component.scss',

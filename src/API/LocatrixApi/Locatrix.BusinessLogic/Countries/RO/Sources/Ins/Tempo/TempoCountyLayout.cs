@@ -5,6 +5,35 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// <summary>The dimensions of a "by [category,] county" matrix (<see cref="CountyLayout"/>).</summary>
 public sealed partial class TempoCountyBuilder
 {
+    /// <summary>An indicator's own fixed options as one comparable string ("" when it has none).</summary>
+    public static string FixedKey(IReadOnlyDictionary<string, string>? own) =>
+        own is null ? "" : string.Join("|", own.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Key}={kv.Value}"));
+
+    /// <summary>The file's fixed options, with an indicator's own replacing the file's for the same dimension.</summary>
+    public static IReadOnlyDictionary<string, string>? MergeFixed(IReadOnlyDictionary<string, string>? file, IReadOnlyDictionary<string, string>? own)
+    {
+        if (own is null || own.Count == 0)
+        {
+            return file;
+        }
+
+        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (dimension, option) in file ?? new Dictionary<string, string>())
+        {
+            if (!own.Keys.Any(k => NameNormalizer.Key(k) == NameNormalizer.Key(dimension)))
+            {
+                merged[dimension] = option;
+            }
+        }
+
+        foreach (var (dimension, option) in own)
+        {
+            merged[dimension] = option;
+        }
+
+        return merged;
+    }
+
     /// <summary>A pivot row (place, category, period, unit, value) as (category, place, period, unit, value).</summary>
     public static string[] CategoryFirst(string[] row) =>
         row is { Length: 5 } ? [row[1], row[0], row[2], row[3], row[4]] : row;

@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -110,7 +111,7 @@ import {
     SourceChipComponent,
     ViewStateComponent,
   ],
-  providers: [ClustersSelection],
+  providers: [FORM_FIELD_DEFAULTS, ClustersSelection],
   templateUrl: './clusters-panel.component.html',
   styleUrl: './clusters-panel.component.scss',
 })

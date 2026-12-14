@@ -45,12 +45,12 @@ public sealed record BudgetLayout(string Name, IReadOnlyList<string> Years, IRea
     public bool OldClassification => Years.All(y => string.CompareOrdinal(y, "2006") < 0);
 }
 
-/// <summary>Every line of the Ministry's local budget tables 1999–2024 and the column layout of each year.</summary>
+/// <summary>Every line of the Ministry's local budget tables 1999–2025 and the column layout of each year.</summary>
 public static class LocalBudgetLayouts
 {
     // ---- Lines of both classifications (same heading every year) ----
     public static readonly BudgetLine Revenue = new("revenue", BudgetGroup.Revenue, "Total revenue", "Venituri totale", "00.01.02 (00.01 before 2006)", "VENITURI;TOTALE");
-    public static readonly BudgetLine OwnRevenue = new("own_revenue", BudgetGroup.Revenue, "Own revenue (venituri proprii)", "Venituri proprii – total", "48.02 (49.90 in 2023–2024)", "VENITURI PROPRII");
+    public static readonly BudgetLine OwnRevenue = new("own_revenue", BudgetGroup.Revenue, "Own revenue (venituri proprii)", "Venituri proprii – total", "48.02 (49.90 in 2023–2025)", "VENITURI PROPRII");
     public static readonly BudgetLine Expenditure = new("expenditure", BudgetGroup.Title, "Total expenditure", "Cheltuieli totale", "50.02", "CHELTUIELI|CHELT;TOTALE");
     public static readonly BudgetLine Personnel = new("personnel", BudgetGroup.Title, "Personnel expenditure", "Cheltuieli de personal", "title 10", "DE PERSONAL");
     public static readonly BudgetLine Capital = new("capital", BudgetGroup.Title, "Capital expenditure", "Cheltuieli de capital", "title 70", "DE CAPITAL");
@@ -83,8 +83,8 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine OtherRevenue2015 = Other("other_revenue_2015", BudgetGroup.Revenue, "2015");
     private static readonly BudgetLine OtherRevenue2016 = Other("other_revenue_2016_2022", BudgetGroup.Revenue, "2016–2022");
 
-    // 2023 lists the same lines outside own revenue as 2024 (2024 adds 04.02.07 within own revenue), so "other revenue" is one line.
-    private static readonly BudgetLine OtherRevenue2024 = Other("other_revenue", BudgetGroup.Revenue, "2023–2024");
+    // 2023 lists the same lines outside own revenue as 2024 and 2025 (2024 adds 04.02.07 within own revenue), so "other revenue" is one line.
+    private static readonly BudgetLine OtherRevenue2024 = Other("other_revenue", BudgetGroup.Revenue, "2023–2025");
 
     // The 2015 table has one EU column headed as 45.02 but coded "45.02+48.02": the 2014–2020 framework's amounts are in it.
     private static readonly BudgetLine Eu2015 = new("eu_amounts_incl_2014_2020_2015", BudgetGroup.Revenue, "Amounts received from the EU or other donors, the 2014–2020 financial framework included (2015 table)", "Sume primite de la UE/alți donatori în contul plăților efectuate și prefinanțări", "45.02 + 48.02", "SUME PRIMITE DE LA UE");
@@ -102,7 +102,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine PnrrGrant = new("pnrr_grant_projects", BudgetGroup.Title, "PNRR projects, grant component", "Proiecte cu finanțare din sumele reprezentând asistența financiară nerambursabilă aferentă PNRR", "title 60", "PNRR; 60");
     private static readonly BudgetLine PnrrLoan = new("pnrr_loan_projects", BudgetGroup.Title, "PNRR projects, loan component", "Proiecte cu finanțare din sumele aferente componentei de împrumut a PNRR", "title 61", "PNRR|PNNR; 61");
     private static readonly BudgetLine FinancialOperations = new("financial_operations", BudgetGroup.Title, "Financial operations", "Operațiuni financiare", "title 79", "FINANCIARE");
-    private static readonly BudgetLine Recovered = new("recovered_payments", BudgetGroup.Title, "Payments of earlier years recovered in the year (negative)", "Plăți efectuate în anii precedenți și recuperate în anul curent", "title 84 (85 in 2023–2024)", "RECUPERATE");
+    private static readonly BudgetLine Recovered = new("recovered_payments", BudgetGroup.Title, "Payments of earlier years recovered in the year (negative)", "Plăți efectuate în anii precedenți și recuperate în anul curent", "title 84 (85 in 2023–2025)", "RECUPERATE");
     private static readonly BudgetLine OtherExpenditure2006 = new("other_expenditure_2006_2008", BudgetGroup.Title, "Other expenditure (2006–2008 table)", "Alte cheltuieli", null, "ALTE CHELTUIELI");
 
     // ---- Expenditure by functional part and chapter, classification since 2006 ----
@@ -113,7 +113,7 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine Culture = new("culture_recreation_religion", BudgetGroup.Chapter, "Culture, recreation and religion", "Cultură, recreere și religie", "67.02", "CULTURA");
     private static readonly BudgetLine SocialInsurance = new("social_insurance_assistance", BudgetGroup.Chapter, "Social insurance and assistance", "Asigurări și asistență socială", "68.02", "ASIGURARI SI ASISTENTA SOCIALA");
     private static readonly BudgetLine HousingEnvironment = new("services_housing_environment_2006_2010", BudgetGroup.Chapter, "Public services and development, housing, environment and water (2006–2010)", "Servicii și dezvoltare publică, locuințe, mediu și ape", "69.02", "SERVICII SI DEZVOLTARE PUBLICA;MEDIU");
-    private static readonly BudgetLine Housing = new("services_housing", BudgetGroup.Chapter, "Public services and development, housing", "Servicii și dezvoltare publică, locuințe (headed \"…, mediu și ape\" in 2013–2015 and 2023–2024, beside a separate environment chapter; \"Locuințe, servicii și dezvoltare publică\" in 2016–2022)", "70.02 (69.02 in 2015)", "SERVICII SI DEZVOLTARE PUBLICA");
+    private static readonly BudgetLine Housing = new("services_housing", BudgetGroup.Chapter, "Public services and development, housing", "Servicii și dezvoltare publică, locuințe (headed \"…, mediu și ape\" in 2013–2015 and 2023–2024, beside a separate environment chapter; \"Locuințe, servicii și dezvoltare publică\" in 2016–2022 and 2025)", "70.02 (69.02 in 2015)", "SERVICII SI DEZVOLTARE PUBLICA");
     private static readonly BudgetLine Environment = new("environmental_protection", BudgetGroup.Chapter, "Environmental protection", "Protecția mediului", "74.02", "PROTECTIA MEDIULUI");
     private static readonly BudgetLine EconomicActions2006 = new("economic_actions_2006", BudgetGroup.Chapter, "Economic actions (2006)", "Acțiuni economice", "79.02", "ACTIUNI ECONOMICE");
     private static readonly BudgetLine GeneralEconomic = new("general_economic_affairs", BudgetGroup.Chapter, "General economic, commercial and labour affairs", "Acțiuni generale economice, comerciale și de muncă", "80.02", "ACTIUNI GENERALE ECONOMICE");
@@ -184,6 +184,15 @@ public static class LocalBudgetLayouts
     private static readonly BudgetLine[] Chapters2011 = [GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, Fuel, Transport];
     private static readonly BudgetLine[] Chapters2023 = [GeneralServices, Defence, Education, Health, Culture, SocialInsurance, Housing, Environment, GeneralEconomic, Fuel, Agriculture, Transport, OtherEconomic];
     private static readonly BudgetLine[] Vat2016 = [VatCounty, VatLocal, VatRoads, VatEqualisation, VatRural, VatPrivateEducation];
+
+    private static readonly BudgetLine[] Columns2024 =
+    [
+        Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, PerformingArts, IlfovAmounts,
+        .. Vat2016, VoluntaryTransfers, AssetSales,
+        StateSubsidies, OtherAdminSubsidies, EuPayments, EuOther, Eu20142020, OtherRevenue2024,
+        .. Titles2022,
+        .. Chapters2023,
+    ];
 
     public static IReadOnlyList<BudgetLayout> All { get; } =
     [
@@ -274,14 +283,12 @@ public static class LocalBudgetLayouts
             .. Titles2022,
             .. Chapters2023,
         ]),
-        new("2024", ["2024"],
-        [
-            Revenue, OwnRevenue, IncomeTaxShares, IncomeTaxEqualisation, CountyFund, PerformingArts, IlfovAmounts,
-            .. Vat2016, VoluntaryTransfers, AssetSales,
-            StateSubsidies, OtherAdminSubsidies, EuPayments, EuOther, Eu20142020, OtherRevenue2024,
-            .. Titles2022,
-            .. Chapters2023,
-        ]),
+        new("2024", ["2024"], Columns2024),
+
+        // 2025 ("Anexa24_2025.xlsx", six stacked sheets, LocalBudgetStacked): the 2024 table's 50 columns, numbered 1–50 with
+        // the same budget codes and headings worded nearly alike (cited in the module README). Two headings are misspelt
+        // ("Asistenta sociale", "Cultua, recreere si religie") and are read by their codes, which is reported.
+        new("2025", ["2025"], Columns2024),
     ];
 
     /// <summary>

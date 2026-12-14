@@ -120,7 +120,7 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
         "CESTRIN (CNAIR's road technical centre) publishes the construction programme as a public ArcGIS layer; it edits it continuously and states no date per section (the layer was last edited on the date shown as the source's update). The licence is not stated; the data is public information, reused with credit (Law 179/2022).",
         "The stage is read by Locatrix from the programme category: \"… în folosință\" is in use; \"… în execuție\" being built; \"… în licitație …\" in tender for the works; \"… în pregătire …\" and \"… în faza proiectare …\" being prepared (feasibility study, technical design); \"proiecte în colaborare cu autoritățile locale\" projects with local authorities; \"… în reabilitare/modernizare\" rehabilitation or modernisation. The category is also shown as published.",
         "The road class is read from the road rank: motorway (autostradă), expressway (drum expres), high-speed road (drum de mare viteză), bypass (variantă ocolitoare, drum de ocolire), national road (drum național), connecting or radial road (drum de legătură, drumuri radiale).",
-        "The opening year is published by CESTRIN as free text. Locatrix reads a year only from \"ANUL 2013\", a bare year (\"2024\") or a full date (\"30.07.2018\"): on a section in use it is the opening; for \"ESTIMAT …\" texts, and a year not yet passed on a section not in use, it is a planned year; a past year on a section not in use is shown without saying which. Other texts (months, several stages or dates) are left unread; the text is always shown as published.",
+        "The opening year is published by CESTRIN as free text. Locatrix reads a year only from \"ANUL 2013\", a bare year (\"2024\"), a month and year (\"IUNIE 2024\") or a full date (\"30.07.2018\"): on a section in use it is the opening; for \"ESTIMAT …\" texts, and a year not yet passed on a section not in use, it is a planned year; a past year on a section not in use is shown without saying which. Other texts (several stages, years or dates, deadlines) are left unread; the text is always shown as published.",
         "Lines of projects not yet built (and many projects with local authorities) are drawn by CESTRIN as schematic routes, often far from the length it states; sections whose drawn line and published length differ by more than 10 % are listed in the build report and published as they are.",
         "The contractor, progress, dates and project value are CESTRIN's texts as published; the project value is not a checked amount and mixes values with and without VAT and of design and works.",
         "Not published: the accounts of the people who edit the layer and the source of each drawing, which names the people who sent it.",
@@ -203,7 +203,7 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
 
     /// <summary>
     /// The opening years: every unread text once with its sections, a year on a section in use later than the snapshot,
-    /// and why no series of km opened per year is published unless every section in use has a read year (ADR-0076).
+    /// (the sections in use with no read year are reported by <see cref="RoadOpenedKmBuilder"/>, with their km; ADR-0076).
     /// </summary>
     public static void ReportOpenings(IReadOnlyList<RoadSection> sections, IReadOnlyDictionary<int, OpeningYear> openings, DateTimeOffset asOf, IssueLog issues)
     {
@@ -230,20 +230,11 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
             }
         }
 
-        var future = sections.Where(s => s.Stage == RoadProgrammeSource.InUse && openings[s.ObjectId] is { Kind: OpeningKind.Year or OpeningKind.Date, Year: { } y } && y > asOf.Year).ToList();
+        var future = sections.Where(s => s.Stage == RoadProgrammeSource.InUse && openings[s.ObjectId] is { Kind: OpeningKind.Year or OpeningKind.Date or OpeningKind.Month, Year: { } y } && y > asOf.Year).ToList();
         if (future.Count > 0)
         {
             issues.Warning(IssueCodes.ValueOutOfRange,
                 $"{future.Count} sections in use have an opening year after the snapshot's ({asOf.Year}): {string.Join(", ", future.Select(s => $"{s.ObjectId} ({s.OpeningText})"))}",
-                RoadProgrammeSource.LayerUrl);
-        }
-
-        var inUse = sections.Where(s => s.Stage == RoadProgrammeSource.InUse).ToList();
-        var noYear = inUse.Where(s => openings[s.ObjectId] is not { Kind: OpeningKind.Year or OpeningKind.Date }).ToList();
-        if (noYear.Count > 0)
-        {
-            issues.Info("opening.series_not_published",
-                $"No series of km opened per year: {noYear.Count} of {inUse.Count} sections in use have no read opening year ({noYear.Count(s => openings[s.ObjectId].Kind == OpeningKind.Blank)} blank, {noYear.Count(s => openings[s.ObjectId].Kind != OpeningKind.Blank)} other texts): {string.Join(", ", noYear.Select(s => s.ObjectId))}. The owner decides (ADR-0076).",
                 RoadProgrammeSource.LayerUrl);
         }
     }

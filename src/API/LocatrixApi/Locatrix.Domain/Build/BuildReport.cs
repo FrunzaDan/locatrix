@@ -47,9 +47,35 @@ public sealed record BuildStepResult(
     /// <summary>The last <c>build --changed</c> check of this step: when, what each source said, and whether it ran.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StepFreshness? Freshness { get; init; }
+
+    /// <summary>
+    /// Set in the published report when the step reported many issues (ADR-0038, 2026-12-14 amendment on the report's
+    /// size): the file that lists them all, a <see cref="BuildStepIssues"/> (<c>build-report/&lt;id&gt;.json</c>, relative to
+    /// the data folder). <see cref="Issues"/> is then empty and <see cref="IssueCounts"/> counts them; the pipeline puts
+    /// them back when it reads the report. Absent when the issues are listed here.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? IssuesFile { get; init; }
+
+    /// <summary>With <see cref="IssuesFile"/>: how many issues of each severity and code it lists, errors first.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<IssueCount>? IssueCounts { get; init; }
 }
 
 public sealed record BuildIssue(string Severity, string Code, string Message, string? Context = null);
+
+/// <param name="Severity"><see cref="IssueSeverity"/>.</param>
+/// <param name="Count">How many issues of the step have this severity and code.</param>
+public sealed record IssueCount(string Severity, string Code, int Count);
+
+/// <summary>
+/// <c>build-report/&lt;step id&gt;.json</c>: every issue of one step that reported many (<see cref="BuildStepResult.IssuesFile"/>),
+/// in the order the step reported them.
+/// </summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>).</param>
+/// <param name="Id">The step's id.</param>
+/// <param name="GeneratedAt">The report's <see cref="BuildReport.GeneratedAt"/>: the file belongs to that report.</param>
+public sealed record BuildStepIssues(int SchemaVersion, string Id, DateTimeOffset GeneratedAt, IReadOnlyList<BuildIssue> Issues);
 
 /// <param name="Mode"><see cref="BuildModes"/>: everything, <c>--only</c>, or <c>--changed</c> (with its rule for unknown sources).</param>
 /// <param name="Requested">The ids asked for (<c>--only</c>) or found changed (<c>--changed</c>); null when everything was built.</param>
@@ -130,7 +156,19 @@ public sealed record StepInputs(
     /// <summary>Anything else the files depend on, name → value (an overlay's country frame and build year, a level's boundaries).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<string, string>? Other { get; init; }
+
+    /// <summary>
+    /// The files the step published (its observations file, yearly files and records, an overlay's files, every place
+    /// file), each with its SHA-256 as published (ADR-0038, 2026-12-14 amendment): a kept step's check re-hashes them and
+    /// the step runs when one is missing or differs. Not part of <see cref="Hash"/>. Like <see cref="Files"/>, written to
+    /// <c>build-inputs.json</c> and absent in the report; absent for steps recorded before the amendment.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<OutputFile>? Outputs { get; init; }
 }
+
+/// <summary>A published file of a step (relative to the data folder, '/') and its SHA-256 as published.</summary>
+public sealed record OutputFile(string Path, string Sha256);
 
 public sealed record InputFile(
     string Source,

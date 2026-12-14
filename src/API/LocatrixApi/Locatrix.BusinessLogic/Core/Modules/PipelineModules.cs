@@ -31,6 +31,7 @@ using Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 using Locatrix.BusinessLogic.Products.Checks;
 using Locatrix.BusinessLogic.Products.Clusters;
 using Locatrix.BusinessLogic.Products.Content;
+using Locatrix.BusinessLogic.Products.GapsSeries;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.BusinessLogic.Products.Places;
@@ -38,6 +39,7 @@ using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.BusinessLogic.Products.SearchIndex;
 using Locatrix.BusinessLogic.Products.Standouts;
+using Locatrix.BusinessLogic.Products.TimetableStops;
 using Locatrix.BusinessLogic.Products.Twins;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.BusinessLogic.Sources.Eurostat;
@@ -80,6 +82,7 @@ public static class PipelineModules
         new DrpcivModule(),
         new EduModule(),
         new EurostatModule(),
+        new GapsSeriesModule(),
         new GiscoModule(),
         new GtfsModule(),
         new IgsuModule(),
@@ -107,6 +110,7 @@ public static class PipelineModules
         new StandoutsModule(),
         new TabularModule(),
         new TempoModule(),
+        new TimetableStopsModule(),
         new TwinsModule(),
         new UsgsModule(),
         new WikidataModule(),

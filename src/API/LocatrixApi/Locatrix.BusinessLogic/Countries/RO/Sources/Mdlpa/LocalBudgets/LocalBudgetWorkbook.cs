@@ -31,15 +31,20 @@ public sealed record LocalBudgetSheet(
 public sealed record LocalBudgetSummaryRow(string Number, string Name, IReadOnlyList<double> Values);
 
 /// <summary>A national summary sheet of one section: one row per county (numbered as the county sheets) and the TOTAL row.</summary>
-public sealed record LocalBudgetSummary(string SheetName, char Section, IReadOnlyList<double>? Total, IReadOnlyList<LocalBudgetSummaryRow> Rows);
+/// <param name="CountiesOnly">The county subtotals of a stacked workbook (2025): one row per county and, by design, no national TOTAL row.</param>
+public sealed record LocalBudgetSummary(string SheetName, char Section, IReadOnlyList<double>? Total, IReadOnlyList<LocalBudgetSummaryRow> Rows, bool CountiesOnly = false);
 
 /// <summary>One year's workbook, read and converted to lei.</summary>
 /// <param name="Scale">Lei per unit of the sheets: 1, or 100 for millions of old lei (1,000,000 ROL ÷ 10,000).</param>
 /// <param name="Remarks">Sheets not read and other remarks about the workbook (reported as information).</param>
+/// <param name="Stacked">The counties were stacked in a few sheets and read side by side (<see cref="LocalBudgetStacked"/>, 2025).</param>
+/// <param name="NotApplicable">Line ids the form marks "X" (not applicable) on every row: no value published that year.</param>
 public sealed record LocalBudgetWorkbook(
     string Year,
     BudgetLayout Layout,
     double Scale,
     IReadOnlyList<LocalBudgetSheet> Counties,
     IReadOnlyList<LocalBudgetSummary> Summaries,
-    IReadOnlyList<string> Remarks);
+    IReadOnlyList<string> Remarks,
+    bool Stacked = false,
+    IReadOnlySet<string>? NotApplicable = null);

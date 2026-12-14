@@ -185,6 +185,8 @@
       [level]="l"
       [rows]="rows()"
       [direction]="direction()"
+      [selectedId]="place.selected()"
+      (placeSelected)="place.select($event)"
       [indicatorName]="option()?.indicator?.name ?? ''"
       [datasets]="usedDatasets()"
       [format]="valueFormat()"
@@ -223,28 +225,14 @@
                   >
                     Value
                   </th>
-                  <th
-                    scope="col"
-                    class="num"
-                    i18n="Column of a place's percentile rank 0–100@@standouts.panel.rankColumn"
-                  >
-                    Rank
-                  </th>
-                  <th
-                    scope="col"
-                    class="num"
-                    i18n="
-                      Column of the rank a place's size and wealth
-                      predict@@standouts.panel.expectedColumn"
-                  >
-                    Expected rank
-                  </th>
+                  <th scope="col" class="num">{{ wording().rankLabel }}</th>
+                  <th scope="col" class="num">{{ wording().expectedLabel }}</th>
                   <th scope="col" class="num">z</th>
                 </tr>
               </thead>
               <tbody>
                 @for (r of l.rows; track r.id) {
-                  <tr>
+                  <tr [class.selected]="place.selected() === r.id">
                     <th scope="row">
                       <span
                         class="swatch"
@@ -252,6 +240,16 @@
                         aria-hidden="true"
                       ></span>
                       <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+                      <button
+                        type="button"
+                        class="pick"
+                        [attr.aria-pressed]="place.selected() === r.id"
+                        [attr.aria-label]="pickLabel(r.name)"
+                        [title]="pickLabel(r.name)"
+                        (click)="place.toggle(r.id)"
+                      >
+                        <lx-icon name="my_location" [size]="16" />
+                      </button>
                       <span class="lx-visually-hidden">{{ sideOf(r) }}</span>
                     </th>
                     <td class="num lx-num">{{ formatValue(r.value) }}</td>
@@ -315,29 +313,26 @@
             @for (c of controls(); track c.id; let i = $index) {
               <th scope="col" class="num">{{ c.label }}</th>
             }
-            <th
-              scope="col"
-              class="num"
-              i18n="Column of a place's percentile rank 0–100@@standouts.panel.rankColumn"
-            >
-              Rank
-            </th>
-            <th
-              scope="col"
-              class="num"
-              i18n="
-                Column of the rank a place's size and wealth predict@@standouts.panel.expectedColumn"
-            >
-              Expected rank
-            </th>
+            <th scope="col" class="num">{{ wording().rankLabel }}</th>
+            <th scope="col" class="num">{{ wording().expectedLabel }}</th>
             <th scope="col" class="num">z</th>
           </tr>
         </thead>
         <tbody>
           @for (r of rows(); track r.id) {
-            <tr>
+            <tr [class.selected]="place.selected() === r.id">
               <th scope="row">
                 <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+                <button
+                  type="button"
+                  class="pick"
+                  [attr.aria-pressed]="place.selected() === r.id"
+                  [attr.aria-label]="pickLabel(r.name)"
+                  [title]="pickLabel(r.name)"
+                  (click)="place.toggle(r.id)"
+                >
+                  <lx-icon name="my_location" [size]="16" />
+                </button>
               </th>
               <td class="num lx-num">{{ formatValue(r.value) }}</td>
               @for (v of r.controls; track $index; let i = $index) {

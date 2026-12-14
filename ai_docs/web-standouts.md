@@ -14,7 +14,10 @@ one-off, a definition, or real.
 
 ## How it works
 
-- URL: `tab=standouts&soind=&solevel=&soperiod=&sodir=above|below`.
+- URL: `tab=standouts&soind=&solevel=&soperiod=&sodir=above|below&soplace=` (`soplace`: the selected place, framed on
+  the map; an id not at the level is ignored).
+- Rank wording (`shared/analytics/standouts-texts.ts`; place page, table, map tooltip, CSV): with a direction "ranks
+  above N % of places" (100 − percentile when lower is better); none, or sensitive: "Value percentile (0 = lowest)".
 - Controls from `links.json` `LinkLevel.controls`, never hard-coded; a level without them is not offered, with a reason.
 - Picker: not sensitive, categorical, modelled or a band bound; per level not of a control's dataset. No fit below 30
   places, when more than half share one value, or without spread; the reason is said.
@@ -23,4 +26,4 @@ one-off, a definition, or real.
   `<details>`; CSV with fit note, cautions, credits.
 - Place page ("Stands out" tab, under "Where it stands out"): "Its largest deviations for its size and wealth", loaded
   near the viewport; rows by |z| with value from the place file, rank vs expected, z, side in words, source chip,
-  value details, link to the tab (`sodir` set; the tab has no place key). Empty state names the threshold.
+  value details, link to the tab (`sodir` and `soplace` set). Empty state names the threshold.

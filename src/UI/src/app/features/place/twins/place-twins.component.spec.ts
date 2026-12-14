@@ -5,7 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { Catalog } from '../../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
-import { TwinsArtifact } from '../../../interfaces/twins';
+import { TwinsArtifact, TwinsPart } from '../../../interfaces/twins';
 import { FakeDataSource, provideFakeData } from '../../../testing/fake-data-source';
 import { placeCatalog } from '../../../testing/place-fixture';
 import { PlaceTwinsComponent } from './place-twins.component';
@@ -27,11 +27,32 @@ const TWINS: TwinsArtifact = {
   ],
 };
 
-/** The fake data with a twins file for regions (`null`: none published). */
+/** The regions' twins split per parent (wave F2): the index, and the part of parent `XX` (South's values in `others`). */
+const INDEX: TwinsArtifact = {
+  ...TWINS,
+  placesWithout: 3,
+  places: [],
+  parts: [
+    { parentId: 'XX', path: 'twins/XX/nuts3/XX.json', places: 1, hash: 'aaaa0001' },
+    { parentId: 'XY', path: 'twins/XX/nuts3/XY.json', places: 1, hash: 'aaaa0002' },
+  ],
+};
+const PARTS: Readonly<Record<string, TwinsArtifact>> = {
+  XX: {
+    ...TWINS,
+    placesWithout: 0,
+    parentId: 'XX',
+    places: [TWINS.places[0]],
+    others: [{ id: 'XX2', values: [200] }],
+  },
+};
+
+/** The fake data with a twins file for regions (`null`: none published), and parts by parent id. */
 class TwinsData extends FakeDataSource {
   constructor(
     catalog: Catalog,
     private readonly file: TwinsArtifact | null,
+    private readonly parts: Readonly<Record<string, TwinsArtifact>> = {},
   ) {
     super(catalog);
   }
@@ -41,11 +62,18 @@ class TwinsData extends FakeDataSource {
       ? of(this.file)
       : throwError(() => new Error(`No twins for ${countryCode} ${level}`));
   }
+
+  override twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
+    const file = this.parts[part.parentId];
+    return file ? of(file) : throwError(() => new Error(`No part ${part.path}`));
+  }
 }
 
 async function render(
   file: TwinsArtifact | null = TWINS,
   catalog: Catalog = placeCatalog(),
+  source: TwinsData = new TwinsData(catalog, file),
+  place: GeoEntity = NORTH,
 ): Promise<{ el: HTMLElement; fixture: ComponentFixture<PlaceTwinsComponent> }> {
   TestBed.configureTestingModule({
     imports: [PlaceTwinsComponent],
@@ -53,11 +81,11 @@ async function render(
       ...provideFakeData(catalog),
       provideRouter([]),
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
-      { provide: LocatrixDataSource, useValue: new TwinsData(catalog, file) },
+      { provide: LocatrixDataSource, useValue: source },
     ],
   });
   const fixture = TestBed.createComponent(PlaceTwinsComponent);
-  fixture.componentRef.setInput('place', NORTH);
+  fixture.componentRef.setInput('place', place);
   await fixture.whenStable();
   fixture.detectChanges();
   await fixture.whenStable();
@@ -141,6 +169,28 @@ describe('PlaceTwinsComponent', () => {
     expect(place.mock.calls.map((a) => a[2])).toEqual(['XX1', 'XX2']);
     expect(observations).not.toHaveBeenCalledWith('xx-income');
     expect(fixture.nativeElement.querySelector('lx-line-chart')).not.toBeNull();
+  });
+
+  it('reads a level split per parent from the part of the place’s parent only, its twins’ values from the part', async () => {
+    const catalog = placeCatalog();
+    const source = new TwinsData(catalog, INDEX, PARTS);
+    const part = vi.spyOn(source, 'twinsPart');
+    const { el } = await render(INDEX, catalog, source, { ...NORTH, parentId: 'XX' });
+    expect(part.mock.calls.map(([p]) => p.parentId)).toEqual(['XX']);
+    const rows = Array.from(el.querySelectorAll('.twins-table tbody tr'));
+    expect(rows).toHaveLength(2);
+    // South is under another parent: its start value comes from the part's `others`.
+    expect(rows[1].textContent).toContain('200');
+    expect(rows[1].textContent).toContain('12.5');
+  });
+
+  it('says a place under a parent without a part has no twins, without loading a part', async () => {
+    const catalog = placeCatalog();
+    const source = new TwinsData(catalog, INDEX, PARTS);
+    const part = vi.spyOn(source, 'twinsPart');
+    const { el } = await render(INDEX, catalog, source, { ...NORTH, parentId: 'XZ' });
+    expect(part).not.toHaveBeenCalled();
+    expect(el.querySelector('[data-testid="twins-missing"]')).not.toBeNull();
   });
 
   it('says why a place without every start value has no twins', async () => {

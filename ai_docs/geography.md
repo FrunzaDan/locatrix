@@ -11,11 +11,15 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
   boundary builders. New country: `Countries/<CC>/` + one line in `PipelineModules.All`; generic code names no country
   (`CountryNeutralityTests`). Global sources read what they need from the pack via `BuildContext.Country`
   (`LowestLevelPolygons`, `OsmExtractUrl`, `Basemap`, …); a one-country builder is `ICountrySpecific`.
-- Development regions (NUTS 2, ADR-0035): 8, unions of the simplified counties (`RegionBoundaryBuilder`).
+- Development regions (NUTS 2, ADR-0035): 8, unions of the simplified counties (`RegionBoundaryBuilder`). A county's
+  `parentId` is the country; `GeoEntity.memberOf` lists coarser places that wholly contain it besides its parent (its
+  region, `DevelopmentRegions.WithRegions`); the app indexes it in `GeographyStore.children`.
 - Country content (ADR-0063): `Countries/RO/Content/` (`dashboard.json`, `correlations.json`, `groups.json`,
   `gaps.json`); the `content` step checks every id against the catalog, drops bad entries (`content.invalid`) and writes
   `content/<CC>.json` + `content/<CC>.examples.<lang>.json`.
 - `GeoMatcher`: exact code → normalised name (NFD, ş/ș) → alias → `?` wildcard → unmatched (reported, never dropped).
+  Old local-budget names: `LocalBudgetSpellings` (one UAT of the county must fit; info `geo.spelling`; a duplicate
+  row for one UAT and year shows an alias is wrong). Development regions get population as the sum of their counties.
   Points → lowest-level place: `LowestLevelPlacing` (writes `uat` and `municipality`). Sums up the levels:
   `LevelSums.Derive`.
 - UAT id = `RO_<SIRUTA>` (`SirutaRegister.UatId`), never SIRUTA's `LAU` column; `FormerUatIds` keeps old ids

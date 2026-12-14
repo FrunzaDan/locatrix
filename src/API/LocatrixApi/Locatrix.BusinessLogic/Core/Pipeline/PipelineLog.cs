@@ -9,8 +9,12 @@ public static class PipelineLog
     /// <summary>How many steps the timing table lists.</summary>
     private const int SlowestSteps = 15;
 
-    /// <summary>The <c>--changed</c> check of each source, the requested steps, and the dependents added or left out.</summary>
-    public static void Selection(ILogger logger, PipelineOptions options, StepSelection selection, FreshnessPlan? freshness)
+    /// <summary>
+    /// The <c>--changed</c> check of each source, the steps it selects for their code (<paramref name="codeChanged"/>, with the
+    /// reason), the requested steps, and the dependents added or left out.
+    /// </summary>
+    public static void Selection(
+        ILogger logger, PipelineOptions options, StepSelection selection, FreshnessPlan? freshness, IReadOnlyDictionary<string, string>? codeChanged = null)
     {
         ArgumentNullException.ThrowIfNull(logger);
         ArgumentNullException.ThrowIfNull(options);
@@ -22,6 +26,15 @@ public static class PipelineLog
             {
                 logger.LogInformation("    {Kind,-11} {Source,-40} built {Built}  live {Live}  {Changed}{Error}",
                     c.Kind, c.Id.Length > 40 ? c.Id[..37] + "..." : c.Id, c.Built ?? "-", c.Live ?? "-", c.Changed, c.Error is null ? "" : $" ({c.Error})");
+            }
+        }
+
+        if (codeChanged is { Count: > 0 })
+        {
+            logger.LogInformation("Code changed: {Count} step(s) run for their code, as a plain build would run them:", codeChanged.Count);
+            foreach (var (id, why) in codeChanged.OrderBy(c => c.Key, StringComparer.Ordinal))
+            {
+                logger.LogInformation("{Id,-34} run  {Reason}", id, why);
             }
         }
 
@@ -69,6 +82,18 @@ public static class PipelineLog
             runs.Count, recorded.Count, runs.Count == 0 ? "" : " (" + string.Join(", ", runs.Take(12)) + (runs.Count > 12 ? $" and {runs.Count - 12} more" : "") + ")",
             kept.Count == 0 ? "" : $"; {kept.Count} more kept by --keep", recorded.Count - changed.Count);
         return changed;
+    }
+
+    /// <summary>
+    /// What the keep check's re-hash of the published files cost in this run (ADR-0038, 2026-12-14 amendment): files,
+    /// megabytes and wall time (files are hashed in parallel within a step).
+    /// </summary>
+    public static void PartCheck(ILogger logger, PartHasher hasher)
+    {
+        ArgumentNullException.ThrowIfNull(logger);
+        ArgumentNullException.ThrowIfNull(hasher);
+        logger.LogInformation("Published files hashed (keep check and new records): {Files} file(s), {Megabytes:F0} MB in {Seconds:F2} s",
+            hasher.Files, hasher.Bytes / (1024.0 * 1024.0), hasher.Elapsed.TotalSeconds);
     }
 
     /// <summary>

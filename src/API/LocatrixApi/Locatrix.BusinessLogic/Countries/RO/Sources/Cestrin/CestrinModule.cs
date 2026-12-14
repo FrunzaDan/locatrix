@@ -21,5 +21,6 @@ public sealed class CestrinModule : IPipelineModule
     {
         services.AddSingleton<IOverlayBuilder, RoadProgrammeOverlayBuilder>();
         services.AddSingleton<IDatasetBuilder, RoadProgrammeKmBuilder>();
+        services.AddSingleton<IDatasetBuilder, RoadOpenedKmBuilder>();
     }
 }

@@ -39,6 +39,11 @@ public static partial class LocalBudgetReader
     public static LocalBudgetWorkbook ReadWorkbook(IReadOnlyList<Worksheet> sheets, string year)
     {
         var layout = LocalBudgetLayouts.ForYear(year);
+        if (LocalBudgetStacked.IsStacked(sheets))
+        {
+            return ReadStacked(sheets, layout, year);
+        }
+
         var counties = new List<LocalBudgetSheet>();
         var summaries = new List<LocalBudgetSummary>();
         var remarks = new List<string>();
@@ -65,6 +70,54 @@ public static partial class LocalBudgetReader
             }
         }
 
+        return Finish(year, layout, counties, summaries, remarks);
+    }
+
+    /// <summary>
+    /// A workbook that stacks the counties in a few sheets (2025, <see cref="LocalBudgetStacked"/>): each county's parts
+    /// read side by side as one county sheet, the county subtotal sheets as one summary per section (T, A–D) with no
+    /// national TOTAL row. Remarks every county sheet shares (a heading misspelt in the one header all counties repeat)
+    /// are given once for the workbook.
+    /// </summary>
+    public static LocalBudgetWorkbook ReadStacked(IReadOnlyList<Worksheet> sheets, BudgetLayout layout, string year)
+    {
+        var unstacked = LocalBudgetStacked.Unstack(sheets, layout.Columns.Count, year);
+        var counties = unstacked.Counties.Select(s => ReadCountySheet(s, layout, year)).ToList();
+        var shared = counties.Skip(1).Aggregate(counties[0].Remarks.AsEnumerable(), (common, c) => common.Intersect(c.Remarks, StringComparer.Ordinal)).ToList();
+        counties = counties.Select(c => c with
+        {
+            Remarks = c.Remarks.Except(shared, StringComparer.Ordinal).ToList(),
+            Problems = [.. c.Problems ?? [], .. unstacked.Problems.GetValueOrDefault(c.SheetName) ?? []],
+        }).ToList();
+        var remarks = unstacked.Remarks.Concat(shared.Select(r => $"every county table: {r}")).ToList();
+
+        var summaries = new List<LocalBudgetSummary>();
+        if (unstacked.Totals.Count > 0)
+        {
+            var totals = unstacked.Totals.Select(s => ReadCountySheet(s, layout, year)).ToList();
+            foreach (var section in "TABCD")
+            {
+                var rows = totals.Where(t => t.Subtotals.ContainsKey(section))
+                    .Select(t => new LocalBudgetSummaryRow(t.Number, t.SheetName[(t.Number.Length + 1)..], t.Subtotals[section]))
+                    .ToList();
+                summaries.Add(new LocalBudgetSummary($"county subtotals, section {section}", section, null, rows, CountiesOnly: true));
+            }
+
+            if (totals.Any(t => t.Rows.Count > 0))
+            {
+                remarks.Add($"the county subtotal sheets list {totals.Sum(t => t.Rows.Count)} rows other than subtotals; they are not read");
+            }
+        }
+
+        return Finish(year, layout, counties, summaries, remarks) with
+        {
+            Stacked = true,
+            NotApplicable = unstacked.NotApplicable.Select(c => layout.Columns[c - 1].Id).ToHashSet(StringComparer.Ordinal),
+        };
+    }
+
+    private static LocalBudgetWorkbook Finish(string year, BudgetLayout layout, List<LocalBudgetSheet> counties, List<LocalBudgetSummary> summaries, List<string> remarks)
+    {
         if (counties.Count == 0)
         {
             throw new InvalidDataException($"Local budgets {year}: no county sheet.");
@@ -185,6 +238,13 @@ public static partial class LocalBudgetReader
                 // Caraș-Severin 2009–2012: the county council's line has lost its label; it stands where section A does.
                 remarks.Add($"row {i + 1} has no label but holds amounts between the county total and section B, where section A (the county council) stands; read as section A (the check county total = A + B + C + D covers it)");
                 marker = 'A';
+            }
+
+            if (marker is null && hasAmount && Cell(row, table.First - 1).Length == 0 && section is { } open && LocalBudgetChecks.LastSectionLeft(subtotals, open, values) is { } last)
+            {
+                // Suceava 2017: the communes' subtotal is labelled only "09" (the number of an unused town line above it).
+                remarks.Add($"row {i + 1} ('{label}') has no section label but holds the county total minus sections {string.Concat(subtotals.Keys.Where(k => k != 'T').Order())}, line by line; read as section {last}, the subtotal of the rows below it (the check county total = A + B + C + D covers it)");
+                marker = last;
             }
 
             if (marker is { } m)
@@ -406,6 +466,11 @@ public static partial class LocalBudgetReader
         {
             problem = $"the title gives the period {string.Join(" - ", dates.Select(d => d.Text))}, not the full year {year} ('{title}')";
         }
+        else if (MonthPattern().Matches(title).Where(m => !IsDecember(m.Groups[1].Value)).Select(m => m.Value).FirstOrDefault() is { } month)
+        {
+            // 2025: "Perioada: DEC-2025", the execution to the end of December; another month is a part of the year.
+            problem = $"the title gives the period {month}, not the full year {year} ('{title}')";
+        }
 
         return (title, years.Count > 0, problem);
     }
@@ -502,6 +567,10 @@ public static partial class LocalBudgetReader
 
     [GeneratedRegex(@"\b(19|20)\d{2}\b")]
     private static partial Regex YearPattern();
+
+    /// <summary>A period given as a month and a year with no day ("PERIOADA DEC 2025").</summary>
+    [GeneratedRegex(@"(?<!\d )\b(IAN|FEB|MAR|APR|MAI|IUN|IUL|AUG|SEP|OCT|NOI|DEC)[A-Z]* (?:19|20)\d{2}\b")]
+    private static partial Regex MonthPattern();
 
     [GeneratedRegex(@"\b(\d{1,2}) (\d{1,2}|IANUARIE|FEBRUARIE|MARTIE|APRILIE|MAI|IUNIE|IULIE|AUGUST|SEPTEMBRIE|OCTOMBRIE|NOIEMBRIE|DEC[A-Z]*) (19|20)\d{2}\b")]
     private static partial Regex DatePattern();

@@ -1,3 +1,4 @@
+import { ECHARTS_PROVIDER } from '../../../core/config/echarts-provider';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -47,6 +48,7 @@ const LABEL_MAX = 28;
 @Component({
   selector: 'lx-strip-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ECHARTS_PROVIDER],
   imports: [NgxEchartsDirective],
   templateUrl: './strip-chart.component.html',
   styleUrl: './strip-chart.component.scss',

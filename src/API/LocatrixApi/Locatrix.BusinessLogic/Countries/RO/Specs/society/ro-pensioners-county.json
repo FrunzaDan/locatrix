@@ -78,6 +78,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts2", "atLeast": 8 }
+    ],
+    "comments": [
+      "INS's national value of average farmers' pensioners in 2016 (418617) is one below the sum of the counties (418618), the rounding of an annual average; reported by sumsTo."
     ]
   }
 }

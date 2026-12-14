@@ -45,7 +45,7 @@ public static partial class RomanianGeographyLoader
         var sirutaEntities = SirutaRegister.ToEntities(records, issues);
         // The development regions (NUTS 2, ADR-0035) follow the country, coarse first; built from the counties' NUTS codes.
         var regions = DevelopmentRegions.Entities([.. sirutaEntities.Where(e => e.Level == GeoLevels.Nuts3)], issues);
-        IReadOnlyList<GeoEntity> entities = [.. sirutaEntities.Take(1), .. regions, .. sirutaEntities.Skip(1)];
+        IReadOnlyList<GeoEntity> entities = [.. sirutaEntities.Take(1), .. regions, .. DevelopmentRegions.WithRegions(sirutaEntities, regions).Skip(1)];
         var invalid = SirutaRegister.InvalidIds(entities);
         if (invalid.Count > 0)
         {

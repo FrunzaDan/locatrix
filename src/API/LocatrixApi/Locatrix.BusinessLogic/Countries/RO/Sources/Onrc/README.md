@@ -24,6 +24,14 @@ their county and the country, never spread (`geo.unmatched`). Closures come from
 left out), `ro-onrc-register-stock`; ratios `ro-onrc-firms-per-1000`, `-registrations-per-1000`, `-sole-trader-share`,
 `-closures-per-1000`, `-closures-per-100-firms`.
 
+Per-1,000 ratios have region values (wave F3): the denominator `ro-population-uat` publishes each development region as
+the sum of its counties for every year in which all of them have a value (`TempoUatPopulationBuilder.RegionSums`).
+
+Newer packages: a plain build keeps a step whose recorded files are unchanged in the raw cache (ADR-0038) and asks no
+server. `build --changed` asks the live `package_search` of organisation `onrc` (both requests, 100 and 200 rows, are
+recorded as `ckan-search` sources: "N packages, latest <metadata_modified>"), so a new or re-uploaded package runs every
+ONRC step with a fresh download, no `--refresh` needed (test `A_newer_onrc_package_is_noticed_...`).
+
 Every firm count carries a listing without a related list (ADR-0084; owner 2026-12-11: totals only for ONRC): the
 web app says no list is shown. No firm's name, code or address is published (ADR-0077).
 

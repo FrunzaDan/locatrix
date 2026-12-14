@@ -63,6 +63,15 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
     /// <inheritdoc cref="KeptDatasetCheck.Problem"/>
     public string? PublishedProblem(DatasetInfo dataset) => _kept.Problem(dataset);
 
+    /// <inheritdoc cref="KeptDatasetCheck.Parts"/>
+    public IReadOnlyList<string> DatasetParts(DatasetInfo dataset) => _kept.Parts(dataset);
+
+    /// <summary>The files directly in a published folder (relative paths with '/'), or none when it does not exist.</summary>
+    public IReadOnlyList<string> ListArtifacts(string relativeDirectory) => store.List(relativeDirectory);
+
+    /// <summary>Deletes a published file (a missing one is not an error): the keep check's damaged file, before its step runs.</summary>
+    public void DeleteArtifact(string relativePath) => store.Delete(relativePath);
+
     /// <inheritdoc cref="ObservationsReader.Parse"/>
     public static List<Observation> ParseObservations(JsonElement artifact) => ObservationsReader.Parse(artifact);
 
@@ -95,8 +104,8 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         _overlays.Publish(overlayId, output, issues, geography, previous, buildTime);
 
     /// <inheritdoc cref="CatalogPublisher.Publish"/>
-    public bool PublishCatalog(PublishedCatalog catalog, IReadOnlySet<(string Kind, string Id)>? retired = null) =>
-        _catalog.Publish(catalog, retired);
+    public bool PublishCatalog(PublishedCatalog catalog, IReadOnlySet<(string Kind, string Id)>? retired = null, IssueLog? issues = null) =>
+        _catalog.Publish(catalog, retired, issues);
 
     /// <inheritdoc cref="FormerFolders.Delete"/>
     public IReadOnlyList<string> DeleteFormerFolders(PublishedCatalog catalog) => _former.Delete(catalog);

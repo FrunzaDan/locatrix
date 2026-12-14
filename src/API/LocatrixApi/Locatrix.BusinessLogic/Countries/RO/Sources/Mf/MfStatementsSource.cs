@@ -34,6 +34,8 @@ public static class MfStatementsSource
         "Locatrix.BusinessLogic/Countries/RO/Sources/Mf/MfReduction.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Mf/AnafIdentification.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Mf/CaenSections.cs",
+        "Locatrix.BusinessLogic/Countries/RO/Sources/Mf/CaenRev3.cs",
+        "Locatrix.BusinessLogic/Countries/RO/Sources/Mf/CaenRev3Table.cs",
         "Locatrix.BusinessLogic/Countries/RO/Geography/UatNameMatcher.cs",
     ];
 
@@ -213,7 +215,21 @@ public static class MfStatementsSource
                         countyOnlyTurnover += turnover;
                     }
 
-                    var section = CaenSections.SectionOf(statement.Caen) is { } letter ? letter - 'A' : -1;
+                    int section;
+                    if (year.Key >= CaenRev3.FirstMixedYear)
+                    {
+                        var letters = CaenRev3.SectionsOf(statement.Caen, CaenRev3.Correspondence);
+                        section = letters.Length == 1 ? letters[0] - 'A' : -1;
+                        if (section < 0)
+                        {
+                            y.LeaveOutOfSections(statement.Caen, letters, statement);
+                        }
+                    }
+                    else
+                    {
+                        section = CaenSections.SectionOf(statement.Caen) is { } letter ? letter - 'A' : -1;
+                    }
+
                     if (section < 0)
                     {
                         y.NoSection++;
@@ -229,7 +245,7 @@ public static class MfStatementsSource
 
             y.Measures = [.. measures.Order()];
             y.Report.Add(string.Create(CultureInfo.InvariantCulture,
-                $"{year.Key}: {y.Filers:N0} filers (one per CUI; {repeated:N0} repeated rows, the first file's kept); not in ANAF's file {y.NotInAnaf:N0} (net turnover {notInAnafTurnover:N0} lei, {notInAnafEmployees:N0} employees; national total only); seat in a county only {y.CountyOnly:N0} ({countyOnlyTurnover:N0} lei); seat in no county {y.Nowhere:N0} ({nowhereTurnover:N0} lei); CAEN code in no CAEN Rev.2 section {y.NoSection:N0}."));
+                $"{year.Key}: {y.Filers:N0} filers (one per CUI; {repeated:N0} repeated rows, the first file's kept); not in ANAF's file {y.NotInAnaf:N0} (net turnover {notInAnafTurnover:N0} lei, {notInAnafEmployees:N0} employees; national total only); seat in a county only {y.CountyOnly:N0} ({countyOnlyTurnover:N0} lei); seat in no county {y.Nowhere:N0} ({nowhereTurnover:N0} lei); {(year.Key >= CaenRev3.FirstMixedYear ? "in no CAEN Rev.2 section (no class of either revision, or a CAEN Rev.3 code whose Rev.2 classes span sections)" : "CAEN code in no CAEN Rev.2 section")} {y.NoSection:N0}."));
             reduction.Years.Add(y);
         }
 

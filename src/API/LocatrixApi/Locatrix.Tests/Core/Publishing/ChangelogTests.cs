@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
@@ -10,6 +11,8 @@ namespace Locatrix.Tests.Core.Publishing;
 /// <summary>The changelog of the published data (ADR-0034, 2026-12-04 amendment).</summary>
 public sealed class ChangelogTests
 {
+    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
+
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 4, 23, 30, 0, TimeSpan.FromHours(-2)); // 2026-12-05 UTC
 
     [Fact]
@@ -149,6 +152,92 @@ public sealed class ChangelogTests
         var error = Assert.Throws<InvalidDataException>(() =>
             PublishedChangelog.UpdateFile("{\"entries\": 3}"u8.ToArray(), null, Catalog([], [])));
         Assert.Contains("changelog.json", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Entries_written_before_a_rename_move_to_the_current_id_and_keep_the_old_one_as_former_id()
+    {
+        // As published on 2026-12-12: the overlay's older entries still under the id it had before ADR-0063.
+        var catalog = Catalog([], [Overlay("ro-earthquakes", "20261206-dddddddd", 5) with { FormerIds = ["earthquakes"] }]);
+        var existing = new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion,
+        [
+            new ChangelogEntry("2026-12-06", ChangelogKinds.Overlay, "ro-earthquakes", ChangelogChanges.Changed, "20261206-dddddddd", "20261101-cccccccc"),
+            new ChangelogEntry("2026-12-04", ChangelogKinds.Overlay, "earthquakes", ChangelogChanges.Changed, "20261101-cccccccc", "20261001-bbbbbbbb"),
+            new ChangelogEntry("2026-10-01", ChangelogKinds.Overlay, "earthquakes", ChangelogChanges.Added, "20261001-bbbbbbbb", Seeded: true),
+        ]);
+
+        // Nothing changed in this build, yet the file is written again with the ids rewritten.
+        var log = PublishedChangelog.Update(existing, catalog, catalog)!;
+
+        Assert.Equal(3, log.Entries.Count);
+        Assert.All(log.Entries, e => Assert.Equal("ro-earthquakes", e.Id));
+        Assert.Equal([null, "earthquakes", "earthquakes"], log.Entries.Select(e => e.FormerId));
+        Assert.Null(PublishedChangelog.Update(log, catalog, catalog));
+        using var doc = JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(log, Web));
+        Assert.Equal("earthquakes", doc.RootElement.GetProperty("entries")[1].GetProperty("formerId").GetString());
+        Assert.False(doc.RootElement.GetProperty("entries")[0].TryGetProperty("formerId", out _));
+    }
+
+    [Fact]
+    public void A_former_id_of_two_entries_or_a_dataset_rename_keeps_its_kind_and_ambiguity_apart()
+    {
+        var catalog = Catalog([Dataset("ro-pop", "20261206-aaaaaaaa", 1) with { FormerIds = ["pop"] }],
+            [Overlay("a", "20261206-bbbbbbbb", 1) with { FormerIds = ["old"] }, Overlay("b", "20261206-cccccccc", 1) with { FormerIds = ["old"] }]);
+        IReadOnlyList<ChangelogEntry> entries =
+        [
+            new("2026-12-01", ChangelogKinds.Dataset, "pop", ChangelogChanges.Added, "20261201-dddddddd"),
+            new("2026-12-01", ChangelogKinds.Overlay, "pop", ChangelogChanges.Added, "20261201-eeeeeeee"),
+            new("2026-12-01", ChangelogKinds.Overlay, "old", ChangelogChanges.Added, "20261201-ffffffff"),
+        ];
+
+        var rewritten = PublishedChangelog.UnderCurrentIds(entries, catalog);
+
+        Assert.Equal([("ro-pop", "pop"), ("pop", null), ("old", null)], rewritten.Select(e => (e.Id, e.FormerId)));
+    }
+
+    [Fact]
+    public void An_entry_under_an_unknown_id_is_kept_and_reported_never_dropped()
+    {
+        var catalog = Catalog([Dataset("a", "20261206-aaaaaaaa", 1)], []);
+        var existing = new ChangelogArtifact(ChangelogArtifact.CurrentSchemaVersion,
+        [
+            new ChangelogEntry("2026-12-02", ChangelogKinds.Dataset, "gone", ChangelogChanges.Removed, "20261101-bbbbbbbb"),
+            new ChangelogEntry("2026-11-01", ChangelogKinds.Dataset, "gone", ChangelogChanges.Added, "20261101-bbbbbbbb"),
+            new ChangelogEntry("2026-11-01", ChangelogKinds.Overlay, "lost", ChangelogChanges.Added, "20261101-cccccccc"),
+            new ChangelogEntry("2026-11-01", ChangelogKinds.Dataset, "a", ChangelogChanges.Added, "20261206-aaaaaaaa"),
+        ]);
+        var issues = new IssueLog();
+
+        var bytes = PublishedChangelog.UpdateFile(JsonSerializer.SerializeToUtf8Bytes(existing, Web),
+            catalog, catalog, issues: issues);
+
+        Assert.Null(bytes);
+        Assert.Equal([(ChangelogKinds.Overlay, "lost")], PublishedChangelog.Unknown(existing.Entries, catalog));
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal((IssueSeverity.Warning, PublishedChangelog.UnknownIdCode), (issue.Severity, issue.Code));
+        Assert.Contains("overlay lost", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_publisher_measures_the_byte_size_of_an_overlay_kept_without_one()
+    {
+        var store = new MemoryStore();
+        store.Files["overlays/o/features.geojson"] = new byte[1234];
+        store.Files["overlays/t/features.geojson"] = new byte[10];
+        store.Files["overlays/t/tiles.pmtiles"] = new byte[4321];
+        var catalog = Catalog([], [
+            Overlay("o", "20261101-aaaaaaaa", 1),
+            Overlay("t", "20261101-bbbbbbbb", 1) with { Tiles = new OverlayTiles("overlays/t/tiles.pmtiles", "t", 0, 9) },
+            Overlay("m", "20261101-cccccccc", 1) with { ByteSize = 99 },
+        ]);
+
+        var measured = CatalogPublisher.WithOverlaySizes(catalog, store).Overlays!;
+
+        Assert.Equal([1234L, 10L, 99L], measured.Select(o => o.ByteSize));
+        Assert.Equal(4321L, measured[1].Tiles!.ByteSize);
+        Assert.Null(measured[0].Tiles);
+        var withSizes = Catalog([], [Overlay("o", "20261101-aaaaaaaa", 1) with { ByteSize = 5 }]);
+        Assert.Same(withSizes, CatalogPublisher.WithOverlaySizes(withSizes, store));
     }
 
     [Theory]

@@ -126,6 +126,12 @@ public static partial class SiturPlacer
             list.Add(WithoutLocalityWord(component.Trim()));
         }
 
+        // "BRAN - POARTA": a name and a part of it joined by a spaced dash; each piece last, so a whole name that matches wins.
+        foreach (var piece in list.ToList().SelectMany(c => SpacedDashRegex().Split(c)).Select(p => WithoutLocalityWord(p.Trim())))
+        {
+            list.Add(piece);
+        }
+
         return [.. list.Where(c => c.Length > 0).Distinct(StringComparer.Ordinal)];
     }
 
@@ -197,6 +203,10 @@ public static partial class SiturPlacer
     /// <summary>"a comunei X", "a orașului X", ", comuna X", "orașul X", "(municipiul X)": the UAT a resort's text names.</summary>
     [GeneratedRegex(@"(?:\ba\s+)?\b(?:comunei|ora[șşs]ului|municipiului|comuna|ora[șşs]ul|municipiul)\s+(?<name>[^,()]+)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
     private static partial Regex NamedUatRegex();
+
+    /// <summary>A dash with a space on both sides ("BRAN - POARTA"); a plain hyphen ("Câmpulung-Muscel") is part of a name.</summary>
+    [GeneratedRegex(@"\s+[-–]\s+", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
+    private static partial Regex SpacedDashRegex();
 
     [GeneratedRegex(@"\((?<inner>[^)]*)\)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
     private static partial Regex BracketRegex();

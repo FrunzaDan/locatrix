@@ -25,7 +25,7 @@ public sealed record ArtifactSchema(string FileName, string Text);
 /// patterns, fixed lengths) and writes by hand the parts the publisher writes by hand: observation rows as arrays, the
 /// credits as top-level members (<c>Publishing/PublishedCredits</c>), the GeoJSON and the bounds files.
 /// </summary>
-public static class ArtifactSchemas
+public static partial class ArtifactSchemas
 {
     public const string FolderName = "schema";
     public const string Command = "dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- schema";
@@ -44,6 +44,7 @@ public static class ArtifactSchemas
     public const string OverlayFeatures = "overlay-features.schema.json";
     public const string BuildReportFile = "build-report.schema.json";
     public const string BuildInputsFile = "build-inputs.schema.json";
+    public const string BuildStepIssuesFile = "build-report-issues.schema.json";
     public const string Place = "place.schema.json";
     public const string Changelog = "changelog.schema.json";
     public const string Checks = "checks.schema.json";
@@ -56,6 +57,7 @@ public static class ArtifactSchemas
     public const string TransitIndexFile = "transit-index.schema.json";
     public const string TransitFeedFile = "transit-feed.schema.json";
     public const string SearchIndexFile = "search-index.schema.json";
+    public const string TimetableStopsFile = "timetable-stops.schema.json";
     public const string ContentFile = "content.schema.json";
     public const string ContentExamplesFile = "content-examples.schema.json";
 
@@ -72,7 +74,7 @@ public static class ArtifactSchemas
     public static IReadOnlyList<ArtifactSchema> Build()
     {
         var docs = DocComments.For(typeof(PublishedCatalog).Assembly);
-        return
+        return WithGapsDocuments(docs,
         [
             Document(Catalog, "Locatrix catalog (catalog.json)",
                 "The core catalog: every country, source, dataset and overlay the build published (ADR-0009; ARCHITECTURE_AND_DESIGN.md §6), without the details and the translations (ADR-0044: catalog-details.json, catalog-texts/). Written compact, nulls included.",
@@ -113,6 +115,9 @@ public static class ArtifactSchemas
             Document(BuildReportFile, "Locatrix build report (build-report.json)",
                 "One step per geography, boundary level, dataset, overlay and the catalog texts, with its issues. Written indented, nulls included.",
                 omitsNull: false, docs, b => b.Ref(typeof(BuildReport))),
+            Document(BuildStepIssuesFile, "Locatrix build step issues (build-report/<step id>.json)",
+                "Every issue of one build step that reported more than ten, in the order the step reported them; the build report counts them by severity and code and names this file (ADR-0038, 2026-12-14 amendment). Written indented, nulls included.",
+                omitsNull: false, docs, b => b.Ref(typeof(BuildStepIssues))),
             Document(BuildInputsFile, "Locatrix build inputs (build-inputs.json)",
                 "The build report's sidecar: each step's source files, for its fingerprint (ADR-0038, 2026-12-04 amendment). Not read by the web app. Written indented, nulls included.",
                 omitsNull: false, docs, b => b.Ref(typeof(BuildInputs))),
@@ -128,8 +133,8 @@ public static class ArtifactSchemas
             Document(LinksFile, "Locatrix links (links.json)",
                 "The strongest associations between published indicators across the places of each level, with both coefficients, the places counted, partial ρ given each control and the within-group sign check (ADR-0058). Findings about places, never causes. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(LinksArtifact))),
-            Document(TwinsFile, "Locatrix twins (twins/<CC>/<level>.json)",
-                "For every place of a level with every basis value, the places of the same level that started most alike at the start year: the basis indicators with the period used, each place's start values and its nearest places with their distance over percentile ranks (ADR-0066). Findings about places, never a verdict. Nulls left out.",
+            Document(TwinsFile, "Locatrix twins (twins/<CC>/<level>.json, twins/<CC>/<level>/<parentId>.json)",
+                "For every place of a level with every basis value, the places of the same level that started most alike at the start year: the basis indicators with the period used, each place's start values and its nearest places with their distance over percentile ranks (ADR-0066). A large level is split per parent: the level's file is an index of its parts, each part holds one parent's places and the start values of their twins under other parents. Findings about places, never a verdict. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TwinsArtifact))),
             Document(ClustersFile, "Locatrix clusters (clusters/<CC>/<level>.json)",
                 "Which places of a level touch which (queen contiguity, by index into the sorted ids) and the global Moran's I of every tested indicator at its latest period with its z-score and p-value (ADR-0086). The web app computes local clusters from the same neighbours. Findings about places, never causes. Nulls left out.",
@@ -149,6 +154,9 @@ public static class ArtifactSchemas
             Document(TransitFeedFile, "Locatrix city transit feed (transit/<CC>/<feed>.json)",
                 "One city's scheduled trips from its static GTFS feed: routes, stops with positions, service calendars and trips with timed stops by index (ADR-0074). Scheduled, never live. Written compact, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TransitFeedArtifact))),
+            Document(TimetableStopsFile, "Locatrix timetable stops (timetable-stops/<CC>.json)",
+                "Which places of every level hold a stop of the published rail timetable or city transit feeds, with the stops counted per kind; read from the published timetable files, a place above counting the stops of the places below it. Places without a stop are not listed. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(TimetableStopsArtifact))),
             Document(SearchIndexFile, "Locatrix search index (search/<CC>/features.json)",
                 "The named features of a country's point overlays, each with its layer, id, name, position and place, so the web app can find one by name (ADR-0075). Only what the overlays publish; layers whose names may be persons' names are left out. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(SearchIndexArtifact))),
@@ -158,7 +166,7 @@ public static class ArtifactSchemas
             Document(ContentExamplesFile, "Locatrix example questions (content/<CC>.examples.<language>.json)",
                 "A country's example questions of Analytics (correlation, Groups and Gaps tabs) in one language, texts as plain strings (ADR-0065), from Countries/<CC>/Content/correlations.json, groups.json and gaps.json (the optional gaps member, ADR-0070: absent means none); every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ContentExamplesArtifact))),
-        ];
+        ]);
     }
 
     private static ArtifactSchema Document(
@@ -178,7 +186,7 @@ public static class ArtifactSchemas
     }
 
     // What the records' types do not say. Keyed by the CLR record type and property name.
-    private static readonly Dictionary<(Type Type, string Property), Func<SchemaBuilder, JsonNode, JsonNode>> Rules = new()
+    private static readonly Dictionary<(Type Type, string Property), Func<SchemaBuilder, JsonNode, JsonNode>> Rules = WithGapsRules(new()
     {
         [(typeof(PublishedCatalog), nameof(PublishedCatalog.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(CatalogDetails), nameof(CatalogDetails.SchemaVersion))] = Value(SchemaVersion),
@@ -188,6 +196,7 @@ public static class ArtifactSchemas
         [(typeof(PlaceArtifact), nameof(PlaceArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(BuildReport), nameof(BuildReport.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(BuildInputs), nameof(BuildInputs.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(BuildStepIssues), nameof(BuildStepIssues.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(ChangelogArtifact), nameof(ChangelogArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(ChecksArtifact), nameof(ChecksArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(LinksArtifact), nameof(LinksArtifact.SchemaVersion))] = Value(SchemaVersion),
@@ -205,6 +214,7 @@ public static class ArtifactSchemas
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TimetableStopsArtifact), nameof(TimetableStopsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(GeoCode), nameof(GeoCode.Scheme))] = Value(b => b.Ref("GeoCodeScheme", () => new JsonObject
         {
             ["description"] = "A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or the country's local register, declared by its pack (ADR-0063).",
@@ -283,6 +293,8 @@ public static class ArtifactSchemas
         })),
         [(typeof(BuildStepResult), nameof(BuildStepResult.Status))] = Value(Status),
         [(typeof(BuildIssue), nameof(BuildIssue.Severity))] = Value(b => b.EnumRef(nameof(IssueSeverity), typeof(IssueSeverity))),
+        [(typeof(IssueCount), nameof(IssueCount.Severity))] = Value(b => b.EnumRef(nameof(IssueSeverity), typeof(IssueSeverity))),
+        [(typeof(IssueCount), nameof(IssueCount.Count))] = (_, s) => { s["minimum"] = 1; return s; },
         [(typeof(ChangelogEntry), nameof(ChangelogEntry.Date))] = Value(CalendarDate),
         [(typeof(ChangelogEntry), nameof(ChangelogEntry.Kind))] = Value(b => b.EnumRef(nameof(ChangelogKinds), typeof(ChangelogKinds))),
         [(typeof(ChangelogEntry), nameof(ChangelogEntry.Change))] = Value(b => b.EnumRef(nameof(ChangelogChanges), typeof(ChangelogChanges))),
@@ -296,6 +308,7 @@ public static class ArtifactSchemas
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.Version))] = Value(Version),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.Version))] = Value(Version),
         [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.Version))] = Value(Version),
+        [(typeof(TimetableStopsArtifact), nameof(TimetableStopsArtifact.Version))] = Value(Version),
         [(typeof(SearchIndexLayer), nameof(SearchIndexLayer.OverlayVersion))] = Value(Version),
         [(typeof(SearchIndexFeature), nameof(SearchIndexFeature.Position))] = (_, s) => { s["minItems"] = 2; s["maxItems"] = 2; return s; },
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ValidFrom))] = Value(CalendarDate),
@@ -307,7 +320,7 @@ public static class ArtifactSchemas
         [(typeof(Legislature), nameof(Legislature.Id))] = Value(Year),
         [(typeof(Legislature), nameof(Legislature.Start))] = Value(Year),
         [(typeof(Legislature), nameof(Legislature.End))] = Value(Year),
-    };
+    });
 
     private static Func<SchemaBuilder, JsonNode, JsonNode> Value(Func<SchemaBuilder, JsonObject> definition) =>
         (b, s) => SchemaBuilder.IsNullable(s) ? SchemaBuilder.OrNull(definition(b)) : definition(b);
@@ -542,53 +555,4 @@ public static class ArtifactSchemas
                     ["anyOf"] = new JsonArray(PolygonGeometry(b), MultiPolygonGeometry(b)),
                 }, true))),
         }, true)]));
-
-    private static JsonObject Position(SchemaBuilder b) => b.Ref(nameof(Position), () => new JsonObject
-    {
-        ["description"] = "[longitude, latitude] in degrees (EPSG:4326).",
-        ["type"] = "array",
-        ["items"] = new JsonObject { ["type"] = "number" },
-        ["minItems"] = 2,
-        ["maxItems"] = 2,
-    });
-
-    private static JsonObject Rings(SchemaBuilder b) => new()
-    {
-        ["description"] = "The exterior ring (counter-clockwise), then the holes (clockwise); each closed, with at least four positions.",
-        ["type"] = "array",
-        ["items"] = new JsonObject { ["type"] = "array", ["items"] = Position(b), ["minItems"] = 4 },
-    };
-
-    private static JsonObject PointGeometry(SchemaBuilder b) => b.Ref(nameof(PointGeometry), () => Closed(
-        "A GeoJSON Point.",
-        ("type", new JsonObject { ["const"] = "Point" }, true),
-        ("coordinates", Position(b), true)));
-
-    private static JsonObject Line(SchemaBuilder b) => new()
-    {
-        ["description"] = "A line's positions in drawing order, at least two.",
-        ["type"] = "array",
-        ["items"] = Position(b),
-        ["minItems"] = 2,
-    };
-
-    private static JsonObject LineStringGeometry(SchemaBuilder b) => b.Ref(nameof(LineStringGeometry), () => Closed(
-        "A GeoJSON LineString (a line overlay, ADR-0045).",
-        ("type", new JsonObject { ["const"] = "LineString" }, true),
-        ("coordinates", Line(b), true)));
-
-    private static JsonObject MultiLineStringGeometry(SchemaBuilder b) => b.Ref(nameof(MultiLineStringGeometry), () => Closed(
-        "A GeoJSON MultiLineString (a line overlay, ADR-0045).",
-        ("type", new JsonObject { ["const"] = "MultiLineString" }, true),
-        ("coordinates", new JsonObject { ["type"] = "array", ["items"] = Line(b), ["minItems"] = 1 }, true)));
-
-    private static JsonObject PolygonGeometry(SchemaBuilder b) => b.Ref(nameof(PolygonGeometry), () => Closed(
-        "A GeoJSON Polygon.",
-        ("type", new JsonObject { ["const"] = "Polygon" }, true),
-        ("coordinates", Rings(b), true)));
-
-    private static JsonObject MultiPolygonGeometry(SchemaBuilder b) => b.Ref(nameof(MultiPolygonGeometry), () => Closed(
-        "A GeoJSON MultiPolygon.",
-        ("type", new JsonObject { ["const"] = "MultiPolygon" }, true),
-        ("coordinates", new JsonObject { ["type"] = "array", ["items"] = Rings(b) }, true)));
 }

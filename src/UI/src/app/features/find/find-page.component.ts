@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -80,7 +81,7 @@ const NO_VALUES: IndicatorValues = {
     RouterLink,
     ViewStateComponent,
   ],
-  providers: [FindCatalog],
+  providers: [FORM_FIELD_DEFAULTS, FindCatalog],
   templateUrl: './find-page.component.html',
   styleUrl: './find-page.component.scss',
 })

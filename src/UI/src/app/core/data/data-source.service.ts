@@ -1,5 +1,5 @@
 import { Observable, throwError } from 'rxjs';
-import { BuildReport } from '../../interfaces/build-report';
+import { BuildReport, BuildStepIssues } from '../../interfaces/build-report';
 import {
   Catalog,
   CatalogDetails,
@@ -26,11 +26,13 @@ import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
+import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
-import { TwinsArtifact } from '../../interfaces/twins';
+import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
 import { StandoutsArtifact } from '../../interfaces/standouts';
+import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 
 /**
  * Port for all platform data. Milestone 1 implementation: {@link StaticDataSource} (published JSON files).
@@ -93,6 +95,8 @@ export abstract class LocatrixDataSource {
   }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;
   abstract buildReport(): Observable<BuildReport>;
+  /** The issues of one step of the build report kept in their own file (`issuesFile`, with the build's query). */
+  abstract buildStepIssues(url: string): Observable<BuildStepIssues>;
   /** What changed in the published data, newest first (ADR-0034 amendment); an error where none is published. */
   abstract changelog(): Observable<Changelog>;
   /** The two-source checks (`checks.json`, ADR-0042); an error where none is published. */
@@ -115,6 +119,13 @@ export abstract class LocatrixDataSource {
     return throwError(() => new Error(`${countryCode}: no twins published for ${level}`));
   }
   /**
+   * One part of a level's twins split per parent (the `parts` of its `twins/<CC>/<level>.json` index, wave F2): the
+   * parent's places with their twins' start values.
+   */
+  twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
+    return throwError(() => new Error(`${part.path}: no twins part published`));
+  }
+  /**
    * The neighbours of a level's places and every tested indicator's global Moran's I (`clusters/<CC>/<level>.json`,
    * ADR-0086); an error where none is published.
    */
@@ -128,9 +139,24 @@ export abstract class LocatrixDataSource {
   standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
     return throwError(() => new Error(`${countryCode}: no stand-outs published for ${level}`));
   }
+  /**
+   * Which datasets have their Gaps measures over time published (`gaps/<CC>/index.json`, wave F3); an error where none
+   * is published (the Gaps tab then reads every yearly file).
+   */
+  gapsSeriesIndex(countryCode: string): Observable<GapsSeriesIndex> {
+    return throwError(() => new Error(`${countryCode}: no Gaps series published`));
+  }
+  /** One dataset's Gaps measures at one level, as the index lists it; an error where none is published. */
+  gapsSeries(file: GapsSeriesFile): Observable<GapsSeriesArtifact> {
+    return throwError(() => new Error(`${file.path}: no Gaps series published`));
+  }
   /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
   timetable(countryCode: string): Observable<TimetableArtifact> {
     return throwError(() => new Error(`${countryCode}: no timetable published`));
+  }
+  /** Which places hold a timetable stop (`timetable-stops/<CC>.json`); an error where none is published. */
+  timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {
+    return throwError(() => new Error(`${countryCode}: no timetable stops published`));
   }
   /** The city transit feeds (`transit/<CC>/index.json`, ADR-0074); an error where none is published. */
   transitIndex(countryCode: string): Observable<TransitIndexArtifact> {

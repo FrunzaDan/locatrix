@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.Domain.Build;
@@ -25,4 +26,12 @@ public sealed record BuildInputs(int SchemaVersion, IReadOnlyList<StepInputFiles
 /// is not used (the step then runs once, as when it has no entry).
 /// </param>
 /// <param name="Files">The source files the step read: source, URL, request body and SHA-256 as cached.</param>
-public sealed record StepInputFiles(string Id, string Hash, IReadOnlyList<InputFile> Files);
+public sealed record StepInputFiles(string Id, string Hash, IReadOnlyList<InputFile> Files)
+{
+    /// <summary>
+    /// The files the step published with their SHA-256 (<see cref="StepInputs.Outputs"/>, ADR-0038 2026-12-14 amendment);
+    /// absent in sidecars written before it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<OutputFile>? Outputs { get; init; }
+}

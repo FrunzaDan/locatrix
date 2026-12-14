@@ -2,7 +2,7 @@ import { Provider } from '@angular/core';
 import { map, Observable, of, throwError } from 'rxjs';
 import { AppConfig, APP_CONFIG } from '../core/config/app-config.constants';
 import { LocatrixDataSource } from '../core/data/data-source.service';
-import { BuildReport } from '../interfaces/build-report';
+import { BuildReport, BuildStepIssues } from '../interfaces/build-report';
 import {
   Catalog,
   CatalogDetails,
@@ -443,8 +443,21 @@ export class FakeDataSource extends LocatrixDataSource {
       : throwError(() => new Error(`Unknown overlay ${overlayId}`));
   }
 
+  /** The build report: an empty one unless a test sets its own. */
+  reportValue: BuildReport = { generatedAt: '2026-01-01T00:00:00Z', steps: [] };
+  /** The issues files of the build report's steps, by URL as asked (`issuesFile` with the build's query). */
+  stepIssuesValue: Readonly<Record<string, BuildStepIssues>> = {};
+  /** The URLs of the issues files asked for, in order. */
+  readonly stepIssuesAsked: string[] = [];
+
   buildReport(): Observable<BuildReport> {
-    return of({ generatedAt: '2026-01-01T00:00:00Z', steps: [] });
+    return of(this.reportValue);
+  }
+
+  buildStepIssues(url: string): Observable<BuildStepIssues> {
+    this.stepIssuesAsked.push(url);
+    const file = this.stepIssuesValue[url];
+    return file ? of(file) : throwError(() => new Error(`No issues file ${url}`));
   }
 
   changelog(): Observable<Changelog> {

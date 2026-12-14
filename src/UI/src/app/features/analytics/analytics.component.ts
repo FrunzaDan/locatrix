@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -72,6 +73,8 @@ function tabNotice(requested: string, shown: string): string {
 @Component({
   selector: 'lx-analytics-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // For the compare and standouts panels, which draw form fields and are used only here.
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [
     CopyLinkComponent,
     SaveViewComponent,
@@ -145,6 +148,7 @@ export class AnalyticsComponent {
   readonly gapfrom = input<string>();
   readonly gapchange = input<string>();
   readonly gapw = input<string>();
+  readonly gtheme = input<string>();
   // Analytics wave 2026-12-11c: the Clusters (ADR-0086) and Stand-outs (ADR-0087) tabs' keys.
   readonly clind = input<string>();
   readonly cllevel = input<string>();
@@ -154,6 +158,7 @@ export class AnalyticsComponent {
   readonly solevel = input<string>();
   readonly soperiod = input<string>();
   readonly sodir = input<string>();
+  readonly soplace = input<string>();
 
   protected readonly activeTab = linkedSignal<AnalyticsTab>(
     () => parseTab(this.tab()) ?? DEFAULT_TAB,
@@ -231,6 +236,7 @@ export class AnalyticsComponent {
         gapfrom: this.gapfrom(),
         gapchange: this.gapchange(),
         gapw: this.gapw(),
+        gtheme: this.gtheme(),
         clind: this.clind(),
         cllevel: this.cllevel(),
         clperiod: this.clperiod(),
@@ -239,6 +245,7 @@ export class AnalyticsComponent {
         solevel: this.solevel(),
         soperiod: this.soperiod(),
         sodir: this.sodir(),
+        soplace: this.soplace(),
       };
       // The visible panel's report must be resolved from the current parameters (after a navigation, wait for
       // the panel to resolve the new ones); the hidden panel's parameters pass through until it is shown.

@@ -24,6 +24,11 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: the place-file writer's module.</summary>
+
+    public string? CodeHash => StepCode.HashOf(placeFiles.GetType());
+
     /// <summary>Every dataset and boundary level of every country.</summary>
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) =>
         steps.Where(s => s.Phase is PipelinePhase.Datasets or PipelinePhase.Derived or PipelinePhase.Boundaries)
@@ -42,12 +47,18 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
         var boundaries = context.BoundariesOf(pack.Code).ToCountryBoundaries();
         // ADR-0038: the same dataset versions, boundary levels, geography and code keep the place files.
         var parts = Fingerprint(StepCode.HashOf(placeFiles.GetType()), context.GeographyHashes[pack.Code], context.Datasets, boundaries,
-            level => context.Steps.LastOrDefault(s => s.Id == context.StepId(pack, $"boundaries-{level}"))?.Inputs?.Hash, context.BuildTime);
+            level => context.BoundaryVersion(pack, level), context.BuildTime);
         await context.Executor.KeepOrRunAsync(new StepWork(
             Id, Kind, parts, previousPlaces is null ? [] : [$"{previousPlaces.Path}/{Domain.Geography.GeoLevels.Country}/{pack.Code}.json"], ReadsSources: false,
             reason => context.Logger.LogInformation("Writing place files of {Country} ({Reason})", pack.Code, reason),
             ex => context.Logger.LogError(ex, "Place files of {Country} failed.", pack.Code),
-            (issues, token) => Task.FromResult(Run(context, boundaries, issues, token))), ct);
+            (issues, token) => Task.FromResult(Run(context, boundaries, issues, token)))
+        {
+            // Every place file, not only the country one listed above (ADR-0038, 2026-12-14 amendment): as published now.
+            AllFiles = () => context.PlaceFiles[pack.Code] is { } files
+                ? [.. files.Levels.SelectMany(level => context.Publisher.ListArtifacts($"{files.Path}/{level}"))]
+                : [],
+        }, ct);
     }
 
     private BuildStepResult Run(StepContext context, CountryBoundaries boundaries, IssueLog issues, CancellationToken ct)
@@ -79,7 +90,8 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
 
     /// <summary>
     /// What the place files read besides the code and the geography: every catalog dataset's version and status, and each
-    /// boundary level's file with its step's fingerprint (a level whose step has none is "unknown", which rebuilds).
+    /// boundary level's file with the version of its published bytes (<see cref="StepContext.BoundaryVersion"/>; a level
+    /// whose step recorded none is "unknown", which rebuilds).
     /// </summary>
     private static FingerprintParts Fingerprint(
         string code, string geographyHash, IReadOnlyList<DatasetInfo> datasets, CountryBoundaries boundaries, Func<string, string?> boundaryHash,

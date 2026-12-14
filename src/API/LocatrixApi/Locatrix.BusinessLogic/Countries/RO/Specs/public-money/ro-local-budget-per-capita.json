@@ -164,6 +164,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "comments": [
+      "own_revenue_share above 100 % (5 values) is the source's: total revenue printed a digit short (Belis 2007, Strehaia 2008; warned by the row identity check) or reduced by negative EU amounts (45.02, 48.02: returned pre-financing; 2021 and 2024), checked against the raw workbooks 2026-12-14 (Mdlpa/LocalBudgets/README.md). Published as printed; the check is not loosened."
     ]
   }
 }

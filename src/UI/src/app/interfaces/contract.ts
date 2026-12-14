@@ -10,7 +10,13 @@
  * `npm run schema:types`). `npm run schema:check` (run by build-test.sh) type-checks this file; so does the app build.
  */
 import type * as Published from './generated/artifacts';
-import type { BuildIssue, BuildReport, BuildStepResult } from './build-report';
+import type {
+  BuildIssue,
+  BuildReport,
+  BuildStepIssues,
+  BuildStepResult,
+  IssueCount,
+} from './build-report';
 import type { Changelog, ChangelogEntry } from './changelog';
 import type {
   ContentAxis,
@@ -50,7 +56,13 @@ import type {
   TransitStop,
   TransitTrip,
 } from './transit';
+import type { OverlayTiles, OverlayTime } from './overlay-parts';
 import type { SearchIndexArtifact, SearchIndexFeature, SearchIndexLayer } from './search-index';
+import type {
+  TimetableStopLevel,
+  TimetableStopPlace,
+  TimetableStopsArtifact,
+} from './timetable-stops';
 import type {
   IndicatorLink,
   LinkControl,
@@ -94,8 +106,6 @@ import type {
   OverlayInfo,
   OverlayProperty,
   OverlayStyle,
-  OverlayTiles,
-  OverlayTime,
   Provenance,
   SceneIndicator,
   SceneInfo,
@@ -189,6 +199,9 @@ export type ContractChecks = [
   Expect<Mirrors<BuildReport, Published.BuildReport>>,
   Expect<Mirrors<BuildStepResult, Published.BuildStepResult>>,
   Expect<Mirrors<BuildIssue, Published.BuildIssue>>,
+  Expect<Mirrors<IssueCount, Published.IssueCount>>,
+  // build-report/<step id>.json
+  Expect<Mirrors<BuildStepIssues, Published.BuildStepIssues>>,
   // changelog.json
   Expect<Mirrors<Changelog, Published.ChangelogArtifact>>,
   Expect<Mirrors<ChangelogEntry, Published.ChangelogEntry>>,
@@ -234,6 +247,10 @@ export type ContractChecks = [
   Expect<Mirrors<TransitService, Published.TransitService>>,
   Expect<Mirrors<TransitStop, Published.TransitStop>>,
   Expect<Mirrors<TransitTrip, Published.TransitTrip>>,
+  // timetable-stops/<CC>.json
+  Expect<Mirrors<TimetableStopsArtifact, Published.TimetableStopsArtifact>>,
+  Expect<Mirrors<TimetableStopLevel, Published.TimetableStopLevel>>,
+  Expect<Mirrors<TimetableStopPlace, Published.TimetableStopPlace>>,
   // search/<CC>/features.json (ADR-0075)
   Expect<Mirrors<SearchIndexArtifact, Published.SearchIndexArtifact>>,
   Expect<Mirrors<SearchIndexLayer, Published.SearchIndexLayer>>,

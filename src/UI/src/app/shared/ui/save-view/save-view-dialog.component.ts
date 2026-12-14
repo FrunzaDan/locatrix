@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { RouterLink } from '@angular/router';
@@ -23,6 +24,7 @@ export interface SaveViewDialogData {
 @Component({
   selector: 'lx-save-view-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [IconComponent, RouterLink, MatButton, MatFormFieldModule, MatInput],
   templateUrl: './save-view-dialog.component.html',
   styleUrl: './save-view-dialog.component.scss',

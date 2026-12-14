@@ -338,6 +338,38 @@ public sealed class TempoCountyTests : IDisposable
     }
 
     [Fact]
+    public void An_indicators_own_fixed_options_replace_the_files_for_the_same_dimension()
+    {
+        var file = new Dictionary<string, string> { ["Forme de invatamant"] = "Total", ["Sexe"] = "Total" };
+        var own = new Dictionary<string, string> { ["FORME DE INVATAMANT"] = "Invatamant la distanta" };
+
+        Assert.Same(file, TempoCountyBuilder.MergeFixed(file, null));
+        Assert.Same(file, TempoCountyBuilder.MergeFixed(file, new Dictionary<string, string>()));
+        var merged = TempoCountyBuilder.MergeFixed(file, own)!;
+        Assert.Equal(2, merged.Count);
+        Assert.Equal("Total", merged["Sexe"]);
+        Assert.Equal("Invatamant la distanta", merged["FORME DE INVATAMANT"]);
+        Assert.Equal(["FORME DE INVATAMANT"], TempoCountyBuilder.MergeFixed(null, own)!.Keys);
+
+        Assert.Equal("", TempoCountyBuilder.FixedKey(null));
+        Assert.Equal(TempoCountyBuilder.FixedKey(new Dictionary<string, string> { ["B"] = "2", ["A"] = "1" }), TempoCountyBuilder.FixedKey(new Dictionary<string, string> { ["A"] = "1", ["B"] = "2" }));
+        Assert.NotEqual(TempoCountyBuilder.FixedKey(own), TempoCountyBuilder.FixedKey(new Dictionary<string, string> { ["FORME DE INVATAMANT"] = "Invatamant seral" }));
+
+        // The cross: the level is the category, the form the indicator's own fixed option.
+        static TempoDimension Dim(int code, string label, params (string Label, int Id)[] options) => new(code, label, [.. options.Select(o => new TempoOption(o.Label, o.Id, null))]);
+        var matrix = new TempoMatrix("SCL109B", null,
+        [
+            Dim(1, "Niveluri de educatie", ("Total ", 23575), ("Invatamant preuniversitar ", 23576)),
+            Dim(2, "Forme de invatamant", ("Total ", 8454), ("Invatamant la distanta ", 10167)),
+            Dim(3, "Macroregiuni, regiuni de dezvoltare si judete", ("TOTAL", 112), ("Alba", 3064)),
+            Dim(4, "Ani", ("Anul 2024", 4893)),
+            Dim(5, "UM: Numar persoane", ("Numar persoane", 9685)),
+        ], new TempoDetails(5, 0, 3));
+        var cross = TempoCountyBuilder.CountyLayout.Of("SCL109B", matrix, true, TempoCountyBuilder.MergeFixed(null, new Dictionary<string, string> { ["Forme de invatamant"] = "Invatamant la distanta" }));
+        Assert.Equal([[23576], [10167], [112, 3064], [4893], [9685]], cross.Selection([23576], [112, 3064], [4893], [9685]));
+    }
+
+    [Fact]
     public async Task Builds_a_dataset_from_a_matrix_with_annual_periods_flags_and_notes()
     {
         // PNS101D metadata cut to the test geography and one period of each kind; the pivot answers with real county rows

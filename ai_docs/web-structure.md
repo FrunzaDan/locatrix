@@ -13,7 +13,12 @@ folders (ADR-0062). It reads only the published artifacts.
 - `shared/` (used by two or more pages): `ui/`, `map/`, `charts/`, `indicators/` (traits, concepts, search),
   `analytics/` (`ObservationStore`, `ObservationIndex`, stats, value views), `colour/`, `export/`, `url/`, `live/`.
 - `features/<page>/`: one folder per lazy route (`app.routes.ts`); a page's private parts live in its folder; large
-  pages split into page-provided services with a README (ADR-0062). `shell/`: frame, search palette, language switch.
+  pages split into page-provided services with a README (ADR-0062). `shell/`: frame, search palette, language switch;
+  `shell/sidebar/` (`lx-sidebar`). A component nearing the 6 kB `anyComponentStyle` budget gets child components, not a
+  higher budget.
+  Form-field defaults (`FORM_FIELD_DEFAULTS`) and ECharts (`ECHARTS_PROVIDER`) are provided per component, not in
+  `app.config.ts`, so `@angular/forms`, Material's form field and `ngx-echarts` stay out of the initial bundle;
+  `core/config/lazy-providers.spec.ts` fails a component that draws either without its provider.
 - `interfaces/`: contract; `generated/artifacts.ts` from `schema/` ([artifact-contract](artifact-contract.md)).
   `testing/`: `FakeDataSource` (fictional country "XX"), fixtures. Specs sit beside their file. A page spec that
   steps a timeout uses `fakeTimeoutsOnly()`, never bare `toFake: ['setTimeout']`: jsdom 31.1+ runs frames on

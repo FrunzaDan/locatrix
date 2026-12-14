@@ -180,9 +180,11 @@ public class TileTests
             var entry = publisher.PublishOverlay(
                 "test-areas", Areas(new OverlayStyle(ColorBy: "group")), issues, TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
 
-            Assert.Equal(new OverlayTiles("overlays/test-areas/tiles.pmtiles", "test-areas", 0, 3), entry.Tiles);
             var archive = File.ReadAllBytes(Path.Combine(dir, entry.Tiles!.Path));
+            // The byte sizes are measured as written: what switching the layer on can cost.
+            Assert.Equal(new OverlayTiles("overlays/test-areas/tiles.pmtiles", "test-areas", 0, 3, archive.LongLength), entry.Tiles);
             Assert.True(File.Exists(Path.Combine(dir, entry.Path)));
+            Assert.Equal(new FileInfo(Path.Combine(dir, entry.Path)).Length, entry.ByteSize);
             Assert.Contains(issues.Issues, i => i.Code == "overlay.tiles");
 
             var tile = TileTestReader.Tile(archive, TileMath.TileId(0, 0, 0))!;

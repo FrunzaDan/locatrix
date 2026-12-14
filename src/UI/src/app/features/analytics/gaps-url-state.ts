@@ -7,7 +7,8 @@
  * `&gapcatch=1` (the "catching up" scatter is open) `&gapfrom=<period>` (its start; absent: the earliest)
  * `&gapchange=diff|pct` (the change to the latest period as a difference or a % change; absent: as the indicator's
  * change views do). Wave 22: `&gapw=1` (Gini, the coefficient of variation, the mean and the Lorenz curve weighted by
- * population; absent: each place once). The page binds the keys as inputs; the panel resolves them against the data.
+ * population; absent: each place once). Wave F: `&gtheme=<category id>` (the example gallery shows only the examples of that
+ * theme; an id no example has is ignored). The page binds the keys as inputs; the panel resolves them against the data.
  */
 import { ON } from './analytics-url-state.constants';
 
@@ -20,6 +21,7 @@ export interface GapsQuery {
   readonly gapfrom?: string;
   readonly gapchange?: string;
   readonly gapw?: string;
+  readonly gtheme?: string;
 }
 
 export interface GapsUrlState {
@@ -36,6 +38,8 @@ export interface GapsUrlState {
   readonly change: string | null;
   /** Weighted by population (wave 22). */
   readonly weighted: boolean;
+  /** The gallery's theme filter (a category id); null: every example. */
+  readonly theme: string | null;
 }
 
 export const GAPS_KEYS = [
@@ -47,6 +51,7 @@ export const GAPS_KEYS = [
   'gapfrom',
   'gapchange',
   'gapw',
+  'gtheme',
 ] as const satisfies readonly (keyof GapsQuery)[];
 
 export function parseGaps(query: GapsQuery): GapsUrlState {
@@ -59,6 +64,7 @@ export function parseGaps(query: GapsQuery): GapsUrlState {
     from: query.gapfrom || null,
     change: query.gapchange || null,
     weighted: query.gapw === ON,
+    theme: query.gtheme || null,
   };
 }
 
@@ -72,5 +78,6 @@ export function gapsParams(state: GapsUrlState): Record<keyof GapsQuery, string 
     gapfrom: state.catchUp ? state.from : null,
     gapchange: state.catchUp ? state.change : null,
     gapw: state.weighted ? ON : null,
+    gtheme: state.theme,
   };
 }

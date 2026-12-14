@@ -211,6 +211,10 @@
         "searchIndex": {
           "description": "Path of the country's `search/<CC>/features.json` (ADR-0075: the named features of its point overlays); absent when none is published (an additive optional member, ADR-0070).",
           "type": "string"
+        },
+        "timetableStops": {
+          "description": "Path of the country's `timetable-stops/<CC>.json`: which places, at every level, hold a stop of the published rail timetable or city transit feeds (TimetableStopsArtifact); absent when none is published (an additive optional member, ADR-0070).",
+          "type": "string"
         }
       },
       "required": [
@@ -837,6 +841,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "byteSize": {
+          "description": "The size in bytes of Path as published (uncompressed; a server may send it gzipped): the file the web app loads whole when the overlay is switched on without tiles, listed in \"Points nearby\" or downloaded. A tiled overlay is drawn from OverlayTiles instead (its own OverlayTiles.ByteSize). Measured when the file is written, or by the catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.",
+          "type": "integer"
         }
       },
       "required": [
@@ -959,6 +967,10 @@
           "type": "integer"
         },
         "maxZoom": {
+          "type": "integer"
+        },
+        "byteSize": {
+          "description": "The archive's size in bytes as published: the most a reader can fetch, since the map reads only the tiles in view (HTTP Range requests). Measured as for OverlayInfo.ByteSize; absent in older catalogs.",
           "type": "integer"
         }
       },

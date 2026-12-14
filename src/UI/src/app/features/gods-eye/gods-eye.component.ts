@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -160,6 +161,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     ViewStateComponent,
   ],
   providers: [
+    FORM_FIELD_DEFAULTS,
     // Live layers (ADR-0050) poll only while this page is open.
     LiveLayerService,
     GodsEyeLink,

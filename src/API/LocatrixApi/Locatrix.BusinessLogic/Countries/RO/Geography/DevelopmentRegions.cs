@@ -31,6 +31,23 @@ public static class DevelopmentRegions
     public static string RegionOf(string nuts3) => nuts3.Length == 5 ? nuts3[..4] : "";
 
     /// <summary>
+    /// The counties (NUTS 3) with their region in <see cref="GeoEntity.MemberOf"/> (a county's parent stays the country);
+    /// other entities unchanged. A county whose region is not among <paramref name="regions"/> stays without one.
+    /// </summary>
+    public static IReadOnlyList<GeoEntity> WithRegions(IReadOnlyList<GeoEntity> entities, IReadOnlyList<GeoEntity> regions)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(regions);
+        var ids = regions.Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. entities.Select(e => e.Level == GeoLevels.Nuts3 && RegionOf(e.Codes.Code(GeoCodeSchemes.Nuts) ?? e.Id) is { } r && ids.Contains(r)
+                ? e with { MemberOf = [r] }
+                : e),
+        ];
+    }
+
+    /// <summary>
     /// The region entities (level <see cref="GeoLevels.Nuts2"/>, parent the country), after checking that every county's
     /// NUTS code falls in one of them and that every region has counties. A county outside the list or an empty region
     /// means the classification changed: it is an error, and the regions are not published.

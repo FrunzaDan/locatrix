@@ -32,12 +32,14 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   (checked against the overlay's declared properties), `zero` `none-recorded` | `coverage-gap`; points outside every
   UAT reported.
 - `gtfs-static` (ADR-0054): `feeds` (each its own source), weekday departures per UAT with a stop; expired feeds left
-  out (`gtfs.expired`).
+  out (`gtfs.expired`); a calendar over ten years is averaged from the build date to the end of its dated service with
+  the most trips (of those ending within ten years), or one year if all are open-ended (`gtfs.calendar-clipped`).
 - `census-table`, `local-budget`, `roadapt-climate`: former C# lists; members in their `ISpecKind` classes; no
   `checks`. AEP elections stay C# (`AepElections`).
 - `table` / `points` (ADR-0061, members in `Sources/Tabular/README.md`): `source`; `input` (`url` or `ckan`) + `period`,
   or `inputs`; `format`; `geo` (`column`, `scheme` id/local-code/county-code/nuts/name, `places`, `sumUp`);
-  `indicators`; closed, rows left out are reported. `points` takes lat/lon CSV or GeoJSON.
+  `indicators`; closed, rows left out are reported. `points` takes lat/lon CSV (`decimalSeparator`,
+  `thousandsSeparator`) or GeoJSON; no XML.
 
 ## Declared checks
 
@@ -47,4 +49,6 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   `check.coverage`, `check.repeated-period`; values never changed. Sums compare only where every part has a value;
   coverage looks between the level's first and last period.
 - Code builders declare checks through `IDeclaresChecks`; `RangeCheck.NamePlaces` names the farthest places.
-- Never loosen a check that fails today; say in `comments` why one is not declared.
+- Never loosen a check that fails today; say in `comments` why one is not declared. A check may be narrowed
+  (`indicators`, `fromYear`) or removed only with a `comments` line citing why the data cannot meet it; a source
+  defect stays reported. `tempo-county` indicators may carry their own `fixed` (one query per set; SCL109B cross).

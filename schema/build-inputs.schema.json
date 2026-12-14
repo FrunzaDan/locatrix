@@ -49,6 +49,23 @@
       ],
       "additionalProperties": false
     },
+    "OutputFile": {
+      "description": "A published file of a step (relative to the data folder, '/') and its SHA-256 as published.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
     "SchemaVersion": {
       "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
       "type": "integer",
@@ -71,6 +88,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/InputFile"
+          }
+        },
+        "outputs": {
+          "description": "The files the step published with their SHA-256 (StepInputs.Outputs, ADR-0038 2026-12-14 amendment); absent in sidecars written before it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputFile"
           }
         }
       },

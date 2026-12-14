@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,6 +57,7 @@ let nextId = 0;
 @Component({
   selector: 'lx-period-player',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [MatIconButton, MatFormFieldModule, MatSelectModule, IconComponent],
   templateUrl: './period-player.component.html',
   styleUrl: './period-player.component.scss',

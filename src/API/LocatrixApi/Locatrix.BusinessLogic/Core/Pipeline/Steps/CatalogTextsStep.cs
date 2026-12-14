@@ -24,6 +24,11 @@ public sealed class CatalogTextsStep(IReadOnlyList<ICountryFileStep> countryFile
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: runs on every build.</summary>
+
+    public string? CodeHash => null;
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 
     public Task ExecuteAsync(StepContext context, CancellationToken ct)

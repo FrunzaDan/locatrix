@@ -1,3 +1,4 @@
+import { ECHARTS_PROVIDER } from '../../../core/config/echarts-provider';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ECharts, EChartsCoreOption } from 'echarts/core';
 import { NgxEchartsDirective } from 'ngx-echarts';
@@ -27,6 +28,7 @@ import {
 @Component({
   selector: 'lx-lorenz-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ECHARTS_PROVIDER],
   imports: [NgxEchartsDirective],
   template: `<div
     echarts

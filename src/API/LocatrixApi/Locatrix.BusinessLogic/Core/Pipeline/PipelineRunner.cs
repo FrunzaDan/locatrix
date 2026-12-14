@@ -93,6 +93,7 @@ public sealed class PipelineRunner(
 
         // Which steps run (ADR-0034): --changed asks every candidate's sources first; dependents follow the inputs.
         FreshnessPlan? freshness = null;
+        IReadOnlyDictionary<string, string>? codeChanged = null;
         var requested = options.OnlyIds;
         if (options.Changed != ChangedMode.Off)
         {
@@ -100,12 +101,15 @@ public sealed class PipelineRunner(
             var rare = builders.Where(b => b is IRareStep).Select(b => b.DatasetId)
                 .Concat(overlayBuilders.Where(b => b is IRareStep).Select(b => b.OverlayId)).ToHashSet(StringComparer.Ordinal);
             freshness = await new SourceFreshness(remote).CheckAsync(candidates, previousReport, options.Changed, buildTime, ct, rare);
+            // The sources cannot see code: a step whose code changed runs too, as a plain build would run it (2026-12-14).
+            codeChanged = CodeChanges.Find(previousReport, all.Select(s => (s.Id, s.CodeHash)), options.Includes, options.KeepIds, StepCode.NameOf);
+            freshness = freshness.WithCodeChanges(codeChanged);
             requested = freshness.ToRun;
         }
 
         var selection = StepSelection.Resolve(requested, options.WithDependents,
             all.Select(s => s.DependsOn(all) is { } inputs ? new DependentStep(s.Id, inputs) : null).OfType<DependentStep>());
-        PipelineLog.Selection(logger, options, selection, freshness);
+        PipelineLog.Selection(logger, options, selection, freshness, codeChanged);
         if (options.DryRun)
         {
             // What a build would rerun for its code alone, and whether the cached analyses behind the steps that state a
@@ -146,11 +150,18 @@ public sealed class PipelineRunner(
         context.CheckPublishedFiles(all.Where(s => s.Phase is PipelinePhase.Datasets or PipelinePhase.Derived).Select(s => s.Id), ct);
         await RunPhasesAsync(context, all, ct, PipelinePhase.Datasets, PipelinePhase.Overlays, PipelinePhase.Derived);
         context.CarryOverUnbuilt();
+        // The full-resolution polygons and what is built on them are read up to here (one later reader loads them again):
+        // the place files and products after this run without them in memory (RunMemo).
+        if (RunMemo.LetGoAll() is > 0 and var released)
+        {
+            logger.LogInformation("Let go of {Count} shared results (UAT polygons and their locator, protected areas, …) after the derived datasets", released);
+        }
+
         await RunPhasesAsync(context, all, ct, PipelinePhase.Places);
         // The "valid until" of sources that state one, on every build: a kept or carried-over step copies its old issues.
         await StepExecutor.CheckValidityAsync(context.Steps, ValidityChecked(), raw, logger, buildTime, b => Task.FromResult(context.GeographyOf(b)), ct);
         await RunPhasesAsync(context, all, ct,
-            PipelinePhase.Checks, PipelinePhase.Links, PipelinePhase.Representation, PipelinePhase.Timetables, PipelinePhase.Content,
+            PipelinePhase.Checks, PipelinePhase.Links, PipelinePhase.Representation, PipelinePhase.Timetables, PipelinePhase.TimetableStops, PipelinePhase.Content,
             PipelinePhase.CatalogTexts);
 
         // Entries of builders that no longer exist stay in the catalog (ADR-0034); the changelog reports each as removed
@@ -159,7 +170,10 @@ public sealed class PipelineRunner(
             .Select(d => (ChangelogKinds.Dataset, d.Id))
             .Concat(previous.Overlays?.Where(o => overlayBuilders.All(b => b.OverlayId != o.Id)).Select(o => (ChangelogKinds.Overlay, o.Id)) ?? [])
             .ToHashSet();
-        publisher.PublishCatalog(context.Catalog!, retired);
+        // The changelog's entries under an unknown id are reported on the catalog's own step (catalog-texts).
+        var catalogIssues = new IssueLog();
+        publisher.PublishCatalog(context.Catalog!, retired, catalogIssues);
+        AddCatalogIssues(context.Steps, catalogIssues);
         // A renamed entry's files under its former id go once the catalog no longer names them (ADR-0063).
         if (publisher.DeleteFormerFolders(context.Catalog!) is { Count: > 0 } deleted)
         {
@@ -168,6 +182,7 @@ public sealed class PipelineRunner(
         publisher.PublishReport(new BuildReport(ContractVersion.Current, buildTime, context.Steps) { Run = run });
 
         PipelineLog.Summary(logger, context.Steps, buildTime, wallClock.Elapsed);
+        PipelineLog.PartCheck(logger, context.PartHasher);
         return StepExecutor.Failed(context.Steps).Count == 0 ? 0 : 1;
     }
 
@@ -194,6 +209,35 @@ public sealed class PipelineRunner(
     }
 
     /// <summary>Runs the steps of each phase in order; stops when a step aborts the build (a geography that failed).</summary>
+    /// <summary>
+    /// Adds what publishing the catalog reported to the catalog's own report step (<see cref="CatalogTextsStep"/>): a
+    /// warning makes a published step partial. Nothing is dropped: without that step the issues are a step of their own.
+    /// </summary>
+    public static void AddCatalogIssues(List<BuildStepResult> steps, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        ArgumentNullException.ThrowIfNull(issues);
+        if (issues.Issues.Count == 0)
+        {
+            return;
+        }
+
+        var at = steps.FindIndex(s => s.Id == CatalogTextsStep.StepId);
+        if (at < 0)
+        {
+            steps.Add(new BuildStepResult(CatalogTextsStep.StepId, "texts", issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
+                DateTimeOffset.UtcNow, 0, 0, 0, issues.Issues));
+            return;
+        }
+
+        var step = steps[at];
+        steps[at] = step with
+        {
+            Issues = [.. step.Issues, .. issues.Issues],
+            Status = step.Status == DatasetStatus.Published && (issues.HasWarnings || issues.HasErrors) ? DatasetStatus.Partial : step.Status,
+        };
+    }
+
     private static async Task RunPhasesAsync(StepContext context, IReadOnlyList<IPipelineStep> all, CancellationToken ct, params PipelinePhase[] phases)
     {
         foreach (var step in all.Where(s => phases.Contains(s.Phase)))

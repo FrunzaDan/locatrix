@@ -29,6 +29,8 @@ export interface GeoEntity {
   readonly urban?: boolean;
   /** Ids the place was published under before (ADR-0023); links naming them open the place. */
   readonly formerIds?: readonly string[];
+  /** Coarser places that wholly contain the place besides its parent (a county: its region). */
+  readonly memberOf?: readonly string[];
 }
 
 /**

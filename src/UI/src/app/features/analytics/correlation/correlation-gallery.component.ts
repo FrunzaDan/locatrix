@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -70,6 +71,7 @@ const FOLD_END_FALLBACK_MS = 480;
 @Component({
   selector: 'lx-correlation-gallery',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [
     MatButton,
     MatIconButton,

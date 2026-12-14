@@ -12,14 +12,22 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
 
 ## How it works
 
-- URL: `tab=gaps&gapind=&gaplevel=&gapmeasure=gini|cv|ratio|gap|sd&gapperiod=&gapcatch=1&gapfrom=&gapchange=diff|pct&gapw=1`.
-- Indicators: `isRanked` only. Levels with ≥ 5 places. Every period loaded; coverage gaps left out and counted.
+- URL: `tab=gaps&gapind=&gaplevel=&gapmeasure=gini|cv|ratio|gap|sd&gapperiod=&gapcatch=1&gapfrom=&gapchange=diff|pct&gapw=1&gtheme=`.
+- Gallery theme chips (`gtheme`): the examples' own catalog categories, shown when more than one; an unknown id is
+  ignored; example links leave it as it is.
+- Indicators: `isRanked` only. Levels with ≥ 5 places. Coverage gaps left out and counted.
+- Measures over time (F3): a dataset published per year has `gaps/<CC>/<level>/<id>.json` (step `gaps-series`, index
+  `gaps/<CC>/index.json`): n, mean, SD, Gini, fifths, values below 0 and break flags per period; CV and ratio derived
+  in the browser (`spreadOf`). Then only the shown period is loaded (plus start/end when catching up). Every year is
+  loaded when there is no file for the dataset version, it fails, its periods differ, or the view is weighted.
+  Golden vectors shared by C# and TS: `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json`.
 - Per period: n, mean, SD, CV, Gini, bottom and top fifth, top ÷ bottom, top − bottom. Gini/CV/ratio need a ratio
   basis (`total` or `rate`); otherwise SD and the gap, with the reason said; not where a value is negative.
 - Weight by population (`gapw=1`, rates only, ADR-0070): the catalog's population `concept` of the same year;
   weighted Gini, CV, mean, Lorenz; fifths still count places. No population → disabled with a reason.
 - Catching up: x = start value, y = change to the latest period (as value views offer it); chips Spearman ρ, n,
-  partial ρ with the links' `size` control. Notes: regression to the mean, places left out.
+  partial ρ with the links' `size` control, of which only the year at or before the start is loaded (density: one
+  161 kB yearly file, not all 16 = 2.6 MB; guarded by a spec). Notes: regression to the mean, places left out.
 - Examples (ADR-0070; 21 since the analytics wave): `Countries/<CC>/Content/gaps.json` → optional `gaps` in the examples file; the content step
   drops bad ones (`content.invalid`). Examples are unweighted.
 - Notes, CSVs and PNG footers carry trait notes, series breaks, coverage gaps and credits.

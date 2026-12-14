@@ -200,3 +200,27 @@ thead th.num {
   display: block;
   margin-top: 8px;
 }
+.pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid var(--lx-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--lx-text-secondary);
+  vertical-align: middle;
+  cursor: pointer;
+  &[aria-pressed='true'] {
+    background: var(--lx-surface-alt, var(--lx-border));
+    color: var(--lx-text);
+    border-color: var(--lx-text);
+  }
+}
+tr.selected {
+  background: var(--lx-surface-alt, transparent);
+  font-weight: 600;
+}

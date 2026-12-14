@@ -45,6 +45,9 @@ import {
 } from '../../../shared/analytics/standouts';
 import {
   controlName,
+  pickLabel,
+  rankText,
+  rankWording,
   signedZ,
   STANDOUT_CAUTION,
   STANDOUT_COVERAGE,
@@ -71,6 +74,7 @@ import {
   resolveChoice,
 } from '../analytics-url-state';
 import { StandoutsUrlState } from '../standouts-url-state';
+import { placeSelection } from './standouts-place-selection';
 import { StandoutsMapComponent } from './standouts-map.component';
 import {
   csvFitNote,
@@ -118,6 +122,7 @@ export class StandoutsPanelComponent {
   readonly solevel = input<string>();
   readonly soperiod = input<string>();
   readonly sodir = input<string>();
+  readonly soplace = input<string>();
 
   readonly stateChange = output<PanelUrlReport<StandoutsUrlState>>();
 
@@ -276,6 +281,8 @@ export class StandoutsPanelComponent {
   private readonly sideChoice = computed(() => resolveChoice<Side>(this.sodir(), SIDES, null));
   protected readonly side = linkedSignal<Side | null>(() => this.sideChoice().value);
 
+  protected readonly place = placeSelection(this.soplace, this.placeIds);
+
   // ---- Values and the fit ----
 
   /** The level's controls with their catalog entries (a control the catalog lacks is left out, and said). */
@@ -427,6 +434,7 @@ export class StandoutsPanelComponent {
     level: this.level(),
     period: this.period(),
     direction: this.side(),
+    place: this.place.selected(),
   }));
   protected readonly loading = computed(
     () =>
@@ -460,6 +468,7 @@ export class StandoutsPanelComponent {
         solevel: this.solevel(),
         soperiod: this.soperiod(),
         sodir: this.sodir(),
+        soplace: this.soplace(),
       };
       const state = this.state();
       const notices = this.notices();
@@ -518,9 +527,7 @@ export class StandoutsPanelComponent {
 
   // ---- Controls ----
 
-  protected setIndicator(key: string): void {
-    this.indicatorKey.set(key);
-  }
+  protected readonly setIndicator = (key: string): void => this.indicatorKey.set(key);
 
   protected setSide(value: string): void {
     this.side.set(value === 'above' || value === 'below' ? value : null);
@@ -528,34 +535,25 @@ export class StandoutsPanelComponent {
 
   // ---- Formatting ----
 
-  protected formatValue(value: number): string {
-    return this.valueFormat()(value);
-  }
+  protected readonly formatValue = (value: number): string => this.valueFormat()(value);
 
   protected formatControl(value: number, index: number): string {
     const indicator = this.controls()[index]?.option?.indicator;
     return formatValue(value, indicator?.unit ?? '', indicator?.decimals ?? 0);
   }
 
-  protected rank(value: number): string {
-    return formatNumber(value, 1);
-  }
-
-  protected z(value: number): string {
-    return signedZ(value);
-  }
-
-  protected sideOf(p: StandoutPlaceFit): string {
-    return standoutSideText(standoutClassOf(p.z, this.classes())?.sense ?? 'neutral');
-  }
+  protected readonly wording = computed(() => rankWording(this.direction()));
+  protected readonly pickLabel = pickLabel;
+  protected readonly rank = (value: number): string => rankText(value, this.direction());
+  protected readonly z = (value: number): string => signedZ(value);
+  protected readonly sideOf = (p: StandoutPlaceFit): string =>
+    standoutSideText(standoutClassOf(p.z, this.classes())?.sense ?? 'neutral');
 
   protected colorOf(p: StandoutPlaceFit): string {
     return themedColor(standoutClassOf(p.z, this.classes())?.color ?? '', this.theme());
   }
 
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
-  }
+  protected readonly placeCommands = (id: string): readonly string[] => placeLink(id).commands;
 
   // ---- Download ----
 
@@ -571,6 +569,7 @@ export class StandoutsPanelComponent {
       levelNoun: this.levelNoun(),
       indicator: `${option.indicator.name} ${this.period() ?? ''}`.trim(),
       unit: option.indicator.unit,
+      direction: this.direction(),
       controls: controls.map((c) => ({
         label: `${controlName(c.id)}: ${c.option?.indicator.name ?? c.id} ${c.period}`,
         unit: c.option?.indicator.unit ?? '',

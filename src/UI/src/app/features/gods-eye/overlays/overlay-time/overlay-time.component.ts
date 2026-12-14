@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../../core/config/form-field-defaults';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -13,6 +14,7 @@ import type { PlayPrepare } from '../../../../shared/ui/period-player/period-pla
 @Component({
   selector: 'lx-overlay-time',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [MatFormFieldModule, MatSelectModule, PeriodPlayerComponent],
   templateUrl: './overlay-time.component.html',
   styleUrl: './overlay-time.component.scss',

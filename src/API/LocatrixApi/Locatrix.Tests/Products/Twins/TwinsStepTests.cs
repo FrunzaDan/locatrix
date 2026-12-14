@@ -111,6 +111,65 @@ public class TwinsStepTests
     }
 
     [Fact]
+    public void A_large_level_is_split_per_parent_into_an_index_and_parts_that_hold_the_same_twins()
+    {
+        var (whole, wholeStep, datasets) = Setup(new Pack());
+        wholeStep.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+        var all = JsonSerializer.Deserialize<TwinsArtifact>(whole.Files[TwinsStep.FileOf("XF", GeoLevels.Lau)], Web)!;
+        var (store, step, _) = Setup(new Pack(), splitBytes: 1);
+
+        var result = step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var index = JsonSerializer.Deserialize<TwinsArtifact>(store.Files[TwinsStep.FileOf("XF", GeoLevels.Lau)], Web)!;
+        Assert.Empty(index.Places);
+        Assert.Equal(all.Basis, index.Basis);
+        Assert.Equal((all.StartYear, all.PlacesWithout), (index.StartYear, index.PlacesWithout));
+        Assert.Equal(["XF0", "XF1", "XF2", "XF3", "XF4"], index.Parts!.Select(p => p.ParentId));
+        Assert.Equal([8, 8, 8, 8, 7], index.Parts!.Select(p => p.Places));
+        Assert.Contains(result.Issues, i => i.Code == TwinsStep.LevelCode && i.Message.Contains("split into 5 parts", StringComparison.Ordinal));
+        // The skipped county level has no places: not split.
+        Assert.Null(JsonSerializer.Deserialize<TwinsArtifact>(store.Files[TwinsStep.FileOf("XF", GeoLevels.Nuts3)], Web)!.Parts);
+
+        var values = all.Places.ToDictionary(p => p.Id, p => p.Values);
+        var places = new List<TwinPlace>();
+        foreach (var part in index.Parts!)
+        {
+            Assert.Equal(TwinsStep.PartOf("XF", GeoLevels.Lau, part.ParentId), part.Path);
+            var bytes = store.Files[part.Path];
+            Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes))[..8], part.Hash);
+            var file = JsonSerializer.Deserialize<TwinsArtifact>(bytes, Web)!;
+            Assert.Equal((part.ParentId, part.ParentId == "XF4" ? 1 : 0), (file.ParentId, file.PlacesWithout));
+            Assert.All(file.Places, p => Assert.Equal(part.ParentId, $"XF{int.Parse(p.Id[3..], CultureInfo.InvariantCulture) / 8}"));
+            // Every twin's start values are in the part: its own places or the others, never both.
+            var own = file.Places.Select(p => p.Id).ToHashSet();
+            var others = file.Others!.ToDictionary(o => o.Id, o => o.Values);
+            Assert.All(file.Places.SelectMany(p => p.Twins), t => Assert.True(own.Contains(t.Id) ^ others.ContainsKey(t.Id)));
+            Assert.All(others, o => Assert.Equal(values[o.Key], o.Value));
+            places.AddRange(file.Places);
+        }
+
+        // The parts hold the whole file's places and twins, nothing more.
+        Assert.Equal(JsonSerializer.Serialize(all.Places, Web), JsonSerializer.Serialize(places.OrderBy(p => p.Id, StringComparer.Ordinal), Web));
+
+        using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.TwinsFile).Text);
+        Assert.Equal(2 + 5, step.Files.Count);
+        foreach (var path in step.Files)
+        {
+            using var instance = JsonDocument.Parse(store.Files[path]);
+            Assert.Empty(new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement));
+        }
+
+        // An unchanged rerun leaves every file; a level no longer split drops its parts.
+        var before = step.Files.ToDictionary(f => f, f => store.Files[f]);
+        step.Run(Geographies(), datasets, BuildTime.AddDays(1), TestContext.Current.CancellationToken);
+        Assert.All(before, f => Assert.Same(f.Value, store.Files[f.Key]));
+        var (_, unsplit, _) = Setup(new Pack(), into: store);
+        unsplit.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(store.Files.Keys, k => k.StartsWith(TwinsStep.PartsFolderOf("XF", GeoLevels.Lau) + "/", StringComparison.Ordinal));
+        Assert.Equal(all.Places.Count, JsonSerializer.Deserialize<TwinsArtifact>(store.Files[TwinsStep.FileOf("XF", GeoLevels.Lau)], Web)!.Places.Count);
+    }
+
+    [Fact]
     public void A_country_without_a_basis_has_no_step_and_a_basis_without_a_population_is_a_warning()
     {
         var (_, none, _) = Setup(new Pack { Basis = [] });
@@ -141,11 +200,11 @@ public class TwinsStepTests
 
     private static Dictionary<string, GeographyReference> Geographies() => new() { ["XF"] = Geography() };
 
-    private static (MemoryStore Store, TwinsStep Step, IReadOnlyList<DatasetInfo> Datasets) Setup(Pack pack)
+    private static (MemoryStore Store, TwinsStep Step, IReadOnlyList<DatasetInfo> Datasets) Setup(Pack pack, int splitBytes = TwinsStep.DefaultSplitBytes, MemoryStore? into = null)
     {
-        var store = new MemoryStore();
+        var store = into ?? new MemoryStore();
         ICountryPack[] packs = [pack];
-        var step = new TwinsStep(store, new ArtifactPublisher(store, packs), packs);
+        var step = new TwinsStep(store, new ArtifactPublisher(store, packs), packs, splitBytes);
         var all = Enumerable.Range(0, Uats).ToList();
         var datasets = new List<DatasetInfo>
         {
@@ -282,7 +341,8 @@ public class TwinsStepTests
 
         public void Write(string relativePath, byte[] bytes) => Files[relativePath] = bytes;
 
-        public IReadOnlyList<string> List(string relativeDirectory) => [];
+        public IReadOnlyList<string> List(string relativeDirectory) =>
+            [.. Files.Keys.Where(k => k.StartsWith(relativeDirectory + "/", StringComparison.Ordinal) && !k[(relativeDirectory.Length + 1)..].Contains('/', StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
 
         public void Delete(string relativePath) => Files.Remove(relativePath);
     }

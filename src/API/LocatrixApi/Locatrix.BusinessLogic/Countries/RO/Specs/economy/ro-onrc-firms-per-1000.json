@@ -81,7 +81,7 @@
       }
     ],
     "comments": [
-      "Agent R (wave 24): no sums check (a ratio is not additive); development regions have no domicile population, so they get no value (derived.missing-denominator)."
+      "Agent R (wave 24): no sums check (a ratio is not additive); development regions get a value because ro-population-uat publishes each region as the sum of its counties (wave F3, agent R); a region-year with a county missing is reported there, never summed from fewer."
     ]
   }
 }

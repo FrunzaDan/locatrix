@@ -140,6 +140,7 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
       level: 'nuts3',
       period: '2024',
       direction: null,
+      place: null,
     });
     expect(reports.at(-1)?.notices).toEqual([]);
   });
@@ -157,7 +158,47 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
       level: 'nuts3',
       period: '2023',
       direction: 'below',
+      place: null,
     });
+  });
+
+  it('selects the place of soplace, ignores an unknown id and writes the choice back', async () => {
+    const { element, reports, fixture } = await open({
+      soind: 'xx-doctors/doctors',
+      soplace: 'XX3',
+    });
+    expect(reports.at(-1)?.state.place).toBe('XX3');
+    const selected = element.querySelectorAll('[data-testid="standouts-table"] tr.selected');
+    expect(selected.length).toBe(1);
+    expect(selected[0].querySelector('th a')?.getAttribute('href')).toBe('/places/XX3');
+    // The button of another place selects it; the same one again clears the selection.
+    const buttons = element.querySelectorAll<HTMLButtonElement>(
+      '[data-testid="standouts-table"] button.pick',
+    );
+    const other = Array.from(buttons).find((b) => b.getAttribute('aria-pressed') === 'false')!;
+    other.click();
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    expect(reports.at(-1)?.state.place).not.toBe('XX3');
+    expect(reports.at(-1)?.state.place).not.toBeNull();
+  });
+
+  it('ignores a place id that is not at the level, with no notice', async () => {
+    const unknown = await open({ soind: 'xx-doctors/doctors', soplace: 'ZZ99' });
+    expect(unknown.reports.at(-1)?.state.place).toBeNull();
+    expect(unknown.reports.at(-1)?.notices).toEqual([]);
+    expect(unknown.element.querySelector('tr.selected')).toBeNull();
+  });
+
+  it('labels the rank of an indicator with a direction as the share of places it does better than', async () => {
+    const { element } = await open({ soind: 'xx-doctors/doctors' });
+    const heads = Array.from(element.querySelectorAll('[data-testid="standouts-above"] thead th'))
+      .map((th) => th.textContent?.trim())
+      .join('|');
+    expect(heads).toContain('Ranks above (% of places)');
+    expect(heads).not.toContain('Rank (0');
   });
 
   it('says which parts of a link it could not use: a sensitive indicator, an unknown side', async () => {

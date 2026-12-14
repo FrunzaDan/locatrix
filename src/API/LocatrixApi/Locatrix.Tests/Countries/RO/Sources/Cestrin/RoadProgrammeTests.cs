@@ -75,7 +75,19 @@ public class RoadProgrammeTests
     [InlineData("ESTIMAT MAI 2027", OpeningKind.Planned, 2027, null)]
     [InlineData(" ", OpeningKind.Blank, null, null)]
     [InlineData(null, OpeningKind.Blank, null, null)]
-    [InlineData("SEPTEMBRIE 2020", OpeningKind.Unread, null, null)]
+    [InlineData("SEPTEMBRIE 2020", OpeningKind.Month, 2020, null)]
+    [InlineData("DECEMBRIE 2020", OpeningKind.Month, 2020, null)]
+    [InlineData("IUNIE 2024", OpeningKind.Month, 2024, null)]
+    [InlineData("  august   2021 ", OpeningKind.Month, 2021, null)]
+    [InlineData("SEPTEMBRIE 2023 (IN DATA DE 21.09.2023, SECTIUNEA  A FOST DESCHISA TRAFICULUI)", OpeningKind.Month, 2023, null)]
+    [InlineData("DESCHIDERE TRAFIC 23.12.2024", OpeningKind.Date, 2024, "2024-12-23")]
+    [InlineData("IULIE 2023 SECTIUNEA 2 PODUL SUSPENDAT\nPE DATA DE 26.06.2025 A FOST SEMNAT PVRTL", OpeningKind.Unread, null, null)]
+    [InlineData("APRILIE 2024 - TERMEN FINALIZARE PROIECTARE", OpeningKind.Unread, null, null)]
+    [InlineData("ANUL 2025 - TERMEN FINALIZARE FAZA DE PROIECTARE - 13.11.2025 CONF. AA NR. 20", OpeningKind.Unread, null, null)]
+    [InlineData("DESCHIDERE \nETAPA 1 - 03.12.2020  \nETAPA 2 - 30.07.2021 \nINTEGRAL - 30.11.2021", OpeningKind.Unread, null, null)]
+    [InlineData("06.11.2024 (RTL PARTIAL) 06.11.2024)\nRTL DRUMURI COLECTOARE 25.08.2026 - PVRTL NR. 494", OpeningKind.Unread, null, null)]
+    [InlineData("MAI 1800", OpeningKind.Unread, null, null)]
+    [InlineData("IUNIE", OpeningKind.Unread, null, null)]
     [InlineData("SUB TRAFIC", OpeningKind.Unread, null, null)]
     [InlineData("PV RTL 16.10.2025", OpeningKind.Unread, null, null)]
     [InlineData("LOT I: 2024; \nLOT II: 2028", OpeningKind.Unread, null, null)]
@@ -151,11 +163,9 @@ public class RoadProgrammeTests
         RoadProgrammeOverlayBuilder.ReportOpenings(sections, openings, new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero), issues);
         RoadProgrammeOverlayBuilder.ReportLengths(sections, sections.ToDictionary(s => s.ObjectId, s => RoadLength.Metres(s.Geometry) / 1000), issues);
 
-        Assert.Contains(issues.Issues, i => i.Code == "opening.unread" && i.Message.StartsWith("2 road programme sections", StringComparison.Ordinal));
-        Assert.Contains(issues.Issues, i => i.Code == "opening.unread_text" && i.Message.Contains("(sections 8223, in-use): \"DECEMBRIE 2020\"", StringComparison.Ordinal));
+        Assert.Contains(issues.Issues, i => i.Code == "opening.unread" && i.Message.StartsWith("1 road programme sections", StringComparison.Ordinal));
+        Assert.DoesNotContain(issues.Issues, i => i.Code == "opening.unread_text" && i.Message.Contains("8223", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == "opening.unread_text" && i.Message.Contains("8240", StringComparison.Ordinal));
-        // Objects 57 (blank) and 8223 (a month) are in use without a read year: no series of km opened per year.
-        Assert.Contains(issues.Issues, i => i.Code == "opening.series_not_published" && i.Message.Contains("2 of 3 sections in use", StringComparison.Ordinal));
 
         // Arad – Oradea (9652): 47.07 km published, 41.3 km drawn; Târgu Mureș – Ogra (8285): 4.5 vs 5.03 km.
         var far = Assert.Single(issues.Issues, i => i.Code == IssueCodes.ValueOutOfRange);
@@ -275,6 +285,56 @@ public class RoadProgrammeTests
         var issues = new IssueLog();
         RoadProgrammeKmBuilder.ReportOverlaps([a, copy, built], overlaps, issues);
         Assert.Contains(issues.Issues, i => i.Code == "geo.overlap" && i.Message.Contains("(1 pairs in the same stage", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Puts_the_km_of_sections_in_use_in_the_year_their_text_states_and_the_rest_in_no_year()
+    {
+        var asOf = new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
+        var sample = Sample();
+        var dated = sample.Single(s => s.ObjectId == 8285); // "06.12.2021", in use
+        var blank = sample.Single(s => s.ObjectId == 57); // blank, in use
+        var month = dated with { ObjectId = 8223, OpeningText = "IUNIE 2024", Geometry = Wgs84.CreateLineString([new Coordinate(25, 45), new Coordinate(25.1, 45)]) };
+        var estimate = month with { ObjectId = 5, OpeningText = "ESTIMAT 2027" };
+        var built = sample.Single(s => s.ObjectId == 9652); // not in use: never in the series
+        Assert.Equal(2021, RoadOpenedKmBuilder.OpenedYear(dated, asOf));
+        Assert.Equal(2024, RoadOpenedKmBuilder.OpenedYear(month, asOf));
+        Assert.Null(RoadOpenedKmBuilder.OpenedYear(blank, asOf));
+        Assert.Null(RoadOpenedKmBuilder.OpenedYear(estimate, asOf));
+        Assert.Null(RoadOpenedKmBuilder.OpenedYear(built, asOf));
+        Assert.Null(RoadOpenedKmBuilder.OpenedYear(month with { OpeningText = "2030" }, asOf)); // after the snapshot
+
+        var inUse = new[] { dated, blank, month, estimate };
+        var box = new Envelope();
+        foreach (var s in inUse)
+        {
+            box.ExpandToInclude(s.Geometry.EnvelopeInternal);
+        }
+
+        var places = new Dictionary<string, Geometry>(StringComparer.Ordinal) { ["RO_1017"] = Box(box.MinX - 1, box.MinY - 1, box.MaxX + 1, box.MaxY + 1) };
+        var clip = RoadProgrammeKmBuilder.Clip(inUse, places, s => (RoadOpenedKmBuilder.OpenedYear(s, asOf)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unknown", string.Empty));
+        var unknown = RoadOpenedKmBuilder.UnknownOf(inUse, clip, asOf);
+        Assert.Equal([57, 5], unknown.Sections.Select(s => s.ObjectId).Order().Reverse());
+        Assert.Equal((1, 1, 0), (unknown.Blank, unknown.Planned, unknown.Other));
+        Assert.Equal((clip.InsideMetres[57] + clip.InsideMetres[5]) / 1000, unknown.Km, 1e-6);
+
+        var geography = TestGeography.Create();
+        var observations = RoadOpenedKmBuilder.Observations(clip.Metres, [2021, 2024], geography);
+        double Value(string geo, string period) => observations.Single(o => o.GeoId == geo && o.Period == period).Value;
+        Assert.Equal(Math.Round(clip.InsideMetres[8285] / 1000, 3), Value("RO_1017", "2021"));
+        Assert.Equal(Math.Round(clip.InsideMetres[8223] / 1000, 3), Value("RO_1017", "2024"));
+        Assert.Equal(0, Value("RO_1213", "2021"));
+        Assert.Equal(Value("RO_1017", "2021"), Value("RO121", "2021"), 1e-9);
+        Assert.Equal(Value("RO121", "2024"), Value("RO", "2024"), 1e-9);
+        Assert.Equal(2 * (geography.AtLevel(GeoLevels.Lau).Count() + 2 + 1), observations.Count);
+
+        var issues = new IssueLog();
+        RoadOpenedKmBuilder.ReportUnknown(inUse, unknown, issues);
+        var warning = Assert.Single(issues.Issues, i => i.Code == "opening.km_without_year");
+        Assert.Contains("2 of 4 road programme sections in use state no opening year", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("\"ESTIMAT 2027\"", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("57 (", warning.Message, StringComparison.Ordinal);
+        Assert.Contains(RoadOpenedKmBuilder.Notes(unknown), n => n.Contains("2 sections (1 blank, 1 with an estimate, 0 with another text)", StringComparison.Ordinal));
     }
 
     [Fact]

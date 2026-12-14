@@ -3,13 +3,15 @@
  * the parsing, never the keys: the page binds them as inputs): which places sit far from what their size and wealth
  * predict on one indicator?
  * `?tab=standouts&soind=<dataset>/<indicator>&solevel=<level id>&soperiod=<period>`
- * `&sodir=above|below` (the table lists the places above or below the fit; absent: both).
+ * `&sodir=above|below` (the table lists the places above or below the fit; absent: both)
+ * `&soplace=<place id>` (the selected place, framed on the map; an id not at the level is ignored).
  */
 export interface StandoutsQuery {
   readonly soind?: string;
   readonly solevel?: string;
   readonly soperiod?: string;
   readonly sodir?: string;
+  readonly soplace?: string;
 }
 
 export interface StandoutsUrlState {
@@ -18,6 +20,8 @@ export interface StandoutsUrlState {
   readonly period: string | null;
   /** `above` or `below`; null: both. */
   readonly direction: string | null;
+  /** The selected place's id; null: none. */
+  readonly place: string | null;
 }
 
 export const STANDOUTS_KEYS = [
@@ -25,6 +29,7 @@ export const STANDOUTS_KEYS = [
   'solevel',
   'soperiod',
   'sodir',
+  'soplace',
 ] as const satisfies readonly (keyof StandoutsQuery)[];
 
 export function parseStandouts(query: StandoutsQuery): StandoutsUrlState {
@@ -33,6 +38,7 @@ export function parseStandouts(query: StandoutsQuery): StandoutsUrlState {
     level: query.solevel || null,
     period: query.soperiod || null,
     direction: query.sodir || null,
+    place: query.soplace || null,
   };
 }
 
@@ -44,5 +50,6 @@ export function standoutsParams(
     solevel: state.level,
     soperiod: state.period,
     sodir: state.direction,
+    soplace: state.place,
   };
 }

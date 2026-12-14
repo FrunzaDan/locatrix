@@ -5,6 +5,7 @@ import {
   StandoutFit,
   StandoutPlaceFit,
 } from '../../../shared/analytics/standouts';
+import { rankWording } from '../../../shared/analytics/standouts-texts';
 
 /**
  * The Stand-outs tab's table and CSV (ADR-0087): every fitted place, furthest above first, with its value, the
@@ -42,17 +43,20 @@ export function standoutsCsv(
     readonly levelNoun: string;
     readonly indicator: string;
     readonly unit: string;
+    /** The indicator's direction when it has a better side (the rank columns then say the share of places). */
+    readonly direction?: 'higher-is-better' | 'lower-is-better';
     readonly controls: readonly { readonly label: string; readonly unit: string }[];
   },
 ): { header: string[]; rows: (string | number)[][] } {
+  const share = (rank: number): number => rankWording(columns.direction).share(rank) ?? rank;
   return {
     header: [
       'geo_id',
       columns.levelNoun || 'name',
       `${columns.indicator} [${columns.unit}]`,
       ...columns.controls.map((c) => `${c.label} [${c.unit}]`),
-      'rank_0_100',
-      'expected_rank',
+      columns.direction ? 'ranks_above_pct_of_places' : 'value_percentile_0_100',
+      columns.direction ? 'expected_ranks_above_pct_of_places' : 'expected_value_percentile',
       'z',
     ],
     rows: rows.map((r) => [
@@ -60,8 +64,8 @@ export function standoutsCsv(
       r.name,
       r.value,
       ...r.controls,
-      round(r.rank, 4),
-      round(r.expectedRank, 4),
+      round(share(r.rank), 4),
+      round(share(r.expectedRank), 4),
       round(r.z, 4),
     ]),
   };

@@ -149,6 +149,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "comments": [
+      "INS's national living floor area of 1990-1994 differs from the sum of the counties by 25-1,531 m2 of about 250 million, its 2020 private area of four counties from the sum of their localities by 64-1,408 m2, and 1994 public and private areas by about 690 and 1,310 m2; published as INS gives them, so sumsTo reports them."
     ]
   }
 }

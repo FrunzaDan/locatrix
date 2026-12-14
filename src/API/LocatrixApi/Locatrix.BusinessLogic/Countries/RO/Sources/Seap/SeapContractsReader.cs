@@ -309,6 +309,7 @@ public static partial class SeapContractsReader
     private static IEnumerable<string[]> StreamXls(string path)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        BiffValidator.Validate(path);
         using var stream = File.OpenRead(path);
         using var reader = ExcelReaderFactory.CreateReader(stream);
         do

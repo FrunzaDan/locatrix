@@ -21,6 +21,8 @@ export interface ChangelogEntry {
   readonly previousFeatureCount?: number;
   /** Written when the file was first made: dated from the version, not from a record of when it was added. */
   readonly seeded?: boolean;
+  /** The id the entry was written under before the dataset or overlay was renamed (ADR-0063); `id` is the current one. */
+  readonly formerId?: string;
 }
 
 export interface Changelog {

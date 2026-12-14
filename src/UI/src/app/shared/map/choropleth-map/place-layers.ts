@@ -3,7 +3,7 @@ import { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'mapl
 import { ColorScale } from '../../colour/color-scale';
 import { DIMMED_OUTLINE, highlightCondition, MapHighlight } from '../map-highlight';
 import { reducedMotion } from '../map-motion';
-import { chartInk, ColorTheme, themedColor } from '../../../core/theme/palette';
+import { chartInk, ColorTheme, MAP_INK, themedColor } from '../../../core/theme/palette';
 import { FillFade } from './fill-fade';
 import {
   boundarySource,
@@ -31,6 +31,8 @@ import {
 
 const SOURCE_ID = 'lx-boundaries';
 const FILL_LAYER = 'lx-fill';
+/** A dot for each place too small to draw as an area at a coarse zoom (the tiles write it as a point). */
+const DOT_LAYER = 'lx-dot';
 const LINE_LAYER = 'lx-line';
 const SELECTED_LAYER = 'lx-selected';
 /** Outline of the place under the pointer. */
@@ -109,6 +111,7 @@ export class PlaceLayers {
       HOVER_GLOW_LAYER,
       LINE_LAYER,
       GAP_LAYER,
+      DOT_LAYER,
       FILL_LAYER,
     ]) {
       if (map.getLayer(layer)) {
@@ -143,6 +146,23 @@ export class PlaceLayers {
           'fill-color': ['coalesce', ['feature-state', 'color'], chartInk(theme).noData],
           'fill-opacity': this.fillOpacity(),
           'fill-opacity-transition': { duration: 300, delay: 0 },
+        },
+      },
+      firstSymbol,
+    );
+    // Places under about a pixel across are point features in the tiles (never more data): a dot keeps each on the map.
+    map.addLayer(
+      {
+        id: DOT_LAYER,
+        type: 'circle',
+        ...from,
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-color': ['coalesce', ['feature-state', 'color'], chartInk(theme).noData],
+          'circle-radius': 3,
+          'circle-opacity': 0.9,
+          'circle-stroke-color': themedColor(MAP_INK.separator, theme),
+          'circle-stroke-width': 0.75,
         },
       },
       firstSymbol,
@@ -250,6 +270,14 @@ export class PlaceLayers {
         map.setPaintProperty(layer, 'line-color', primary);
       }
     }
+    if (map.getLayer(DOT_LAYER)) {
+      map.setPaintProperty(DOT_LAYER, 'circle-color', [
+        'coalesce',
+        ['feature-state', 'color'],
+        chartInk(theme).noData,
+      ]);
+      map.setPaintProperty(DOT_LAYER, 'circle-stroke-color', themedColor(MAP_INK.separator, theme));
+    }
     if (map.getLayer(FILL_LAYER)) {
       map.setPaintProperty(FILL_LAYER, 'fill-color', [
         'coalesce',
@@ -273,7 +301,7 @@ export class PlaceLayers {
   /** The place's rendered feature at a screen point (its `id` and `name` properties). */
   featureAt(map: MapLibreMap, point: { x: number; y: number }) {
     return map.getLayer(FILL_LAYER)
-      ? map.queryRenderedFeatures([point.x, point.y], { layers: [FILL_LAYER] })[0]
+      ? map.queryRenderedFeatures([point.x, point.y], { layers: [FILL_LAYER, DOT_LAYER] })[0]
       : undefined;
   }
 

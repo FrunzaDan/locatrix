@@ -230,6 +230,9 @@
     ],
     "noRepeatedPeriod": [
       { "level": "nuts3", "indicators": ["live_births", "deaths", "natural_change", "net_migration", "population_change"] }
+    ],
+    "comments": [
+      "Eurostat's own values, published as given and reported by sumsTo (not loosened): several regional values of 2001-2005 are rounded to tens or hundreds (RO11 2001 live births 28500 against 28400 from its counties), and from 2003 the national population differs from the sum of the regions (2003: 21,627,509 against 21,772,774, 0.7 %, and more in later years); the national net migration and total change from 2002 differ from the regions by far more (2002 net migration -146,837 against -1,509). Measured in the last build; the cause is not stated by Eurostat in the data we read."
     ]
   }
 }

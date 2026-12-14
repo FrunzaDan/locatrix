@@ -6,8 +6,9 @@ using Locatrix.Domain.Catalog;
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
 /// <summary>
-/// <c>build-report.json</c> and its sidecar <c>build-inputs.json</c> (<see cref="PublishedBuildInputs"/>, ADR-0038,
-/// 2026-12-04 amendment): the report without the steps' source file lists, and the lists next to it.
+/// <c>build-report.json</c>, its sidecar <c>build-inputs.json</c> (<see cref="PublishedBuildInputs"/>, ADR-0038,
+/// 2026-12-04 amendment) and the issue files of steps with many issues (<see cref="PublishedBuildIssues"/>, 2026-12-14
+/// amendment): the report without the steps' source file lists and long issue lists, and those next to it.
 /// </summary>
 public sealed class BuildReportFiles(IArtifactStore store)
 {
@@ -15,8 +16,9 @@ public sealed class BuildReportFiles(IArtifactStore store)
     public const string FileName = "build-report.json";
 
     /// <summary>
-    /// The previous build report with each step's source files put back from the sidecar; null when there is none. A
-    /// report without a version (the contract before ADR-0063) is read as one of the current version.
+    /// The previous build report with each step's source files put back from the sidecar and its issues from its issue
+    /// file; null when there is none. A report without a version (the contract before ADR-0063) is read as one of the
+    /// current version.
     /// </summary>
     /// <exception cref="InvalidDataException">The report has a version this build does not read.</exception>
     public BuildReport? Read()
@@ -28,15 +30,30 @@ public sealed class BuildReportFiles(IArtifactStore store)
 
         // A missing member deserialises as 0: a report written before the contract had versions.
         ContractVersion.Check(report.SchemaVersion == 0 ? null : report.SchemaVersion, previous: null, FileName);
-        return PublishedBuildInputs.Merge(report with { SchemaVersion = ContractVersion.Current },
+        var merged = PublishedBuildInputs.Merge(report with { SchemaVersion = ContractVersion.Current },
             PublishedBuildInputs.Parse(store.Read(PublishedBuildInputs.FileName)));
+        return PublishedBuildIssues.Merge(merged, store.Read);
     }
 
-    /// <summary>Writes the sidecar first, so a report never names fingerprints whose lists are not written yet.</summary>
+    /// <summary>
+    /// Writes the sidecar and the issue files first, so a report never names fingerprints or issue files not written
+    /// yet; then the report, then deletes the issue files it no longer names (a step that now has few issues, or is gone).
+    /// </summary>
     public void Write(BuildReport report)
     {
-        var (published, inputs) = PublishedBuildInputs.Split(report);
+        var (withoutFiles, inputs) = PublishedBuildInputs.Split(report);
+        var (published, issueFiles) = PublishedBuildIssues.Split(withoutFiles);
         store.Write(PublishedBuildInputs.FileName, PublishedBuildInputs.Serialize(inputs));
+        foreach (var file in issueFiles)
+        {
+            store.Write(PublishedBuildIssues.PathOf(file.Id), PublishedBuildIssues.Serialize(file));
+        }
+
         store.Write(FileName, JsonSerializer.SerializeToUtf8Bytes(published, PublishedJson.Indented));
+        var named = published.Steps.Select(s => s.IssuesFile).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var stale in store.List(PublishedBuildIssues.Folder).Where(p => !named.Contains(p)))
+        {
+            store.Delete(stale);
+        }
     }
 }

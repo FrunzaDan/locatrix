@@ -8,7 +8,9 @@ namespace Locatrix.BusinessLogic.Core.Formats;
 /// <summary>
 /// Minimal reader for the first worksheet of an .xlsx file (Office Open XML), returning every row as text cells.
 /// Handles shared strings (including rich-text runs), inline strings, numbers and booleans; formulas are read as
-/// their cached value. Enough for the tabular open-data files we ingest, with no third-party dependency.
+/// their cached value. Enough for the tabular open-data files we ingest, with no third-party dependency. A shared-string
+/// cell whose index is not a number or is outside the shared-string table throws an <see cref="XlsxFormatException"/>
+/// naming the sheet and cell, instead of silently giving the index as text.
 /// </summary>
 public static class XlsxReader
 {
@@ -17,20 +19,22 @@ public static class XlsxReader
     private static readonly XNamespace PackageRel = "http://schemas.openxmlformats.org/package/2006/relationships";
 
     /// <summary>Rows of the first sheet; each row is as wide as its last non-empty cell, gaps are empty strings.</summary>
+    /// <exception cref="XlsxFormatException">A shared-string cell has a bad index.</exception>
     public static IReadOnlyList<string[]> ReadFirstSheet(byte[] xlsx)
     {
         using var zip = new ZipArchive(new MemoryStream(xlsx), ZipArchiveMode.Read);
         var shared = ReadSharedStrings(zip);
-        var sheet = Load(zip, FirstSheetPath(zip)) ?? throw new InvalidDataException("Workbook has no worksheet.");
+        var (name, path) = FirstSheet(zip);
+        var sheet = Load(zip, path) ?? throw new InvalidDataException("Workbook has no worksheet.");
 
-        return sheet.Descendants(Main + "row").Select(row => RowValues(row, shared)).ToList();
+        return sheet.Descendants(Main + "row").Select(row => RowValues(row, shared, name, xlsx)).ToList();
     }
 
     /// <summary>The number of worksheets in the workbook at <paramref name="path"/>.</summary>
     public static int SheetCount(string path)
     {
         using var zip = ZipFile.OpenRead(path);
-        return SheetPaths(zip).Count;
+        return Sheets(zip).Count;
     }
 
     /// <summary>
@@ -38,17 +42,19 @@ public static class XlsxReader
     /// for large files (exam results: 30 MB, 130 000 rows of 50 columns) that would not fit in memory as a document.
     /// Rows are as in <see cref="ReadFirstSheet"/>.
     /// </summary>
+    /// <exception cref="XlsxFormatException">A shared-string cell has a bad index.</exception>
     public static IEnumerable<string[]> StreamRows(string path, int sheetIndex = 0)
     {
         using var zip = ZipFile.OpenRead(path);
-        var sheets = SheetPaths(zip);
+        var sheets = Sheets(zip);
         if (sheetIndex < 0 || sheetIndex >= sheets.Count)
         {
             throw new ArgumentOutOfRangeException(nameof(sheetIndex), $"The workbook has {sheets.Count} sheet(s).");
         }
 
         var shared = StreamSharedStrings(zip);
-        var entry = zip.GetEntry(sheets[sheetIndex]) ?? throw new InvalidDataException($"Worksheet {sheets[sheetIndex]} is missing.");
+        var (name, sheetPath) = sheets[sheetIndex];
+        var entry = zip.GetEntry(sheetPath) ?? throw new InvalidDataException($"Worksheet {sheetPath} is missing.");
         using var stream = entry.Open();
         using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
         reader.MoveToContent();
@@ -56,7 +62,7 @@ public static class XlsxReader
         {
             if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "row" && reader.NamespaceURI == Main.NamespaceName)
             {
-                yield return RowValues((XElement)XNode.ReadFrom(reader), shared);
+                yield return RowValues((XElement)XNode.ReadFrom(reader), shared, name, path);
             }
             else
             {
@@ -66,7 +72,7 @@ public static class XlsxReader
     }
 
     /// <summary>One row's cells by column; each row is as wide as its last non-empty cell, gaps are empty strings.</summary>
-    private static string[] RowValues(XElement row, List<string> shared)
+    private static string[] RowValues(XElement row, List<string> shared, string sheet, object? origin = null)
     {
         var cells = new SortedDictionary<int, string>();
         var next = 0;
@@ -74,7 +80,7 @@ public static class XlsxReader
         {
             var reference = (string?)cell.Attribute("r");
             var column = reference is null ? next : ColumnIndex(reference);
-            cells[column] = CellText(cell, shared);
+            cells[column] = CellText(cell, shared, sheet, reference ?? ColumnName(column) + (string?)row.Attribute("r"), origin);
             next = column + 1;
         }
 
@@ -116,25 +122,25 @@ public static class XlsxReader
         return strings;
     }
 
-    /// <summary>The worksheets in workbook order, resolved through the workbook relationships.</summary>
-    private static List<string> SheetPaths(ZipArchive zip)
+    /// <summary>The worksheets (name and path) in workbook order, resolved through the workbook relationships.</summary>
+    private static List<(string Name, string Path)> Sheets(ZipArchive zip)
     {
         var workbook = Load(zip, "xl/workbook.xml");
         var rels = Load(zip, "xl/_rels/workbook.xml.rels");
         var targets = rels?.Root?.Elements(PackageRel + "Relationship")
             .ToDictionary(r => (string?)r.Attribute("Id") ?? "", r => (string?)r.Attribute("Target") ?? "", StringComparer.Ordinal)
             ?? [];
-        var paths = new List<string>();
+        var paths = new List<(string Name, string Path)>();
         foreach (var sheet in workbook?.Descendants(Main + "sheet") ?? [])
         {
             var relId = (string?)sheet.Attribute(OfficeRel + "id") ?? "";
             if (targets.TryGetValue(relId, out var target) && target.Length > 0)
             {
-                paths.Add(target.StartsWith('/') ? target.TrimStart('/') : "xl/" + target);
+                paths.Add(((string?)sheet.Attribute("name") ?? "", target.StartsWith('/') ? target.TrimStart('/') : "xl/" + target));
             }
         }
 
-        return paths.Count > 0 ? paths : ["xl/worksheets/sheet1.xml"];
+        return paths.Count > 0 ? paths : [("#1", "xl/worksheets/sheet1.xml")];
     }
 
     /// <summary>"A1" → 0, "Z9" → 25, "AA10" → 26.</summary>
@@ -154,7 +160,19 @@ public static class XlsxReader
         return index - 1;
     }
 
-    private static string CellText(XElement cell, List<string> shared)
+    /// <summary>0 → "A", 25 → "Z", 26 → "AA".</summary>
+    public static string ColumnName(int columnIndex)
+    {
+        var name = "";
+        for (var n = columnIndex + 1; n > 0; n = (n - 1) / 26)
+        {
+            name = (char)('A' + ((n - 1) % 26)) + name;
+        }
+
+        return name;
+    }
+
+    private static string CellText(XElement cell, List<string> shared, string sheet, string reference, object? origin)
     {
         var type = (string?)cell.Attribute("t");
         if (type == "inlineStr")
@@ -165,7 +183,9 @@ public static class XlsxReader
         var value = cell.Element(Main + "v")?.Value ?? "";
         return type switch
         {
+            "s" when value.Length == 0 => "",
             "s" when int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) && i >= 0 && i < shared.Count => shared[i],
+            "s" => throw new XlsxFormatException(sheet, reference, value, shared.Count, origin),
             "b" => value == "1" ? "TRUE" : "FALSE",
             _ => value,
         };
@@ -179,20 +199,22 @@ public static class XlsxReader
             : doc.Root!.Elements(Main + "si").Select(si => string.Concat(si.Descendants(Main + "t").Select(t => t.Value))).ToList();
     }
 
-    /// <summary>The first sheet listed in the workbook, resolved through the workbook relationships.</summary>
-    private static string FirstSheetPath(ZipArchive zip)
+    /// <summary>The name and path of the first sheet listed in the workbook, resolved through the workbook relationships.</summary>
+    private static (string Name, string Path) FirstSheet(ZipArchive zip)
     {
         var workbook = Load(zip, "xl/workbook.xml");
-        var relId = (string?)workbook?.Descendants(Main + "sheet").FirstOrDefault()?.Attribute(OfficeRel + "id");
+        var first = workbook?.Descendants(Main + "sheet").FirstOrDefault();
+        var name = (string?)first?.Attribute("name") ?? "#1";
+        var relId = (string?)first?.Attribute(OfficeRel + "id");
         var rels = Load(zip, "xl/_rels/workbook.xml.rels");
         var target = (string?)rels?.Root?.Elements(PackageRel + "Relationship")
             .FirstOrDefault(r => (string?)r.Attribute("Id") == relId)?.Attribute("Target");
         if (target is null)
         {
-            return "xl/worksheets/sheet1.xml";
+            return (name, "xl/worksheets/sheet1.xml");
         }
 
-        return target.StartsWith('/') ? target.TrimStart('/') : "xl/" + target;
+        return (name, target.StartsWith('/') ? target.TrimStart('/') : "xl/" + target);
     }
 
     private static XDocument? Load(ZipArchive zip, string path)

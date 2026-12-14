@@ -29,6 +29,14 @@ public interface IPipelineStep
     /// <param name="steps">Every active step of the run, in run order.</param>
     IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps);
 
+    /// <summary>
+    /// The code hash the step records in its fingerprint (<see cref="StepCode.HashOf"/> of the type it hashes), so
+    /// <c>build --changed</c> can select a step whose code changed without running it (ADR-0038, 2026-12-14 amendment).
+    /// By default the step's own type's module; a step made from a builder gives its builder's; null for a step not kept
+    /// by its fingerprint (the geography, the boundary levels, the catalog texts).
+    /// </summary>
+    string? CodeHash => StepCode.HashOf(GetType());
+
     /// <summary>Keeps or runs the step and records its report entry and published files in <paramref name="context"/>.</summary>
     Task ExecuteAsync(StepContext context, CancellationToken ct);
 }

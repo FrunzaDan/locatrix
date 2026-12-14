@@ -100,7 +100,7 @@ public sealed class ClustersStep : IPipelineStep
 
         var boundaries = _countries.ToDictionary(p => p.Code, p => context.BoundariesOf(p.Code).ToCountryBoundaries(), StringComparer.Ordinal);
         var hashes = _countries.SelectMany(p => boundaries[p.Code].Files.Keys.Select(level =>
-                (Key: $"{p.Code}/{level}", Hash: context.Steps.LastOrDefault(s => s.Id == context.StepId(p, $"boundaries-{level}"))?.Inputs?.Hash ?? $"unknown {context.BuildTime:O}")))
+                (Key: $"{p.Code}/{level}", Hash: context.BoundaryVersion(p, level) ?? $"unknown {context.BuildTime:O}")))
             .ToDictionary(h => h.Key, h => h.Hash, StringComparer.Ordinal);
         var files = _countries.Where(p => context.Geographies.ContainsKey(p.Code))
             .SelectMany(p => LevelsOf(p, context.Geographies[p.Code], boundaries[p.Code].Files).Select(l => FileOf(p.Code, l))).ToList();
@@ -112,7 +112,7 @@ public sealed class ClustersStep : IPipelineStep
     }
 
     /// <summary>What the files are made from (ADR-0038): the code, the geographies, the boundary files, every dataset's version.</summary>
-    /// <param name="boundaryHashes">"CC/level" → the hash of the level's boundary step.</param>
+    /// <param name="boundaryHashes">"CC/level" → the version of the level's published files (<see cref="StepContext.BoundaryVersion"/>).</param>
     public FingerprintParts Fingerprint(
         IReadOnlyDictionary<string, string> geographyHashes, IReadOnlyList<DatasetInfo> datasets, IReadOnlyDictionary<string, string> boundaryHashes)
     {

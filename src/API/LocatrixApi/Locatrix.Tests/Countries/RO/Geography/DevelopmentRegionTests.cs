@@ -35,6 +35,23 @@ public class DevelopmentRegionTests
     }
 
     [Fact]
+    public void A_county_lists_its_region_in_member_of_and_keeps_the_country_as_parent()
+    {
+        var counties = CountyCodes.Select(County).ToList();
+        var regions = DevelopmentRegions.Entities(counties, new IssueLog());
+
+        var linked = DevelopmentRegions.WithRegions(counties, regions);
+
+        Assert.Equal(counties.Count, linked.Count);
+        Assert.All(linked, c =>
+        {
+            Assert.Equal("RO", c.ParentId);
+            Assert.Equal([c.Id[..4]], c.MemberOf);
+        });
+        Assert.Null(DevelopmentRegions.WithRegions(counties, [])[0].MemberOf);
+    }
+
+    [Fact]
     public void A_county_outside_the_regions_or_a_region_without_counties_stops_the_level()
     {
         var issues = new IssueLog();

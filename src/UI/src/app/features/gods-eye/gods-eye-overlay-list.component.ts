@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,7 +10,8 @@ import { COLOR_THEME } from '../../core/theme/theme.service';
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { formatNumber, formatValue } from '../../core/i18n/format';
 import { lineCount } from '../../shared/map/line-layer';
-import { pluralCategory } from '../../core/i18n/locale';
+import { formatLocale, pluralCategory } from '../../core/i18n/locale';
+import { byteSizeText, overlayLoadSize } from '../../shared/map/overlay-size';
 import { geometryIcon } from '../../shared/map/map-motion';
 import { OTHER_COLOR } from '../../shared/map/overlay-format';
 import { themedColor } from '../../core/theme/palette';
@@ -32,6 +34,7 @@ import { OverlayEntry } from './overlay-entry';
 @Component({
   selector: 'lx-gods-eye-overlay-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [FORM_FIELD_DEFAULTS],
   imports: [
     IconComponent,
     MatFormFieldModule,
@@ -102,6 +105,21 @@ export class GodsEyeOverlayListComponent {
     return this.viewport.box() === null
       ? null
       : $localize`:An overlay drawn from map tiles has no count in view@@layerGroups.notCounted:not counted (map tiles)`;
+  }
+
+  /**
+   * "1.3 MB" beside an overlay's switch: its file, loaded whole when switched on; a tiled layer "tiles, up to 8.5 MB"
+   * (the map reads only the tiles in view). Nothing when the catalog gives no size.
+   */
+  protected loadSize(info: OverlayInfo): string {
+    const load = overlayLoadSize(info);
+    const size = load ? byteSizeText(load.bytes, formatLocale()) : '';
+    if (!load || !size) {
+      return '';
+    }
+    return load.upTo
+      ? $localize`:Beside a layer switch drawn from map tiles, the most its tiles can download, e.g. "tiles, up to 8.5 MB"@@layerGroups.sizeTiles:tiles, up to ${size}:size:`
+      : $localize`:Beside a layer switch, the size of the file switching it on downloads, e.g. "1.3 MB"@@layerGroups.size:${size}:size:`;
   }
 
   /** Accessible name of the button that shows an overlay's description. */

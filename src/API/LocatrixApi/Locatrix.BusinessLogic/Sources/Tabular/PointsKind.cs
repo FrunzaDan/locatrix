@@ -26,6 +26,12 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
     /// <summary>The highest tile zoom a file may ask for (as the bespoke layers: point layers stop well below it).</summary>
     public const int MaxTileZoom = 14;
 
+    /// <summary>The decimal marks a csv file may declare ('.' when absent).</summary>
+    public static readonly IReadOnlyList<string> DecimalSeparators = [".", ","];
+
+    /// <summary>The thousands separators a csv file may declare (none when absent).</summary>
+    public static readonly IReadOnlyList<string> ThousandsSeparators = [",", ".", " "];
+
     /// <summary>Property ids every feature already has (<c>id</c>, <c>name</c>) or gets from placing.</summary>
     public static readonly IReadOnlyList<string> ReservedIds = ["id", "name", PointsOverlayBuilder.MunicipalityId, PointsOverlayBuilder.UatId];
 
@@ -103,11 +109,19 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
             check.That(!string.IsNullOrWhiteSpace(format.Latitude) && !string.IsNullOrWhiteSpace(format.Longitude) && format.Latitude != format.Longitude,
                 "a csv format needs two different columns 'latitude' and 'longitude'.");
             check.That(format.Delimiter is null || format.Delimiter.Length == 1, "'delimiter' must be one character.");
+            check.That(format.DecimalSeparator is null || DecimalSeparators.Contains(format.DecimalSeparator),
+                $"'decimalSeparator' '{format.DecimalSeparator}' is unknown; known: {string.Join(", ", DecimalSeparators.Select(s => $"'{s}'"))}.");
+            check.That(format.ThousandsSeparator is null || ThousandsSeparators.Contains(format.ThousandsSeparator),
+                $"'thousandsSeparator' '{format.ThousandsSeparator}' is unknown; known: {string.Join(", ", ThousandsSeparators.Select(s => $"'{s}'"))}.");
+            check.That(format.ThousandsSeparator is null || format.ThousandsSeparator != (format.DecimalSeparator ?? "."),
+                "'thousandsSeparator' must differ from the decimal separator ('.' when 'decimalSeparator' is absent).");
         }
         else
         {
             check.That(format.Latitude is null && format.Longitude is null && format.Delimiter is null,
                 "a geojson format takes no 'latitude', 'longitude' or 'delimiter': the points are the features' geometries.");
+            check.That(format.DecimalSeparator is null && format.ThousandsSeparator is null,
+                "a geojson format takes no 'decimalSeparator' or 'thousandsSeparator': its numbers are JSON numbers.");
         }
     }
 

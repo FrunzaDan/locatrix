@@ -26,9 +26,7 @@ import { CompositionBarComponent } from '../../../shared/ui/composition-bar/comp
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { KpiCardComponent } from '../../../shared/ui/kpi-card/kpi-card.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
 import { reducedMotion } from '../../../shared/ui/motion';
-import { SparklineComponent } from '../../../shared/charts/sparkline/sparkline.component';
 import { ChildPlace } from '../place-children-table.component';
 import { RowView } from '../place-dataset.component';
 import { SectionView, StandOutView } from '../place-page.views';
@@ -43,6 +41,7 @@ import {
   ProfileRow,
   trendTiles,
 } from './place-overview';
+import { PlaceCategoryCardsComponent } from './category-cards/place-category-cards.component';
 import { PlaceOverviewMapComponent } from './place-overview-map.component';
 import { RankPlotComponent, RankPlotRow } from './rank-plot.component';
 import { PlaceFingerprintComponent } from './fingerprint/place-fingerprint.component';
@@ -87,6 +86,7 @@ const STAND_OUTS_SHOWN = 4;
     IconComponent,
     KpiCardComponent,
     LineChartComponent,
+    PlaceCategoryCardsComponent,
     PlaceFingerprintComponent,
     PlaceNeighbourBarsComponent,
     PlaceDistributionComponent,
@@ -97,8 +97,6 @@ const STAND_OUTS_SHOWN = 4;
     RankPlotComponent,
     RouterLink,
     SourceChipComponent,
-    SparklineComponent,
-    ValueFlagComponent,
   ],
   templateUrl: './place-overview.component.html',
   styleUrl: './place-overview.component.scss',
@@ -251,18 +249,6 @@ export class PlaceOverviewComponent {
 
   protected pickRow(row: RankPlotRow): void {
     this.showOnMap(row.view);
-  }
-
-  protected countValues(n: number): string {
-    const count = formatNumber(n);
-    switch (pluralCategory(n)) {
-      case 'one':
-        return $localize`:Link to a category's tab on a place's overview, with how many values it has; exactly one@@placeOverview.card.valuesOne:See the ${count}:count: value`;
-      case 'few':
-        return $localize`:Link to a category's tab on a place's overview, with how many values it has; a few (Romanian 2–19)@@placeOverview.card.valuesFew:See all ${count}:count: values`;
-      default:
-        return $localize`:Link to a category's tab on a place's overview, with how many values it has; many@@placeOverview.card.valuesOther:See all ${count}:count: values`;
-    }
   }
 
   protected peersText(n: number): string {

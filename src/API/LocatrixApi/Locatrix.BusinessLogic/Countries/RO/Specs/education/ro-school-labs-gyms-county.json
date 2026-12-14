@@ -480,7 +480,8 @@
       }
     ],
     "comments": [
-      "nuts3 coverage is 40, not 42, before 1996: INS gives Bucharest and Ilfov together (\"Mun. Bucuresti -incl. SAI\", published for the Bucuresti-Ilfov region), so those years have no county value for either. Measured in the first build (1990-1995: 40 counties, 1996 on: 42)."
+      "nuts3 coverage is 40, not 42, before 1996: INS gives Bucharest and Ilfov together (\"Mun. Bucuresti -incl. SAI\", published for the Bucuresti-Ilfov region), so those years have no county value for either. Measured in the first build (1990-1995: 40 counties, 1996 on: 42).",
+      "Counts of 0-3 per county repeat from year to year: gyms_vocational 2013 = 2012 and gyms_univ_private 2020 = 2019 and 2025 = 2024 at all 42 counties; INS's values, reported by noRepeatedPeriod."
     ]
   }
 }

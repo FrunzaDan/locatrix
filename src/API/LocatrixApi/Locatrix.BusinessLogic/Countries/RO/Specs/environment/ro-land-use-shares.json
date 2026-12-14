@@ -135,6 +135,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "comments": [
+      "INS's agricultural area is larger than the official area of some localities (RO_95471 1993: arable 1,112 ha against an official area of 263 ha), so a share above 100 % comes from INS's two inputs; the range check is not loosened and the shares are published as the inputs give them (41 values in the last build)."
     ]
   }
 }

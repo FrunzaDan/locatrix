@@ -30,6 +30,11 @@ public sealed record ChangelogArtifact(int SchemaVersion, IReadOnlyList<Changelo
 /// True for the entries written when the file was first made: one "added" per published dataset and overlay, dated from
 /// its version (the day its current content was first published), not from a record of when it was added.
 /// </param>
+/// <param name="FormerId">
+/// The id the entry was written under when the dataset or overlay has since been renamed (ADR-0063): <paramref name="Id"/>
+/// is then its current id, rewritten by a later build from the catalog's <c>formerIds</c>, so the entry links to what
+/// is published. Absent when the entry was written under the current id.
+/// </param>
 public sealed record ChangelogEntry(
     string Date,
     string Kind,
@@ -41,7 +46,8 @@ public sealed record ChangelogEntry(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? PreviousObservationCount = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? FeatureCount = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? PreviousFeatureCount = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Seeded = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Seeded = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? FormerId = null);
 
 /// <summary>What a changelog entry is about.</summary>
 public static class ChangelogKinds

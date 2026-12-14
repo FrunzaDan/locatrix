@@ -100,6 +100,25 @@ public static class StepCode
     private static readonly IReadOnlyDictionary<string, string> ByModule =
         ModuleHashes(Files, PipelineModules.All, Environment.Version.ToString());
 
+    /// <summary>
+    /// What a current code hash is, in words: the module folders whose hash it is ("module Sources/Eurostat"), "the shared
+    /// code" for <see cref="SharedHash"/>, or the short hash when no current module has it.
+    /// </summary>
+    public static string NameOf(string hash)
+    {
+        ArgumentNullException.ThrowIfNull(hash);
+        if (hash == SharedHash)
+        {
+            return "the shared code";
+        }
+
+        var folders = ByModule.Where(m => m.Value == hash).Select(m => m.Key).Order(StringComparer.Ordinal).ToList();
+        return folders.Count == 0 ? $"code {Abbreviated(hash)}" : $"module {string.Join(", ", folders)}";
+    }
+
+    /// <summary>The first 8 characters of a hash, for log lines.</summary>
+    public static string Abbreviated(string hash) => hash.Length > 8 ? hash[..8] : hash;
+
     /// <summary>Every code hash a step can record now: each module's and <see cref="SharedHash"/> (for the dry run's code check).</summary>
     public static IReadOnlySet<string> CurrentHashes() => ByModule.Values.Append(SharedHash).ToHashSet(StringComparer.Ordinal);
 

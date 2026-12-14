@@ -18,6 +18,11 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: its builder's module.</summary>
+
+    public string? CodeHash => StepCode.HashOf(builder.GetType());
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => builder.InputDatasetIds.ToHashSet(StringComparer.Ordinal);
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -37,8 +42,8 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
                 StringComparer.Ordinal),
         };
         var previousEntry = context.PreviousDataset(Id);
-        var (kept, reason) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
-            () => context.PublishedProblem(previousEntry!));
+        var (kept, reason, runIssue) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
+            () => context.PublishedProblem(previousEntry!), context.DatasetParts(() => previousEntry));
         context.BuiltIds.Add(Id);
         if (kept)
         {
@@ -48,6 +53,11 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
 
         context.RanIds.Add(Id);
         var issues = new IssueLog();
+        if (runIssue is not null)
+        {
+            issues.Info(runIssue.Code, runIssue.Message);
+        }
+
         var timer = Stopwatch.StartNew();
         var rowsRead = 0;
         context.Logger.LogInformation("Building derived dataset {DatasetId} ({Reason})", Id, reason);
@@ -64,7 +74,9 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
             context.Executor.PublishDataset(Id, null, issues, timer, rowsRead, geography);
         }
 
-        context.Steps[^1] = StepExecutor.WithInputs(context.Steps[^1], parts, null, context.BuildTime);
+        var publishedParts = context.DatasetParts(() => context.CurrentDataset(Id));
+        context.Steps[^1] = StepExecutor.WithInputs(context.Steps[^1], parts, null, context.BuildTime,
+            () => publishedParts.Hasher.Hash(publishedParts.Paths(), ct));
     }
 
     /// <summary>The builder's output from the published overlay it counts, or from its published input datasets.</summary>

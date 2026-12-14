@@ -109,6 +109,37 @@ public class BoundaryTileTests
     }
 
     [Fact]
+    public void Writes_a_polygon_under_a_pixel_across_as_a_point_and_keeps_larger_ones_as_polygons()
+    {
+        // About 200 m square: under 8 tile units at zoom 0-5 (a unit is 9.8 km at zoom 0, 306 m at zoom 5), over it at zoom 8 (38 m).
+        var tiny = Factory.CreatePolygon(
+            [new(23.5, 46.1), new(23.5, 46.102), new(23.5028, 46.102), new(23.5028, 46.1), new(23.5, 46.1)]);
+        var (west, _) = Neighbours();
+        var features = new List<VectorFeature>
+        {
+            new(west, [new("id", "big")]),
+            new(tiny, [new("id", "tiny")]),
+        };
+
+        var tiles = VectorTiler.TileCoverage(features, "lau", 0, 8, toleranceUnits: 2);
+
+        DecodedFeature Tiny(int z) => tiles
+            .Where(t => t.Key.Z == z)
+            .SelectMany(t => TileTestReader.DecodeLayer(t.Value).Features)
+            .Single(f => (string)f.Properties["id"] == "tiny");
+        foreach (var z in new[] { 0, 3, 5 })
+        {
+            Assert.Equal(1, Tiny(z).Type); // MVT point
+        }
+
+        Assert.Equal(3, Tiny(8).Type); // MVT polygon
+        // The 0.3 x 0.2 degree neighbour is 3 units across at zoom 0 (a dot there) and a polygon at zoom 8.
+        Assert.All(
+            tiles.Where(t => t.Key.Z == 8).SelectMany(t => TileTestReader.DecodeLayer(t.Value).Features).Where(f => (string)f.Properties["id"] == "big"),
+            f => Assert.Equal(3, f.Type));
+    }
+
+    [Fact]
     public void Refuses_points_in_a_coverage()
     {
         var point = new VectorFeature(Factory.CreatePoint(new Coordinate(23.5, 46.1)), [new("id", "x")]);

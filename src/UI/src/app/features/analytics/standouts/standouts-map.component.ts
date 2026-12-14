@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { formatNumber } from '../../../core/i18n/format';
@@ -10,8 +22,10 @@ import { CHART_INK, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { DatasetInfo, IndicatorDirection } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
+import { featureBounds } from '../../../shared/map/geometry';
 import { standoutClasses, standoutClassOf } from '../../../shared/analytics/standouts';
 import {
+  rankTooltip,
   signedZ,
   standoutClassLabel,
   standoutSideText,
@@ -71,6 +85,8 @@ import { StandoutRowData } from './standouts-report';
               [basemapStyle]="null"
               [showLegend]="false"
               [highlight]="highlight()"
+              [selectedId]="selectedId()"
+              (entitySelected)="placeSelected.emit($event)"
               [describePlace]="describePlace()"
               [placeName]="placeName"
               [attribution]="attribution()"
@@ -117,6 +133,10 @@ export class StandoutsMapComponent {
   readonly rows = input.required<readonly StandoutRowData[]>();
   /** The indicator's direction when it has a better side; undefined: above and below only. */
   readonly direction = input<IndicatorDirection | undefined>(undefined);
+  /** The selected place (`soplace`): outlined and framed on the map; null: none. */
+  readonly selectedId = input<string | null>(null);
+  /** A place picked on the map. */
+  readonly placeSelected = output<string>();
   readonly indicatorName = input('');
   /** The datasets of the indicator and the controls (their licences go into the map's attribution). */
   readonly datasets = input<readonly DatasetInfo[]>([]);
@@ -128,6 +148,7 @@ export class StandoutsMapComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly theme = inject(COLOR_THEME);
 
+  private readonly map = viewChild(ChoroplethMapComponent);
   private readonly classes = computed(() => standoutClasses(this.direction()));
   private readonly places = computed(() => this.geography.atLevel(this.level()));
   private readonly byId = computed(() => new Map(this.rows().map((r) => [r.id, r])));
@@ -195,11 +216,10 @@ export class StandoutsMapComponent {
         return [NO_VALUE];
       }
       const side = standoutSideText(standoutClassOf(r.z, classes)?.sense ?? 'neutral');
-      const rank = formatNumber(r.rank, 1);
-      const expected = formatNumber(r.expectedRank, 1);
+      const direction = this.direction();
       return [
         `${side} (z ${signedZ(r.z)})`,
-        $localize`:Tooltip line of the stand-out map; RANK and EXPECTED are percentile ranks 0–100@@standouts.panel.tooltipRanks:Rank ${rank}:rank:; expected ${expected}:expected:`,
+        rankTooltip(r.rank, r.expectedRank, direction),
         format(r.value),
       ];
     };
@@ -236,7 +256,44 @@ export class StandoutsMapComponent {
   protected readonly boundaries = computed<MapBoundaries | undefined>(
     () => this.tiles() ?? valueOf(this.boundaryFile),
   );
+  private readonly extents = rxResource({
+    params: () => (this.tiles() ? this.level() : undefined),
+    stream: ({ params }) => this.geography.bounds(params),
+  });
   protected readonly boundariesFailed = computed(() => !!this.boundaryFile.error());
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Frame the selected place: from the level's extents (tiled boundaries) or from its polygon. The map may not be
+    // drawn yet when the link arrives, so the camera move is retried for a few seconds.
+    effect(() => {
+      const id = this.selectedId();
+      const map = this.map();
+      const extents = valueOf(this.extents);
+      const features = valueOf(this.boundaryFile)?.features;
+      if (!id || !map) {
+        return;
+      }
+      const feature = features?.find((f) => f.id === id);
+      const bounds = extents?.bounds[id] ?? (feature ? featureBounds(feature) : null);
+      if (!bounds) {
+        return;
+      }
+      untracked(() => {
+        let tries = 0;
+        const attempt = (): void => {
+          if (map.fitBox(bounds, 48, 11) || ++tries > 20) {
+            return;
+          }
+          timer = setTimeout(attempt, 250);
+        };
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        attempt();
+        this.destroyRef.onDestroy(() => clearTimeout(timer));
+      });
+    });
+  }
 }
 
 const NO_VALUE = $localize`:Legend entry and tooltip of the stand-out map for places without the indicator or a control@@standouts.panel.noValue:No value of the indicator or of a control`;

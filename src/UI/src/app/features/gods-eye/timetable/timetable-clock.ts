@@ -223,6 +223,16 @@ export function stationsOfPlace(timetable: TimetableArtifact, placeId: string): 
   return new Set(timetable.stations.filter((s) => s.placeId === placeId).map((s) => s.code));
 }
 
+/** The codes of the stations placed in any of `placeIds` (a county and the places inside it). */
+export function stationsIn(
+  timetable: TimetableArtifact,
+  placeIds: ReadonlySet<string>,
+): Set<string> {
+  return new Set(
+    timetable.stations.filter((s) => s.placeId && placeIds.has(s.placeId)).map((s) => s.code),
+  );
+}
+
 /** `HH:MM` of a time of day in seconds (a time past midnight wraps: 90,000 → 01:00). */
 export function clockText(seconds: number): string {
   const s = ((Math.floor(seconds) % DAY_SECONDS) + DAY_SECONDS) % DAY_SECONDS;

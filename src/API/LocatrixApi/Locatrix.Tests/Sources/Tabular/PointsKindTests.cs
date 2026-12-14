@@ -53,6 +53,9 @@ public class PointsKindTests
     [InlineData("input/url", "\"https://example.org/x.csv\"", "exactly one of 'url' and 'ckan'")]
     [InlineData("dateProperty", "\"kind\"", "of type 'date'")]
     [InlineData("properties/2/name", "{\"en\": \"Opened\"}", "needs its 'ro' text")]
+    [InlineData("format/decimalSeparator", "\";\"", "'decimalSeparator' ';' is unknown")]
+    [InlineData("format/thousandsSeparator", "\"_\"", "'thousandsSeparator' '_' is unknown")]
+    [InlineData("format/thousandsSeparator", "\".\"", "must differ from the decimal separator")]
     public void A_file_breaking_a_rule_stops_the_build_naming_it(string member, string value, string problem)
     {
         var json = Valid();
@@ -70,8 +73,25 @@ public class PointsKindTests
         var json = Valid();
         json["format"] = JsonNode.Parse("""{"type": "geojson", "latitude": "lat"}""");
         Assert.Contains("a geojson format takes no", Assert.Throws<InvalidDataException>(() => Load(json)).Message, StringComparison.Ordinal);
+        json["format"] = JsonNode.Parse("""{"type": "geojson", "thousandsSeparator": ","}""");
+        Assert.Contains("takes no 'decimalSeparator' or 'thousandsSeparator'", Assert.Throws<InvalidDataException>(() => Load(json)).Message, StringComparison.Ordinal);
         json["format"] = JsonNode.Parse("""{"type": "geojson"}""");
         Assert.Equal(PointsKind.GeoJson, Load(json).Of<PointsSpec>().Single().Format.Type);
+    }
+
+    [Fact]
+    public void A_csv_file_declares_its_decimal_comma_and_thousands_separator()
+    {
+        var json = Valid();
+        json["format"]!["decimalSeparator"] = ",";
+        json["format"]!["thousandsSeparator"] = ".";
+        var format = Load(json).Of<PointsSpec>().Single().Format;
+        Assert.Equal((",", "."), (format.DecimalSeparator, format.ThousandsSeparator));
+
+        // ANAR's agglomerations file writes the generated load as "20,599": read as a number since wave F.
+        var anar = DatasetSpecs.Embedded.Of<PointsSpec>().Single(s => s.Id == "ro-wastewater-agglomerations");
+        Assert.Equal((null, ","), (anar.Format.DecimalSeparator, anar.Format.ThousandsSeparator));
+        Assert.Equal(OverlayPropertyKind.Number, anar.Columns.Single(c => c.Property.Id == "generatedLoad").Property.Kind);
     }
 
     [Fact]

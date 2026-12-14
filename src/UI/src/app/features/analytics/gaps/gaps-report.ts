@@ -8,6 +8,7 @@ import {
   CatchUp,
   MIN_INEQUALITY_PLACES,
   PeriodSpread,
+  PeriodSummary,
   RatioBasis,
 } from '../../../shared/analytics/inequality';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
@@ -74,12 +75,28 @@ export function periodValues(
   });
 }
 
+/** One period as the line, the table, the notes and the CSV read it: its measures and its series break. */
+export interface PeriodRow {
+  readonly summary: PeriodSummary;
+  readonly seriesBreak: boolean;
+  /** The break flag (the first by code), so the measure's line breaks there with its words; null when none. */
+  readonly breakFlag: ValueFlag | null;
+}
+
+/** The coverage gaps left out over every period (ADR-0027): the places, each counted once, and the flags' labels. */
+export interface GapsLeftOut {
+  readonly places: number;
+  readonly labels: readonly string[];
+}
+
 export interface GapsNotesInput {
   readonly levelNoun: string;
   readonly indicator: IndicatorDefinition | undefined;
   readonly basis: RatioBasis | null;
-  readonly periods: readonly PeriodValues[];
+  readonly periods: readonly { readonly period: string; readonly seriesBreak: boolean }[];
   readonly spreads: readonly PeriodSpread[];
+  /** The coverage gaps left out over every period. */
+  readonly gaps: GapsLeftOut;
   /** "3 municipalities", from the catalog's level names. */
   readonly levelCount: (n: number) => string;
   /** Weighted by population (wave 22): each period's population and what was left out; absent: unweighted. */
@@ -147,10 +164,8 @@ export function gapsNotes(input: GapsNotesInput): string[] {
   if (counted.length > 1 && Math.min(...counted) !== Math.max(...counted)) {
     lines.push(placesChangeNote(Math.min(...counted), Math.max(...counted)));
   }
-  const gapPlaces = new Set(periods.flatMap((p) => [...p.gaps]));
-  if (gapPlaces.size > 0) {
-    const labels = [...new Set(periods.flatMap((p) => p.gapLabels))].sort();
-    lines.push(gapsNote(levelCount(gapPlaces.size), labels.join('; ')));
+  if (input.gaps.places > 0) {
+    lines.push(gapsNote(levelCount(input.gaps.places), input.gaps.labels.join('; ')));
   }
   const breaks = periods.filter((p) => p.seriesBreak).map((p) => p.period);
   if (breaks.length > 0) {
@@ -219,10 +234,10 @@ export function spreadCsv(
     s.n > 1 ? s.sd : null,
     s.cv,
     s.gini,
-    s.bottom?.ids.length ?? null,
+    s.bottom?.count ?? null,
     s.bottom?.mean ?? null,
     s.bottom?.median ?? null,
-    s.top?.ids.length ?? null,
+    s.top?.count ?? null,
     s.top?.mean ?? null,
     s.top?.median ?? null,
     s.ratio,

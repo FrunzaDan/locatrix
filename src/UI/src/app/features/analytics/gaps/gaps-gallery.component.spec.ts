@@ -70,6 +70,29 @@ describe('GapsGalleryComponent (wave 21)', () => {
     expect(current?.classList).toContain('active');
   });
 
+  it('filters the examples by the categories they use, from the examples alone', async () => {
+    const el = await create(null);
+    const chips = Array.from(el.querySelectorAll<HTMLButtonElement>('.theme-chip'));
+    // "All", then one chip per category the examples have (economy; the one without a theme is "other").
+    expect(chips.map((c) => c.dataset['theme'] ?? 'all')).toEqual(['all', 'economy', 'other']);
+    expect(chips[0].getAttribute('aria-pressed')).toBe('true');
+    chips[1].click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(chips[1].getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelectorAll('a.example')).toHaveLength(1);
+    expect(el.querySelector('a.example')?.getAttribute('data-example')).toBe('catch-up');
+    expect(el.querySelector('.summary-count')?.textContent?.trim()).toBe('1');
+    // The same chip again clears the filter.
+    chips[1].click();
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(el.querySelectorAll('a.example')).toHaveLength(2);
+  });
+
+  it('keeps the filter when an example is opened: its link never writes gtheme', async () => {
+    const el = await create(null);
+    expect(el.querySelector('a.example')?.getAttribute('href')).not.toContain('gtheme');
+  });
+
   it('draws the cards only while open', async () => {
     const el = await create(null);
     const details = el.querySelector('details')!;

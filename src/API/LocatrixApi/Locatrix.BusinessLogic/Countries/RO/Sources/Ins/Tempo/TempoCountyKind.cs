@@ -26,13 +26,23 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
         check.Common(file.Id, file.Category, file.Tags);
         check.That(file.Indicators.Count > 0, "'indicators' is empty.");
         check.Unique(file.Indicators.Select(i => i.Id), "indicator id");
-        foreach (var matrix in file.Indicators.GroupBy(i => i.Matrix, StringComparer.Ordinal))
+        foreach (var i in file.Indicators)
         {
-            check.That(TempoMatrixRegex().IsMatch(matrix.Key), $"'{matrix.Key}' is not a TEMPO matrix code (such as TRN104F).");
+            check.That(i.Fixed is null || i.Fixed.Count > 0, $"indicator {i.Id}: 'fixed' is empty.");
+            foreach (var (dimension, option) in i.Fixed ?? new Dictionary<string, string>())
+            {
+                check.That(!string.IsNullOrWhiteSpace(dimension) && !string.IsNullOrWhiteSpace(option), $"indicator {i.Id}: a 'fixed' entry needs a dimension label and an option label.");
+            }
+        }
+
+        // One query per matrix and set of fixed options; within it, the options of the category dimension name the indicators.
+        foreach (var matrix in file.Indicators.GroupBy(i => (i.Matrix, Fixed: TempoCountyBuilder.FixedKey(i.Fixed))))
+        {
+            check.That(TempoMatrixRegex().IsMatch(matrix.Key.Matrix), $"'{matrix.Key.Matrix}' is not a TEMPO matrix code (such as TRN104F).");
             var withOption = matrix.Count(i => i.Option is not null);
             check.That(withOption == 0 ? matrix.Count() == 1 : withOption == matrix.Count(),
-                $"matrix {matrix.Key}: either every indicator names its 'option' (the category), or the matrix has no category and holds one indicator.");
-            check.Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key}");
+                $"matrix {matrix.Key.Matrix}: either every indicator names its 'option' (the category), or the matrix has no category and holds one indicator.");
+            check.Unique(matrix.Where(i => i.Option is not null).Select(i => i.Option!), $"option of matrix {matrix.Key.Matrix}{(matrix.Key.Fixed.Length > 0 ? $" at {matrix.Key.Fixed}" : "")}");
         }
 
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
@@ -70,7 +80,7 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             [
                 .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) })),
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed)),
             ],
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.FirstYear,

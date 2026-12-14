@@ -65,3 +65,62 @@ export const STANDOUT_METHOD = $localize`:Note on how stand-outs are computed (A
 
 /** Coverage: who is left out. */
 export const STANDOUT_COVERAGE = $localize`:Note on the places and indicators left out of the stand-outs (ADR-0087)@@standouts.text.coverage:A place without a value of the indicator or of a control is left out; an indicator with fewer than 30 such places or with one value shared by most of them, a sensitive one (elections, census identity, justice), category codes, projections and the controls' own datasets are not tested.`;
+
+/**
+ * How a percentile rank (0 = the lowest value, 100 = the highest) is said (owner question 2 of wave F, assumed). Where the
+ * catalog gives a direction the number becomes the share of places the place does better than ("ranks above 80 % of
+ * places"; flipped for lower-is-better); without one (and always for sensitive indicators) it stays the value percentile,
+ * with no better or worse in the words.
+ */
+export interface RankWording {
+  /** The share of places done better than (the rank, or 100 − rank when lower is better); null without a direction. */
+  readonly share: (rank: number) => number | null;
+  /** The label of the place's own number. */
+  readonly rankLabel: string;
+  /** The label of the number its size and wealth predict. */
+  readonly expectedLabel: string;
+}
+
+export function rankWording(
+  direction: 'higher-is-better' | 'lower-is-better' | undefined,
+): RankWording {
+  if (!direction) {
+    return {
+      share: () => null,
+      rankLabel: $localize`:Label of a place's value percentile on an indicator without a better side, 0 is the lowest value@@standouts.text.percentile:Value percentile (0 = lowest)`,
+      expectedLabel: $localize`:Label of the value percentile its size and wealth predict, on an indicator without a better side@@standouts.text.expectedPercentile:Expected value percentile`,
+    };
+  }
+  return {
+    share: (rank) => (direction === 'lower-is-better' ? 100 - rank : rank),
+    rankLabel: $localize`:Label of the share of places a place does better than on an indicator with a better side@@standouts.text.ranksAbove:Ranks above (% of places)`,
+    expectedLabel: $localize`:Label of the share of places its size and wealth predict it to do better than@@standouts.text.expectedRanksAbove:Expected to rank above (% of places)`,
+  };
+}
+
+/** The rank as the table, place page and tooltip show it: the share of places for a direction, else the percentile. */
+export function rankText(
+  rank: number,
+  direction: 'higher-is-better' | 'lower-is-better' | undefined,
+): string {
+  const share = rankWording(direction).share(rank);
+  return formatNumber(share ?? rank, share === null ? 1 : 0);
+}
+
+/** The map tooltip's line with the rank and the rank its controls predict. */
+export function rankTooltip(
+  rank: number,
+  expected: number,
+  direction: 'higher-is-better' | 'lower-is-better' | undefined,
+): string {
+  const own = rankText(rank, direction);
+  const predicted = rankText(expected, direction);
+  return direction
+    ? $localize`:Tooltip line of the stand-out map on an indicator with a better side; SHARE and EXPECTED are percentages of places@@standouts.text.tooltipShare:Ranks above ${own}:share: % of places; expected ${predicted}:expected: %`
+    : $localize`:Tooltip line of the stand-out map on an indicator without a better side; PERCENTILE and EXPECTED are value percentiles 0–100@@standouts.text.tooltipPercentile:Value percentile ${own}:percentile: (0 = lowest); expected ${predicted}:expected:`;
+}
+
+/** The name of the Stand-outs table's button that selects a place and frames it on the map. */
+export function pickLabel(name: string): string {
+  return $localize`:Button in the Stand-outs table that selects a place and frames it on the map; NAME is the place@@standouts.panel.pick:Show ${name}:name: on the map`;
+}

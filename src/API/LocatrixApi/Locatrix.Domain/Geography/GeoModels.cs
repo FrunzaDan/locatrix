@@ -21,6 +21,10 @@ public static class GeoLevels
 /// Ids this place was published under before (ADR-0023), so links that name them still open it; null when none.
 /// A former id is never the id of another entity.
 /// </param>
+/// <param name="MemberOf">
+/// Ids of coarser places that wholly contain this one besides <paramref name="ParentId"/> (a county: its NUTS 2
+/// region); null when none. Set by the country's geography code, so apps never derive it from ids.
+/// </param>
 public sealed record GeoEntity(
     string Id,
     string CountryCode,
@@ -30,7 +34,8 @@ public sealed record GeoEntity(
     IReadOnlyList<GeoCode> Codes,
     string? Kind = null,
     bool? Urban = null,
-    IReadOnlyList<string>? FormerIds = null);
+    IReadOnlyList<string>? FormerIds = null,
+    IReadOnlyList<string>? MemberOf = null);
 
 /// <summary>
 /// One code of a place in a named scheme (ADR-0063): <c>{"scheme": "nuts", "value": "RO121"}</c>. A place's codes are

@@ -594,6 +594,9 @@
     ],
     "noRepeatedPeriod": [
       { "level": "nuts2", "indicators": ["rd_total_eur", "rd_business_eur", "rd_government_eur", "rd_higher_education_eur", "rd_private_non_profit_eur", "rd_total_lei", "rd_business_lei", "rd_government_lei", "rd_higher_education_lei", "rd_private_non_profit_lei"] }
+    ],
+    "comments": [
+      "Eurostat's national value differs from the sum of the regions by 0.005-1.5 million (euro or lei) in 2002, 2005, 2008 and 2012 (largest: RO 2002 business 110.697 against 111.161 euro); published as Eurostat gives them, so sumsTo reports them."
     ]
   }
 }

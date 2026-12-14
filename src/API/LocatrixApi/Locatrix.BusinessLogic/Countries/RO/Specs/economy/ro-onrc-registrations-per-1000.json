@@ -83,7 +83,7 @@
       }
     ],
     "comments": [
-      "Agent R (wave 24): no sums check (a ratio is not additive); development regions have no domicile population, so they get no value (derived.missing-denominator).",
+      "Agent R (wave 24): no sums check (a ratio is not additive); development regions get a value because ro-population-uat publishes each region as the sum of its counties (wave F3, agent R); a region-year with a county missing is reported there, never summed from fewer.",
       "The population by domicile has 2,946-2,948 UATs in 1992-2003 (UATs created later have no earlier population), so the UAT coverage of 3,000 is checked from 2004; 1991 has no population at all."
     ]
   }

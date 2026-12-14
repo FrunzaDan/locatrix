@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Abstractions;
+using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Core.Publishing;
@@ -17,13 +18,15 @@ public sealed class CatalogPublisher(IArtifactStore store)
     /// the files on disk are always of one build.
     /// </summary>
     /// <param name="retired">Catalog entries whose builder no longer exists: they stay, and the changelog reports each as removed once.</param>
+    /// <param name="issues">Where the changelog's entries under an unknown id are reported; null: not reported.</param>
     /// <returns>Whether the catalog's files were written.</returns>
-    public bool Publish(PublishedCatalog catalog, IReadOnlySet<(string Kind, string Id)>? retired = null)
+    public bool Publish(PublishedCatalog catalog, IReadOnlySet<(string Kind, string Id)>? retired = null, IssueLog? issues = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
+        catalog = WithOverlaySizes(catalog, store);
         var previous = Read();
         // The changelog compares with the catalog still on disk, so it goes first (ADR-0034, 2026-12-04 amendment).
-        var changelog = PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), previous, catalog, retired);
+        var changelog = PublishedChangelog.UpdateFile(store.Read(PublishedChangelog.FileName), previous, catalog, retired, issues);
         if (changelog is not null)
         {
             store.Write(PublishedChangelog.FileName, changelog);
@@ -51,5 +54,30 @@ public sealed class CatalogPublisher(IArtifactStore store)
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The catalog with every overlay's byte sizes (<see cref="OverlayInfo.ByteSize"/>, <see cref="OverlayTiles.ByteSize"/>):
+    /// an entry the overlay's publisher measured keeps its sizes; one kept from a catalog written without them (or a size
+    /// that is missing) is measured from the file as stored. A file that is not there leaves its size absent.
+    /// </summary>
+    public static PublishedCatalog WithOverlaySizes(PublishedCatalog catalog, IArtifactStore store)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(store);
+        if (catalog.Overlays is not { } overlays || overlays.All(o => o.ByteSize is not null && o.Tiles is not { ByteSize: null }))
+        {
+            return catalog;
+        }
+
+        long? Size(string path) => store.Read(path)?.LongLength;
+        return catalog with
+        {
+            Overlays = [.. overlays.Select(o => o with
+            {
+                ByteSize = o.ByteSize ?? Size(o.Path),
+                Tiles = o.Tiles is { ByteSize: null } tiles ? tiles with { ByteSize = Size(tiles.Path) } : o.Tiles,
+            })],
+        };
     }
 }

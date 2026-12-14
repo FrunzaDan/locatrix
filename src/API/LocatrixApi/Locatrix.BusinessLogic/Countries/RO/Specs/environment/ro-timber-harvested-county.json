@@ -156,6 +156,9 @@
     ],
     "noRepeatedPeriod": [
       { "level": "nuts3" }
+    ],
+    "comments": [
+      "INS rounds to 0.1 thousand m3 per cell, and its oak figure for 2013 differs from the sum of the counties by more than that (RO42 449.3 against 452.0; national 1741.6 against 1744.5); published as INS gives it, so sumsTo reports it."
     ]
   }
 }

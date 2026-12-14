@@ -1,0 +1,347 @@
+{
+  "description": "Gaps measures per period (wave F3, plan question 4), computed independently (Python math.fsum): n, mean, population SD, Gini of non-negative values (null under 2 places, a negative or a sum of 0), the bottom and top fifths (floor(n/5) places, ties by id in ordinal order; under 5 places none) with count, mean and median, values below 0. Read by Locatrix.Tests (GapsMeasures) and by the web app's inequality.spec.ts (summarise). Compare with a tolerance of 1e-12 relative: the sums may round differently. The ids of the fifths are for the web app's fifths().",
+  "cases": [
+    {
+      "name": "ten places, a tie at the fifths' edge",
+      "values": [
+        [
+          "P01",
+          12.0
+        ],
+        [
+          "P02",
+          15.5
+        ],
+        [
+          "P03",
+          9.0
+        ],
+        [
+          "P04",
+          30.0
+        ],
+        [
+          "P05",
+          22.0
+        ],
+        [
+          "P06",
+          15.5
+        ],
+        [
+          "P07",
+          8.0
+        ],
+        [
+          "P08",
+          40.0
+        ],
+        [
+          "P09",
+          8.0
+        ],
+        [
+          "P10",
+          19.0
+        ]
+      ],
+      "expected": {
+        "n": 10,
+        "mean": 17.9,
+        "sd": 9.871170143402452,
+        "gini": 0.29497206703910606,
+        "bottom": {
+          "count": 2,
+          "mean": 8.0,
+          "median": 8.0,
+          "ids": [
+            "P07",
+            "P09"
+          ]
+        },
+        "top": {
+          "count": 2,
+          "mean": 35.0,
+          "median": 35.0,
+          "ids": [
+            "P04",
+            "P08"
+          ]
+        }
+      }
+    },
+    {
+      "name": "seven places: fifths of one place",
+      "values": [
+        [
+          "a",
+          3.25
+        ],
+        [
+          "b",
+          1.5
+        ],
+        [
+          "c",
+          7.0
+        ],
+        [
+          "d",
+          2.0
+        ],
+        [
+          "e",
+          11.75
+        ],
+        [
+          "f",
+          0.5
+        ],
+        [
+          "g",
+          4.0
+        ]
+      ],
+      "expected": {
+        "n": 7,
+        "mean": 4.285714285714286,
+        "sd": 3.6165012972005224,
+        "gini": 0.4452380952380952,
+        "bottom": {
+          "count": 1,
+          "mean": 0.5,
+          "median": 0.5,
+          "ids": [
+            "f"
+          ]
+        },
+        "top": {
+          "count": 1,
+          "mean": 11.75,
+          "median": 11.75,
+          "ids": [
+            "e"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a value below 0: no Gini",
+      "values": [
+        [
+          "x1",
+          -2.0
+        ],
+        [
+          "x2",
+          4.0
+        ],
+        [
+          "x3",
+          6.0
+        ],
+        [
+          "x4",
+          1.0
+        ],
+        [
+          "x5",
+          9.0
+        ],
+        [
+          "x6",
+          3.0
+        ]
+      ],
+      "expected": {
+        "n": 6,
+        "mean": 3.5,
+        "sd": 3.5,
+        "bottom": {
+          "count": 1,
+          "mean": -2.0,
+          "median": -2.0,
+          "ids": [
+            "x1"
+          ]
+        },
+        "top": {
+          "count": 1,
+          "mean": 9.0,
+          "median": 9.0,
+          "ids": [
+            "x5"
+          ]
+        },
+        "negatives": 1
+      }
+    },
+    {
+      "name": "four places: no fifths",
+      "values": [
+        [
+          "q1",
+          10.0
+        ],
+        [
+          "q2",
+          20.0
+        ],
+        [
+          "q3",
+          30.0
+        ],
+        [
+          "q4",
+          40.0
+        ]
+      ],
+      "expected": {
+        "n": 4,
+        "mean": 25.0,
+        "sd": 11.180339887498949,
+        "gini": 0.25
+      }
+    },
+    {
+      "name": "all zero: no Gini",
+      "values": [
+        [
+          "z1",
+          0.0
+        ],
+        [
+          "z2",
+          0.0
+        ],
+        [
+          "z3",
+          0.0
+        ],
+        [
+          "z4",
+          0.0
+        ],
+        [
+          "z5",
+          0.0
+        ]
+      ],
+      "expected": {
+        "n": 5,
+        "mean": 0.0,
+        "sd": 0.0,
+        "bottom": {
+          "count": 1,
+          "mean": 0.0,
+          "median": 0.0,
+          "ids": [
+            "z1"
+          ]
+        },
+        "top": {
+          "count": 1,
+          "mean": 0.0,
+          "median": 0.0,
+          "ids": [
+            "z5"
+          ]
+        }
+      }
+    },
+    {
+      "name": "one place",
+      "values": [
+        [
+          "s1",
+          42.0
+        ]
+      ],
+      "expected": {
+        "n": 1,
+        "mean": 42.0,
+        "sd": 0.0
+      }
+    },
+    {
+      "name": "no place",
+      "values": [],
+      "expected": {
+        "n": 0
+      }
+    },
+    {
+      "name": "eleven places, ties broken by id",
+      "values": [
+        [
+          "k",
+          5.0
+        ],
+        [
+          "j",
+          5.0
+        ],
+        [
+          "i",
+          1.0
+        ],
+        [
+          "h",
+          1.0
+        ],
+        [
+          "g",
+          8.0
+        ],
+        [
+          "f",
+          2.5
+        ],
+        [
+          "e",
+          13.0
+        ],
+        [
+          "d",
+          8.0
+        ],
+        [
+          "c",
+          0.25
+        ],
+        [
+          "b",
+          21.0
+        ],
+        [
+          "a",
+          13.0
+        ]
+      ],
+      "expected": {
+        "n": 11,
+        "mean": 7.068181818181818,
+        "sd": 6.147884807257354,
+        "gini": 0.4717918737211342,
+        "bottom": {
+          "count": 2,
+          "mean": 0.625,
+          "median": 0.625,
+          "ids": [
+            "c",
+            "h"
+          ]
+        },
+        "top": {
+          "count": 2,
+          "mean": 17.0,
+          "median": 17.0,
+          "ids": [
+            "e",
+            "b"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -7,11 +7,35 @@ public sealed record RawFile(string Url, string Path, string Sha256, DateTimeOff
     public string? LastModified { get; init; }
 
     /// <summary>The whole file in memory: fine for metadata and tables; large files should use <see cref="OpenRead"/>.</summary>
-    public byte[] ReadAllBytes() => File.ReadAllBytes(Path);
+    public byte[] ReadAllBytes()
+    {
+        var bytes = File.ReadAllBytes(Path);
+        Loaded.AddOrUpdate(bytes, this);
+        return bytes;
+    }
 
     /// <summary>The file as a read-only stream for one forward pass (large archives: ADR-0034, B7).</summary>
     public FileStream OpenRead() =>
         new(Path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
+
+    /// <summary>
+    /// The raw file whose <see cref="ReadAllBytes"/> returned exactly this array (same object, not equal content); null for
+    /// any other array. A format reader's error names the file only on this exact match, never a guess.
+    /// </summary>
+    public static RawFile? Of(byte[] bytes) => Loaded.TryGetValue(bytes, out var file) ? file : null;
+
+    /// <summary>The raw file the store gave for the cache file at <paramref name="path"/>, if this process fetched or found it.</summary>
+    public static RawFile? Find(string path) => Known.GetValueOrDefault(path);
+
+    /// <summary>Remembers a file the store handed out, for <see cref="Find"/>. Called by the raw stores.</summary>
+    public static void Remember(RawFile file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        Known[file.Path] = file;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<byte[], RawFile> Loaded = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, RawFile> Known = new(StringComparer.Ordinal);
 }
 
 /// <summary>

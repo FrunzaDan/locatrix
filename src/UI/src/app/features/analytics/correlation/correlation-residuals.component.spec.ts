@@ -262,9 +262,14 @@ describe('Correlation: above or below the trend and the paradox check (wave 19)'
     expect(text(rows[0].querySelector('th'))).toBe('Alder');
     expect(text(rows[0].querySelector('td:last-child'))).toMatch(/^\+\d/);
     expect(section.querySelector('lx-source-attribution')).not.toBeNull();
+    // Y is a percentage, so its difference from the trend is in percentage points, never "%".
+    const difference = text(rows[0].querySelector('td:nth-last-child(2)'));
+    expect(difference).toMatch(/^\+[\d.]+ pp$/);
+    expect(difference).not.toContain('%');
 
     const lines = await csvLines(section.querySelector<HTMLButtonElement>('.table-head button')!);
     expect(lines[0]).toContain('residual_sd');
+    expect(lines[0]).toContain('difference [pp]');
     expect(lines[1]).toMatch(/^M38,Alder,47.5,120,/);
     const notes = lines.filter((l) => l.startsWith('#,')).join('\n');
     expect(notes).toContain('Trend line (least squares, as drawn on the chart)');

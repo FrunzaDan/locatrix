@@ -19,7 +19,9 @@ namespace Locatrix.BusinessLogic.Products.Twins;
 /// (<see cref="ICountryPack.TwinBasis"/>), every place's nearest places at the start year, written to
 /// <c>twins/&lt;CC&gt;/&lt;level&gt;.json</c>. One report step, <c>twins</c>: a dependent of the basis datasets
 /// (ADR-0034), kept when their versions, the geography, the basis and the code are unchanged (ADR-0038). A refused or
-/// missing basis entry is a warning and is left out; places without every basis value are counted (info).
+/// missing basis entry is a warning and is left out; places without every basis value are counted (info). A level whose
+/// file would pass the split size (<see cref="DefaultSplitBytes"/>) is split per parent (wave F2): an index at
+/// <see cref="FileOf"/> and one part per parent at <see cref="PartOf"/>, so a place page loads its county's twins only.
 /// </summary>
 public sealed class TwinsStep : IPipelineStep
 {
@@ -50,18 +52,24 @@ public sealed class TwinsStep : IPipelineStep
     /// <summary>A period near the start year counts only when it has values for at least this share of the level's places.</summary>
     public const double MinPeriodShare = 0.5;
 
+    /// <summary>A level's file over this many bytes is split per parent (the municipalities' whole file was 793 kB).</summary>
+    public const int DefaultSplitBytes = 100 * 1024;
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly IArtifactStore _store;
     private readonly ArtifactPublisher _publisher;
     private readonly IReadOnlyList<ICountryPack> _countries;
+    private readonly int _splitBytes;
 
-    public TwinsStep(IArtifactStore store, ArtifactPublisher publisher, IEnumerable<ICountryPack> countries)
+    /// <param name="splitBytes">A level's file over this many bytes is split per parent (tests pass a small one).</param>
+    public TwinsStep(IArtifactStore store, ArtifactPublisher publisher, IEnumerable<ICountryPack> countries, int splitBytes = DefaultSplitBytes)
     {
         ArgumentNullException.ThrowIfNull(countries);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _publisher = publisher ?? throw new ArgumentNullException(nameof(publisher));
         _countries = [.. countries.Where(c => c.TwinBasis.Count > 0)];
+        _splitBytes = splitBytes;
     }
 
     string IPipelineStep.Id => StepId;
@@ -72,12 +80,27 @@ public sealed class TwinsStep : IPipelineStep
     /// <summary>Whether any country declares a basis.</summary>
     public bool Active => _countries.Count > 0;
 
-    /// <summary>The path of a level's file.</summary>
+    /// <summary>The path of a level's file (whole, or the index of its parts).</summary>
     public static string FileOf(string countryCode, string level) => $"twins/{countryCode}/{level}.json";
 
-    /// <summary>The files the step writes: one per country and basis level.</summary>
-    public IReadOnlyList<string> Files =>
-        [.. _countries.SelectMany(c => c.TwinBasis.Select(b => FileOf(c.Code, b.Level))).Distinct(StringComparer.Ordinal)];
+    /// <summary>The folder of a split level's parts.</summary>
+    public static string PartsFolderOf(string countryCode, string level) => $"twins/{countryCode}/{level}";
+
+    /// <summary>The path of a split level's part: the places under one parent.</summary>
+    public static string PartOf(string countryCode, string level, string parentId) => $"{PartsFolderOf(countryCode, level)}/{parentId}.json";
+
+    /// <summary>
+    /// The files the step writes: one per country and basis level, then the parts each published index names (a kept
+    /// step must still find every part, ADR-0038).
+    /// </summary>
+    public IReadOnlyList<string> Files
+    {
+        get
+        {
+            var levels = _countries.SelectMany(c => c.TwinBasis.Select(b => FileOf(c.Code, b.Level))).Distinct(StringComparer.Ordinal).ToList();
+            return [.. levels, .. levels.SelectMany(PublishedParts)];
+        }
+    }
 
     /// <summary>The basis datasets (ADR-0034): <c>--only &lt;basis dataset&gt;</c> reruns the step.</summary>
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps)
@@ -108,7 +131,7 @@ public sealed class TwinsStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(geographyHashes);
         ArgumentNullException.ThrowIfNull(datasets);
         var spec = new StringBuilder()
-            .Append(CultureInfo.InvariantCulture, $"options {TwinCount} {MaxBasis} {MinPlaces} {MinPeriodShare}\n");
+            .Append(CultureInfo.InvariantCulture, $"options {TwinCount} {MaxBasis} {MinPlaces} {MinPeriodShare} {_splitBytes}\n");
         foreach (var pack in _countries)
         {
             foreach (var basis in pack.TwinBasis)
@@ -145,7 +168,7 @@ public sealed class TwinsStep : IPipelineStep
                 ct.ThrowIfCancellationRequested();
                 var artifact = Level(pack, basis, geography, datasets, reader, buildTime, issues, ct);
                 compared += artifact.Places.Count;
-                Write(FileOf(pack.Code, basis.Level), artifact);
+                Publish(pack.Code, basis.Level, artifact, geography, issues);
             }
         }
 
@@ -251,8 +274,101 @@ public sealed class TwinsStep : IPipelineStep
             PublishedCredits.Disclaimer);
     }
 
-    /// <summary>Writes a file, unless it holds the same apart from <c>generatedAt</c> (no churn on an unchanged rerun).</summary>
-    private void Write(string path, TwinsArtifact artifact)
+    /// <summary>
+    /// Writes a level's file whole or, over the split size with every place under a parent, an index and one part per
+    /// parent (<see cref="Split"/>); a part no longer written is deleted.
+    /// </summary>
+    private void Publish(string countryCode, string level, TwinsArtifact artifact, GeographyReference? geography, IssueLog issues)
+    {
+        var path = FileOf(countryCode, level);
+        var parents = geography?.AtLevel(level).ToDictionary(e => e.Id, e => e.ParentId, StringComparer.Ordinal);
+        var written = new HashSet<string>(StringComparer.Ordinal);
+        if (parents is not null
+            && artifact.Places.Count > 0
+            && artifact.Places.All(p => parents.GetValueOrDefault(p.Id) is not null)
+            && JsonSerializer.SerializeToUtf8Bytes(artifact, Json).Length > _splitBytes)
+        {
+            var parts = new List<TwinsPart>();
+            foreach (var part in Split(artifact, parents))
+            {
+                var partPath = PartOf(countryCode, level, part.ParentId!);
+                var bytes = Write(partPath, part);
+                written.Add(partPath);
+                parts.Add(new TwinsPart(part.ParentId!, partPath, part.Places.Count, Convert.ToHexStringLower(SHA256.HashData(bytes))[..8]));
+            }
+
+            Write(path, artifact with { Places = [], Parts = parts });
+            issues.Info(LevelCode, string.Create(CultureInfo.InvariantCulture,
+                $"{countryCode}/{level}: split into {parts.Count} parts, one per parent; {path} is their index."), $"{countryCode}/{level}");
+        }
+        else
+        {
+            Write(path, artifact);
+        }
+
+        foreach (var stale in _store.List(PartsFolderOf(countryCode, level)).Where(f => f.EndsWith(".json", StringComparison.Ordinal) && !written.Contains(f)))
+        {
+            _store.Delete(stale);
+        }
+    }
+
+    /// <summary>
+    /// A level's places split per parent, parents in id order: each part holds the parent's places, the count of the
+    /// parent's places without a basis value, and the start values of its places' twins under other parents.
+    /// </summary>
+    /// <param name="artifact">The level's whole file.</param>
+    /// <param name="parents">Every place of the level (compared or not) with its parent; each compared place has one.</param>
+    public static IReadOnlyList<TwinsArtifact> Split(TwinsArtifact artifact, IReadOnlyDictionary<string, string?> parents)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        ArgumentNullException.ThrowIfNull(parents);
+        var byId = artifact.Places.ToDictionary(p => p.Id, StringComparer.Ordinal);
+        var perParent = parents.Values.OfType<string>().CountBy(p => p, StringComparer.Ordinal).ToDictionary(StringComparer.Ordinal);
+        return
+        [
+            .. artifact.Places.GroupBy(p => parents[p.Id]!, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal).Select(group =>
+            {
+                List<TwinPlace> own = [.. group];
+                var ownIds = own.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+                List<TwinStart> others =
+                [
+                    .. own.SelectMany(p => p.Twins).Select(t => t.Id).Where(id => !ownIds.Contains(id)).Distinct(StringComparer.Ordinal)
+                        .Order(StringComparer.Ordinal).Select(id => new TwinStart(id, byId[id].Values)),
+                ];
+                return artifact with
+                {
+                    PlacesWithout = perParent.GetValueOrDefault(group.Key) - own.Count,
+                    Places = own,
+                    ParentId = group.Key,
+                    Others = others,
+                };
+            }),
+        ];
+    }
+
+    /// <summary>The parts a published index names (none for a whole file or a missing or unreadable one).</summary>
+    private IEnumerable<string> PublishedParts(string indexPath)
+    {
+        if (_store.Read(indexPath) is not { } bytes)
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<TwinsArtifact>(bytes, Json)?.Parts?.Select(p => p.Path) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// Writes a file, unless it holds the same apart from <c>generatedAt</c> (no churn on an unchanged rerun); returns the
+    /// bytes the store then holds.
+    /// </summary>
+    private byte[] Write(string path, TwinsArtifact artifact)
     {
         if (_store.Read(path) is { } stored)
         {
@@ -261,7 +377,7 @@ public sealed class TwinsStep : IPipelineStep
                 if (JsonSerializer.Deserialize<TwinsArtifact>(stored, Json) is { } previous
                     && JsonSerializer.SerializeToUtf8Bytes(artifact with { GeneratedAt = previous.GeneratedAt }, Json).AsSpan().SequenceEqual(stored))
                 {
-                    return;
+                    return stored;
                 }
             }
             catch (JsonException)
@@ -270,6 +386,8 @@ public sealed class TwinsStep : IPipelineStep
             }
         }
 
-        _store.Write(path, JsonSerializer.SerializeToUtf8Bytes(artifact, Json));
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(artifact, Json);
+        _store.Write(path, bytes);
+        return bytes;
     }
 }

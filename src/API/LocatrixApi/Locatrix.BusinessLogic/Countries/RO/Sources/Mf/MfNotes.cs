@@ -26,7 +26,7 @@ public static class MfNotes
 
     public static readonly IReadOnlyList<string> Sections =
     [
-        "The section is that of the main activity (CAEN Rev.2 class) a firm wrote in its statement; codes whose division is in no CAEN Rev.2 section count in no section (the build report gives their number). 2025 is not included: its statements mix CAEN Rev.2 and Rev.3 codes.",
+        "The section is that of the main activity (CAEN Rev.2 class) a firm wrote in its statement; codes whose division is in no CAEN Rev.2 section count in no section (the build report gives their number). The 2025 statements mix CAEN Rev.2 and Rev.3 codes, and a code alone does not say its revision: each is read both ways, the CAEN Rev.3 reading through INS's correspondence table CAEN Rev.2 - CAEN Rev.3 (September 2026), and counts in a section only when both readings name the same CAEN Rev.2 section. Firms whose code could mean two sections (online and intermediated trade, agents, couriers, among others) count in none, so 2025 is a break in series: its sections hold fewer firms than the year's total, and most firms left out have a code that could mean trade (G) or support services (N) (the build report lists every code left out with its firms, employees and turnover).",
         "A municipality without a filing firm of a section has no value for it; counties and the country have every section.",
         Seat, Today, Types, Files, Money, Private, NoDirection,
     ];

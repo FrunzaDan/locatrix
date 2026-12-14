@@ -19,6 +19,10 @@ public sealed record GtfsTransitDefect(string Code, bool IsWarning, string What,
 /// <param name="TimeZone">The feed's <c>agency_timezone</c> (the first agency's when they differ: a defect).</param>
 /// <param name="TripsRead">Rows of <c>trips.txt</c>.</param>
 /// <param name="StopTimesRead">Rows of <c>stop_times.txt</c>.</param>
+/// <param name="Clipped">
+/// The feed's whole calendar when it is over ten years and only a window of it (<see cref="From"/>–<see cref="To"/>) was
+/// read (<see cref="GtfsCalendarSpan"/>); else null.
+/// </param>
 public sealed record GtfsTransitFeed(
     string TimeZone,
     DateOnly From,
@@ -29,7 +33,8 @@ public sealed record GtfsTransitFeed(
     IReadOnlyList<TransitTrip> Trips,
     int TripsRead,
     int StopTimesRead,
-    IReadOnlyList<GtfsTransitDefect> Defects);
+    IReadOnlyList<GtfsTransitDefect> Defects,
+    GtfsCalendarSpan? Clipped = null);
 
 /// <summary>
 /// Reads a static GTFS zip into the scheduled trips of a transit file (ADR-0074). Nothing is guessed:
@@ -102,8 +107,13 @@ public static class GtfsTransit
         return values[1] < 60 && values[2] < 60 && values[0] < 1000 ? (values[0] * 3600) + (values[1] * 60) + values[2] : null;
     }
 
-    /// <summary>Reads the feed; a missing required file or column, or a calendar over ten years, fails it (<see cref="InvalidDataException"/>).</summary>
-    public static GtfsTransitFeed Read(Stream zip)
+    /// <summary>
+    /// Reads the feed; a missing required file or column fails it (<see cref="InvalidDataException"/>). A calendar over ten
+    /// years is read for a window from the build date (<paramref name="buildTime"/> in the feed's time zone) or from its
+    /// start when that is later (<see cref="GtfsCalendarSpan"/>): trips running only outside it are left out (no date),
+    /// and <see cref="GtfsTransitFeed.Clipped"/> names the whole calendar.
+    /// </summary>
+    public static GtfsTransitFeed Read(Stream zip, DateTimeOffset buildTime)
     {
         ArgumentNullException.ThrowIfNull(zip);
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
@@ -130,7 +140,8 @@ public static class GtfsTransit
             throw new InvalidDataException("The feed has neither calendar.txt nor calendar_dates.txt rows: no service day is known.");
         }
 
-        var (from, to) = GtfsFeed.Span(calendars, exceptions);
+        var span = GtfsFeed.Span(calendars, exceptions, TransitStep.Today(buildTime, zones[0]), () => GtfsFeed.TripsPerService(archive));
+        var (from, to) = (span.From, span.To);
         var serviceIds = calendars.Select(c => c.ServiceId).Concat(exceptions.Keys).ToHashSet(StringComparer.Ordinal);
         var runs = serviceIds.ToDictionary(id => id, id => GtfsFeed.ServiceDates(id, calendars, exceptions, from, to).Count > 0, StringComparer.Ordinal);
         var frequent = GtfsFeed.Rows(archive, "frequencies.txt", isRequired: false, "trip_id").Select(r => r["trip_id"]).ToHashSet(StringComparer.Ordinal);
@@ -270,7 +281,10 @@ public static class GtfsTransit
         }
 
         defects.ReportLeftOut();
-        return Assemble(zones[0], from, to, routes, stops, calendars, exceptions, placed, tripsRead, stopTimes, defects.All);
+        return Assemble(zones[0], from, to, routes, stops, calendars, exceptions, placed, tripsRead, stopTimes, defects.All) with
+        {
+            Clipped = span.IsClipped ? span : null,
+        };
     }
 
     private static GtfsTransitFeed Assemble(

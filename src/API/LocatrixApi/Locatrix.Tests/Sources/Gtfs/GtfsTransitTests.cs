@@ -13,10 +13,13 @@ namespace Locatrix.Tests.Sources.Gtfs;
 /// </summary>
 public sealed class GtfsTransitTests
 {
+    /// <summary>The build time of these tests: within every short calendar here, so nothing is clipped or expired.</summary>
+    private static readonly DateTimeOffset BuildTime = new(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
+
     private static GtfsTransitFeed ReadIasi()
     {
         using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "gtfs-iasi-sample.zip"));
-        return GtfsTransit.Read(stream);
+        return GtfsTransit.Read(stream, BuildTime);
     }
 
     [Fact]
@@ -54,7 +57,7 @@ public sealed class GtfsTransitTests
     [Fact]
     public void Each_kind_of_defect_is_reported_and_nothing_is_guessed()
     {
-        var feed = GtfsTransit.Read(DefectFeed());
+        var feed = GtfsTransit.Read(DefectFeed(), BuildTime);
 
         // Published: A, B, C and P1 (placed at its parent station S, named after it); X has no position, S is never called at.
         Assert.Equal(
@@ -104,7 +107,7 @@ public sealed class GtfsTransitTests
             ("trips.txt", "route_id,service_id,trip_id\nM1,WK,U1\nM1,WK,U2\n"),
             ("stop_times.txt",
                 "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nU1,06:00:00,06:00:00,A,1\nU1,,,B,2\nU1,,,C,3\nU1,06:45:00,06:45:00,D,4\n" +
-                "U2,07:00:00,07:00:00,A,1\nU2,,,B,2\nU2,07:05:00,07:05:00,D,3\n")));
+                "U2,07:00:00,07:00:00,A,1\nU2,,,B,2\nU2,07:05:00,07:05:00,D,3\n")), BuildTime);
 
         Assert.Equal([21600, 22500, 23400, 24300], Assert.Single(feed.Trips).Times);
         var defect = Assert.Single(feed.Defects, d => d.Code == "transit.interpolated-unmarked");
@@ -115,11 +118,24 @@ public sealed class GtfsTransitTests
     }
 
     [Fact]
+    public void A_calendar_over_ten_years_is_drawn_for_its_window_from_the_build_date()
+    {
+        // 2026-12-13 23:30 UTC is already 2026-12-14 in Bucharest, the feed's time zone.
+        var feed = GtfsTransit.Read(GtfsFeedTests.LongCalendarFeed(), new DateTimeOffset(2026, 12, 13, 23, 30, 0, TimeSpan.Zero));
+
+        Assert.Equal((new DateOnly(2026, 12, 14), new DateOnly(2027, 6, 18)), (feed.From, feed.To));
+        Assert.Equal((new DateOnly(2024, 7, 1), new DateOnly(2080, 12, 31)), (feed.Clipped!.FeedFrom, feed.Clipped.FeedTo));
+        // LONG and SCHOOL are drawn; OLD runs only before the window: left out, no day.
+        Assert.Equal(2, feed.Trips.Count);
+        Assert.Equal(1, Assert.Single(feed.Defects, d => d.Code == "transit.trip-no-day").Count);
+    }
+
+    [Fact]
     public void A_feed_without_an_agency_time_zone_is_refused()
     {
         var zip = Zip(("agency.txt", "agency_name,agency_timezone\nX,\n"), ("stops.txt", "stop_id\n"), ("routes.txt", "route_id\n"),
             ("trips.txt", "route_id,service_id,trip_id\n"), ("stop_times.txt", "trip_id,stop_id,stop_sequence\n"));
-        Assert.Throws<InvalidDataException>(() => GtfsTransit.Read(zip));
+        Assert.Throws<InvalidDataException>(() => GtfsTransit.Read(zip, BuildTime));
     }
 
     [Theory]

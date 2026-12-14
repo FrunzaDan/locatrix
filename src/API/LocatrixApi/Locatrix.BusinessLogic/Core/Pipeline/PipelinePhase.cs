@@ -36,6 +36,9 @@ public enum PipelinePhase
     /// <summary>The scheduled trains (ADR-0051).</summary>
     Timetables,
 
+    /// <summary>Which places hold a timetable stop, from the files the timetable steps published.</summary>
+    TimetableStops,
+
     /// <summary>Country content (ADR-0063): dashboard, level words and examples, checked against the build's datasets.</summary>
     Content,
 

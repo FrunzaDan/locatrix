@@ -34,12 +34,15 @@ export class GeographyStore {
   private readonly childrenByParent = computed(() => {
     const map = new Map<string, GeoEntity[]>();
     for (const e of this.entities()) {
-      if (e.parentId) {
-        const siblings = map.get(e.parentId);
-        if (siblings) {
-          siblings.push(e);
-        } else {
-          map.set(e.parentId, [e]);
+      // The parent, and the coarser places the geography lists in memberOf (a county's region).
+      for (const parent of new Set([e.parentId, ...(e.memberOf ?? [])])) {
+        if (parent) {
+          const siblings = map.get(parent);
+          if (siblings) {
+            siblings.push(e);
+          } else {
+            map.set(parent, [e]);
+          }
         }
       }
     }

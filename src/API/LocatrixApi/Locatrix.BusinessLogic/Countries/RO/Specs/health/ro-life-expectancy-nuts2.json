@@ -166,6 +166,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts2", "atLeast": 8 }
+    ],
+    "comments": [
+      "Eurostat gives no NUTS 2 value for 1997-2003 (measured: 0 regions in those 7 years, all six indicators), while the national series continues; nothing is filled in, and coverage reports the gap."
     ]
   }
 }

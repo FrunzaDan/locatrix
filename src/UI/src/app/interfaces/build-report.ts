@@ -37,6 +37,28 @@ export interface BuildStepResult {
   readonly keptSince?: string;
   /** The last `build --changed` check of this step (ADR-0034). */
   readonly freshness?: StepFreshness;
+  /**
+   * Set when the step has many issues: the file (relative to the data folder) that lists them all, a
+   * `BuildStepIssues`; `issues` is then empty and `issueCounts` counts them by severity and code.
+   */
+  readonly issuesFile?: string;
+  /** With `issuesFile`: how many issues of each severity and code the file lists. */
+  readonly issueCounts?: readonly IssueCount[];
+}
+
+export interface IssueCount {
+  readonly severity: IssueSeverity;
+  readonly code: string;
+  readonly count: number;
+}
+
+/** `build-report/<step id>.json`: every issue of one step of a build, in the order the step reported them. */
+export interface BuildStepIssues {
+  readonly schemaVersion: number;
+  readonly id: string;
+  /** The build report's `generatedAt`: the file belongs to that report. */
+  readonly generatedAt: string;
+  readonly issues: readonly BuildIssue[];
 }
 
 export interface BuildReport {

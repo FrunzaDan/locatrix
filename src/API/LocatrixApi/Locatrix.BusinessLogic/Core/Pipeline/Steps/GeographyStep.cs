@@ -18,6 +18,11 @@ public sealed class GeographyStep(ICountryPack pack, string id) : IPipelineStep
 
     public bool Active => true;
 
+
+    /// <summary>The code hash its fingerprint records: not kept by a fingerprint.</summary>
+
+    public string? CodeHash => null;
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)

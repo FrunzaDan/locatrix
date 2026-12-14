@@ -6,6 +6,7 @@ import {
   pathSource,
   placeTwins,
   twinColors,
+  twinsPartOf,
 } from './twins';
 
 const ARTIFACT: TwinsArtifact = {
@@ -47,6 +48,40 @@ describe('placeTwins', () => {
 
   it('says a place the file does not list is missing a start value', () => {
     expect(placeTwins(ARTIFACT, 'Z')).toEqual({ kind: 'missing', basis: ARTIFACT.basis });
+  });
+
+  it('reads a part’s twins under other parents from its `others` (wave F2)', () => {
+    const part: TwinsArtifact = {
+      ...ARTIFACT,
+      parentId: 'P1',
+      places: [ARTIFACT.places[0]],
+      others: [
+        { id: 'B', values: [110, 6] },
+        { id: 'C', values: [300, 1] },
+      ],
+    };
+    const view = placeTwins(part, 'A');
+    expect(view.kind === 'twins' ? view.rows.map((r) => r.values) : []).toEqual([
+      [100, 5],
+      [110, 6],
+      [300, 1],
+    ]);
+    expect(placeTwins(part, 'B').kind).toBe('missing');
+  });
+});
+
+describe('twinsPartOf', () => {
+  const index: TwinsArtifact = {
+    ...ARTIFACT,
+    places: [],
+    parts: [{ parentId: 'P1', path: 'twins/XX/lau/P1.json', places: 2, hash: '0000abcd' }],
+  };
+
+  it('finds the part of the place’s parent; none for a whole file, no parent or a parent without a part', () => {
+    expect(twinsPartOf(index, 'P1')?.path).toBe('twins/XX/lau/P1.json');
+    expect(twinsPartOf(index, 'P2')).toBeNull();
+    expect(twinsPartOf(index, undefined)).toBeNull();
+    expect(twinsPartOf(ARTIFACT, 'P1')).toBeNull();
   });
 });
 

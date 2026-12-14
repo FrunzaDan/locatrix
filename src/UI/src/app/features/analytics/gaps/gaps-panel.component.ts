@@ -1,9 +1,11 @@
+import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
+  linkedSignal,
   input,
   output,
   untracked,
@@ -28,7 +30,7 @@ import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../../cor
 import { lowerFirst } from '../../../core/i18n/text';
 import { CATEGORICAL } from '../../../core/theme/palette';
 import { GeoLevel } from '../../../interfaces/geography';
-import { lorenzCurve, periodSpread } from '../../../shared/analytics/inequality';
+import { lorenzCurve, spreadOf } from '../../../shared/analytics/inequality';
 import {
   LineChartComponent,
   LineSeries,
@@ -46,6 +48,7 @@ import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
 import { GapsUrlState } from '../gaps-url-state';
 import { GapsCatchUp } from './gaps-catch-up.service';
 import { GapsGalleryComponent } from './gaps-gallery.component';
+import { cardTheme } from './gaps-templates';
 import { gapsLinkNotices } from './gaps-link-notices';
 import { inUnit, measureDecimals, measureValue } from './gaps-measures';
 import { gapsNotes, spreadCsv } from './gaps-report';
@@ -103,7 +106,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
     SourceChipComponent,
     ViewStateComponent,
   ],
-  providers: [GapsSelection, GapsCatchUp, GapsWeighting],
+  providers: [FORM_FIELD_DEFAULTS, GapsSelection, GapsCatchUp, GapsWeighting],
   templateUrl: './gaps-panel.component.html',
   styleUrl: './gaps-panel.component.scss',
 })
@@ -124,6 +127,7 @@ export class GapsPanelComponent {
   readonly gapfrom = input<string>();
   readonly gapchange = input<string>();
   readonly gapw = input<string>();
+  readonly gtheme = input<string>();
 
   readonly stateChange = output<PanelUrlReport<GapsUrlState>>();
 
@@ -172,6 +176,7 @@ export class GapsPanelComponent {
         gapfrom: this.gapfrom(),
         gapchange: this.gapchange(),
         gapw: this.gapw(),
+        gtheme: this.gtheme(),
       };
       const state = this.state();
       const notices = this.notices();
@@ -184,11 +189,12 @@ export class GapsPanelComponent {
 
   // ---- Values and measures ----
 
-  protected readonly periodValues = this.selection.periodValues;
+  /** Every period's measures and break (from the pipeline's file, or the loaded values), and the coverage gaps left out. */
+  private readonly rows = this.selection.rows;
   private readonly valuesAt = this.selection.valuesAt;
   /** Each place once, as published (the CSV's columns). */
   private readonly placeSpreads = computed(() =>
-    this.periodValues().map((p) => periodSpread(p.period, p.values, this.basis())),
+    this.rows().rows.map((r) => spreadOf(r.summary, this.basis())),
   );
 
   // ---- Weight by population (wave 22, gaps-weighting.service.ts) ----
@@ -231,7 +237,7 @@ export class GapsPanelComponent {
       return [];
     }
     // A break in the indicator's series breaks the measure's line there, with the flag's words (ADR-0080 idea 3).
-    const breaks = new Map(this.periodValues().map((p) => [p.period, p.breakFlag]));
+    const breaks = new Map(this.rows().rows.map((r) => [r.summary.period, r.breakFlag]));
     const points = this.spreads().flatMap((s) => {
       const value = measureValue(s, m);
       return value === null
@@ -302,8 +308,12 @@ export class GapsPanelComponent {
       levelNoun: this.levelNoun(),
       indicator: this.option()?.indicator,
       basis: this.basis(),
-      periods: this.periodValues(),
+      periods: this.rows().rows.map((r) => ({
+        period: r.summary.period,
+        seriesBreak: r.seriesBreak,
+      })),
       spreads: this.spreads(),
+      gaps: this.rows().gaps,
       levelCount: (n) => this.levelCount(n),
       weighting: this.weighting.notesInput(),
     }),
@@ -348,11 +358,14 @@ export class GapsPanelComponent {
     from: this.catchActive() ? this.from() : null,
     change: this.catchActive() ? this.change() : null,
     weighted: this.weightActive(),
+    theme: this.theme(),
   }));
 
   protected readonly loading = computed(
     () =>
       this.selection.outline.isLoading() ||
+      this.selection.seriesIndex.isLoading() ||
+      this.selection.seriesArtifact.isLoading() ||
       this.selection.index.isLoading() ||
       this.selection.links.isLoading() ||
       this.selection.controlOutline.isLoading() ||
@@ -368,6 +381,8 @@ export class GapsPanelComponent {
       !!this.catalog.catalog() &&
       this.geography.entities().length > 0 &&
       (!id || settledFor(id, this.selection.outline, this.selection.index)) &&
+      !this.selection.seriesIndex.isLoading() &&
+      !this.selection.seriesArtifact.isLoading() &&
       !this.weighting.loading()
     );
   });
@@ -399,6 +414,16 @@ export class GapsPanelComponent {
       (l) => this.catalog.levelPlural(l),
     ),
   );
+  /** The gallery's theme filter: the link's, kept only while some example has the theme (an unknown one is ignored). */
+  private readonly themeInput = linkedSignal<string | null>(() => this.gtheme() ?? null);
+  protected readonly theme = computed(() => {
+    const id = this.themeInput();
+    return id && this.cards().some((c) => cardTheme(c) === id) ? id : null;
+  });
+  protected setTheme(id: string | null): void {
+    this.themeInput.set(id);
+  }
+
   /** The example the view is (also from a shared link); its question and what to look for show under the controls. */
   protected readonly activeTemplate = computed(() =>
     matchingGapsTemplate(this.examples(), this.state()),

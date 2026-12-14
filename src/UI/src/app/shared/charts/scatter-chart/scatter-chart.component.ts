@@ -1,3 +1,4 @@
+import { ECHARTS_PROVIDER } from '../../../core/config/echarts-provider';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -67,6 +68,7 @@ export interface AxisSpec {
 @Component({
   selector: 'lx-scatter-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [ECHARTS_PROVIDER],
   imports: [NgxEchartsDirective],
   templateUrl: './scatter-chart.component.html',
   styleUrl: './scatter-chart.component.scss',

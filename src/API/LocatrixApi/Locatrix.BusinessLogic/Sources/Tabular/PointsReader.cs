@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Formats;
 using Locatrix.BusinessLogic.Core.Text;
 
@@ -57,7 +58,7 @@ public static class PointsReader
             }
 
             var cells = header.Select((h, i) => (h, record[i])).DistinctBy(c => c.h).ToDictionary(c => c.h, c => (string?)c.Item2, StringComparer.Ordinal);
-            rows.Add(new PointsRow(index, Number(cells[format.Longitude!]), Number(cells[format.Latitude!]), cells));
+            rows.Add(new PointsRow(index, Number(cells[format.Longitude!], format), Number(cells[format.Latitude!], format), cells));
         }
 
         return rows;
@@ -113,8 +114,37 @@ public static class PointsReader
             return (null, null, "no Point geometry");
         }
 
-        return (Number(c[0].GetRawText()), Number(c[1].GetRawText()), null);
+        return (Number(c[0].GetRawText(), null), Number(c[1].GetRawText(), null), null);
     }
 
-    private static double? Number(string? text) => Numbers.TryParseFinite(text?.Trim(), out var value) ? value : null;
+    /// <summary>
+    /// A cell as a number, or null when it is not one. Without <see cref="PointsFormatSpecFile.DecimalSeparator"/> and
+    /// <see cref="PointsFormatSpecFile.ThousandsSeparator"/> (or without a format: GeoJSON's JSON numbers) it is read as
+    /// <see cref="Numbers.TryParseFinite(string?, out double)"/> reads it ("12.5", "1e3"). With either, it must be digits
+    /// with an optional sign, groups of three after the first one to three digits when it has separators, and decimals
+    /// after the decimal mark ("1.234,5", "44,4268", "20,599"); "12,34" with ',' for thousands, or "1e3", is not a number.
+    /// </summary>
+    public static double? Number(string? text, PointsFormatSpecFile? format)
+    {
+        var trimmed = text?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+        {
+            return null;
+        }
+
+        if (format is not { DecimalSeparator: not null } and not { ThousandsSeparator: not null })
+        {
+            return Numbers.TryParseFinite(trimmed, out var plain) ? plain : null;
+        }
+
+        var (point, thousands) = (format.DecimalSeparator ?? ".", format.ThousandsSeparator);
+        var grouped = thousands is null ? "" : $@"\d{{1,3}}(?:{Regex.Escape(thousands)}\d{{3}})+|";
+        if (!Regex.IsMatch(trimmed, $@"^[+-]?(?:{grouped}\d+)(?:{Regex.Escape(point)}\d+)?$", RegexOptions.CultureInvariant))
+        {
+            return null;
+        }
+
+        var invariant = (thousands is null ? trimmed : trimmed.Replace(thousands, "", StringComparison.Ordinal)).Replace(point, ".", StringComparison.Ordinal);
+        return Numbers.TryParseFinite(invariant, out var value) ? value : null;
+    }
 }

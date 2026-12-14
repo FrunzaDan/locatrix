@@ -15,11 +15,14 @@ import { changeModes, offeredMeasures } from './gaps-measures';
  * gallery and the one the current view is. Pure functions over `ContentStore.gapsTemplates`.
  */
 
+/** The keys an example sets: not `gtheme`, the gallery's own filter, which an example keeps as it is. */
+export type ExampleParams = Record<Exclude<keyof GapsQuery, 'gtheme'>, string | null>;
+
 /**
  * The query parameters an example sets: all of the tab's keys (a key it leaves out is cleared: the tab's default). An
  * example is unweighted (each place once): it clears `gapw` (wave 22).
  */
-export function gapsTemplateParams(template: GapsTemplate): Record<keyof GapsQuery, string | null> {
+export function gapsTemplateParams(template: GapsTemplate): ExampleParams {
   const catchUp = !!template.catchUp;
   return {
     gapind: indicatorKey(template.indicator),
@@ -89,13 +92,40 @@ export function matchingGapsTemplate(
 /** A card of the gallery: the example, its link and the words around its title. */
 export interface GapsCard {
   readonly template: GapsTemplate;
-  readonly params: Record<keyof GapsQuery, string | null>;
+  readonly params: ExampleParams;
   readonly themeLabel: string;
   readonly themeIcon: IconName;
   /** The indicator's name in the catalog. */
   readonly indicatorName: string;
   /** The level's plural ("Counties"). */
   readonly levelLabel: string;
+}
+
+/** The theme (catalog category id) a card is filtered by; examples without one are "other". */
+export function cardTheme(card: Pick<GapsCard, 'template'>): string {
+  return card.template.theme ?? 'other';
+}
+
+/** The theme chips of a gallery: each category the examples use, once, in the examples' order, with its count. */
+export function gapsThemes(
+  cards: readonly GapsCard[],
+): { id: string; label: string; icon: IconName; count: number }[] {
+  const themes = new Map<string, { id: string; label: string; icon: IconName; count: number }>();
+  for (const card of cards) {
+    const id = cardTheme(card);
+    const known = themes.get(id);
+    if (known) {
+      known.count++;
+    } else {
+      themes.set(id, { id, label: card.themeLabel, icon: card.themeIcon, count: 1 });
+    }
+  }
+  return [...themes.values()];
+}
+
+/** The cards of one theme; every card for null. */
+export function cardsOfTheme(cards: readonly GapsCard[], theme: string | null): GapsCard[] {
+  return theme === null ? [...cards] : cards.filter((c) => cardTheme(c) === theme);
 }
 
 /** The gallery's cards, in the examples' order. */

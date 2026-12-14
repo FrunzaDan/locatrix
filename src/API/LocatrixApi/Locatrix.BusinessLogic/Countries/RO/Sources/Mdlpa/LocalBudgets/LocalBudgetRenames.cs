@@ -13,7 +13,7 @@ public sealed record BudgetRename(string OldName, string Siruta, string Act, str
 /// Old UAT names in MDLPA's 1999–2013 budget tables that differ from today's SIRUTA names because the UAT was renamed,
 /// each row cited to the law that renamed it (checked on legislatie.just.ro 2026-12-03). Only renames with a cited act are
 /// listed: misspellings, abbreviations and short forms of today's names (e.g. "NEGRESTI" for Negrești-Oaș) are not renames
-/// and stay reported as unmatched. A row is used only when its name matches no UAT of today, and only within the county of
+/// (a few misspellings are listed in <see cref="LocalBudgetSpellings"/>; the rest stay reported as unmatched). A row is used only when its name matches no UAT of today, and only within the county of
 /// the target UAT; every use is reported (info <c>geo.renamed</c>).
 /// </summary>
 public static class LocalBudgetRenames

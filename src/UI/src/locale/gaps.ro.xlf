@@ -965,5 +965,23 @@
         <target>Populația nu a putut fi încărcată: măsurile numără fiecare loc o singură dată.</target>
       </segment>
     </unit>
+    <unit id="gaps.gallery.themesAria">
+      <notes>
+        <note category="description">Accessible name of the theme filter of the Gaps example questions</note>
+      </notes>
+      <segment>
+        <source>Themes</source>
+        <target>Teme</target>
+      </segment>
+    </unit>
+    <unit id="gaps.gallery.allThemes">
+      <notes>
+        <note category="description">Theme filter chip of the Gaps examples that shows every theme</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Toate</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

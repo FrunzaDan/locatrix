@@ -144,6 +144,9 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "comments": [
+      "INS's 2020 private dwelling stock of four counties differs from the sum of their localities by 2-19 dwellings (RO114: 206180 against 206161); published as INS gives it, so sumsTo reports it."
     ]
   }
 }

@@ -57,13 +57,14 @@ public sealed class OverlayPublisher(IArtifactStore store, IReadOnlyList<SourceI
             CatalogProvenance.Of(draft.SourceUrls, draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition, draft.Notes),
             tiles,
             draft.Licence,
-            draft.Time);
+            draft.Time,
+            ByteSize: bytes.LongLength);
     }
 
     /// <summary>Writes the tile archive next to the GeoJSON; its size goes to the report, a warning above <see cref="OverlayTiling.WarnBytes"/>.</summary>
     private OverlayTiles WriteTiles(OverlayDraft draft, OverlayTileSpec spec, byte[] archive, IssueLog issues)
     {
-        var tiles = new OverlayTiles($"overlays/{draft.Id}/tiles.pmtiles", OverlayTiling.LayerName(draft), spec.MinZoom, spec.MaxZoom);
+        var tiles = new OverlayTiles($"overlays/{draft.Id}/tiles.pmtiles", OverlayTiling.LayerName(draft), spec.MinZoom, spec.MaxZoom, archive.LongLength);
         store.Write(tiles.Path, archive);
         issues.Info("overlay.tiles", $"Vector tiles, zoom {spec.MinZoom}–{spec.MaxZoom}: {archive.Length / 1024} KB.");
         if (archive.Length > OverlayTiling.WarnBytes)

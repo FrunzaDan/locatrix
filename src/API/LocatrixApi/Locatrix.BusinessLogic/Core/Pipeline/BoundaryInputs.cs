@@ -13,7 +13,10 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// Decides whether a boundary level must be rebuilt (ADR-0034). Its files are made from three things: the pipeline's code,
 /// the geography reference and the source files the level's builder read. Their hash is recorded with the step; when the
 /// next build finds the same hash (the source files checked in the raw cache, without downloading) and the published
-/// files are still there, it keeps them and says so instead of spending the time on the polygons and tiles again.
+/// files are still there, it keeps them and says so instead of spending the time on the polygons and tiles again. Since
+/// the ADR-0038 amendment of 2026-12-14 the level's files (GeoJSON, tiles, bounds) are recorded with their SHA-256 like
+/// every other step's and re-hashed when kept: a file cut short, edited or deleted rebuilds the level, and its dependents
+/// follow the published bytes (<see cref="PublishedVersion"/>), not the inputs, so a level rebuilt into the same files keeps them.
 /// </summary>
 public static class BoundaryInputs
 {
@@ -68,46 +71,78 @@ public static class BoundaryInputs
     }
 
     /// <summary>
-    /// The runner's one call: the step to report when <paramref name="level"/> is unchanged (its published files, as the
-    /// previous catalog lists them, are then kept by the runner's usual fallback), or null when it must be built.
+    /// The files a level published, as the previous catalog lists them: its GeoJSON, and its tiles and bounds file when it
+    /// has tiles; none when the catalog does not list the level.
+    /// </summary>
+    public static IReadOnlyList<string> PublishedFiles(CountryInfo? previousCountry, string level)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        var tiles = previousCountry?.BoundaryTiles?.GetValueOrDefault(level);
+        return previousCountry?.Boundaries.GetValueOrDefault(level) is { } file
+            ? [file, .. tiles is null ? [] : new[] { tiles.Path, tiles.BoundsPath }]
+            : [];
+    }
+
+    /// <summary>
+    /// The runner's one call: whether <paramref name="level"/> is kept (the step to report; its published files, as the
+    /// previous catalog lists them, are then kept by the step's usual fallback) or must be built, and why.
     /// </summary>
     /// <param name="previous">The level's step in the previous build report.</param>
     /// <param name="forced">The level's step id was named in <c>--only</c>.</param>
     /// <param name="keepByRequest">The level's step id was named in <c>--keep</c> (ADR-0071): kept whatever changed when it can be.</param>
-    public static Task<BuildStepResult?> UnchangedAsync(
+    /// <param name="hasher">Re-hashes the level's published files (ADR-0038, 2026-12-14 amendment); null skips that check.</param>
+    public static Task<KeepDecision> UnchangedAsync(
         BuildStepResult? previous, bool forced, GeographyReference geography, string level, CountryInfo? previousCountry,
-        IRawStore raw, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct, bool keepByRequest = false)
+        IRawStore raw, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct, bool keepByRequest = false,
+        PartHasher? hasher = null)
     {
-        ArgumentNullException.ThrowIfNull(level);
-        var tiles = previousCountry?.BoundaryTiles?.GetValueOrDefault(level);
-        string[] published = previousCountry?.Boundaries.GetValueOrDefault(level) is { } file
-            ? [file, .. tiles is null ? [] : new[] { tiles.Path, tiles.BoundsPath }]
-            : [];
-        if (keepByRequest && StepFingerprint.KeepByRequest(previous, published, exists, buildTime).Kept is { } kept)
+        var published = PublishedFiles(previousCountry, level);
+        if (keepByRequest && StepFingerprint.KeepByRequest(previous, published, exists, buildTime) is { Kept: not null } kept)
         {
-            return Task.FromResult<BuildStepResult?>(kept);
+            return Task.FromResult(kept);
         }
 
-        return UnchangedAsync(previous, forced, CodeVersion, GeographyHash(geography), raw, published, exists, buildTime, ct);
+        return UnchangedAsync(previous, forced, CodeVersion, GeographyHash(geography), raw, published, exists, buildTime, ct, hasher);
     }
 
     /// <summary>
-    /// The step to report when the level is unchanged, or null when it must be built: forced, never built cleanly with
-    /// recorded inputs and their source file list (no <c>build-inputs.json</c> entry: ADR-0038 amendment), a published
-    /// file missing, a source file no longer cached (or <c>--refresh</c>) or changed, or a different code or geography.
+    /// Whether the level is kept, or must be built and why: forced, never built cleanly with recorded inputs and their
+    /// source file list (no <c>build-inputs.json</c> entry: ADR-0038 amendment), a published file missing, a source file
+    /// no longer cached (or <c>--refresh</c>) or changed, a different code or geography, and (2026-12-14 amendment) a
+    /// published file whose bytes are not those recorded (<see cref="StepInputs.Outputs"/>): cut short, edited or gone.
+    /// The changed files are named (<see cref="KeepDecision.Damaged"/>) for the step to delete before it builds.
     /// </summary>
     /// <param name="publishedFiles">The level's files the catalog lists (GeoJSON, tiles, bounds); all must exist.</param>
-    public static async Task<BuildStepResult?> UnchangedAsync(
+    /// <param name="hasher">
+    /// Re-hashes the files recorded with the level's step (null skips the check). A step recorded before the amendment has
+    /// none: the listed files are hashed as they are and recorded with the kept step, so the next build checks them.
+    /// </param>
+    public static async Task<KeepDecision> UnchangedAsync(
         BuildStepResult? previous, bool forced, string codeVersion, string geographyHash, IRawStore raw,
-        IReadOnlyList<string> publishedFiles, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct)
+        IReadOnlyList<string> publishedFiles, Func<string, bool> exists, DateTimeOffset buildTime, CancellationToken ct,
+        PartHasher? hasher = null)
     {
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(publishedFiles);
         ArgumentNullException.ThrowIfNull(exists);
-        if (forced || previous?.Inputs is not { Files: { } files } inputs || previous.Status is not (DatasetStatus.Published or DatasetStatus.Partial)
-            || publishedFiles.Count == 0 || !publishedFiles.All(exists))
+        if (forced)
         {
-            return null;
+            return new KeepDecision(null, "asked for");
+        }
+
+        if (previous?.Inputs is not { Files: { } files } inputs || previous.Status is not (DatasetStatus.Published or DatasetStatus.Partial))
+        {
+            return new KeepDecision(null, previous is null ? "not built before" : "no clean build with its inputs recorded");
+        }
+
+        if (publishedFiles.Count == 0)
+        {
+            return new KeepDecision(null, "no published files listed");
+        }
+
+        if (publishedFiles.FirstOrDefault(f => !exists(f)) is { } missing)
+        {
+            return new KeepDecision(null, $"published file missing: {missing}");
         }
 
         foreach (var file in files)
@@ -115,19 +150,62 @@ public static class BoundaryInputs
             var cached = await raw.TryGetCachedAsync(file.Source, file.Url, file.Body, ct);
             if (cached is null || cached.Sha256 != file.Sha256)
             {
-                return null;
+                return new KeepDecision(null, cached is null ? $"source file not in the raw cache (or --refresh): {file.Url}" : $"source file changed: {file.Url}");
             }
         }
 
         if (Hash(codeVersion, geographyHash, files) != inputs.Hash)
         {
-            return null;
+            return new KeepDecision(null, "code or geography changed");
         }
 
-        var issues = previous.Issues.Where(i => i.Code != IssueCodes.BuildUnchanged).ToList();
+        var outputs = inputs.Outputs;
+        if (hasher is not null)
+        {
+            if (outputs is null)
+            {
+                outputs = hasher.Hash(publishedFiles, ct);
+            }
+            else if (hasher.Problem(outputs, ct) is { } problem)
+            {
+                return KeepDecision.PartChanged(problem);
+            }
+        }
+
+        var issues = previous.Issues.Where(i => i.Code is not (IssueCodes.BuildUnchanged or PartHasher.ChangedCode)).ToList();
         issues.Add(new BuildIssue(IssueSeverity.Info, IssueCodes.BuildUnchanged,
             string.Create(CultureInfo.InvariantCulture, $"Unchanged since {inputs.BuiltAt.UtcDateTime:yyyy-MM-dd HH:mm} UTC (same code, geography and {files.Count} source file(s)): ") +
             $"the published files are kept. --only {previous.Id} or --refresh rebuilds them."));
-        return previous with { StartedAt = buildTime, DurationMs = 0, Issues = issues, KeptSince = inputs.BuiltAt };
+        var kept = previous with
+        {
+            StartedAt = buildTime,
+            DurationMs = 0,
+            Issues = issues,
+            KeptSince = inputs.BuiltAt,
+            Inputs = ReferenceEquals(outputs, inputs.Outputs) ? inputs : inputs with { Outputs = outputs },
+        };
+        return new KeepDecision(kept, "kept (unchanged)");
+    }
+
+    /// <summary>
+    /// The version of a level's published files that its dependents (place files, clusters) record (ADR-0038, 2026-12-14
+    /// amendment): SHA-256 of every file the level's step recorded with its SHA-256, so a level rebuilt into the same bytes
+    /// keeps them, and changed bytes run them. Null when the step recorded none (failed, or not run this build): the
+    /// dependents then run.
+    /// </summary>
+    public static string? PublishedVersion(BuildStepResult? step)
+    {
+        if (step?.Inputs?.Outputs is not { Count: > 0 } outputs)
+        {
+            return null;
+        }
+
+        var text = new StringBuilder();
+        foreach (var file in outputs.OrderBy(f => f.Path, StringComparer.Ordinal))
+        {
+            text.Append(file.Path).Append('\t').Append(file.Sha256).Append('\n');
+        }
+
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 }

@@ -19,6 +19,12 @@ public static class VectorTiler
 {
     public const int DefaultBuffer = 64;
 
+    /// <summary>
+    /// A coverage polygon whose envelope is under this many tile units both ways (8 of 4096: about one pixel on a
+    /// 512-pixel tile) is written as one point per zoom, so no place vanishes from the low zooms (wave F3).
+    /// </summary>
+    public const double DotUnits = 8;
+
     /// <returns>Uncompressed MVT bytes by (z, x, y), only for tiles with at least one feature.</returns>
     public static Dictionary<(int Z, int X, int Y), byte[]> Tile(
         IReadOnlyList<VectorFeature> features, string layerName, int minZoom, int maxZoom,
@@ -95,8 +101,8 @@ public static class VectorTiler
     /// into one MVT layer per tile. Unlike <see cref="Tile"/>, each zoom simplifies the whole coverage at once with
     /// <see cref="CoverageSimplifier"/>, so a border shared by two neighbours stays one line: no gaps or slivers open
     /// between them. Each zoom is simplified from the next finer one (finest first), so a coarser zoom never shows a
-    /// vertex the finer one dropped. No polygon is removed by the simplification; one smaller than a tile unit can
-    /// still collapse when the encoder rounds it. Features keep their input order inside every tile.
+    /// vertex the finer one dropped. A polygon about a pixel across or less is written as a point (<see cref="DotUnits"/>),
+    /// so no place disappears from a coarse zoom. Features keep their input order inside every tile.
     /// </summary>
     /// <param name="features">Polygons or multipolygons in longitude/latitude that form a coverage.</param>
     /// <param name="toleranceUnits">Simplification tolerance at every zoom, in that zoom's tile units.</param>
@@ -148,6 +154,16 @@ public static class VectorTiler
                 }
 
                 var properties = features[i].Properties;
+                var unit = 1.0 / ((double)(1L << z) * extent);
+                if (geometry.EnvelopeInternal.Width < DotUnits * unit && geometry.EnvelopeInternal.Height < DotUnits * unit)
+                {
+                    // About a pixel or less across (and the encoder may round it away): a point, so the place stays on the map.
+                    var inside = geometry.InteriorPoint;
+                    var (dx, dy) = TileOf(inside.X, inside.Y, z);
+                    Add(tiles, dx, dy, ToTile(inside, z, dx, dy, extent), properties);
+                    continue;
+                }
+
                 var (level, sx, sy) = SmallestTileHolding(geometry.EnvelopeInternal, z);
                 Clip(geometry, level, sx, sy, z, margin, (tx, ty, piece) =>
                     Add(tiles, tx, ty, ToTile(piece, z, tx, ty, extent), properties));

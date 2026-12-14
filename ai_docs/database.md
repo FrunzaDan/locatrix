@@ -19,9 +19,14 @@ version and SHA-256; `tools/data/pack.sh`, `fetch.sh`). PostgreSQL + PostGIS arr
 - `overlays/<id>/features.geojson` (declared properties only) and `tiles.pmtiles` (Range requests; warns over 10 MB).
   A large point overlay: latest year in GeoJSON, every year in PMTiles (ADR-0045).
 - Also: `places/` ([place-files](place-files.md)), `checks.json` ([two-source-checks](two-source-checks.md)),
-  `links.json`, `twins/`, `content/`, `representation/<CC>.json`, `timetables/<CC>.json`, `transit/<CC>/`,
-  `search/<CC>/features.json`, `logos/<hash>.<ext>` (publishers' images, ADR-0085), `changelog.json` (ADR-0034), `build-report.json`, `build-inputs.json` (ADR-0038,
-  fingerprint inputs; never read by the app).
+  `links.json`, `gaps/<CC>/` (Gaps measures per period, per-year datasets; `?v=<hash>`), `twins/`, `content/`, `representation/<CC>.json`, `timetables/<CC>.json`, `transit/<CC>/`,
+  `timetable-stops/<CC>.json` (catalog `countries[].timetableStops`: per level, places with a rail station or city
+  transit stop and how many),
+  `search/<CC>/features.json`, `logos/<hash>.<ext>` (publishers' images, ADR-0085), `changelog.json` (ADR-0034; an entry renamed since carries
+  `formerId`, an unknown id is warned `changelog.id-unknown`), `build-report.json` (a step with more than 10 issues
+  keeps `issueCounts` and `issuesFile`; its list is `build-report/<id>.json`, opened on demand by Data operations),
+  `build-inputs.json` (ADR-0038, fingerprint inputs; never read by the app).
+- Overlay entries carry `byteSize` (GeoJSON) and `tiles.byteSize` (uncompressed, measured at publish).
 - `licence` (ADR-0018) on a dataset or overlay: its own licence (ODbL for OSM-derived data); absent = each source's.
 - Credits (ADR-0025): every data file carries `attribution`, `licence?`, `sources`, `contents`, `disclaimer` before
   the data (`PublishedCredits`, part of the version hash); PMTiles carry `attribution` in their metadata.

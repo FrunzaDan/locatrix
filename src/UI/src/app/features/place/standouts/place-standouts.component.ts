@@ -30,6 +30,8 @@ import {
 } from '../../../shared/analytics/standouts';
 import {
   controlName,
+  rankText,
+  rankWording,
   signedZ,
   STANDOUT_CAUTION,
   STANDOUT_COVERAGE,
@@ -62,6 +64,9 @@ interface StandoutRow {
   readonly flag: ValueFlag | null;
   readonly rank: string;
   readonly expectedRank: string;
+  /** The labels of the two numbers: the share of places done better than, or the value percentile. */
+  readonly rankLabel: string;
+  readonly expectedLabel: string;
   readonly z: string;
   readonly side: string;
   readonly color: string;
@@ -164,8 +169,10 @@ export class PlaceStandoutsComponent {
           : '–',
         flagCode: own?.flag ?? null,
         flag: own?.flag && option ? valueFlag(option.dataset, own.flag) : null,
-        rank: formatNumber(s.rank, 1),
-        expectedRank: formatNumber(s.expectedRank, 1),
+        rank: rankText(s.rank, direction),
+        expectedRank: rankText(s.expectedRank, direction),
+        rankLabel: rankWording(direction).rankLabel,
+        expectedLabel: rankWording(direction).expectedLabel,
         z: signedZ(s.z),
         side: standoutSideText(cls?.sense ?? 'neutral'),
         color: themedColor(cls?.color ?? '', theme),

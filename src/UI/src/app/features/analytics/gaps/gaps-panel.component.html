@@ -1,5 +1,10 @@
 @if (cards().length > 0) {
-  <lx-gaps-gallery [cards]="cards()" [activeId]="activeTemplate()?.id ?? null" />
+  <lx-gaps-gallery
+    [cards]="cards()"
+    [activeId]="activeTemplate()?.id ?? null"
+    [theme]="theme()"
+    (themeChange)="setTheme($event)"
+  />
 }
 
 <div class="controls">

@@ -1,3 +1,4 @@
+import { FORM_FIELD_DEFAULTS } from '../../../../core/config/form-field-defaults';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -74,7 +75,7 @@ interface CellView {
     SourceChipComponent,
     ViewStateComponent,
   ],
-  providers: [MatrixModel],
+  providers: [FORM_FIELD_DEFAULTS, MatrixModel],
   templateUrl: './matrix-panel.component.html',
   styleUrl: './matrix-panel.component.scss',
 })
