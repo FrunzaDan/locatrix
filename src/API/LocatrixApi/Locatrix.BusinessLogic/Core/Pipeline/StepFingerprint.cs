@@ -79,6 +79,21 @@ public static class StepFingerprint
     /// <summary>SHA-256 of the spec file that defines <paramref name="datasetId"/> (ADR-0031), or null for a bespoke builder.</summary>
     public static string? SpecHash(string datasetId) => SpecHashes.Value.GetValueOrDefault(datasetId);
 
+    private static readonly System.Text.Json.JsonSerializerOptions DefinitionJson = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    /// <summary>
+    /// The part a published dataset adds to the fingerprint of a step that reads it: its version and status, and a hash
+    /// of its indicator definitions. The version follows the observations only, so without the definitions a changed
+    /// direction, sensitivity or kind in a spec (the ranks, colours and stand-outs built from it) would keep the
+    /// reading step's old files (2026-12-15: <c>ro-infant-mortality-uat</c> gained lower-is-better, places kept).
+    /// </summary>
+    public static string DatasetPart(DatasetInfo dataset)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        var definitions = System.Text.Json.JsonSerializer.Serialize(dataset.Indicators, DefinitionJson);
+        return $"{dataset.Version} {dataset.Status} {Sha256(definitions)[..16]}";
+    }
+
     /// <summary>The geography part (the same hash as the boundaries', <see cref="BoundaryInputs.GeographyHash"/>).</summary>
     public static string GeographyHash(GeographyReference geography) => BoundaryInputs.GeographyHash(geography);
 

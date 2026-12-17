@@ -107,7 +107,7 @@ public sealed class ChecksStep : IPipelineStep, IInputCheckedStep
         {
             Spec = _specHash,
             Datasets = InputDatasetIds.ToDictionary(
-                id => id, id => datasets.FirstOrDefault(d => d.Id == id) is { } d ? $"{d.Version} {d.Status}" : "-", StringComparer.Ordinal),
+                id => id, id => datasets.FirstOrDefault(d => d.Id == id) is { } d ? StepFingerprint.DatasetPart(d) : "-", StringComparer.Ordinal),
         };
     }
 

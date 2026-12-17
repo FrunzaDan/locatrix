@@ -353,8 +353,12 @@
           "type": "integer"
         },
         "percentile": {
-          "description": "Share of those peers that rank below this place, 0–100, one decimal: (of − rank) ÷ (of − 1) × 100; null when fewer than two peers or no rank.",
+          "description": "Share of the other peers strictly worse (or lower) than this place, 0–100, one decimal: (of − rank − tied) ÷ (of − 1) × 100, so peers with the same value count as neither; null when fewer than two peers or no rank.",
           "type": "number"
+        },
+        "tied": {
+          "description": "Number of other peers with the same value in that period; null when none or no rank.",
+          "type": "integer"
         },
         "bandRank": {
           "description": "Rank among the peers in the same population band, as Rank; null without a band.",

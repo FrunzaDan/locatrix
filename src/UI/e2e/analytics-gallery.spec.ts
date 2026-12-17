@@ -156,20 +156,21 @@ test('keeps the chart while the next case loads, then moves the dots (none under
   await step();
   const chart = panel.locator('lx-scatter-chart canvas').first();
   await expect(chart).toBeVisible();
-  // The same chart element survives the step: it is not re-created, so ECharts can move each place's dot.
-  await panel.locator('lx-scatter-chart').evaluate((el) => {
-    (el as HTMLElement).dataset['kept'] = 'yes';
-  });
+  // The same ECharts chart survives the steps: not re-created, so ECharts moves each place's dot to its new position
+  // (the move's settings, MOVE_MS and the dot limit, are checked in scatter-chart.component.spec.ts). Checked by the
+  // chart's instance id, not by pictures of the move: under the software renderer a frame of thousands of dots takes
+  // hundreds of milliseconds, so a screenshot "during" the 700 ms move often came after it (6 of 7 runs failed).
+  const instance = () =>
+    panel
+      .locator('lx-scatter-chart [_echarts_instance_]')
+      .first()
+      .getAttribute('_echarts_instance_');
+  const id = await instance();
+  expect(id).toBeTruthy();
   await step();
-  await expect(panel.locator('lx-scatter-chart')).toHaveAttribute('data-kept', 'yes');
-  // Mid-move the canvas differs from where the dots come to rest.
+  await step();
+  expect(await instance(), 'the same chart moves the dots after a step').toBe(id);
   const box = panel.locator('lx-scatter-chart');
-  await page.waitForTimeout(1_200);
-  await step();
-  const during = await box.screenshot();
-  await page.waitForTimeout(1_500);
-  const after = await box.screenshot();
-  expect(during.equals(after), 'the dots move after a step').toBe(false);
 
   // Under reduced motion the chart jumps to the new case at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });

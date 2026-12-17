@@ -17,8 +17,8 @@ export interface LayerGroup {
 }
 
 /**
- * Which indicators God's Eye maps: the fill layer (`layer=`, the first published indicator by default, `none` for the
- * basemap only) and the second indicator of a bivariate map (`compare=`).
+ * Which indicators God's Eye maps: the fill layer (`layer=`; none, the basemap only, by default and for `none`; owner
+ * 2026-12-16) and the second indicator of a bivariate map (`compare=`).
  */
 @Injectable()
 export class GodsEyeLayerChoice {
@@ -50,7 +50,7 @@ export class GodsEyeLayerChoice {
     return [...groups.values()];
   });
 
-  /** Indicator on the map, or null for the basemap only. Defaults to the first published indicator. */
+  /** Indicator on the map, or null for the basemap only (the default, and what an unknown layer falls back to). */
   readonly layerKey = linkedSignal({
     source: () => ({
       link: { layer: this.link.query.layer() },
@@ -58,10 +58,10 @@ export class GodsEyeLayerChoice {
     }),
     computation: this.link.writes.follow<{ layer: string | undefined }, string[], string | null>(
       ({ layer: requested }, keys) => {
-        if (requested === NO_LAYER) {
+        if (!requested || requested === NO_LAYER) {
           return null;
         }
-        return requested && keys.includes(requested) ? requested : (keys[0] ?? null);
+        return keys.includes(requested) ? requested : null;
       },
     ),
   });

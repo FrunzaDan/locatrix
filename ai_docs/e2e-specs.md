@@ -32,5 +32,8 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 
 ## Gotchas
 
-- The full desktop suite is ~10 min (target 8 min not met); slowest: timetable, place-page, dark-mode, live, nearby.
-- Under full parallel load long axe runs on big pages can pass 60 s; they pass alone.
+- Full desktop suite 2026-12-15: 666 s, nothing else running (871 s before the axe change, [e2e-tests](e2e-tests.md));
+  slowest files: place-page, scenes, layout-overflow (fixed 1.5 s per page), place-sections, timetable, gods-eye.
+- `analytics-gallery` "moves the dots" (timing project) checks that a step keeps the same ECharts chart (its
+  `_echarts_instance_` id), not pictures of the move: under SwiftShader a frame of thousands of dots takes 300–900 ms,
+  so the old screenshot "during" the 700 ms move failed 6 of 7 runs. The move's settings are unit-tested; 10/10 green.

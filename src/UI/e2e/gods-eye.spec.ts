@@ -104,10 +104,10 @@ test('maps an indicator from the dossier and restores the whole state from the U
     .toBe('ro-registered-unemployment/unemployment_rate');
 
   const view = '23.5899,46.7697,9.5';
-  await page.goto(`gods-eye?layer=none&basemap=detailed&opacity=0.5&borders=0&view=${view}`);
+  await page.goto(`gods-eye?layer=none&basemap=light&opacity=0.5&borders=0&view=${view}`);
   await mapReady(page);
   await expect(page.locator('lx-map-legend')).toHaveCount(0);
-  await expect.poll(() => param(page, 'basemap')).toBe('detailed');
+  await expect.poll(() => param(page, 'basemap')).toBe('light');
   expect(param(page, 'view')).toBe(view);
   expect(param(page, 'borders')).toBe('0');
 });
@@ -183,13 +183,14 @@ test.describe('with network access (E2E_NETWORK=1)', () => {
 test('the fill starts at 20 % opacity on a 10–100 % slider; a link’s own opacity is kept (UX wave)', async ({
   page,
 }) => {
-  await page.goto('gods-eye');
+  // The slider comes with a fill; God's Eye opens with none (owner, 2026-12-16).
+  await page.goto(`gods-eye?layer=${SCHOOLS}`);
   await mapReady(page);
   const slider = page.locator('#gods-eye-opacity');
   await expect(slider).toHaveValue('0.2');
   expect(await slider.evaluate((input) => (input as HTMLInputElement).min)).toBe('0.1');
   expect(param(page, 'opacity')).toBeNull();
-  await page.goto('gods-eye?opacity=0.4');
+  await page.goto(`gods-eye?layer=${SCHOOLS}&opacity=0.4`);
   await mapReady(page);
   await expect(slider).toHaveValue('0.4');
   await expect.poll(() => param(page, 'opacity')).toBe('0.4');

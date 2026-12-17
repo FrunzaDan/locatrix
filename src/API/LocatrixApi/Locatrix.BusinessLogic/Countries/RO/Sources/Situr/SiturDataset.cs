@@ -9,20 +9,17 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Situr;
 /// <summary>
 /// An indicator counted from one SITUR list: the value a row adds (null: the row adds nothing to it). When
 /// <paramref name="Itemised"/> the rows are published as the records behind the value (ADR-0083), each weighing what it adds.
+/// <paramref name="NoNumber"/> tells a row the measure is about but whose number the register does not give ("-" or blank,
+/// which means no value: the register prints no 0 in a measured column): a UAT where every such row has none gets no value,
+/// not 0 (reported).
 /// </summary>
-public sealed record SiturMeasure(IndicatorDefinition Indicator, SiturList List, Func<SiturRow, double?> Value, bool Itemised = false);
+public sealed record SiturMeasure(
+    IndicatorDefinition Indicator, SiturList List, Func<SiturRow, double?> Value, bool Itemised = false, Func<SiturRow, bool>? NoNumber = null);
 
 /// <summary>A cell problem reported per list with its row count (never fixed, never spread): what it is and what it means.</summary>
 public sealed record SiturCellCheck(SiturList List, string What, Func<SiturRow, bool> IsProblem);
 
-/// <summary>
-/// A zero that is not "the list has none there": in a UAT where <paramref name="Total"/> (an indicator id) is above 0 the
-/// <paramref name="Measure"/> (an indicator id) is 0, because the register gives no number for those entries ("-" or blank).
-/// Published as it is (a zero), reported per dataset with the places and the entries there.
-/// </summary>
-public sealed record SiturZeroCheck(string Total, string Measure, string What);
-
-/// <summary>A dataset counted from SITUR lists: its catalog texts, its measures, the cell problems it reports and the zeros it flags.</summary>
+/// <summary>A dataset counted from SITUR lists: its catalog texts, its measures and the cell problems it reports.</summary>
 public sealed record SiturDataset(
     string Id,
     string Title,
@@ -30,8 +27,7 @@ public sealed record SiturDataset(
     IReadOnlyList<string> Tags,
     IReadOnlyList<SiturMeasure> Measures,
     IReadOnlyList<SiturCellCheck> CellChecks,
-    IReadOnlyList<string> Notes,
-    IReadOnlyList<SiturZeroCheck>? ZeroChecks = null)
+    IReadOnlyList<string> Notes)
 {
     /// <summary>The lists the measures read, each once, in measure order.</summary>
     public IReadOnlyList<SiturList> Lists => [.. Measures.Select(m => m.List).Distinct()];
@@ -164,8 +160,10 @@ public static partial class SiturDatasets
         var measures = new List<SiturMeasure>
         {
             Count(Units, "Classified accommodation units", "Tourist accommodation units with a classification certificate in the tourism authority's register (SITUR), of every type and size.", "units", list, _ => true),
-            new(Indicator("accommodation_spaces", "Rooms and other spaces of classified accommodation", "The number of spaces (\"Număr spații\": rooms, apartments, cabins or pitches, as the register counts them for each type) of the classified accommodation units.", "spaces"), list, r => WholeNumber(r["Număr spații"])),
-            new(Indicator(Places, "Bed places of classified accommodation", "The number of bed places (\"Număr locuri\") of the classified accommodation units, as the register gives them.", "places"), list, r => WholeNumber(r["Număr locuri"])),
+            new(Indicator("accommodation_spaces", "Rooms and other spaces of classified accommodation", "The number of spaces (\"Număr spații\": rooms, apartments, cabins or pitches, as the register counts them for each type) of the classified accommodation units.", "spaces"), list, r => WholeNumber(r["Număr spații"]),
+                NoNumber: r => WholeNumber(r["Număr spații"]) is null),
+            new(Indicator(Places, "Bed places of classified accommodation", "The number of bed places (\"Număr locuri\") of the classified accommodation units, as the register gives them.", "places"), list, r => WholeNumber(r["Număr locuri"]),
+                NoNumber: r => WholeNumber(r["Număr locuri"]) is null),
             Count("accommodation_units_5_places", "Classified accommodation units with at least 5 bed places", "Classified accommodation units whose register entry gives at least 5 bed places: the size INS's tourism statistics count from (units without a number of bed places are left out).", "units", list, r => WholeNumber(r["Număr locuri"]) >= 5),
         };
         foreach (var (id, name, _) in AccommodationTypes)
@@ -176,7 +174,8 @@ public static partial class SiturDatasets
         foreach (var (id, name, _) in AccommodationTypes)
         {
             measures.Add(new(Indicator($"{Places}_{id}", $"Bed places of classified accommodation: {name}", $"Bed places of the classified accommodation units whose type (SITUR's \"Tip unitate\") is in the group: {name}.", "places", partOf: Places),
-                list, r => AccommodationGroup(r["Tip unitate"]) == id ? WholeNumber(r["Număr locuri"]) : null));
+                list, r => AccommodationGroup(r["Tip unitate"]) == id ? WholeNumber(r["Număr locuri"]) : null,
+                NoNumber: r => AccommodationGroup(r["Tip unitate"]) == id && WholeNumber(r["Număr locuri"]) is null));
         }
 
         for (var level = 1; level <= 5; level++)
@@ -205,16 +204,12 @@ public static partial class SiturDatasets
                 "Classifications are counted by their level whatever the symbol: stars, flowers (agritourism guesthouses) or daisies (campsites and similar).",
                 "Spaces are SITUR's \"Număr spații\": rooms, apartments, cabins or pitches, depending on the type. Bed places are \"Număr locuri\". Entries with \"-\" in either are counted as units only; how many is in the build report.",
                 "INS's tourism statistics (TEMPO TUR101C) count units of at least 5 bed places existing in a year; the indicator of units with at least 5 bed places is the closest to it, and the two are compared per county in the two-source checks.",
-                "A 0 of spaces or bed places in a municipality that has units is not \"none there\": the register gives no number (\"-\") for those units; the build report names these municipalities.",
+                "A municipality whose every unit gives \"-\" for its spaces or bed places has no value of them (not 0: \"-\" is no number, and the register prints no 0); where some units give \"-\", the value sums the numbers given. County and national values sum the numbers given. The build report names these municipalities.",
                 PlacementNote,
                 SumsNote,
                 RecordsNote,
                 "Every count lists its units: the units of a type or a classification as one entry each, the bed places (in total and by type) weighing each unit's number of bed places; a unit without the number is not in that list. The spaces are counted from the same entries and not listed again (each unit's entry shows its spaces).",
                 PrivacyNote,
-            ],
-            [
-                new("accommodation_units", "accommodation_spaces", "units whose number of spaces the register gives as \"-\" or blank"),
-                new("accommodation_units", "bed_places", "units whose number of bed places the register gives as \"-\" or blank"),
             ]);
     }
 
@@ -313,7 +308,8 @@ public static partial class SiturDatasets
             ["tourism", "ski", "mountains", "uat"],
             [
                 Count(Slopes, "Approved ski slopes", "Ski slopes with an approval certificate (\"omologate\") in the tourism authority's list (SITUR).", "slopes", list, _ => true),
-                new(Indicator("ski_slope_length", "Length of approved ski slopes", "The sum of the lengths, in metres, the list gives for the approved ski slopes (\"Lungime (metri)\").", "m"), list, r => Metres(r["Lungime (metri)"])),
+                new(Indicator("ski_slope_length", "Length of approved ski slopes", "The sum of the lengths, in metres, the list gives for the approved ski slopes (\"Lungime (metri)\").", "m"), list, r => Metres(r["Lungime (metri)"]),
+                    NoNumber: r => Metres(r["Lungime (metri)"]) is null),
                 Count($"{Slopes}_easy", "Approved ski slopes: easy", "Approved ski slopes of difficulty \"Ușoară\" (easy).", "slopes", list, r => IsLevel(r, "USOARA"), partOf: Slopes),
                 Count($"{Slopes}_medium", "Approved ski slopes: medium", "Approved ski slopes of difficulty \"Medie\" (medium).", "slopes", list, r => IsLevel(r, "MEDIE"), partOf: Slopes),
                 Count($"{Slopes}_difficult", "Approved ski slopes: difficult", "Approved ski slopes of difficulty \"Dificilă\" (difficult).", "slopes", list, r => IsLevel(r, "DIFICILA"), partOf: Slopes),
@@ -325,11 +321,10 @@ public static partial class SiturDatasets
             [
                 "Counts entries of the tourism authority's list of approved ski slopes (SITUR) per municipality (UAT), where the list places them. A value of 0 means the list has none there.",
                 "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the build report, never spread.",
-                "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres.",
+                "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres. A municipality whose every slope has no length in the list has no length value (not 0).",
                 SumsNote,
                 "Each count lists its slopes with the difficulty, the place and the length the list gives, the administrator when it is a company or a public body, and the certificate number; the length of a slope weighs its metres. A slope's name is listed only when its administrator is a company or a public body and the name is not only a given name.",
-            ],
-            [new("ski_slopes", "ski_slope_length", "slopes whose length the list gives as blank or unreadable")]);
+            ]);
     }
 
     private static SiturDataset BuildResorts()

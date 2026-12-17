@@ -26,6 +26,11 @@ export interface BasemapOption {
   readonly sources: readonly BasemapSource[];
   /** Optional short tip shown when the basemap is selected. */
   readonly hint?: string;
+  /**
+   * God's Eye opens with this basemap when the link names none (owner, 2026-12-16); without one marked it opens with
+   * the first. The other maps (place, Explore, embeds) always draw the first.
+   */
+  readonly godsEyeDefault?: boolean;
 }
 
 export type BasemapSource = SelfHostedBasemap | StyleUrlBasemap;

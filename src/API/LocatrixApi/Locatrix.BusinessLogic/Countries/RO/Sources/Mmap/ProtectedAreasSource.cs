@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Formats;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Sources.Ckan;
 using Locatrix.Domain.Build;
@@ -125,8 +126,9 @@ public static class ProtectedAreasSource
                 continue;
             }
 
+            // Packed (16 bytes a point instead of 40): the sites stay in memory for the run (RunMemo), the overlay and the share both read them.
             sites.Add(new ProtectedSite(code, name, scheme, DesignationLabel(scheme, designation), group,
-                LocalDate(row.Attributes["legalFoundationDate"]), geometry));
+                LocalDate(row.Attributes["legalFoundationDate"]), PackedGeometry.Pack(geometry)));
         }
 
         if (repaired.Count > 0)

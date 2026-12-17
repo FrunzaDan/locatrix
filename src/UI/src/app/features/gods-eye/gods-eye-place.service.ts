@@ -14,6 +14,7 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { IconName } from '../../core/config/icons.constants';
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { FeatureEntry, featureEntries, matchFeatures } from './feature-search';
+import { subUnitFacts } from './sub-unit-facts';
 
 const MAX_SUGGESTIONS = 30;
 
@@ -245,21 +246,13 @@ export class GodsEyePlace {
           .join(' · '),
       );
     }
-    const children = this.geography.children(entity.id);
-    if (children.length > 0) {
-      const byKind = new Map<string, number>();
-      for (const child of children) {
-        const kind =
-          child.kind ??
-          $localize`:Place details, count of sub-units without a kind ("3 other")@@godsEye.dossier.otherKind:other`;
-        byKind.set(kind, (byKind.get(kind) ?? 0) + 1);
-      }
-      const kinds = [...byKind.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([kind, n]) => `${n} ${kind}`)
-        .join(', ');
-      facts.push(`${children.length} × ${this.levels.levelName(children[0].level)}: ${kinds}`);
-    }
+    facts.push(
+      ...subUnitFacts(
+        this.geography.children(entity.id),
+        (level) => this.levels.levelName(level),
+        $localize`:Place details, count of sub-units without a kind ("3 other")@@godsEye.dossier.otherKind:other`,
+      ),
+    );
     return facts;
   }
 }

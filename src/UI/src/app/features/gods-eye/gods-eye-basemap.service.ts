@@ -1,19 +1,27 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { APP_CONFIG, BasemapOption } from '../../core/config/app-config.constants';
 import { BasemapService } from '../../shared/map/basemap.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLink } from './gods-eye-link.service';
 import { MAX_OPACITY, MIN_OPACITY, parseOpacity } from './map-url-state';
 
 /**
- * The map's look on God's Eye: the basemap (`basemap=`, from `APP_CONFIG.basemaps`; ADR-0019) and the fill's opacity
- * (`opacity=`, 10–100 %): a drag previews once per frame, and the link is written on release.
+ * The map's look on God's Eye: the basemap (`basemap=`, from `APP_CONFIG.basemaps`, ADR-0019; by default the one marked
+ * `godsEyeDefault`) and the fill's opacity (`opacity=`, 10–100 %): a drag previews once per frame, and the link is
+ * written on release.
  */
+/** God's Eye's basemap when the link names none: the one marked `godsEyeDefault`, else the first; null when none. */
+export function defaultBasemapId(basemaps: readonly BasemapOption[]): string | null {
+  return (basemaps.find((b) => b.godsEyeDefault) ?? basemaps[0])?.id ?? null;
+}
+
 @Injectable()
 export class GodsEyeBasemap {
   private readonly link = inject(GodsEyeLink);
   private readonly choice = inject(GodsEyeLayerChoice);
   readonly basemaps = inject(APP_CONFIG).basemaps;
+  /** The basemap of a link that names none. */
+  readonly defaultBasemapId = defaultBasemapId(this.basemaps);
 
   readonly fillOpacity = linkedSignal({
     source: () => ({ link: { opacity: this.link.query.opacity() }, deps: null }),
@@ -23,9 +31,7 @@ export class GodsEyeBasemap {
     source: () => ({ link: { basemap: this.link.query.basemap() }, deps: null }),
     computation: this.link.writes.follow<{ basemap: string | undefined }, null, string | null>(
       ({ basemap: requested }) =>
-        this.basemaps.some((b) => b.id === requested)
-          ? (requested ?? null)
-          : (this.basemaps[0]?.id ?? null),
+        this.basemaps.some((b) => b.id === requested) ? (requested ?? null) : this.defaultBasemapId,
     ),
   });
   readonly basemapOption = computed(() => this.basemaps.find((b) => b.id === this.basemapId()));

@@ -84,7 +84,12 @@ export function rowView(
   // The country is the reference: it ranks among nothing.
   const ranked =
     own && !ctx.isCountry() && latest?.rank !== undefined && latest.rank !== null && latest.of >= 2
-      ? { rank: latest.rank, of: latest.of, percentile: latest.percentile ?? null }
+      ? {
+          rank: latest.rank,
+          of: latest.of,
+          tied: latest.tied,
+          percentile: latest.percentile ?? null,
+        }
       : null;
   const categorical = isCategorical(indicator);
   const ref = { datasetId: dataset.id, indicatorId: indicator.id };

@@ -26,7 +26,12 @@ public sealed class UatBoundaryBuilder(IRawStore raw) : IBoundarySource, ILowest
         "https://services-eu1.arcgis.com/tt6hwS9xmcvnRjQC/arcgis/rest/services/AUAdministrativeUnitRomania/FeatureServer/1";
 
     private const string RawSource = "ancpi";
-    private static readonly JsonSerializerOptions GeoJsonOptions = new() { Converters = { new GeoJsonConverterFactory() } };
+
+    /// <summary>
+    /// Polygons are read packed (<see cref="PackedGeometry"/>, 16 bytes a point instead of 40): 4.5 M points kept for the run
+    /// (2026-12: ~70 MB instead of ~174 MB), and every polygon made from them (repairs, merges, cuts) is packed as well.
+    /// </summary>
+    private static readonly JsonSerializerOptions GeoJsonOptions = new() { Converters = { new GeoJsonConverterFactory(PackedGeometry.Factory(4326)) } };
 
     /// <summary>The polygons as parsed, repaired and merged, shared by the steps of a run that read them (one parse per run).</summary>
     private readonly RunMemo<Dictionary<string, Geometry>> _polygons = new();

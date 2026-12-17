@@ -178,6 +178,27 @@ public class StepFingerprintTests
             [new BuildIssue(IssueSeverity.Info, "source.edition", "TEMPO GOS106B")])
         { Inputs = inputs };
 
+
+    [Fact]
+    public void A_dataset_part_follows_its_indicator_definitions_not_only_its_version()
+    {
+        var indicator = new IndicatorDefinition("rate", "Rate", "What it measures", "per 1,000", "none", 1, []);
+        var dataset = new DatasetInfo("ro-x", "X", "", "health", [], ["ins"], "RO", ["lau"], "annual", "yearly", ["2024"], [indicator],
+            1, 1, DatasetStatus.Published, "20261204-682f669c", "datasets/ro-x/observations.json",
+            new Provenance([], DateTimeOffset.UnixEpoch, null, "e", []));
+
+        var plain = StepFingerprint.DatasetPart(dataset);
+        var directed = StepFingerprint.DatasetPart(dataset with { Indicators = [indicator with { Direction = IndicatorDirection.LowerIsBetter }] });
+        var sensitive = StepFingerprint.DatasetPart(dataset with { Indicators = [indicator with { Sensitivity = "identity" }] });
+        var reworded = StepFingerprint.DatasetPart(dataset with { Indicators = [indicator with { Description = "Other words" }] });
+
+        Assert.StartsWith("20261204-682f669c published ", plain, StringComparison.Ordinal);
+        Assert.NotEqual(plain, directed);
+        Assert.NotEqual(plain, sensitive);
+        Assert.NotEqual(directed, sensitive);
+        Assert.Equal(plain, reworded); // the description is not published in the catalog entry (ADR-0044) and changes no rank
+        Assert.Equal(plain, StepFingerprint.DatasetPart(dataset));
+    }
     private sealed class Cache(IReadOnlyList<RawRequest> cached) : IRawStore
     {
         public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct) => throw new NotSupportedException();

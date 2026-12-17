@@ -146,7 +146,7 @@ public sealed class TwinsStep : IPipelineStep
         return new FingerprintParts(StepCode.HashOf(typeof(TwinsStep)), string.Join(" ", countries.Select(c => $"{c}={geographyHashes.GetValueOrDefault(c) ?? "-"}")))
         {
             Spec = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(spec.ToString()))),
-            Datasets = datasets.Where(d => basisIds.Contains(d.Id)).ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Datasets = datasets.Where(d => basisIds.Contains(d.Id)).ToDictionary(d => d.Id, d => StepFingerprint.DatasetPart(d), StringComparer.Ordinal),
         };
     }
 

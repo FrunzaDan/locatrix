@@ -21,8 +21,14 @@ describe("God's Eye page", () => {
     expect(dossier?.textContent).toContain('Source: Test office');
   });
 
+  it('shows the basemap only when the link names no layer (owner, 2026-12-16)', async () => {
+    const { el, router } = await openGodsEye('/gods-eye');
+    expect(router.parseUrl(router.url).queryParamMap.get('layer')).toBe('none');
+    expect(el.querySelector('lx-map-legend')).toBeNull();
+  });
+
   it('writes the full state to the URL once the data has loaded', async () => {
-    const { router } = await openGodsEye('/gods-eye?place=XX2');
+    const { router } = await openGodsEye('/gods-eye?layer=xx-population/population&place=XX2');
     const params = router.parseUrl(router.url).queryParamMap;
     expect(params.get('layer')).toBe('xx-population/population');
     expect(params.get('period')).toBe('2024');
@@ -37,7 +43,10 @@ describe("God's Eye page", () => {
 
   it('loads only the shown year of a dataset published per year, and the dossier’s latest values', async () => {
     const source = new PerYearDataSource();
-    const { el, map } = await openGodsEye('/gods-eye?place=XX1', source);
+    const { el, map } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&place=XX1',
+      source,
+    );
     // The map shows 2024, where North has no value; the dossier searches back to North's latest value, 2023.
     expect([...map().values().entries()]).toEqual([['XX2', 200]]);
     const dossier = el.querySelector('[aria-label="Place details"]');
@@ -47,7 +56,10 @@ describe("God's Eye page", () => {
 
   it('loads the linked year of a dataset published per year', async () => {
     const source = new PerYearDataSource();
-    const { map, router } = await openGodsEye('/gods-eye?period=2022', source);
+    const { map, router } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&period=2022',
+      source,
+    );
     expect(router.parseUrl(router.url).queryParamMap.get('period')).toBe('2022');
     expect(map().values().get('XX1')).toBe(90);
     expect(source.fetchedYears).toEqual(['2022']);
@@ -98,7 +110,7 @@ describe("God's Eye URL echo and the level held while playing", () => {
 
   it('keeps the period shown next while the router hands back the one before', async () => {
     const { router, map, detect, stable, state } = await openGodsEye(
-      '/gods-eye?period=2022',
+      '/gods-eye?layer=xx-population/population&period=2022',
       new PerYearDataSource(),
     );
     const started = navigations(router);
@@ -125,7 +137,7 @@ describe("God's Eye URL echo and the level held while playing", () => {
 
   it('holds the level while a play runs, says so when zoomed past it, and lets it go on pause', async () => {
     const { el, map, stable, page } = await openGodsEye(
-      '/gods-eye?view=0.5,0.5,6',
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,6',
       new TwoLevelDataSource(),
     );
     expect(legend(el)).toContain('by region');
@@ -147,7 +159,7 @@ describe("God's Eye URL echo and the level held while playing", () => {
 
   it('lets the level go when a place of another level is chosen (a manual level change)', async () => {
     const { el, map, stable, page } = await openGodsEye(
-      '/gods-eye?view=0.5,0.5,6',
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,6',
       new TwoLevelDataSource(),
     );
     playing(page(), true);
@@ -180,7 +192,7 @@ describe("God's Eye link notices", () => {
     );
     const text = notice(el)?.textContent ?? '';
     expect(text).toContain('Parts of this link could not be used.');
-    expect(text).toContain('“nope/gone” is not a layer of this map; showing Population.');
+    expect(text).toContain('“nope/gone” is not a layer of this map; showing no layer.');
     expect(text).toContain('“NOPE” is not a place on this map.');
     expect(text).toContain('“moon” is not a basemap; showing');
     expect(text).toContain('“abc” is not an opacity between 0.1 and 1; using 0.2.');

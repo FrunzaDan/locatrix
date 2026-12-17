@@ -117,6 +117,11 @@ describe('ClustersPanelComponent (ADR-0086)', () => {
     expect(report.notices).toEqual([]);
   });
 
+  it('heads the table’s place column with the level name as written, not in lower case', async () => {
+    const { element } = await open({});
+    expect(element.querySelector('.table-scroll thead th')?.textContent?.trim()).toBe('Region');
+  });
+
   it('offers numeric indicators, sensitive ones included, never a categorical one', async () => {
     const { panel } = await open({});
     const keys = panel.indicatorGroups().flatMap((g) => g.items.map((i) => i.value));

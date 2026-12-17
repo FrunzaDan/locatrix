@@ -108,7 +108,11 @@ describe("God's Eye view summary", () => {
   }
 
   it('says what the view holds: context, places, highest and lowest, layers with counts', async () => {
-    const { summary } = await open('/gods-eye?overlays=xx-stations', undefined, [0, 0.6, 1, 1]);
+    const { summary } = await open(
+      '/gods-eye?layer=xx-population/population&overlays=xx-stations',
+      undefined,
+      [0, 0.6, 1, 1],
+    );
     const text = summary()?.textContent ?? '';
     expect(summary()?.getAttribute('aria-labelledby')).toBe('view-summary-title');
     expect(text).toContain('In view');
@@ -128,7 +132,7 @@ describe("God's Eye view summary", () => {
   });
 
   it('follows the camera and selects a place from its lists', async () => {
-    const { summary, state, stable, el } = await open('/gods-eye');
+    const { summary, state, stable, el } = await open('/gods-eye?layer=xx-population/population');
     const lists = () =>
       [...(summary()?.querySelectorAll('ol') ?? [])].map((ol) =>
         [...ol.querySelectorAll('.name')].map((n) => n.textContent?.trim()),
@@ -147,7 +151,11 @@ describe("God's Eye view summary", () => {
 
   it('counts tiled places from their bounds file and says which have no box', async () => {
     const source = new TiledPlacesDataSource();
-    const { summary } = await open('/gods-eye?view=0.5,0.5,9', source, [0, 0.5, 1, 1]);
+    const { summary } = await open(
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,9',
+      source,
+      [0, 0.5, 1, 1],
+    );
     const text = summary()?.textContent ?? '';
     expect(source.requested).toEqual(['bounds-lau']);
     expect(text).toContain('1 municipality in or crossing the view, of 3');
@@ -161,7 +169,10 @@ describe("God's Eye view summary", () => {
   });
 
   it('gives no highest or lowest list for sensitive data, and says why', async () => {
-    const { summary } = await open('/gods-eye', new SensitiveDataSource());
+    const { summary } = await open(
+      '/gods-eye?layer=xx-population/population',
+      new SensitiveDataSource(),
+    );
     const text = summary()?.textContent ?? '';
     expect(text).toContain('sensitive data and is not ranked');
     expect(text).not.toContain('Highest in view');

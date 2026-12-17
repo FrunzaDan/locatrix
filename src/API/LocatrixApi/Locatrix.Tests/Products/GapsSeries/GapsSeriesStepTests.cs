@@ -86,6 +86,53 @@ public class GapsSeriesStepTests
     }
 
     [Fact]
+    public void A_rate_is_also_weighted_by_the_population_of_its_year()
+    {
+        var (store, step, datasets) = Setup();
+        var all = Enumerable.Range(0, Uats).ToList();
+        var population = PublishYearly(store, "pop", [Indicator("population") with { Unit = "persons", Aggregation = Aggregation.Sum, Concept = IndicatorConcept.PopulationDomicile }], new()
+        {
+            // 2024: town p has 100 × (p + 1) people, town 11 a coverage gap; 2025: 1,000 each, town 3 none.
+            ["2024"] = [.. all.Select(p => new object[] { "population", Uat(p), "2024", 100.0 * (p + 1), p == 11 ? "g" : null! })],
+            ["2025"] = [.. all.Where(p => p != 3).Select(p => new object[] { "population", Uat(p), "2025", 1000.0, null! })],
+        }, new() { ["population"] = new() { [GeoLevels.Lau] = ["2024", "2025"] } }) with
+        {
+            Periods = ["2024", "2025"],
+            Flags = [new ObservationFlag("g", "none mapped", 1, CoverageGap: true)],
+        };
+        var rated = datasets.Select(d => d.Id == "yearly" ? d with { Indicators = [.. d.Indicators.Select(i => i.Id == "rate" ? i with { Unit = "% of people" } : i)] } : d);
+
+        step.Run(Geographies(), [.. rated, population], BuildTime, TestContext.Current.CancellationToken);
+
+        var path = GapsSeriesStep.FileOf("XF", GeoLevels.Lau, "yearly");
+        var file = JsonSerializer.Deserialize<GapsSeriesArtifact>(store.Files[path], Web)!;
+        Assert.Equal(new GapsPopulation("pop", "20261214-0a1b2c3d", "population"), Assert.Single(file.Populations!));
+        var rate = Assert.Single(file.Indicators);
+        // 2023: no population of its year, nothing weighted.
+        Assert.Null(rate.Periods[0].Weighted);
+        // 2024: town 11's population is a coverage gap: 11 towns counted, Σ k² ÷ Σ k over k = 1..11.
+        var w2024 = rate.Periods[1].Weighted!;
+        Assert.Equal((0, "2024", 11, 1), (w2024.Population, w2024.PopulationPeriod, w2024.N, w2024.WithoutWeight));
+        Assert.Equal(506.0 / 66, w2024.Mean!.Value, 12);
+        Assert.NotNull(w2024.Gini);
+        // 2025: two rate values are coverage gaps, town 3 has no population, one value is below 0: no CV, no Gini.
+        var w2025 = rate.Periods[2].Weighted!;
+        Assert.Equal((9, 1), (w2025.N, w2025.WithoutWeight));
+        Assert.Null(w2025.Cv);
+        Assert.Null(w2025.Gini);
+        Assert.Equal(2, rate.WithoutWeight);
+
+        // The population itself is not a rate: its own file weights nothing.
+        var own = JsonSerializer.Deserialize<GapsSeriesArtifact>(store.Files[GapsSeriesStep.FileOf("XF", GeoLevels.Lau, "pop")], Web)!;
+        Assert.Null(own.Populations);
+        Assert.All(own.Indicators, i => Assert.Null(i.WithoutWeight));
+
+        using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.GapsSeriesSchemaFile).Text);
+        using var instance = JsonDocument.Parse(store.Files[path]);
+        Assert.Empty(new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement));
+    }
+
+    [Fact]
     public void The_files_match_their_schemas()
     {
         var (store, step, datasets) = Setup();

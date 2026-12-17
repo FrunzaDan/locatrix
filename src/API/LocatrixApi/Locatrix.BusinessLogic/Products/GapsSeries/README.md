@@ -7,9 +7,13 @@ with yearly files, ADR-0009), every ranked indicator (not sensitive, not categor
 values left out and counted per indicator (ADR-0027). Writes `gaps/<CC>/<level>/<dataset id>.json` and the index
 `gaps/<CC>/index.json` (dataset version and hash per file). The web app's Gaps tab draws its line over time, chips,
 table, notes and CSV from the file and loads only the shown period's yearly file (and the catching-up periods);
-weighted by population, or with no file for the dataset version, it reads every year as before. Datasets published as
+with no file for the dataset version it reads every year as before.
+Rates (`GapsWeights.IsRate`, the web's rule) also get per period the population-weighted n, mean, CV and Gini, with
+the population chosen as the web does (`GapsWeights.Sources`: catalog population `concept`, same year, most places
+covered) and named in `populations`; places with no weight counted (`withoutWeight`). The weighted view uses them only
+when its own choice is the same dataset version, indicator and population period; otherwise it reads every year. Datasets published as
 one file are left out (the tab loads them whole for any period). No source of its own.
 
 The formulas are the web app's (`shared/analytics/inequality.ts`, `summarise`); the fixture
-`Locatrix.Tests/Fixtures/analytics/gaps-fixture.json` is read by both test suites. The coefficient of variation and the
+`Locatrix.Tests/Fixtures/analytics/gaps-fixture.json` (and `gaps-weighted-fixture.json`) is read by both test suites. The coefficient of variation and the
 fifths' ratio need the indicator's ratio basis and are left to the reader. Rules: `ai_docs/web-gaps.md`.

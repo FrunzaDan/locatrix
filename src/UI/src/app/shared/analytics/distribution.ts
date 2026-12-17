@@ -10,11 +10,15 @@ import { pluralCategory } from '../../core/i18n/locale';
  * - rank 1 is the best place when the indicator has a direction, otherwise the highest value (ADR-0015);
  * - coverage gaps (ADR-0027) are left out of rank, `of` and percentile;
  * - tied values share the better rank;
- * - percentile = (of − rank) ÷ (of − 1) × 100, one decimal: the share of the other places ranked below this one.
+ * - percentile = (of − rank − tied) ÷ (of − 1) × 100, one decimal: the share of the other places strictly worse (or
+ *   lower); places with the same value count as neither (2026-12-15), so a value most places share is never "better
+ *   than 100 %".
  */
 export interface Position {
   readonly rank: number;
   readonly of: number;
+  /** The other places with the same value; absent = none. */
+  readonly tied?: number | null;
   /** Null when fewer than two places rank. */
   readonly percentile: number | null;
 }
@@ -37,10 +41,21 @@ export function coverageGapIds(
   return gaps;
 }
 
-/** The share of the other places ranked below `rank`, 0–100 with one decimal; null with fewer than two places. */
-export function percentileOf(rank: number, of: number): number | null {
-  // (of − rank) × 1000 is an exact integer, so only the one division rounds.
-  return of < 2 ? null : Math.round(((of - rank) * 1000) / (of - 1)) / 10;
+/**
+ * The share of the other places strictly below `rank` (`tied` of them hold the same value and count as neither), 0–100
+ * with one decimal; null with fewer than two places.
+ */
+export function percentileOf(rank: number, of: number, tied = 0): number | null {
+  // (of − rank − tied) × 1000 is an exact integer, so only the one division rounds.
+  return of < 2 ? null : Math.round(((of - rank - tied) * 1000) / (of - 1)) / 10;
+}
+
+/** Share of all places that hold a tied value before it is no longer a stand-out (owner, 2026-12-15). */
+export const SHARED_VALUE_SHARE = 25;
+
+/** True when more than `SHARED_VALUE_SHARE` % of the places hold the place's value (itself included). */
+export function isWidelyShared(position: Pick<Position, 'of' | 'tied'>): boolean {
+  return ((position.tied ?? 0) + 1) * 100 > SHARED_VALUE_SHARE * position.of;
 }
 
 /**
@@ -59,6 +74,7 @@ export function positionOf(
   }
   const sign = direction === 'lower-is-better' ? -1 : 1;
   let better = 0;
+  let same = 0;
   let of = 0;
   for (const [other, v] of values) {
     if (gaps?.has(other)) {
@@ -67,10 +83,14 @@ export function positionOf(
     of++;
     if (sign * (v - value) > 0) {
       better++;
+    } else if (v === value) {
+      same++;
     }
   }
   const rank = better + 1;
-  return { rank, of, percentile: percentileOf(rank, of) };
+  // `same` counts the place itself.
+  const tied = same - 1;
+  return { rank, of, tied, percentile: percentileOf(rank, of, tied) };
 }
 
 /** The measured values (coverage gaps left out), ascending. */
@@ -87,11 +107,12 @@ export function sortedValues(
 /**
  * Where a place sits, in words: in the upper half "Higher than 87 % of counties" (the percentile), in the lower half
  * "Lower than 80 % of counties" (the share of the other places ranked above it), so the last place never reads "higher
- * than 0 %". With a direction, "Better" / "Worse" (ADR-0015: never better or worse without one). `places` is the
- * level's plural in a sentence (lower case). Null without a percentile.
+ * than 0 %". With ties the largest of the shares below, above and tied names the position; tied largest: "Same value
+ * as 95 % of counties". With a direction, "Better" / "Worse" (ADR-0015: never better or worse
+ * without one). `places` is the level's plural in a sentence (lower case). Null without a percentile.
  */
 export function percentileWords(
-  position: Pick<Position, 'rank' | 'of' | 'percentile'> | null | undefined,
+  position: Pick<Position, 'rank' | 'of' | 'percentile' | 'tied'> | null | undefined,
   direction: IndicatorDirection | undefined,
   places: string,
 ): string | null {
@@ -100,14 +121,21 @@ export function percentileWords(
     return null;
   }
   const percent = (value: number) => formatPercent(value / 100, Number.isInteger(value) ? 0 : 1);
-  if (p >= 50) {
+  // The shares of the other places above and tied: ties share the better rank, so they count as neither above nor
+  // below. The largest of below, above and tied names the place's position.
+  const above = percentileOf(position.of - position.rank + 1, position.of) ?? 0;
+  const tied = position.tied ? Math.round((position.tied * 1000) / (position.of - 1)) / 10 : 0;
+  if (tied > p && tied > above) {
+    const same = percent(tied);
+    return $localize`:Where a place's value sits among the places of its level when most of them hold the same value, e.g. "Same value as 95 % of counties"@@position.distribution.sameAs:Same value as ${same}:share: of ${places}:places:`;
+  }
+  if (p >= 50 || p >= above) {
     const share = percent(p);
     return direction
       ? $localize`:Where a place's value sits among the places of its level, upper half, indicator with a better side, e.g. "Better than 87 % of counties"@@position.distribution.betterThan:Better than ${share}:share: of ${places}:places:`
       : $localize`:Where a place's value sits among the places of its level, upper half, indicator without a better side, e.g. "Higher than 87 % of counties"@@position.distribution.higherThan:Higher than ${share}:share: of ${places}:places:`;
   }
-  // The share of the other places ranked above: ties share the better rank, so they count as neither.
-  const share = percent(percentileOf(position.of - position.rank + 1, position.of) ?? 0);
+  const share = percent(above);
   return direction
     ? $localize`:Where a place's value sits among the places of its level, lower half, indicator with a better side, e.g. "Worse than 80 % of counties"@@position.distribution.worseThan:Worse than ${share}:share: of ${places}:places:`
     : $localize`:Where a place's value sits among the places of its level, lower half, indicator without a better side, e.g. "Lower than 80 % of counties"@@position.distribution.lowerThan:Lower than ${share}:share: of ${places}:places:`;

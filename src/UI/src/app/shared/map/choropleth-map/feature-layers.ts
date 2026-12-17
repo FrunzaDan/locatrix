@@ -72,16 +72,22 @@ export function drawnPosition(feature: {
 
 /** The feature layers on one map. */
 export class FeatureLayers {
-  /** The layers as drawn (input order); empty after the map's style or the fill was (re-)added. */
+  /** The layers as drawn (input order); kept after a reset, so the next sync can still remove them from the map. */
   private uploaded: readonly MapFeatureLayer[] = [];
+  /** Set by {@link reset}: the next sync re-adds every layer, after removing the ones drawn before. */
+  private stale = false;
   /** "<layer>/<feature>" of the tiled selection last found in the tiles ({@link selectedInTiles}). */
   private foundSelection: string | null = null;
 
   constructor(private readonly inputs: FeatureLayerInputs) {}
 
-  /** Forgets what is drawn: the next {@link sync} adds every layer again (on top). */
+  /**
+   * The next {@link sync} adds every layer again (on top). What was drawn stays known, so that sync removes it even
+   * when the input changed meanwhile: forgetting it left a layer that was switched off on the map (a scene's points
+   * after "Leave scene", when the fill was re-added in the same change).
+   */
   reset(): void {
-    this.uploaded = [];
+    this.stale = true;
   }
 
   /** The feature layer whose source failed (a MapLibre `error` event's `sourceId`); null for any other source. */
@@ -95,9 +101,11 @@ export class FeatureLayers {
   sync(map: MapLibreMap): void {
     const layers = this.inputs.featureLayers();
     const changed =
-      layers.length !== this.uploaded.length || layers.some((l, i) => l !== this.uploaded[i]);
+      this.stale ||
+      layers.length !== this.uploaded.length ||
+      layers.some((l, i) => l !== this.uploaded[i]);
     // A layer whose features alone changed (scheduled trains moving, ADR-0051) gets its new data, not a rebuild.
-    if (changed && onlyFeaturesChanged(this.uploaded, layers)) {
+    if (changed && !this.stale && onlyFeaturesChanged(this.uploaded, layers)) {
       layers.forEach((l, i) => {
         if (l !== this.uploaded[i]) {
           (map.getSource(FEATURE_LAYER_PREFIX + l.id) as GeoJSONSource | undefined)?.setData(
@@ -124,6 +132,7 @@ export class FeatureLayers {
         this.add(map, layer, layer.kind === 'point' ? undefined : firstSymbol);
       }
       this.uploaded = layers;
+      this.stale = false;
     }
     const selected = this.inputs.selectedFeature();
     for (const layer of layers) {

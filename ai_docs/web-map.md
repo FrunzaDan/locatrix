@@ -22,6 +22,9 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   `uat`/`municipality`; the card links the place page.
 - Lines (ADR-0045): width from `style.sizeBy`; 3 px hover slack (`shared/map/line-layer.ts`). Overlays by year:
   `lx-overlay-time`, `otime=<id>:<year>` for non-latest years.
+- Feature layers (`choropleth-map/feature-layers.ts`) are named per overlay, so `reset()` (fill re-added, theme, style)
+  only marks them for re-adding and keeps what is drawn: the next sync removes it first. Forgetting it left a layer
+  switched off in the same change on the map (a scene's points after "Leave scene", fixed 2026-12-16).
 - Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
 - Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with rows

@@ -124,7 +124,7 @@ public sealed class ClustersStep : IPipelineStep
         return new FingerprintParts(StepCode.HashOf(typeof(ClustersStep)), string.Join(" ", countries.Select(c => $"{c}={geographyHashes.GetValueOrDefault(c) ?? "-"}")))
         {
             Spec = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(spec))),
-            Datasets = datasets.ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Datasets = datasets.ToDictionary(d => d.Id, d => StepFingerprint.DatasetPart(d), StringComparer.Ordinal),
             Other = boundaryHashes.ToDictionary(h => $"boundaries-{h.Key}", h => h.Value, StringComparer.Ordinal),
         };
     }

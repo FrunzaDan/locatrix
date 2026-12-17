@@ -98,7 +98,7 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
         DateTimeOffset buildTime) =>
         new(code, geographyHash)
         {
-            Datasets = datasets.ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Datasets = datasets.ToDictionary(d => d.Id, d => StepFingerprint.DatasetPart(d), StringComparer.Ordinal),
             Other = boundaries.Files.ToDictionary(
                 f => $"boundaries-{f.Key}", f => $"{f.Value} {boundaryHash(f.Key) ?? $"unknown {buildTime:O}"}", StringComparer.Ordinal),
         };

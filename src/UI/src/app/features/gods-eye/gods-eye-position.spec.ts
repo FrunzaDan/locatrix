@@ -24,7 +24,7 @@ async function open(url: string): Promise<HTMLElement> {
 
 describe("God's Eye: where a value sits (roadmap D3)", () => {
   it('ends the layer’s legend with the strip of every region’s value', async () => {
-    const el = await open('/gods-eye');
+    const el = await open('/gods-eye?layer=xx-population/population');
     const strip = el.querySelector('lx-map-legend lx-distribution-strip')!;
     expect(strip).not.toBeNull();
     expect(strip.querySelector('.lx-visually-hidden')?.textContent?.trim()).toBe(
@@ -34,7 +34,7 @@ describe("God's Eye: where a value sits (roadmap D3)", () => {
   });
 
   it('marks the selected place on it and says where it sits', async () => {
-    const el = await open('/gods-eye?place=XX1');
+    const el = await open('/gods-eye?layer=xx-population/population&place=XX1');
     const strip = el.querySelector('lx-map-legend lx-distribution-strip')!;
     expect(strip.querySelector('.key')?.textContent).toContain('North');
     expect(strip.querySelector('.words')?.textContent?.trim()).toBe('Lower than 100% of regions');

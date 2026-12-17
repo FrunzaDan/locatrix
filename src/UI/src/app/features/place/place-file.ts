@@ -2,6 +2,7 @@ import { DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
 import { PlaceArtifact, PlaceDataset, PlaceIndicator, PlaceLatest } from '../../interfaces/place';
 import { CsvValue } from '../../shared/export/export';
 import { valueFlag } from '../../shared/analytics/flags';
+import { isWidelyShared } from '../../shared/analytics/distribution';
 import { isModelled } from '../../core/data/indicator-kind';
 import { categoryLabel, isRanked, traitNotes } from '../../shared/indicators/indicator-traits';
 
@@ -124,7 +125,10 @@ export function placeHeadlines(
   });
 }
 
-/** Where a place stands out: its latest value is among the top or bottom tenth of enough peers. */
+/**
+ * Where a place stands out: its latest value is among the top or bottom tenth of enough peers, and not a value more
+ * than a quarter of them hold (`isWidelyShared`: 40 counties at 0 do not each stand out).
+ */
 export const STAND_OUT_SHARE = 10;
 export const STAND_OUT_MIN_PEERS = 20;
 
@@ -138,7 +142,7 @@ export interface StandOut {
 
 /**
  * The indicators whose latest value ranks the place in the top or bottom `share` % (percentile ≥ 100 − share or ≤
- * share) among at least `minPeers` places with a value. Values without a percentile (coverage gaps, ADR-0027) and
+ * share) among at least `minPeers` places with a value, values more than a quarter of them share left out. Values without a percentile (coverage gaps, ADR-0027) and
  * modelled indicators (projections, ADR-0041) are left out. The most extreme come first; ties keep the page's order.
  */
 export function standOuts(
@@ -157,7 +161,8 @@ export function standOuts(
         !latest ||
         percentile === undefined ||
         percentile === null ||
-        latest.of < minPeers
+        latest.of < minPeers ||
+        isWidelyShared(latest)
       ) {
         return [];
       }

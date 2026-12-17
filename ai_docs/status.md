@@ -7,7 +7,8 @@ bundle (new datasets and steps); no wave is running.
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last full plain build (2026-12-14, after finishing wave 3): 299 steps, 0 failed, 805 s, peak RSS 3.28 GB;
+  fingerprint. Last full plain build (2026-12-15 00:20, after the leftovers wave): 299 steps, 0 failed, 0 stale,
+  681 s;
   a no-change plain build keeps 297 steps (geography and catalog texts always run).
 - Data (`src/UI/public/data`, 2.5 GB, pinned bundle `data-2026-12-11T07-09-54Z`, older than the local data): 254 datasets,
   2,156 indicators, 26 overlays, 98 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
@@ -19,6 +20,22 @@ bundle (new datasets and steps); no wave is running.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-15, after the leftovers wave (agents P, V, E; main session: infant mortality direction, fingerprint
+definitions): three full plain builds (22:21, 23:50, 00:20), 299 steps, 0 failed, 0 stale, 644–754 s, peak RSS
+2.74–3.03 GB; packed polygons left every published file identical but timestamps (9,887 compared), the last build only
+moved city transit (Ploiești averaged from the new build date); `./build-test.sh --skip-e2e` passed (.NET 2720; web
+362 files / 2482 tests; initial bundle 568.12 kB); full e2e twice with nothing else running: before E's axe change
+desktop 871 s, 309 passed, 3 skipped, timing 26 passed, 1 failed (`analytics-gallery` flaky); after 666 s, 309
+passed, 3 skipped, timing 27 passed. Headless browser look by agent V (~75 screenshots); **no person's look**.
+
+2026-12-14, after the leftovers session (MDLPA unreadable files, weighted Gaps from the file, 37 payment spellings,
+SITUR "-" as no value): `build --only` the five MDLPA payment and allocation sets, SITUR accommodation and ski slopes
+and `gaps-series` (21 steps with dependents, 0 failed; 126 rates weighted; PNDL `geo.unmatched` 71 → 35 lines, PNRR
+97 → 96; Bilca and Cârna `situr.no_number`), then the SITUR pair again for their Romanian notes;
+`./build-test.sh --skip-e2e` passed (.NET 2714; web 360 files / 2473 tests; i18n 2899/2899; initial bundle 568.12 kB).
+e2e skipped. **Nothing opened in a browser.** Then a full plain build (22:21): 299 steps, 0 failed; issue lists
+as before apart from "kept, unchanged" notes.
 
 2026-12-14, after finishing wave 3 (13 agents: boundary and logos keep, SEAP XLS validated from disk, build report
 split per step, Gaps measures per period, region population sums, MF 2025 by CAEN Rev.3, SCL109B cross, unemployed
@@ -62,14 +79,16 @@ check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 fi
 
 - Build: a change in `Core/` or the pack reruns every step once; a kept step re-hashes every published file (2.55 GB in
   ~1.2–1.7 s); `--changed` also runs code-changed steps (names the module); a failed logo fetch is retried only by
-  `--refresh`; UAT polygons (476 MB) and protected areas (~300 MB) are held until the derived datasets, then released
-  (full-build peak RSS 3.28 GB); the build report is 0.88 MB plus 4.6 MB of per-step issue lists; the 3D tab's
+  `--refresh`; UAT polygons (4.55 M points) and protected areas (4.58 M points) are held packed (`PackedGeometry`,
+  ~70 MB each, were ~175 MB) until the derived datasets, then released; the point locator's index
+  (`PointInAreaIndex`) is ~25 MB (was ~560 MB); the build report is 0.88 MB plus 4.6 MB of per-step issue lists; the 3D tab's
   echarts-gl chunk is ~569 kB gzip (prebuilt bundles, cannot be tree-shaken); a plain build asks no server, so a newer
   ONRC package needs `--changed`.
 - IGSU flood package expires 2027-02-24: builds warn from 2026-12-26 and fail after; no newer edition on
   data.gov.ro as of 2026-12-07.
 - Sources (all in the build report; details in module READMEs): TEMPO's pivot can hang (R-01); local budgets
-  2015–2023 have no stated licence (O16); 27 old budget UAT names unmatched after 218 spelling aliases (kept in totals); PNDL/PNRR payment names not aliased; turnout above 100 % in 330 UAT
+  2015–2023 have no stated licence (O16); 27 old budget UAT names unmatched after 218 spelling aliases (kept in totals); payment names unplaced after 37
+  spelling aliases (PNDL 35, PNRR 96 issue lines: names under another county's block, ambiguous or county-only; owner list in the roadmap); turnout above 100 % in 330 UAT
   rows, published as AEP gives them; SEAP places 21–45 % of a year's lei on UATs; POIM multi-county projects not
   spread; 53 declared-check warnings in 21 datasets (source defects, worded so; local-budget totals printed smaller than their parts: 104 cells name the neighbouring column); climate 2023 grid change flagged as a series break; RAN positions
   for 3.5 % of sites; locals 2008 not found (reCAPTCHA).
@@ -78,22 +97,29 @@ check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 fi
 - Business: seat ≠ place of activity; MF 2025 still filling; MF 2025 by CAEN leaves 6.5 % of filers in no section (codes that mean two sections, flagged `caen_rev3`); closures follow registration codes; `data/raw` holds ~10 GB of business sources.
 - Data notes: population by domicile includes emigrants; UAT areas differ from INS's land fund by a median 0.46 %;
   OSM coverage is uneven; region boundaries are unions of counties.
-- Map and UI: image download CORS notice untested on a real basemap host; the 3D quarter turn (public API now) and the
-  low-zoom UAT dots never seen live; relative dates count from the reader's clock by design (publication dates).
+- Map and UI: image download CORS notice untested on a real basemap host; relative dates count from the reader's clock
+  by design (publication dates).
+- Seen in headless Chromium on 2026-12-14 (agent V, ~75 screenshots, light/dark/`ro`/phone): the 3D quarter turn,
+  low-zoom UAT dots, Gaps series and weighted view, Data operations issue lists, SITUR "-" UATs, Clusters, Stand-outs,
+  change chips, logos, icons, finishing-wave items, region `memberOf`; 5 bugs fixed (Analytics tab row hid the open
+  tab, lowercase "county" headings, first-period break label over the y axis, region dossier "6 × County: 6 other",
+  departures note). Still unseen: the 3D hover card and label (headless picking), overlay size labels; a person's look.
+- Ties in place ranks (owner, 2026-12-15, ADR-0037 amendment): percentile counts only places strictly worse,
+  `latest.tied` published, the place page's stand-outs leave out values more than a quarter of places share (Bilca 190
+  → 61 candidates before the page's other filters). A county still has ~260: real extremes among ~2,000 indicators.
+- Small UI items: the 3D tab logs an ECharts "textStyle hierarchy" deprecation; God's Eye scenes panel covers the status
+  line; wide logos (SITUR) unreadable at ~24 px; Bilca's dossier keeps a ~40 px gap where departures would be.
 - Tourism: 15 ski slopes and 11 resorts unplaced (the source names only an area); SITUR guides are names only, not
-  counted.
-- e2e: full desktop ~10 min unloaded (target 8); big-page axe can pass 60 s under load; with a dozen agents building,
-  place pages and timetable specs time out (the F3 full run: 28 load failures, all passing on rerun).
+  counted; "-" bed places or spaces are no number: 2 UATs (Bilca, Cârna) have no bed-places value (`situr.no_number`).
+- e2e: full desktop 666 s with nothing else running (was 871 s; axe in the page, violations only; target 480 s); the
+  `analytics-gallery` "moves the dots" test now checks the kept chart, not a race with the move (2026-12-15); with a dozen agents building, place
+  pages and timetable specs time out (the F3 full run: 28 load failures, all passing on rerun).
 - Layout wave: the 3D chart's hover card and hover label were never seen live (headless WebGL picking does not fire); 72 of 148 units have no plural forms by design
   (symbols, rates, shares, "million …"; ro "milioane lei" would need catalog rewording); Romanian unit forms await
   the native review (O1).
-- Analytics wave: Clusters, Stand-outs, the place-page section and the change chips never seen in a browser; the
+- Analytics wave: the
   pack change (`mortality` family) reruns every step once at the next full build; Saligny paid share is per year, not cumulative; Romanian labels of both tabs await the native review (O1).
-- Logos (ADR-0085): not yet seen in a browser; ANPM has none until www.anpm.ro resolves; a logo a site changes is
+- Logos (ADR-0085): ANPM has none until www.anpm.ro resolves; a logo a site changes is
   picked up only with `--force --refresh`.
-- Icons wave: not yet seen in a browser (heading icons, nudges, lazy icon chunk timing).
 - Hosting: no host chosen (O8); `E2E_BASE_URL` untested.
-- Finishing wave (2026-12-14): nothing seen in a browser (sidebar and category cards split out, stand-out wording,
-  `soplace`, Gaps theme chips, departures rule, overlay sizes); `MdlpaSources` and
-  `LocalBudgetSource` catch `InvalidDataException` only, so a CSV defect fails the whole dataset. The 2026-12-11 bug
-  hunt's open items are fixed.
+- The 2026-12-11 bug hunt's open items are fixed.

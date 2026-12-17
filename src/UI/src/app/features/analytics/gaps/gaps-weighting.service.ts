@@ -15,7 +15,10 @@ import {
 /**
  * "Weight by population" of the Gaps tab (wave 22, plan question 13): whether it is offered and on, each period's
  * weighted measures, the weighted Lorenz curve, the populations used (credited) and the notes' input. The weights are
- * the catalog's population of the same year at the level (`GapsSelection.weightSources`, ADR-0057).
+ * the catalog's population of the same year at the level (`GapsSelection.weightSources`, ADR-0057). The measures over
+ * time come from the pipeline's Gaps series file when it holds them for the same populations
+ * (`GapsSelection.fileWeighting`): then only the shown periods' values and populations are loaded, for the Lorenz curve;
+ * otherwise every period is loaded and weighted here.
  */
 @Injectable()
 export class GapsWeighting {
@@ -42,6 +45,10 @@ export class GapsWeighting {
     if (!this.weighted()) {
       return [];
     }
+    const file = this.selection.fromFile() ? this.selection.fileWeighting() : null;
+    if (file) {
+      return file.periods;
+    }
     const weightsAt = this.selection.weightsAt();
     const basis = this.selection.basis();
     return this.selection
@@ -52,7 +59,7 @@ export class GapsWeighting {
   readonly runs = computed(() =>
     this.weighted()
       ? weightRuns(
-          this.selection.periodValues().map((p) => p.period),
+          this.periods().map((p) => p.period),
           this.selection.weightSources(),
         )
       : [],
@@ -88,13 +95,18 @@ export class GapsWeighting {
       ? {
           sources: this.selection.weightSources(),
           periods: this.periods(),
-          withoutWeight: placesWithoutWeight(
-            this.selection.periodValues(),
-            this.selection.weightsAt(),
-          ),
+          withoutWeight: this.withoutWeight(),
         }
       : undefined,
   );
+
+  /** The places with a value but no population at one weighted period at least, counted once. */
+  private withoutWeight(): number {
+    const file = this.selection.fromFile() ? this.selection.fileWeighting() : null;
+    return file
+      ? file.withoutWeight
+      : placesWithoutWeight(this.selection.periodValues(), this.selection.weightsAt());
+  }
 
   /** The CSV's weighted columns while weighted; undefined otherwise. */
   readonly csvInput = computed(() =>

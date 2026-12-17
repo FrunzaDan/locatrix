@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Xml;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -101,6 +102,14 @@ public static class MdlpaSources
         return CountySeries.MatchCounty(context, key, period) is { } id ? context.Geography.Matcher.ById(id) : null;
     }
 
+    /// <summary>
+    /// What the workbook readers throw on a file they cannot read: a damaged .xls (<see cref="Core.Formats.XlsFormatException"/>,
+    /// a <see cref="FormatException"/>), bytes that are no workbook (ExcelDataReader's <c>HeaderException</c>), a cut-off
+    /// .xlsx zip (<see cref="InvalidDataException"/>) or a cut-off sheet inside one (<see cref="XmlException"/>).
+    /// </summary>
+    public static bool IsUnreadable(Exception ex) =>
+        ex is FormatException or InvalidDataException or XmlException or ExcelDataReader.Exceptions.ExcelReaderException;
+
     /// <summary>Downloads and reads a workbook; a file that cannot be fetched or read is reported and skipped (null).</summary>
     public static async Task<(RawFile File, IReadOnlyList<MdlpaSheet> Sheets)?> ReadAsync(BuildContext context, SourceInfo source, CkanResource resource, CancellationToken ct)
     {
@@ -112,7 +121,7 @@ public static class MdlpaSources
             var file = await context.Raw.GetAsync(source.Id, resource.Url, ct);
             return (file, MdlpaWorkbook.Read(file.ReadAllBytes()));
         }
-        catch (Exception ex) when (ex is HttpRequestException or SourceUnavailableException or InvalidDataException or IOException or ExcelDataReader.Exceptions.ExcelReaderException)
+        catch (Exception ex) when (ex is HttpRequestException or SourceUnavailableException or IOException || IsUnreadable(ex))
         {
             context.Issues.Warning(IssueCodes.SourceMissingResource, $"'{resource.Url}' could not be fetched or read ({ex.GetType().Name}: {ex.Message}); its rows are missing.");
             return null;

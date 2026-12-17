@@ -116,7 +116,7 @@ export function relatedPeriod(
 export function placeRank(
   place: Pick<PlaceArtifact, 'datasets'> | null | undefined,
   data: Pick<ValueDetailsData, 'datasetId' | 'indicatorId' | 'period' | 'value'>,
-): (Pick<PlaceLatest, 'rank' | 'of' | 'percentile'> & { readonly rank: number }) | null {
+): (Pick<PlaceLatest, 'rank' | 'of' | 'tied' | 'percentile'> & { readonly rank: number }) | null {
   const latest = place?.datasets
     .find((d) => d.id === data.datasetId)
     ?.indicators.find((i) => i.id === data.indicatorId)?.latest;
@@ -125,7 +125,7 @@ export function placeRank(
     latest.value === data.value &&
     typeof latest.rank === 'number' &&
     latest.of >= 2
-    ? { rank: latest.rank, of: latest.of, percentile: latest.percentile }
+    ? { rank: latest.rank, of: latest.of, tied: latest.tied, percentile: latest.percentile }
     : null;
 }
 

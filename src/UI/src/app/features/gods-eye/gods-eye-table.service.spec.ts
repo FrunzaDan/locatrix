@@ -22,7 +22,10 @@ describe("God's Eye keyboard and table view", () => {
     [...scope.querySelectorAll('tr')].find((tr) => tr.textContent?.includes(name))!;
 
   it('lists every place of the map with its value, rank and flag, and keeps a level-one heading', async () => {
-    const { el, stable } = await openGodsEye('/gods-eye', new FlaggedDataSource());
+    const { el, stable } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population',
+      new FlaggedDataSource(),
+    );
     await openTable(el, stable);
     const table = tablePanel(el)!;
     expect(table.querySelector('h2')?.textContent).toContain('Table of the map');
@@ -118,7 +121,7 @@ describe("God's Eye keyboard and table view", () => {
   });
 
   it('opens the table from a link', async () => {
-    const { el } = await openGodsEye('/gods-eye?table=1&place=XX1');
+    const { el } = await openGodsEye('/gods-eye?layer=xx-population/population&table=1&place=XX1');
     expect(tablePanel(el)).not.toBeNull();
     expect(row(tablePanel(el)!, 'North').textContent).toContain('100 people');
     expect(notice(el)).toBeNull();

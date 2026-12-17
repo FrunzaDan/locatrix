@@ -18,8 +18,10 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
 - Indicators: `isRanked` only. Levels with ≥ 5 places. Coverage gaps left out and counted.
 - Measures over time (F3): a dataset published per year has `gaps/<CC>/<level>/<id>.json` (step `gaps-series`, index
   `gaps/<CC>/index.json`): n, mean, SD, Gini, fifths, values below 0 and break flags per period; CV and ratio derived
-  in the browser (`spreadOf`). Then only the shown period is loaded (plus start/end when catching up). Every year is
-  loaded when there is no file for the dataset version, it fails, its periods differ, or the view is weighted.
+  in the browser (`spreadOf`). Then only the shown period is loaded (plus start/end when catching up). Weighted, the file's
+  per-period weighted measures are used when their population (dataset version, indicator, period) is the view's own
+  choice. Every year is loaded when there is no file for the dataset version, it fails, its periods differ, or its
+  weighting differs (guarded by a panel spec).
   Golden vectors shared by C# and TS: `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json`.
 - Per period: n, mean, SD, CV, Gini, bottom and top fifth, top ÷ bottom, top − bottom. Gini/CV/ratio need a ratio
   basis (`total` or `rate`); otherwise SD and the gap, with the reason said; not where a value is negative.

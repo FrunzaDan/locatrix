@@ -136,7 +136,7 @@ export class ValueDetailsDialogComponent {
     return {
       rank: formatRank(r.rank, r.of, rankOrder(direction)),
       percentile: percentileWords(
-        { rank: r.rank, of: r.of, percentile: r.percentile ?? null },
+        { rank: r.rank, of: r.of, tied: r.tied, percentile: r.percentile ?? null },
         direction,
         lowerFirst(this.catalog.levelPlural(p.level)),
       ),

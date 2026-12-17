@@ -50,6 +50,8 @@ folders (ADR-0062). It reads only the published artifacts.
   flex item hides itself (`:host:empty`), or it adds a second gap.
   A box that scrolls sideways (table wrappers) carries `lxScrollHint` (`shared/ui/scroll-hint/`): its content
   fades at an edge with more past it (mask in `styles.scss`; none while it fits or has keyboard focus).
+  A `mat-tab-group` whose labels page carries `lxTabInView` (`shared/ui/tab-in-view/`): Material scrolls to the
+  selected label before its arrows show, so a far tab opened by a link was left under the "next" arrow.
 - Lists never squeeze a name: `lx-bar-list` puts row flags on their own line and says flags common to all rows once
   ("All values:", `sharedFlags`); place names wrap to two lines with a `title`, never a one-line ellipsis.
   `lx-sparkline [fluid]` draws at the element's width; the composition key drops the shared title (`legendLabels`).

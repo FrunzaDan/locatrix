@@ -39,6 +39,7 @@
         "ro": "la 1.000 de născuți vii"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths under 1 year ÷ live births × 1,000",
         "ro": "decedați sub 1 an ÷ născuți vii × 1.000"

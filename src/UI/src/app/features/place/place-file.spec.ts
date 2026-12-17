@@ -174,6 +174,12 @@ describe('standOuts', () => {
     ]);
   });
 
+  it('leaves out a value more than a quarter of the peers hold (owner, 2026-12-15)', () => {
+    // 11 of 40 places (27.5 %) hold this value; 10 of 40 (25 %) is still a stand-out.
+    expect(standOuts([row('zeros', { rank: 30, tied: 10, percentile: 0 })])).toEqual([]);
+    expect(standOuts([row('few', { rank: 31, tied: 9, percentile: 0 })]).length).toBe(1);
+  });
+
   it('takes another share and peer count', () => {
     const rows = [row('a', { rank: 2, of: 5, percentile: 75 })];
     expect(standOuts(rows)).toEqual([]);

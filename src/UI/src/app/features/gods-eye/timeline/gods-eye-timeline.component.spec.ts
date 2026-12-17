@@ -24,7 +24,9 @@ const tab = (el: HTMLElement, label: string) =>
 const said = (el: HTMLElement) =>
   el.querySelector('lx-gods-eye-timeline > [role="status"]')?.textContent?.trim() ?? '';
 
-async function openTrains(url = '/gods-eye?trains=1&tdate=2026-12-14&ttime=0130') {
+async function openTrains(
+  url = '/gods-eye?layer=xx-population/population&trains=1&tdate=2026-12-14&ttime=0130',
+) {
   const page = await openGodsEye(url, new FakeDataSource(timetableCatalog()));
   const stable = async () => {
     for (let i = 0; i < 3; i++) {
@@ -46,7 +48,7 @@ describe("God's Eye timeline bar", () => {
 
   it('shows the period of the fill, with the player that drives the period shown', async () => {
     const { el, router, stable, state } = await openGodsEye(
-      '/gods-eye?period=2024',
+      '/gods-eye?layer=xx-population/population&period=2024',
       new PerYearDataSource(),
     );
     await stable();

@@ -239,6 +239,7 @@ export class StandoutsPanelComponent {
     this.levels().map((id) => ({ id, label: this.catalog.levelPlural(id) })),
   );
   protected readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
+  protected readonly levelHeading = computed(() => this.catalog.levelName(this.level()));
   private readonly places = computed(() => {
     const level = this.level();
     return level ? this.geography.atLevel(level) : [];

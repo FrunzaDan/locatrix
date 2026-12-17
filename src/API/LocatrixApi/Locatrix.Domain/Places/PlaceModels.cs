@@ -87,7 +87,8 @@ public sealed record PlaceIndicator(
 /// <param name="Flag">Its source status flag; null when none.</param>
 /// <param name="Rank">Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when the value is a coverage gap.</param>
 /// <param name="Of">Number of peers with a value in that period (coverage gaps left out).</param>
-/// <param name="Percentile">Share of those peers that rank below this place, 0–100, one decimal: (of − rank) ÷ (of − 1) × 100; null when fewer than two peers or no rank.</param>
+/// <param name="Percentile">Share of the other peers strictly worse (or lower) than this place, 0–100, one decimal: (of − rank − tied) ÷ (of − 1) × 100, so peers with the same value count as neither; null when fewer than two peers or no rank.</param>
+/// <param name="Tied">Number of other peers with the same value in that period; null when none or no rank.</param>
 /// <param name="BandRank">Rank among the peers in the same population band, as <paramref name="Rank"/>; null without a band.</param>
 /// <param name="BandOf">Number of peers in the band with a value in that period; null without a band.</param>
 /// <param name="CountryValue">The country's value in that period, when published.</param>
@@ -100,6 +101,7 @@ public sealed record PlaceLatest(
     int? Rank,
     int Of,
     double? Percentile,
+    int? Tied,
     int? BandRank,
     int? BandOf,
     double? CountryValue,

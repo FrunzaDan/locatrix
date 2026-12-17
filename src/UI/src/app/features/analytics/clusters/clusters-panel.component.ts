@@ -136,6 +136,7 @@ export class ClustersPanelComponent {
   protected readonly option = this.selection.option;
   protected readonly level = this.selection.level;
   protected readonly levelNoun = this.selection.levelNoun;
+  protected readonly levelHeading = this.selection.levelHeading;
   protected readonly period = this.selection.period;
   protected readonly periodOptions = this.selection.periodOptions;
   protected readonly significance = this.selection.significance;

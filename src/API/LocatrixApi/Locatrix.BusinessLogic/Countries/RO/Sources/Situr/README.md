@@ -6,8 +6,8 @@ SITUR (se.situr.gov.ro), the register of classified accommodation, food service,
 centres, guides, ski slopes and resorts, with daily XLSX exports. Counted per place (ADR-0076); e-mails, web addresses and registration or tax numbers are never published.
 Records behind the counts (ADR-0083, `SiturItems`): accommodation units and bed places, agencies, ski slopes, resorts and
 the struck-off/withdrawn lists, one record per entry (weight = bed places or metres for those two); a name and operator
-only when the operator's name carries a company form or is a public body (never PFA/II/IF, never only a given name). Every UAT gets a value (0 where none: it is the legal list; the build report counts these zeros, `situr.zeros`); counties and
-country are sums of UATs, so unplaced rows are in no value. Places by `UatNameMatcher.Resolve`, never another county
+only when the operator's name carries a company form or is a public body (never PFA/II/IF, never only a given name). Every UAT gets a value (0 where none: it is the legal list; the build report counts these zeros, `situr.zeros`), except
+where every entry gives "-" for a measure (see Zeros); counties and country are sums of the numbers given, so unplaced rows are in no value. Places by `UatNameMatcher.Resolve`, never another county
 (`situr.placement`, `geo.fuzzy_match`, `geo.unmatched`).
 
 ## Sources
@@ -45,10 +45,11 @@ Measured on the exports of 2026-12-08:
   " - "). `listaAlimentatie`: most rows give "-" seats (not published).
 - `listaGhizi` (read 2026-12-14: 9,430 rows) has only name, certificate number, date and type (national/local), no county or locality: guides are not counted (a national count would not be a sum of UATs, and the rows are people's names). The sources give no coordinates for slopes or resorts, so the 15 slopes and 11 resorts that name only an area stay reported. `rootaccounts` is a login page.
 
-Zeros (measured on the exports of 2026-12-08): no measured column (spaces, bed places, ski length) prints a 0, so every
-0 is "no entry" (1,496 of 3,181 UATs have no accommodation unit) or "no number given": 2 UATs (Bilca, Cârna) have a unit
-whose bed places are "-" and show 0 bed places. `SiturZeroCheck` (in `SiturDataset`) flags those per dataset as a warning
-`situr.zero_with_entries` naming the places; the value stays 0 as built, never dropped.
+Zeros (measured on the exports of 2026-12-08): no measured column (spaces, bed places, ski length) prints a 0, so a 0
+is "no entry" (1,496 of 3,181 UATs have no accommodation unit). "-" means no number given, not 0: of 43 rows with "-"
+bed places, 15 list spaces (a hotel in Eforie with 30, Cârna's campsite with 5, a Bilca unit with 8). A UAT whose
+every entry gives "-" for a measure has no value of it (Bilca, Cârna for bed places), warned `situr.no_number` with
+the places; where only some do, the value sums the numbers given (info `situr.no_number`). The notes say so.
 
 ## Adding to it
 

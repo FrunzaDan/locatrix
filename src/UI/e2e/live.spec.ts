@@ -168,7 +168,8 @@ test('L on the map reads the live summary once', async ({ page }) => {
 
 test('History pauses the live layers and Now resumes them', async ({ page }) => {
   const asked = await stubLive(page);
-  await page.goto(`gods-eye?live=${LAYER.id}`);
+  // A fill, so the timeline has a published period to say (God's Eye opens with none).
+  await page.goto(`gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&live=${LAYER.id}`);
   await mapReady(page);
   await expect(chip(page)).toContainText('is live.');
   await liveTime(page).getByRole('radio', { name: 'History' }).click();

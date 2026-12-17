@@ -1,0 +1,224 @@
+{
+  "description": "Gaps measures weighted by population per period (finishing leftovers 2026-12-14), computed independently (Python math.fsum; Gini by the pairwise sum of w_i w_j |x_i - x_j| / (2 W^2 mean), not the Lorenz area the code uses): places with a value and a population above 0 are counted, the others left out and counted (withoutWeight); CV and Gini null with a value below 0 or under 2 places; CV null with a mean <= 0, Gini with a sum of 0. Weight null = no population. Read by Locatrix.Tests (GapsWeights) and by the web app's gaps-weights.spec.ts (periodWeighting with a rate basis). Compare with a tolerance of 1e-12 relative.",
+  "cases": [
+    {
+      "name": "six regions, GDP per inhabitant 2022 and made-up populations (the web spec's Testland)",
+      "values": [
+        [
+          "XX1",
+          11600,
+          100
+        ],
+        [
+          "XX2",
+          8800,
+          200
+        ],
+        [
+          "XX3",
+          21800,
+          300
+        ],
+        [
+          "XX4",
+          11500,
+          100
+        ],
+        [
+          "XX5",
+          14900,
+          100
+        ],
+        [
+          "XX6",
+          42800,
+          200
+        ]
+      ],
+      "expected": {
+        "n": 6,
+        "withoutWeight": 0,
+        "mean": 20660.0,
+        "cv": 0.5858015907286814,
+        "gini": 0.3063891577928364
+      }
+    },
+    {
+      "name": "a place without a population and one with 0 are left out and counted",
+      "values": [
+        [
+          "A",
+          5.0,
+          1000
+        ],
+        [
+          "B",
+          7.5,
+          null
+        ],
+        [
+          "C",
+          2.0,
+          0
+        ],
+        [
+          "D",
+          9.0,
+          2500
+        ],
+        [
+          "E",
+          3.0,
+          400
+        ]
+      ],
+      "expected": {
+        "n": 3,
+        "withoutWeight": 2,
+        "mean": 7.358974358974359,
+        "cv": 0.3069368020285051,
+        "gini": 0.150093808630394
+      }
+    },
+    {
+      "name": "ties with different weights",
+      "values": [
+        [
+          "A",
+          4.0,
+          10
+        ],
+        [
+          "B",
+          4.0,
+          30
+        ],
+        [
+          "C",
+          1.0,
+          5
+        ],
+        [
+          "D",
+          10.0,
+          1
+        ],
+        [
+          "E",
+          1.0,
+          50
+        ],
+        [
+          "F",
+          4.0,
+          2
+        ]
+      ],
+      "expected": {
+        "n": 6,
+        "withoutWeight": 0,
+        "mean": 2.377551020408163,
+        "cv": 0.7020415045604594,
+        "gini": 0.3362091617762985
+      }
+    },
+    {
+      "name": "a value below 0: no CV, no Gini, the mean still given",
+      "values": [
+        [
+          "A",
+          -1.5,
+          10
+        ],
+        [
+          "B",
+          2.0,
+          20
+        ],
+        [
+          "C",
+          4.0,
+          30
+        ]
+      ],
+      "expected": {
+        "n": 3,
+        "withoutWeight": 0,
+        "mean": 2.4166666666666665,
+        "cv": null,
+        "gini": null
+      }
+    },
+    {
+      "name": "one place counted: no CV, no Gini",
+      "values": [
+        [
+          "A",
+          3.0,
+          10
+        ],
+        [
+          "B",
+          8.0,
+          null
+        ]
+      ],
+      "expected": {
+        "n": 1,
+        "withoutWeight": 1,
+        "mean": 3.0,
+        "cv": null,
+        "gini": null
+      }
+    },
+    {
+      "name": "every value 0: no CV, no Gini",
+      "values": [
+        [
+          "A",
+          0.0,
+          10
+        ],
+        [
+          "B",
+          0.0,
+          20
+        ],
+        [
+          "C",
+          0.0,
+          5
+        ]
+      ],
+      "expected": {
+        "n": 3,
+        "withoutWeight": 0,
+        "mean": 0.0,
+        "cv": null,
+        "gini": null
+      }
+    },
+    {
+      "name": "no place has a population",
+      "values": [
+        [
+          "A",
+          1.0,
+          null
+        ],
+        [
+          "B",
+          2.0,
+          0
+        ]
+      ],
+      "expected": {
+        "n": 0,
+        "withoutWeight": 2,
+        "mean": null,
+        "cv": null,
+        "gini": null
+      }
+    }
+  ]
+}

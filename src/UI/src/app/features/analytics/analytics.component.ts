@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { tabEnterClass, tabTravel } from './compare/compare-motion';
 import { MatTabsModule } from '@angular/material/tabs';
+import { TabInViewDirective } from '../../shared/ui/tab-in-view/tab-in-view.directive';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
@@ -76,6 +77,7 @@ function tabNotice(requested: string, shown: string): string {
   // For the compare and standouts panels, which draw form fields and are used only here.
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
+    TabInViewDirective,
     CopyLinkComponent,
     SaveViewComponent,
     MatTabsModule,

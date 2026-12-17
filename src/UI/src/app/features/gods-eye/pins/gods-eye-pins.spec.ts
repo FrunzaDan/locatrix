@@ -24,7 +24,7 @@ describe("God's Eye watch list", () => {
 
   it('takes the link in, drops unknown pins and keeps the order', async () => {
     const { el, state } = await openGodsEye(
-      '/gods-eye?overlays=xx-stations&pins=f:xx-stations:s1,p:NOPE,p:XX1,f:nope:1',
+      '/gods-eye?layer=xx-population/population&overlays=xx-stations&pins=f:xx-stations:s1,p:NOPE,p:XX1,f:nope:1',
       new OverlayDataSource(),
     );
     expect(state(GodsEyePins).pins()).toEqual([

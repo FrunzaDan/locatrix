@@ -6,7 +6,8 @@ namespace Locatrix.BusinessLogic.Products.Places;
 /// The peers' values of one indicator in one period, ranked the way the web app ranks them (<c>shared/analytics/insights.ts</c>
 /// <c>rankAt</c>; ADR-0015, ADR-0027, ADR-0037): best first when the indicator has a direction (lowest first for
 /// lower-is-better), otherwise highest first. Only measured values go in: coverage gaps are left out by the caller.
-/// Tied values share the better rank.
+/// Tied values share the better rank; the percentile counts only the peers strictly worse (2026-12-15, owner), so a value
+/// most peers share is never "better than 100 %".
 /// </summary>
 public sealed class RankTable
 {
@@ -31,14 +32,27 @@ public sealed class RankTable
     public double? Mean { get; }
 
     /// <summary>1 + the number of values strictly better than <paramref name="value"/>.</summary>
-    public int RankOf(double value)
+    public int RankOf(double value) => LowerBound(Key(value)) + 1;
+
+    /// <summary>The number of other measured values equal to <paramref name="value"/> (0 when none or when it is not one of them).</summary>
+    public int TiedWith(double value)
     {
         var key = Key(value);
+        return Math.Max(0, UpperBound(key) - LowerBound(key) - 1);
+    }
+
+    // The first index whose key is not less than (LowerBound) / greater than (UpperBound) the key.
+    private int LowerBound(double key) => Bound(key, strict: false);
+
+    private int UpperBound(double key) => Bound(key, strict: true);
+
+    private int Bound(double key, bool strict)
+    {
         int lo = 0, hi = _keys.Length;
         while (lo < hi)
         {
             var mid = (lo + hi) >>> 1;
-            if (_keys[mid] < key)
+            if (_keys[mid] < key || (strict && _keys[mid] == key))
             {
                 lo = mid + 1;
             }
@@ -48,17 +62,19 @@ public sealed class RankTable
             }
         }
 
-        return lo + 1;
+        return lo;
     }
 
     private double Key(double value) => _lowerIsBetter ? value : -value;
 
     /// <summary>
-    /// Share of the peers that rank below a place, 0–100, one decimal: (of − rank) ÷ (of − 1) × 100, rounded half up
-    /// like the web app's <c>percentileOf</c> (<c>shared/analytics/distribution.ts</c>): (of − rank) × 1000 is exact, so only one division rounds; null when there is no rank or fewer than two peers.
+    /// Share of the other peers strictly worse (or lower) than a place, 0–100, one decimal: (of − rank − tied) ÷ (of − 1) ×
+    /// 100, rounded half up like the web app's <c>percentileOf</c> (<c>shared/analytics/distribution.ts</c>): the
+    /// numerator × 1000 is exact, so only one division rounds; null when there is no rank or fewer than two peers. Peers
+    /// tied with the place count as neither above nor below it.
     /// </summary>
-    public static double? Percentile(int? rank, int of) =>
-        rank is { } r && of >= 2 ? Math.Floor((double)((of - r) * 1000) / (of - 1) + 0.5) / 10 : null;
+    public static double? Percentile(int? rank, int of, int tied = 0) =>
+        rank is { } r && of >= 2 ? Math.Floor((double)((of - r - tied) * 1000) / (of - 1) + 0.5) / 10 : null;
 }
 
 /// <summary>

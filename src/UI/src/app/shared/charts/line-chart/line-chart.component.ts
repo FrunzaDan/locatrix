@@ -153,7 +153,8 @@ export class LineChartComponent implements ImageTarget {
    */
   protected readonly breakLines = computed<EChartsCoreOption>(() => {
     const series = this.series();
-    const lines = breakMarkLines(series, this.breaks(), chartChrome(this.theme()).ink);
+    const first = expectedPeriods(series, this.resolution(), this.periods())[0];
+    const lines = breakMarkLines(series, this.breaks(), chartChrome(this.theme()).ink, first);
     return { series: series.map((s, i) => ({ id: s.id, markLine: lines[i] ?? { data: [] } })) };
   });
 
@@ -184,7 +185,7 @@ export class LineChartComponent implements ImageTarget {
     const theme = this.theme();
     const chrome = chartChrome(theme);
     const ink = chrome.ink;
-    const markLines = breakMarkLines(series, placedBreaks(series), ink);
+    const markLines = breakMarkLines(series, placedBreaks(series), ink, periods[0]);
 
     return {
       textStyle: chrome.textStyle,
@@ -406,12 +407,14 @@ function bandSeries(s: LineSeries, periods: readonly string[], color: string): o
 /**
  * The dashed break lines per series of `series`: each break in `breaks` is drawn once, on the first series that
  * carries it, so ECharts hides it with that series; undefined for a series that draws none. The label names the
- * series the break applies to.
+ * series the break applies to. The label runs up the line's left side, except on the axis's first period
+ * (`first`), where the y-axis numbers sit: there it runs up the right side, inside the plot.
  */
 function breakMarkLines(
   series: readonly LineSeries[],
   breaks: readonly PlacedBreak[],
   ink: ChartInk,
+  first: string | undefined,
 ): (object | undefined)[] {
   return series.map((s) => {
     const own = breaks.filter((b) => b.series[0] === s.name);
@@ -426,7 +429,11 @@ function breakMarkLines(
             color: ink.secondary,
             fontSize: 11,
           },
-          data: own.map((b) => ({ name: breakLineLabel(b), xAxis: b.period })),
+          data: own.map((b) => ({
+            name: breakLineLabel(b),
+            xAxis: b.period,
+            ...(b.period === first ? { label: { position: 'insideEndBottom' } } : {}),
+          })),
         }
       : undefined;
   });

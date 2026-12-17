@@ -25,6 +25,7 @@ export function basemapsAt(baseUrl: string): readonly BasemapOption[] {
         { kind: 'style', url: 'https://tiles.openfreemap.org/styles/liberty' },
       ],
       hint: $localize`:Tip shown when the detailed basemap is selected@@core.basemap.detailedHint:Zoom in past street level and tilt the map (right-drag or Ctrl+drag) to see 3D buildings.`,
+      godsEyeDefault: true,
     },
   ];
 }

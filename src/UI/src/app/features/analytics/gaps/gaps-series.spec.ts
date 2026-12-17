@@ -4,7 +4,9 @@ import {
   GapsSeriesIndex,
 } from '../../../interfaces/gaps-series';
 import { summarise } from '../../../shared/analytics/inequality';
-import { loadedRows, seriesFile, seriesRows, shownPeriods } from './gaps-series';
+import { testDataset } from '../../../testing/fake-data-source';
+import { loadedRows, seriesFile, seriesRows, seriesWeighting, shownPeriods } from './gaps-series';
+import { weightSources } from './gaps-weights';
 
 const DATASET = {
   id: 'ro-local-budget-per-capita',
@@ -55,6 +57,54 @@ const ARTIFACT: GapsSeriesArtifact = {
       periods: [
         { period: '2023', n: 0 },
         { ...summarise('2024', VALUES_2024), breakFlag: 'b' },
+      ],
+    },
+  ],
+};
+
+/** A population by domicile for 2024 only (found by its concept). */
+const POPULATION = testDataset({
+  id: 'ro-population-uat',
+  geoLevels: ['lau'],
+  countryCode: 'RO',
+  periods: ['2024'],
+  indicators: [
+    {
+      id: 'population',
+      name: 'Population',
+      unit: 'persons',
+      aggregation: 'sum',
+      decimals: 0,
+      derivedLevels: [],
+      concept: 'population.domicile',
+    },
+  ],
+});
+
+/** The artifact with 2024 weighted by that population: 2023 has none of its year. */
+const WEIGHTED: GapsSeriesArtifact = {
+  ...ARTIFACT,
+  populations: [
+    { datasetId: POPULATION.id, datasetVersion: POPULATION.version, indicatorId: 'population' },
+  ],
+  indicators: [
+    {
+      ...ARTIFACT.indicators[0],
+      withoutWeight: 1,
+      periods: [
+        ARTIFACT.indicators[0].periods[0],
+        {
+          ...ARTIFACT.indicators[0].periods[1],
+          weighted: {
+            population: 0,
+            populationPeriod: '2024',
+            n: 4,
+            withoutWeight: 1,
+            mean: 3.25,
+            cv: 0.5,
+            gini: 0.25,
+          },
+        },
       ],
     },
   ],
@@ -115,6 +165,76 @@ describe('gaps-series', () => {
     expect(rows.rows[0].summary).toEqual(summarise('2024', VALUES_2024));
     expect(rows.rows[1].summary).toEqual({ period: '2025', n: 0 });
     expect(rows.gaps).toEqual({ places: 2, labels: ['none mapped'] });
+  });
+
+  it('reads the weighted measures when each period names the population the tab picks', () => {
+    const periods = ['2023', '2024'];
+    const sources = weightSources([POPULATION], 'RO', 'lau', periods);
+    const read = seriesWeighting(
+      WEIGHTED,
+      DATASET,
+      'own_revenue_per_capita',
+      'lau',
+      periods,
+      sources,
+    )!;
+    expect(read.withoutWeight).toBe(1);
+    expect(read.periods).toEqual([
+      // No population of 2023: nothing weighted, every place with a value left out (as periodWeighting).
+      {
+        period: '2023',
+        hasPopulation: false,
+        n: 0,
+        withoutWeight: 0,
+        mean: null,
+        cv: null,
+        gini: null,
+      },
+      {
+        period: '2024',
+        hasPopulation: true,
+        n: 4,
+        withoutWeight: 1,
+        mean: 3.25,
+        cv: 0.5,
+        gini: 0.25,
+      },
+    ]);
+  });
+
+  it('refuses weighted measures by another population, version or period, or none where the tab has one', () => {
+    const periods = ['2023', '2024'];
+    const read = (artifact: GapsSeriesArtifact, population = POPULATION) =>
+      seriesWeighting(
+        artifact,
+        DATASET,
+        'own_revenue_per_capita',
+        'lau',
+        periods,
+        weightSources([population], 'RO', 'lau', periods),
+      );
+    expect(read(WEIGHTED, { ...POPULATION, version: '20270101-00000000' })).toBeNull();
+    expect(read(WEIGHTED, { ...POPULATION, id: 'ro-population-other' })).toBeNull();
+    expect(read(WEIGHTED, { ...POPULATION, periods: ['2023', '2024'] })).toBeNull();
+    const indicator = WEIGHTED.indicators[0];
+    const otherPeriod: GapsSeriesArtifact = {
+      ...WEIGHTED,
+      indicators: [
+        {
+          ...indicator,
+          periods: [
+            indicator.periods[0],
+            {
+              ...indicator.periods[1],
+              weighted: { ...indicator.periods[1].weighted!, populationPeriod: '2024-07' },
+            },
+          ],
+        },
+      ],
+    };
+    expect(read(otherPeriod)).toBeNull();
+    // An unweighted file (an older build, or a value that is not a rate): the tab weights every year itself.
+    expect(read(ARTIFACT)).toBeNull();
   });
 
   it('loads only the periods shown', () => {

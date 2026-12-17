@@ -58,6 +58,8 @@ They mean "local-budget spending only": what the money pays for is not verified.
 - 2025 column 12 (11.02.07) is "X" (not applicable) on every row: no value is published for that line in 2025 (owner,
   2026-12-14), while sums and identity checks read it as 0 (reported). An "X" on some rows only would read as 0 there.
 - 2025 rows give the town hall's fiscal code ("4562923 - MUNICIPIUL ALBA IULIA"), not SIRUTA: matched by name.
+- A year whose workbook cannot be read (damaged, not a workbook, cut-off) is warned (`source.missing_resource`) and
+  left out; the other years are built.
 - 2026: none on the page (2026-12-14). A year with no layout is `source.edition_not_read`; a month other than
   December in "Perioada" is a part-year problem (current-year rule).
 - Bucharest = sheet total; county = B+C+D; council = row A. The national council value sums 41 councils per line,

@@ -74,6 +74,15 @@
         <target>Mai mic decât la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
       </segment>
     </unit>
+    <unit id="position.distribution.sameAs">
+      <notes>
+        <note category="description">Where a place&apos;s value sits among the places of its level when most of them hold the same value, e.g. &quot;Same value as 95 % of counties&quot;</note>
+      </notes>
+      <segment>
+        <source>Same value as <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target>Aceeași valoare ca la <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
     <unit id="position.distribution.firstBest">
       <notes>
         <note category="description">Rank 1 among a counted set of places, ordered best first, e.g. &quot;Best of 636 UATs&quot;</note>

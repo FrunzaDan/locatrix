@@ -100,6 +100,7 @@ public static class ClimateGridReader
         "Locatrix.BusinessLogic/Countries/RO/Sources/Anm/ClimateCellTable.cs",
         "Locatrix.BusinessLogic/Countries/RO/Sources/Anm/ClimateYearReduction.cs",
         "Locatrix.BusinessLogic/Core/Geography/LowestLevelLocator.cs",
+        "Locatrix.BusinessLogic/Core/Geography/PointInAreaIndex.cs",
     ];
 
     /// <summary>The packages the reduction computes with (their versions from <c>Directory.Packages.props</c> are in the key).</summary>

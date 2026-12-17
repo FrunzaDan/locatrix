@@ -102,7 +102,7 @@ export class GodsEyeUrl {
       period: layerKey ? (this.values.selectedPeriod() ?? null) : null,
       place: this.place.selectedId(),
       basemap:
-        this.basemap.basemapId() === (this.basemap.basemaps[0]?.id ?? null)
+        this.basemap.basemapId() === this.basemap.defaultBasemapId
           ? null
           : this.basemap.basemapId(),
       borders: this.boundaries.showBorders() ? null : '0',

@@ -90,3 +90,14 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
   errors name the raw file on an exact match; twins split per county (172 → ~17 kB gzip per page); `GeoEntity.memberOf`
   (county → region) and "Show departures" for regions; initial bundle 710.6 → 567.8 kB (providers per component, guard
   spec). Owner: 2025 budget "X" lines publish no value; 5 misspelt UAT names aliased (`LocalBudgetSpellings`).
+- **Leftovers session** (2026-12-14, no agents): MDLPA and local-budget files that cannot be read are warned and
+  skipped; Gaps series files carry population-weighted measures for rates, so the weighted Gaps view loads only the
+  shown years; 37 PNDL/PNRR payment misspellings aliased (`MdlpaPaymentSpellings`); SITUR "-" published as no value
+  (`situr.no_number`), not 0.
+- **Leftovers wave** (2026-12-15, agents P, V, E): packed UAT and protected-area coordinates and an own point-in-area
+  index (published bytes unchanged over 9,887 files); a headless browser look at everything since ADR-0081 with 5 UI
+  fixes; e2e axe in the page with violations only (full desktop 871 → 666 s); infant mortality per UAT lower-is-better;
+  product fingerprints follow indicator definitions (`StepFingerprint.DatasetPart`).
+- **Ties in place ranks** (2026-12-15, owner): percentile = share strictly worse, `latest.tied` in place files, "Same
+  value as X %" when the tie is the largest share, place-page stand-outs without values over a quarter of places share
+  (ADR-0037 amendment).

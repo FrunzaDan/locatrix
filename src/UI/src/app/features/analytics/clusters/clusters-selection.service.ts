@@ -103,6 +103,8 @@ export class ClustersSelection {
   });
   readonly level = linkedSignal<GeoLevel | null>(() => this.levelChoice().value);
   readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
+  /** The level's name as a column heading ("County"). */
+  readonly levelHeading = computed(() => this.catalog.levelName(this.level()));
   readonly places = computed(() => {
     const level = this.level();
     return level ? this.geography.atLevel(level) : [];

@@ -15,7 +15,7 @@ BASE=${2:-$(dirname "$AGENT")/base}
 # Run it from the real repo's tools/agents: a copy inside a clone would default REAL to that clone.
 [[ $(cd "$REAL" && pwd -P) == $(cd "$AGENT" && pwd -P) ]] && { echo "refusing: REAL is the agent clone itself ($REAL); run the real repo's copy or set REAL" >&2; exit 2; }
 EXCLUDES=(--exclude=/src/UI/public/data/ --exclude=/data/ --exclude=node_modules/ --exclude='node_modules.stale-*/' --exclude=bin/ --exclude=obj/
-  --exclude=/src/UI/dist/ --exclude=.angular/ --exclude=/src/UI/test-results/ --exclude=/src/UI/playwright-report/
+  --exclude=/src/UI/dist/ --exclude=.angular/ --exclude=/src/UI/test-results/ --exclude=/src/UI/playwright-report/ --exclude=/src/UI/playwright-report-timing/
   --exclude=/src/UI/coverage/ --exclude=/src/UI/tmp/ --exclude=TestResults/ --exclude=.DS_Store --exclude=/.git/)
 GENERATED_UI=src/UI/src/app/interfaces/generated/artifacts.ts
 

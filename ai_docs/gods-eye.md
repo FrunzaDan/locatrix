@@ -11,7 +11,9 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
 
 - All state in query params (`map-url-state.ts`), written once data loaded; `UrlWrites` ignores the router's echo of
   its own writes. A bad link part (e.g. an `otime=` year the overlay lacks) gives a link notice, never a silent fallback.
-- Fill opacity 20 % by default (`?opacity=`); each place outlined in its own colour; coarse level below
+- No fill by default: a link without `layer=` (or with an unknown one) shows the basemap only, on the basemap marked
+  `godsEyeDefault` (Detailed; other maps draw the first, Light) (owner, 2026-12-16).
+  Fill opacity 20 % by default (`?opacity=`); each place outlined in its own colour; coarse level below
   `DETAIL_ZOOM` (8), fine above. Tiled features open from a `feature=` link once a drawn tile holds them.
 - Layer panel: period player, values select ([web-views](web-views.md)), image download; `H` hides it. Dossier:
   place files (`shared/analytics/place-file-profile.ts`); a dataset loads only when the file cannot say.
@@ -21,7 +23,7 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
   `scene=`; camera, place, basemap keep it.
 - Scheduled trains (ADR-0051, `features/gods-eye/timetable`): `timetables/<CC>.json` on first need; "scheduled, not
   live"; `trains=1`, `tdate`, `ttime`. Dossier departures behind "Show departures", offered only where the list can find a rail station
-  (`timetable-stops`, at the stations' level, over the place and the places inside it; regions get none; shown as
+  (`timetable-stops`, at the stations' level, over the place and the places inside it, a region's through its counties' `memberOf`; shown as
   before if the index fails).
 - Points nearby (`lx-nearby-points`, `shared/map/nearby.ts`): loaded point overlays within 5/10/25 km of the place; each
   checkbox and overlay switch shows the download size (`shared/map/overlay-size.ts`).

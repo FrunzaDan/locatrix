@@ -148,9 +148,13 @@ public sealed partial class LocalBudgetSource : IDisposable
             var editions = new List<LocalBudgetEdition>();
             foreach (var (year, source, resource, file) in files)
             {
+                if (ReadSheets(file, year, resource, issues) is not { } sheets)
+                {
+                    continue;
+                }
+
                 try
                 {
-                    var sheets = XlsReader.ReadSheets(file.ReadAllBytes());
                     var workbook = LocalBudgetReader.ReadWorkbook(sheets, year);
                     var log = new LocalBudgetIssues();
                     log.Common.Info("source.edition",

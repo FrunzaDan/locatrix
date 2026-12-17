@@ -165,6 +165,10 @@ th[scope='row'] a {
 thead th.num {
   text-align: right;
 }
+// A value and its unit stay on one line ("8.42 %").
+td.num {
+  white-space: nowrap;
+}
 .swatch {
   display: inline-block;
   width: 10px;

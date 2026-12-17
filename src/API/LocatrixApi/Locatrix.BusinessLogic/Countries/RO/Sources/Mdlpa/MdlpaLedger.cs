@@ -259,7 +259,8 @@ public sealed class MdlpaLedger(BuildContext context, UatLocalities? localities 
     /// <summary>
     /// The one route from an MDLPA name to a UAT (ADR-0046): Bucharest's sectors to the municipality, then the shared
     /// village-aware <see cref="UatNameMatcher.Resolve"/> on each name candidate ("CL X" → "X", a former name in brackets);
-    /// its source aliases hold the names MDLPA writes differently. Non-exact matches are reported once.
+    /// its source aliases hold the names MDLPA writes differently; then a listed misspelling of the county
+    /// (<see cref="MdlpaPaymentSpellings"/>, info <c>geo.spelling</c>). Non-exact matches are reported once per name and county.
     /// </summary>
     private GeoEntity? MatchUat(GeoEntity county, string label)
     {
@@ -300,6 +301,17 @@ public sealed class MdlpaLedger(BuildContext context, UatLocalities? localities 
             }
 
             found = match.Uat;
+        }
+
+        // A listed misspelling (MdlpaPaymentSpellings): only when nothing else matched, only in the target UAT's county.
+        foreach (var name in found is null ? candidates : [])
+        {
+            if (MdlpaPaymentSpellings.Find(context.Geography, county, name) is { } spelt)
+            {
+                context.Issues.Info("geo.spelling", $"'{label}' ({county.Name}) is {spelt.Uat.Id} ({spelt.Uat.Name}): {spelt.Spelling.Reason}.", county.Id);
+                found = spelt.Uat;
+                break;
+            }
         }
 
         _matches[cacheKey] = found;

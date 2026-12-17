@@ -34,3 +34,10 @@ One file per place and dataset (~400,000 files) and latest-values-only (owner wa
   key (version + indicator ids, directions, decimals, gap flags) is unchanged; otherwise recomputed. State in
   `places/<CC>/.state.json`; full rebuild on `--only places`, a format, geography or band-input change. Output
   byte-identical to a full run. A change to how an entry is computed needs a `FormatVersion` bump.
+- **2026-12-15, ties (owner).** Tied values still share the better rank, but the percentile counts only the peers
+  strictly worse (or lower): (of − rank − tied) ÷ (of − 1) × 100, with `latest.tied` the number of other peers holding
+  the same value (left out when none). Before, 41 counties at 0 each read "first" and "higher than 100 %". The words
+  name the largest of the shares below, above and tied; tied largest reads "Same value as X % of counties". The place page's
+  "Where it stands out" leaves out a value more than a quarter of the peers hold (`isWidelyShared`). Rejected: averaged
+  ranks for ties (a shared "rank 21.5" reads oddly and changes rank 1 for the best place). The tie count is in the
+  record shape, so the format hash rebuilt every place file.

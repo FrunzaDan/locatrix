@@ -12,12 +12,18 @@ describe("God's Eye page with municipalities", () => {
   const panelText = (el: HTMLElement) => el.querySelector('.layers')?.textContent ?? '';
 
   it('fills counties when zoomed out and municipalities when zoomed in', async () => {
-    const out = await openGodsEye('/gods-eye?view=0.5,0.5,6', new TwoLevelDataSource());
+    const out = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,6',
+      new TwoLevelDataSource(),
+    );
     expect(panelText(out.el)).toContain('Zoom in to see each municipality.');
     expect(panelText(out.el)).toContain('by region');
     TestBed.resetTestingModule();
 
-    const zoomed = await openGodsEye('/gods-eye?view=0.5,0.5,9', new TwoLevelDataSource());
+    const zoomed = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,9',
+      new TwoLevelDataSource(),
+    );
     expect(panelText(zoomed.el)).not.toContain('Zoom in');
     expect(panelText(zoomed.el)).toContain('by municipality');
   });
@@ -135,7 +141,10 @@ describe("God's Eye with tiled municipalities", () => {
 
   it('fills municipalities from the tiles, with every id for the colours, and never downloads their GeoJSON', async () => {
     const source = new TiledBoundaryDataSource();
-    const { map } = await openGodsEye('/gods-eye?view=0.5,0.5,9', source);
+    const { map } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&view=0.5,0.5,9',
+      source,
+    );
 
     expect(map().boundaries()).toEqual({ ...tiles, ids: ['XX_11', 'XX_12', 'XX_21'] });
     expect([...map().values().keys()].sort()).toEqual(['XX_11', 'XX_12', 'XX_21']);

@@ -25,7 +25,7 @@ import { Choice, ON, resolveChoice } from '../analytics-url-state';
 import { populationPeriod } from '../correlation/correlation-options';
 import { changeModes, offeredMeasures, sizeControl } from './gaps-measures';
 import { periodValues } from './gaps-report';
-import { loadedRows, seriesFile, seriesRows, shownPeriods } from './gaps-series';
+import { loadedRows, seriesFile, seriesRows, seriesWeighting, shownPeriods } from './gaps-series';
 import { CATCH_NEEDS_TWO, GapMeasure } from './gaps-texts';
 import { weightNeeds, weightReason, weightSources } from './gaps-weights';
 
@@ -178,11 +178,33 @@ export class GapsSelection {
       (this.seriesIndex.isLoading() || (!!this.seriesEntry() && this.seriesArtifact.isLoading())),
   );
   /**
-   * Whether the measures come from the file: there is one for the dataset version, level, indicator and periods, and the
-   * view is not weighted (the weights are per place, so the weighted measures need every period's values). A missing or
-   * failed file quietly falls back to loading every year.
+   * Weighted by population: every period's weighted measures from the file, when each names the population the tab
+   * picks (`seriesWeighting`); null while not weighted or when the file has none or another.
    */
-  readonly fromFile = computed(() => !this.weightActive() && this.fileRows() !== null);
+  readonly fileWeighting = computed(() =>
+    this.weightActive()
+      ? seriesWeighting(
+          valueOf(this.seriesArtifact),
+          this.option()?.dataset,
+          this.option()?.indicator.id,
+          this.level(),
+          this.periods(),
+          this.weightSources(),
+        )
+      : null,
+  );
+  /**
+   * Whether the measures come from the file: there is one for the dataset version, level, indicator and periods, and,
+   * weighted, it holds the weighted measures by the populations the tab picks. A missing, failed or different file
+   * quietly falls back to loading every year.
+   */
+  readonly fromFile = computed(
+    () => this.fileRows() !== null && (!this.weightActive() || this.fileWeighting() !== null),
+  );
+  /** While the file is used, the periods whose values are loaded: the Lorenz curve's, and catching up's start and end. */
+  private readonly shown = computed(() =>
+    shownPeriods(this.period(), this.catchActive() ? { from: this.from(), end: this.end() } : null),
+  );
 
   /** The observations asked for: every year, or while the file is used only the periods shown (`shownPeriods`). */
   readonly request = computed(
@@ -192,12 +214,7 @@ export class GapsSelection {
         : yearsRequest(
             valueOf(this.outline),
             this.option()?.dataset.id,
-            this.fromFile()
-              ? shownPeriods(
-                  this.period(),
-                  this.catchActive() ? { from: this.from(), end: this.end() } : null,
-                )
-              : this.periods(),
+            this.fromFile() ? this.shown() : this.periods(),
           ),
     { equal: sameYearsRequest },
   );
@@ -378,8 +395,24 @@ export class GapsSelection {
   });
   readonly weightOn = linkedSignal<boolean>(() => this.weightChoice().value === ON);
   readonly weightActive = computed(() => this.weightOn() && this.weightReason() === null);
+  /** The periods whose populations are loaded: those shown while the file is used (its weighted measures), else every one. */
+  private readonly weightPeriods = computed(() =>
+    this.fromFile() ? this.shown().filter((p) => this.periods().includes(p)) : this.periods(),
+  );
   private readonly weightRequest = computed(
-    () => (this.weightActive() ? weightNeeds(this.weightSources()) : undefined),
+    () => {
+      if (!this.weightActive() || this.seriesPending()) {
+        return undefined;
+      }
+      const sources = this.weightSources();
+      return weightNeeds(
+        new Map(
+          this.weightPeriods()
+            .filter((p) => sources.has(p))
+            .map((p) => [p, sources.get(p)!]),
+        ),
+      );
+    },
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
   /** The populations' observations, by dataset id, once the weighting is on. */
@@ -387,14 +420,17 @@ export class GapsSelection {
     params: () => this.weightRequest(),
     stream: ({ params }) => this.observations.viewInputs(params),
   });
-  /** Each period's populations at the level (coverage gaps left out); null for a period with no population of its year. */
+  /**
+   * Each loaded period's populations at the level (coverage gaps left out); null for a period with no population of its
+   * year. While the file is used, only the shown periods are loaded.
+   */
   readonly weightsAt = computed(() => {
     const indexes = valueOf(this.weightIndexes);
     const result = new Map<string, ReadonlyMap<string, number> | null>();
     if (!indexes || !this.weightActive()) {
       return result;
     }
-    for (const period of this.periods()) {
+    for (const period of this.weightPeriods()) {
       const source = this.weightSources().get(period);
       const index = source ? indexes.get(source.population.dataset.id) : undefined;
       result.set(

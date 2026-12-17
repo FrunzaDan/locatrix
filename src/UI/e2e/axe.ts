@@ -35,7 +35,15 @@ export async function audit(page: Page, ...within: Locator[]): Promise<void> {
     window.scrollTo(0, 0);
     return at;
   });
-  let builder = new AxeBuilder({ page }).withTags(TAGS);
+  // One axe.run in the page (legacy mode) that keeps only the violations' nodes: the default (axe.runPartial, then
+  // finishRun in a blank page) hands every passing node to Node.js, ~1.4 GB of heap and 35–50 s on the ~100k-element
+  // place page, against 10 s and ~100 MB (2026-12-14). Same rules, same parts, every violation; the app draws no iframe
+  // (it only prints embed code), and cross-origin frames are the one thing legacy mode skips. `options` replaces the
+  // options object, so it goes before `withTags`.
+  let builder = new AxeBuilder({ page })
+    .options({ resultTypes: ['violations'] })
+    .withTags(TAGS)
+    .setLegacyMode();
   if (within.length > 0) {
     const scope = 'data-lx-axe-scope';
     // Only this call's parts: a page audited part by part (one place-page tab, then another) is not audited twice.

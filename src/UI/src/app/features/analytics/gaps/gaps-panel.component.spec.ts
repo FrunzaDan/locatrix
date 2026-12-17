@@ -27,6 +27,7 @@ import {
   GapsSeriesIndex,
 } from '../../../interfaces/gaps-series';
 import { PeriodSpread, summarise } from '../../../shared/analytics/inequality';
+import { periodWeighting } from './gaps-weights';
 import { PanelUrlReport } from '../analytics-url-state';
 import { GapsUrlState } from '../gaps-url-state';
 import { GapsPanelComponent } from './gaps-panel.component';
@@ -266,9 +267,12 @@ class PerYearDensity extends Testland {
  * Testland whose GDP is published per year (2012, 2022), with or without the pipeline's Gaps series file (wave F3): it
  * logs every GDP year fetched and every whole-dataset read. `seriesVersion` is the dataset version the file says it was
  * computed from; `scale` multiplies the file's means so a test can tell the file's numbers from the browser's.
+ * `weighting`: the population is in the catalog, published per year (each year fetched logged), and the file holds the
+ * weighted measures by it ('file'), by another version of it ('stale') or none ('none').
  */
 class PerYearGdp extends Testland {
   readonly gdpYears: string[] = [];
+  readonly popYears: string[] = [];
   readonly wholeReads: string[] = [];
   readonly seriesReads: string[] = [];
 
@@ -276,14 +280,16 @@ class PerYearGdp extends Testland {
     private readonly series: 'file' | 'none' | 'failed' = 'file',
     private readonly seriesVersion = '20260101-abcdef12',
     private readonly scale = 1,
+    private readonly weighting: 'file' | 'stale' | 'none' | null = null,
   ) {
-    super();
+    super(weighting !== null);
   }
 
   override observationsFile(
     datasetId: string,
   ): Observable<ObservationsArtifact | ObservationsManifest> {
-    if (datasetId !== 'xx-gdp') {
+    const indicator = { 'xx-gdp': 'gdp_per_inhabitant', 'xx-pop': 'population' }[datasetId];
+    if (!indicator || (datasetId === 'xx-pop' && this.weighting === null)) {
       return super.observationsFile(datasetId);
     }
     return of({
@@ -292,11 +298,12 @@ class PerYearGdp extends Testland {
       columns: ['indicator', 'geo', 'period', 'value'],
       parts: ['2012', '2022'].map((year) => ({
         year,
-        path: `datasets/xx-gdp/years/${year}.json`,
-        observationCount: IDS.length,
+        path: `datasets/${datasetId}/years/${year}.json`,
+        // Region 6 has no population in 2012.
+        observationCount: datasetId === 'xx-pop' && year === '2012' ? IDS.length - 1 : IDS.length,
         hash: year,
       })),
-      coverage: { gdp_per_inhabitant: { nuts3: ['2012', '2022'] } },
+      coverage: { [indicator]: { nuts3: ['2012', '2022'] } },
       earlier: {},
     });
   }
@@ -305,7 +312,7 @@ class PerYearGdp extends Testland {
     manifest: ObservationsManifest,
     part: ObservationPart,
   ): Observable<ObservationsYearPart> {
-    this.gdpYears.push(part.year);
+    (manifest.datasetId === 'xx-pop' ? this.popYears : this.gdpYears).push(part.year);
     return super.observations(manifest.datasetId).pipe(
       map((all) => ({
         datasetId: manifest.datasetId,
@@ -354,18 +361,52 @@ class PerYearGdp extends Testland {
       ['2012', GDP_2012],
       ['2022', GDP_2022],
     ] as const;
+    const weighted = this.weighting === 'file' || this.weighting === 'stale';
     return of({
       schemaVersion: 4,
       countryCode: 'XX',
       level: 'nuts3',
       datasetId: 'xx-gdp',
       datasetVersion: file.datasetVersion,
+      populations: weighted
+        ? [
+            {
+              datasetId: 'xx-pop',
+              datasetVersion: this.weighting === 'stale' ? '20251231-00000000' : POPULATION.version,
+              indicatorId: 'population',
+            },
+          ]
+        : undefined,
       indicators: [
         {
           indicatorId: 'gdp_per_inhabitant',
+          withoutWeight: weighted ? 1 : undefined,
           periods: periods.map(([period, values]) => {
-            const s = summarise(period, new Map(IDS.map((id, i) => [id, values[i]])));
-            return { ...s, mean: s.mean! * this.scale };
+            const byPlace = new Map(IDS.map((id, i) => [id, values[i]]));
+            const s = summarise(period, byPlace);
+            // Region 6 has no population in 2012, as the catalog's population.
+            const weights = new Map(
+              IDS.filter((_, i) => period === '2022' || i < 5).map((id) => [
+                id,
+                POP[IDS.indexOf(id)],
+              ]),
+            );
+            const w = periodWeighting(period, byPlace, weights, 'rate');
+            return {
+              ...s,
+              mean: s.mean! * this.scale,
+              weighted: weighted
+                ? {
+                    population: 0,
+                    populationPeriod: period,
+                    n: w.n,
+                    withoutWeight: w.withoutWeight,
+                    mean: w.mean! * this.scale,
+                    cv: w.cv!,
+                    gini: w.gini!,
+                  }
+                : undefined,
+            };
           }),
         },
       ],
@@ -675,6 +716,48 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
       const { panel, reports } = await open({ gapind: GDP }, undefined, true);
       expect(reports.at(-1)!.state.weighted).toBe(false);
       expect(panel.spreads().at(-1)!.gini).toBeCloseTo(0.3055, 4);
+    });
+
+    it('reads the weighted measures from the Gaps series file and loads only the shown year of the values and the population', async () => {
+      const source = new PerYearGdp('file', '20260101-abcdef12', 2, 'file');
+      const { panel, reports, element } = await open(
+        { gapind: GDP, gaplevel: 'nuts3', gapw: '1' },
+        undefined,
+        true,
+        source,
+      );
+      const [first, last] = panel.spreads();
+      expect(last.gini).toBeCloseTo(0.306389, 5);
+      expect(first.gini).toBeCloseTo(0.115036, 5);
+      expect(reports.at(-1)!.state.weighted).toBe(true);
+      // The file's weighted mean (doubled here), not the browser's 6,900.
+      const rows = element.querySelectorAll('.gaps-table tbody tr');
+      expect(rows[0].querySelectorAll('td')[2].textContent?.trim()).toBe('13,800');
+      expect(panel.notes().some((n) => n.includes('no population above 0'))).toBe(true);
+      // The Lorenz curve of the shown year is weighted from its loaded values and populations.
+      expect(panel.lorenz()?.[1].places).toBeCloseTo(200 / 1000, 12);
+      expect(source.gdpYears).toEqual(['2022']);
+      expect(source.popYears).toEqual(['2022']);
+      expect(source.wholeReads).not.toContain('xx-gdp');
+      expect(source.wholeReads).not.toContain('xx-pop');
+    });
+
+    it('weights every year itself when the file weights by another population version or not at all', async () => {
+      for (const weighting of ['stale', 'none'] as const) {
+        TestBed.resetTestingModule();
+        const source = new PerYearGdp('file', '20260101-abcdef12', 2, weighting);
+        const { panel, element } = await open(
+          { gapind: GDP, gaplevel: 'nuts3', gapw: '1' },
+          undefined,
+          true,
+          source,
+        );
+        expect(panel.spreads()[0].gini).toBeCloseTo(0.115036, 5);
+        const rows = element.querySelectorAll('.gaps-table tbody tr');
+        expect(rows[0].querySelectorAll('td')[2].textContent?.trim()).toBe('6,900');
+        expect([...source.gdpYears].sort()).toEqual(['2012', '2022']);
+        expect([...source.popYears].sort()).toEqual(['2012', '2022']);
+      }
     });
 
     it('is not offered for an indicator without a rate, nor without a population, and says why', async () => {

@@ -142,7 +142,7 @@ public sealed class LinksStep : IPipelineStep
         return new FingerprintParts(StepCode.HashOf(typeof(LinksStep)), string.Join(" ", countries.Select(c => $"{c}={geographyHashes.GetValueOrDefault(c) ?? "-"}")))
         {
             Spec = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(spec.ToString()))),
-            Datasets = datasets.ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Datasets = datasets.ToDictionary(d => d.Id, d => StepFingerprint.DatasetPart(d), StringComparer.Ordinal),
         };
     }
 

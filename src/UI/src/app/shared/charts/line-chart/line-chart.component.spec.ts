@@ -115,6 +115,28 @@ describe('LineChartComponent source flags', () => {
     expect(option.series[2].markLine).toBeUndefined();
   });
 
+  it('puts the label of a break on the first period inside the plot, off the y-axis numbers', () => {
+    // North's break is in 2023, the axis's first period without the country (which starts in 2022).
+    const { option, lines, chart } = render([north]);
+    expect(option.series[0].markLine?.data).toEqual([
+      {
+        xAxis: '2023',
+        name: 'Break in series: North',
+        label: { position: 'insideEndBottom' },
+      },
+    ]);
+    expect(lines()).toEqual({ XX1: ['Break in series: North'] });
+    expect(chart.breakLines().series[0].markLine?.data[0]).toHaveProperty('label', {
+      position: 'insideEndBottom',
+    });
+  });
+
+  it('keeps the default side for a break after the first period', () => {
+    expect(render([country, north]).option.series[1].markLine?.data).toEqual([
+      { xAxis: '2023', name: 'Break in series: North' },
+    ]);
+  });
+
   it('names flags in the tooltip and explains them under the chart', () => {
     const { el, option } = render([country, north]);
     const html = option.tooltip.formatter([

@@ -104,7 +104,12 @@ export function standOutViews(
       view: byRow.get(s.row)!,
       text:
         percentileWords(
-          { rank: s.latest.rank ?? s.latest.of, of: s.latest.of, percentile: s.percentile },
+          {
+            rank: s.latest.rank ?? s.latest.of,
+            of: s.latest.of,
+            tied: s.latest.tied,
+            percentile: s.percentile,
+          },
           direction,
           levelNoun,
         ) ?? '',

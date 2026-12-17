@@ -116,10 +116,11 @@ internal static class PlaceDatasetEntries
                     var value = values.Value(r);
                     var gap = isGap[values.Flag(r)];
                     int? rank = gap || !ranked ? null : table.RankOf(value);
+                    int? tied = rank is null ? null : table.TiedWith(value) is > 0 and var t ? t : null;
                     var band = ranked ? bands.IndexOf(place) : 0;
                     var bandTable = band > 0 ? bandTables.GetValueOrDefault(band) : null;
                     latest[(indicatorIndex * placeCount) + place] = new PlaceLatest(
-                        values.Periods[period], value, values.Flags[values.Flag(r)], rank, table.Count, RankTable.Percentile(rank, table.Count),
+                        values.Periods[period], value, values.Flags[values.Flag(r)], rank, table.Count, RankTable.Percentile(rank, table.Count, tied ?? 0), tied,
                         band > 0 && !gap ? bandTable?.RankOf(value) : null,
                         band > 0 ? bandTable?.Count ?? 0 : null,
                         countryRow >= 0 ? values.Value(countryRow) : null,

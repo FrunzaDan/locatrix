@@ -890,6 +890,23 @@ export interface GapsPeriod {
    * series break; absent when none.
    */
   readonly breakFlag?: string;
+  /**
+   * For a rate, the measures weighted by the population of the period's year (as the Gaps tab's "Weight by
+   * population" computes them, ADR-0070); absent for other indicators and for a period with no population of its
+   * year.
+   */
+  readonly weighted?: GapsWeighted;
+}
+
+/**
+ * A population the rates of a file are weighted by: a catalog indicator with a population concept (ADR-0057). A
+ * reader uses the weighted measures only when it would pick the same population, version and period itself; otherwise
+ * it computes them from every period's values.
+ */
+export interface GapsPopulation {
+  readonly datasetId: string;
+  readonly datasetVersion: string;
+  readonly indicatorId: string;
 }
 
 /**
@@ -913,6 +930,11 @@ export interface GapsSeriesArtifact {
   readonly indicators: readonly GapsSeriesIndicator[];
   /** The dataset's sources (ADR-0025). */
   readonly credits?: ArtifactCredits;
+  /**
+   * The populations the rates are weighted by (GapsPeriod.Weighted points into this list); absent when no period is
+   * weighted.
+   */
+  readonly populations?: readonly GapsPopulation[];
 }
 
 /** One dataset's measures at one level. */
@@ -965,6 +987,29 @@ export interface GapsSeriesIndicator {
    * none.
    */
   readonly gapFlags?: readonly string[];
+  /**
+   * Rates weighted by population: the places with a value but no population above 0 at one weighted period at least,
+   * counted once; absent when the indicator is not weighted.
+   */
+  readonly withoutWeight?: number;
+}
+
+/** One period's measures with each place counted by its population (fifths still count places). */
+export interface GapsWeighted {
+  /** The index of the population in GapsSeriesArtifact.Populations. */
+  readonly population: number;
+  /** The population's period: the same as the rate's, else the latest of the same year. */
+  readonly populationPeriod: string;
+  /** Places counted: a value and a population above 0. */
+  readonly n: number;
+  /** Places with a value but no population above 0, left out. */
+  readonly withoutWeight: number;
+  /** Σ wx ÷ Σ w; absent with no place counted. */
+  readonly mean?: number;
+  /** The weighted standard deviation ÷ the weighted mean; absent under 2 places, a value below 0 or a mean ≤ 0. */
+  readonly cv?: number;
+  /** The population-weighted Gini; absent under 2 places, a value below 0 or Σ wx of 0. */
+  readonly gini?: number;
 }
 
 /**
@@ -1906,10 +1951,12 @@ export interface PlaceLatest {
   /** Number of peers with a value in that period (coverage gaps left out). */
   readonly of: number;
   /**
-   * Share of those peers that rank below this place, 0–100, one decimal: (of − rank) ÷ (of − 1) × 100; null when
-   * fewer than two peers or no rank.
+   * Share of the other peers strictly worse (or lower) than this place, 0–100, one decimal: (of − rank − tied) ÷ (of
+   * − 1) × 100, so peers with the same value count as neither; null when fewer than two peers or no rank.
    */
   readonly percentile?: number;
+  /** Number of other peers with the same value in that period; null when none or no rank. */
+  readonly tied?: number;
   /** Rank among the peers in the same population band, as Rank; null without a band. */
   readonly bandRank?: number;
   /** Number of peers in the band with a value in that period; null without a band. */

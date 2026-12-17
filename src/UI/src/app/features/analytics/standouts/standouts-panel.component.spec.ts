@@ -201,6 +201,12 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     expect(heads).not.toContain('Rank (0');
   });
 
+  it('heads the place column with the level name as written, not in lower case', async () => {
+    const { element } = await open({ soind: 'xx-doctors/doctors' });
+    const first = element.querySelector('[data-testid="standouts-above"] thead th');
+    expect(first?.textContent?.trim()).toBe('Region');
+  });
+
   it('says which parts of a link it could not use: a sensitive indicator, an unknown side', async () => {
     const { reports } = await open({ soind: 'xx-crime/crime', sodir: 'sideways' });
     const last = reports.at(-1)!;

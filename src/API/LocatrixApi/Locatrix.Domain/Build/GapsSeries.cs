@@ -43,6 +43,10 @@ public sealed record GapsSeriesFile(string DatasetId, string DatasetVersion, str
 /// <param name="DatasetVersion">The dataset version the measures were computed from.</param>
 /// <param name="Indicators">The dataset's ranked indicators with a period at the level, by id.</param>
 /// <param name="Credits">The dataset's sources (ADR-0025).</param>
+/// <param name="Populations">
+/// The populations the rates are weighted by (<see cref="GapsPeriod.Weighted"/> points into this list); absent when no
+/// period is weighted.
+/// </param>
 public sealed record GapsSeriesArtifact(
     int SchemaVersion,
     string CountryCode,
@@ -50,7 +54,8 @@ public sealed record GapsSeriesArtifact(
     string DatasetId,
     string DatasetVersion,
     IReadOnlyList<GapsSeriesIndicator> Indicators,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GapsPopulation>? Populations = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
 }
@@ -59,11 +64,16 @@ public sealed record GapsSeriesArtifact(
 /// <param name="GapPlaces">Places with a coverage-gap value (ADR-0027) at one period at least, counted once; absent when none.</param>
 /// <param name="GapFlags">The coverage-gap flag codes those values carry (the catalog's labels say what they mean), sorted; absent when none.</param>
 /// <param name="Periods">Every period the dataset lists for the indicator at the level, earliest first.</param>
+/// <param name="WithoutWeight">
+/// Rates weighted by population: the places with a value but no population above 0 at one weighted period at least,
+/// counted once; absent when the indicator is not weighted.
+/// </param>
 public sealed record GapsSeriesIndicator(
     string IndicatorId,
     IReadOnlyList<GapsPeriod> Periods,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? GapPlaces = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? GapFlags = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? GapFlags = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? WithoutWeight = null);
 
 /// <summary>The spread of one period's values over the places of the level (coverage gaps left out).</summary>
 /// <param name="N">Places with a value.</param>
@@ -74,6 +84,10 @@ public sealed record GapsSeriesIndicator(
 /// <param name="Top">The top fifth; absent under 5 places.</param>
 /// <param name="Negatives">Values below 0; absent when none.</param>
 /// <param name="BreakFlag">The first flag code (ordinal order) of the period's values, coverage gaps included, that the catalog marks as a series break; absent when none.</param>
+/// <param name="Weighted">
+/// For a rate, the measures weighted by the population of the period's year (as the Gaps tab's "Weight by population"
+/// computes them, ADR-0070); absent for other indicators and for a period with no population of its year.
+/// </param>
 public sealed record GapsPeriod(
     string Period,
     int N,
@@ -83,7 +97,32 @@ public sealed record GapsPeriod(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GapsFifth? Bottom = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GapsFifth? Top = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Negatives = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? BreakFlag = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? BreakFlag = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GapsWeighted? Weighted = null);
 
 /// <summary>A fifth of the places: how many, and their values' mean and median.</summary>
 public sealed record GapsFifth(int Count, double Mean, double Median);
+
+/// <summary>
+/// A population the rates of a file are weighted by: a catalog indicator with a population concept (ADR-0057). A reader
+/// uses the weighted measures only when it would pick the same population, version and period itself; otherwise it
+/// computes them from every period's values.
+/// </summary>
+public sealed record GapsPopulation(string DatasetId, string DatasetVersion, string IndicatorId);
+
+/// <summary>One period's measures with each place counted by its population (fifths still count places).</summary>
+/// <param name="Population">The index of the population in <see cref="GapsSeriesArtifact.Populations"/>.</param>
+/// <param name="PopulationPeriod">The population's period: the same as the rate's, else the latest of the same year.</param>
+/// <param name="N">Places counted: a value and a population above 0.</param>
+/// <param name="WithoutWeight">Places with a value but no population above 0, left out.</param>
+/// <param name="Mean">Σ wx ÷ Σ w; absent with no place counted.</param>
+/// <param name="Cv">The weighted standard deviation ÷ the weighted mean; absent under 2 places, a value below 0 or a mean ≤ 0.</param>
+/// <param name="Gini">The population-weighted Gini; absent under 2 places, a value below 0 or Σ wx of 0.</param>
+public sealed record GapsWeighted(
+    int Population,
+    string PopulationPeriod,
+    int N,
+    int WithoutWeight,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Mean = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Cv = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Gini = null);

@@ -1,4 +1,6 @@
-import { drawnPosition, onlyFeaturesChanged } from './feature-layers';
+import { signal } from '@angular/core';
+import type { Map as MapLibreMap } from 'maplibre-gl';
+import { drawnPosition, FeatureLayers, onlyFeaturesChanged } from './feature-layers';
 import { MapFeatureLayer } from './map-types';
 
 describe('feature layers kept or rebuilt', () => {
@@ -28,6 +30,69 @@ describe('feature layers kept or rebuilt', () => {
     const a = geo('stations');
     expect(onlyFeaturesChanged([a], [a, geo('quakes')])).toBe(false);
     expect(onlyFeaturesChanged([], [a])).toBe(false);
+  });
+});
+
+describe('feature layers on the map after the fill was re-added', () => {
+  const point = (id: string): MapFeatureLayer => ({
+    id,
+    kind: 'point',
+    data: { type: 'FeatureCollection', features: [] },
+    color: '#000',
+    describe: () => [],
+  });
+
+  /** A map that keeps only which layers and sources it has. */
+  function fakeMap() {
+    const layers = new Set<string>();
+    const sources = new Set<string>();
+    const map = {
+      getStyle: () => ({ layers: [] }),
+      getLayer: (id: string) => (layers.has(id) ? { id } : undefined),
+      getSource: (id: string) => (sources.has(id) ? { id } : undefined),
+      addLayer: (layer: { id: string }) => layers.add(layer.id),
+      addSource: (id: string) => sources.add(id),
+      removeLayer: (id: string) => layers.delete(id),
+      removeSource: (id: string) => sources.delete(id),
+      setFilter: () => undefined,
+    };
+    return { map: map as unknown as MapLibreMap, layers, sources };
+  }
+
+  it("removes a layer switched off in the same change that re-added the fill (a scene's points on Leave)", () => {
+    const featureLayers = signal<readonly MapFeatureLayer[]>([point('hospitals')]);
+    const features = new FeatureLayers({
+      featureLayers,
+      selectedFeature: signal(null),
+      theme: signal('light'),
+    });
+    const { map, layers, sources } = fakeMap();
+    features.sync(map);
+    expect([...layers].some((l) => l.includes('hospitals'))).toBe(true);
+
+    featureLayers.set([]);
+    features.reset();
+    features.sync(map);
+
+    expect([...layers]).toEqual([]);
+    expect([...sources]).toEqual([]);
+  });
+
+  it('adds the layers again after a reset, once each', () => {
+    const featureLayers = signal<readonly MapFeatureLayer[]>([point('stations')]);
+    const features = new FeatureLayers({
+      featureLayers,
+      selectedFeature: signal(null),
+      theme: signal('light'),
+    });
+    const { map, layers, sources } = fakeMap();
+    features.sync(map);
+    features.reset();
+    features.sync(map);
+
+    expect(sources.size).toBe(1);
+    expect([...layers].filter((l) => l.includes('stations')).length).toBe(layers.size);
+    expect(layers.size).toBeGreaterThan(0);
   });
 });
 

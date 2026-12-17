@@ -119,7 +119,7 @@ public sealed class GapsSeriesStep : IPipelineStep
         return new FingerprintParts(StepCode.HashOf(typeof(GapsSeriesStep)), string.Join(" ", countries.Select(c => $"{c}={geographyHashes.GetValueOrDefault(c) ?? "-"}")))
         {
             Spec = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(spec))),
-            Datasets = datasets.ToDictionary(d => d.Id, d => $"{d.Version} {d.Status}", StringComparer.Ordinal),
+            Datasets = datasets.ToDictionary(d => d.Id, d => StepFingerprint.DatasetPart(d), StringComparer.Ordinal),
         };
     }
 
@@ -191,6 +191,8 @@ public sealed class GapsSeriesStep : IPipelineStep
         var oneFile = 0;
         var indicatorsWritten = 0;
         var periodsWritten = 0;
+        var weightedSeries = 0;
+        var populations = new GapsPopulations(_store, datasets, id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, issues);
         foreach (var dataset in datasets
             .Where(d => d.CountryCode == pack.Code && d.Status != DatasetStatus.Failed && d.GeoLevels.Any(placeCounts.ContainsKey))
             .OrderBy(d => d.Id, StringComparer.Ordinal))
@@ -227,8 +229,12 @@ public sealed class GapsSeriesStep : IPipelineStep
             var credits = Credits(dataset, issues);
             foreach (var level in dataset.GeoLevels.Where(placeCounts.ContainsKey).Order(StringComparer.Ordinal))
             {
+                var used = new List<GapsPopulation>();
                 var indicators = dataset.Indicators.Where(i => ranked.Contains(i.Id)).OrderBy(i => i.Id, StringComparer.Ordinal)
-                    .Select(i => Indicator(i.Id, level, levels[level], read, gapCodes, breakCodes))
+                    .Select(i => Indicator(i.Id, level, levels[level], read, gapCodes, breakCodes,
+                        GapsWeights.IsRate(i) && read.Coverage.TryGetValue((i.Id, level), out var periods)
+                            ? populations.WeightsOf(pack.Code, level, periods, used)
+                            : null))
                     .OfType<GapsSeriesIndicator>()
                     .ToList();
                 if (indicators.Count == 0)
@@ -236,8 +242,10 @@ public sealed class GapsSeriesStep : IPipelineStep
                     continue;
                 }
 
+                weightedSeries += indicators.Count(i => i.WithoutWeight is not null);
                 var path = FileOf(pack.Code, level, dataset.Id);
-                var artifact = new GapsSeriesArtifact(GapsSeriesArtifact.CurrentSchemaVersion, pack.Code, level, dataset.Id, dataset.Version, indicators, credits);
+                var artifact = new GapsSeriesArtifact(GapsSeriesArtifact.CurrentSchemaVersion, pack.Code, level, dataset.Id, dataset.Version, indicators, credits,
+                    used.Count > 0 ? used : null);
                 var bytes = JsonSerializer.SerializeToUtf8Bytes(artifact, Json);
                 if (_store.Read(path) is not { } stored || !stored.AsSpan().SequenceEqual(bytes))
                 {
@@ -263,13 +271,18 @@ public sealed class GapsSeriesStep : IPipelineStep
 
         issues.Info(SummaryCode, string.Create(CultureInfo.InvariantCulture,
             $"{pack.Code}: {entries.Count} files ({entries.Select(e => e.DatasetId).Distinct(StringComparer.Ordinal).Count()} datasets published per year; {oneFile} published as one file left out), " +
-            $"{indicatorsWritten} indicator series, {periodsWritten} periods; read {bytesRead / 1048576.0:0.0} MB, wrote {bytesWritten / 1024.0:0} kB; {timer.Elapsed.TotalSeconds:0.0} s."), pack.Code);
+            $"{indicatorsWritten} indicator series ({weightedSeries} rates also weighted by population), {periodsWritten} periods; read {bytesRead / 1048576.0:0.0} MB, wrote {bytesWritten / 1024.0:0} kB; {timer.Elapsed.TotalSeconds:0.0} s."), pack.Code);
         return (entries.Count, valuesRead);
     }
 
-    /// <summary>One indicator's measures at a level, every period the manifest lists there; null when it lists none.</summary>
+    /// <summary>
+    /// One indicator's measures at a level, every period the manifest lists there; null when it lists none. With
+    /// <paramref name="weightsOf"/> (a rate), each period with a population of its year is also weighted.
+    /// </summary>
+    /// <param name="weightsOf">period → the population's index in the file, its period and its values by place index (NaN: none); null for a period with none.</param>
     public static GapsSeriesIndicator? Indicator(
-        string indicatorId, string level, IReadOnlyList<string> ids, GapsSeriesRead read, IReadOnlySet<string> gapCodes, IReadOnlySet<string> breakCodes)
+        string indicatorId, string level, IReadOnlyList<string> ids, GapsSeriesRead read, IReadOnlySet<string> gapCodes, IReadOnlySet<string> breakCodes,
+        Func<string, (int Population, string Period, IReadOnlyList<double> Weights)?>? weightsOf = null)
     {
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(read);
@@ -283,9 +296,12 @@ public sealed class GapsSeriesStep : IPipelineStep
         var gapPlaces = new HashSet<int>();
         var gapFlags = new SortedSet<string>(StringComparer.Ordinal);
         var rows = new List<GapsPeriod>();
+        var withoutWeight = new HashSet<int>();
+        var weighted = 0;
         foreach (var period in periods)
         {
             var measured = new List<(string Id, double Value)>();
+            var byIndex = new List<(int Index, double Value)>();
             var codes = new SortedSet<string>(StringComparer.Ordinal);
             if (read.Values.TryGetValue((indicatorId, level, period), out var at))
             {
@@ -308,13 +324,25 @@ public sealed class GapsSeriesStep : IPipelineStep
                     }
 
                     measured.Add((ids[i], at.Values[i]));
+                    byIndex.Add((i, at.Values[i]));
                 }
             }
 
-            rows.Add(GapsMeasures.Summarise(period, measured) with { BreakFlag = codes.FirstOrDefault(breakCodes.Contains) });
+            var weights = weightsOf?.Invoke(period);
+            if (weights is not null)
+            {
+                weighted++;
+            }
+
+            rows.Add(GapsMeasures.Summarise(period, measured) with
+            {
+                BreakFlag = codes.FirstOrDefault(breakCodes.Contains),
+                Weighted = weights is { } w ? GapsWeights.Measures(w.Population, w.Period, byIndex, w.Weights, withoutWeight) : null,
+            });
         }
 
-        return new GapsSeriesIndicator(indicatorId, rows, gapPlaces.Count > 0 ? gapPlaces.Count : null, gapFlags.Count > 0 ? [.. gapFlags] : null);
+        return new GapsSeriesIndicator(indicatorId, rows, gapPlaces.Count > 0 ? gapPlaces.Count : null, gapFlags.Count > 0 ? [.. gapFlags] : null,
+            weighted > 0 ? withoutWeight.Count : null);
     }
 
     /// <summary>The dataset's credits (ADR-0025).</summary>

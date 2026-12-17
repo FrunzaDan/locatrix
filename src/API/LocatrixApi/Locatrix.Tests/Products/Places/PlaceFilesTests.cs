@@ -34,7 +34,21 @@ public class PlaceFilesTests
         var table = new RankTable([5, 7, 7, 1, 7], null);
 
         Assert.Equal([1, 1, 4, 5], new double[] { 7, 7, 5, 1 }.Select(table.RankOf));
+        Assert.Equal([2, 2, 0, 0, 0], new double[] { 7, 7, 5, 1, 3 }.Select(table.TiedWith));
         Assert.Equal(5, table.Count);
+    }
+
+    [Fact]
+    public void Tied_values_count_as_neither_above_nor_below_in_the_percentile()
+    {
+        // 41 counties hold 0, one holds 3: the zeros are not "higher than 100 %" nor "better than" anyone.
+        double[] values = [.. Enumerable.Repeat(0.0, 41), 3];
+        var higher = new RankTable(values, null);
+        var lower = new RankTable(values, IndicatorDirection.LowerIsBetter);
+
+        Assert.Equal((2, 40, 0.0), (higher.RankOf(0), higher.TiedWith(0), RankTable.Percentile(higher.RankOf(0), 42, higher.TiedWith(0))));
+        Assert.Equal((1, 40, 2.4), (lower.RankOf(0), lower.TiedWith(0), RankTable.Percentile(lower.RankOf(0), 42, lower.TiedWith(0))));
+        Assert.Equal(100.0, RankTable.Percentile(higher.RankOf(3), 42, higher.TiedWith(3)));
     }
 
     [Theory]

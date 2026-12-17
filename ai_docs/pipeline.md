@@ -28,8 +28,9 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
   `PipelineRunner` resolves the selection and writes report and catalog; `StepExecutor` keeps or runs by fingerprint.
 - A throw fails only that step (`build.failed`; a dataset stays stale); the run still writes report and catalog.
   Non-finite values are dropped (`observation.non-finite`); no rows is `build.empty`.
-- Kept steps (ADR-0038): `StepFingerprint` = code hash + geography + spec hash + input dataset versions + source file
-  SHAs. Code hashes are compiled in (`CodeHashes.g.cs`, ignoring blank lines and whole-line `//` comments, ADR-0071).
+- Kept steps (ADR-0038): `StepFingerprint` = code hash + geography + spec hash + input datasets
+  (`DatasetPart`: version, status and a hash of the indicator definitions, so a changed direction reruns the products)
+  + source file SHAs. Code hashes are compiled in (`CodeHashes.g.cs`, ignoring blank lines and whole-line `//` comments, ADR-0071).
   A kept dataset's `observations.json` must still parse with the catalog's id and version. Every file a step published
   (yearly and records files, overlay tiles, every place file) is recorded with its SHA-256 in `build-inputs.json`
   (`outputs`); a kept step re-hashes them (`PartHasher`) and runs when one is missing or changed (a changed one is
@@ -48,6 +49,8 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
   `AnalysisVersion` + own files + package versions) + inputs; golden tests pin results; `--refresh` clears them.
 - `RunMemo<T>` parses the full-resolution UAT polygons once per run (the point locator too, `LowestLevelPlacing`) and
   lets go under memory pressure and after the derived datasets (`RunMemo.LetGoAll`; a later reader loads them again).
+  The UAT polygons and protected areas are kept packed (`PackedGeometry`: one `double[]` a ring, 16 bytes a point, not
+  40; UAT: 70 MB, was 174 MB); results are the same doubles, so every published byte is unchanged.
 - The report (`BuildReportFiles`) moves a step's issues to `build-report/<id>.json` above 10 (`PublishedBuildIssues`);
   reading puts them back; an unreadable list is warned `build.issues-unreadable` and its step runs again.
 

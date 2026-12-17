@@ -20,13 +20,14 @@ const values = new Map([
 
 describe('positionOf: the place files’ rank rule (ADR-0037)', () => {
   it('ranks the highest first without a direction, and works out the percentile', () => {
-    expect(positionOf(values, 'E')).toEqual({ rank: 3, of: 5, percentile: 50 });
-    expect(positionOf(values, 'A')).toEqual({ rank: 5, of: 5, percentile: 0 });
+    expect(positionOf(values, 'E')).toEqual({ rank: 3, of: 5, tied: 0, percentile: 50 });
+    expect(positionOf(values, 'A')).toEqual({ rank: 5, of: 5, tied: 0, percentile: 0 });
   });
 
   it('gives tied values the better rank', () => {
-    expect(positionOf(values, 'B')).toEqual({ rank: 1, of: 5, percentile: 100 });
-    expect(positionOf(values, 'D')).toEqual({ rank: 1, of: 5, percentile: 100 });
+    // B and D tie: neither is above or below the other, so 3 of the 4 others are below them.
+    expect(positionOf(values, 'B')).toEqual({ rank: 1, of: 5, tied: 1, percentile: 75 });
+    expect(positionOf(values, 'D')).toEqual({ rank: 1, of: 5, tied: 1, percentile: 75 });
     // The place after a tie skips the shared rank.
     expect(positionOf(values, 'E')?.rank).toBe(3);
   });
@@ -35,6 +36,7 @@ describe('positionOf: the place files’ rank rule (ADR-0037)', () => {
     expect(positionOf(values, 'A', 'lower-is-better')).toEqual({
       rank: 1,
       of: 5,
+      tied: 0,
       percentile: 100,
     });
     expect(positionOf(values, 'B', 'lower-is-better')?.rank).toBe(4);
@@ -43,7 +45,12 @@ describe('positionOf: the place files’ rank rule (ADR-0037)', () => {
 
   it('leaves coverage gaps out of rank, of and percentile, and gives a gap no rank', () => {
     const gaps = new Set(['B', 'D']);
-    expect(positionOf(values, 'E', undefined, gaps)).toEqual({ rank: 1, of: 3, percentile: 100 });
+    expect(positionOf(values, 'E', undefined, gaps)).toEqual({
+      rank: 1,
+      of: 3,
+      tied: 0,
+      percentile: 100,
+    });
     expect(positionOf(values, 'B', undefined, gaps)).toBeNull();
   });
 
@@ -53,7 +60,12 @@ describe('positionOf: the place files’ rank rule (ADR-0037)', () => {
   });
 
   it('has no percentile with one place', () => {
-    expect(positionOf(new Map([['A', 1]]), 'A')).toEqual({ rank: 1, of: 1, percentile: null });
+    expect(positionOf(new Map([['A', 1]]), 'A')).toEqual({
+      rank: 1,
+      of: 1,
+      tied: 0,
+      percentile: null,
+    });
   });
 });
 
@@ -64,6 +76,12 @@ describe('percentileOf', () => {
     expect(percentileOf(4, 42)).toBe(92.7); // 38 / 41 = 92.68…
     expect(percentileOf(2, 3)).toBe(50);
     expect(percentileOf(100, 3181)).toBe(96.9); // 3081 / 3180 = 96.886…
+  });
+
+  it('counts tied places as neither above nor below', () => {
+    // 41 counties at 0, one above: the zeros are below one county and above none.
+    expect(percentileOf(2, 42, 40)).toBe(0);
+    expect(percentileOf(1, 42, 40)).toBe(2.4); // 1 / 41, lower is better
   });
 });
 
@@ -98,6 +116,20 @@ describe('percentileWords', () => {
       'Worse than 80% of counties',
     );
     expect(percentileWords(at(42, 42), undefined, 'counties')).toBe('Lower than 100% of counties');
+  });
+
+  it('says "same value" when most places tie with it, never "better than 100 %"', () => {
+    const tied = { rank: 1, of: 42, tied: 40, percentile: percentileOf(1, 42, 40) };
+    expect(percentileWords(tied, 'lower-is-better', 'counties')).toBe(
+      'Same value as 97.6% of counties',
+    );
+    // A small tie keeps the usual words: rank 19 of 42 with 3 tied is 48.8 % below and 43.9 % above.
+    expect(
+      percentileWords({ rank: 19, of: 42, tied: 3, percentile: 48.8 }, undefined, 'counties'),
+    ).toBe('Higher than 48.8% of counties');
+    expect(
+      percentileWords({ rank: 1, of: 5, tied: 1, percentile: 75 }, undefined, 'counties'),
+    ).toBe('Higher than 75% of counties');
   });
 
   it('says nothing without a percentile', () => {

@@ -5,7 +5,7 @@ set -u
 WAVE=${1:?wave dir}; WAVE=$(cd "$WAVE" && pwd)
 [[ -d $WAVE/base ]] || { echo "no $WAVE/base" >&2; exit 2; }
 EXCLUDES=(--exclude=/src/UI/public/data/ --exclude=/data/ --exclude=node_modules/ --exclude='node_modules.stale-*/' --exclude=bin/ --exclude=obj/
-  --exclude=/src/UI/dist/ --exclude=.angular/ --exclude=/src/UI/test-results/ --exclude=/src/UI/playwright-report/
+  --exclude=/src/UI/dist/ --exclude=.angular/ --exclude=/src/UI/test-results/ --exclude=/src/UI/playwright-report/ --exclude=/src/UI/playwright-report-timing/
   --exclude=/src/UI/coverage/ --exclude=/src/UI/tmp/ --exclude=TestResults/ --exclude=.DS_Store --exclude=/.git/)
 for d in "$WAVE"/*(/N); do
   n=${d:t}; [[ $n == base || $n == *-test ]] && continue

@@ -54,7 +54,7 @@ class PlaceFileDataSource extends PerYearDataSource {
 describe("God's Eye dossier from place files", () => {
   it('reads the dossier from the place file and loads no dataset for it', async () => {
     const source = new PlaceFileDataSource();
-    const { el } = await openGodsEye('/gods-eye?place=XX1', source);
+    const { el } = await openGodsEye('/gods-eye?layer=xx-population/population&place=XX1', source);
     const dossier = el.querySelector('[aria-label="Place details"]');
     // North's latest value is 2023; the map's 2024 has none for it, so the file's latest is shown.
     expect(dossier?.textContent).toContain('95 people');
@@ -67,7 +67,10 @@ describe("God's Eye dossier from place files", () => {
 
   it('loads the dataset when the map shows another period than the place’s latest', async () => {
     const source = new PlaceFileDataSource();
-    const { el } = await openGodsEye('/gods-eye?place=XX1&period=2022', source);
+    const { el } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&place=XX1&period=2022',
+      source,
+    );
     const dossier = el.querySelector('[aria-label="Place details"]');
     expect(dossier?.textContent).toContain('90 people');
     expect(dossier?.textContent).toContain('2nd highest of 2');
@@ -76,7 +79,7 @@ describe("God's Eye dossier from place files", () => {
 
   it('says the datasets could not be loaded when the place file fails', async () => {
     const source = new PlaceFileDataSource(true);
-    const { el } = await openGodsEye('/gods-eye?place=XX1', source);
+    const { el } = await openGodsEye('/gods-eye?layer=xx-population/population&place=XX1', source);
     const dossier = el.querySelector('[aria-label="Place details"]');
     expect(dossier?.querySelector('[role="alert"]')?.textContent).toContain(
       'The datasets could not be loaded.',
@@ -117,7 +120,10 @@ class BandedPlaceFileDataSource extends PlaceFileDataSource {
 
 describe("God's Eye dossier band ranks", () => {
   it('says the rank among places of a similar size for a row read from the place file', async () => {
-    const { el } = await openGodsEye('/gods-eye?place=XX1', new BandedPlaceFileDataSource());
+    const { el } = await openGodsEye(
+      '/gods-eye?layer=xx-population/population&place=XX1',
+      new BandedPlaceFileDataSource(),
+    );
     const dossier = el.querySelector('[aria-label="Place details"]');
     expect(dossier?.querySelector('.band')?.textContent?.trim()).toBe(
       'Highest of 2 regions with 90–200 inhabitants (2023)',
@@ -126,7 +132,7 @@ describe("God's Eye dossier band ranks", () => {
 
   it('says none for a row read from the observations (another period than the file’s latest)', async () => {
     const { el } = await openGodsEye(
-      '/gods-eye?place=XX1&period=2022',
+      '/gods-eye?layer=xx-population/population&place=XX1&period=2022',
       new BandedPlaceFileDataSource(),
     );
     const dossier = el.querySelector('[aria-label="Place details"]');

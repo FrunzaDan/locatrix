@@ -63,10 +63,11 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
         context.RowsRead = files.Sum(f => f.Sheet.Rows.Count);
         var (period, latest) = Period(files, context.Issues);
         var records = new Dictionary<(string Indicator, string UatId), List<CountedItem>>();
-        var perUat = Count(dataset, files, context.Geography, localities, context.Issues, records);
+        var noNumber = new Dictionary<(string Indicator, string UatId), int>();
+        var perUat = Count(dataset, files, context.Geography, localities, context.Issues, records, noNumber);
         var items = Items(records, period);
-        var observations = Observations(dataset, period, perUat, context.Geography, context.Issues);
-        ReportZeros(dataset, perUat, context.Geography, context.Issues);
+        var observations = Observations(dataset, period, perUat, context.Geography, context.Issues, noNumber);
+        ReportZeros(dataset, perUat, context.Geography, context.Issues, noNumber);
         var lists = string.Join(", ", files.Select(f => $"{f.List.Type} ({f.Sheet.UpdatedOn!.Value.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)})"));
         var draft = new DatasetDraft(
             dataset.Id,
@@ -111,11 +112,12 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
     /// The sum of each measure per UAT id over the rows placed on a UAT. Missing columns fail the build; repeated rows of
     /// a list with a duplicate key are counted once and reported; cell problems and the placement are reported per list.
     /// When <paramref name="records"/> is given, every row that adds to an itemised measure is also added to it as a record
-    /// (weighing what it adds when that is not 1). Public for tests.
+    /// (weighing what it adds when that is not 1). <paramref name="noNumber"/> gets, per indicator and UAT, the rows the
+    /// measure is about whose number the register does not give (<see cref="SiturMeasure.NoNumber"/>). Public for tests.
     /// </summary>
     public static Dictionary<(string Indicator, string UatId), double> Count(
         SiturDataset dataset, IReadOnlyList<SiturListFile> files, GeographyReference geography, UatLocalities? localities, IssueLog issues,
-        Dictionary<(string Indicator, string UatId), List<CountedItem>>? records = null)
+        Dictionary<(string Indicator, string UatId), List<CountedItem>>? records = null, Dictionary<(string Indicator, string UatId), int>? noNumber = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(files);
@@ -146,6 +148,12 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
                 CountedItem? item = null;
                 foreach (var measure in measures)
                 {
+                    if (noNumber is not null && measure.NoNumber is { } lacks && lacks(row))
+                    {
+                        var key = (measure.Indicator.Id, uat.Id);
+                        noNumber[key] = noNumber.GetValueOrDefault(key) + 1;
+                    }
+
                     if (measure.Value(row) is { } value)
                     {
                         var key = (measure.Indicator.Id, uat.Id);
@@ -188,10 +196,13 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
     }
 
     /// <summary>
-    /// Every UAT's value of every indicator (0 where the lists have nothing there), then the county and national sums.
+    /// Every UAT's value of every indicator (0 where the lists have nothing there), then the county and national sums of the
+    /// numbers given. A UAT whose rows of a measure all lack the number (<paramref name="noNumber"/>, nothing summed there)
+    /// has no value of it: "-" is no number, not 0. It still adds nothing to its county's sum, as before.
     /// </summary>
     public static List<Observation> Observations(
-        SiturDataset dataset, string period, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, GeographyReference geography, IssueLog issues)
+        SiturDataset dataset, string period, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, GeographyReference geography, IssueLog issues,
+        IReadOnlyDictionary<(string Indicator, string UatId), int>? noNumber = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(perUat);
@@ -200,17 +211,27 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
         var values = dataset.Measures
             .SelectMany(m => uats.Select(u => new Observation(m.Indicator.Id, u.Id, period, perUat.GetValueOrDefault((m.Indicator.Id, u.Id)), null)))
             .ToList();
-        values.AddRange(LevelSums.Derive(values, geography, issues, "INS"));
+        var sums = LevelSums.Derive(values, geography, issues, "INS").ToList();
+        values.RemoveAll(o => Withheld(o.IndicatorId, o.GeoId, perUat, noNumber));
+        values.AddRange(sums);
         return values;
     }
 
+    /// <summary>Whether a UAT has no value of an indicator: rows there lack its number and none gives one.</summary>
+    public static bool Withheld(
+        string indicator, string uatId, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, IReadOnlyDictionary<(string Indicator, string UatId), int>? noNumber) =>
+        noNumber is not null && noNumber.GetValueOrDefault((indicator, uatId)) > 0 && !perUat.ContainsKey((indicator, uatId));
+
     /// <summary>
-    /// What a 0 in the published values means, measured on the built values (never changed): the UATs with no entry in the
-    /// lists (the register has none there, as the notes say) and, for each declared <see cref="SiturZeroCheck"/>, the UATs
-    /// that have entries but a 0 of the measure, because the register gives no number for them (warning, with the places).
-    /// The register prints no 0 in any measured column of the 2026-12-08 exports: every 0 is an absence of entries or of a number.
+    /// What a 0 or a missing value means: the UATs with no entry in the lists (0: the register has none there, as the notes
+    /// say), and for each measure with rows that lack the number (<see cref="SiturMeasure.NoNumber"/>) the UATs with no
+    /// value because every row there lacks it (warning <c>situr.no_number</c>, with the places) and those whose value sums
+    /// only the numbers given (info, with the places). The register prints no 0 in any measured column of the 2026-12-08
+    /// exports (checked again 2026-12-14): "-" or blank is no number, never a zero.
     /// </summary>
-    public static void ReportZeros(SiturDataset dataset, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, GeographyReference geography, IssueLog issues)
+    public static void ReportZeros(
+        SiturDataset dataset, IReadOnlyDictionary<(string Indicator, string UatId), double> perUat, GeographyReference geography, IssueLog issues,
+        IReadOnlyDictionary<(string Indicator, string UatId), int>? noNumber = null)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(perUat);
@@ -221,19 +242,31 @@ public sealed class SiturDatasetBuilder(SiturDataset dataset) : IDatasetBuilder,
         var none = uats.Count(u => perUat.GetValueOrDefault((first.Id, u.Id)) == 0);
         issues.Info("situr.zeros", string.Create(CultureInfo.InvariantCulture,
             $"{none:N0} of {uats.Count:N0} UATs have no entry in the lists of {dataset.Id} ({first.Id} is 0): published as 0, meaning the register has none there."), dataset.Lists[0].Url);
-        foreach (var check in dataset.ZeroChecks ?? [])
+        if (noNumber is null)
         {
-            var total = dataset.Measures.Single(m => m.Indicator.Id == check.Total).Indicator;
-            var measure = dataset.Measures.Single(m => m.Indicator.Id == check.Measure).Indicator;
-            var places = uats
-                .Where(u => perUat.GetValueOrDefault((total.Id, u.Id)) > 0 && perUat.GetValueOrDefault((measure.Id, u.Id)) == 0)
-                .OrderBy(u => u.Name, StringComparer.Ordinal)
+            return;
+        }
+
+        var names = uats.ToDictionary(u => u.Id, u => u.Name, StringComparer.Ordinal);
+        foreach (var measure in dataset.Measures.Where(m => m.NoNumber is not null).Select(m => m.Indicator))
+        {
+            var lacking = noNumber.Where(n => n.Key.Indicator == measure.Id && names.ContainsKey(n.Key.UatId))
+                .OrderBy(n => names[n.Key.UatId], StringComparer.Ordinal).ThenBy(n => n.Key.UatId, StringComparer.Ordinal)
                 .ToList();
-            if (places.Count > 0)
+            var withheld = lacking.Where(n => !perUat.ContainsKey(n.Key)).ToList();
+            var partial = lacking.Where(n => perUat.ContainsKey(n.Key)).ToList();
+            string Places(IEnumerable<KeyValuePair<(string Indicator, string UatId), int>> places) =>
+                string.Join("; ", places.Select(n => string.Create(CultureInfo.InvariantCulture, $"{names[n.Key.UatId]} ({n.Key.UatId}, {n.Value:N0})")));
+            if (withheld.Count > 0)
             {
-                var entries = places.Sum(u => perUat.GetValueOrDefault((total.Id, u.Id)));
-                issues.Warning("situr.zero_with_entries", string.Create(CultureInfo.InvariantCulture,
-                    $"{places.Count:N0} UATs have {total.Id} above 0 but {measure.Id} 0 ({entries:N0} {total.Unit} there: {check.What}); published as 0, which is not \"none there\": {string.Join("; ", places.Select(u => $"{u.Name} ({perUat.GetValueOrDefault((total.Id, u.Id)):N0})"))}"), dataset.Lists[0].Url);
+                issues.Warning("situr.no_number", string.Create(CultureInfo.InvariantCulture,
+                    $"{withheld.Count:N0} UATs have no value of {measure.Id}: every entry there gives \"-\" or nothing for it (entries in brackets), which is no number, so neither 0 nor a value is published: {Places(withheld)}"), dataset.Lists[0].Url);
+            }
+
+            if (partial.Count > 0)
+            {
+                issues.Info("situr.no_number", string.Create(CultureInfo.InvariantCulture,
+                    $"{partial.Count:N0} UATs have a value of {measure.Id} that sums only the entries giving a number ({partial.Sum(n => n.Value):N0} entries without one, in brackets): {Places(partial)}"), dataset.Lists[0].Url);
             }
         }
     }

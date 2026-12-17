@@ -247,7 +247,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
   });
 
   it('pauses with History and resumes with Now', async () => {
-    const { el, http, stable } = await open('/gods-eye?live=quakes');
+    const { el, http, stable } = await open('/gods-eye?layer=xx-population/population&live=quakes');
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     await stable();
     const toggle = (label: string) =>

@@ -6,18 +6,21 @@
 
 ## Where it stopped
 
-- Finishing waves 1–3 (2026-12-14, leftovers first) are merged but uncommitted; their assumed choices are the
-  roadmap's "Wave F", "Wave F2" and "Wave F3" rows; state and issues in [status](status.md). Earlier waves are committed.
-- The local data (full plain build 2026-12-14, after F3) is newer than the pinned bundle `data-2026-12-11T07-09-54Z`;
-  a new release only on the owner's word.
+- Finishing waves 1–3 are committed (`e005576b`). Uncommitted: the leftovers session (2026-12-14: MDLPA unreadable
+  files skipped, weighted Gaps from the file, 37 payment spellings, SITUR "-" as no value) and the leftovers wave
+  (2026-12-15, agents P, V, E: packed polygons and `PointInAreaIndex`, browser look with 5 UI fixes, axe in the page,
+  infant mortality lower-is-better, `StepFingerprint.DatasetPart`). Assumed choices: roadmap rows "Wave F", "Wave
+  F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).
+- The local data (full plain build 2026-12-15 00:20 after the leftovers wave) is newer than the pinned bundle
+  `data-2026-12-11T07-09-54Z`; a new release only on the owner's word.
 - Open owner items (roadmap): ADRs 0071–0089 still "proposed", a host (O8), review of Research 13 (business DPIA), and
   from F3: MF 2025 by CAEN strict rule vs reading shared codes as Rev.2; withholding local-budget totals printed below
   their parts; a plain build probing ONRC's catalogue (Core change); 10 short-form budget aliases to review; placing
-  15 ski slopes and 11 resorts needs an outside gazetteer. The IGSU flood expiry is set aside by the owner.
-- Next leftovers: a browser look at everything since ADR-0081 (3D turn, low-zoom dots, Gaps series, Data operations
-  issue lists); e2e full desktop speed (615 s vs 480); the weighted Gaps view still loads every year; PNDL/PNRR
-  payment names unaliased; packed UAT polygon coordinates (~¼ of 476 MB) if build memory matters; with 12+ agents on
-  8 GB, builds need `tools/agents/dotnet-queued.sh` (two slots) from the start.
+  15 ski slopes and 11 resorts needs an outside gazetteer; the doubtful PNDL/PNRR payment names (roadmap, "Leftovers"
+  row). The IGSU flood expiry is set aside by the owner.
+- Next leftovers: a person's look in a real browser (the headless look cannot hover the 3D chart); e2e full desktop
+  666 s vs 480 target; with 12+ agents on 8 GB, builds
+  need `tools/agents/dotnet-queued.sh` (two slots) from the start.
 
 ## Owner rules (standing; newest decisions win)
 

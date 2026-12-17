@@ -164,27 +164,58 @@ public class SiturTests
     }
 
     [Fact]
-    public void Flags_a_zero_that_is_not_none_there_and_counts_the_places_without_entries()
+    public void A_uat_whose_entries_all_give_no_number_has_no_value_and_is_reported()
     {
+        // Rows shaped as listaCazari of 2026-12-08: Cârna's camping (5 spaces, "-" bed places) and Eforie Nord's hotel
+        // "Vraja Mării" (30 spaces, "-" bed places), here placed in Alba's towns; "-" is no number, never a 0.
+        var columns = Sample().Columns;
+        SiturRow Row(int line, string type, string spaces, string places, string locality) =>
+            SiturRow.Of(columns.Select(c => new KeyValuePair<string, string>(c, c switch
+            {
+                "Tip unitate" => type,
+                "Tip categorie" => "2 - STELE",
+                "Număr spații" => spaces,
+                "Număr locuri" => places,
+                "Localitate" => locality,
+                "Judeţ" or "Județ" => "ALBA",
+                _ => "",
+            })), line);
+        var sheet = new SiturSheet("LISTA … - ACTUALIZATĂ LA 08.12.2026", new DateOnly(2026, 12, 8), columns,
+        [
+            Row(3, "CAMPING", "5", "-", "Com. Ciugud, Sat Limba"),
+            Row(4, "HOTEL", "30", "-", "Mun. Aiud"),
+            Row(5, "HOTEL", "20", "40", "Mun. Aiud"),
+            Row(6, "VILĂ TURISTICĂ", "-", "-", "Mun. Alba Iulia"),
+        ]);
         var issues = new IssueLog();
-        var perUat = new Dictionary<(string, string), double>
-        {
-            [("accommodation_units", "RO_1017")] = 2,
-            [("accommodation_spaces", "RO_1017")] = 10, // bed places: none given, 0
-            [("accommodation_units", "RO_1213")] = 1,
-            [("accommodation_spaces", "RO_1213")] = 20,
-            [("bed_places", "RO_1213")] = 40,
-        };
+        var noNumber = new Dictionary<(string, string), int>();
+        var dataset = SiturDatasets.Accommodation;
 
-        SiturDatasetBuilder.ReportZeros(SiturDatasets.Accommodation, perUat, Fixture.Geography, issues);
+        var perUat = SiturDatasetBuilder.Count(dataset, [new SiturListFile(SiturLists.Accommodation, sheet, DateTimeOffset.UnixEpoch)], Fixture.Geography, Fixture.Localities, issues, null, noNumber);
+        var observations = SiturDatasetBuilder.Observations(dataset, "2026", perUat, Fixture.Geography, issues, noNumber);
+        SiturDatasetBuilder.ReportZeros(dataset, perUat, Fixture.Geography, issues, noNumber);
 
-        var total = Fixture.Geography.AtLevel(GeoLevels.Lau).Count();
-        Assert.Contains(issues.Issues, i => i.Severity == IssueSeverity.Info && i.Code == "situr.zeros" && i.Message.StartsWith($"{total - 2} of {total} UATs have no entry", StringComparison.Ordinal));
-        var flag = Assert.Single(issues.Issues, i => i.Code == "situr.zero_with_entries");
-        Assert.Equal(IssueSeverity.Warning, flag.Severity);
-        Assert.StartsWith("1 UATs have accommodation_units above 0 but bed_places 0 (2 units there:", flag.Message, StringComparison.Ordinal);
-        Assert.Contains("Municipiul Alba Iulia (2)", flag.Message, StringComparison.Ordinal);
-        Assert.DoesNotContain("Aiud", flag.Message, StringComparison.Ordinal);
+        double? Value(string indicator, string geo) => observations.SingleOrDefault(o => o.IndicatorId == indicator && o.GeoId == geo)?.Value;
+        // Ciugud: its one unit gives no bed places: no value, in total and for campsites; its units and spaces are counted.
+        Assert.Null(Value("bed_places", "RO_1071"));
+        Assert.Null(Value("bed_places_camping", "RO_1071"));
+        Assert.Equal(1, Value("accommodation_units", "RO_1071"));
+        Assert.Equal(5, Value("accommodation_spaces", "RO_1071"));
+        // Alba Iulia: neither spaces nor bed places. Aiud: the numbers given are summed. A UAT with no unit keeps its 0.
+        Assert.Null(Value("accommodation_spaces", "RO_1017"));
+        Assert.Null(Value("bed_places", "RO_1017"));
+        Assert.Equal(40, Value("bed_places", "RO_1213"));
+        Assert.Equal(0, Value("bed_places", "RO_1455"));
+        // The county and the country sum the numbers given (published, as the sums check compares complete counties only).
+        Assert.Equal(40, Value("bed_places", "RO121"));
+        Assert.Equal(55, Value("accommodation_spaces", "RO121"));
+
+        var withheld = Assert.Single(issues.Issues, i => i.Code == "situr.no_number" && i.Severity == IssueSeverity.Warning && i.Message.Contains(" of bed_places:", StringComparison.Ordinal));
+        Assert.StartsWith("2 UATs have no value of bed_places", withheld.Message, StringComparison.Ordinal);
+        Assert.Contains("Ciugud (RO_1071, 1)", withheld.Message, StringComparison.Ordinal);
+        Assert.Contains(issues.Issues, i => i.Code == "situr.no_number" && i.Severity == IssueSeverity.Info
+            && i.Message.StartsWith("1 UATs have a value of bed_places that sums only the entries giving a number", StringComparison.Ordinal) && i.Message.Contains("Aiud (RO_1213, 1)", StringComparison.Ordinal));
+        Assert.DoesNotContain(issues.Issues, i => i.Code == "situr.zero_with_entries");
     }
 
     [Fact]
