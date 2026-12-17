@@ -33,6 +33,8 @@ export interface CorrelationTemplate {
    * The period must be one of Y's dataset.
    */
   readonly yFrom?: string;
+  /** X shows the % change from this earlier period to its own (ADR-0030): the template opens with `xfrom=` set. */
+  readonly xFrom?: string;
   /**
    * `'identity'`: "same thing, two sources" (Research 07). X and Y count the same thing from two sources, so the chart
    * draws the 45° line y = x instead of the trend line and the reading is about agreement (places above and below
@@ -106,6 +108,19 @@ export type { CorrelationTheme } from '../../interfaces/content';
 export interface CorrelationTemplateAxis {
   readonly ref: IndicatorRef;
   readonly period: string;
+  /**
+   * The axis is computed from this indicator (A) and a second one (B) in the browser (ADR-0092): the template opens with
+   * `xop=`, `xwith=` and `xwithperiod=` (or `y…`, `z…`) set. Correlation templates only.
+   */
+  readonly combine?: CorrelationTemplateCombine;
+}
+
+/** A computed axis of a template (ADR-0092): `minus` A − B, `over` A ÷ B, `share` A ÷ B × 100. */
+export interface CorrelationTemplateCombine {
+  readonly op: 'minus' | 'over' | 'share';
+  readonly with: IndicatorRef;
+  /** B's period; absent: the axis's own period. */
+  readonly period?: string;
 }
 
 /**

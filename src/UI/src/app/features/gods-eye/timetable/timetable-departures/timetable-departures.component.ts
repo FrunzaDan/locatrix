@@ -127,6 +127,10 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
     }
   `,
   styles: `
+    /* Nothing to offer (no station): no flex item, no empty gap in the place dossier. */
+    :host:empty {
+      display: none;
+    }
     .departures {
       margin: 8px 0;
     }

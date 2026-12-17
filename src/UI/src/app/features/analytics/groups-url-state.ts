@@ -5,7 +5,8 @@
  * `&gby=<grouping>` = `region` (the places' parent at the next coarser level), `size` (population bands) or
  * `<dataset>/<indicator>` of a categorical indicator (the mayor's party) with `&gbyperiod=<period>`;
  * `&gvalues=capita` = per inhabitant (computed in the browser, ADR-0030; absent: as published);
- * `&gwithin=1` = compare the groups inside each size band. Agent G owns this file and may refine the parsing, never
+ * `&gwithin=1` = compare the groups inside each size band; `&gmatch=1` = compare each place with the places of the
+ * same parent and size fifth in other groups ("similar places nearby"). Agent G owns this file and may refine the parsing, never
  * the keys (the page binds them as inputs).
  */
 import { ON } from './analytics-url-state.constants';
@@ -18,6 +19,7 @@ export interface GroupsQuery {
   readonly gbyperiod?: string;
   readonly gvalues?: string;
   readonly gwithin?: string;
+  readonly gmatch?: string;
 }
 
 export interface GroupsUrlState {
@@ -30,6 +32,8 @@ export interface GroupsUrlState {
   /** `capita` (per inhabitant) or null (as published). */
   readonly values: string | null;
   readonly within: boolean;
+  /** `gmatch=1`: compare each place with similar places nearby (same parent and size fifth, other groups). */
+  readonly match: boolean;
 }
 
 export const GROUPS_KEYS = [
@@ -40,6 +44,7 @@ export const GROUPS_KEYS = [
   'gbyperiod',
   'gvalues',
   'gwithin',
+  'gmatch',
 ] as const satisfies readonly (keyof GroupsQuery)[];
 
 export function parseGroups(query: GroupsQuery): GroupsUrlState {
@@ -51,6 +56,7 @@ export function parseGroups(query: GroupsQuery): GroupsUrlState {
     byPeriod: query.gbyperiod || null,
     values: query.gvalues || null,
     within: query.gwithin === ON,
+    match: query.gmatch === ON,
   };
 }
 
@@ -63,5 +69,6 @@ export function groupsParams(state: GroupsUrlState): Record<keyof GroupsQuery, s
     gbyperiod: state.byPeriod,
     gvalues: state.values,
     gwithin: state.within ? ON : null,
+    gmatch: state.match ? ON : null,
   };
 }

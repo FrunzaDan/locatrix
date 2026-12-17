@@ -19,10 +19,13 @@ img {
   height: 16px;
   max-height: none;
 }
-/* A logo made for a dark bar (white on transparency): a 1 px dark outline on light pages, nothing on dark ones
-   (ADR-0085). The colour follows the theme through color-scheme, as every other colour does. */
+/* A logo made for a dark bar (white on transparency): on a dark plate on light pages, plain on dark ones (ADR-0085
+   amendment, 2026-12-17: at 24 px a 1 px contour smeared thin white type such as SITUR's). The padding is kept in
+   both themes so a row is as tall in either. The colour follows the theme through color-scheme. */
 img.light {
-  --lx-logo-contour: light-dark(rgb(0 0 0 / 0.75), transparent);
-  filter: drop-shadow(1px 0 0 var(--lx-logo-contour)) drop-shadow(-1px 0 0 var(--lx-logo-contour))
-    drop-shadow(0 1px 0 var(--lx-logo-contour)) drop-shadow(0 -1px 0 var(--lx-logo-contour));
+  // The logo keeps its 24 px; the plate grows around it.
+  box-sizing: content-box;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: light-dark(#191919, transparent);
 }

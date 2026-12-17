@@ -31,6 +31,25 @@ import { CorrelationReading } from './correlation-reading.service';
 import { CorrelationChart } from './correlation-chart.service';
 import { CorrelationNotices } from './correlation-notices.service';
 import { CorrelationExport } from './correlation-export.service';
+import { AxisKey } from './correlation-model';
+
+/**
+ * An axis's computed value as the link keeps it (ADR-0092): the operation as chosen (kept while B is being picked), B
+ * and B's period, the period left out while it is B's default (A's period or the nearest), so it follows A's.
+ */
+function combineState<K extends AxisKey>(
+  key: K,
+  s: CorrelationSelection,
+): Record<`${K}Op` | `${K}With` | `${K}WithPeriod`, string | null> {
+  const c = s.axisCombine(key);
+  const op = c.op();
+  const period = c.period() ?? null;
+  return {
+    [`${key}Op`]: op && c.withKey() ? op : null,
+    [`${key}With`]: op ? c.withKey() : null,
+    [`${key}WithPeriod`]: op && period !== c.defaultPeriod() ? period : null,
+  } as Record<`${K}Op` | `${K}With` | `${K}WithPeriod`, string | null>;
+}
 
 /**
  * Pearson correlation between two indicators across the places of one level, each at its own chosen period. The
@@ -49,6 +68,9 @@ import { CorrelationExport } from './correlation-export.service';
  * with all three values at a level all three are published at, the chart is a rotatable 3D scatter, and the reading
  * says what holding Z fixed does to the X–Y association (partial correlation, R² with both). Log scales and % changes
  * apply there too; the lag and the dot size are 2D only. Each tab passes the other's parameters through unchanged.
+ *
+ * Any axis may be computed in the browser from its indicator A and a second indicator B (ADR-0092): A − B, A ÷ B or A
+ * as % of B (`xop`, `xwith`, `xwithperiod`, and `y…`, `z…`), labelled with its formula and both sources.
  *
  * The panel wires its parts (README.md here): it provides the feature's services, connects its inputs to
  * {@link CorrelationSelection} and reports the resolved state to the page; its children read the services.
@@ -108,6 +130,19 @@ export class CorrelationPanelComponent {
   readonly size = input<string>();
   /** Two indicators (scatter) or three (3D scatter with partial correlation). */
   readonly mode = input<'2d' | '3d'>('2d');
+  /**
+   * An axis computed from its indicator and a second one (ADR-0092): `minus`, `over` or `share`, the second indicator
+   * (`<dataset>/<indicator>`) and its period.
+   */
+  readonly xop = input<string>();
+  readonly xwith = input<string>();
+  readonly xwithperiod = input<string>();
+  readonly yop = input<string>();
+  readonly ywith = input<string>();
+  readonly ywithperiod = input<string>();
+  readonly zop = input<string>();
+  readonly zwith = input<string>();
+  readonly zwithperiod = input<string>();
   /** The resolved state, emitted once both axes' observations are loaded and whenever it changes. */
   readonly stateChange = output<PanelUrlReport<CorrelationView>>();
 
@@ -155,6 +190,15 @@ export class CorrelationPanelComponent {
       logz: this.logz,
       size: this.size,
       mode: this.mode,
+      xop: this.xop,
+      xwith: this.xwith,
+      xwithperiod: this.xwithperiod,
+      yop: this.yop,
+      ywith: this.ywith,
+      ywithperiod: this.ywithperiod,
+      zop: this.zop,
+      zwith: this.zwith,
+      zwithperiod: this.zwithperiod,
     });
     effect(() => {
       if (!this.data.ready()) {
@@ -176,6 +220,15 @@ export class CorrelationPanelComponent {
         logy: this.logy(),
         logz: this.logz(),
         size: this.size(),
+        xop: this.xop(),
+        xwith: this.xwith(),
+        xwithperiod: this.xwithperiod(),
+        yop: this.yop(),
+        ywith: this.ywith(),
+        ywithperiod: this.ywithperiod(),
+        zop: this.zop(),
+        zwith: this.zwith(),
+        zwithperiod: this.zwithperiod(),
       };
       // Each tab passes the other's parameters through: the 2D tab Z's, the 3D tab the lag and the dot size.
       const s = this.selection;
@@ -197,6 +250,15 @@ export class CorrelationPanelComponent {
         logY: log.y,
         logZ: is3d ? log.z : this.logz() === ON,
         size: is3d ? this.size() === ON : this.data.sizeActive(),
+        ...combineState('x', s),
+        ...combineState('y', s),
+        ...(is3d
+          ? combineState('z', s)
+          : {
+              zOp: this.zop() ?? null,
+              zWith: this.zwith() ?? null,
+              zWithPeriod: this.zwithperiod() ?? null,
+            }),
       };
       const notices = this.notices.list(untracked(() => this.lastEmitted));
       untracked(() => {

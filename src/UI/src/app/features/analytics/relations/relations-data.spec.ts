@@ -1,0 +1,180 @@
+import { partialCorrelation, ranks, spearman } from '../../../shared/analytics/stats';
+import { testRelations } from '../../../testing/test-relations';
+import {
+  definitionOf,
+  earlierRho,
+  maskedRanks,
+  prepareRelations,
+  RankScratch,
+  relationForbidden,
+  rowEvidenceInput,
+  scanWith,
+  strongestControl,
+} from './relations-data';
+
+const key = (id: string) => `xx-${id}/${id}`;
+
+/** The values of two indicators at the places with both, as plain arrays. */
+function common(a: readonly (number | null)[], b: readonly (number | null)[]) {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  a.forEach((v, i) => {
+    const w = b[i];
+    if (v !== null && w !== null) {
+      xs.push(v);
+      ys.push(w);
+    }
+  });
+  return { xs, ys };
+}
+
+describe('relations-data', () => {
+  const artifact = testRelations();
+  const values = (id: string) => artifact.indicators.find((i) => i.indicatorId === id)!.values;
+
+  it('ranks a subset of places from one sort, ties sharing their mean rank', () => {
+    const set = prepareRelations(
+      testRelations({
+        indicators: [
+          {
+            datasetId: 'xx-t',
+            indicatorId: 't',
+            period: '2024',
+            n: 6,
+            category: 'economy',
+            perInhabitant: false,
+            values: [5, 1, 5, null, 3, 1],
+          },
+        ],
+      }),
+    );
+    const scratch = new RankScratch(6);
+    const mask = Uint8Array.from([1, 1, 1, 0, 0, 1]);
+    maskedRanks(set.indicators[0], mask, scratch.a);
+    // Places 0, 1, 2, 5 hold 5, 1, 5, 1: ranks 3.5, 1.5, 3.5, 1.5 (as stats.ranks).
+    expect([0, 1, 2, 5].map((i) => scratch.a[i])).toEqual(ranks([5, 1, 5, 1]));
+  });
+
+  it('never computes justice against civic or identity, and counts the pairs it computed', () => {
+    const scan = scanWith(prepareRelations(artifact), key('offences'))!;
+    expect(scan.forbidden).toBe(2);
+    expect(scan.rows.map((r) => r.key)).not.toContain(key('turnout'));
+    expect(scan.rows.map((r) => r.key)).not.toContain(key('minority'));
+    expect(scan.scanned).toBe(artifact.indicators.length - 1 - 2);
+    expect(scan.scanned).toBe(scan.rows.length);
+    expect(relationForbidden(artifact.indicators[5], artifact.indicators[4])).toBe(true);
+  });
+
+  it('gives Spearman ρ on the places with both values, strongest first', () => {
+    const scan = scanWith(prepareRelations(artifact), key('jobs'))!;
+    const doctors = scan.rows.find((r) => r.key === key('doctors'))!;
+    const { xs, ys } = common(values('jobs'), values('doctors'));
+    expect(doctors.stats.n).toBe(39);
+    expect(doctors.stats.rho).toBeCloseTo(spearman(xs, ys)!, 12);
+    const sizes = scan.rows.map((r) => Math.abs(r.stats.rho));
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+  });
+
+  it('gives the rank partial ρ of each control, by hand', () => {
+    const scan = scanWith(prepareRelations(artifact), key('jobs'))!;
+    const turnout = scan.rows.find((r) => r.key === key('turnout'))!;
+    const jobs = values('jobs') as number[];
+    const t = values('turnout') as number[];
+    const age = values('ageing') as number[];
+    const expected = partialCorrelation(
+      spearman(jobs, t)!,
+      spearman(jobs, age)!,
+      spearman(t, age)!,
+    );
+    const partial = turnout.stats.partials.find((p) => p.id === 'age')!;
+    expect(partial.applicable).toBe(true);
+    expect(partial.partial).toBeCloseTo(expected!, 12);
+    expect(strongestControl(turnout.stats)).not.toBeNull();
+  });
+
+  it('marks pairs true by definition and controls that do not apply', () => {
+    const scan = scanWith(prepareRelations(artifact), key('ageing'))!;
+    const share = scan.rows.find((r) => r.key === key('share65'))!;
+    expect(share.definition).toBe('same-family');
+    expect(share.copyOf).toBeNull();
+    // The picked indicator is the age control: holding age says nothing.
+    expect(share.stats.partials.find((p) => p.id === 'age')!.applicable).toBe(false);
+    expect(share.stats.partials.find((p) => p.id === 'size')!.applicable).toBe(true);
+    expect(definitionOf(artifact.indicators[0], artifact.indicators[3])).toBeNull();
+    expect(
+      definitionOf(artifact.indicators[3], {
+        ...artifact.indicators[3],
+        indicatorId: 'other',
+      }),
+    ).toBe('same-dataset');
+    expect(
+      definitionOf(artifact.indicators[3], {
+        ...artifact.indicators[7],
+        inputs: ['xx-jobs/jobs'],
+      }),
+    ).toBe('shared-input');
+  });
+
+  it('folds a near-copy under the row listed above it', () => {
+    const jobs = artifact.indicators.find((i) => i.indicatorId === 'jobs')!;
+    const set = prepareRelations(
+      testRelations({
+        indicators: [
+          ...artifact.indicators,
+          {
+            ...jobs,
+            datasetId: 'xx-jobs2',
+            indicatorId: 'jobs2',
+            values: jobs.values.map((v) => (v === null ? null : 2 * v + 1)),
+          },
+        ],
+      }),
+    );
+    const scan = scanWith(set, key('income'))!;
+    expect(scan.rows.find((r) => r.key === key('jobs2'))!.copyOf).toBe(key('jobs'));
+    expect(scan.rows.find((r) => r.key === key('jobs'))!.copyOf).toBeNull();
+    // Every folded row is a near-copy of its head (|ρ| ≥ 0.95 on the places with both), and listed below it.
+    for (const row of scan.rows.filter((r) => r.copyOf !== null)) {
+      const head = scan.rows.findIndex((r) => r.key === row.copyOf);
+      const { xs, ys } = common(
+        scan.rows[head].prepared.indicator.values,
+        row.prepared.indicator.values,
+      );
+      expect(Math.abs(spearman(xs, ys)!)).toBeGreaterThanOrEqual(0.95);
+      expect(head).toBeLessThan(scan.rows.indexOf(row));
+    }
+  });
+
+  it('builds the evidence input of a row from the file', () => {
+    const set = prepareRelations(artifact);
+    const scan = scanWith(set, key('grants'))!;
+    const row = scan.rows.find((r) => r.key === key('roads'))!;
+    const input = rowEvidenceInput(set, scan, row);
+    expect(input.points.length).toBe(40);
+    const fourth = input.points[3];
+    expect([fourth.id, fourth.parent, fourth.registerRatio, fourth.population]).toEqual([
+      'XX_4',
+      'XX4',
+      2.4,
+      artifact.population[3],
+    ]);
+    expect(Object.keys(input.points[0].controls!)).toEqual(['size', 'wealth', 'age']);
+    expect(input.perInhabitant).toEqual({ x: true, y: true });
+    expect(input.scanned).toBe(scan.scanned);
+    expect(input.controlIds).toEqual(['size', 'wealth', 'age']);
+    expect(input.sensitive).toBe(false);
+    expect(input.levelPlaces).toBe(40);
+  });
+
+  it('gives ρ at the earlier periods only when both sides have one', () => {
+    const doctors = artifact.indicators.find((i) => i.indicatorId === 'doctors')!;
+    const jobs = artifact.indicators.find((i) => i.indicatorId === 'jobs')!;
+    expect(earlierRho(doctors, jobs)).toEqual([]);
+    const later = { ...jobs, earlierPeriod: '2018', earlierValues: jobs.values };
+    const [earlier] = earlierRho(doctors, later);
+    const { xs, ys } = common(doctors.earlierValues!, jobs.values);
+    expect(earlier.period).toBe('2019/2018');
+    expect(earlier.n).toBe(39);
+    expect(earlier.rho).toBeCloseTo(spearman(xs, ys)!, 12);
+  });
+});

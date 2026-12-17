@@ -303,6 +303,12 @@
     ],
     "noRepeatedPeriod": [
       { "level": "nuts3" }
+    ],
+    "step": [
+      { "level": "nuts3", "maxFactor": 1.35, "indicators": ["deaths_all_causes", "deaths_neoplasms", "deaths_circulatory"] }
+    ],
+    "comments": [
+      "step: a county's deaths do not change by more than ×1.35 in one year; the pandemic years 2020–2022 reach ×1.32 (Bistrița-Năsăud 2021→2022). It names Vâlcea 2024→2025 (all causes ×1.41, circulatory ×1.50) Iași 2024→2025 (neoplasms ×6.84, moved to other causes) and Sălaj 2024→2025 (neoplasms ×1.39), which INS does not flag (research 2026-12-17, services.md and time.md §5). Small causes are not checked: their counts move by more than that by chance."
     ]
   }
 }

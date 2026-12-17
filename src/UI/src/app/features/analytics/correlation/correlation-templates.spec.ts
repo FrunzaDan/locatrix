@@ -4,9 +4,11 @@ import {
   availableTemplates,
   isTemplate3d,
   matchingTemplate,
+  templateComputed,
   templateQueryParams,
   templateState,
 } from './correlation-templates';
+import { parseCorrelation } from '../analytics-url-state';
 
 const POPULATION = testDataset({ geoLevels: ['country', 'nuts3', 'lau'] });
 const INCOME = testDataset({
@@ -141,11 +143,11 @@ describe('Correlation templates', () => {
     expect(templateQueryParams(t)).toMatchObject({ yperiod: '2023', yfrom: '2022' });
     expect(templateQueryParams(template())).not.toHaveProperty('yfrom');
     const state = templateState(t);
-    expect(matchingTemplate([t], state, '2022')).toBe(t);
-    expect(matchingTemplate([t], state, null)).toBeNull();
-    expect(matchingTemplate([t], state, '2021')).toBeNull();
+    expect(matchingTemplate([t], state, { yFrom: '2022' })).toBe(t);
+    expect(matchingTemplate([t], state, { yFrom: null })).toBeNull();
+    expect(matchingTemplate([t], state, { yFrom: '2021' })).toBeNull();
     // A template without a start does not match a view that shows a % change.
-    expect(matchingTemplate([template()], templateState(template()), '2022')).toBeNull();
+    expect(matchingTemplate([template()], templateState(template()), { yFrom: '2022' })).toBeNull();
     expect(availableTemplates([t], [POPULATION, INCOME], ['nuts3'])).toEqual([t]);
     // The start must be one of Y's periods.
     const bad = template({ yFrom: '1999' });
@@ -156,5 +158,103 @@ describe('Correlation templates', () => {
     const t = template({ line: 'identity' });
     expect(templateQueryParams(t)).toEqual(templateQueryParams(template()));
     expect(matchingTemplate([t], templateState(t))).toBe(t);
+  });
+
+  /** ADR-0092: an example's computed axis and an X % change go into its link, and the link finds the example again. */
+  describe('computed axes and a % change of X', () => {
+    const combined = template({
+      x: {
+        ref: { datasetId: 'xx-population', indicatorId: 'population' },
+        period: '2024',
+        combine: {
+          op: 'over',
+          with: { datasetId: 'xx-income', indicatorId: 'income' },
+          period: '2023',
+        },
+      },
+    });
+    const changed = template({ xFrom: '2023' });
+
+    /** The example the panel recognises from a link, as it reads the link's parameters. */
+    function roundTrip(
+      t: CorrelationTemplate,
+      edit: (p: Record<string, string>) => void = () => undefined,
+    ) {
+      const params = templateQueryParams(t);
+      edit(params);
+      const view = parseCorrelation(params);
+      const combine = (op: string | null, w: string | null, period: string | null) =>
+        op && w ? { op, with: w, period } : null;
+      return matchingTemplate([t], view, {
+        xFrom: view.xFrom,
+        yFrom: view.yFrom,
+        x: combine(view.xOp, view.xWith, view.xWithPeriod),
+        y: combine(view.yOp, view.yWith, view.yWithPeriod),
+        z: combine(view.zOp, view.zWith, view.zWithPeriod),
+      });
+    }
+
+    it("writes the operation, B and B's period into the link and recognises it", () => {
+      expect(templateQueryParams(combined)).toMatchObject({
+        xop: 'over',
+        xwith: 'xx-income/income',
+        xwithperiod: '2023',
+      });
+      expect(roundTrip(combined)).toBe(combined);
+      // The panel leaves B's period out while it is the default: the link still names the example.
+      expect(roundTrip(combined, (p) => delete p['xwithperiod'])).toBe(combined);
+      expect(roundTrip(combined, (p) => (p['xop'] = 'share'))).toBeNull();
+      expect(roundTrip(combined, (p) => (p['xwithperiod'] = '2022'))).toBeNull();
+      // The same axes without the computed value are another view.
+      expect(matchingTemplate([combined], templateState(combined))).toBeNull();
+    });
+
+    it("writes X's % change start into the link and recognises it", () => {
+      expect(templateQueryParams(changed)).toMatchObject({ xfrom: '2023' });
+      expect(roundTrip(changed)).toBe(changed);
+      expect(matchingTemplate([changed], templateState(changed))).toBeNull();
+      expect(templateComputed(template()).xFrom).toBeNull();
+    });
+
+    it('needs B published at the level and period, one unit for a difference, and no forbidden pair', () => {
+      expect(availableTemplates([combined], [POPULATION, INCOME], ['nuts3'])).toEqual([combined]);
+      const lateB = template({
+        x: { ...combined.x, combine: { ...combined.x.combine!, period: '1999' } },
+      });
+      expect(availableTemplates([lateB], [POPULATION, INCOME], ['nuts3'])).toEqual([]);
+      const lei = { ...INCOME, indicators: [{ ...INCOME.indicators[0], unit: 'lei' }] };
+      const minus = template({
+        x: { ...combined.x, combine: { ...combined.x.combine!, op: 'minus' } },
+      });
+      expect(availableTemplates([minus], [POPULATION, INCOME], ['nuts3'])).toEqual([minus]);
+      expect(availableTemplates([minus], [POPULATION, lei], ['nuts3'])).toEqual([]);
+      const offences = {
+        ...INCOME,
+        id: 'xx-offences',
+        indicators: [{ ...INCOME.indicators[0], id: 'offences', sensitivity: 'justice' as const }],
+      };
+      const identity = {
+        ...POPULATION,
+        indicators: [{ ...POPULATION.indicators[0], sensitivity: 'identity' as const }],
+      };
+      const byOffences = template({
+        x: {
+          ...combined.x,
+          combine: {
+            op: 'over',
+            with: { datasetId: 'xx-offences', indicatorId: 'offences' },
+            period: '2023',
+          },
+        },
+      });
+      // B (justice) is checked against X's own indicator (identity), Y being plain income.
+      expect(
+        availableTemplates([byOffences], [POPULATION, INCOME, offences], ['nuts3']),
+      ).toHaveLength(1);
+      expect(availableTemplates([byOffences], [identity, INCOME, offences], ['nuts3'])).toEqual([]);
+      expect(
+        availableTemplates([template({ xFrom: '1999' })], [POPULATION, INCOME], ['nuts3']),
+      ).toEqual([]);
+    });
   });
 });

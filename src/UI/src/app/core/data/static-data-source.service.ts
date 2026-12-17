@@ -41,6 +41,7 @@ import { PlaceArtifact } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
+import { RelationsArtifact } from '../../interfaces/relations';
 import { StandoutsArtifact } from '../../interfaces/standouts';
 import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 import { TimetableArtifact } from '../../interfaces/timetable';
@@ -418,6 +419,13 @@ export class StaticDataSource extends LocatrixDataSource {
   override standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
     return this.get<StandoutsArtifact>(
       `standouts/${countryCode}/${level}.json`,
+      PREVIOUS_VERSION.newKind,
+    );
+  }
+
+  override relations(countryCode: string, level: GeoLevel): Observable<RelationsArtifact> {
+    return this.get<RelationsArtifact>(
+      `relations/${countryCode}/${level}.json`,
       PREVIOUS_VERSION.newKind,
     );
   }

@@ -107,17 +107,21 @@ public static class LatestValues
     /// </summary>
     /// <param name="wanted">(indicator, level) → the periods wanted there.</param>
     /// <param name="placeCounts">level → its number of places (the length of the value arrays).</param>
+    /// <param name="skipCoverageGaps">Leave out coverage-gap values (the change test); the relations files keep them, as
+    /// their latest values do (relations wave).</param>
     /// <returns>(indicator, level, period) → values by place index (NaN where a place has none), for every wanted period with a value.</returns>
     public static PeriodRead ReadPeriods(
         IArtifactStore store, DatasetInfo dataset, IReadOnlyDictionary<(string Indicator, string Level), IReadOnlySet<string>> wanted,
-        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts)
+        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts, bool skipCoverageGaps = true)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dataset);
         ArgumentNullException.ThrowIfNull(wanted);
         ArgumentNullException.ThrowIfNull(placeOf);
         ArgumentNullException.ThrowIfNull(placeCounts);
-        var gaps = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
+        var gaps = skipCoverageGaps
+            ? (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal)
+            : [];
         var filter = new RowFilter(
             wanted.Keys.Select(k => k.Indicator).ToHashSet(StringComparer.Ordinal),
             (indicator, level, period) => wanted.TryGetValue((indicator, level), out var periods) && periods.Contains(period),

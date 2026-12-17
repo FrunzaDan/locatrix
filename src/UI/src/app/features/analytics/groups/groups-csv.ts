@@ -3,6 +3,7 @@ import { formatPeriod } from '../../../core/i18n/format';
 import { BandCell, SizeBanding } from '../../../shared/analytics/groups';
 import { ViewedValues } from '../../../shared/analytics/value-view';
 import { GroupRow } from './groups-grouping';
+import { MatchView } from './groups-match-view';
 import { overlapText } from './groups-texts';
 
 /** What the CSV download is written from. */
@@ -21,6 +22,8 @@ export interface GroupsCsvInput {
     readonly values: ReadonlyMap<string, number>;
     readonly banding: SizeBanding | null;
   } | null;
+  /** The similar-places reading, when on: its columns are added to every place's row. */
+  readonly match?: MatchView | null;
   /** The within-size-band table's rows. */
   readonly within: readonly {
     readonly label: string;
@@ -47,6 +50,9 @@ export function groupsCsv(input: GroupsCsvInput): {
           'size_band',
         ]
       : []),
+    ...(input.match
+      ? ['reference_similar_places', 'difference_from_similar_places', 'similar_places_n']
+      : []),
   ];
   const rows = input.rows.flatMap((r) =>
     r.ids.map((id) => [
@@ -61,6 +67,13 @@ export function groupsCsv(input: GroupsCsvInput): {
             size.banding?.bandOf.has(id) ? size.banding.bandOf.get(id)! + 1 : null,
           ]
         : []),
+      ...(input.match
+        ? [
+            input.match.result.places.get(id)?.reference ?? null,
+            input.match.result.places.get(id)?.difference ?? null,
+            input.match.result.places.get(id)?.references ?? null,
+          ]
+        : []),
     ]),
   );
   const groupLines = input.rows.map(
@@ -71,5 +84,10 @@ export function groupsCsv(input: GroupsCsvInput): {
     (r) =>
       `${r.label}: ${r.cells.map((c) => `band ${c.band + 1} n = ${c.n} median = ${c.median ?? ''}`).join('; ')}`,
   );
-  return { header, rows, summary: [...groupLines, ...withinLines] };
+  const matchLines =
+    input.match?.rows.map(
+      (r) =>
+        `${r.label}: similar places n = ${r.n}; median difference = ${r.median ?? ''}; above = ${r.aboveShare ?? ''}; higher in ${r.higherParents} of ${r.parents} parents`,
+    ) ?? [];
+  return { header, rows, summary: [...groupLines, ...withinLines, ...matchLines] };
 }

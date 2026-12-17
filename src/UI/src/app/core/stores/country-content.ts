@@ -82,6 +82,23 @@ function axis(a: ContentAxis): CorrelationTemplateAxis {
   return { ref: { datasetId: a.ref.datasetId, indicatorId: a.ref.indicatorId }, period: a.period };
 }
 
+/** A correlation example's axis, with its computed value when it has one (ADR-0092). */
+function correlationAxis(a: ContentAxis): CorrelationTemplateAxis {
+  const c = a.combine;
+  return {
+    ...axis(a),
+    ...(c
+      ? {
+          combine: {
+            op: c.op,
+            with: { datasetId: c.with.datasetId, indicatorId: c.with.indicatorId },
+            ...(c.period ? { period: c.period } : {}),
+          },
+        }
+      : {}),
+  };
+}
+
 function theme(id: string | undefined): CorrelationTheme | undefined {
   return CORRELATION_THEMES.find((t) => t === id);
 }
@@ -95,10 +112,11 @@ export function correlationTemplates(examples: ContentExamplesArtifact): Correla
       ...(t ? { theme: t } : {}),
       title: e.title,
       question: e.question,
-      x: axis(e.x),
-      y: axis(e.y),
-      ...(e.z ? { z: axis(e.z) } : {}),
+      x: correlationAxis(e.x),
+      y: correlationAxis(e.y),
+      ...(e.z ? { z: correlationAxis(e.z) } : {}),
       ...(e.yFrom ? { yFrom: e.yFrom } : {}),
+      ...(e.xFrom ? { xFrom: e.xFrom } : {}),
       ...(e.line ? { line: e.line } : {}),
       level: e.level,
       lookFor: e.lookFor,

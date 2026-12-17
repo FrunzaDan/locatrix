@@ -1,25 +1,33 @@
-# Status (2026-12-14)
+# Status (2026-12-17)
 
 Current state only. Done work: `Documentation/Roadmap/history.md`; next and owner decisions:
-`Documentation/Roadmap/roadmap.md`. Finishing waves 1–3 (2026-12-14) are merged and uncommitted; the local data no longer matches the pinned
+`Documentation/Roadmap/roadmap.md`. Finishing waves 1–3 (2026-12-14) and the relations wave (2026-12-17) are merged and uncommitted; the local data no longer matches the pinned
 bundle (new datasets and steps); no wave is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last full plain build (2026-12-15 00:20, after the leftovers wave): 299 steps, 0 failed, 0 stale,
-  681 s;
+  fingerprint. Last full plain build (2026-12-17 10:04, after the relations wave): 301 steps, 0 failed, 0 stale,
+  697 s, peak RSS 3.02 GB;
   a no-change plain build keeps 297 steps (geography and catalog texts always run).
-- Data (`src/UI/public/data`, 2.5 GB, pinned bundle `data-2026-12-11T07-09-54Z`, older than the local data): 254 datasets,
-  2,156 indicators, 26 overlays, 98 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+- Data (`src/UI/public/data`, 2.7 GB, pinned bundle `data-2026-12-11T07-09-54Z`, older than the local data): 255 datasets,
+  2,225 indicators, 26 overlays, 98 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+  files, links, relations (ADR-0090), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
-  Compare (up to three places), Analytics (compare, correlation 2D/3D, Groups, Links found, Gaps, Clusters, Stand-outs), About, Data
+  Compare (up to three places), Analytics (compare, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
+  Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-17, after the relations wave (research by nine agents → Research 14; agents A, E, B, C, D, G, F; ADRs
+0090–0092): full plain build 301 steps, 0 failed (new `relations`, `ro-census-2021-identity-shares`; census identity
+tables, deaths by cause and vital events now partial by new warnings); stand-outs byte-identical; content 308 examples,
+0 issues; `./build-test.sh --skip-e2e` passed (.NET 2751; web 374 files / 2592 tests; i18n 3131/3131; initial bundle
+569.55 kB). **e2e skipped, nothing opened in a browser**: the Relations tab, the ladder and computed axes were tested
+on fixtures and (by the agents) on the research extract, never on screen.
 
 2026-12-15, after the leftovers wave (agents P, V, E; main session: infant mortality direction, fingerprint
 definitions): three full plain builds (22:21, 23:50, 00:20), 299 steps, 0 failed, 0 stale, 644–754 s, peak RSS
@@ -66,7 +74,7 @@ i18n 2890/2890; e2e skipped, **no browser check**; initial bundle 709.82 kB).
 
 2026-12-11, after publishers' logos (ADR-0085, `Products/Logos`): `./build-test.sh --skip-e2e` passed (.NET 2462; web
 341 files / 2312 tests; i18n 2741/2741; e2e skipped, **no browser check**; initial bundle 709.49 kB). 90 of 96
-sources have an icon or logo (98 files, 3.8 MB); 25 logos drawn with a contour; build report 2 `logo.unavailable`
+sources have an icon or logo (98 files, 3.8 MB); 25 logos drawn on a dark plate (contour until 2026-12-17); build report 2 `logo.unavailable`
 (ANPM does not resolve), 4 `logo.none`.
 
 Before that, 2026-12-11, after the details wave ([value-details](value-details.md), ADR-0084; [items](items.md) split per county):
@@ -77,6 +85,12 @@ check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 fi
 
 ## Known issues
 
+- Relations wave (2026-12-17): `relations/RO/lau.json` 6.1 MB raw / 1.83 MB gzip (277 indicators × 3,181 places;
+  nuts3 416 × 42, 0.32 MB); identity shares now in links: 103 of 290 county links involve one (small groups marking
+  cities, e.g. no religion × electric cars), pushing others out (owner decision in the roadmap); the evidence ladder
+  is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
+  examples cannot open the matched view (`gmatch`) yet; register ÷ census not published (a rank copy of the absent
+  share); Romanian of the new tabs awaits the native review (O1).
 - Build: a change in `Core/` or the pack reruns every step once; a kept step re-hashes every published file (2.55 GB in
   ~1.2–1.7 s); `--changed` also runs code-changed steps (names the module); a failed logo fetch is retried only by
   `--refresh`; UAT polygons (4.55 M points) and protected areas (4.58 M points) are held packed (`PackedGeometry`,
@@ -107,8 +121,10 @@ check**; initial bundle 708.64 kB). 27 datasets list 463,436 records in 3,059 fi
 - Ties in place ranks (owner, 2026-12-15, ADR-0037 amendment): percentile counts only places strictly worse,
   `latest.tied` published, the place page's stand-outs leave out values more than a quarter of places share (Bilca 190
   → 61 candidates before the page's other filters). A county still has ~260: real extremes among ~2,000 indicators.
-- Small UI items: the 3D tab logs an ECharts "textStyle hierarchy" deprecation; God's Eye scenes panel covers the status
-  line; wide logos (SITUR) unreadable at ~24 px; Bilca's dossier keeps a ~40 px gap where departures would be.
+- Small UI items fixed 2026-12-17 (UI leftovers): 3D chart label styles flat (the nested `textStyle` was ignored on
+  3D axes and logged in dev builds); God's Eye layer panel stops above the status strip; light logos on a dark plate
+  (ADR-0085 amendment); empty departures, live and nearby blocks take no room in the dossier. The 3D deprecation log
+  shows only in dev builds: not rechecked there.
 - Tourism: 15 ski slopes and 11 resorts unplaced (the source names only an area); SITUR guides are names only, not
   counted; "-" bed places or spaces are no number: 2 UATs (Bilca, Cârna) have no bed-places value (`situr.no_number`).
 - e2e: full desktop 666 s with nothing else running (was 871 s; axe in the page, violations only; target 480 s); the

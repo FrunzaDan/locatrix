@@ -73,6 +73,15 @@
               [logy]="logy()"
               [logz]="logz()"
               [size]="size()"
+              [xop]="xop()"
+              [xwith]="xwith()"
+              [xwithperiod]="xwithperiod()"
+              [yop]="yop()"
+              [ywith]="ywith()"
+              [ywithperiod]="ywithperiod()"
+              [zop]="zop()"
+              [zwith]="zwith()"
+              [zwithperiod]="zwithperiod()"
               (stateChange)="onCorrelation($event)"
             />
           }
@@ -103,6 +112,15 @@
             [logy]="logy()"
             [logz]="logz()"
             [size]="size()"
+            [xop]="xop()"
+            [xwith]="xwith()"
+            [xwithperiod]="xwithperiod()"
+            [yop]="yop()"
+            [ywith]="ywith()"
+            [ywithperiod]="ywithperiod()"
+            [zop]="zop()"
+            [zwith]="zwith()"
+            [zwithperiod]="zwithperiod()"
             (stateChange)="onCorrelation3d($event)"
         /></ng-template>
       </mat-tab>
@@ -122,6 +140,7 @@
             [gbyperiod]="gbyperiod()"
             [gvalues]="gvalues()"
             [gwithin]="gwithin()"
+            [gmatch]="gmatch()"
             (stateChange)="onGroups($event)"
         /></ng-template>
       </mat-tab>
@@ -201,6 +220,31 @@
               [sodir]="sodir()"
               [soplace]="soplace()"
               (stateChange)="onStandouts($event)"
+            />
+          }
+        </ng-template>
+      </mat-tab>
+      <!-- Relations wave 2026-12-17: Relations (agent C, ADR-0090). -->
+      <mat-tab>
+        <ng-template mat-tab-label
+          ><lx-icon name="account_tree" class="tab-icon" /> {{ tabLabel('relations') }}</ng-template
+        >
+        <ng-template matTabContent
+          ><h2 class="lx-visually-hidden">{{ tabLabel('relations') }}</h2>
+          @defer {
+            <lx-relations-panel
+              [class]="enterClass()"
+              [rmode]="rmode()"
+              [rlevel]="rlevel()"
+              [rind]="rind()"
+              [rcat]="rcat()"
+              [rgrade]="rgrade()"
+              [rsort]="rsort()"
+              [ry]="ry()"
+              [rx]="rx()"
+              [rwithin]="rwithin()"
+              [rctl]="rctl()"
+              (stateChange)="onRelations($event)"
             />
           }
         </ng-template>

@@ -89,8 +89,11 @@ each module is in `ai_docs/modules.md`. There is no ADR-0067.
 | [0082](0082-icons-everywhere-in-two-tables.md) | Icons beside words everywhere, in two tables | Proposed |
 | [0083](0083-records-behind-counts.md) | The records behind a count, one click away | Proposed |
 | [0084](0084-every-value-has-details.md) | Every value opens its details, its source table and, for counts, which ones | Proposed |
-| [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a contour for white ones | Proposed |
+| [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a dark plate for white ones | Proposed |
 | [0086](0086-clusters-are-neighbours-alike.md) | Clusters: are neighbouring places alike? | Proposed |
 | [0087](0087-stand-outs-for-size-and-wealth.md) | Stand-outs: places far from what their size and wealth predict | Proposed |
 | [0088](0088-links-tested-on-changes.md) | Links tested on changes | Proposed |
 | [0089](0089-rates-for-money-and-harm.md) | Rates for public money, harm and the mayor's continuity | Proposed |
+| [0090](0090-relations-any-indicator-against-all.md) | Relations: any indicator against every other, and several at once | Proposed |
+| [0091](0091-evidence-ladder.md) | The evidence ladder: how sure is a pattern? | Proposed |
+| [0092](0092-computed-axes.md) | Computed axes: a difference, a ratio or a share of two indicators | Proposed |

@@ -69,6 +69,7 @@ describe('groups templates (wave 19, agent G)', () => {
       gbyperiod: '2020',
       gvalues: 'capita',
       gwithin: '1',
+      gmatch: null,
     });
     expect(groupsTemplateParams(BY_REGION)).toEqual({
       gind: 'xx-money/allocated',
@@ -78,6 +79,7 @@ describe('groups templates (wave 19, agent G)', () => {
       gbyperiod: null,
       gvalues: null,
       gwithin: null,
+      gmatch: null,
     });
   });
 

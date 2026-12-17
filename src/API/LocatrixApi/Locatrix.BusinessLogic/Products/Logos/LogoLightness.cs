@@ -22,11 +22,11 @@ public static partial class LogoLightness
     /// <summary>An icon this light is refused: nearly all its outline is light.</summary>
     public const double IconLightShare = 0.9;
 
-    /// <summary>A PNG logo this light is drawn with a dark contour on light pages (<see cref="Domain.Catalog.SourceInfo.LogoLight"/>).</summary>
+    /// <summary>A PNG logo this light is drawn on a dark plate on light pages (<see cref="Domain.Catalog.SourceInfo.LogoLight"/>).</summary>
     public const double LogoLightShare = 0.25;
 
     /// <summary>
-    /// An SVG logo this light is drawn with a contour. Higher than a PNG's: a colour count is not an outline, and an SVG
+    /// An SVG logo this light is drawn on a dark plate. Higher than a PNG's: a colour count is not an outline, and an SVG
     /// whose fills are half white is most often white detail inside coloured shapes (as SEAP's emblems, 0.49 on 2026-12-11).
     /// </summary>
     public const double SvgLogoLightShare = 0.6;

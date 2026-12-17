@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Products.Standouts;
 /// Stand-outs (ADR-0087, analytics wave D): for each country and level with at least <see cref="MinPlaces"/> places,
 /// every indicator the links step would test (<see cref="IndicatorPairs.NotTested"/>), minus the sensitive ones and the
 /// controls, at its latest period with enough places (<see cref="LatestValues"/>), fitted on the pack's link controls
-/// (<see cref="ICountryPack.LinkControls"/>: size and wealth) with <see cref="StandoutFit"/>; each place's indicators
+/// (<see cref="ICountryPack.LinkControls"/> named by <see cref="ICountryPack.StandoutControlIds"/>: size and wealth) with <see cref="StandoutFit"/>; each place's indicators
 /// with |z| ≥ <see cref="MinAbsZ"/> written to <c>standouts/&lt;CC&gt;/&lt;level&gt;.json</c>. One report step,
 /// <c>standouts</c>: a dependent of every dataset (ADR-0034), kept when the datasets' versions, the geography, the
 /// controls and the code are unchanged (ADR-0038). Also left out (owner, 2026-12-11): another indicator of a control's
@@ -62,7 +62,7 @@ public sealed class StandoutsStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(countries);
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _publisher = publisher ?? throw new ArgumentNullException(nameof(publisher));
-        _countries = [.. countries.Where(c => c.LinkControls.Count > 0)];
+        _countries = [.. countries.Where(c => ControlsOf(c).Count > 0)];
     }
 
     string IPipelineStep.Id => StepId;
@@ -115,7 +115,7 @@ public sealed class StandoutsStep : IPipelineStep
             .Append(CultureInfo.InvariantCulture, $"options {MinPlaces} {MinAbsZ} {MaxPerPlace}\n");
         foreach (var pack in _countries)
         {
-            foreach (var control in pack.LinkControls)
+            foreach (var control in ControlsOf(pack))
             {
                 spec.Append(CultureInfo.InvariantCulture, $"control {pack.Code} {control.Id} {control.Level ?? "*"} {control.Indicator.DatasetId} {control.Indicator.IndicatorId}\n");
             }
@@ -163,6 +163,16 @@ public sealed class StandoutsStep : IPipelineStep
         return new BuildStepResult(StepId, StepId, status, buildTime, timer.ElapsedMilliseconds, valuesRead, listed, issues.Issues);
     }
 
+    /// <summary>
+    /// The link controls the stand-outs fit on: those <see cref="ICountryPack.StandoutControlIds"/> names, or every one when
+    /// it is null (relations wave: age is a link control, not a stand-outs one).
+    /// </summary>
+    public static IReadOnlyList<LinkControlRef> ControlsOf(ICountryPack pack)
+    {
+        ArgumentNullException.ThrowIfNull(pack);
+        return pack.StandoutControlIds is { } ids ? [.. pack.LinkControls.Where(c => ids.Contains(c.Id))] : pack.LinkControls;
+    }
+
     /// <summary>The levels of a country with at least <see cref="MinPlaces"/> places.</summary>
     private static IEnumerable<string> Levels(ICountryPack pack, GeographyReference geography) =>
         pack.Levels(new Dictionary<string, string>()).Select(l => l.Id).Where(l => geography.AtLevel(l).Count() >= MinPlaces);
@@ -201,7 +211,7 @@ public sealed class StandoutsStep : IPipelineStep
         }
 
         var placeCounts = levels.ToDictionary(l => l.Level, l => l.Ids.Count, StringComparer.Ordinal);
-        var controls = pack.LinkControls;
+        var controls = ControlsOf(pack);
         var published = datasets.Where(d => d.CountryCode == pack.Code && d.Status != DatasetStatus.Failed).ToList();
 
         // What each dataset is read for: its fitted indicators and the controls it holds.
@@ -254,7 +264,7 @@ public sealed class StandoutsStep : IPipelineStep
         var empty = new StandoutsArtifact(StandoutsArtifact.CurrentSchemaVersion, buildTime, pack.Code, level, [], MinAbsZ, [], []);
 
         // The level's controls, each at its latest period with enough places; one missing and the level is not fitted.
-        var levelControls = pack.LinkControls.Where(c => c.Level is null || c.Level == level).ToList();
+        var levelControls = ControlsOf(pack).Where(c => c.Level is null || c.Level == level).ToList();
         var controls = new List<(LinkControl Control, double[] Values)>();
         foreach (var control in levelControls)
         {

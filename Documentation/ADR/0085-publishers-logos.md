@@ -32,3 +32,14 @@ shadow, or contour, how it looks better").
   altered or recoloured (the contour is drawn around it). Owner item: state emblems (the government's seal, Law
   102/1992) appear inside some ministries' logos; their use beside the ministry's own name is assumed acceptable.
 - A site that changes its logo is noticed only when its source's URL or hint changes, or with `--force --refresh`.
+
+## Amendments
+- **2026-12-17, leftovers: a dark plate instead of the contour.** The 1 px contour smeared thin white type at the
+  24 px the app draws logos (SITUR's "Direcția Generală Turism" was unreadable). All 16 `logoLight` files were drawn
+  both ways in headless Chromium at 24 px: the plate read better for every one (ANM, CNAIR, MF, SITUR and the
+  Focșani and Timișoara companies most). A light logo now sits on a `#191919` plate (2 px × 4 px padding, 4 px
+  corners) in the light theme, plain in the dark one; the logo keeps its 24 px, the padding is kept in both themes.
+  The mark is still neither altered nor recoloured: the plate is what the publishers drew it for (a dark header).
+- **2026-12-17, leftovers: icons in every credit line.** `lx-source-attribution` (the credit line under data on place
+  pages, Explore, God's Eye, every Analytics tab, embeds) draws each source's 16 px icon before its credit, decorative;
+  a source with a logo but no icon draws nothing there (a logo at 16 px is unreadable).

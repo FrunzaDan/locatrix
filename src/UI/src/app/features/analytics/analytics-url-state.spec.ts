@@ -59,6 +59,15 @@ describe('Analytics URL state', () => {
       logY: false,
       logZ: true,
       size: true,
+      xOp: 'share',
+      xWith: 'xx-population/total',
+      xWithPeriod: '2021',
+      yOp: 'over',
+      yWith: 'xx-population/population',
+      yWithPeriod: null,
+      zOp: null,
+      zWith: null,
+      zWithPeriod: null,
     };
     const groups = {
       indicator: 'xx-money/paid',
@@ -68,6 +77,7 @@ describe('Analytics URL state', () => {
       byPeriod: '2020',
       values: 'capita',
       within: true,
+      match: true,
     };
     const links = {
       level: 'nuts3',
@@ -107,6 +117,16 @@ describe('Analytics URL state', () => {
       soperiod: null,
       sodir: null,
       soplace: null,
+      rmode: null,
+      rlevel: null,
+      rind: null,
+      rcat: null,
+      rgrade: null,
+      rsort: null,
+      ry: null,
+      rx: null,
+      rwithin: null,
+      rctl: null,
       gapind: 'xx-gdp/gdp',
       gaplevel: 'nuts3',
       gapmeasure: 'cv',
@@ -123,6 +143,7 @@ describe('Analytics URL state', () => {
       gbyperiod: '2020',
       gvalues: 'capita',
       gwithin: '1',
+      gmatch: '1',
       llevel: 'nuts3',
       lcat: 'health,economy',
       lsurvive: '1',
@@ -152,6 +173,15 @@ describe('Analytics URL state', () => {
       logy: null,
       logz: '1',
       size: '1',
+      xop: 'share',
+      xwith: 'xx-population/total',
+      xwithperiod: '2021',
+      yop: 'over',
+      ywith: 'xx-population/population',
+      ywithperiod: null,
+      zop: null,
+      zwith: null,
+      zwithperiod: null,
     });
     const query: AnalyticsQuery = Object.fromEntries(
       Object.entries(params).filter(([, v]) => v !== null),
@@ -182,6 +212,16 @@ describe('Analytics URL state', () => {
       soperiod: null,
       sodir: null,
       soplace: null,
+      rmode: null,
+      rlevel: null,
+      rind: null,
+      rcat: null,
+      rgrade: null,
+      rsort: null,
+      ry: null,
+      rx: null,
+      rwithin: null,
+      rctl: null,
       gapind: null,
       gaplevel: null,
       gapmeasure: null,
@@ -198,6 +238,7 @@ describe('Analytics URL state', () => {
       gbyperiod: null,
       gvalues: null,
       gwithin: null,
+      gmatch: null,
       llevel: null,
       lcat: null,
       lsurvive: null,
@@ -227,6 +268,15 @@ describe('Analytics URL state', () => {
       logy: null,
       logz: null,
       size: null,
+      xop: null,
+      xwith: null,
+      xwithperiod: null,
+      yop: null,
+      ywith: null,
+      ywithperiod: null,
+      zop: null,
+      zwith: null,
+      zwithperiod: null,
     });
     expect(parseCompare({})).toEqual({ indicator: null, places: null });
     expect(parseCompare({ indicator: '', places: '' })).toEqual({ indicator: null, places: [] });
@@ -255,8 +305,28 @@ describe('Analytics URL state', () => {
       logY: false,
       logZ: false,
       size: false,
+      xOp: null,
+      xWith: null,
+      xWithPeriod: null,
+      yOp: null,
+      yWith: null,
+      yWithPeriod: null,
+      zOp: null,
+      zWith: null,
+      zWithPeriod: null,
     });
     expect(parseCorrelation({ level: '' }).level).toBeNull();
+  });
+
+  it('writes a computed axis only with its operation (ADR-0092)', () => {
+    const params = toQueryParams(
+      'correlation',
+      { indicator: null, places: null },
+      { ...parseCorrelation({}), xOp: null, xWith: 'xx-population/population', yOp: 'over' },
+      parseGroups({}),
+      parseLinks({}),
+    );
+    expect([params.xop, params.xwith, params.yop]).toEqual([null, null, 'over']);
   });
 
   it('reads on/off options only as "1", and a lag only as a whole number of years', () => {

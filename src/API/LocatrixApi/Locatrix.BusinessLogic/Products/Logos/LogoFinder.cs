@@ -8,7 +8,7 @@ namespace Locatrix.BusinessLogic.Products.Logos;
 
 /// <summary>An image accepted as a source's icon or logo.</summary>
 /// <param name="Where">What pointed to it and on which page, for the build report.</param>
-/// <param name="Light">A logo whose outline is light on transparency (<see cref="LogoLightness"/>): drawn with a dark contour on light pages.</param>
+/// <param name="Light">A logo whose outline is light on transparency (<see cref="LogoLightness"/>): drawn on a dark plate on light pages.</param>
 public sealed record FoundImage(LogoKind Kind, byte[] Bytes, LogoImageInfo Info, string Url, string Where, bool Light = false);
 
 /// <summary>What the search for one source found.</summary>
@@ -24,7 +24,7 @@ public sealed record LogoSearch(FoundImage? Icon, FoundImage? Logo, bool Failed,
 /// portal (a relative <c>image_url</c>) or linked by no other organisation (a link many share is the portal's placeholder),
 /// asked for only when the page's own logos gave none. Each candidate is tried in rank order until one passes
 /// <see cref="LogoImage"/> and, for an icon, is about square and not drawn white on transparency; a logo with a light
-/// outline is taken and marked <see cref="FoundImage.Light"/> (<see cref="LogoLightness"/>), for a contour. On a WordPress page the guessed <c>/favicon.ico</c> is not tried (WordPress answers it with its own mark).
+/// outline is taken and marked <see cref="FoundImage.Light"/> (<see cref="LogoLightness"/>), for a dark plate. On a WordPress page the guessed <c>/favicon.ico</c> is not tried (WordPress answers it with its own mark).
 /// </summary>
 public sealed partial class LogoFinder(IRawStore raw, TimeSpan timeout)
 {
@@ -115,7 +115,7 @@ public sealed partial class LogoFinder(IRawStore raw, TimeSpan timeout)
             }
             else if (light && kind == LogoKind.Icon)
             {
-                // An icon drawn white on transparency is lost at its small size; a logo is drawn with a contour instead.
+                // An icon drawn white on transparency is lost at its small size; a logo is drawn on a dark plate instead.
                 problem = $"{info!.Describe()}, light on a transparent background";
                 info = null;
             }

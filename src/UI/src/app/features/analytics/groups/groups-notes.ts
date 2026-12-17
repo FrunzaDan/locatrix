@@ -3,6 +3,7 @@ import { yearOf } from '../../../core/data/observation-parts';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import { ViewedValues } from '../../../shared/analytics/value-view';
 import { Grouping } from './groups-grouping';
+import { MATCH_PLACES_NOTE, referenceNote, withoutNote } from './groups-match-texts';
 import {
   ecologicalNote,
   foldedNote,
@@ -29,6 +30,12 @@ export interface GroupsNotesInput {
   readonly period: string | null;
   /** Places without a population in the within-band comparison. */
   readonly withinMissing: number;
+  /** The similar-places comparison, when on: the parent level's name, whether there are parents, places left without. */
+  readonly match: {
+    readonly parent: string;
+    readonly withParents: boolean;
+    readonly without: number;
+  } | null;
   /** "3 municipalities", from the catalog's level names. */
   readonly levelCount: (n: number) => string;
 }
@@ -61,6 +68,12 @@ export function groupsNotes(input: GroupsNotesInput): string[] {
     );
     if (input.withinMissing > 0) {
       lines.push(noSizeNote(levelCount(input.withinMissing)));
+    }
+  }
+  if (input.match) {
+    lines.push(referenceNote(input.match.parent, input.match.withParents), MATCH_PLACES_NOTE);
+    if (input.match.without > 0) {
+      lines.push(withoutNote(levelCount(input.match.without)));
     }
   }
   return [...new Set(lines)];

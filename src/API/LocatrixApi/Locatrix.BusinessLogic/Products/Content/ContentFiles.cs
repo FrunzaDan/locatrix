@@ -50,12 +50,13 @@ public sealed record CorrelationEntry(
     ContentAxis? Z = null,
     string? YFrom = null,
     string? Line = null,
-    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null)
+    IReadOnlyList<IReadOnlyDictionary<string, string>>? Caveats = null,
+    string? XFrom = null)
 {
     /// <summary>The published example in <paramref name="language"/> (the checks made sure every text has it).</summary>
     public CorrelationExample In(string language) => new(
         Id, Title[language], Question[language], X, Y, Level, LookFor[language], Theme, Z, YFrom, Line,
-        Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
+        Caveats is null ? null : [.. Caveats.Select(c => c[language])], XFrom);
 }
 
 /// <summary>A Groups example as editors keep it: <see cref="GroupsExample"/> with each text in every catalog language.</summary>

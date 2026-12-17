@@ -18,6 +18,8 @@ import { PERCENT_CHANGE_FORMULA } from '../../../shared/analytics/computed-value
 import { ImageFooter, TitleAxis, titleLabels } from '../../../shared/export/image-credits';
 import { lagLabel, withinGroupsCsvNote } from './correlation-texts';
 import { andList, AXIS_NAMES, AxisChange, AxisKey, AxisValues } from './correlation-model';
+import { ActiveCombine } from './correlation-combine';
+import { COMBINE_FORMULAS, combinedFormulaText } from './axis-combine';
 import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
 import { CorrelationReading } from './correlation-reading.service';
@@ -51,9 +53,12 @@ export class CorrelationExport {
       { key: 'y', option: s.yOption(), values: this.data.yValues() },
       ...(is3d ? [{ key: 'z' as const, option: s.zOption(), values: this.data.zValues() }] : []),
     ];
-    const changed = axes.flatMap(({ key, option, values }) =>
-      option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
-    );
+    const changed = [
+      ...axes.flatMap(({ key }) => this.combineNotes(key)),
+      ...axes.flatMap(({ key, option, values }) =>
+        option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
+      ),
+    ];
     const titleAxis = (
       axis: AxisSpec,
       option: IndicatorOption | undefined,
@@ -107,10 +112,11 @@ export class CorrelationExport {
     ] as const;
     return [
       ...this.reading.axisNotes(),
+      ...axes.flatMap(([key]) => this.combineNotes(key)),
       ...axes.flatMap(([key, option, values]) =>
         option && values.change ? [this.computedCsvNote(key, option, values.change)] : [],
       ),
-      ...this.creditNotes(axes.map(([, option]) => option)),
+      ...this.creditNotes(axes.flatMap(([key]) => this.creditedOptions(key))),
     ];
   });
 
@@ -132,10 +138,24 @@ export class CorrelationExport {
     const sizeOption = d.sizeOption();
     const sizeValues = d.sizeValues();
     // A computed axis brings the two published values it comes from and their flags (ADR-0030).
+    const combines = axes.map((a) => ({
+      key: a.key,
+      c: s.axisCombine(a.key).active(),
+      values: a.values,
+    }));
     const header = [
       'geo_id',
       s.levelNoun() || 'name',
       ...axes.map((a) => `${a.spec.label} [${a.spec.unit}]`),
+      // A computed axis brings A's and B's published values at its period (ADR-0092).
+      ...combines.flatMap(({ c }) =>
+        c
+          ? [
+              `${c.a.indicator.name} (${formatPeriod(c.aPeriod)}) [${c.a.indicator.unit}]`,
+              `${c.b.indicator.name} (${formatPeriod(c.bPeriod)}) [${c.b.indicator.unit}]`,
+            ]
+          : [],
+      ),
       ...axes.flatMap((a) =>
         a.option && a.values.change
           ? [
@@ -151,6 +171,11 @@ export class CorrelationExport {
       p.id,
       p.name,
       ...axes.map((a) => p[a.key]),
+      ...combines.flatMap(({ c, values }) =>
+        c && values.combined
+          ? [values.combined.a.get(p.id) ?? null, values.combined.b.get(p.id) ?? null]
+          : [],
+      ),
       ...axes.flatMap((a) =>
         a.option && a.values.change
           ? [
@@ -176,6 +201,7 @@ export class CorrelationExport {
     const notes = [
       $localize`:CSV note with r, the number of places and their level such as county@@data.correlationPanel.csv.pearson:Pearson r = ${r}:r:; n = ${n}:n:; places: by ${noun}:level:`,
       ...this.reading.axisNotes(),
+      ...axes.flatMap((a) => this.combineNotes(a.key)),
       ...axes.flatMap((a) =>
         a.option && a.values.change ? [this.computedCsvNote(a.key, a.option, a.values.change)] : [],
       ),
@@ -223,18 +249,54 @@ export class CorrelationExport {
           ]
         : []),
       ...this.creditNotes([
-        ...axes.map((a) => a.option),
+        ...axes.flatMap((a) => this.creditedOptions(a.key)),
         ...(size && sizeOption ? [sizeOption] : []),
       ]),
     ];
     const suffix = (option: IndicatorOption | undefined, values: AxisValues) =>
-      `${option?.indicator.id}${values.change ? '-change' : ''}`;
+      `${option?.indicator.id}${values.change ? '-change' : ''}`.replaceAll('~', '-');
     downloadCsv(
       `${slug(`${suffix(s.xOption(), d.xValues())}-vs-${suffix(s.yOption(), d.yValues())}${is3d ? `-by-${suffix(s.zOption(), d.zValues())}` : ''}`)}.csv`,
       header,
       rows,
       notes,
     );
+  }
+
+  /** The published indicators an axis shows: its own, and B of a computed axis (ADR-0092), for the credits. */
+  private creditedOptions(key: AxisKey): (IndicatorOption | undefined)[] {
+    const c = this.selection.axisCombine(key).active();
+    return [this.selection.axisBase(key), ...(c ? [c.b] : [])];
+  }
+
+  /**
+   * The CSV and image notes of a computed axis (ADR-0092): its inputs, periods and formula, and the places left out;
+   * none for an axis that shows one indicator.
+   */
+  private combineNotes(key: AxisKey): string[] {
+    const s = this.selection;
+    if (key === 'z' && !s.is3d()) {
+      return [];
+    }
+    const c: ActiveCombine | null = s.axisCombine(key).active();
+    const values =
+      key === 'x' ? this.data.xValues() : key === 'y' ? this.data.yValues() : this.data.zValues();
+    if (!c || !values.combined) {
+      return [];
+    }
+    const axis = AXIS_NAMES[key];
+    const formula = combinedFormulaText(
+      { op: c.op, a: c.a.indicator, b: c.b.indicator, aPeriod: c.aPeriod, bPeriod: c.bPeriod },
+      formatPeriod,
+    );
+    const symbols = COMBINE_FORMULAS[c.op];
+    const aKey = c.a.key;
+    const bKey = c.b.key;
+    const missing = values.combined.missing;
+    const zero = values.combined.zeroBase;
+    return [
+      $localize`:CSV and image note on a correlation axis computed from two indicators (ADR-0092); keys are dataset/indicator; symbols such as A ÷ B@@axisMaths.csv.combined:${axis}:axis: axis: ${formula}:formula: (${symbols}:symbols:; A = ${aKey}:a:, B = ${bKey}:b:); left out: ${missing}:missing: places with only one of the two values, ${zero}:zero: places where B is 0`,
+    ];
   }
 
   /** Every option's sources and licences (a dataset's own one, e.g. ODbL, included) at the level, once each. */

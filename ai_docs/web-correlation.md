@@ -8,7 +8,7 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 
 ## How it works
 
-- Examples (ADR-0063; 155 since the analytics wave, 27 hard questions; voters by age band and sex allowed (owner 2026-12-11)): `Countries/RO/Content/correlations.json` → `content/<CC>.examples.<lang>.json`, read by
+- Examples (ADR-0063; 236 since the relations wave (2026-12-17, from the research in Research 14), 42 hard questions, 8 on census identity shares; `xFrom` and `combine` allowed; voters by age band and sex allowed (owner 2026-12-11)): `Countries/RO/Content/correlations.json` → `content/<CC>.examples.<lang>.json`, read by
   `ContentStore.correlationTemplates`; hidden when the catalog lacks an id. Each has a `theme`
   (`CORRELATION_THEMES`); a `z` example shows on 3D only. `ContentStepTests` checks ≥ 2 per theme, no repeated view,
   no coefficient in a text. Texts ask and point, never state a result; sensitive ones carry caveats ("places, not
@@ -35,3 +35,10 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   600 px) ≥ 0.18 apart in the unit box; hover label = name. 3D axis names are an HTML key under the chart (Across /
   Up / Depth; echarts-gl writes X/Y/Z for an empty name, so it is ' '); the image footer repeats the key.
 - Controls: one column per axis (indicator, period, mode and log, source chip); selects wrap instead of cutting.
+- Computed axes (ADR-0092): any axis may be A − B (one unit), A ÷ B or A as % of B, B of the same level
+  (`xop/xwith/xwithperiod`, `y…`, `z…`); `axis-combine.ts` (pure), `correlation-combine.ts`. `xBase()` is the axis's own
+  indicator, `xOption()` what it shows (formula name, strictest sensitivity, no direction). B pickers refuse forbidden
+  pairs; a place lacking A or B has none, B = 0 none for over/share (said under the axis, CSV and image notes); % change
+  and log work on the combined values; lag off.
+- "How sure is this pattern?" (2D, under the reading): `lx-evidence-ladder` from `CorrelationReading.evidence`, with the
+  level's relations file (cached); not for the identity line, categorical axes or 3D. See [evidence](evidence.md).

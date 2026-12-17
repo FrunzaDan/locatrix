@@ -239,6 +239,16 @@ export class MatrixPanelComponent {
       logy: null,
       logz: null,
       size: null,
+      // A computed axis (ADR-0092) of the chart before is not the cell's pair.
+      xop: null,
+      xwith: null,
+      xwithperiod: null,
+      yop: null,
+      ywith: null,
+      ywithperiod: null,
+      zop: null,
+      zwith: null,
+      zwithperiod: null,
     };
   }
 

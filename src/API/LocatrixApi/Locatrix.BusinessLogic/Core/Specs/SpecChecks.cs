@@ -16,7 +16,8 @@ public sealed record DatasetChecks(
     IReadOnlyList<RangeCheck> Ranges,
     IReadOnlyList<CoverageCheck> Coverage,
     IReadOnlyList<RepeatedPeriodCheck> RepeatedPeriods,
-    IReadOnlyDictionary<string, int> Decimals);
+    IReadOnlyDictionary<string, int> Decimals,
+    IReadOnlyList<StepCheck>? Steps = null);
 
 public sealed record SumsToCheck(string From, string To, IReadOnlyList<string> Indicators, double? Tolerance, string Severity);
 
@@ -31,11 +32,13 @@ public sealed record CoverageCheck(string Level, int AtLeast, IReadOnlyList<stri
 
 public sealed record RepeatedPeriodCheck(string Level, IReadOnlyList<string> Indicators, int MinPlaces, string Severity);
 
+public sealed record StepCheck(string Level, double MaxFactor, IReadOnlyList<string> Indicators, int? FromYear, string Severity);
+
 /// <summary>
 /// The runner of the checks declared in spec files (ADR-0055): after a spec builder (TEMPO, Eurostat, ratio) produced
 /// its observations and before they are published, each declared check is run over them and every failure becomes an
 /// issue of the dataset's step (<c>check.sums</c>, <c>check.range</c>, <c>check.coverage</c>,
-/// <c>check.repeated-period</c>), naming the indicator, the places and the periods. Values are never changed or dropped.
+/// <c>check.repeated-period</c>, <c>check.step</c>), naming the indicator, the places and the periods. Values are never changed or dropped.
 /// </summary>
 public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declared)
 {
@@ -43,6 +46,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
     public const string RangeCode = "check.range";
     public const string CoverageCode = "check.coverage";
     public const string RepeatedPeriodCode = "check.repeated-period";
+    public const string StepCode = "check.step";
 
     /// <summary>At most this many failing places or periods are named in one issue; the issue counts them all.</summary>
     public const int Examples = 8;
@@ -103,6 +107,11 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
         foreach (var check in checks.RepeatedPeriods)
         {
             RepeatedPeriods(check, byIndicator, places, issues);
+        }
+
+        foreach (var check in checks.Steps ?? [])
+        {
+            Steps(check, byIndicator, places, issues);
         }
     }
 
@@ -288,6 +297,46 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
     }
 
     /// <summary>
+    /// A place's step from its previous published period above the check's factor, up or down, both values above zero
+    /// (a zero says nothing about a factor). One issue per indicator: the count and the largest steps first.
+    /// </summary>
+    private static void Steps(StepCheck check, Dictionary<string, List<Observation>> byIndicator, Places places, IssueLog issues)
+    {
+        foreach (var indicator in check.Indicators)
+        {
+            var failures = new List<(double Factor, string Text)>();
+            foreach (var place in (byIndicator.GetValueOrDefault(indicator) ?? [])
+                         .Where(o => places.LevelOf(o.GeoId) == check.Level)
+                         .GroupBy(o => o.GeoId, StringComparer.Ordinal))
+            {
+                var series = place.GroupBy(o => o.Period, StringComparer.Ordinal).Select(g => g.First())
+                    .OrderBy(o => o.Period, StringComparer.Ordinal).ToList();
+                for (var i = 1; i < series.Count; i++)
+                {
+                    var (before, after) = (series[i - 1], series[i]);
+                    if (before.Value <= 0 || after.Value <= 0 || (check.FromYear is { } from && YearOf(after.Period) < from))
+                    {
+                        continue;
+                    }
+
+                    var factor = Math.Max(after.Value / before.Value, before.Value / after.Value);
+                    if (factor > check.MaxFactor)
+                    {
+                        failures.Add((factor, $"{places.NameOf(place.Key)} {place.Key} {before.Period}→{after.Period} ({Format(before.Value)} → {Format(after.Value)}, ×{factor.ToString("0.00", CultureInfo.InvariantCulture)})"));
+                    }
+                }
+            }
+
+            if (failures.Count > 0)
+            {
+                Add(issues, check.Severity, StepCode,
+                    $"{indicator}: {failures.Count} {check.Level} steps from one period to the next above ×{Format(check.MaxFactor)}, which the source does not flag (a possible series break): "
+                    + $"{List([.. failures.OrderByDescending(f => f.Factor).Select(f => f.Text)])} (published as the source gives them).", indicator);
+            }
+        }
+    }
+
+    /// <summary>
     /// Checks a file's <c>checks</c> block against its indicators and turns it into <see cref="DatasetChecks"/>;
     /// <paramref name="fail"/> throws, naming the file.
     /// </summary>
@@ -306,7 +355,7 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
 
         var byId = indicators.ToDictionary(i => i.Id, StringComparer.Ordinal);
         var additive = indicators.Where(i => i.Aggregation == Aggregation.Sum).Select(i => i.Id).ToList();
-        That(file.SumsTo is not null || file.Range is not null || file.Coverage is not null || file.NoRepeatedPeriod is not null,
+        That(file.SumsTo is not null || file.Range is not null || file.Coverage is not null || file.NoRepeatedPeriod is not null || file.Step is not null,
             "the block declares no check; leave it out.");
         That(file.Comments is null || (file.Comments.Count > 0 && file.Comments.All(c => !string.IsNullOrWhiteSpace(c))), "'comments' needs texts.");
 
@@ -386,7 +435,18 @@ public sealed class SpecChecks(IReadOnlyDictionary<string, DatasetChecks> declar
             repeated.Add(new RepeatedPeriodCheck(r.Level, Indicators(r.Indicators, [.. byId.Keys], where), r.MinPlaces, Severity(r.Severity, where)));
         }
 
-        return new DatasetChecks(datasetId, sums, ranges, coverage, repeated, indicators.ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal));
+        var steps = new List<StepCheck>();
+        That(file.Step is null || file.Step.Count > 0, "'step' is empty.");
+        foreach (var (s, i) in (file.Step ?? []).Select((s, i) => (s, i)))
+        {
+            var where = $"step[{i}]";
+            That(KnownLevel(s.Level), $"{where}: 'level' must be one of {Levels()}.");
+            That(double.IsFinite(s.MaxFactor) && s.MaxFactor > 1, $"{where}: 'maxFactor' must be a number above 1.");
+            That(s.FromYear is null or >= 1800 and <= 2100, $"{where}: 'fromYear' {s.FromYear} is not a plausible year.");
+            steps.Add(new StepCheck(s.Level, s.MaxFactor, Indicators(s.Indicators, [.. byId.Keys], where), s.FromYear, Severity(s.Severity, where)));
+        }
+
+        return new DatasetChecks(datasetId, sums, ranges, coverage, repeated, indicators.ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal), steps);
     }
 
     private static void Add(IssueLog issues, string severity, string code, string message, string context)

@@ -1,0 +1,99 @@
+<section class="panel" aria-labelledby="relations-heading">
+  <h3 id="relations-heading">
+    <lx-icon class="lx-head-icon" name="account_tree" /><ng-container
+      i18n="Heading of the Relations tab@@relations.panel.heading"
+      >Relations between indicators</ng-container
+    >
+  </h3>
+  <p class="lx-muted lede" i18n="Lede of the Relations tab@@relations.panel.lede">
+    Set any indicator against every other one published for the same places, or an outcome against
+    several at once. Each pattern is weighed by the same checks.
+  </p>
+  <div class="controls">
+    <div
+      class="modes"
+      role="group"
+      aria-label="Mode"
+      i18n-aria-label="
+        Accessible name of the mode buttons of the Relations tab@@relations.panel.modes"
+    >
+      <button
+        type="button"
+        class="mode"
+        [attr.aria-pressed]="mode() === 'with'"
+        (click)="setMode('with')"
+      >
+        <lx-icon name="hub" [size]="18" /><ng-container
+          i18n="
+            Mode of the Relations tab: one indicator against every other@@relations.panel.modeWith"
+          >What goes with…</ng-container
+        >
+      </button>
+      <button
+        type="button"
+        class="mode"
+        [attr.aria-pressed]="mode() === 'explain'"
+        (click)="setMode('explain')"
+      >
+        <lx-icon name="functions" [size]="18" /><ng-container
+          i18n="
+            Mode of the Relations tab: an outcome against several indicators at
+            once@@relations.panel.modeExplain"
+          >Explain…</ng-container
+        >
+      </button>
+    </div>
+    @if (levelOptions().length > 1) {
+      <mat-form-field>
+        <mat-label i18n="Label of the level select of the Relations tab@@relations.panel.level"
+          >Places</mat-label
+        >
+        <mat-select [value]="level()" (valueChange)="setLevel($event)">
+          @for (l of levelOptions(); track l.id) {
+            <mat-option [value]="l.id">{{ l.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </div>
+  @if (relations.error()) {
+    <lx-view-state
+      kind="empty"
+      message="No relations were computed for these places in this build."
+      i18n-message="
+        Shown when the build published no relations file for the level@@relations.panel.none"
+    />
+  } @else if (!set()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the values of every indicator…"
+      i18n-message="Shown while the relations file loads@@relations.panel.loading"
+    />
+  } @else {
+    @if (mode() === 'with') {
+      <lx-relations-with
+        [set]="set()!"
+        [indicator]="indicator()"
+        [categories]="categories()"
+        [grades]="grades()"
+        [sort]="sortChoice()"
+        (indicatorChange)="setIndicator($event)"
+        (categoriesChange)="setCategories($event)"
+        (gradesChange)="setGrades($event)"
+        (sortChange)="setSort($event)"
+      />
+    } @else {
+      <lx-relations-explain
+        [set]="set()!"
+        [y]="y()"
+        [xs]="xs()"
+        [within]="withinChoice()"
+        [controls]="controlsChoice()"
+        (yChange)="setY($event)"
+        (xsChange)="setXs($event)"
+        (withinChange)="setWithin($event)"
+        (controlsChange)="setControls($event)"
+      />
+    }
+  }
+</section>

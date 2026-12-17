@@ -1,4 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { EvidencePoint, weighEvidence } from '../../../shared/analytics/evidence';
+import { evidenceContext } from '../../../shared/analytics/evidence-relations';
+import { controlName } from '../../../shared/analytics/standouts-texts';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { MIN_GROUP_SIZE, pearson } from '../../../shared/analytics/stats';
@@ -50,6 +56,7 @@ export class CorrelationReading {
   private readonly selection = inject(CorrelationSelection);
   private readonly data = inject(CorrelationData);
   private readonly examples = inject(CorrelationExamples);
+  private readonly dataSource = inject(LocatrixDataSource);
 
   readonly correlation = computed(() => {
     const points = this.data.plotted();
@@ -264,6 +271,106 @@ export class CorrelationReading {
       chosen: row.k === s.lagShift(),
     }));
   });
+
+  // ---- How sure is this pattern? (ADR-0091, relations wave) ----
+
+  /** The relations file of the level (controls, parents, population, register ratio); null when none is published. */
+  readonly relations = rxResource({
+    params: () => {
+      const level = this.selection.chosenLevel();
+      return this.selection.is3d() || !level
+        ? undefined
+        : { countryCode: this.geography.countryCode, level };
+    },
+    stream: ({ params }) =>
+      this.dataSource.relations(params.countryCode, params.level).pipe(catchError(() => of(null))),
+  });
+
+  /**
+   * The evidence ladder of the 2D pattern: every check on the values as published (r as plotted), with the level's
+   * relations file when there is one (otherwise its checks are n/a and the parents come from the geography). None on
+   * the 3D tab, for two sources of one thing (identity line) and for a categorical axis.
+   */
+  readonly evidence = computed(() => {
+    const s = this.selection;
+    const xo = s.xOption();
+    const yo = s.yOption();
+    if (
+      s.is3d() ||
+      this.examples.identity() ||
+      !xo ||
+      !yo ||
+      isCategorical(xo.indicator) ||
+      isCategorical(yo.indicator) ||
+      this.relations.isLoading()
+    ) {
+      return null;
+    }
+    const points = this.data.points();
+    if (points.length === 0) {
+      return null;
+    }
+    const artifact = valueOf(this.relations) ?? null;
+    const x = {
+      datasetId: xo.dataset.id,
+      indicatorId: xo.indicator.id,
+      period: s.xPeriod(),
+      computed: !!s.xChange(),
+    };
+    const y = {
+      datasetId: yo.dataset.id,
+      indicatorId: yo.indicator.id,
+      period: s.yPeriod(),
+      computed: !!s.yChange() || s.lagOn(),
+    };
+    const context = artifact ? evidenceContext(artifact, x, y) : null;
+    const parentOf = context ? null : this.parentOf(points.map((p) => p.id));
+    const evidencePoints: EvidencePoint[] = points.map((p) => {
+      if (context) {
+        return context.point(p.id, p.x, p.y);
+      }
+      const parent = parentOf?.(p.id);
+      return parent ? { id: p.id, x: p.x, y: p.y, parent } : { id: p.id, x: p.x, y: p.y };
+    });
+    const evidence = weighEvidence({
+      points: evidencePoints,
+      controlIds: context?.controlIds,
+      controlsNotApplicable: context?.controlsNotApplicable,
+      definition: context
+        ? context.definition
+        : x.datasetId === y.datasetId
+          ? 'same-dataset'
+          : undefined,
+      perInhabitant: context?.perInhabitant,
+      earlier: context?.earlier,
+      levelPlaces: context?.levelPlaces ?? s.places().length,
+      missingPopulations: context?.missingPopulationsOf(new Set(points.map((p) => p.id))),
+      sensitive: isSensitive(xo.indicator) || isSensitive(yo.indicator),
+      log: { x: this.data.logOn().x, y: this.data.logOn().y },
+    });
+    const controlNames = Object.fromEntries(
+      (artifact?.controls ?? []).map((c) => [
+        c.id,
+        this.catalog.indicatorOption(c.indicator)?.indicator.name ?? controlName(c.id),
+      ]),
+    );
+    return {
+      evidence,
+      controlNames,
+      xName: s.xChange() ? this.data.xAxis().label : xo.indicator.name,
+      yName: s.yChange() ? this.data.yAxis().label : yo.indicator.name,
+      /** The level has no relations file: controls, shared population and register checks could not run. */
+      noRelations: !artifact,
+    };
+  });
+
+  /** The parent of each place from the geography (when the level has no relations file). */
+  private parentOf(ids: readonly string[]): ((id: string) => string | null) | null {
+    const entity = (id: string) => this.geography.entity(id);
+    const levels = this.catalog.country()?.levels.map((l) => l.id) ?? [];
+    const parent = parentLevelOf(ids, entity, levels);
+    return parent ? (id) => ancestorAt(id, entity, parent) : null;
+  }
 
   // ---- Caveats ----
 

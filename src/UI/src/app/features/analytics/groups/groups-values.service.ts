@@ -24,7 +24,10 @@ export class GroupsValues {
   private readonly selection = inject(GroupsSelection);
 
   readonly sizeWanted = computed(
-    () => this.selection.byKind() === 'size' || this.selection.withinActive(),
+    () =>
+      this.selection.byKind() === 'size' ||
+      this.selection.withinActive() ||
+      this.selection.matchActive(),
   );
   readonly sizeDatasetId = computed(() =>
     this.sizeWanted() ? this.selection.sizeOption()?.dataset.id : undefined,

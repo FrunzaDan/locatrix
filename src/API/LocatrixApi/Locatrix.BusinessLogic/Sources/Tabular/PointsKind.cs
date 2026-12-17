@@ -92,7 +92,7 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
             return null;
         }
 
-        check.That(file.Range is not null && file.SumsTo is null && file.Coverage is null && file.NoRepeatedPeriod is null,
+        check.That(file.Range is not null && file.SumsTo is null && file.Coverage is null && file.NoRepeatedPeriod is null && file.Step is null,
             "checks: a points file takes 'range' only (an overlay has no periods or levels to sum, cover or repeat).");
         check.That(file.Range?.All(r => r.Levels is null) ?? true, "checks: 'levels' does not apply to an overlay.");
         var numbers = columns.Select(c => c.Property).Where(p => p.Kind == OverlayPropertyKind.Number)

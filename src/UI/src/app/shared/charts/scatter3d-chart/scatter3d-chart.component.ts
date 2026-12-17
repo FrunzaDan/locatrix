@@ -230,7 +230,10 @@ export class Scatter3dChartComponent implements ImageTarget {
       nameTextStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 11 },
       axisLabel: {
         margin: 6,
-        textStyle: { color: ink.secondary, fontFamily: FONT_FAMILY, fontSize: 10 },
+        // Flat, not under `textStyle`: echarts-gl reads the label model directly (a nested one was ignored and logged).
+        color: ink.secondary,
+        fontFamily: FONT_FAMILY,
+        fontSize: 10,
         // The depth axis starts at the same corner as the across axis: write that first number once.
         formatter: (value: number, index: number) =>
           dropFirst && index === 0 ? '' : formatAxisNumber(value),
@@ -252,15 +255,13 @@ export class Scatter3dChartComponent implements ImageTarget {
       formatter: '{b}',
       position: 'right',
       distance: 6,
-      textStyle: {
-        color: ink.primary,
-        fontFamily: FONT_FAMILY,
-        fontSize: 11,
-        backgroundColor: ink.surface,
-        padding: [1, 4],
-        borderRadius: 3,
-        opacity: 0.92,
-      },
+      color: ink.primary,
+      fontFamily: FONT_FAMILY,
+      fontSize: 11,
+      backgroundColor: ink.surface,
+      padding: [1, 4],
+      borderRadius: 3,
+      opacity: 0.92,
     });
     return {
       ...chartMotion(),

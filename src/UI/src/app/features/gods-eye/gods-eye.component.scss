@@ -37,7 +37,9 @@
   top: 12px;
   left: 12px;
   width: 300px;
-  max-height: calc(100% - 24px);
+  // Stops above the status strip along the map's bottom edge (24 px), as the table panel does: open scenes used to
+  // grow the panel over it.
+  max-height: calc(100% - 52px);
   display: flex;
   flex-direction: column;
   gap: 4px;

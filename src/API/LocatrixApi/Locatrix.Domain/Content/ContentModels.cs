@@ -76,7 +76,23 @@ public sealed record ContentExamplesArtifact(
 public sealed record ContentIndicator(string DatasetId, string IndicatorId);
 
 /// <summary>An indicator at one of its dataset's periods.</summary>
-public sealed record ContentAxis(ContentIndicator Ref, string Period);
+/// <param name="Combine">The axis is computed from this indicator and a second one (ADR-0092); null: the published values.</param>
+public sealed record ContentAxis(
+    ContentIndicator Ref,
+    string Period,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AxisCombine? Combine = null);
+
+/// <summary>
+/// An axis computed in the browser from two published indicators of one level (ADR-0092), labelled as computed with its
+/// formula: <c>minus</c> = A − B (same unit), <c>over</c> = A ÷ B, <c>share</c> = A ÷ B × 100 (a part of a total).
+/// </summary>
+/// <param name="Op"><c>minus</c>, <c>over</c> or <c>share</c>.</param>
+/// <param name="With">The second indicator (B).</param>
+/// <param name="Period">B's period; null: the axis's own period.</param>
+public sealed record AxisCombine(
+    string Op,
+    ContentIndicator With,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null);
 
 /// <summary>A dashboard stat tile: the national value of an indicator and its change.</summary>
 /// <param name="Label">The tile's title.</param>
@@ -103,6 +119,7 @@ public sealed record ContentRanking(
 /// <param name="Question">The question the scatter answers, one sentence.</param>
 /// <param name="Z">The third indicator, for the 3D tab; null: a 2D example.</param>
 /// <param name="YFrom">Y shows the % change from this earlier period of its dataset to its own (ADR-0030); null: the published values.</param>
+/// <param name="XFrom">X shows the % change from this earlier period of its dataset to its own (ADR-0030); null: the published values.</param>
 /// <param name="Line">
 /// <c>identity</c>: X and Y count the same thing from two sources, so the chart draws y = x instead of the trend line;
 /// null: the trend line.
@@ -122,7 +139,8 @@ public sealed record CorrelationExample(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ContentAxis? Z = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? YFrom = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Line = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Caveats = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? XFrom = null);
 
 /// <summary>
 /// A ready-made view of the Groups tab: one indicator at a period and level, split by a grouping (ask and point, ADR-0048
@@ -228,6 +246,19 @@ public static class GroupsBy
 
     /// <summary>A categorical indicator (<see cref="GroupsExample.ByIndicator"/>).</summary>
     public const string Indicator = "indicator";
+}
+
+/// <summary>The operations of a computed axis (<see cref="AxisCombine.Op"/>, ADR-0092).</summary>
+public static class AxisOps
+{
+    /// <summary>A − B, both in one unit.</summary>
+    public const string Minus = "minus";
+
+    /// <summary>A ÷ B.</summary>
+    public const string Over = "over";
+
+    /// <summary>A ÷ B × 100: A as a share of the total B.</summary>
+    public const string Share = "share";
 }
 
 /// <summary>The lines a <see cref="CorrelationExample"/> may draw instead of the trend line.</summary>

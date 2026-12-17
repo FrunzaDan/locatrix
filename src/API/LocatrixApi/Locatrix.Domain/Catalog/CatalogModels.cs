@@ -243,7 +243,7 @@ public static class RankingMode
 /// </param>
 /// <param name="LogoLight">
 /// True when much of the <see cref="Logo"/>'s outline is light on transparency (made for a dark header, ADR-0085): the
-/// app draws it with a thin dark contour on light pages. Absent otherwise.
+/// app draws it on a dark plate on light pages. Absent otherwise.
 /// </param>
 /// <param name="LogoHint">
 /// In memory only: where the pipeline looks for the publisher's logo (the source file's <c>logo</c>); null to look on

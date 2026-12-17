@@ -69,6 +69,16 @@ export interface ContentIndicator {
 export interface ContentAxis {
   readonly ref: ContentIndicator;
   readonly period: string;
+  /** The axis is computed from this indicator (A) and a second one (B) in the browser (ADR-0092). */
+  readonly combine?: AxisCombine;
+}
+
+/** `minus`: A − B; `over`: A ÷ B; `share`: A ÷ B × 100 (ADR-0092). */
+export interface AxisCombine {
+  readonly op: 'minus' | 'over' | 'share';
+  readonly with: ContentIndicator;
+  /** B's period; absent: the axis's own period. */
+  readonly period?: string;
 }
 
 export interface ContentKpi {
@@ -98,6 +108,8 @@ export interface CorrelationExample {
   readonly theme?: CorrelationTheme;
   readonly z?: ContentAxis;
   readonly yFrom?: string;
+  /** X shows the % change from this earlier period (ADR-0030). */
+  readonly xFrom?: string;
   readonly line?: 'identity';
   readonly caveats?: readonly string[];
 }

@@ -1353,7 +1353,7 @@
           "type": "string"
         },
         "logoLight": {
-          "description": "True when much of the SourceInfo.Logo's outline is light on transparency (made for a dark header, ADR-0085): the app draws it with a thin dark contour on light pages. Absent otherwise.",
+          "description": "True when much of the SourceInfo.Logo's outline is light on transparency (made for a dark header, ADR-0085): the app draws it on a dark plate on light pages. Absent otherwise.",
           "type": "boolean"
         }
       },

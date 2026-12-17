@@ -1,0 +1,81 @@
+// Shared by the two modes of the Relations tab: the result card, its table (it scrolls sideways on a phone), the
+// trait notes, the notes list, the download row and the credit line.
+.card {
+  margin-top: 8px;
+}
+.card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.period {
+  font-weight: 400;
+  font-size: 12px;
+}
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+  }
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--lx-divider);
+  text-align: start;
+  vertical-align: top;
+}
+thead th {
+  color: var(--lx-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.num {
+  text-align: end;
+  white-space: nowrap;
+}
+.name {
+  min-width: 200px;
+  font-weight: 500;
+}
+.trait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.image-export {
+  display: inline-block;
+  margin-top: 12px;
+}
+.download {
+  display: inline-block;
+  margin: 12px 0 0 8px;
+}
+.notes {
+  margin: 16px 0 0;
+  padding-inline-start: 18px;
+  max-width: 80ch;
+  font-size: 13px;
+}
+.credits {
+  margin-top: 12px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}

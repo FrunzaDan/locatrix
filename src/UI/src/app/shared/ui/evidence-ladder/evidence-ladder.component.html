@@ -1,0 +1,37 @@
+@if (compact()) {
+  <span class="grade" tabindex="0" [title]="summary()" [attr.data-grade]="evidence().grade">
+    {{ grade() }}<span class="lx-visually-hidden">. {{ summary() }}</span>
+  </span>
+} @else {
+  <div class="head">
+    <span class="grade" [attr.data-grade]="evidence().grade">{{ grade() }}</span>
+    <span class="why">{{ why() }}</span>
+  </div>
+  <ul class="checks">
+    @for (row of made(); track row.key) {
+      <ng-container *ngTemplateOutlet="checkRow; context: { $implicit: row }" />
+    }
+  </ul>
+  @if (notMade().length > 0) {
+    <details class="not-made">
+      <summary
+        i18n="Opens the evidence checks that could not be made; count@@evidence.ladder.notMade"
+      >
+        Not tested ({{ notMade().length }})
+      </summary>
+      <ul class="checks">
+        @for (row of notMade(); track row.key) {
+          <ng-container *ngTemplateOutlet="checkRow; context: { $implicit: row }" />
+        }
+      </ul>
+    </details>
+  }
+  <ng-template #checkRow let-row>
+    <li class="check" [attr.data-status]="row.status">
+      <lx-icon class="mark" [name]="row.icon" [size]="16" />
+      <span class="label">{{ row.label }}</span>
+      <span class="status">{{ row.statusText }}</span>
+      <span class="text">{{ row.text }}</span>
+    </li>
+  </ng-template>
+}

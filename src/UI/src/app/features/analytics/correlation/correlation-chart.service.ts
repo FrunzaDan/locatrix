@@ -13,6 +13,7 @@ import {
 } from '../../../shared/charts/scatter-chart/scatter-chart.component';
 import { lowerFirst } from '../../../core/i18n/text';
 import { formatPeriod, formatValue } from '../../../core/i18n/format';
+import { combineInputsText } from './axis-combine';
 import { readAgreement } from './correlation-reading';
 import { isSensitive } from '../../../shared/indicators/indicator-traits';
 import { alphabetical, farthestFromTrend } from './correlation-extremes';
@@ -234,6 +235,25 @@ export class CorrelationChart {
         ...computedAxes.flatMap(({ option, values, index }) =>
           option && values.change ? this.changeDetails(p.id, option, values.change, index) : [],
         ),
+        // A value computed from two indicators (ADR-0092): the published values it comes from.
+        ...(['x', 'y', 'z'] as const).flatMap((key, i) => {
+          const c = this.selection.axisCombine(key).active();
+          const values = computedAxes[i]?.values;
+          if (!c || !values?.combined || values.change) {
+            return [];
+          }
+          const side = (o: typeof c.a, v: number | undefined, period: string) => ({
+            name: o.indicator.name,
+            value: formatValue(v, o.indicator.unit, o.indicator.decimals),
+            period: formatPeriod(period),
+          });
+          return [
+            combineInputsText(
+              side(c.a, values.combined.a.get(p.id), c.aPeriod),
+              side(c.b, values.combined.b.get(p.id), c.bPeriod),
+            ),
+          ];
+        }),
         ...(size && sizeOption && population !== undefined
           ? [
               `${size.name}: ${formatValue(population, sizeOption.indicator.unit, sizeOption.indicator.decimals)}`,

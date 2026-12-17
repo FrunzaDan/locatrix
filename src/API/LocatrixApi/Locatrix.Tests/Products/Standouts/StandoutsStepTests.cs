@@ -94,6 +94,28 @@ public class StandoutsStepTests
     }
 
     [Fact]
+    public void A_link_control_the_pack_leaves_out_of_the_stand_outs_changes_nothing()
+    {
+        // Relations wave: age is a link control, the stand-outs fit on size and wealth only (StandoutControlIds).
+        var (store, step, datasets) = Setup(withWealth: true);
+        step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+        var withoutAge = store.Files[LauFile];
+        ICountryPack[] packs = [new Pack { WithAge = true }];
+        var ageStore = new MemoryStore();
+        foreach (var (path, bytes) in store.Files.Where(f => !f.Key.StartsWith("standouts/", StringComparison.Ordinal)))
+        {
+            ageStore.Files[path] = bytes;
+        }
+
+        var ageStep = new StandoutsStep(ageStore, new ArtifactPublisher(ageStore, packs), packs);
+        ageStep.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["size", "wealth"], StandoutsStep.ControlsOf(packs[0]).Select(c => c.Id));
+        Assert.Equal(withoutAge, ageStore.Files[LauFile]);
+        Assert.Equal(3, StandoutsStep.ControlsOf(new Pack { WithAge = true, AllControls = true }).Count);
+    }
+
+    [Fact]
     public void A_level_without_one_of_its_controls_is_not_fitted_and_says_so()
     {
         var (store, step, datasets) = Setup(withWealth: false);
@@ -209,11 +231,20 @@ public class StandoutsStepTests
 
         public IReadOnlyList<CategoryInfo> Categories => [];
 
-        public IReadOnlyList<LinkControlRef> LinkControls { get; } =
+        /// <summary>A third link control, age, on the rates' "other" indicator (which stays fitted: not a stand-outs control).</summary>
+        public bool WithAge { get; init; }
+
+        /// <summary>No <see cref="StandoutControlIds"/>: the stand-outs use every link control.</summary>
+        public bool AllControls { get; init; }
+
+        public IReadOnlyList<LinkControlRef> LinkControls =>
         [
             new("size", null, new IndicatorRef("density", "density")),
             new("wealth", GeoLevels.Lau, new IndicatorRef("wealth", "revenue_per_capita")),
+            .. WithAge ? [new LinkControlRef("age", null, new IndicatorRef("rates", "other"))] : Array.Empty<LinkControlRef>(),
         ];
+
+        public IReadOnlySet<string>? StandoutControlIds => WithAge && !AllControls ? new HashSet<string>(["size", "wealth"], StringComparer.Ordinal) : null;
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) => Task.FromResult(Geography());
 

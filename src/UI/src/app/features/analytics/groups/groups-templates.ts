@@ -30,6 +30,7 @@ export function groupsTemplateParams(
     gbyperiod: templateByPeriod(template),
     gvalues: template.perInhabitant ? 'capita' : null,
     gwithin: template.within ? '1' : null,
+    gmatch: null,
   };
 }
 

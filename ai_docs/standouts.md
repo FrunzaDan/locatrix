@@ -13,7 +13,8 @@ far from what the level's link controls (size, wealth) predict, in `standouts/<C
 
 ## How it works
 
-- Controls: `ICountryPack.LinkControls` for the level at their latest period with ≥ 30 places (RO: size = density;
+- Controls: the link controls named by `ICountryPack.StandoutControlIds` (RO: size, wealth; age is a link control only,
+  output byte-identical after it was added) for the level at their latest period with ≥ 30 places (RO: size = density;
   wealth = GDP per inhabitant at nuts3, own revenue per inhabitant at lau). Missing control → `standouts.control-missing`
   and a file with no indicators.
 - Indicators: the links step's (`IndicatorPairs.NotTested` null), latest period with ≥ 30 places, minus sensitive ones,

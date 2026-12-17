@@ -7,8 +7,8 @@
     "ro": "Recensământ 2021: religia pe localități (UAT)"
   },
   "description": {
-    "en": "Usually resident population on 1 December 2021 by declared religion: the total and every group INS lists (Orthodox, Roman Catholic, Reformed … no religion, atheist, agnostic, other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared. From the final results of the 2021 Population and Housing Census.",
-    "ro": "Populația rezidentă obișnuită la 1 decembrie 2021 după religia declarată: totalul și fiecare grup listat de INS (ortodocși, romano-catolici, reformați … fără religie, atei, agnostici, altă religie și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numărări ale celor declarate de rezidenți. Din rezultatele definitive ale Recensământului populației și locuințelor din 2021."
+    "en": "Usually resident population on 1 December 2021 by declared religion: the total and every group INS lists (Orthodox, Roman Catholic, Reformed … no religion, atheist, agnostic, other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared. From the final results of the 2021 Population and Housing Census. A confidential cell (\"*\") is not zero: INS hides a small count and a second cell (often \"information not available\") so that the first cannot be worked out; such a place's groups add up to less than its total, and the build report counts the residents hidden.",
+    "ro": "Populația rezidentă obișnuită la 1 decembrie 2021 după religia declarată: totalul și fiecare grup listat de INS (ortodocși, romano-catolici, reformați … fără religie, atei, agnostici, altă religie și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numărări ale celor declarate de rezidenți. Din rezultatele definitive ale Recensământului populației și locuințelor din 2021. O celulă confidențială („*”) nu este zero: INS ascunde un număr mic și o a doua celulă (adesea „informație nedisponibilă”), pentru ca primul să nu poată fi dedus; grupurile unei astfel de localități însumează mai puțin decât totalul ei, iar raportul de construire numără rezidenții ascunși."
   },
   "category": "society",
   "tags": [
@@ -378,8 +378,8 @@
       "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.04, „Populația rezidentă după religie” (foaia 2.4.2, pe județe și municipii, orașe, comune; foaia 2.4.1 are doar regiunile și județele)."
     },
     {
-      "en": "Sensitive data (ADR-0048): counts of what residents declared, shown in neutral colours with no better or worse side and no ranking. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts.",
-      "ro": "Date sensibile (ADR-0048): numărări ale celor declarate de rezidenți, afișate în culori neutre, fără o parte mai bună sau mai rea și fără clasament. Fiecare grup listat de INS este păstrat, inclusiv „altă” categorie și „informație nedisponibilă”; ponderile sunt calculate în browser din aceste numărări."
+      "en": "Sensitive data (ADR-0048): counts of what residents declared, shown in neutral colours with no better or worse side and no ranking. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts and published as shares of the table total in ro-census-2021-identity-shares.",
+      "ro": "Date sensibile (ADR-0048): numărări ale celor declarate de rezidenți, afișate în culori neutre, fără o parte mai bună sau mai rea și fără clasament. Fiecare grup listat de INS este păstrat, inclusiv „altă” categorie și „informație nedisponibilă”; ponderile sunt calculate în browser din aceste numărări și publicate ca ponderi în totalul tabelului în ro-census-2021-identity-shares."
     },
     {
       "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",

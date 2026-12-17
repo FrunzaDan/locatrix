@@ -288,10 +288,29 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         var hidden = new Dictionary<string, List<string>>(StringComparer.Ordinal); // indicator → places with a "*"
         var countySums = new double[spec.Columns];
         var countyCount = 0;
+        var gaps = new List<CensusGap>(); // UAT rows whose published parts fall short of their total
+        var hiddenTotals = new List<string>(); // UAT rows whose total itself is confidential
+        var uatRows = 0;
+        var hiddenInCounties = new double[spec.Columns]; // per column: county rows minus their UAT rows, where a UAT cell is hidden
 
-        void Add(CensusRow row, string geoId, string name)
+        void Add(CensusRow row, string geoId, string name, bool uat = false)
         {
             CheckIdentities(row, name, spec, issues);
+            if (uat)
+            {
+                uatRows++;
+                foreach (var (total, parts) in spec.Identities.Where(x => x.Parts.Any(p => row.Values[p] is null)))
+                {
+                    if (row.Values[total] is not { } t)
+                    {
+                        hiddenTotals.Add($"{name} {geoId}");
+                        continue;
+                    }
+
+                    gaps.Add(new CensusGap(geoId, name, spec.Indicators[total].Id, t - parts.Sum(p => row.Values[p] ?? 0), t));
+                }
+            }
+
             for (var i = 0; i < spec.Columns; i++)
             {
                 if (row.Values[i] is { } value)
@@ -323,6 +342,10 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             for (var i = 0; i < spec.Columns; i++)
             {
                 countySums[i] += block.County.Values[i] ?? double.NaN;
+                if (block.County.Values[i] is { } countyValue && block.Localities.Any(l => l.Values[i] is null))
+                {
+                    hiddenInCounties[i] += countyValue - block.Localities.Sum(l => l.Values[i] ?? 0);
+                }
             }
 
             Add(block.County, county.Id, county.Name);
@@ -331,7 +354,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             {
                 // Bucharest: the county is one UAT and INS gives one row for both.
                 issues.Info("geo.single_uat_county", $"{county.Name} is one UAT ({uats[0].Id}); INS's single row is used for both.", county.Id);
-                Add(block.County, uats[0].Id, uats[0].Name);
+                Add(block.County, uats[0].Id, uats[0].Name, uat: true);
                 matchedUats.Add(uats[0].Id);
                 continue;
             }
@@ -355,7 +378,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
                     issues.Info(IssueCodes.GeoFuzzyMatch, $"'{locality.Label}' ({county.Name}) matched {uat.Id} ({uat.Name}) by {match.Kind.ToString().ToLowerInvariant()}.", county.Id);
                 }
 
-                Add(locality, uat.Id, $"{uat.Name} ({county.Name})");
+                Add(locality, uat.Id, $"{uat.Name} ({county.Name})", uat: true);
             }
         }
 
@@ -382,6 +405,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         }
 
         Add(table.National, geography.CountryCode, "ROMANIA");
+        CensusConfidentialGaps.Report(spec, gaps, hiddenTotals, uatRows, hiddenInCounties, issues);
         if (spec.OneConfidentialIssue && hidden.Count > 0)
         {
             var cells = hidden.Values.Sum(p => p.Count);

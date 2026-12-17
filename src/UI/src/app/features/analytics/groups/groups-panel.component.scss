@@ -219,3 +219,45 @@
     }
   }
 }
+
+.match-block {
+  margin-block: 16px;
+}
+
+.match-table .draw {
+  min-inline-size: 10rem;
+}
+
+.match-table .track {
+  display: block;
+  position: relative;
+  block-size: 1.25rem;
+}
+
+.match-table .zero {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+  background: var(--lx-border);
+}
+
+.match-table .dot {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1px solid var(--lx-border);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.match-table .zero-key {
+  display: block;
+  font-weight: normal;
+  font-size: 0.75rem;
+}
+
+.match-table .thin {
+  opacity: 0.7;
+}

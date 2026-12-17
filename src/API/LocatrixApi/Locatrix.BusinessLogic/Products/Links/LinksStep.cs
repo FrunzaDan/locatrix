@@ -214,22 +214,7 @@ public sealed class LinksStep : IPipelineStep
         var published = datasets.Where(d => d.CountryCode == pack.Code && d.Status != DatasetStatus.Failed).ToList();
 
         // What each dataset is read for: its tested indicators and the controls it holds.
-        var wanted = new List<(DatasetInfo Dataset, HashSet<string> Indicators)>();
-        foreach (var dataset in published)
-        {
-            if (!dataset.GeoLevels.Any(placeCounts.ContainsKey))
-            {
-                continue;
-            }
-
-            var ids = dataset.Indicators.Where(i => IndicatorPairs.NotTested(i, dataset.Indicators) is null).Select(i => i.Id)
-                .Concat(controls.Where(c => c.Indicator.DatasetId == dataset.Id).Select(c => c.Indicator.IndicatorId))
-                .ToHashSet(StringComparer.Ordinal);
-            if (ids.Count > 0)
-            {
-                wanted.Add((dataset, ids));
-            }
-        }
+        var wanted = TestedIndicators.Wanted(published, placeCounts.Keys.ToHashSet(StringComparer.Ordinal), controls.Select(c => c.Indicator));
 
         var series = new ConcurrentDictionary<string, LatestRead>(StringComparer.Ordinal);
         var parallel = new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) };

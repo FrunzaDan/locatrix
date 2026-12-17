@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -33,6 +33,25 @@ export interface ArtifactCredits {
   /** The data disclaimer the web app shows under the sources and writes into every download. */
   readonly disclaimer: string;
 }
+
+/**
+ * An axis computed in the browser from two published indicators of one level (ADR-0092), labelled as computed with
+ * its formula: `minus` = A − B (same unit), `over` = A ÷ B, `share` = A ÷ B × 100 (a part of a total).
+ */
+export interface AxisCombine {
+  /** `minus`, `over` or `share`. */
+  readonly op: AxisOp;
+  /** The second indicator (B). */
+  readonly with: ContentIndicator;
+  /** B's period; null: the axis's own period. */
+  readonly period?: string;
+}
+
+/**
+ * The operations of a computed axis (AxisCombine.Op, ADR-0092). `minus`: A − B, both in one unit. `over`: A ÷ B.
+ * `share`: A ÷ B × 100: A as a share of the total B.
+ */
+export type AxisOp = 'minus' | 'over' | 'share';
 
 /** `fair`: Acceptable today, but short of a stricter or later reference. */
 export type BandRating = 'good' | 'fair' | 'poor';
@@ -504,6 +523,8 @@ export interface Constituency {
 export interface ContentAxis {
   readonly ref: ContentIndicator;
   readonly period: Period;
+  /** The axis is computed from this indicator and a second one (ADR-0092); null: the published values. */
+  readonly combine?: AxisCombine;
 }
 
 /**
@@ -588,6 +609,8 @@ export interface CorrelationExample {
   readonly line?: CorrelationLine;
   /** Caveats of this pair (the panel adds the general ones); null: none. */
   readonly caveats?: readonly string[];
+  /** X shows the % change from this earlier period of its dataset to its own (ADR-0030); null: the published values. */
+  readonly xFrom?: string;
 }
 
 /**
@@ -2069,6 +2092,87 @@ export interface RelatedItems {
   readonly indicator: string;
 }
 
+/** One indicator at its latest period with at least 30 places. */
+export interface RelationIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  readonly period: Period;
+  /** Places with a value at RelationIndicator.Period. */
+  readonly n: number;
+  /** The dataset's catalog category. */
+  readonly category: string;
+  /**
+   * The indicator's sensitivity (civic, identity, justice); null when none. Pairs the country forbids (justice ×
+   * civic or identity) are never set side by side.
+   */
+  readonly sensitivity?: string;
+  /**
+   * The country's same-measure families the indicator belongs to (pairs within one are true by definition); null when
+   * none.
+   */
+  readonly families?: readonly string[];
+  /**
+   * The published indicators this one is computed from (`datasetId/indicatorId`), population and area left out: two
+   * indicators sharing an input are partly one number; null when none.
+   */
+  readonly inputs?: readonly string[];
+  /** True when the value divides by the population (so two such indicators share a denominator, ADR-0091). */
+  readonly perInhabitant: boolean;
+  /** One value per place in RelationsArtifact.Places order; null where none is published. */
+  readonly values: readonly (number | null)[];
+  /**
+   * An earlier period of the dataset, about five years before RelationIndicator.Period (3–10) with at least 30
+   * places, for the "held earlier?" check; null when none.
+   */
+  readonly earlierPeriod?: string;
+  /** The values at RelationIndicator.EarlierPeriod, in place order; null with it. */
+  readonly earlierValues?: readonly (number | null)[];
+}
+
+/**
+ * `relations/<CC>/<level>.json` (ADR-0090): the latest values of every indicator the links step tests (ADR-0058), one
+ * row per indicator over one list of places, so the browser can set any indicator against every other one ("What goes
+ * with…", "Explain…") and weigh the evidence of a pattern (ADR-0091) without loading every dataset. Values are
+ * published values, rounded to the indicator's decimals; nothing here is a finding. Places, never people.
+ */
+export interface RelationsArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country with at least 30 places. */
+  readonly level: GeoLevel;
+  /** Every place of the level, by id: the order of every value list. */
+  readonly places: readonly string[];
+  /**
+   * The parent id of each place, in RelationsArtifact.Places order (within-parent checks); left out at a level whose
+   * places have no parent with at least 8 places below the country (the links' within-parent rule).
+   */
+  readonly parents?: readonly string[];
+  /**
+   * The controls a pattern is tested against (size, wealth, age: the country's link controls), each also one of
+   * RelationsArtifact.Indicators at the period given.
+   */
+  readonly controls: readonly LinkControl[];
+  /**
+   * The population each place's per-inhabitant values divide by, in RelationsArtifact.Places order
+   * (RelationsArtifact.PopulationIndicator at its period); null where unknown.
+   */
+  readonly population: readonly (number | null)[];
+  /** The indicator RelationsArtifact.Population comes from. */
+  readonly populationIndicator: LinkSide;
+  /**
+   * Population by domicile ÷ census residents of each place (both at the census year), in RelationsArtifact.Places
+   * order: far above 1, per-inhabitant values divide by people who live elsewhere; null where either is missing; left
+   * out for the whole level when the country has no census residents.
+   */
+  readonly registerRatio?: readonly (number | null)[];
+  /** Every indicator tested, with its values. */
+  readonly indicators: readonly RelationIndicator[];
+  /** The sources of every indicator listed (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
 /**
  * `representation/<CC>.json` (ADR-0048): the members of a country's chamber of deputies per legislature and
  * constituency, as the chamber's own site publishes them, with the official counters. Names are the members' official
@@ -2241,7 +2345,7 @@ export interface SourceInfo {
   readonly logo?: string;
   /**
    * True when much of the SourceInfo.Logo's outline is light on transparency (made for a dark header, ADR-0085): the
-   * app draws it with a thin dark contour on light pages. Absent otherwise.
+   * app draws it on a dark plate on light pages. Absent otherwise.
    */
   readonly logoLight?: boolean;
 }

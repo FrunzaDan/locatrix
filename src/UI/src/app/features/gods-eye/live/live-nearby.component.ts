@@ -59,6 +59,10 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
     }
   `,
   styles: `
+    /* No live layer on: no flex item, no empty gap in the place dossier. */
+    :host:empty {
+      display: none;
+    }
     .nearby {
       margin: 8px 0;
       font-size: 13px;

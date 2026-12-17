@@ -117,6 +117,10 @@
         {
           "en": "Per inhabitant removes the size of the place but not the very small places, where one project moves the ratio a lot.",
           "ro": "Pe locuitor elimină mărimea localității, dar nu și localitățile foarte mici, unde un singur proiect mișcă mult raportul."
+        },
+        {
+          "en": "Both amounts are divided by the same population, so small places stand high on both by arithmetic; a pattern here can come from the shared denominator alone.",
+          "ro": "Ambele sume sunt împărțite la aceeași populație, deci localitățile mici stau sus la amândouă prin simplă aritmetică; un tipar de aici poate veni doar din numitorul comun."
         }
       ]
     },
@@ -2724,6 +2728,10 @@
         {
           "en": "The election was in December 2020 and the census in December 2021. A pattern across places says nothing about how any person voted, or why.",
           "ro": "Alegerile au avut loc în decembrie 2020, iar recensământul în decembrie 2021. Un tipar între locuri nu spune nimic despre cum a votat o persoană sau de ce."
+        },
+        {
+          "en": "The permanent lists count people who live elsewhere or abroad, so a place with many people away has a longer list to divide by; part of any pattern here comes from how turnout is divided, not from who stays at home.",
+          "ro": "Listele permanente îi cuprind și pe cei care locuiesc în altă parte sau în străinătate, deci o localitate cu mulți plecați are o listă mai lungă la numitor; o parte din orice tipar de aici vine din felul în care se împarte prezența, nu din cine rămâne acasă."
         }
       ]
     },
@@ -2768,6 +2776,10 @@
         {
           "en": "Turnout is for the 2020 parliamentary election; the absent share and the age share are from the 2021 census. Places, not people: nothing here says who voted.",
           "ro": "Prezența este pentru alegerile parlamentare din 2020; ponderea absenților și ponderea pe vârstă provin din recensământul din 2021. Locuri, nu persoane: nimic de aici nu spune cine a votat."
+        },
+        {
+          "en": "The permanent lists count people living abroad, so the share of people away also changes the denominator of turnout; the age structure is the other candidate to compare it with, which is what the third axis does.",
+          "ro": "Listele permanente îi cuprind și pe cei din străinătate, deci ponderea celor plecați schimbă și numitorul prezenței; structura pe vârstă este celălalt candidat cu care se compară, iar a treia axă face tocmai asta."
         }
       ]
     },
@@ -4305,6 +4317,10 @@
         {
           "en": "The two rounds were two weeks apart; the second had two candidates and the first many.",
           "ro": "Cele două tururi au fost la două săptămâni distanță; la al doilea au fost doi candidați, la primul mai mulți."
+        },
+        {
+          "en": "The permanent lists count people who live abroad in the municipality of their domicile, so the third axis may only reflect a longer list; the age structure of the place is the other candidate.",
+          "ro": "Listele permanente îi cuprind pe cei care locuiesc în străinătate în localitatea de domiciliu, deci a treia axă poate reflecta doar o listă mai lungă; structura pe vârstă a localității este celălalt candidat."
         }
       ]
     },
@@ -6738,6 +6754,3494 @@
         {
           "en": "Voters are counted where they voted; people who vote away from home, or abroad, are not counted in their home municipality.",
           "ro": "Alegătorii sunt numărați acolo unde au votat; cei care votează în alt loc decât acasă sau în străinătate nu sunt numărați în localitatea lor."
+        }
+      ]
+    },
+    {
+      "id": "hard-more-voters-on-the-list-than-residents",
+      "theme": "hard-questions",
+      "title": {
+        "en": "More names on the list than people living there?",
+        "ro": "Mai mulți alegători pe listă decât locuitori?"
+      },
+      "question": {
+        "en": "How does the number of voters on the permanent lists in 2024 compare with the residents counted by the 2021 census, municipality by municipality?",
+        "ro": "Cum se compară numărul alegătorilor de pe listele permanente din 2024 cu locuitorii numărați la recensământul din 2021, localitate cu localitate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "resident_population"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "registered"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Use log axes, then the residual map: which places sit far above the trend, and are they near a border?",
+        "ro": "Folosiți axe logaritmice, apoi harta reziduurilor: ce localități stau mult deasupra tendinței și sunt ele aproape de o graniță?"
+      },
+      "caveats": [
+        {
+          "en": "Lists count adults by domicile, including people who live abroad; the census counts residents of all ages. Places, not people.",
+          "ro": "Listele numără adulții după domiciliu, inclusiv pe cei care locuiesc în străinătate; recensământul numără locuitorii de toate vârstele. Locuri, nu oameni."
+        }
+      ]
+    },
+    {
+      "id": "civic-voters-for-the-residents-3d",
+      "theme": "civic",
+      "title": {
+        "en": "Voters against the people who actually live there",
+        "ro": "Alegătorii raportați la cei care chiar locuiesc acolo"
+      },
+      "question": {
+        "en": "Once voters are set against the residents rather than the lists, does the share of people away still go with fewer voters?",
+        "ro": "Odată ce alegătorii sunt raportați la locuitori, nu la liste, mai merge ponderea celor plecați împreună cu mai puțini alegători?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "resident_population"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r1_voters"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Log axes; compare the partial correlation with Z to the turnout examples that use the share of people away.",
+        "ro": "Axe logaritmice; comparați corelația parțială cu Z cu exemplele de prezență care folosesc ponderea celor plecați."
+      },
+      "caveats": [
+        {
+          "en": "Turnout divides by the permanent lists, which include people abroad; this view divides by residents instead. Census 2021 against the 2025 vote.",
+          "ro": "Prezența împarte la listele permanente, care îi cuprind și pe cei din străinătate; această vedere împarte la locuitori. Recensământul din 2021 față de votul din 2025."
+        }
+      ]
+    },
+    {
+      "id": "civic-second-round-and-jobs-3d",
+      "theme": "civic",
+      "title": {
+        "en": "Who came back for the second round?",
+        "ro": "Cine a revenit la turul al doilea?"
+      },
+      "question": {
+        "en": "Among places with a similar first-round turnout in 2025, was second-round turnout higher where a larger share of residents had a job?",
+        "ro": "Între localitățile cu o prezență asemănătoare în primul tur din 2025, a fost prezența în turul al doilea mai mare acolo unde o pondere mai mare a locuitorilor avea un loc de muncă?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "employed_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r2_turnout"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r1_turnout"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The partial correlation against r, and the same-sign chip across counties.",
+        "ro": "Corelația parțială față de r și eticheta cu același semn în județe."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: nothing here says who voted or for whom. Employment is from the 2021 census.",
+          "ro": "Locuri, nu oameni: nimic de aici nu spune cine a votat sau cu cine. Ocuparea provine din recensământul din 2021."
+        }
+      ]
+    },
+    {
+      "id": "hard-state-money-and-the-second-round-3d",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Does state money keep people home in a second round?",
+        "ro": "Țin banii de la stat oamenii acasă la un tur al doilea?"
+      },
+      "question": {
+        "en": "Among places with a similar first-round turnout in 2025, how does second-round turnout move with transfers from other budgets per inhabitant?",
+        "ro": "Între localitățile cu o prezență asemănătoare în primul tur din 2025, cum se mișcă prezența din turul al doilea cu transferurile de la alte bugete pe locuitor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r2_turnout"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r1_turnout"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the sign of the partial correlation differs from r's; try log X.",
+        "ro": "Dacă semnul corelației parțiale diferă de cel al lui r; încercați X logaritmic."
+      },
+      "caveats": [
+        {
+          "en": "Small communes receive more per inhabitant; the third axis holds the first round, not size.",
+          "ro": "Comunele mici primesc mai mult pe locuitor; a treia axă ține constant primul tur, nu mărimea."
+        },
+        {
+          "en": "Places, not people.",
+          "ro": "Locuri, nu oameni."
+        }
+      ]
+    },
+    {
+      "id": "hard-family-referendum-and-state-money-3d",
+      "theme": "hard-questions",
+      "title": {
+        "en": "The 2018 referendum and the state's money",
+        "ro": "Referendumul din 2018 și banii statului"
+      },
+      "question": {
+        "en": "Was turnout at the 2018 referendum higher in places living more on transfers, among places with a similar share of residents aged 65 and over?",
+        "ro": "A fost prezența la referendumul din 2018 mai mare în localitățile care trăiesc mai mult din transferuri, între cele cu o pondere asemănătoare a locuitorilor de 65 de ani și peste?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2018"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2018"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2018"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The same-sign chip by county, then R² with and without Z.",
+        "ro": "Eticheta cu același semn pe județe, apoi R² cu și fără Z."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people. Transfers are larger per inhabitant in small communes.",
+          "ro": "Locuri, nu oameni. Transferurile sunt mai mari pe locuitor în comunele mici."
+        }
+      ]
+    },
+    {
+      "id": "civic-two-referendums-a-year-apart",
+      "theme": "civic",
+      "title": {
+        "en": "Two referendums, a year apart",
+        "ro": "Două referendumuri, la un an distanță"
+      },
+      "question": {
+        "en": "Did the places that turned out for the 2018 referendum also turn out for the one of 2019?",
+        "ro": "Au venit la referendumul din 2019 aceleași localități care au venit la cel din 2018?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2018"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2019"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare with how alike two ordinary elections are; then the residual map.",
+        "ro": "Comparați cu cât de asemănătoare sunt două alegeri obișnuite; apoi harta reziduurilor."
+      },
+      "caveats": [
+        {
+          "en": "The two referendums were called by different sides and asked different questions.",
+          "ro": "Cele două referendumuri au fost convocate de tabere diferite și au pus întrebări diferite."
+        }
+      ]
+    },
+    {
+      "id": "civic-covid-election-and-the-next",
+      "theme": "civic",
+      "title": {
+        "en": "The pandemic election and the next one",
+        "ro": "Alegerile din pandemie și următoarele"
+      },
+      "question": {
+        "en": "Which places moved against the national rise in parliamentary turnout between 2020 and 2024?",
+        "ro": "Ce localități s-au mișcat împotriva creșterii naționale a prezenței la parlamentare între 2020 și 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2020"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The residual map: do the places far below the trend cluster in one county?",
+        "ro": "Harta reziduurilor: se grupează localitățile mult sub tendință într-un singur județ?"
+      },
+      "caveats": [
+        {
+          "en": "Turnout above 100 per cent exists in AEP's data (voters on supplementary lists); such places sit at the edges.",
+          "ro": "Prezența de peste 100 la sută există în datele AEP (alegători pe liste suplimentare); aceste localități stau la margini."
+        }
+      ]
+    },
+    {
+      "id": "civic-same-day-two-ballots-2024",
+      "theme": "two-sources",
+      "title": {
+        "en": "One day, two ballots: June 2024",
+        "ro": "O zi, două buletine: iunie 2024"
+      },
+      "question": {
+        "en": "Local and European elections were held on the same day in 2024: does every municipality report the same turnout for both?",
+        "ro": "Alegerile locale și europarlamentare s-au ținut în aceeași zi în 2024: raportează fiecare localitate aceeași prezență la ambele?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-european",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-local",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the dashed line match; the few far from it are worth a look in both ballots.",
+        "ro": "Localitățile de pe linia punctată se potrivesc; puținele departe de ea merită privite la ambele scrutine."
+      },
+      "caveats": [
+        {
+          "en": "The two permanent lists may differ slightly, and voters away from home could vote only in the European election.",
+          "ro": "Cele două liste permanente pot diferi puțin, iar alegătorii aflați departe de casă puteau vota doar la europarlamentare."
+        }
+      ]
+    },
+    {
+      "id": "civic-born-abroad-and-turnout-3d",
+      "theme": "civic",
+      "title": {
+        "en": "Counties of the born-abroad at the polls",
+        "ro": "Județele celor născuți în străinătate, la urne"
+      },
+      "question": {
+        "en": "Is parliamentary turnout lower in counties with more residents born abroad, among counties with similar emigration?",
+        "ro": "Este prezența la parlamentare mai mică în județele cu mai mulți locuitori născuți în străinătate, între județele cu o emigrare asemănătoare?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-birthplace-shares",
+          "indicatorId": "born_abroad_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "emigrants_per_1000"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "How much of the flat view is left when emigration is the third axis.",
+        "ro": "Cât rămâne din vederea plată când emigrarea este a treia axă."
+      },
+      "caveats": [
+        {
+          "en": "Born abroad includes children born to Romanians abroad and people born in the Republic of Moldova. Lists include people living abroad.",
+          "ro": "Născuții în străinătate includ copii ai românilor născuți peste hotare și persoane născute în Republica Moldova. Listele îi cuprind și pe cei care locuiesc în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "civic-mayor-or-parliament-3d",
+      "theme": "civic",
+      "title": {
+        "en": "Out for the mayor, home for Parliament?",
+        "ro": "La vot pentru primar, acasă pentru Parlament?"
+      },
+      "question": {
+        "en": "Where is local turnout in 2024 much higher than parliamentary turnout the same year, and does that follow size?",
+        "ro": "Unde este prezența la locale din 2024 mult peste cea de la parlamentarele din același an și urmează asta mărimea localității?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-local",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Turn the cube: do the dots far above the trend sit at the small end of the depth axis?",
+        "ro": "Rotiți cubul: stau punctele mult deasupra tendinței la capătul mic al axei de adâncime?"
+      },
+      "caveats": [
+        {
+          "en": "Places, not people.",
+          "ro": "Locuri, nu oameni."
+        }
+      ]
+    },
+    {
+      "id": "hard-roma-share-money-per-child-3d",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Does the state's money per inhabitant count the children?",
+        "ro": "Banii statului pe locuitor țin seama de copii?"
+      },
+      "question": {
+        "en": "Do municipalities where a larger share of residents declared Roma ethnicity in 2021 receive more or less from the state per inhabitant in 2025, and how many of their residents are children?",
+        "ro": "Localitățile în care o parte mai mare a locuitorilor și-a declarat etnia romă în 2021 primesc în 2025 mai mulți sau mai puțini bani de la stat pe locuitor și câți dintre locuitorii lor sunt copii?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_roma_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_0_14"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the dots climb or stay flat along the Roma share, then turn the chart so the share of children faces you: a place with many children and an average amount per inhabitant has less per child. Compare r with the partial r given Z.",
+        "ro": "Dacă punctele urcă sau rămân la același nivel de-a lungul ponderii romilor, apoi rotiți graficul spre ponderea copiilor: o localitate cu mulți copii și o sumă medie pe locuitor are mai puțin pe copil. Comparați r cu r parțial dat Z."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a municipality's share says nothing about any one resident or family.",
+          "ro": "Locuri, nu persoane: ponderea unei localități nu spune nimic despre vreun locuitor sau vreo familie anume."
+        },
+        {
+          "en": "The share counts those who declared Roma ethnicity at the 2021 census; small values are hidden by INS in some places, and many people did not answer.",
+          "ro": "Ponderea îi numără pe cei care și-au declarat etnia romă la recensământul din 2021; INS ascunde valorile mici în unele locuri, iar mulți oameni nu au răspuns."
+        },
+        {
+          "en": "Transfers are divided by the population by domicile, which includes people who live elsewhere.",
+          "ro": "Transferurile sunt împărțite la populația după domiciliu, care îi include pe cei care locuiesc în altă parte."
+        }
+      ]
+    },
+    {
+      "id": "health-roma-share-family-doctor-practices",
+      "theme": "health",
+      "title": {
+        "en": "Are there as many family doctors' practices where more Roma live?",
+        "ro": "Sunt la fel de multe cabinete de medicină de familie acolo unde locuiesc mai mulți romi?"
+      },
+      "question": {
+        "en": "Do municipalities with a larger share of residents who declared Roma ethnicity in 2021 have fewer family doctors' practices per 10,000 inhabitants in 2025?",
+        "ro": "Localitățile cu o pondere mai mare a locuitorilor care și-au declarat etnia romă în 2021 au mai puține cabinete de medicină de familie la 10.000 de locuitori în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_roma_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-health-units-per-capita",
+          "indicatorId": "family_doctor_practices_per_10000"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Most places sit near zero on the Roma axis; look at the places far to the right and whether they sit low or high against places of the same county. Check the chip for how many counties show the same sign.",
+        "ro": "Cele mai multe localități stau aproape de zero pe axa romilor; uitați-vă la cele din dreapta și dacă stau jos sau sus față de localitățile din același județ. Verificați câte județe arată același semn."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people.",
+          "ro": "Locuri, nu persoane."
+        },
+        {
+          "en": "A practice counted in a municipality may serve patients from the villages around it.",
+          "ro": "Un cabinet numărat într-o localitate poate avea pacienți din satele din jur."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "education-roma-share-money-per-pupil-and-results-3d",
+      "theme": "education",
+      "title": {
+        "en": "Does the money per pupil keep up where more Roma live?",
+        "ro": "Țin pasul banii pe elev acolo unde locuiesc mai mulți romi?"
+      },
+      "question": {
+        "en": "Do municipalities with a larger share of residents who declared Roma ethnicity spend less from the local budget per pupil, and how do the national evaluation results of their schools compare?",
+        "ro": "Localitățile cu o pondere mai mare a locuitorilor care și-au declarat etnia romă cheltuiesc mai puțin din bugetul local pe elev și cum se compară rezultatele școlilor lor la evaluarea națională?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_roma_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-education-per-pupil",
+          "indicatorId": "education_spend_per_pupil"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_share_average_5"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether spending per pupil falls along the Roma share, then whether the results do; then set the exam year to 2015 and see whether the picture was the same ten years earlier.",
+        "ro": "Dacă cheltuiala pe elev scade de-a lungul ponderii romilor, apoi dacă scad rezultatele; apoi alegeți anul 2015 la examen și vedeți dacă imaginea era aceeași cu zece ani în urmă."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: results belong to the schools in the municipality, whose pupils may come from elsewhere; nothing here is about any pupil's ethnicity.",
+          "ro": "Locuri, nu persoane: rezultatele sunt ale școlilor din localitate, ai căror elevi pot veni din altă parte; nimic de aici nu privește etnia vreunui elev."
+        },
+        {
+          "en": "Places with fewer than 10 candidates have no result.",
+          "ro": "Localitățile cu mai puțin de 10 candidați nu au rezultat."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "public-money-hungarian-share-saligny",
+      "theme": "public-money",
+      "title": {
+        "en": "Did the Saligny money reach the Hungarian-majority places?",
+        "ro": "Au ajuns banii Saligny în localitățile cu majoritate maghiară?"
+      },
+      "question": {
+        "en": "Did municipalities with a larger share of residents who declared Hungarian ethnicity receive less from the Anghel Saligny programme per inhabitant in the November 2022 allocation?",
+        "ro": "Au primit localitățile cu o pondere mai mare a locuitorilor care și-au declarat etnia maghiară mai puțini bani pe locuitor din programul Anghel Saligny la alocarea din noiembrie 2022?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_hungarian_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "saligny_allocated_per_inhabitant"
+        },
+        "period": "2022-11"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare places of the same county (paradox chip), then put the mayor's party on the Groups tab to see whether the party, not the place, is the difference.",
+        "ro": "Comparați localitățile din același județ (indicatorul de paradox), apoi folosiți partidul primarului în fila Grupuri pentru a vedea dacă diferența ține de partid, nu de loc."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people.",
+          "ro": "Locuri, nu persoane."
+        },
+        {
+          "en": "An allocation follows the projects a town hall submitted; a place that asked for less gets less.",
+          "ro": "Alocarea urmează proiectele depuse de primărie; o localitate care a cerut mai puțin primește mai puțin."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "two-sources-roma-ethnicity-romani-language",
+      "theme": "people",
+      "title": {
+        "en": "Roma by ethnicity, Romani by language: the same places?",
+        "ro": "Romi după etnie, romani după limbă: aceleași locuri?"
+      },
+      "question": {
+        "en": "In the 2021 census, does the share of residents who declared Roma ethnicity match the share who declared Romani as their mother tongue?",
+        "ro": "La recensământul din 2021, ponderea locuitorilor care și-au declarat etnia romă se potrivește cu ponderea celor care au declarat romani ca limbă maternă?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_roma_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "mother_tongue_romani_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the 45° line, places on the floor of the chart, and which counties each group belongs to.",
+        "ro": "Localitățile de pe linia de 45°, cele de pe baza graficului și județele cărora le aparține fiecare grup."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        },
+        {
+          "en": "Two answers to two census questions: ethnicity and mother tongue are declared separately.",
+          "ro": "Două răspunsuri la două întrebări ale recensământului: etnia și limba maternă sunt declarate separat."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "two-sources-no-answer-and-absent-population",
+      "theme": "people",
+      "title": {
+        "en": "Is 'no answer' a sign of people who aren't there?",
+        "ro": "Este „fără răspuns” un semn al oamenilor care nu sunt acolo?"
+      },
+      "question": {
+        "en": "Are the places where the 2021 census has no ethnicity for many residents the same places where many people with a domicile there were not found living there?",
+        "ro": "Sunt localitățile în care recensământul din 2021 nu are etnia pentru mulți locuitori aceleași cu cele în care mulți oameni cu domiciliul acolo nu au fost găsiți locuind acolo?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_unknown_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The places top right (Iași and Vaslui along the Prut) and those with a high X and a negative Y (Ilfov suburbs); then check the paradox chip.",
+        "ro": "Localitățile din dreapta sus (Iași și Vaslui de-a lungul Prutului) și cele cu X mare și Y negativ (suburbiile Ilfovului); apoi verificați indicatorul de paradox."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        },
+        {
+          "en": "'Information not available' means the census has no answer for that person, often someone counted from administrative records; it is not a refusal.",
+          "ro": "„Informație nedisponibilă” înseamnă că recensământul nu are un răspuns pentru acea persoană, adesea numărată din registre administrative; nu este un refuz."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "education-hungarian-share-pupils-per-teacher",
+      "theme": "education",
+      "title": {
+        "en": "Smaller classes where two languages are taught?",
+        "ro": "Clase mai mici acolo unde se predă în două limbi?"
+      },
+      "question": {
+        "en": "Do counties with a larger share of residents who declared Hungarian ethnicity have fewer pupils per teacher in 2025?",
+        "ro": "Au județele cu o pondere mai mare a locuitorilor care și-au declarat etnia maghiară mai puțini elevi la un profesor în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_hungarian_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-pupils-per-teacher-county",
+          "indicatorId": "pupils_per_teacher"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Most counties sit at zero on X; see whether the Transylvanian counties with small shares already differ from the rest, which would point to the region rather than the language.",
+        "ro": "Cele mai multe județe stau la zero pe X; vedeți dacă județele din Transilvania cu ponderi mici diferă deja de celelalte, ceea ce ar indica regiunea, nu limba."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        },
+        {
+          "en": "Counties are places, not people.",
+          "ro": "Județele sunt locuri, nu persoane."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "health-roma-share-infant-deaths-doctors-3d",
+      "theme": "health",
+      "title": {
+        "en": "Infant deaths, Roma residents and doctors: which goes with which?",
+        "ro": "Decese infantile, locuitori romi și medici: ce merge cu ce?"
+      },
+      "question": {
+        "en": "Do counties with a larger share of residents who declared Roma ethnicity have more infant deaths per 1,000 live births, and fewer family doctors?",
+        "ro": "Au județele cu o pondere mai mare a locuitorilor care și-au declarat etnia romă mai multe decese infantile la 1.000 de născuți vii și mai puțini medici de familie?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-identity-shares",
+          "indicatorId": "ethnicity_roma_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-infant-mortality-uat",
+          "indicatorId": "infant_deaths_per_1000_live_births"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-medical-staff-per-capita",
+          "indicatorId": "family_doctors_per_1000"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Step through earlier years of Y: one year of infant deaths moves a lot. Compare r with the partial r given Z.",
+        "ro": "Treceți prin anii anteriori ai lui Y: un singur an de decese infantile variază mult. Comparați r cu r parțial dat Z."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        },
+        {
+          "en": "Counties are places, not people: nothing here is about any family.",
+          "ro": "Județele sunt locuri, nu persoane: nimic de aici nu privește vreo familie."
+        },
+        {
+          "en": "Infant deaths are counted by the mother's domicile.",
+          "ro": "Decesele infantile sunt numărate după domiciliul mamei."
+        },
+        {
+          "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer; a place with a large share is not a place of one group.",
+          "ro": "Ponderile provin din recensământul din 2021, la care oamenii au răspuns pentru ei înșiși și mulți nu au răspuns; o localitate cu pondere mare nu este o localitate a unui singur grup."
+        }
+      ]
+    },
+    {
+      "id": "land-hot-places-and-age",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Are the hottest places the oldest?",
+        "ro": "Sunt cele mai calde locuri și cele mai îmbătrânite?"
+      },
+      "question": {
+        "en": "Do places with more days of 30 degrees or more in 2025 have an older population (ageing index 2026)?",
+        "ro": "Localitățile cu mai multe zile de 30 de grade sau mai mult în 2025 au o populație mai îmbătrânită (indicele de îmbătrânire 2026)?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-climate-uat",
+          "indicatorId": "hot_days"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-ageing-index",
+          "indicatorId": "ageing_index"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare the whole country with the places of one single county: does the slope keep its direction? Colour by county, then look at where the south sits.",
+        "ro": "Comparați întreaga țară cu localitățile unui singur județ: panta își păstrează direcția? Colorați după județ și vedeți unde se află sudul."
+      },
+      "caveats": [
+        {
+          "en": "Heat is mostly a difference between counties, and the two maps change with altitude and distance from towns in different ways.",
+          "ro": "Căldura diferă mai ales între județe, iar cele două hărți se schimbă diferit cu altitudinea și distanța față de orașe."
+        },
+        {
+          "en": "One year of weather; the 30-year average gives a very similar map.",
+          "ro": "Un singur an de vreme; media pe 30 de ani dă o hartă foarte asemănătoare."
+        }
+      ]
+    },
+    {
+      "id": "land-cold-places-and-gas",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Do colder places burn more gas?",
+        "ro": "Ard locurile mai reci mai mult gaz?"
+      },
+      "question": {
+        "en": "Is household gas supplied per inhabitant in 2025 higher where there are more frost days?",
+        "ro": "Gazul furnizat gospodăriilor pe locuitor în 2025 este mai mare unde sunt mai multe zile cu îngheț?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-climate-uat",
+          "indicatorId": "frost_days"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-natural-gas-per-capita",
+          "indicatorId": "gas_supplied_household_m3_per_inhabitant"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether need (cold) or connection (a network, richer places) lines up with use; rotate to see use against own revenue.",
+        "ro": "Dacă nevoia (frigul) sau racordarea (o rețea, localități mai bogate) se aliniază cu consumul; rotiți graficul pentru a vedea consumul în funcție de veniturile proprii."
+      },
+      "caveats": [
+        {
+          "en": "Only the 1,088 places with a gas network are shown; gas is not the only fuel (wood, district heat).",
+          "ro": "Apar doar cele 1.088 de localități cu rețea de gaze; gazul nu este singurul combustibil (lemne, termoficare)."
+        }
+      ]
+    },
+    {
+      "id": "land-cold-towns-and-district-heat",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Do colder towns distribute more district heat?",
+        "ro": "Distribuie orașele mai reci mai multă căldură în sistem centralizat?"
+      },
+      "question": {
+        "en": "Is the heat distributed per inhabitant in 2025 higher where winters have more frost days?",
+        "ro": "Căldura distribuită pe locuitor în 2025 este mai mare unde iernile au mai multe zile cu îngheț?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-climate-uat",
+          "indicatorId": "frost_days"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-heat-distributed-per-capita",
+          "indicatorId": "heat_distributed_gcal_per_inhabitant"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the coldest towns sit at the top, and which towns lie far from the others.",
+        "ro": "Dacă cele mai reci orașe se află sus și care orașe sunt departe de celelalte."
+      },
+      "caveats": [
+        {
+          "en": "About 300 places have district heating; the amount depends on how many homes are connected, not only on the cold.",
+          "ro": "Aproximativ 300 de localități au termoficare; cantitatea depinde de câte locuințe sunt racordate, nu doar de frig."
+        }
+      ]
+    },
+    {
+      "id": "land-grant-per-head-or-per-commune",
+      "theme": "public-money",
+      "title": {
+        "en": "Does the infrastructure programme pay by head or by commune?",
+        "ro": "Programul de infrastructură plătește pe locuitor sau pe comună?"
+      },
+      "question": {
+        "en": "Is the Anghel Saligny allocation per inhabitant (November 2022) much higher in small places, and how much of that is only the division by population?",
+        "ro": "Alocarea Anghel Saligny pe locuitor (noiembrie 2022) este mult mai mare în localitățile mici și cât din asta este doar împărțirea la populație?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2022"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "saligny_allocated_per_inhabitant"
+        },
+        "period": "2022-11"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Use the logarithmic axes: if the allocation were the same per person the places would lie flat; see how steeply they fall and which large places sit at the bottom.",
+        "ro": "Folosiți axele logaritmice: dacă alocarea ar fi aceeași pe persoană, localitățile ar sta orizontal; vedeți cât de abrupt coboară și ce localități mari se află jos."
+      },
+      "caveats": [
+        {
+          "en": "An allocation is a promise, not a payment; the very smallest places can receive a few projects that dominate the ratio.",
+          "ro": "O alocare este o promisiune, nu o plată; cele mai mici localități pot primi câteva proiecte care domină raportul."
+        }
+      ]
+    },
+    {
+      "id": "land-far-from-hospital-employment",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Is it harder to find work far from a hospital?",
+        "ro": "Este mai greu să găsești o slujbă departe de un spital?"
+      },
+      "question": {
+        "en": "Is the employed share of residents (2021) lower in places farther from the nearest hospital (2026)?",
+        "ro": "Ponderea persoanelor ocupate (2021) este mai mică în localitățile mai departe de cel mai apropiat spital (2026)?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-osm-health-distance",
+          "indicatorId": "hospital_distance_km"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "employed_share"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the pattern holds inside the same county and whether own revenue changes it; look at which places are far yet still well employed.",
+        "ro": "Dacă tiparul se păstrează în același județ și dacă veniturile proprii îl schimbă; vedeți ce localități sunt departe și totuși au multe persoane ocupate."
+      },
+      "caveats": [
+        {
+          "en": "Distance to a hospital also stands for distance to a town, its shops and jobs; it is the place's remoteness, not the hospital itself.",
+          "ro": "Distanța până la un spital înseamnă și distanța până la un oraș, magazinele și locurile lui de muncă; este izolarea localității, nu spitalul în sine."
+        },
+        {
+          "en": "Straight-line distance, mean over residents; employment is from the 2021 census, distance from the 2026 map.",
+          "ro": "Distanță în linie dreaptă, medie pe rezidenți; ocuparea provine din recensământul 2021, distanța din harta 2026."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "land-archaeology-and-tourists",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Do tourists go where the archaeology is?",
+        "ro": "Merg turiștii acolo unde este arheologia?"
+      },
+      "question": {
+        "en": "Are overnight stays per 1,000 inhabitants in 2025 higher where there are more registered archaeological sites per 100 km²?",
+        "ro": "Înnoptările la 1.000 de locuitori în 2025 sunt mai mari unde sunt mai multe situri arheologice înregistrate la 100 km²?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-ran-sites-per-100km2",
+          "indicatorId": "ran_sites_per_100km2"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-tourism-intensity",
+          "indicatorId": "tourist_nights_per_1000"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the places with the most nights are also those with the most sites, and what the resorts have in common.",
+        "ro": "Dacă localitățile cu cele mai multe înnoptări sunt și cele cu cele mai multe situri și ce au în comun stațiunile."
+      },
+      "caveats": [
+        {
+          "en": "Only places with tourist accommodation report nights (about 1,500); a registered site is not necessarily one a visitor can see.",
+          "ro": "Doar localitățile cu cazare turistică raportează înnoptări (aproximativ 1.500); un sit înregistrat nu este neapărat unul vizitabil."
+        }
+      ]
+    },
+    {
+      "id": "land-two-registers-of-beds",
+      "theme": "two-sources",
+      "title": {
+        "en": "Do the statistics and the tourism register count the same beds?",
+        "ro": "Numără statistica și registrul turismului aceleași locuri de cazare?"
+      },
+      "question": {
+        "en": "Do the INS bed places in 2026 and the bed places of the classified accommodation register in 2026 agree place by place?",
+        "ro": "Locurile de cazare INS din 2026 și locurile din registrul unităților clasificate din 2026 coincid localitate cu localitate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-accommodation-uat",
+          "indicatorId": "accommodation_places_total"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-situr-accommodation",
+          "indicatorId": "bed_places"
+        },
+        "period": "2026"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Which places lie far from the diagonal, and whether the register or the statistics counts more there.",
+        "ro": "Ce localități sunt departe de diagonală și dacă registrul sau statistica numără mai mult acolo."
+      },
+      "caveats": [
+        {
+          "en": "INS counts all units in the survey, the register only classified ones; only places in both appear.",
+          "ro": "INS numără toate unitățile din cercetare, registrul doar pe cele clasificate; apar doar localitățile din ambele."
+        }
+      ]
+    },
+    {
+      "id": "land-warm-lowlands-and-newcomers",
+      "theme": "people",
+      "title": {
+        "en": "Do the warm lowlands attract people from elsewhere?",
+        "ro": "Atrag câmpiile calde oameni din alte părți?"
+      },
+      "question": {
+        "en": "Is the share of residents born in the place itself (2021) lower where there are more hot days (2025)?",
+        "ro": "Ponderea rezidenților născuți chiar în localitate (2021) este mai mică unde sunt mai multe zile caniculare (2025)?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-climate-uat",
+          "indicatorId": "hot_days"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-2021-birthplace-shares",
+          "indicatorId": "born_here_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether towns and their neighbouring villages stand out, and whether the pattern repeats inside a single county.",
+        "ro": "Dacă orașele și satele vecine ies în evidență și dacă tiparul se repetă într-un singur județ."
+      },
+      "caveats": [
+        {
+          "en": "Heat here also stands for low altitude and nearness to towns; the census counts residents, including recent arrivals in suburbs.",
+          "ro": "Căldura reprezintă aici și altitudinea joasă și apropierea de orașe; recensământul numără rezidenții, inclusiv sosirile recente din suburbii."
+        }
+      ]
+    },
+    {
+      "id": "land-protected-areas-and-leaving",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Do protected areas push people to leave?",
+        "ro": "Împing ariile protejate oamenii să plece?"
+      },
+      "question": {
+        "en": "Are permanent emigrants per 1,000 inhabitants in 2025 higher in places with more of their area under protection, and does own revenue play a part?",
+        "ro": "Emigranții permanenți la 1.000 de locuitori în 2025 sunt mai mulți în localitățile cu o pondere mai mare de arii protejate, iar veniturile proprii contează?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-protected-area-share",
+          "indicatorId": "protected_area_share"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "emigrants_per_1000"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The large group of places with no protected area against those fully inside one; whether the two groups look different on any axis.",
+        "ro": "Grupul mare de localități fără arie protejată față de cele aflate integral într-una; dacă cele două grupuri arată diferit pe vreo axă."
+      },
+      "caveats": [
+        {
+          "en": "A third of places have no protected area at all, and emigrants are counted by permanent departure registration, not by who has left in practice.",
+          "ro": "O treime dintre localități nu au nicio arie protejată, iar emigranții sunt cei cu plecare definitivă înregistrată, nu cei plecați în practică."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "money-own-revenue-or-equalisation",
+      "theme": "public-money",
+      "title": {
+        "en": "How much of 'own revenue' is the town hall's own?",
+        "ro": "Cât din „veniturile proprii” sunt ale primăriei?"
+      },
+      "question": {
+        "en": "How far apart are own revenue per inhabitant and own revenue without the income-tax shares in 2024, and in which municipalities is the gap largest?",
+        "ro": "Cât de departe sunt în 2024 veniturile proprii pe locuitor de veniturile proprii fără cotele din impozitul pe venit și în ce localități e distanța cea mai mare?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_excl_income_tax_per_capita"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The places far above the others at the left: little money of their own, yet high 'own revenue'. Then look at 2025.",
+        "ro": "Localitățile mult deasupra celorlalte în stânga: puțini bani proprii, dar „venituri proprii” mari. Apoi priviți anul 2025."
+      },
+      "caveats": [
+        {
+          "en": "The budget form counts income-tax shares, income-tax amounts for equalising budgets and, from 2023, the county council's fund as own revenue.",
+          "ro": "Formularul de buget socotește drept venituri proprii cotele din impozitul pe venit, sumele din impozitul pe venit pentru echilibrare și, din 2023, fondul consiliului județean."
+        }
+      ]
+    },
+    {
+      "id": "hard-subsidies-after-government-change",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Did state subsidies change places when the government changed?",
+        "ro": "Și-au schimbat subvențiile statului localitățile când s-a schimbat guvernul?"
+      },
+      "question": {
+        "en": "Did the municipalities that received the most state subsidies per inhabitant in 2019 still receive the most in 2021?",
+        "ro": "Localitățile care au primit cele mai multe subvenții de la stat pe locuitor în 2019 au primit tot cele mai multe în 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "subsidies_per_capita"
+        },
+        "period": "2019"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "subsidies_per_capita"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "How many places fall far below the diagonal; then compare the two years in the Groups tab by the party of the mayor elected in 2016 and in 2020.",
+        "ro": "Câte localități cad mult sub diagonală; apoi comparați cei doi ani în fila Grupuri după partidul primarului ales în 2016 și în 2020."
+      },
+      "caveats": [
+        {
+          "en": "Subsidies follow projects that last several years, so a single year is lumpy.",
+          "ro": "Subvențiile urmează proiecte de mai mulți ani, așa că un singur an e neregulat."
+        },
+        {
+          "en": "Mayors changed in autumn 2020; some had changed party before.",
+          "ro": "Primarii s-au schimbat în toamna lui 2020; unii schimbaseră partidul înainte."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "money-saligny-where-pipes-are-missing-3d",
+      "theme": "public-money",
+      "title": {
+        "en": "Saligny money: missing pipes or small places?",
+        "ro": "Banii Saligny: țevi lipsă sau localități mici?"
+      },
+      "question": {
+        "en": "Did the Anghel Saligny allocation per inhabitant go to municipalities with little water network, or to the least dense ones?",
+        "ro": "A mers alocarea Anghel Saligny pe locuitor spre localitățile cu rețea de apă puțină sau spre cele mai puțin dense?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-water-sewer-network-ratios",
+          "indicatorId": "water_network_km_per_1000"
+        },
+        "period": "2022"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "saligny_allocated_per_inhabitant"
+        },
+        "period": "2022-11"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Turn the cube: does the height follow the network axis or the density axis?",
+        "ro": "Rotiți cubul: înălțimea urmează axa rețelei sau axa densității?"
+      },
+      "caveats": [
+        {
+          "en": "Places with no water network are missing from the network indicator.",
+          "ro": "Localitățile fără rețea de apă lipsesc din indicatorul rețelei."
+        },
+        {
+          "en": "The November 2022 list is not the last one: some places were later paid much more than listed.",
+          "ro": "Lista din noiembrie 2022 nu e ultima: unele localități au primit ulterior plăți mult mai mari decât cele din listă."
+        }
+      ]
+    },
+    {
+      "id": "hard-saligny-and-local-turnout-3d",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Does Saligny money go where people vote for their mayor?",
+        "ro": "Merg banii Saligny unde oamenii votează la alegerile locale?"
+      },
+      "question": {
+        "en": "Did municipalities with a higher local-election turnout in 2020 receive a larger Saligny allocation per inhabitant, once their density is in view?",
+        "ro": "Au primit localitățile cu prezență mai mare la alegerile locale din 2020 o alocare Saligny mai mare pe locuitor, odată ce densitatea lor e la vedere?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-local",
+          "indicatorId": "turnout"
+        },
+        "period": "2020"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "saligny_allocated_per_inhabitant"
+        },
+        "period": "2022-11"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2022"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the rise with turnout survives among places of similar density, or the small dense-turnout villages carry it.",
+        "ro": "Dacă creșterea cu prezența rezistă între localități cu densitate asemănătoare sau o duc satele mici cu prezență mare."
+      },
+      "caveats": [
+        {
+          "en": "Small communes both vote more in local elections and get more per inhabitant from a project of fixed cost.",
+          "ro": "Comunele mici votează mai mult la alegerile locale și primesc mai mult pe locuitor dintr-un proiect cu cost fix."
+        },
+        {
+          "en": "Turnout above 100 per cent exists in AEP's data where voters on other lists vote.",
+          "ro": "În datele AEP există prezență peste 100 la sută unde votează alegători de pe alte liste."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "hard-procurement-in-the-election-year",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Do town halls sign more in an election year?",
+        "ro": "Semnează primăriile mai mult în anul alegerilor?"
+      },
+      "question": {
+        "en": "How does the procurement contract value per inhabitant of each town hall in the election year 2024 compare with 2023?",
+        "ro": "Cum se compară valoarea contractelor de achiziții pe locuitor a fiecărei primării în anul electoral 2024 cu 2023?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "seap_town_hall_per_inhabitant"
+        },
+        "period": "2023"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "seap_town_hall_per_inhabitant"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The row of places at zero in 2023 that signed in 2024, and the other way round; then switch y to 2025.",
+        "ro": "Rândul de localități cu zero în 2023 care au semnat în 2024 și invers; apoi treceți y pe 2025."
+      },
+      "caveats": [
+        {
+          "en": "2024 is also when Saligny and PNRR works were contracted; contracts only, without direct purchases.",
+          "ro": "În 2024 s-au contractat și lucrările Saligny și PNRR; doar contracte, fără achiziții directe."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "economy-employees-and-own-money-3d",
+      "theme": "economy",
+      "title": {
+        "en": "Do firms' employees pay for the town hall?",
+        "ro": "Plătesc angajații firmelor primăria?"
+      },
+      "question": {
+        "en": "Do municipalities whose firms employ more people per 1,000 inhabitants raise more own revenue without the income-tax shares, at similar density?",
+        "ro": "Localitățile ale căror firme au mai mulți angajați la 1.000 de locuitori strâng mai multe venituri proprii fără cotele din impozitul pe venit, la densitate asemănătoare?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_employees_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_excl_income_tax_per_capita"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The places far right with few inhabitants: a firm's seat, not its workplace.",
+        "ro": "Localitățile din extrema dreaptă cu puțini locuitori: sediul unei firme, nu locul ei de muncă."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted where the firm is seated.",
+          "ro": "Angajații sunt numărați acolo unde firma își are sediul."
+        }
+      ]
+    },
+    {
+      "id": "hard-pndl-money-then-new-firms",
+      "theme": "hard-questions",
+      "title": {
+        "en": "PNDL money first, new firms later?",
+        "ro": "Întâi bani PNDL, apoi firme noi?"
+      },
+      "question": {
+        "en": "Did municipalities paid more PNDL money per inhabitant in 2020 register more firms per 1,000 inhabitants in 2024?",
+        "ro": "Au înregistrat în 2024 mai multe firme la 1.000 de locuitori localitățile care au primit în 2020 mai mulți bani PNDL pe locuitor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "pndl_paid_per_inhabitant"
+        },
+        "period": "2020"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-registrations-per-1000",
+          "indicatorId": "registrations_per_1000"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether any slope appears at all, and whether it changes among places of similar size.",
+        "ro": "Dacă apare vreo pantă și dacă se schimbă între localități de mărime asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Only municipalities paid in 2020 appear; a road or pipe may take longer than four years to matter.",
+          "ro": "Apar doar localitățile plătite în 2020; un drum sau o conductă poate conta abia după mai mult de patru ani."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "money-eu-experience-and-pnrr",
+      "theme": "public-money",
+      "title": {
+        "en": "Do places used to EU projects get PNRR money?",
+        "ro": "Primesc bani PNRR localitățile obișnuite cu proiecte UE?"
+      },
+      "question": {
+        "en": "Were municipalities with a larger share of spending on EU-funded projects in 2021 paid more PNRR money per inhabitant in 2025?",
+        "ro": "Au primit în 2025 mai mulți bani PNRR pe locuitor localitățile cu o pondere mai mare a cheltuielilor pe proiecte cu fonduri UE în 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-spending-shares",
+          "indicatorId": "eu_projects_expenditure_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "pnrr_mdlpa_paid_per_inhabitant"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The many places at zero EU share: are they paid less PNRR money than the rest?",
+        "ro": "Multele localități cu pondere UE zero: primesc mai puțini bani PNRR decât restul?"
+      },
+      "caveats": [
+        {
+          "en": "Only PNRR money paid by the development ministry; municipalities not paid in 2025 do not appear.",
+          "ro": "Doar banii PNRR plătiți de ministerul dezvoltării; localitățile neplătite în 2025 nu apar."
+        }
+      ]
+    },
+    {
+      "id": "economy-losses-a-habit-of-the-place",
+      "theme": "economy",
+      "title": {
+        "en": "Is losing money a habit of the place?",
+        "ro": "Este pierderea un obicei al locului?"
+      },
+      "question": {
+        "en": "Do municipalities with a larger share of loss-making firms in 2022 still have one in 2024?",
+        "ro": "Localitățile cu o pondere mai mare de firme cu pierderi în 2022 o au în continuare în 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_loss_making_share"
+        },
+        "period": "2022"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_loss_making_share"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "How far the cloud sits above the diagonal, and the small places at 0 per cent or 100 per cent.",
+        "ro": "Cât de sus stă norul față de diagonală și localitățile mici la 0 la sută sau 100 la sută."
+      },
+      "caveats": [
+        {
+          "en": "In a place with a handful of firms one firm moves the share a lot.",
+          "ro": "Într-o localitate cu câteva firme, o singură firmă mișcă mult ponderea."
+        }
+      ]
+    },
+    {
+      "id": "money-minimum-income-and-subsidies",
+      "theme": "public-money",
+      "title": {
+        "en": "Do state subsidies go where minimum income is paid?",
+        "ro": "Merg subvențiile statului unde se plătește venitul minim?"
+      },
+      "question": {
+        "en": "Did counties with more minimum-income beneficiaries per 1,000 inhabitants in 2023 receive more state subsidies per inhabitant in their local budgets?",
+        "ro": "Au primit în 2023 mai multe subvenții de la stat pe locuitor în bugetele locale județele cu mai mulți beneficiari de venit minim la 1.000 de locuitori?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-minimum-income-per-1000",
+          "indicatorId": "vmg_beneficiaries_per_1000"
+        },
+        "period": "2023"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "subsidies_per_capita"
+        },
+        "period": "2023"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the rise holds without the richest counties; then add GDP per inhabitant as z.",
+        "ro": "Dacă creșterea se menține fără județele cele mai bogate; apoi adăugați PIB-ul pe locuitor ca z."
+      },
+      "caveats": [
+        {
+          "en": "Subsidies pay mostly for investment projects, not for social aid.",
+          "ro": "Subvențiile plătesc mai ales proiecte de investiții, nu ajutoare sociale."
+        }
+      ]
+    },
+    {
+      "id": "ageing-frontier-2011-2026",
+      "theme": "people",
+      "title": {
+        "en": "Where did the ageing frontier move?",
+        "ro": "Încotro s-a mutat frontiera îmbătrânirii?"
+      },
+      "question": {
+        "en": "Which places have a higher share of people aged 65+ in 2026 than their 2011 starting point would suggest?",
+        "ro": "Ce localități au în 2026 o pondere a persoanelor de 65+ ani mai mare decât ar sugera punctul lor de plecare din 2011?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2011"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2026"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-grid-uat",
+          "indicatorId": "population_weighted_density"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The places above the diagonal aged most; colour or rotate by density and compare the smallest villages with the large towns.",
+        "ro": "Localitățile aflate deasupra diagonalei au îmbătrânit cel mai mult; urmăriți densitatea și comparați cele mai mici sate cu orașele mari."
+      },
+      "caveats": [
+        {
+          "en": "Population by domicile counts people registered in a place, not only those who live there.",
+          "ro": "Populația după domiciliu cuprinde persoanele înregistrate într-un loc, nu doar pe cele care locuiesc acolo."
+        },
+        {
+          "en": "Very small villages move a lot with a few people.",
+          "ro": "Satele foarte mici se schimbă mult din cauza câtorva persoane."
+        }
+      ]
+    },
+    {
+      "id": "empty-homes-or-absent",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Do places with many people away have empty homes?",
+        "ro": "Localitățile cu mulți oameni plecați au locuințe goale?"
+      },
+      "question": {
+        "en": "Is the share of occupied dwellings in the 2021 census lower where more of the registered population was not counted as resident?",
+        "ro": "Este ponderea locuințelor ocupate la recensământul din 2021 mai mică acolo unde o parte mai mare din populația cu domiciliul înregistrat nu a fost numărată ca rezidentă?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-housing-ratios",
+          "indicatorId": "occupied_dwellings_share"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-census-age-shares",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the occupied share changes along the first axis, then turn to the share of older residents and see which axis the occupied share follows.",
+        "ro": "Dacă ponderea locuințelor ocupate se schimbă pe prima axă, apoi rotiți spre ponderea persoanelor vârstnice și vedeți pe care axă o urmează."
+      },
+      "caveats": [
+        {
+          "en": "The absent share compares two sources eleven months apart, and is negative in commuter suburbs.",
+          "ro": "Ponderea persoanelor absente compară două surse la unsprezece luni distanță și este negativă în suburbiile-dormitor."
+        },
+        {
+          "en": "A dwelling counts as occupied in the census when someone treats it as their usual home.",
+          "ro": "O locuință este ocupată la recensământ când cineva o folosește drept locuință obișnuită."
+        }
+      ]
+    },
+    {
+      "id": "two-denominators-living-area",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Same floor area, two denominators",
+        "ro": "Aceeași suprafață locuibilă, doi numitori"
+      },
+      "question": {
+        "en": "Does floor area per resident from the census match floor area per registered inhabitant from the housing stock, and where do they part?",
+        "ro": "Corespunde suprafața locuibilă pe locuitor din recensământ cu cea pe locuitor înregistrat din fondul de locuințe și unde se despart?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-housing-ratios",
+          "indicatorId": "living_area_per_resident"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-housing-space-ratios",
+          "indicatorId": "living_floor_area_m2_per_inhabitant"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Points far from the diagonal; then see what the third axis says about those places.",
+        "ro": "Punctele departe de diagonală; apoi vedeți ce spune a treia axă despre acele localități."
+      },
+      "caveats": [
+        {
+          "en": "One divides by people counted as residents in the census, the other by people registered by domicile.",
+          "ro": "Unul împarte la persoanele numărate ca rezidente la recensământ, celălalt la cele înregistrate după domiciliu."
+        }
+      ]
+    },
+    {
+      "id": "transfers-follow-natural-decrease",
+      "theme": "public-money",
+      "title": {
+        "en": "Do transfers follow the places where deaths outnumber births?",
+        "ro": "Urmează transferurile localitățile unde decesele depășesc nașterile?"
+      },
+      "question": {
+        "en": "Do town halls where deaths exceed births receive more transfers per inhabitant, or is that about the share of older residents?",
+        "ro": "Primăriile unde decesele depășesc nașterile primesc mai multe transferuri pe locuitor sau contează ponderea persoanelor vârstnice?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "natural_change_per_1000"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare the partial correlation with r: if it shrinks when the older share is held fixed, the third variable carries the link.",
+        "ro": "Comparați corelația parțială cu r: dacă scade când ponderea vârstnicilor este fixată, a treia variabilă poartă legătura."
+      },
+      "caveats": [
+        {
+          "en": "Rates are per inhabitant by domicile and swing in tiny places.",
+          "ro": "Ratele sunt pe locuitor după domiciliu și variază mult în localitățile mici."
+        }
+      ]
+    },
+    {
+      "id": "births-follow-money-or-age",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Do richer town halls have more births?",
+        "ro": "Primăriile mai bogate au mai multe nașteri?"
+      },
+      "question": {
+        "en": "Are births per 1,000 inhabitants higher where own revenue per inhabitant is higher, or does the share of older residents decide?",
+        "ro": "Sunt nașterile la 1.000 de locuitori mai multe acolo unde veniturile proprii pe locuitor sunt mai mari sau decide ponderea vârstnicilor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-vital-rates-uat",
+          "indicatorId": "live_births_per_1000"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether births line up with money on the first two axes, and which axis they follow when you turn the chart.",
+        "ro": "Dacă nașterile se aliniază cu banii pe primele două axe și ce axă urmează când rotiți graficul."
+      },
+      "caveats": [
+        {
+          "en": "Births per 1,000 inhabitants depend on how many people are of childbearing age.",
+          "ro": "Nașterile la 1.000 de locuitori depind de câte persoane sunt la vârsta fertilă."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "turnout-and-official-emigrants",
+      "theme": "civic",
+      "title": {
+        "en": "Do emigrants stay on the voter lists?",
+        "ro": "Rămân emigranții pe listele electorale?"
+      },
+      "question": {
+        "en": "Is turnout in the 2024 parliamentary election lower where more permanent emigrants were recorded per 1,000 inhabitants?",
+        "ro": "Este prezența la alegerile parlamentare din 2024 mai mică acolo unde au fost înregistrați mai mulți emigranți permanenți la 1.000 de locuitori?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "emigrants_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether turnout falls as recorded emigration rises, and whether older residents explain the pattern.",
+        "ro": "Dacă prezența scade când emigrarea înregistrată crește și dacă vârstnicii explică tiparul."
+      },
+      "caveats": [
+        {
+          "en": "Recorded emigration is one year only, and turnout above 100 per cent appears where registered voters are fewer than residents.",
+          "ro": "Emigrarea înregistrată este doar dintr-un an, iar prezența peste 100 la sută apare unde alegătorii înscriși sunt mai puțini decât rezidenții."
+        }
+      ]
+    },
+    {
+      "id": "housing-for-a-shrinking-population",
+      "theme": "housing-environment",
+      "title": {
+        "en": "Housing for fewer people?",
+        "ro": "Locuințe pentru mai puțini oameni?"
+      },
+      "question": {
+        "en": "Do places where deaths exceed births have more dwellings per inhabitant, or does that depend on the older share?",
+        "ro": "Localitățile unde decesele depășesc nașterile au mai multe locuințe pe locuitor sau depinde de ponderea vârstnicilor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "natural_change_per_1000"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-dwelling-stock-per-capita",
+          "indicatorId": "dwellings_stock_per_1000"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "How much of the link is left once the older share is held fixed.",
+        "ro": "Cât din legătură rămâne după ce ponderea vârstnicilor este fixată."
+      },
+      "caveats": [
+        {
+          "en": "Dwellings are counted whether or not anyone lives in them.",
+          "ro": "Locuințele sunt numărate indiferent dacă locuiește cineva în ele."
+        }
+      ]
+    },
+    {
+      "id": "farming-and-unemployment-county",
+      "theme": "people",
+      "title": {
+        "en": "Is farming the hidden unemployment?",
+        "ro": "Agricultura este șomajul ascuns?"
+      },
+      "question": {
+        "en": "Do counties with a larger share of employment in agriculture also have more unemployed people among the active population, and is that just county wealth?",
+        "ro": "Județele cu o pondere mai mare a ocupării în agricultură au mai mulți șomeri în populația activă și este doar vorba de bogăția județului?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-agriculture-shares-nuts3",
+          "indicatorId": "agriculture_employment_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "unemployed_share_of_active"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-gdp-nuts3",
+          "indicatorId": "gdp_per_inhabitant"
+        },
+        "period": "2021"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Compare the partial correlation with r, and the counties far from the line, such as Bucharest and Ilfov.",
+        "ro": "Comparați corelația parțială cu r și județele departe de linie, precum București și Ilfov."
+      },
+      "caveats": [
+        {
+          "en": "The census counts unemployed residents by a survey-like definition, not those registered at the employment agency.",
+          "ro": "Recensământul numără șomerii rezidenți după o definiție apropiată de anchetă, nu pe cei înregistrați la agenția pentru ocuparea forței de muncă."
+        }
+      ]
+    },
+    {
+      "id": "two-ways-to-count-unemployed",
+      "theme": "economy",
+      "title": {
+        "en": "Two ways to count the unemployed",
+        "ro": "Două moduri de a număra șomerii"
+      },
+      "question": {
+        "en": "Do the registered unemployment rate in December 2021 and the census share of unemployed in the active population rank the counties the same way?",
+        "ro": "Ierarhizează rata șomajului înregistrat din decembrie 2021 și ponderea șomerilor în populația activă la recensământ județele la fel?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-registered-unemployment",
+          "indicatorId": "unemployment_rate"
+        },
+        "period": "2021-12"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "unemployed_share_of_active"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-agriculture-shares-nuts3",
+          "indicatorId": "agriculture_employment_share"
+        },
+        "period": "2021"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "The counties where the two measures disagree, and what the third axis suggests about them.",
+        "ro": "Județele unde cele două măsuri nu se potrivesc și ce sugerează a treia axă despre ele."
+      },
+      "caveats": [
+        {
+          "en": "One counts people registered at the employment agency, the other people who answered the census; neither counts people working abroad.",
+          "ro": "Una numără persoanele înregistrate la agenția de ocupare, cealaltă pe cele care au răspuns la recensământ; niciuna nu numără pe cei care lucrează în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "pensioners-vs-over-65",
+      "theme": "two-sources",
+      "title": {
+        "en": "Pensioners and people over 65: where do they differ?",
+        "ro": "Pensionari și persoane peste 65 de ani: unde diferă?"
+      },
+      "question": {
+        "en": "In the 2021 census, does the share of pensioners match the share of people aged 65 and over, municipality by municipality?",
+        "ro": "În recensământul din 2021, ponderea pensionarilor se potrivește cu ponderea persoanelor de 65 de ani și peste, localitate cu localitate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "pensioners_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-census-age-shares",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2021"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the dashed line have the same share in both. Look at the places far above it (more pensioners than over-65s) and far below it, and at which counties they cluster in.",
+        "ro": "Localitățile de pe linia punctată au aceeași pondere în ambele. Uitați-vă la cele de deasupra liniei (mai mulți pensionari decât persoane peste 65 de ani) și de dedesubt și la județele în care se grupează."
+      },
+      "caveats": [
+        {
+          "en": "Both come from the same census but measure different things: pensioners are people receiving a pension at any age (early, disability or survivor pensions), over-65s are an age band.",
+          "ro": "Ambele provin din același recensământ, dar măsoară lucruri diferite: pensionarii sunt persoane care primesc o pensie la orice vârstă (anticipată, de invaliditate, de urmaș), cei peste 65 de ani sunt o grupă de vârstă."
+        },
+        {
+          "en": "Very small places move a lot with a few people.",
+          "ro": "Localitățile foarte mici se schimbă mult din cauza câtorva persoane."
+        }
+      ]
+    },
+    {
+      "id": "over-65-census-vs-domicile",
+      "theme": "two-sources",
+      "title": {
+        "en": "Share over 65: census or domicile records?",
+        "ro": "Ponderea peste 65 de ani: recensământ sau evidența domiciliilor?"
+      },
+      "question": {
+        "en": "Do the census (people actually living there) and the population register by domicile give the same share of people aged 65 and over?",
+        "ro": "Recensământul (persoane care locuiesc efectiv) și evidența populației după domiciliu dau aceeași pondere a persoanelor de 65 de ani și peste?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-age-shares",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2021"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the dashed line agree. Places far from it are where who lives there and who is registered there differ most; check whether they are small places or ones with a care home or a university.",
+        "ro": "Localitățile de pe linia punctată se potrivesc. Cele îndepărtate de ea sunt acolo unde diferă cel mai mult cine locuiește și cine are domiciliul; verificați dacă sunt localități mici sau cu cămin de bătrâni ori universitate."
+      },
+      "caveats": [
+        {
+          "en": "The census counts usual residents; the domicile series counts people registered there, including those living abroad.",
+          "ro": "Recensământul numără rezidenții obișnuiți; seria după domiciliu numără persoanele cu domiciliul acolo, inclusiv pe cele care locuiesc în străinătate."
+        },
+        {
+          "en": "The census date is 1 December 2021 and the domicile series is the 1 January 2021 snapshot.",
+          "ro": "Data recensământului este 1 decembrie 2021, iar seria după domiciliu este situația la 1 ianuarie 2021."
+        }
+      ]
+    },
+    {
+      "id": "living-area-census-vs-ins",
+      "theme": "two-sources",
+      "title": {
+        "en": "Living space per person: census or housing stock?",
+        "ro": "Suprafață locuibilă pe persoană: recensământ sau fond locativ?"
+      },
+      "question": {
+        "en": "Do the census and the INS housing stock give the same living floor area per person in 2021?",
+        "ro": "Recensământul și fondul locativ al INS dau aceeași suprafață locuibilă pe persoană în 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-housing-ratios",
+          "indicatorId": "living_area_per_resident"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-housing-space-ratios",
+          "indicatorId": "living_floor_area_m2_per_inhabitant"
+        },
+        "period": "2021"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places on the dashed line agree. Places above it have more living area per person in the housing stock than the census suggests; see whether they are suburbs or places with many empty or second homes.",
+        "ro": "Localitățile de pe linia punctată se potrivesc. Cele de deasupra au mai multă suprafață pe persoană în fondul locativ decât arată recensământul; vedeți dacă sunt suburbii sau localități cu multe locuințe goale ori secundare."
+      },
+      "caveats": [
+        {
+          "en": "The denominators differ: census residents against the INS population by domicile.",
+          "ro": "Numitorii diferă: rezidenții din recensământ față de populația după domiciliu a INS."
+        },
+        {
+          "en": "In places with many people living abroad the domicile denominator is larger.",
+          "ro": "În localitățile cu mulți oameni plecați în străinătate numitorul după domiciliu este mai mare."
+        }
+      ]
+    },
+    {
+      "id": "farmland-declared-vs-land-use",
+      "theme": "two-sources",
+      "title": {
+        "en": "Arable land and farmland declared for subsidies",
+        "ro": "Teren arabil și teren agricol declarat pentru subvenții"
+      },
+      "question": {
+        "en": "Do the share of arable land in the land registry and the share of the area declared in the farm subsidy agency's physical blocks agree?",
+        "ro": "Ponderea terenului arabil din registrul funciar și ponderea suprafeței declarate în blocurile fizice ale agenției de subvenții agricole se potrivesc?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-land-use-shares",
+          "indicatorId": "arable_land_share"
+        },
+        "period": "2014"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-apia-agricultural-share",
+          "indicatorId": "apia_blocks_share"
+        },
+        "period": "2025"
+      },
+      "line": "identity",
+      "level": "lau",
+      "lookFor": {
+        "en": "Places far from the line have much declared farmland without arable land in the register (or the reverse); look at the towns and the delta.",
+        "ro": "Localitățile îndepărtate de linie au mult teren agricol declarat fără teren arabil în registru (sau invers); uitați-vă la orașe și la deltă."
+      },
+      "caveats": [
+        {
+          "en": "The land-use shares are for 2014 and the declared blocks for 2025; pastures and meadows count in the blocks but not as arable land.",
+          "ro": "Ponderile pe categorii de folosință sunt din 2014, iar blocurile declarate din 2025; pășunile și fânețele contează în blocuri, dar nu ca teren arabil."
+        },
+        {
+          "en": "Blocks can cross administrative boundaries.",
+          "ro": "Blocurile pot traversa limitele administrative."
+        }
+      ]
+    },
+    {
+      "id": "enterprises-ins-vs-onrc-counties",
+      "theme": "two-sources",
+      "title": {
+        "en": "How many firms per 1,000 people: statistics office or trade register?",
+        "ro": "Câte firme la 1.000 de persoane: institutul de statistică sau registrul comerțului?"
+      },
+      "question": {
+        "en": "Do the INS count of active enterprises and the trade register's count of operating firms rank the counties the same way?",
+        "ro": "Numărul de întreprinderi active al INS și numărul de firme în funcțiune din registrul comerțului ordonează județele la fel?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-ins-business-per-1000",
+          "indicatorId": "enterprises_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        "period": "2026"
+      },
+      "line": "identity",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Look at how far apart the two scales are, and at which counties, such as the capital and its neighbour, are the furthest from the others.",
+        "ro": "Uitați-vă cât de departe sunt cele două scări și care județe, precum capitala și vecinul ei, sunt cele mai îndepărtate de celelalte."
+      },
+      "caveats": [
+        {
+          "en": "Different things: the register counts every firm with an active registration, including sole traders and firms with no staff; INS counts enterprises with activity in the year.",
+          "ro": "Lucruri diferite: registrul numără orice firmă cu înmatriculare activă, inclusiv persoane fizice autorizate și firme fără angajați; INS numără întreprinderile cu activitate în anul respectiv."
+        },
+        {
+          "en": "X is 2024 and Y is the 2026 register; seat is not where the work is done.",
+          "ro": "X este 2024, iar Y registrul din 2026; sediul nu este locul unde se lucrează."
+        }
+      ]
+    },
+    {
+      "id": "natural-change-two-series",
+      "theme": "two-sources",
+      "title": {
+        "en": "Natural change per 1,000: Eurostat or INS records?",
+        "ro": "Spor natural la 1.000 de locuitori: Eurostat sau evidențele INS?"
+      },
+      "question": {
+        "en": "Do the Eurostat natural change rate and the one Locatrix computes from INS births and deaths per 1,000 inhabitants by domicile agree in 2024?",
+        "ro": "Rata sporului natural de la Eurostat și cea calculată de Locatrix din nașterile și decesele INS la 1.000 de locuitori după domiciliu se potrivesc în 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-change-nuts3",
+          "indicatorId": "natural_change_rate"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "natural_change_per_1000"
+        },
+        "period": "2024"
+      },
+      "line": "identity",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Places on the dashed line agree. Look at which counties lie well off it and on which side.",
+        "ro": "Județele de pe linia punctată se potrivesc. Căutați județele aflate departe de ea și de ce parte."
+      },
+      "caveats": [
+        {
+          "en": "The denominators differ (population on 1 January in Eurostat, population by domicile in the INS-based series), which shifts counties with many people abroad.",
+          "ro": "Numitorii diferă (populația la 1 ianuarie la Eurostat, populația după domiciliu în seria bazată pe INS), ceea ce mută județele cu mulți oameni plecați în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "far-from-hospital-deaths-age-counties",
+      "theme": "health",
+      "title": {
+        "en": "Do counties farther from a hospital lose more people, once age is taken into account?",
+        "ro": "Pierd județele mai îndepărtate de spital mai mulți oameni, odată ținut cont de vârstă?"
+      },
+      "question": {
+        "en": "Compare the mean straight-line distance to the nearest hospital with deaths from all causes per 100,000 residents, and use the colour or depth for the share of people aged 75 and over.",
+        "ro": "Comparați distanța medie în linie dreaptă până la cel mai apropiat spital cu decesele din toate cauzele la 100.000 de locuitori și folosiți culoarea sau adâncimea pentru ponderea persoanelor de 75 de ani și peste."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-osm-health-distance",
+          "indicatorId": "hospital_distance_km"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-per-100k",
+          "indicatorId": "deaths_all_causes_per_100k"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-structure-nuts3",
+          "indicatorId": "share_aged_75_plus"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Look at counties with the same share of very old people and see whether the farther ones sit higher; compare Bucharest and Ilfov with the rest.",
+        "ro": "Priviți județele cu aceeași pondere de persoane foarte în vârstă și vedeți dacă cele mai îndepărtate stau mai sus; comparați București și Ilfov cu restul."
+      },
+      "caveats": [
+        {
+          "en": "Distance is measured in a straight line from mapped hospitals, not by road or travel time.",
+          "ro": "Distanța este măsurată în linie dreaptă față de spitalele cartografiate, nu pe drum sau în timp de parcurs."
+        },
+        {
+          "en": "Deaths are driven mostly by age; a county is a mix of places and says nothing about any person.",
+          "ro": "Decesele depind mai ales de vârstă; un județ este un amestec de localități și nu spune nimic despre vreo persoană."
+        }
+      ]
+    },
+    {
+      "id": "fires-and-baccalaureate-counties",
+      "theme": "education",
+      "title": {
+        "en": "Why do counties with many fire-brigade call-outs pass fewer baccalaureates?",
+        "ro": "De ce promovează mai puține bacalaureate județele cu multe intervenții ale pompierilor la incendii?"
+      },
+      "question": {
+        "en": "Compare fire interventions per 100,000 residents in 2025 with the baccalaureate pass rate of 2025; the third axis shows fire detections seen by satellite per 100 km².",
+        "ro": "Comparați intervențiile la incendii la 100.000 de locuitori în 2025 cu rata de promovare la bacalaureat din 2025; a treia axă arată detecțiile de incendii văzute din satelit la 100 km²."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-safety-rates",
+          "indicatorId": "fire_interventions_per_100k"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-baccalaureate",
+          "indicatorId": "bac_pass_rate"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-fire-detections-per-100km2",
+          "indicatorId": "fire_detections_modis_per_100km2"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the counties in the south and west with many call-outs also have the lowest pass rates, and whether the satellite count tells the same story.",
+        "ro": "Dacă județele din sud și vest cu multe intervenții au și cele mai mici rate de promovare și dacă numărătoarea din satelit spune aceeași poveste."
+      },
+      "caveats": [
+        {
+          "en": "Two county measures that move together do not mean one causes the other; both may reflect rural isolation.",
+          "ro": "Două măsuri județene care se mișcă împreună nu înseamnă că una o cauzează pe cealaltă; ambele pot reflecta izolarea rurală."
+        },
+        {
+          "en": "Two counties have no fire figures.",
+          "ro": "Pentru două județe lipsesc cifrele privind incendiile."
+        }
+      ]
+    },
+    {
+      "id": "injury-deaths-and-firms",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Do counties with fewer firms lose more people to injury and poisoning?",
+        "ro": "Pierd județele cu mai puține firme mai mulți oameni din cauza rănirilor și intoxicațiilor?"
+      },
+      "question": {
+        "en": "Compare operating firms per 1,000 inhabitants with deaths from injuries, poisoning and other external causes per 100,000 residents in 2025.",
+        "ro": "Comparați firmele active la 1.000 de locuitori cu decesele cauzate de leziuni, intoxicații și alte cauze externe la 100.000 de locuitori în 2025."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-onrc-firms-per-1000",
+          "indicatorId": "firms_operating_per_1000"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-per-100k",
+          "indicatorId": "deaths_external_per_100k"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Which counties sit far from the pattern, and whether road injuries or recorded assaults give a similar picture.",
+        "ro": "Care județe se află departe de tipar și dacă accidentele rutiere sau agresiunile înregistrate dau o imagine asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "External causes mix road crashes, suicides, poisonings and falls; the data does not separate them.",
+          "ro": "Cauzele externe amestecă accidentele rutiere, sinuciderile, intoxicațiile și căderile; datele nu le separă."
+        },
+        {
+          "en": "Firms are counted at their registered seat, which is not always where they work.",
+          "ro": "Firmele sunt numărate la sediul înregistrat, care nu este mereu locul unde lucrează."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "assault-and-domestic-violence-reports",
+      "theme": "safety-justice",
+      "title": {
+        "en": "Is it the same event counted twice: assaults and domestic-violence reports?",
+        "ro": "Este același eveniment numărat de două ori: agresiunile și sesizările de violență domestică?"
+      },
+      "question": {
+        "en": "Compare recorded assaults per 100,000 inhabitants with domestic-violence victims reported to the police per 100,000 in 2024.",
+        "ro": "Comparați agresiunile înregistrate la 100.000 de locuitori cu victimele violenței domestice raportate poliției la 100.000 în 2024."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domestic-violence-victims-county",
+          "indicatorId": "domestic_violence_victims_rate"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-offences-by-type-nuts3",
+          "indicatorId": "offences_assault_rate"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Which counties record many assaults but few domestic-violence reports, or the reverse.",
+        "ro": "Care județe înregistrează multe agresiuni, dar puține sesizări de violență domestică, sau invers."
+      },
+      "caveats": [
+        {
+          "en": "Domestic-violence cases may also be recorded as assaults, so part of the link is built in.",
+          "ro": "Cazurile de violență domestică pot fi înregistrate și ca agresiuni, deci o parte din legătură este încorporată."
+        },
+        {
+          "en": "Both figures depend on how readily people report and police record.",
+          "ro": "Ambele cifre depind de cât de ușor se reclamă și se înregistrează."
+        }
+      ]
+    },
+    {
+      "id": "two-crime-maps-theft-assault",
+      "theme": "safety-justice",
+      "title": {
+        "en": "Do thefts and assaults happen in the same counties?",
+        "ro": "Se întâmplă furturile și agresiunile în aceleași județe?"
+      },
+      "question": {
+        "en": "Compare recorded thefts with recorded assaults per 100,000 inhabitants in 2024, with the share of residents in the most densely built-up areas as a third axis.",
+        "ro": "Comparați furturile înregistrate cu agresiunile înregistrate la 100.000 de locuitori în 2024, cu ponderea locuitorilor din zonele cele mai dens construite ca a treia axă."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-offences-by-type-nuts3",
+          "indicatorId": "offences_theft_rate"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-offences-by-type-nuts3",
+          "indicatorId": "offences_assault_rate"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-grid-uat",
+          "indicatorId": "residents_in_cells_1500_share"
+        },
+        "period": "2021"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the high-theft counties are the high-assault ones; which counties lead on one and trail on the other.",
+        "ro": "Dacă județele cu multe furturi sunt cele cu multe agresiuni; care județe conduc la una și rămân în urmă la cealaltă."
+      },
+      "caveats": [
+        {
+          "en": "Recorded figures reflect reporting and police practice as well as events.",
+          "ro": "Cifrele înregistrate reflectă și practica de raportare și a poliției, nu doar evenimentele."
+        },
+        {
+          "en": "Counties are mixes of towns and villages.",
+          "ro": "Județele sunt amestecuri de orașe și sate."
+        }
+      ]
+    },
+    {
+      "id": "road-injuries-and-motorways",
+      "theme": "safety-justice",
+      "title": {
+        "en": "Does more motorway mean fewer road injuries?",
+        "ro": "Înseamnă mai multă autostradă mai puține accidente rutiere cu răniți?"
+      },
+      "question": {
+        "en": "Compare motorway and expressway length per 1,000 km² with road accidents with injuries per 100,000 residents in 2025.",
+        "ro": "Comparați lungimea autostrăzilor și drumurilor expres la 1.000 km² cu accidentele rutiere cu răniți la 100.000 de locuitori în 2025."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-road-programme-density",
+          "indicatorId": "motorway_expressway_km_per_1000km2"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-safety-rates",
+          "indicatorId": "road_accidents_injury_per_100k"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether any pattern shows at all; which counties stand out with many or few injuries.",
+        "ro": "Dacă apare vreun tipar; care județe ies în evidență cu multe sau puține accidente cu răniți."
+      },
+      "caveats": [
+        {
+          "en": "Accidents are counted per resident, not per kilometre driven, so busy transit counties look worse.",
+          "ro": "Accidentele sunt raportate la locuitor, nu la kilometrul parcurs, deci județele de tranzit aglomerate par mai rele."
+        },
+        {
+          "en": "Many counties have no motorway at all.",
+          "ro": "Multe județe nu au deloc autostradă."
+        }
+      ]
+    },
+    {
+      "id": "exam-grades-and-jobs",
+      "theme": "education",
+      "title": {
+        "en": "Do places with more people in work also get better exam grades?",
+        "ro": "Obțin note mai bune la examen localitățile cu mai multe persoane care muncesc?"
+      },
+      "question": {
+        "en": "Compare the share of residents in employment at the 2021 census with the mean final average at the 2026 national evaluation.",
+        "ro": "Comparați ponderea locuitorilor ocupați la recensământul din 2021 cu media finală la evaluarea națională din 2026."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-activity-rates",
+          "indicatorId": "employed_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether towns and villages in the same county differ; which places beat or miss what their jobs level suggests.",
+        "ro": "Dacă orașele și satele din același județ diferă; care localități depășesc sau nu ating ce sugerează nivelul de ocupare."
+      },
+      "caveats": [
+        {
+          "en": "The exam is counted where the school is, not where the pupil lives, and small places have few candidates.",
+          "ro": "Examenul este numărat unde se află școala, nu unde locuiește elevul, iar localitățile mici au puțini candidați."
+        },
+        {
+          "en": "Pupils from villages often sit the exam in a nearby town.",
+          "ro": "Elevii din sate dau adesea examenul într-un oraș apropiat."
+        }
+      ]
+    },
+    {
+      "id": "exam-grades-hospital-distance-density",
+      "theme": "education",
+      "title": {
+        "en": "Do remote places get lower exam grades, or is it only that they are small?",
+        "ro": "Au localitățile izolate note mai mici la examen sau doar sunt mici?"
+      },
+      "question": {
+        "en": "Compare the mean distance to the nearest hospital with the mean final average at the 2026 national evaluation, with population density as the third axis.",
+        "ro": "Comparați distanța medie până la cel mai apropiat spital cu media finală la evaluarea națională din 2026, cu densitatea populației ca a treia axă."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-osm-health-distance",
+          "indicatorId": "hospital_distance_km"
+        },
+        "period": "2026"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2026"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare places of the same density; check whether the far ones sit lower in most counties.",
+        "ro": "Comparați localități cu aceeași densitate; verificați dacă cele îndepărtate stau mai jos în majoritatea județelor."
+      },
+      "caveats": [
+        {
+          "en": "Distance to a hospital is a stand-in for remoteness, not a cause of exam results.",
+          "ro": "Distanța până la spital este un indicator al izolării, nu o cauză a rezultatelor la examen."
+        },
+        {
+          "en": "Only places with enough candidates are shown.",
+          "ro": "Sunt arătate doar localitățile cu suficienți candidați."
+        }
+      ]
+    },
+    {
+      "id": "exam-grades-and-spending-per-pupil",
+      "theme": "education",
+      "title": {
+        "en": "Does the town hall's spending per pupil show in exam grades?",
+        "ro": "Se vede cheltuiala primăriei pe elev în notele la examen?"
+      },
+      "question": {
+        "en": "Compare education spending per pupil from the local budget in 2025 with the mean final average at the 2026 national evaluation.",
+        "ro": "Comparați cheltuielile cu educația pe elev din bugetul local în 2025 cu media finală la evaluarea națională din 2026."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-education-per-pupil",
+          "indicatorId": "education_spend_per_pupil"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_mean_average"
+        },
+        "period": "2026"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the places that spend more are the ones with higher grades; which spend a lot yet score low.",
+        "ro": "Dacă localitățile care cheltuiesc mai mult sunt cele cu note mai mari; care cheltuiesc mult, dar au note mici."
+      },
+      "caveats": [
+        {
+          "en": "Local budgets pay for buildings and upkeep, not for teachers' pay or teaching quality.",
+          "ro": "Bugetele locale plătesc clădiri și întreținere, nu salariile profesorilor sau calitatea predării."
+        },
+        {
+          "en": "One investment can move the figure of a small place.",
+          "ro": "O singură investiție poate muta cifra unei localități mici."
+        }
+      ]
+    },
+    {
+      "id": "accredited-hospitals-and-deaths-age",
+      "theme": "health",
+      "title": {
+        "en": "Does 'share of hospitals accredited' say anything about deaths?",
+        "ro": "Spune „ponderea spitalelor acreditate” ceva despre decese?"
+      },
+      "question": {
+        "en": "Compare the share of hospitals accredited in 2025 with deaths from all causes per 100,000 residents, with the share of people aged 75 and over as the third axis.",
+        "ro": "Comparați ponderea spitalelor acreditate în 2025 cu decesele din toate cauzele la 100.000 de locuitori, cu ponderea persoanelor de 75 de ani și peste ca a treia axă."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-anmcs-accredited-share",
+          "indicatorId": "hospitals_accredited_share"
+        },
+        "period": "2025"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-per-100k",
+          "indicatorId": "deaths_all_causes_per_100k"
+        },
+        "period": "2025"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-structure-nuts3",
+          "indicatorId": "share_aged_75_plus"
+        },
+        "period": "2025"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether counties at 100 per cent accredited look any different from those at 70 per cent; open the hospital categories of a county that stands out.",
+        "ro": "Dacă județele cu 100 la sută acreditate arată altfel decât cele cu 70 la sută; deschideți categoriile de spitale ale unui județ care iese în evidență."
+      },
+      "caveats": [
+        {
+          "en": "A hospital counts as accredited in categories II, III and IV alike, from 'with recommendations' to 'with reduced confidence'.",
+          "ro": "Un spital se numără ca acreditat în categoriile II, III și IV deopotrivă, de la „cu recomandări” la „cu încredere redusă”."
+        },
+        {
+          "en": "Counties have between 2 and 87 hospitals with a category.",
+          "ro": "Județele au între 2 și 87 de spitale cu categorie."
+        }
+      ]
+    },
+    {
+      "id": "county-emigrants-and-turnout",
+      "theme": "civic",
+      "title": {
+        "en": "Do counties that lose people abroad vote less, or just count them?",
+        "ro": "Votează mai puțin județele care pierd oameni în străinătate sau doar îi numără?"
+      },
+      "question": {
+        "en": "Is parliamentary turnout in 2024 lower in the counties with more permanent emigrants per 1,000 inhabitants?",
+        "ro": "Este prezența la alegerile parlamentare din 2024 mai mică în județele cu mai mulți emigranți definitivi la 1.000 de locuitori?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "emigrants_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "How tightly the counties follow a line, and whether it was as tight in 2016 and 2020: switch both periods and compare.",
+        "ro": "Cât de strâns urmează județele o linie și dacă era la fel de strânsă în 2016 și 2020: schimbați ambele perioade și comparați."
+      },
+      "caveats": [
+        {
+          "en": "Turnout is computed on the electoral lists, which follow domicile and can still include people living abroad.",
+          "ro": "Prezența se calculează pe listele electorale, care urmează domiciliul și pot include încă oameni care trăiesc în străinătate."
+        },
+        {
+          "en": "Emigrants counted here are only those who declared a change of domicile abroad.",
+          "ro": "Emigranții numărați aici sunt doar cei care și-au declarat schimbarea domiciliului în străinătate."
+        }
+      ]
+    },
+    {
+      "id": "two-death-rates-two-populations",
+      "theme": "health",
+      "title": {
+        "en": "Two death rates for the same county: which population is the right one?",
+        "ro": "Două rate ale deceselor pentru același județ: care populație este cea corectă?"
+      },
+      "question": {
+        "en": "Do the deaths per 1,000 inhabitants and the deaths from all causes per 100,000 residents rank the counties the same way in 2024, and where do they part?",
+        "ro": "Ordonează decesele la 1.000 de locuitori și decesele din toate cauzele la 100.000 de rezidenți județele la fel în 2024 și unde se despart?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-vital-rates-uat",
+          "indicatorId": "deaths_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-per-100k",
+          "indicatorId": "deaths_all_causes_per_100k"
+        },
+        "period": "2024"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "The counties above the line and those below it; then open the map of the absent population share and compare.",
+        "ro": "Județele de deasupra liniei și cele de sub ea; apoi deschideți harta ponderii populației absente și comparați."
+      },
+      "caveats": [
+        {
+          "en": "One rate divides by the population by domicile, the other by the resident population; the deaths counted are the same kind.",
+          "ro": "O rată se împarte la populația după domiciliu, cealaltă la populația rezidentă; decesele numărate sunt de același fel."
+        }
+      ]
+    },
+    {
+      "id": "denser-communes-richer",
+      "theme": "economy",
+      "title": {
+        "en": "Are denser places richer per inhabitant?",
+        "ro": "Sunt locurile mai dens populate mai bogate pe locuitor?"
+      },
+      "question": {
+        "en": "Do municipalities with more inhabitants per km² in 2024 also raise more own revenue per inhabitant?",
+        "ro": "Localitățile cu mai mulți locuitori pe km² în 2024 strâng și mai multe venituri proprii pe locuitor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare r with the rank correlation: if they disagree, a few big towns pull one of them. Then pick a single county and look again.",
+        "ro": "Comparați r cu corelația rangurilor: dacă nu sunt de acord, câteva orașe mari o trag pe una dintre ele. Apoi alegeți un singur județ și priviți din nou."
+      },
+      "caveats": [
+        {
+          "en": "Own revenue includes the shares of income tax, which follow where employees live, not where they work.",
+          "ro": "Veniturile proprii includ cotele din impozitul pe venit, care urmează locul unde locuiesc salariații, nu unde lucrează."
+        }
+      ]
+    },
+    {
+      "id": "rooted-places-and-local-money",
+      "theme": "people",
+      "title": {
+        "en": "Do places where almost everyone was born there have less money?",
+        "ro": "Au mai puțini bani locurile în care aproape toți s-au născut acolo?"
+      },
+      "question": {
+        "en": "Is own revenue per inhabitant lower where a larger share of the 2021 residents were born in the same place?",
+        "ro": "Sunt veniturile proprii pe locuitor mai mici acolo unde o parte mai mare dintre rezidenții din 2021 s-au născut în același loc?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-census-2021-birthplace-shares",
+          "indicatorId": "born_here_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the pattern holds inside single counties, not only across the country; then try own revenue in a later year.",
+        "ro": "Dacă tiparul se păstrează în interiorul unui singur județ, nu doar la nivelul țării; apoi încercați veniturile proprii dintr-un an ulterior."
+      },
+      "caveats": [
+        {
+          "en": "Birthplace is from the 2021 census; it says nothing about when people moved.",
+          "ro": "Locul nașterii provine din recensământul din 2021; nu spune nimic despre momentul mutării."
+        }
+      ]
+    },
+    {
+      "id": "newcomers-and-local-schools",
+      "theme": "education",
+      "title": {
+        "en": "Do the children of newcomers go to school somewhere else?",
+        "ro": "Merg copiii noilor veniți la școală în altă parte?"
+      },
+      "question": {
+        "en": "Are there fewer pupils per school-age child in the places that receive more new residents per 1,000 inhabitants in 2024?",
+        "ro": "Sunt mai puțini elevi la un copil de vârstă școlară în locurile care primesc mai mulți locuitori noi la 1.000 de locuitori în 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "domicile_arrivals_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-pupils-per-school-age-child",
+          "indicatorId": "pupils_per_school_age_child"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The communes around large cities: where do they sit? Then compare with a county seat.",
+        "ro": "Comunele din jurul orașelor mari: unde se află? Apoi comparați cu reședința de județ."
+      },
+      "caveats": [
+        {
+          "en": "Pupils are counted where the school is, children where they live, so commuting moves the ratio.",
+          "ro": "Elevii sunt numărați acolo unde este școala, copiii acolo unde locuiesc, așa că naveta mișcă raportul."
+        }
+      ]
+    },
+    {
+      "id": "farm-counties-pensions-or-wealth-3d",
+      "theme": "economy",
+      "title": {
+        "en": "Farm counties, smaller pensions — or just poorer counties?",
+        "ro": "Județe agricole, pensii mai mici — sau doar județe mai sărace?"
+      },
+      "question": {
+        "en": "Is the average state pension lower where agriculture makes a bigger share of the economy, once GDP per inhabitant is taken into account?",
+        "ro": "Este pensia medie de asigurări sociale de stat mai mică acolo unde agricultura are o pondere mai mare în economie, odată ce se ține seama de PIB-ul pe locuitor?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-agriculture-shares-nuts3",
+          "indicatorId": "agriculture_gva_share"
+        },
+        "period": "2023"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-average-pension-county",
+          "indicatorId": "average_pension_state_insurance"
+        },
+        "period": "2023"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-gdp-nuts3",
+          "indicatorId": "gdp_per_inhabitant"
+        },
+        "period": "2023"
+      },
+      "level": "nuts3",
+      "lookFor": {
+        "en": "How much of r is left in the partial correlation once GDP is held constant; turn the chart to see pensions against GDP.",
+        "ro": "Cât din r rămâne în corelația parțială odată ce PIB-ul este ținut constant; rotiți graficul pentru a vedea pensiile în funcție de PIB."
+      },
+      "caveats": [
+        {
+          "en": "Pensions reflect the jobs people had decades ago, the economy shares reflect today.",
+          "ro": "Pensiile reflectă locurile de muncă de acum câteva decenii, ponderile din economie reflectă prezentul."
+        }
+      ]
+    },
+    {
+      "id": "headcount-or-density-state-money-3d",
+      "theme": "public-money",
+      "title": {
+        "en": "Headcount or density: what brings more state money per inhabitant?",
+        "ro": "Numărul de locuitori sau densitatea: ce aduce mai mulți bani de la stat pe locuitor?"
+      },
+      "question": {
+        "en": "Are transfers per inhabitant in 2024 higher in places with fewer inhabitants, in places with fewer inhabitants per km², or both?",
+        "ro": "Sunt transferurile pe locuitor din 2024 mai mari în locurile cu mai puțini locuitori, în cele cu mai puțini locuitori pe km² sau în ambele?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "transfers_per_capita"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2024"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Use a log scale for population; compare the partial correlation with r, then swap the population and density axes.",
+        "ro": "Folosiți o scară logaritmică pentru populație; comparați corelația parțială cu r, apoi schimbați între ele axele populației și densității."
+      },
+      "caveats": [
+        {
+          "en": "In very small communes one project moves the ratio a lot; look at the spread, not only at the line.",
+          "ro": "În comunele foarte mici, un singur proiect mișcă mult raportul; priviți împrăștierea, nu doar linia."
+        }
+      ]
+    },
+    {
+      "id": "residence-registrations-election-years-3d",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Do residence registrations jump before local elections?",
+        "ro": "Cresc înregistrările de reședință înaintea alegerilor locale?"
+      },
+      "question": {
+        "en": "In the 2024 local-election year, did municipalities that registered more new residents with a temporary residence also have a higher local turnout? Depth shows the year before the election.",
+        "ro": "În anul alegerilor locale din 2024, au avut localitățile care au înregistrat mai mulți noi locuitori cu reședință temporară și o prezență mai mare la vot? Adâncimea arată anul dinaintea alegerilor."
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-residence-migration-rates",
+          "indicatorId": "residence_arrivals_per_1000"
+        },
+        "period": "2024"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-local",
+          "indicatorId": "turnout"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-residence-migration-rates",
+          "indicatorId": "residence_arrivals_per_1000"
+        },
+        "period": "2023"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the places far right in 2024 were also far out in 2023, and which places sit above 100 per cent turnout; then switch X to 2022 or 2020.",
+        "ro": "Dacă localitățile din extrema dreaptă în 2024 erau la fel de departe și în 2023 și care localități depășesc 100 la sută prezență; apoi treceți X pe 2022 sau 2020."
+      },
+      "caveats": [
+        {
+          "en": "Places, not people: a registration says nothing about who voted or why. Turnout is computed by AEP against lists by domicile, so it can pass 100 per cent.",
+          "ro": "Locuri, nu oameni: o înregistrare nu spune nimic despre cine a votat sau de ce. Prezența este calculată de AEP față de listele după domiciliu, deci poate depăși 100 la sută."
+        },
+        {
+          "en": "Very small communes move a lot with a few dozen registrations.",
+          "ro": "Comunele foarte mici se mișcă mult cu câteva zeci de înregistrări."
+        }
+      ]
+    },
+    {
+      "id": "registers-grew-where-census-missed-people",
+      "theme": "hard-questions",
+      "title": {
+        "en": "Did the register grow where the census found people missing?",
+        "ro": "A crescut registrul acolo unde recensământul n-a găsit oamenii?"
+      },
+      "question": {
+        "en": "Did municipalities where the 2021 census found a large share of the registered population absent see their population by domicile grow between 2011 and 2021?",
+        "ro": "Au văzut localitățile în care recensământul din 2021 a găsit absentă o parte mare din populația înregistrată o creștere a populației după domiciliu între 2011 și 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        },
+        "period": "2021"
+      },
+      "yFrom": "2011",
+      "level": "lau",
+      "lookFor": {
+        "en": "Not the overall trend but the top-right corner: which places combine many absent people with a growing register, and in which counties they are. Y is a % change computed by Locatrix.",
+        "ro": "Nu tendința generală, ci colțul din dreapta sus: ce localități combină mulți absenți cu un registru în creștere și în ce județe sunt. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Population by domicile counts everyone registered at an address, including people living elsewhere or abroad. Every 'per inhabitant' value of these places uses it as its denominator.",
+          "ro": "Populația după domiciliu numără pe toți cei înregistrați la o adresă, inclusiv pe cei care locuiesc în altă parte sau în străinătate. Orice valoare „pe locuitor” a acestor localități o folosește ca numitor."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
+        }
+      ]
+    },
+    {
+      "id": "eu-town-halls-then-firm-jobs",
+      "theme": "public-money",
+      "title": {
+        "en": "EU projects at the town hall, then jobs in local firms?",
+        "ro": "Proiecte europene la primărie, apoi locuri de muncă în firmele locale?"
+      },
+      "question": {
+        "en": "Did municipalities that put a larger share of their 2016 spending into EU-funded projects see the firms seated there employ more people by 2024?",
+        "ro": "Au văzut localitățile care au pus o parte mai mare din cheltuielile din 2016 în proiecte cu fonduri europene firmele cu sediul acolo angajând mai mulți oameni până în 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-local-budget-spending-shares",
+          "indicatorId": "eu_projects_expenditure_share"
+        },
+        "period": "2016"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements",
+          "indicatorId": "mf_employees"
+        },
+        "period": "2024"
+      },
+      "yFrom": "2016",
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether any slope appears at all, and whether it changes if you move X to 2012 or 2019 or use the lag option. Y is a % change computed by Locatrix.",
+        "ro": "Dacă apare vreo pantă și dacă ea se schimbă când mutați X pe 2012 sau 2019 ori folosiți opțiunea de decalaj. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Only EU projects run through the town hall budget; grants paid straight to firms are not here.",
+          "ro": "Doar proiectele europene derulate prin bugetul primăriei; granturile plătite direct firmelor nu sunt aici."
+        },
+        {
+          "en": "Employees are counted where the firm has its seat, not where people work.",
+          "ro": "Angajații sunt numărați la sediul firmei, nu acolo unde lucrează oamenii."
+        }
+      ]
+    },
+    {
+      "id": "pandemic-working-counties-first-year",
+      "theme": "health",
+      "title": {
+        "en": "Did the first pandemic year hit the working counties harder?",
+        "ro": "A lovit primul an de pandemie mai tare județele cu mai mulți salariați?"
+      },
+      "question": {
+        "en": "Did counties with more employees per 1,000 inhabitants in 2019 see deaths rise more from 2019 to 2020?",
+        "ro": "Au văzut județele cu mai mulți salariați la 1.000 de locuitori în 2019 o creștere mai mare a deceselor din 2019 în 2020?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-employees-per-capita",
+          "indicatorId": "employees_per_1000"
+        },
+        "period": "2019"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-county",
+          "indicatorId": "deaths_all_causes"
+        },
+        "period": "2020"
+      },
+      "yFrom": "2019",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the line rises, which counties sit far from it, and what happens when you set Y to 2021 (the second wave). Y is a % change computed by Locatrix.",
+        "ro": "Dacă linia urcă, ce județe stau departe de ea și ce se întâmplă când puneți Y pe 2021 (al doilea val). Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "A one-year change in deaths also carries each county's own trend from before 2020.",
+          "ro": "O schimbare de un an a deceselor poartă și tendința proprie a fiecărui județ de dinainte de 2020."
+        }
+      ]
+    },
+    {
+      "id": "pandemic-older-counties-second-wave",
+      "theme": "health",
+      "title": {
+        "en": "Did older counties see deaths jump more in 2021?",
+        "ro": "Au crescut decesele mai mult în 2021 în județele mai îmbătrânite?"
+      },
+      "question": {
+        "en": "Did counties with a larger share aged 65 and over in 2019 see a bigger rise in deaths from 2019 to 2021?",
+        "ro": "Au avut județele cu o pondere mai mare a persoanelor de 65 de ani și peste în 2019 o creștere mai mare a deceselor din 2019 în 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2019"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-deaths-by-cause-county",
+          "indicatorId": "deaths_all_causes"
+        },
+        "period": "2021"
+      },
+      "yFrom": "2019",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether older counties stand out at all, and where Ilfov and the Moldovan counties sit. Y is a % change computed by Locatrix.",
+        "ro": "Dacă județele mai îmbătrânite ies în evidență și unde se află Ilfov și județele din Moldova. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Deaths are counted, not rated: a county whose population grows fast also sees its deaths grow.",
+          "ro": "Decesele sunt numărate, nu raportate la populație: un județ a cărui populație crește repede vede și decesele crescând."
+        }
+      ]
+    },
+    {
+      "id": "pandemic-dense-places-deaths-3d",
+      "theme": "health",
+      "title": {
+        "en": "Pandemic deaths: density or age?",
+        "ro": "Decesele din pandemie: densitate sau vârstă?"
+      },
+      "question": {
+        "en": "Did denser municipalities see deaths rise more from 2019 to 2021, once you also see how old they were?",
+        "ro": "Au crescut decesele mai mult din 2019 în 2021 în localitățile mai dense, dacă vedeți și cât de îmbătrânite erau?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2019"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-vital-events-uat",
+          "indicatorId": "deaths"
+        },
+        "period": "2021"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2019"
+      },
+      "yFrom": "2019",
+      "level": "lau",
+      "lookFor": {
+        "en": "Use the log axis for density; compare the partial r of density with Z held fixed. Y is a % change computed by Locatrix.",
+        "ro": "Folosiți axa logaritmică pentru densitate; comparați r parțial al densității cu Z ținut fix. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "In small communes a handful of deaths changes the % a lot; look at the big places first.",
+          "ro": "În comunele mici câteva decese schimbă mult procentul; priviți întâi localitățile mari."
+        }
+      ]
+    },
+    {
+      "id": "people-left-places-aged-faster",
+      "theme": "people",
+      "title": {
+        "en": "Did the places people left age faster?",
+        "ro": "Au îmbătrânit mai repede locurile părăsite?"
+      },
+      "question": {
+        "en": "Did municipalities with a lower net migration by domicile in 2015 see their share aged 65 and over grow more by 2025?",
+        "ro": "Au văzut localitățile cu un sold migratoriu după domiciliu mai mic în 2015 o creștere mai mare a ponderii persoanelor de 65 de ani și peste până în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "net_domicile_migration_per_1000"
+        },
+        "period": "2015"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        },
+        "period": "2025"
+      },
+      "yFrom": "2015",
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the line falls, and whether the paradox check shows the same sign in most counties. Y is a % change computed by Locatrix.",
+        "ro": "Dacă linia coboară și dacă verificarea de paradox arată același semn în majoritatea județelor. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "One year of migration stands in for a decade; migration of year t shows in the population of 1 January t+1.",
+          "ro": "Un an de migrație ține locul unui deceniu; migrația anului t se vede în populația de la 1 ianuarie t+1."
+        }
+      ]
+    },
+    {
+      "id": "emigration-counties-ageing",
+      "theme": "people",
+      "title": {
+        "en": "Did emigration counties age faster?",
+        "ro": "Au îmbătrânit mai repede județele de emigrare?"
+      },
+      "question": {
+        "en": "Did counties with more recorded permanent emigrants per 1,000 in 2015 see their ageing index rise more by 2025?",
+        "ro": "Au văzut județele cu mai mulți emigranți definitivi înregistrați la 1.000 de locuitori în 2015 o creștere mai mare a indicelui de îmbătrânire până în 2025?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-domicile-migration-rates",
+          "indicatorId": "emigrants_per_1000"
+        },
+        "period": "2015"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-ageing-index",
+          "indicatorId": "ageing_index"
+        },
+        "period": "2025"
+      },
+      "yFrom": "2015",
+      "level": "nuts3",
+      "lookFor": {
+        "en": "Whether the line rises and which counties age fast with few recorded emigrants. Y is a % change computed by Locatrix.",
+        "ro": "Dacă linia urcă și ce județe îmbătrânesc repede cu puțini emigranți înregistrați. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Only emigrants who gave up their domicile are recorded: a small part of those who left.",
+          "ro": "Sunt înregistrați doar emigranții care și-au schimbat domiciliul în străinătate: o mică parte din cei plecați."
+        }
+      ]
+    },
+    {
+      "id": "firm-jobs-spread-out-3d",
+      "theme": "economy",
+      "title": {
+        "en": "Are firm jobs spreading out?",
+        "ro": "Se răspândesc locurile de muncă din firme?"
+      },
+      "question": {
+        "en": "Did the number of employees of firms seated in a municipality grow more from 2014 to 2024 where there were fewer of them per 1,000 inhabitants in 2014, whatever the density?",
+        "ro": "A crescut numărul angajaților firmelor cu sediul într-o localitate mai mult din 2014 în 2024 acolo unde erau mai puțini la 1.000 de locuitori în 2014, indiferent de densitate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-mf-statements-ratios",
+          "indicatorId": "mf_employees_per_1000"
+        },
+        "period": "2014"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-mf-statements",
+          "indicatorId": "mf_employees"
+        },
+        "period": "2024"
+      },
+      "z": {
+        "ref": {
+          "datasetId": "ro-population-density",
+          "indicatorId": "population_density"
+        },
+        "period": "2014"
+      },
+      "yFrom": "2014",
+      "level": "lau",
+      "lookFor": {
+        "en": "Use log axes; see whether the slope survives with density held fixed and in how many counties it keeps its sign. Y is a % change computed by Locatrix.",
+        "ro": "Folosiți axe logaritmice; vedeți dacă panta rezistă cu densitatea ținută fixă și în câte județe își păstrează semnul. Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Employees are counted at the firm's seat, not where they work; a move of one firm's seat moves the whole count.",
+          "ro": "Angajații sunt numărați la sediul firmei, nu unde lucrează; mutarea sediului unei firme mută tot numărul."
+        },
+        {
+          "en": "Places that start very low tend to grow faster in % simply because they start low.",
+          "ro": "Locurile care pornesc de foarte jos tind să crească mai mult în % doar pentru că pornesc de jos."
+        }
+      ]
+    },
+    {
+      "id": "leaving-places-more-money-per-head",
+      "theme": "public-money",
+      "title": {
+        "en": "More own money per head where people leave?",
+        "ro": "Mai mulți bani proprii pe cap de locuitor acolo de unde pleacă oamenii?"
+      },
+      "question": {
+        "en": "Did municipalities with a lower net migration by domicile in 2019 see their own revenue per inhabitant grow more from 2014 to 2024?",
+        "ro": "Au văzut localitățile cu un sold migratoriu după domiciliu mai mic în 2019 o creștere mai mare a veniturilor proprii pe locuitor din 2014 în 2024?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-population-change-rates",
+          "indicatorId": "net_domicile_migration_per_1000"
+        },
+        "period": "2019"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        },
+        "period": "2024"
+      },
+      "yFrom": "2014",
+      "level": "lau",
+      "lookFor": {
+        "en": "Compare with Y set to own revenue in lei (not per inhabitant): does the slope keep its direction? Y is a % change computed by Locatrix.",
+        "ro": "Comparați cu Y pus pe veniturile proprii în lei (nu pe locuitor): își păstrează panta direcția? Y este o schimbare în % calculată de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "Own revenue includes shares of income tax whose rules changed in these years.",
+          "ro": "Veniturile proprii includ cote din impozitul pe venit ale căror reguli s-au schimbat în acești ani."
+        }
+      ]
+    },
+    {
+      "id": "civic-ballot-refusal-2019",
+      "theme": "civic",
+      "title": {
+        "en": "Took the European ballot but not the referendum one",
+        "ro": "Au luat buletinul european, dar nu și pe cel de la referendum"
+      },
+      "question": {
+        "en": "On 26 May 2019 both ballots were handed out on the same day: where was the gap between European turnout and referendum turnout largest, and does it go with the share of people counted as away at the 2021 census?",
+        "ro": "La 26 mai 2019 ambele buletine au fost date în aceeași zi: unde a fost cea mai mare diferență între prezența la europarlamentare și cea la referendum și merge ea cu ponderea persoanelor numărate ca plecate la recensământul din 2021?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-turnout-european",
+          "indicatorId": "turnout"
+        },
+        "period": "2019",
+        "combine": {
+          "op": "minus",
+          "with": {
+            "datasetId": "ro-turnout-referendum",
+            "indicatorId": "turnout"
+          },
+          "period": "2019"
+        }
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The places at the far right of the computed axis, and whether they sit in a few counties; X is the European turnout minus the referendum turnout, computed by Locatrix in percentage points.",
+        "ro": "Localitățile din dreapta extremă a axei calculate și dacă se află în câteva județe; X este prezența la europarlamentare minus prezența la referendum, calculată de Locatrix în puncte procentuale."
+      },
+      "caveats": [
+        {
+          "en": "Turnout counts voters over the permanent lists, which include people living abroad; a very high gap can come from places where the lists are long and few take a ballot at all.",
+          "ro": "Prezența numără alegătorii față de listele permanente, care îi cuprind și pe cei din străinătate; o diferență foarte mare poate veni din localități cu liste lungi, unde puțini iau vreun buletin."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about how any person voted or why.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre cum a votat o persoană sau de ce."
+        }
+      ]
+    },
+    {
+      "id": "hard-lists-per-resident-where-many-are-away",
+      "theme": "hard-questions",
+      "title": {
+        "en": "How many names on the list for each resident?",
+        "ro": "Câte nume pe listă pentru fiecare locuitor?"
+      },
+      "question": {
+        "en": "Is the number of voters on the 2024 permanent lists per resident counted in 2021 higher in municipalities where more of the people with a domicile there were counted as away?",
+        "ro": "Este numărul alegătorilor de pe listele permanente din 2024 pe locuitor numărat în 2021 mai mare în localitățile în care mai multe dintre persoanele cu domiciliul acolo au fost numărate ca plecate?"
+      },
+      "x": {
+        "ref": {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        },
+        "period": "2021"
+      },
+      "y": {
+        "ref": {
+          "datasetId": "ro-turnout-parliamentary",
+          "indicatorId": "registered"
+        },
+        "period": "2024",
+        "combine": {
+          "op": "over",
+          "with": {
+            "datasetId": "ro-census-2021-uat",
+            "indicatorId": "resident_population"
+          },
+          "period": "2021"
+        }
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Use the residual map for the places far above the trend; Y is voters registered divided by census residents, computed by Locatrix.",
+        "ro": "Folosiți harta reziduurilor pentru localitățile mult deasupra tendinței; Y este numărul alegătorilor înscriși împărțit la locuitorii de la recensământ, calculat de Locatrix."
+      },
+      "caveats": [
+        {
+          "en": "The lists count adults by domicile, including people who live abroad; the census counts residents of all ages, in another year and in another way.",
+          "ro": "Listele numără adulți după domiciliu, inclusiv pe cei care locuiesc în străinătate; recensământul numără locuitori de toate vârstele, în alt an și în alt fel."
+        },
+        {
+          "en": "Places, not people: a pattern across places says nothing about any person who lives in them.",
+          "ro": "Locuri, nu persoane: o regularitate între locuri nu spune nimic despre vreo persoană care locuiește în ele."
         }
       ]
     }

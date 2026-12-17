@@ -6,7 +6,7 @@ import { SourceInfo } from '../../../interfaces/catalog';
  * A source's publisher logo or icon, next to its name (ADR-0085): it only marks whose the source is, so it is
  * decorative (empty alt) and the name beside it stays the text. `logo` shows the logo, or else the icon; `icon` only
  * the icon (16 px). A logo drawn light on transparency
- * (`logoLight`) gets a thin dark contour on light pages and none on dark ones. Nothing is drawn when the source has
+ * (`logoLight`) sits on a dark plate on light pages and plain on dark ones. Nothing is drawn when the source has
  * no image or none of its files loads (a logo that fails gives way to the icon).
  */
 @Component({

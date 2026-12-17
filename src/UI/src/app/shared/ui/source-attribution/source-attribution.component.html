@@ -1,5 +1,7 @@
 @for (s of sources(); track s.id) {
   <span>
+    <!-- The space after the icon separates it from the credit; without an icon it falls at the line's start. -->
+    <lx-source-logo kind="icon" [source]="s" />
     {{ s.attribution }} ·
     <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
   </span>

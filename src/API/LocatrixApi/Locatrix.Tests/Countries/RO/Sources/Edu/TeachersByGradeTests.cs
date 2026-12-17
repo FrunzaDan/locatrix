@@ -106,6 +106,23 @@ public class TeachersByGradeTests
         Assert.Contains(context.Issues.Issues, i => i.Code == IssueCodes.GeoUnmatched && i.Message.Contains("'XX'", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void Names_a_county_whose_teachers_jump_from_one_school_year_to_the_next()
+    {
+        // Dolj's teachers: 6,166 (2024–2025) → 4,296 (2025–2026), ×1.44; Iași 8,848 → 7,434 (×1.19) passes.
+        var issues = new IssueLog();
+        Locatrix.BusinessLogic.Core.Specs.SpecChecks.Run(new TeachersByGradeBuilder().Checks,
+            [
+                new("teachers", "RO121", "2024-2025", 6166), new("teachers", "RO121", "2025-2026", 4296),
+                new("teachers", "RO321", "2024-2025", 8848), new("teachers", "RO321", "2025-2026", 7434),
+            ],
+            CountyFixtures.Context().Geography, issues);
+
+        var issue = Assert.Single(issues.Issues);
+        Assert.Equal(Locatrix.BusinessLogic.Core.Specs.SpecChecks.StepCode, issue.Code);
+        Assert.Contains("RO121 2024-2025→2025-2026 (6166 → 4296, ×1.44)", issue.Message, StringComparison.Ordinal);
+    }
+
     private static List<Locatrix.Domain.Observations.Observation> Read(string table, string period, BuildContext context) =>
         TeachersByGradeBuilder.ReadTable(CountyFixtures.Rows(table), period, context);
 }

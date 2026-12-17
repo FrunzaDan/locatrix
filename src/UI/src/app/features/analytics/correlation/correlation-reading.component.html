@@ -42,6 +42,39 @@
       </ul>
     </section>
   }
+  @if (!is3d() && evidence(); as ev) {
+    <section class="evidence-block" aria-labelledby="correlation-evidence-heading">
+      <h3 id="correlation-evidence-heading">
+        <lx-icon class="lx-head-icon" name="fact_check" /><ng-container
+          i18n="
+            Heading of the evidence ladder under the reading of the 2D correlation
+            chart@@evidence.reading.heading"
+        >
+          How sure is this pattern?
+        </ng-container>
+      </h3>
+      <p
+        class="evidence-intro lx-muted"
+        i18n="Under the heading of the evidence ladder@@evidence.reading.intro"
+      >
+        Each check below is computed from the published values of these places; the grade follows
+        from the checks by fixed rules. It says how sure the pattern between places is, not what
+        causes it or what it means for the people living there.
+      </p>
+      @if (ev.noRelations) {
+        <p class="lx-muted" i18n="When a level has no relations file@@evidence.reading.noRelations">
+          The controls, the shared-population and the registered-population checks need the
+          relations file of this level, which this build did not publish.
+        </p>
+      }
+      <lx-evidence-ladder
+        [evidence]="ev.evidence"
+        [xName]="ev.xName"
+        [yName]="ev.yName"
+        [controlNames]="ev.controlNames"
+      />
+    </section>
+  }
   @if (lagTable().length > 0) {
     <section class="lag-block" aria-labelledby="correlation-lag-heading">
       <h3 id="correlation-lag-heading">

@@ -22,6 +22,12 @@ import {
   matrixParams,
   parseMatrix,
 } from './correlation/matrix/matrix-url-state';
+import {
+  parseRelations,
+  RelationsQuery,
+  relationsParams,
+  RelationsUrlState,
+} from './relations-url-state';
 
 /**
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
@@ -32,7 +38,9 @@ import {
  * Correlation options (both tabs unless said): `xfrom`/`yfrom` (`zfrom` on the 3D tab) = the earlier period of a % change
  * computed in the browser (ADR-0030), the axis's own period being the later one; `logx=1`/`logy=1` (`logz=1` on 3D) =
  * a log axis; 2D only: `lag=<k>` = Y's period is X's plus k years, and `size=1` = dot size by population. A tab passes
- * the other tab's options through unchanged.
+ * the other tab's options through unchanged. Relations wave (ADR-0092): an axis computed from its indicator A and a
+ * second one B, `xop=minus|over|share&xwith=<dataset>/<indicator>&xwithperiod=<period>` (and `y…`, `z…`; the period
+ * left out while it is B's default, A's period or the nearest).
  * Both tabs' parameters stay in the URL, so switching tabs (or sharing a link) restores each one. No `places`
  * means the default (the country); an empty `places=` means the user removed every place.
  * Wave 20b: the correlation matrix, a view of the Correlation (2D) tab (`cview=matrix` and `m…` keys,
@@ -41,6 +49,7 @@ import {
  * Wave 20b: the Gaps tab (`gap…` keys, `gaps-url-state.ts`).
  * Analytics wave (2026-12-11c): the Clusters tab (`cl…` keys, `clusters-url-state.ts`, ADR-0086) and the Stand-outs tab
  * (`so…` keys, `standouts-url-state.ts`, ADR-0087).
+ * Relations wave (2026-12-17): the Relations tab (`r…` keys, `relations-url-state.ts`, ADR-0090).
  */
 export const ANALYTICS_TABS = [
   'compare',
@@ -51,6 +60,7 @@ export const ANALYTICS_TABS = [
   'gaps',
   'clusters',
   'standouts',
+  'relations',
 ] as const;
 export type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 export const DEFAULT_TAB: AnalyticsTab = 'compare';
@@ -91,6 +101,16 @@ export interface CorrelationOptions {
   readonly logZ: boolean;
   /** Dot size by population (2D only). */
   readonly size: boolean;
+  /** Each axis's computed value (ADR-0092): the operation (`minus`, `over`, `share`), B and B's period; null: none. */
+  readonly xOp: string | null;
+  readonly xWith: string | null;
+  readonly xWithPeriod: string | null;
+  readonly yOp: string | null;
+  readonly yWith: string | null;
+  readonly yWithPeriod: string | null;
+  readonly zOp: string | null;
+  readonly zWith: string | null;
+  readonly zWithPeriod: string | null;
 }
 
 /** Everything a correlation tab keeps in the URL. */
@@ -106,7 +126,14 @@ export interface PanelUrlReport<T> {
 
 /** Raw query parameters as bound to the page inputs (absent → undefined). */
 export interface AnalyticsQuery
-  extends GroupsQuery, LinksQuery, MatrixQuery, GapsQuery, ClustersQuery, StandoutsQuery {
+  extends
+    GroupsQuery,
+    LinksQuery,
+    MatrixQuery,
+    GapsQuery,
+    ClustersQuery,
+    StandoutsQuery,
+    RelationsQuery {
   readonly tab?: string;
   readonly indicator?: string;
   readonly places?: string;
@@ -125,6 +152,15 @@ export interface AnalyticsQuery
   readonly logy?: string;
   readonly logz?: string;
   readonly size?: string;
+  readonly xop?: string;
+  readonly xwith?: string;
+  readonly xwithperiod?: string;
+  readonly yop?: string;
+  readonly ywith?: string;
+  readonly ywithperiod?: string;
+  readonly zop?: string;
+  readonly zwith?: string;
+  readonly zwithperiod?: string;
 }
 
 export { ON };
@@ -187,6 +223,15 @@ export function parseCorrelation(query: AnalyticsQuery): CorrelationView {
     logY: query.logy === ON,
     logZ: query.logz === ON,
     size: query.size === ON,
+    xOp: query.xop || null,
+    xWith: query.xwith || null,
+    xWithPeriod: query.xwithperiod || null,
+    yOp: query.yop || null,
+    yWith: query.ywith || null,
+    yWithPeriod: query.ywithperiod || null,
+    zOp: query.zop || null,
+    zWith: query.zwith || null,
+    zWithPeriod: query.zwithperiod || null,
   };
 }
 
@@ -201,8 +246,10 @@ export function toQueryParams(
   gaps: GapsUrlState = parseGaps({}),
   clusters: ClustersUrlState = parseClusters({}),
   standouts: StandoutsUrlState = parseStandouts({}),
+  relations: RelationsUrlState = parseRelations({}),
 ): Record<keyof AnalyticsQuery, string | null> {
   return {
+    ...relationsParams(relations),
     ...clustersParams(clusters),
     ...standoutsParams(standouts),
     ...matrixParams(matrix),
@@ -227,6 +274,15 @@ export function toQueryParams(
     logy: correlation.logY ? ON : null,
     logz: correlation.logZ ? ON : null,
     size: correlation.size ? ON : null,
+    xop: correlation.xOp,
+    xwith: correlation.xOp ? correlation.xWith : null,
+    xwithperiod: correlation.xOp ? correlation.xWithPeriod : null,
+    yop: correlation.yOp,
+    ywith: correlation.yOp ? correlation.yWith : null,
+    ywithperiod: correlation.yOp ? correlation.yWithPeriod : null,
+    zop: correlation.zOp,
+    zwith: correlation.zOp ? correlation.zWith : null,
+    zwithperiod: correlation.zOp ? correlation.zWithPeriod : null,
   };
 }
 

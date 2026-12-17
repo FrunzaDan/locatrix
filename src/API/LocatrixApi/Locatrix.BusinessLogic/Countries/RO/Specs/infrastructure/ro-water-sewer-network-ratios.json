@@ -132,6 +132,13 @@
     "coverage": [
       { "level": "country", "atLeast": 1 },
       { "level": "nuts3", "atLeast": 42 }
+    ],
+    "range": [
+      { "indicators": ["sewer_to_water_network_pct"], "min": 0, "max": 100, "severity": "info" },
+      { "indicators": ["sewer_to_water_network_pct"], "min": 0, "max": 500 }
+    ],
+    "comments": [
+      "range: rain-water sewers count, so a sewer network longer than the water network can be real (info above 100 %: 301 UATs in 2025); five times longer is a typing error or another perimeter (warning above 500 %: Lupac RO_53167 3,025 % in 2025, RO_102213 5,900 % in 1994–1998). Research 2026-12-17, land.md §5."
     ]
   }
 }

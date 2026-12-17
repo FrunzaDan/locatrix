@@ -1,0 +1,911 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "relations" area (ADR-0026, ai_docs/i18n.md): ids start with "relations.". Wave 2026-12-17. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="relations.analytics.tabRelations">
+      <notes>
+        <note category="description">Analytics tab that sets any indicator against every other one, or an outcome against several at once (ADR-0090)</note>
+      </notes>
+      <segment>
+        <source>Relations</source>
+        <target>Relații</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.lede">
+      <notes>
+        <note category="description">Lede of Explain…</note>
+      </notes>
+      <segment>
+        <source> Choose an outcome and up to <ph id="0" equiv="INTERPOLATION" disp="{{ max }}"/> indicators. Each one&apos;s partial ρ says whether it keeps a link with the outcome when the others are held equal.
+</source>
+        <target>Alegeți un rezultat și până la <ph id="0" equiv="INTERPOLATION" disp="{{ max }}"/> indicatori. ρ parțial al fiecăruia arată dacă păstrează o legătură cu rezultatul când ceilalți sunt ținuți egali.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.yPicker">
+      <notes>
+        <note category="description">Label of the outcome picker of Explain…</note>
+      </notes>
+      <segment>
+        <source>Outcome (Y)</source>
+        <target>Rezultat (Y)</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.add">
+      <notes>
+        <note category="description">Label of the picker that adds an indicator to Explain…</note>
+      </notes>
+      <segment>
+        <source>Add an indicator</source>
+        <target>Adăugați un indicator</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.controls">
+      <notes>
+        <note category="description">Checkbox of Explain…: hold the level&apos;s controls (size, wealth, age) in every
+        model</note>
+      </notes>
+      <segment>
+        <source>Hold size, wealth and age too</source>
+        <target>Țineți egale și mărimea, averea și vârsta</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.within">
+      <notes>
+        <note category="description">Checkbox of Explain…: compare ranks only inside each parent place</note>
+      </notes>
+      <segment>
+        <source>Compare inside each parent place</source>
+        <target>Comparați în interiorul fiecărui loc părinte</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.none">
+      <notes>
+        <note category="description">Shown when Explain… has no outcome or no indicator</note>
+      </notes>
+      <segment>
+        <source>Choose an outcome and at least one indicator.</source>
+        <target>Alegeți un rezultat și cel puțin un indicator.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.title">
+      <notes>
+        <note category="description">Title of the Explain… table; NAME is the outcome</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ yName() }}"/> against several indicators at once</source>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ yName() }}"/> față de mai mulți indicatori deodată</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colIndicator">
+      <notes>
+        <note category="description">Column of Explain…: the indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colRho">
+      <notes>
+        <note category="description">Column of Explain…: rho with the outcome alone</note>
+      </notes>
+      <segment>
+        <source> ρ alone </source>
+        <target>ρ singur</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colPartial">
+      <notes>
+        <note category="description">Column of Explain…: partial rho holding the others</note>
+      </notes>
+      <segment>
+        <source> Partial ρ, others held equal </source>
+        <target>ρ parțial, ceilalți ținuți egali</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colVerdict">
+      <notes>
+        <note category="description">Column of Explain…: what the partial rho says</note>
+      </notes>
+      <segment>
+        <source> Reading </source>
+        <target>Citire</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colStep">
+      <notes>
+        <note category="description">Column of Explain…: R squared once the indicator is added in the order
+                listed</note>
+      </notes>
+      <segment>
+        <source> R² after adding </source>
+        <target>R² după adăugare</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.colDrop">
+      <notes>
+        <note category="description">Column of Explain…: how much R squared falls when the indicator is
+                removed</note>
+      </notes>
+      <segment>
+        <source> R² lost without it </source>
+        <target>R² pierdut fără el</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colActions">
+      <segment>
+        <source>Actions</source>
+        <target>Acțiuni</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.open2d">
+      <notes>
+        <note category="description">Link of Explain… that opens an indicator against the outcome in the 2D
+                      correlation tab</note>
+      </notes>
+      <segment>
+        <source>Open in 2D</source>
+        <target>Deschide în 2D</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.csv">
+      <notes>
+        <note category="description">Button that downloads Explain… as CSV</note>
+      </notes>
+      <segment>
+        <source>CSV of the table</source>
+        <target>CSV cu tabelul</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.sources">
+      <segment>
+        <source>Sources:</source>
+        <target>Surse:</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.remove">
+      <notes>
+        <note category="description">Accessible name of the button that removes an indicator from Explain…; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source>Remove <ph id="0" equiv="name" disp="name"/></source>
+        <target>Eliminați <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.tooFew">
+      <notes>
+        <note category="description">Notice of Explain…, too few places have every value</note>
+      </notes>
+      <segment>
+        <source>Only <ph id="0" equiv="n" disp="n"/> places have every value; a model needs at least 30.</source>
+        <target>Doar <ph id="0" equiv="n" disp="n"/> locuri au toate valorile; un model are nevoie de cel puțin 30.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.constant">
+      <notes>
+        <note category="description">Notice of Explain…, an indicator does not vary over the places used</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="names" disp="names"/> does not vary over these places; remove it.</source>
+        <target><ph id="0" equiv="names" disp="names"/> nu variază în aceste locuri; eliminați-l.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.collinear">
+      <notes>
+        <note category="description">Notice of Explain…, an indicator repeats the ones before it (collinear)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="names" disp="names"/> repeats the indicators before it (the others already account for it); remove it or pick another.</source>
+        <target><ph id="0" equiv="names" disp="names"/> repetă indicatorii dinaintea lui (ceilalți îl explică deja); eliminați-l sau alegeți altul.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.summary">
+      <notes>
+        <note category="description">Summary line of Explain…; N places, R2 the share of the outcome&apos;s rank variation the indicators account for together</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> places with every value · R² of all together <ph id="1" equiv="r2" disp="r2"/></source>
+        <target><ph id="0" equiv="n" disp="n"/> locuri cu toate valorile · R² al tuturor împreună <ph id="1" equiv="r2" disp="r2"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.base">
+      <notes>
+        <note category="description">Line of Explain…, the controls held in every model and the R² they give alone</note>
+      </notes>
+      <segment>
+        <source>Held in every model: <ph id="0" equiv="controls" disp="controls"/> (R² alone <ph id="1" equiv="r2" disp="r2"/>)</source>
+        <target>Ținute egale în fiecare model: <ph id="0" equiv="controls" disp="controls"/> (R² singure <ph id="1" equiv="r2" disp="r2"/>)</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.imageTitle">
+      <notes>
+        <note category="description">Title under a downloaded image of Explain…; NAME is the outcome, LEVEL a level such as county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> set against several indicators at once, by <ph id="1" equiv="level" disp="level"/></source>
+        <target><ph id="0" equiv="indicator" disp="name"/> față de mai mulți indicatori deodată, pe <ph id="1" equiv="level" disp="level"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.csv.what">
+      <notes>
+        <note category="description">CSV note of Explain…, what the table holds</note>
+      </notes>
+      <segment>
+        <source>Outcome <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) per <ph id="4" equiv="level" disp="levelName"/>: least squares of its percentile rank on the ranks of the indicators listed, over the places with every value; rho_alone is each one&apos;s ρ with the outcome; partial_rho holds all the others; verdict keeps (at least 0.1), turns (at least 0.1, the other sign than alone) or loses (under 0.1); r2_after_adding in the order listed; r2_drop_when_removed is how much R² falls without it.</source>
+        <target>Rezultatul <ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="ySide.datasetId"/>/<ph id="2" equiv="id" disp="ySide.indicatorId"/>, <ph id="3" equiv="period" disp="ySide.period"/>) pe <ph id="4" equiv="level" disp="levelName"/>: cele mai mici pătrate ale rangului său procentual pe rangurile indicatorilor listați, în locurile cu toate valorile; rho_alone este ρ al fiecăruia cu rezultatul; partial_rho îi ține egali pe toți ceilalți; verdict keeps (cel puțin 0,1), turns (cel puțin 0,1, cu alt semn decât singur) sau loses (sub 0,1); r2_after_adding în ordinea listată; r2_drop_when_removed este cât scade R² fără el.</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.csv.within">
+      <notes>
+        <note category="description">CSV note of Explain…, ranks demeaned within parent places</note>
+      </notes>
+      <segment>
+        <source>Ranks compared inside each parent place (each place&apos;s rank minus its parent&apos;s mean).</source>
+        <target>Ranguri comparate în interiorul fiecărui loc părinte (rangul fiecărui loc minus media părintelui său).</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.heading">
+      <notes>
+        <note category="description">Heading of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Relations between indicators</source>
+        <target>Relații între indicatori</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.lede">
+      <notes>
+        <note category="description">Lede of the Relations tab</note>
+      </notes>
+      <segment>
+        <source> Set any indicator against every other one published for the same places, or an outcome against several at once. Each pattern is weighed by the same checks. </source>
+        <target>Puneți orice indicator față de toți ceilalți publicați pentru aceleași locuri, sau un rezultat față de mai mulți deodată. Fiecare tipar este cântărit prin aceleași verificări.</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.modes">
+      <notes>
+        <note category="description">Accessible name of the mode buttons of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Mode</source>
+        <target>Mod</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.modeWith">
+      <notes>
+        <note category="description">Mode of the Relations tab: one indicator against every other</note>
+      </notes>
+      <segment>
+        <source>What goes with…</source>
+        <target>Ce merge cu…</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.modeExplain">
+      <notes>
+        <note category="description">Mode of the Relations tab: an outcome against several indicators at
+            once</note>
+      </notes>
+      <segment>
+        <source>Explain…</source>
+        <target>Explicați…</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.level">
+      <notes>
+        <note category="description">Label of the level select of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Places</source>
+        <target>Locuri</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.none">
+      <notes>
+        <note category="description">Shown when the build published no relations file for the level</note>
+      </notes>
+      <segment>
+        <source>No relations were computed for these places in this build.</source>
+        <target>Nu s-au calculat relații pentru aceste locuri în această versiune.</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.loading">
+      <notes>
+        <note category="description">Shown while the relations file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the values of every indicator…</source>
+        <target>Se încarcă valorile tuturor indicatorilor…</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.indicatorNoun">
+      <notes>
+        <note category="description">Noun in the notice that an indicator of the link is not in the relations of the level</note>
+      </notes>
+      <segment>
+        <source>indicator of these places</source>
+        <target>indicator al acestor locuri</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.forbidden">
+      <notes>
+        <note category="description">Notice of the Relations tab, an indicator of the link was refused because the pair is never compared (justice data against election or census identity data, ADR-0048)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> is never compared with <ph id="1" equiv="other" disp="other"/>; left out.</source>
+        <target><ph id="0" equiv="indicator" disp="name"/> nu este comparat niciodată cu <ph id="1" equiv="other" disp="other"/>; lăsat deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.tooMany">
+      <notes>
+        <note category="description">Notice of the Relations tab, too many indicators in the link</note>
+      </notes>
+      <segment>
+        <source>At most <ph id="0" equiv="max" disp="max"/> indicators are set against the outcome; left out: <ph id="1" equiv="indicator" disp="left"/>.</source>
+        <target>Cel mult <ph id="0" equiv="max" disp="max"/> indicatori sunt puși față de rezultat; lăsat deoparte: <ph id="1" equiv="indicator" disp="left"/>.</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.categoryNoun">
+      <notes>
+        <note category="description">Noun in the notice that a category of the link is not available</note>
+      </notes>
+      <segment>
+        <source>category</source>
+        <target>categorie</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.gradeNoun">
+      <notes>
+        <note category="description">Noun in the notice that an evidence grade of the link is not available</note>
+      </notes>
+      <segment>
+        <source>evidence grade</source>
+        <target>grad al dovezilor</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.levelNoun">
+      <notes>
+        <note category="description">Noun in the notice that the level of the link has no relations</note>
+      </notes>
+      <segment>
+        <source>level of places</source>
+        <target>nivel al locurilor</target>
+      </segment>
+    </unit>
+    <unit id="relations.note.places">
+      <notes>
+        <note category="description">Note of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>These are patterns across places, not causes, and they say nothing about the people in them.</source>
+        <target>Acestea sunt tipare între locuri, nu cauze, și nu spun nimic despre oamenii din ele.</target>
+      </segment>
+    </unit>
+    <unit id="relations.note.ranks">
+      <notes>
+        <note category="description">Note of the Relations tab; Spearman&apos;s rho computed on ranks</note>
+      </notes>
+      <segment>
+        <source>ρ is Spearman&apos;s rank correlation: it compares the order of the places on each indicator, so a steady rise or fall counts and a few extreme places do not pull it.</source>
+        <target>ρ este corelația de rang Spearman: compară ordinea locurilor pe fiecare indicator, așa că o creștere sau o scădere constantă contează, iar câteva locuri extreme nu o trag.</target>
+      </segment>
+    </unit>
+    <unit id="relations.note.chance">
+      <notes>
+        <note category="description">Note of the Relations tab on multiple comparisons</note>
+      </notes>
+      <segment>
+        <source>A list made from many comparisons holds some strong-looking pairs by chance alone; the chance check of each row says how many to expect.</source>
+        <target>O listă făcută din multe comparații conține, doar din întâmplare, câteva perechi care par puternice; verificarea întâmplării din fiecare rând spune câte sunt de așteptat.</target>
+      </segment>
+    </unit>
+    <unit id="relations.note.computed">
+      <notes>
+        <note category="description">Note of the Relations tab; APP is the app&apos;s name</note>
+      </notes>
+      <segment>
+        <source>Computed by <ph id="0" equiv="app" disp="appName"/> in your browser from the published values; not published by the sources.</source>
+        <target>Calculat de <ph id="0" equiv="app" disp="appName"/> în browserul dvs. din valorile publicate; nu este publicat de surse.</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.robust">
+      <notes>
+        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Robust</source>
+        <target>Solid</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.partly">
+      <notes>
+        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Partly</source>
+        <target>Parțial</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.explained">
+      <notes>
+        <note category="description">Evidence grade of a pattern (it vanishes or flips under a control), filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Explained by a control</source>
+        <target>Explicat de un control</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.fragile">
+      <notes>
+        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Fragile</source>
+        <target>Fragil</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.definition">
+      <notes>
+        <note category="description">Evidence grade of a pattern (true by definition or a shared denominator), filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>By definition</source>
+        <target>Prin definiție</target>
+      </segment>
+    </unit>
+    <unit id="relations.grade.tooFew">
+      <notes>
+        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Too few places</source>
+        <target>Prea puține locuri</target>
+      </segment>
+    </unit>
+    <unit id="relations.control.size">
+      <notes>
+        <note category="description">Name of the size control of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Size</source>
+        <target>Mărime</target>
+      </segment>
+    </unit>
+    <unit id="relations.control.wealth">
+      <notes>
+        <note category="description">Name of the wealth control of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Wealth</source>
+        <target>Avere</target>
+      </segment>
+    </unit>
+    <unit id="relations.control.age">
+      <notes>
+        <note category="description">Name of the age control of the Relations tab</note>
+      </notes>
+      <segment>
+        <source>Age</source>
+        <target>Vârstă</target>
+      </segment>
+    </unit>
+    <unit id="relations.definition.sameDataset">
+      <notes>
+        <note category="description">Why a pair of the Relations tab is true by definition</note>
+      </notes>
+      <segment>
+        <source>Same dataset</source>
+        <target>Același set de date</target>
+      </segment>
+    </unit>
+    <unit id="relations.definition.sameFamily">
+      <notes>
+        <note category="description">Why a pair of the Relations tab is true by definition (two measures of one thing)</note>
+      </notes>
+      <segment>
+        <source>Same measure</source>
+        <target>Aceeași măsură</target>
+      </segment>
+    </unit>
+    <unit id="relations.definition.sharedInput">
+      <notes>
+        <note category="description">Why a pair of the Relations tab is true by definition (one is computed from the other)</note>
+      </notes>
+      <segment>
+        <source>Computed from the same values</source>
+        <target>Calculate din aceleași valori</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.keeps">
+      <notes>
+        <note category="description">Explain mode of the Relations tab, what an indicator&apos;s partial rho says</note>
+      </notes>
+      <segment>
+        <source>keeps a link with Y when the others are held equal</source>
+        <target>păstrează o legătură cu Y când ceilalți sunt ținuți egali</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.turns">
+      <notes>
+        <note category="description">Explain mode of the Relations tab, the partial rho has the other sign than the plain one</note>
+      </notes>
+      <segment>
+        <source>keeps a link of the other sign when the others are held equal</source>
+        <target>păstrează o legătură de semn opus când ceilalți sunt ținuți egali</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.loses">
+      <notes>
+        <note category="description">Explain mode of the Relations tab, the partial rho is under 0.1</note>
+      </notes>
+      <segment>
+        <source>loses it when the others are held equal</source>
+        <target>o pierde când ceilalți sunt ținuți egali</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.copiesOne">
+      <notes>
+        <note category="description">Button of the Relations tab showing the rows that nearly copy the row above (one)</note>
+      </notes>
+      <segment>
+        <source>+<ph id="0" equiv="n" disp="count"/> near-copy</source>
+        <target>+<ph id="0" equiv="n" disp="count"/> aproape-copie</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.copiesFew">
+      <notes>
+        <note category="description">Button of the Relations tab showing the rows that nearly copy the row above (Romanian 2–19)</note>
+      </notes>
+      <segment>
+        <source>+<ph id="0" equiv="n" disp="count"/> near-copies</source>
+        <target>+<ph id="0" equiv="n" disp="count"/> aproape-copii</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.copiesOther">
+      <notes>
+        <note category="description">Button of the Relations tab showing the rows that nearly copy the row above (many)</note>
+      </notes>
+      <segment>
+        <source>+<ph id="0" equiv="n" disp="count"/> near-copies</source>
+        <target>+<ph id="0" equiv="n" disp="count"/> de aproape-copii</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.holds">
+      <notes>
+        <note category="description">Chip, a Relations row keeps its strength under a control</note>
+      </notes>
+      <segment>
+        <source>holds</source>
+        <target>se menține</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.weakens">
+      <notes>
+        <note category="description">Chip, a Relations row is weaker under a control</note>
+      </notes>
+      <segment>
+        <source>weakens</source>
+        <target>slăbește</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.vanishes">
+      <notes>
+        <note category="description">Chip, a Relations row disappears under a control</note>
+      </notes>
+      <segment>
+        <source>vanishes</source>
+        <target>dispare</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.flips">
+      <notes>
+        <note category="description">Chip, a Relations row reverses sign under a control</note>
+      </notes>
+      <segment>
+        <source>flips</source>
+        <target>își schimbă semnul</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.picker">
+      <notes>
+        <note category="description">Label of the indicator picker of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.sort">
+      <notes>
+        <note category="description">Label of the sort select of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Sort by</source>
+        <target>Sortare după</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.categories">
+      <notes>
+        <note category="description">Label of the category chips of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.grades">
+      <notes>
+        <note category="description">Label of the evidence grade chips of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Evidence</source>
+        <target>Dovezi</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.none">
+      <notes>
+        <note category="description">Shown when What goes with… has no indicator</note>
+      </notes>
+      <segment>
+        <source>Choose an indicator.</source>
+        <target>Alegeți un indicator.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.title">
+      <notes>
+        <note category="description">Title of the What goes with… table; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source>What goes with <ph id="0" equiv="INTERPOLATION" disp="{{ pickedName() }}"/></source>
+        <target>Ce merge cu <ph id="0" equiv="INTERPOLATION" disp="{{ pickedName() }}"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.with.noMatch">
+      <notes>
+        <note category="description">Shown when the filters of What goes with… leave no row</note>
+      </notes>
+      <segment>
+        <source>No indicator matches these choices.</source>
+        <target>Niciun indicator nu corespunde acestor alegeri.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colIndicator">
+      <notes>
+        <note category="description">Column of What goes with…: the other indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colN">
+      <notes>
+        <note category="description">Column of What goes with…: places counted</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colRho">
+      <notes>
+        <note category="description">Column of What goes with…: Spearman&apos;s rho</note>
+      </notes>
+      <segment>
+        <source> ρ </source>
+        <target>ρ</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colR">
+      <notes>
+        <note category="description">Column of What goes with…: Pearson&apos;s r</note>
+      </notes>
+      <segment>
+        <source> r </source>
+        <target>r</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colControls">
+      <notes>
+        <note category="description">Column of What goes with…: what each control does to the
+                  pair</note>
+      </notes>
+      <segment>
+        <source> Held equal </source>
+        <target>Ținute egale</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colGrade">
+      <notes>
+        <note category="description">Column of What goes with…: the evidence grade</note>
+      </notes>
+      <segment>
+        <source> Evidence </source>
+        <target>Dovezi</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.showMore">
+      <notes>
+        <note category="description">Button that shows more rows of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Show more</source>
+        <target>Afișați mai multe</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.definitionGroup">
+      <notes>
+        <note category="description">Folded group of What goes with…: pairs that are one measure or computed from one
+              another, never ranked</note>
+      </notes>
+      <segment>
+        <source>Same thing or linked by definition</source>
+        <target>Același lucru sau legate prin definiție</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.definitionTable">
+      <notes>
+        <note category="description">Accessible name of the definition table</note>
+      </notes>
+      <segment>
+        <source>Same thing or linked by definition</source>
+        <target>Același lucru sau legate prin definiție</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.definitionCaption">
+      <notes>
+        <note category="description">Caption of the definition table of What goes with…</note>
+      </notes>
+      <segment>
+        <source> Not findings: these pairs are one measure, or one is computed from the other. </source>
+        <target>Nu sunt constatări: aceste perechi sunt o singură măsură, sau una este calculată din cealaltă.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.defColIndicator">
+      <notes>
+        <note category="description">Column of the definition table: the other
+                    indicator</note>
+      </notes>
+      <segment>
+        <source> Indicator </source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.colWhy">
+      <notes>
+        <note category="description">Column of the definition table: why the pair is true by
+                    definition</note>
+      </notes>
+      <segment>
+        <source> Why </source>
+        <target>De ce</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.defColN">
+      <notes>
+        <note category="description">Column of the definition table: places counted</note>
+      </notes>
+      <segment>
+        <source> Places (n) </source>
+        <target>Locuri (n)</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.defColRho">
+      <notes>
+        <note category="description">Column of the definition table: Spearman&apos;s rho</note>
+      </notes>
+      <segment>
+        <source> ρ </source>
+        <target>ρ</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.csv">
+      <notes>
+        <note category="description">Button that downloads What goes with… as CSV</note>
+      </notes>
+      <segment>
+        <source>CSV of the table</source>
+        <target>CSV cu tabelul</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.copyMark">
+      <notes>
+        <note category="description">Mark before a row that nearly copies the row above it</note>
+      </notes>
+      <segment>
+        <source>≈ near-copy: </source>
+        <target>≈ aproape-copie: </target>
+      </segment>
+    </unit>
+    <unit id="relations.with.checks">
+      <notes>
+        <note category="description">Button that opens a Relations row&apos;s checks</note>
+      </notes>
+      <segment>
+        <source>Checks</source>
+        <target>Verificări</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.open2d">
+      <notes>
+        <note category="description">Link that opens a Relations pair in the 2D correlation tab</note>
+      </notes>
+      <segment>
+        <source>Open in Correlation (2D)</source>
+        <target>Deschide în Corelație (2D)</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.counts">
+      <notes>
+        <note category="description">Counts line of What goes with…; numbers computed in the browser</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="pairs" disp="pairs"/> pairs computed · <ph id="1" equiv="forbidden" disp="forbidden"/> never compared · <ph id="2" equiv="few" disp="few"/> with too few places · <ph id="3" equiv="shown" disp="shown"/> shown · evidence weighed for <ph id="4" equiv="weighed" disp="weighed"/></source>
+        <target><ph id="0" equiv="pairs" disp="pairs"/> perechi calculate · <ph id="1" equiv="forbidden" disp="forbidden"/> niciodată comparate · <ph id="2" equiv="few" disp="few"/> cu prea puține locuri · <ph id="3" equiv="shown" disp="shown"/> afișate · dovezi cântărite pentru <ph id="4" equiv="weighed" disp="weighed"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.with.imageTitle">
+      <notes>
+        <note category="description">Title under a downloaded image of What goes with…; INDICATOR is a name, LEVEL a level such as county</note>
+      </notes>
+      <segment>
+        <source>What goes with <ph id="0" equiv="indicator" disp="name"/>, by <ph id="1" equiv="level" disp="level"/></source>
+        <target>Ce merge cu <ph id="0" equiv="indicator" disp="name"/>, pe <ph id="1" equiv="level" disp="level"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.with.sortGrade">
+      <notes>
+        <note category="description">Sort option of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Evidence grade</source>
+        <target>Gradul dovezilor</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.sortRho">
+      <notes>
+        <note category="description">Sort option of What goes with…</note>
+      </notes>
+      <segment>
+        <source>Strength |ρ|</source>
+        <target>Tăria |ρ|</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.open3d">
+      <notes>
+        <note category="description">Link of a Relations row that opens the pair in the 3D correlation tab; CONTROL is the control that changes the pair most</note>
+      </notes>
+      <segment>
+        <source>Open in 3D with <ph id="0" equiv="control" disp="controlName(zControl.id)"/></source>
+        <target>Deschide în 3D cu <ph id="0" equiv="control" disp="controlName(zControl.id)"/></target>
+      </segment>
+    </unit>
+    <unit id="relations.with.csv.what">
+      <notes>
+        <note category="description">CSV note of What goes with…, what the table holds</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="picked.datasetId"/>/<ph id="2" equiv="id" disp="picked.indicatorId"/>, <ph id="3" equiv="period" disp="picked.period"/>) against every other indicator published for each <ph id="4" equiv="level" disp="levelName"/> at its latest period; n is the places with both values (at least 30); spearman_rho on ranks, pearson_r on values; partial_rho_* holds one control; grade is the evidence grade of the checks (ADR-0091) without the shuffle check; near_copy_of names the row above it with |ρ| at least 0.95; true_by_definition says why a pair is not a finding.</source>
+        <target><ph id="0" equiv="indicator" disp="name"/> (<ph id="1" equiv="dataset" disp="picked.datasetId"/>/<ph id="2" equiv="id" disp="picked.indicatorId"/>, <ph id="3" equiv="period" disp="picked.period"/>) față de fiecare alt indicator publicat pentru fiecare <ph id="4" equiv="level" disp="levelName"/> la cea mai recentă perioadă; n este numărul locurilor cu ambele valori (cel puțin 30); spearman_rho pe ranguri, pearson_r pe valori; partial_rho_* ține egal un control; grade este gradul dovezilor din verificări (ADR-0091) fără verificarea prin amestecare; near_copy_of numește rândul de deasupra cu |ρ| de cel puțin 0,95; true_by_definition spune de ce o pereche nu este o constatare.</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.csv.verdicts">
+      <notes>
+        <note category="description">CSV note, how the control verdicts are set</note>
+      </notes>
+      <segment>
+        <source>Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).</source>
+        <target>Verdictele controalelor din ρ parțial dat fiind controlul: holds (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), weakens (același semn, cel puțin 0,3, sub jumătate din ρ), vanishes (sub 0,3), flips (semn opus, cel puțin 0,3).</target>
+      </segment>
+    </unit>
+    <unit id="relations.with.openRow">
+      <notes>
+        <note category="description">Accessible name of the button that opens a Relations row&apos;s checks; NAME is the indicator</note>
+      </notes>
+      <segment>
+        <source>Checks of <ph id="0" equiv="name" disp="name"/></source>
+        <target>Verificările pentru <ph id="0" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+
+  </file>
+</xliff>

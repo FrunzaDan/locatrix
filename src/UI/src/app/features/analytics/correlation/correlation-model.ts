@@ -29,6 +29,16 @@ export interface CorrelationParams {
   readonly logz: Signal<string | undefined>;
   readonly size: Signal<string | undefined>;
   readonly mode: Signal<'2d' | '3d'>;
+  /** A computed axis (ADR-0092): the operation, the second indicator B and B's period of each axis. */
+  readonly xop: Signal<string | undefined>;
+  readonly xwith: Signal<string | undefined>;
+  readonly xwithperiod: Signal<string | undefined>;
+  readonly yop: Signal<string | undefined>;
+  readonly ywith: Signal<string | undefined>;
+  readonly ywithperiod: Signal<string | undefined>;
+  readonly zop: Signal<string | undefined>;
+  readonly zwith: Signal<string | undefined>;
+  readonly zwithperiod: Signal<string | undefined>;
 }
 
 /** The periods of a % change on an axis: the start before the end. */
@@ -45,9 +55,25 @@ export interface AxisChange extends ChangePeriods {
   readonly nonPositiveBase: number;
 }
 
-/** An axis's values as plotted (published, or a % change computed from two periods), with its coverage gaps. */
+/**
+ * A computed axis's inputs (ADR-0092): A's and B's published values of each place at the axis's period, and the
+ * places left out (with one value only, or B = 0 for a ratio or share).
+ */
+export interface AxisCombined {
+  readonly a: ReadonlyMap<string, number>;
+  readonly b: ReadonlyMap<string, number>;
+  readonly missing: number;
+  readonly zeroBase: number;
+}
+
+/**
+ * An axis's values as plotted (published, a combination of two indicators, or a % change computed from two periods),
+ * with its coverage gaps.
+ */
 export interface AxisValues extends MeasuredValues {
   readonly change: AxisChange | null;
+  /** The inputs of a computed axis (ADR-0092); null: the axis shows one indicator. */
+  readonly combined: AxisCombined | null;
 }
 
 /** A place with its values on the axes; `z` only means something in 3D mode. */

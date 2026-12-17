@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "groupsMatch" area (ADR-0026, ai_docs/i18n.md): ids start with "groupsMatch.". Wave 2026-12-17. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="groupsMatch.offSize">
+      <notes>
+        <note category="description">Why the similar-places comparison is off; the groups are size bands already</note>
+      </notes>
+      <segment>
+        <source>The groups are size bands already.</source>
+        <target>Grupurile sunt deja clase de mărime.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.offRegion">
+      <notes>
+        <note category="description">Why the similar-places comparison is off; the groups are the places&apos; parents already</note>
+      </notes>
+      <segment>
+        <source>The groups are the larger places already, so no other group shares a parent.</source>
+        <target>Grupurile sunt deja unitățile mai mari, deci nicio altă grupă nu are același părinte.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.offPopulation">
+      <notes>
+        <note category="description">Why the similar-places comparison is off; level such as municipality</note>
+      </notes>
+      <segment>
+        <source>No population is published by <ph id="0" equiv="level" disp="level"/>.</source>
+        <target>Nu se publică nicio populație la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.noun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s similar-places setting is not available</note>
+      </notes>
+      <segment>
+        <source>similar-places setting</source>
+        <target>setare a comparației cu locuri asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.notice">
+      <notes>
+        <note category="description">Notice; the link asks to compare with similar places nearby, which is not possible; reason is a sentence</note>
+      </notes>
+      <segment>
+        <source>The comparison with similar places nearby is not shown. <ph id="0" equiv="reason" disp="reason"/></source>
+        <target>Comparația cu locuri asemănătoare din apropiere nu este afișată. <ph id="0" equiv="reason"/></target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.howParents">
+      <notes>
+        <note category="description">Note of the similar-places comparison; parent such as county</note>
+      </notes>
+      <segment>
+        <source>Each place is compared with the median of the places in the same <ph id="0" equiv="parent" disp="parent"/> and the same population fifth that are in other groups; with fewer than 3 such places it has no difference.</source>
+        <target>Fiecare loc este comparat cu mediana locurilor din același <ph id="0" equiv="parent"/> și din aceeași cincime de populație care sunt în alte grupe; cu mai puțin de 3 astfel de locuri nu are diferență.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.howNoParents">
+      <notes>
+        <note category="description">Note of the similar-places comparison; there is no larger place to match within</note>
+      </notes>
+      <segment>
+        <source>Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place to match within); with fewer than 3 such places it has no difference.</source>
+        <target>Fiecare loc este comparat cu mediana locurilor din aceeași cincime de populație care sunt în alte grupe (acest nivel nu are o unitate mai mare în care să se potrivească); cu mai puțin de 3 astfel de locuri nu are diferență.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.places">
+      <notes>
+        <note category="description">Note of the similar-places comparison</note>
+      </notes>
+      <segment>
+        <source>The differences describe places, not the people in them, and do not show that the grouping causes them: other things differ between neighbouring places too.</source>
+        <target>Diferențele descriu locuri, nu oamenii din ele, și nu arată că gruparea le provoacă: și alte lucruri diferă între locurile învecinate.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.without">
+      <notes>
+        <note category="description">Note; places with no difference for lack of enough similar places or of a population; places such as 12 municipalities</note>
+      </notes>
+      <segment>
+        <source>No difference for lack of at least 3 similar places or of a population: <ph id="0" equiv="places" disp="places"/>.</source>
+        <target>Fără diferență, din lipsa a cel puțin 3 locuri asemănătoare sau a unei populații: <ph id="0" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.heading">
+      <notes>
+        <note category="description">Heading of the similar-places table</note>
+      </notes>
+      <segment>
+        <source>Compared with similar places nearby</source>
+        <target>Comparat cu locuri asemănătoare din apropiere</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.intro">
+      <notes>
+        <note category="description">Under the heading of the similar-places table; the difference is the place&apos;s value minus the median of its similar places in other groups</note>
+      </notes>
+      <segment>
+        <source>Each place&apos;s value minus the median of the places like it (same larger place, same population fifth) in other groups. A line at 0 marks no difference.</source>
+        <target>Valoarea fiecărui loc minus mediana locurilor asemănătoare lui (aceeași unitate mai mare, aceeași cincime de populație) din alte grupe. O linie la 0 arată lipsa diferenței.</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.switch">
+      <notes>
+        <note category="description">Switch that compares each place with similar places nearby</note>
+      </notes>
+      <segment>
+        <source>Compare with similar places nearby</source>
+        <target>Compară cu locuri asemănătoare din apropiere</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.zero">
+      <notes>
+        <note category="description">Label of the zero line of the similar-places chart</note>
+      </notes>
+      <segment>
+        <source>0 = same as similar places</source>
+        <target>0 = ca locurile asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.share">
+      <notes>
+        <note category="description">Table cell; the share of a group&apos;s places above their similar places, as 62%</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="percent" disp="percent"/>%</source>
+        <target><ph id="0" equiv="percent"/>%</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.parents">
+      <notes>
+        <note category="description">Table cell; in how many of the larger places (parents) the group&apos;s places are higher than similar places, as 7 of 12 counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="k" disp="k"/> of <ph id="1" equiv="places" disp="places"/></source>
+        <target><ph id="0" equiv="k"/> din <ph id="1" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colN">
+      <notes>
+        <note category="description">Column of the similar-places table; places with a difference</note>
+      </notes>
+      <segment>
+        <source>Places with a difference (n)</source>
+        <target>Locuri cu diferență (n)</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colMedian">
+      <notes>
+        <note category="description">Column of the similar-places table; the median difference</note>
+      </notes>
+      <segment>
+        <source>Median difference</source>
+        <target>Diferența mediană</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colAbove">
+      <notes>
+        <note category="description">Column of the similar-places table; share of places above similar places</note>
+      </notes>
+      <segment>
+        <source>Above similar places</source>
+        <target>Peste locurile asemănătoare</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colParents">
+      <notes>
+        <note category="description">Column of the similar-places table; in how many larger places the group is higher</note>
+      </notes>
+      <segment>
+        <source>Higher in</source>
+        <target>Mai sus în</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colGroup">
+      <notes>
+        <note category="description">Column of the similar-places table</note>
+      </notes>
+      <segment>
+        <source>Group</source>
+        <target>Grupă</target>
+      </segment>
+    </unit>
+    <unit id="groupsMatch.colChart">
+      <notes>
+        <note category="description">Column of the similar-places table; a small chart of the median difference</note>
+      </notes>
+      <segment>
+        <source>Median difference, drawn</source>
+        <target>Diferența mediană, desenată</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

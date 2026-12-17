@@ -13,8 +13,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { formatPeriod } from '../../../core/i18n/format';
+import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { logBlockedText } from './correlation-texts';
+import {
+  AXIS_OPS,
+  AxisOp,
+  combinedFormulaText,
+  combineExclusionText,
+  mayMinus,
+} from './axis-combine';
 import { AXIS_NAMES, AxisKey } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
@@ -37,6 +44,28 @@ interface AxisControls {
   readonly log: boolean;
   /** Why a log scale is not possible, else null. */
   readonly logHint: string | null;
+  /** "Combine with another indicator…" (ADR-0092). */
+  readonly combine: CombineControls;
+}
+
+/** What the template needs to draw one axis's computed value (ADR-0092). */
+interface CombineControls {
+  /** The operation chosen; null: the published values. */
+  readonly op: AxisOp | null;
+  readonly ops: readonly {
+    readonly value: AxisOp;
+    readonly label: string;
+    readonly disabled: boolean;
+  }[];
+  /** Why `minus` is off (B in another unit), else null. */
+  readonly opHint: string | null;
+  readonly with: string | null;
+  readonly periods: readonly PeriodOption[];
+  readonly period: string | undefined;
+  /** "Computed in the browser from published values: …" while the axis is computed. */
+  readonly formula: string | null;
+  /** The places left out, and why; null when none. */
+  readonly leftOut: string | null;
 }
 
 interface PeriodOption {
@@ -71,6 +100,8 @@ export class CorrelationControlsComponent {
 
   protected readonly is3d = this.selection.is3d;
   protected readonly axisGroups = this.selection.axisGroups;
+  protected readonly withGroups = this.selection.withGroups;
+  protected readonly withLabel = $localize`:Label of the picker of the second indicator B of a computed axis@@axisMaths.control.withLabel:Second indicator (B)`;
   protected readonly lagOn = this.selection.lagOn;
   protected readonly lagK = this.selection.lagK;
   protected readonly lagReason = this.selection.lagReason;
@@ -147,12 +178,78 @@ export class CorrelationControlsComponent {
         from: change?.from,
         log: this.data.logOn()[key],
         logHint: blocked[key] > 0 ? logBlockedText(AXIS_NAMES[key], blocked[key]) : null,
+        combine: this.combineControls(key),
       };
     });
   });
 
+  /** One axis's computed value: operation, B, B's period, the formula and the places left out (ADR-0092). */
+  private combineControls(key: AxisKey): CombineControls {
+    const c = this.selection.axisCombine(key);
+    const a = this.selection.axisBase(key);
+    const b = c.withOption();
+    const unitsDiffer = !!a && !!b && !mayMinus(a.indicator, b.indicator);
+    const active = c.active();
+    const values =
+      key === 'x' ? this.data.xValues() : key === 'y' ? this.data.yValues() : this.data.zValues();
+    const combined = active ? values.combined : null;
+    return {
+      op: c.op(),
+      ops: AXIS_OPS.map((op) => ({
+        value: op,
+        label: OP_LABELS[op],
+        disabled: op === 'minus' && unitsDiffer,
+      })),
+      opHint: unitsDiffer ? MINUS_OFF : null,
+      with: c.withKey(),
+      periods: c.periodList().map((p) => ({ label: formatPeriod(p), value: p })),
+      period: c.period(),
+      formula: active
+        ? combinedFormulaText(
+            {
+              op: active.op,
+              a: active.a.indicator,
+              b: active.b.indicator,
+              aPeriod: active.aPeriod,
+              bPeriod: active.bPeriod,
+            },
+            formatPeriod,
+          )
+        : null,
+      leftOut: combined
+        ? combineExclusionText(combined.missing, combined.zeroBase, (n) => formatNumber(n))
+        : null,
+    };
+  }
+
+  protected withSources(key: AxisKey) {
+    return this.data.withSources(key);
+  }
+
+  protected withOption(key: AxisKey) {
+    return this.selection.axisCombine(key).active()?.b;
+  }
+
+  /** Sets an axis's operation; null shows the published values again. A computed axis and a lag never go together. */
+  protected setOp(axis: AxisKey, op: AxisOp | null): void {
+    const c = this.selection.axisCombine(axis);
+    if (op) {
+      this.selection.lagK.set(null);
+    }
+    c.op.set(op);
+  }
+
+  protected setWith(axis: AxisKey, key: string): void {
+    this.selection.axisCombine(axis).withKey.set(key);
+  }
+
+  protected setWithPeriod(axis: AxisKey, period: string): void {
+    this.selection.axisCombine(axis).period.set(period);
+  }
+
+  /** The axis's own indicator as published (its source chip). */
   protected axisOption(key: AxisKey) {
-    return this.selection.axisOption(key);
+    return this.selection.axisBase(key);
   }
 
   protected axisSources(key: AxisKey) {
@@ -210,6 +307,13 @@ export class CorrelationControlsComponent {
     this.selection.lagK.set(k);
   }
 }
+
+const OP_LABELS: Record<AxisOp, string> = {
+  minus: $localize`:Option of a computed axis; the axis shows A minus B@@axisMaths.control.opMinus:Difference: A − B`,
+  over: $localize`:Option of a computed axis; the axis shows A divided by B@@axisMaths.control.opOver:Ratio: A ÷ B`,
+  share: $localize`:Option of a computed axis; the axis shows A as a percentage of B@@axisMaths.control.opShare:Share: A as % of B`,
+};
+const MINUS_OFF = $localize`:Why the difference option of a computed axis is off@@axisMaths.control.minusOff:A difference needs both indicators in one unit.`;
 
 const AXIS_LEGENDS: Record<AxisKey, string> = {
   x: $localize`:Legend of the first indicator's controls@@data.correlationPanel.axisLegendX:X axis`,

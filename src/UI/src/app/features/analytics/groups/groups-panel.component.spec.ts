@@ -207,6 +207,10 @@ const TEMPLATES: GroupsTemplate[] = [
 interface Internals {
   rows: () => readonly GroupRow[];
   notes: () => readonly string[];
+  match: () => {
+    rows: { label: string; n: number; median: number | null }[];
+    result: { places: ReadonlyMap<string, { difference: number | null }> };
+  } | null;
   within: () => { columns: string[]; rows: { label: string; cells: { n: number }[] }[] } | null;
   examples: () => readonly GroupsTemplate[];
   activeTemplate: () => GroupsTemplate | undefined;
@@ -286,6 +290,7 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
       byPeriod: '2020',
       values: 'capita',
       within: true,
+      match: false,
     });
     expect(last.notices).toEqual([]);
     const rows = panel.rows();
@@ -393,5 +398,38 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     });
     expect(three.last.state.values).toBeNull();
     expect(three.last.notices[0]).toContain('Values per inhabitant cannot be shown.');
+  });
+
+  it('compares each place with similar places nearby, and says what it is made of', async () => {
+    const { panel, last, element } = await open({
+      gind: MONEY,
+      glevel: 'lau',
+      gby: PARTY,
+      gmatch: '1',
+    });
+    expect(last.state.match).toBe(true);
+    expect(last.notices).toEqual([]);
+    const match = panel.match();
+    expect(match?.rows.map((r) => r.label)).toEqual(panel.rows().map((r) => r.label));
+    // A place with a difference has at least 3 similar places in other groups; the rest are counted, never spread.
+    const withDifference = [...(match?.result.places.values() ?? [])].filter(
+      (p) => p.difference !== null,
+    ).length;
+    expect(match?.rows.reduce((s, r) => s + r.n, 0)).toBe(withDifference);
+    expect(element.textContent).toContain('Compared with similar places nearby');
+    expect(element.querySelectorAll('.match-table tbody tr').length).toBe(panel.rows().length);
+    expect(panel.notes().join('\n')).toContain('not the people in them');
+  });
+
+  it('turns the similar-places comparison off where the groups are the sizes or the regions already', async () => {
+    const size = await open({ gind: MONEY, glevel: 'lau', gby: 'size', gmatch: '1' });
+    expect(size.last.state.match).toBe(false);
+    expect(size.last.notices).toEqual([
+      'The comparison with similar places nearby is not shown. The groups are size bands already.',
+    ]);
+    TestBed.resetTestingModule();
+    const region = await open({ gind: MONEY, glevel: 'lau', gby: 'region', gmatch: '1' });
+    expect(region.last.state.match).toBe(false);
+    expect(region.panel.match()).toBeNull();
   });
 });

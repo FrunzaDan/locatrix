@@ -10,6 +10,7 @@ namespace Locatrix.BusinessLogic.Core.Specs;
 /// <param name="Range">Values lie within a minimum and/or maximum.</param>
 /// <param name="Coverage">At least so many places of a level have a value in each period of an indicator.</param>
 /// <param name="NoRepeatedPeriod">No period repeats the previous one, and no period gives every place the same value.</param>
+/// <param name="Step">No place's value jumps by more than a factor from its previous period (a step the source does not flag).</param>
 /// <param name="Comments">
 /// For reviewers, in English, never published: why a relation that might be expected is not declared (Eurostat's
 /// national totals include Extra-Regio, so the regions do not add up to them).
@@ -19,7 +20,8 @@ public sealed record SpecChecksFile(
     IReadOnlyList<RangeCheckFile>? Range = null,
     IReadOnlyList<CoverageCheckFile>? Coverage = null,
     IReadOnlyList<RepeatedPeriodCheckFile>? NoRepeatedPeriod = null,
-    IReadOnlyList<string>? Comments = null);
+    IReadOnlyList<string>? Comments = null,
+    IReadOnlyList<StepCheckFile>? Step = null);
 
 /// <summary>
 /// For each place of level <see cref="To"/> with a value, the sum of its places of level <see cref="From"/> (the UATs of
@@ -50,3 +52,12 @@ public sealed record CoverageCheckFile(
 /// </summary>
 public sealed record RepeatedPeriodCheckFile(
     string Level, IReadOnlyList<string>? Indicators = null, int MinPlaces = 3, string? Severity = null);
+
+/// <summary>
+/// At <see cref="Level"/>, a place whose value changes by more than <see cref="MaxFactor"/> times (up or down) from its
+/// previous published period, both above zero, is a step the source does not flag: a recoding, a missing submission or a
+/// misallocation (a possible series break; research 2026-12-17: Vâlcea deaths 2025, Iași causes of death 2025, Dolj
+/// teachers 2025–2026). Periods are compared in order; a step into a period before <see cref="FromYear"/> is not checked.
+/// </summary>
+public sealed record StepCheckFile(
+    string Level, double MaxFactor, IReadOnlyList<string>? Indicators = null, int? FromYear = null, string? Severity = null);

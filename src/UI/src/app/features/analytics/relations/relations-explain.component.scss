@@ -1,0 +1,78 @@
+@use './relations-table';
+
+:host {
+  display: block;
+}
+.lede {
+  margin: 0 0 8px;
+  max-width: 80ch;
+  font-size: 13px;
+}
+.pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 560px;
+}
+.xs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.x {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  .picker {
+    flex: 1 1 auto;
+  }
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 8px;
+}
+.problem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--lx-status-warning-bg);
+  color: var(--lx-status-warning);
+  font-size: 13px;
+}
+.summary {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.partial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.track {
+  position: relative;
+  display: inline-block;
+  width: 120px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--lx-track);
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    border-left: 1px solid var(--lx-text-secondary);
+  }
+}
+.fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--lx-accent);
+  border-radius: 2px;
+}

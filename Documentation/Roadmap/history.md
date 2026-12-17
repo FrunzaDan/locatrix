@@ -101,3 +101,10 @@ When a wave ends, add its line here and delete its plan (`ai_docs/agent-waves.md
 - **Ties in place ranks** (2026-12-15, owner): percentile = share strictly worse, `latest.tied` in place files, "Same
   value as X %" when the tie is the largest share, place-page stand-outs without values over a quarter of places share
   (ADR-0037 amendment).
+- **UI leftovers** (2026-12-17, ADR-0085 amendments): 3D label styles flattened, layer panel clear of the status strip,
+  light logos on a dark plate, no empty gaps in the dossier, the publisher's icon in every credit line.
+- **Relations wave** (2026-12-17, ADRs 0090–0092): nine research agents read every published value (Research 14:
+  findings, data nature, defects); `relations` files and the Relations tab (What goes with…, Explain…); the evidence
+  ladder on 2D; computed axes (A − B, A ÷ B, A as % of B) and `xFrom`; age as a third link control (stand-outs
+  unchanged); census identity shares (69, ÷ the table's total) and confidential-cell warnings; `check.step` for
+  unflagged breaks; Groups matched neighbours (`gmatch`); examples 155 → 236 correlations, 31 → 40 Groups.

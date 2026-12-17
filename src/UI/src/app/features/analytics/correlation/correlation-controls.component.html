@@ -108,6 +108,72 @@
           }
         </div>
       }
+      <div class="axis-combine">
+        <mat-form-field>
+          <mat-label
+            i18n="
+              Label of the select that computes an axis from its indicator and a second
+              one@@axisMaths.control.opLabel"
+            >Combine with another indicator…</mat-label
+          >
+          <mat-select
+            [value]="a.combine.op"
+            (valueChange)="setOp(a.key, $event)"
+            [attr.aria-describedby]="a.combine.opHint ? 'correlation-op-hint-' + a.key : null"
+          >
+            <mat-option
+              [value]="null"
+              i18n="
+                Option of the combine select; the axis shows its indicator's published
+                values@@axisMaths.control.opNone"
+              >No: its own values</mat-option
+            >
+            @for (o of a.combine.ops; track o.value) {
+              <mat-option [value]="o.value" [disabled]="o.disabled">{{ o.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (a.combine.op) {
+          <lx-indicator-select
+            [groups]="withGroups()[a.key]"
+            [value]="a.combine.with"
+            [label]="withLabel"
+            (valueChange)="setWith(a.key, $event)"
+          />
+          <mat-form-field>
+            <mat-label
+              i18n="
+                Label of the period of the second indicator B of a computed
+                axis@@axisMaths.control.withPeriod"
+              >Period of B</mat-label
+            >
+            <mat-select [value]="a.combine.period" (valueChange)="setWithPeriod(a.key, $event)">
+              @for (p of a.combine.periods; track p.value) {
+                <mat-option [value]="p.value">{{ p.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (withOption(a.key); as b) {
+            <lx-source-chip
+              class="axis-source"
+              [sources]="withSources(a.key)"
+              [datasetId]="b.dataset.id"
+              [indicatorId]="b.indicator.id"
+            />
+          }
+          @if (a.combine.formula) {
+            <p class="option-hint lx-muted">{{ a.combine.formula }}</p>
+          }
+          @if (a.combine.leftOut) {
+            <p class="option-hint lx-muted">{{ a.combine.leftOut }}</p>
+          }
+        }
+        @if (a.combine.opHint) {
+          <p class="option-hint lx-muted" [id]="'correlation-op-hint-' + a.key">
+            {{ a.combine.opHint }}
+          </p>
+        }
+      </div>
     </fieldset>
   }
   @if (!is3d()) {

@@ -256,6 +256,15 @@
         <target>Avere</target>
       </segment>
     </unit>
+    <unit id="links.panel.controlAge">
+      <notes>
+        <note category="description">Name of the age control of a link (the ageing index)</note>
+      </notes>
+      <segment>
+        <source>Age structure (ageing index)</source>
+        <target>Structura pe vârste (indicele de îmbătrânire)</target>
+      </segment>
+    </unit>
     <unit id="links.panel.holds">
       <notes>
         <note category="description">Chip, the link keeps its strength under a control</note>

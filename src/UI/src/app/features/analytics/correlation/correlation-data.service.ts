@@ -21,11 +21,14 @@ import { Choice, ON } from '../analytics-url-state';
 import { changeLabel } from './correlation-texts';
 import { AxisKey, AxisValues, ChangePeriods, CorrelationPoint } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
+import { ActiveCombine, AxisCombineState } from './correlation-combine';
+import { combinedAxisLabel, combinedDecimals, combinedUnit, combineValues } from './axis-combine';
 
 /**
  * The correlation panel's data: each axis's observations (only the years shown of a dataset published per year,
- * ADR-0009 amendment), the population that sizes the dots (2D), the values as published or as a computed % change,
- * the places with every value, the log scales and the axes as drawn. Provided by `lx-correlation-panel`.
+ * ADR-0009 amendment), the population that sizes the dots (2D), the values as published, computed from two indicators
+ * (ADR-0092) or as a computed % change, the places with every value, the log scales and the axes as drawn. Provided by
+ * `lx-correlation-panel`.
  */
 @Injectable()
 export class CorrelationData {
@@ -39,7 +42,7 @@ export class CorrelationData {
   /** Each axis's observations: only the years shown of a dataset published per year (ADR-0009 amendment). */
   private readonly xRequest = computed(
     () =>
-      yearsRequest(valueOf(this.selection.xOutline), this.selection.xOption()?.dataset.id, [
+      yearsRequest(valueOf(this.selection.xOutline), this.selection.xBase()?.dataset.id, [
         this.selection.xPeriod(),
         this.selection.xFrom(),
       ]),
@@ -51,7 +54,7 @@ export class CorrelationData {
       const s = this.selection;
       const xp = s.xPeriod();
       const lagged = s.lagOn() && isYear(xp) ? s.lagList().map((k) => shiftYear(xp, k)) : [];
-      return yearsRequest(valueOf(s.yOutline), s.yOption()?.dataset.id, [
+      return yearsRequest(valueOf(s.yOutline), s.yBase()?.dataset.id, [
         s.yPeriod(),
         s.yFrom(),
         ...lagged,
@@ -61,7 +64,7 @@ export class CorrelationData {
   );
   private readonly zRequest = computed(
     () =>
-      yearsRequest(valueOf(this.selection.zOutline), this.selection.zOption()?.dataset.id, [
+      yearsRequest(valueOf(this.selection.zOutline), this.selection.zBase()?.dataset.id, [
         this.selection.zPeriod(),
         this.selection.zFrom(),
       ]),
@@ -79,6 +82,30 @@ export class CorrelationData {
     params: () => this.zRequest(),
     stream: ({ params }) => this.observations.request(params),
   });
+
+  /** The observations of each computed axis's second indicator (ADR-0092): its period, and the start of a % change. */
+  readonly xWithIndex = this.withIndex(this.selection.xCombine);
+  readonly yWithIndex = this.withIndex(this.selection.yCombine);
+  readonly zWithIndex = this.withIndex(this.selection.zCombine);
+  private withIndexOf(key: AxisKey) {
+    return key === 'x' ? this.xWithIndex : key === 'y' ? this.yWithIndex : this.zWithIndex;
+  }
+  private withIndex(combine: AxisCombineState) {
+    const request = computed(
+      () => {
+        const c = combine.active();
+        return yearsRequest(valueOf(combine.outline), c?.b.dataset.id, [
+          c?.bPeriod,
+          c?.bFrom ?? undefined,
+        ]);
+      },
+      { equal: sameYearsRequest },
+    );
+    return rxResource({
+      params: () => request(),
+      stream: ({ params }) => this.observations.request(params),
+    });
+  }
 
   // ---- Dot size by population (2D) ----
 
@@ -152,17 +179,24 @@ export class CorrelationData {
   // ---- Sources and loading ----
 
   private readonly axisSourceLists = computed(() => ({
-    x: this.catalog.sources(this.selection.xOption()?.dataset.sourceIds ?? []),
-    y: this.catalog.sources(this.selection.yOption()?.dataset.sourceIds ?? []),
-    z: this.catalog.sources(this.selection.zOption()?.dataset.sourceIds ?? []),
+    x: this.catalog.sources(this.selection.xBase()?.dataset.sourceIds ?? []),
+    y: this.catalog.sources(this.selection.yBase()?.dataset.sourceIds ?? []),
+    z: this.catalog.sources(this.selection.zBase()?.dataset.sourceIds ?? []),
   }));
   axisSources(key: AxisKey) {
     return this.axisSourceLists()[key];
+  }
+  /** The sources of a computed axis's second indicator (ADR-0092); none without one. */
+  withSources(key: AxisKey) {
+    return this.catalog.sources(
+      this.selection.axisCombine(key).active()?.b.dataset.sourceIds ?? [],
+    );
   }
 
   readonly sources = computed(() =>
     this.catalog.sources([
       ...new Set([
+        // A computed axis's indicator carries the sources of both its indicators (ADR-0092).
         ...(this.selection.xOption()?.dataset.sourceIds ?? []),
         ...(this.selection.yOption()?.dataset.sourceIds ?? []),
         ...(this.selection.zOption()?.dataset.sourceIds ?? []),
@@ -174,16 +208,32 @@ export class CorrelationData {
   /** Both axes' observations are loaded (or failed) for the chosen indicators. */
   readonly ready = computed(() => {
     const s = this.selection;
-    const x = s.xOption()?.dataset.id;
-    const y = s.yOption()?.dataset.id;
-    const z = s.zOption()?.dataset.id;
+    const x = s.xBase()?.dataset.id;
+    const y = s.yBase()?.dataset.id;
+    const z = s.zBase()?.dataset.id;
     const size = this.sizeDatasetId();
+    // B's periods first; its observations only once the computed axis is in force (B's period known, units fit).
+    const withSettled = (key: AxisKey) => {
+      const combine = s.axisCombine(key);
+      const b = combine.withOption()?.dataset.id;
+      if (!b) {
+        return true;
+      }
+      const active = combine.active();
+      return (
+        settledFor(b, combine.outline) &&
+        (!active || settledFor(active.b.dataset.id, this.withIndexOf(key)))
+      );
+    };
     return (
       !!this.catalog.catalog() &&
       this.geography.entities().length > 0 &&
       (!x || settledFor(x, s.xOutline, this.xIndex)) &&
       (!y || settledFor(y, s.yOutline, this.yIndex)) &&
       (!z || settledFor(z, s.zOutline, this.zIndex)) &&
+      withSettled('x') &&
+      withSettled('y') &&
+      (!s.is3d() || withSettled('z')) &&
       (!size || settledFor(size, this.sizeOutline, this.sizeIndex))
     );
   });
@@ -197,7 +247,10 @@ export class CorrelationData {
       this.yIndex.isLoading() ||
       this.zIndex.isLoading() ||
       this.sizeOutline.isLoading() ||
-      this.sizeIndex.isLoading(),
+      this.sizeIndex.isLoading() ||
+      (['x', 'y', 'z'] as const).some(
+        (k) => this.selection.axisCombine(k).outline.isLoading() || this.withIndexOf(k).isLoading(),
+      ),
   );
   /** An axis's periods or observations could not be loaded. */
   readonly failed = computed(
@@ -207,7 +260,10 @@ export class CorrelationData {
       !!this.selection.zOutline.error() ||
       !!this.xIndex.error() ||
       !!this.yIndex.error() ||
-      !!this.zIndex.error(),
+      !!this.zIndex.error() ||
+      (['x', 'y', 'z'] as const).some(
+        (k) => !!this.selection.axisCombine(k).outline.error() || !!this.withIndexOf(k).error(),
+      ),
   );
 
   // ---- Values ----
@@ -215,25 +271,31 @@ export class CorrelationData {
   readonly xValues = computed(() =>
     this.axisValues(
       valueOf(this.xIndex),
-      this.selection.xOption(),
+      this.selection.xBase(),
       this.selection.xPeriod(),
       this.selection.xChange(),
+      this.selection.xCombine.active(),
+      valueOf(this.xWithIndex),
     ),
   );
   readonly yValues = computed(() =>
     this.axisValues(
       valueOf(this.yIndex),
-      this.selection.yOption(),
+      this.selection.yBase(),
       this.selection.yPeriod(),
       this.selection.yChange(),
+      this.selection.yCombine.active(),
+      valueOf(this.yWithIndex),
     ),
   );
   readonly zValues = computed(() =>
     this.axisValues(
       valueOf(this.zIndex),
-      this.selection.zOption(),
+      this.selection.zBase(),
       this.selection.zPeriod(),
       this.selection.zChange(),
+      this.selection.zCombine.active(),
+      valueOf(this.zWithIndex),
     ),
   );
 
@@ -246,6 +308,15 @@ export class CorrelationData {
     const yp = s.yPeriod();
     const holds = (index: ObservationIndex | undefined, ...periods: (string | undefined)[]) =>
       !!index && periods.every((p) => p === undefined || index.holds(p));
+    // A computed axis also needs its second indicator's observations (ADR-0092).
+    const withHeld = (key: AxisKey) => {
+      const c = s.axisCombine(key).active();
+      const bi = valueOf(this.withIndexOf(key));
+      return (
+        !c ||
+        (!!bi && bi.datasetId === c.b.dataset.id && holds(bi, c.bPeriod, c.bFrom ?? undefined))
+      );
+    };
     if (
       !xi ||
       !yi ||
@@ -254,14 +325,19 @@ export class CorrelationData {
       !xp ||
       !yp ||
       !holds(xi, xp, s.xChange()?.from) ||
-      !holds(yi, yp, s.yChange()?.from)
+      !holds(yi, yp, s.yChange()?.from) ||
+      !withHeld('x') ||
+      !withHeld('y')
     ) {
       return [];
     }
     const is3d = s.is3d();
     const zi = valueOf(this.zIndex);
     const zp = s.zPeriod();
-    if (is3d && (!zi || !s.zOption() || !zp || !holds(zi, zp, s.zChange()?.from))) {
+    if (
+      is3d &&
+      (!zi || !s.zOption() || !zp || !holds(zi, zp, s.zChange()?.from) || !withHeld('z'))
+    ) {
       return [];
     }
     // Coverage gaps ("none mapped", ADR-0027) are not measurements: left out of the correlation (see `gapsLeftOut`).
@@ -326,13 +402,31 @@ export class CorrelationData {
   // ---- Axes as drawn ----
 
   readonly xAxis = computed(() =>
-    axisSpec(this.selection.xOption(), this.selection.xPeriod(), this.selection.xChange()),
+    axisSpec(
+      this.selection.xOption(),
+      this.selection.xPeriod(),
+      this.selection.xChange(),
+      this.selection.xCombine.active(),
+      this.xValues(),
+    ),
   );
   readonly yAxis = computed(() =>
-    axisSpec(this.selection.yOption(), this.selection.yPeriod(), this.selection.yChange()),
+    axisSpec(
+      this.selection.yOption(),
+      this.selection.yPeriod(),
+      this.selection.yChange(),
+      this.selection.yCombine.active(),
+      this.yValues(),
+    ),
   );
   readonly zAxis = computed(() =>
-    axisSpec(this.selection.zOption(), this.selection.zPeriod(), this.selection.zChange()),
+    axisSpec(
+      this.selection.zOption(),
+      this.selection.zPeriod(),
+      this.selection.zChange(),
+      this.selection.zCombine.active(),
+      this.zValues(),
+    ),
   );
 
   /** A log scale asked for by the link: "1" when every value on the axis is above 0. */
@@ -345,28 +439,60 @@ export class CorrelationData {
       : { value: false, rejected: raw };
   }
 
-  /** One axis's values: as published in its period, or the % change from `change.from` (ADR-0030). */
+  /**
+   * One axis's values: as published in its period, or computed from A and B (ADR-0092), and either as the % change
+   * from `change.from` (ADR-0030; a computed axis's change is of the computed values, B at its period nearest the
+   * start).
+   */
   private axisValues(
     index: ObservationIndex | undefined,
     option: IndicatorOption | undefined,
     period: string | undefined,
     change: ChangePeriods | null,
+    combine: ActiveCombine | null = null,
+    withIndex: ObservationIndex | undefined = undefined,
   ): AxisValues {
-    const split = (p: string | undefined) =>
-      splitCoverageGaps(
-        index && option && p && index.holds(p)
-          ? index.valuesAt(option.indicator.id, p, this.selection.placeIds())
-          : new Map(),
-        index,
-        option?.dataset,
-        option?.indicator.id,
-        p,
-      );
-    const end = split(period);
+    const places = this.selection.placeIds();
+    const splitOf =
+      (ix: ObservationIndex | undefined, o: IndicatorOption | undefined) =>
+      (p: string | undefined) =>
+        splitCoverageGaps(
+          ix && o && p && ix.datasetId === o.dataset.id && ix.holds(p)
+            ? ix.valuesAt(o.indicator.id, p, places)
+            : new Map(),
+          ix,
+          o?.dataset,
+          o?.indicator.id,
+          p,
+        );
+    const splitA = splitOf(index, option);
+    const splitB = splitOf(withIndex, combine?.b);
+    /** The axis's values at one of A's periods, with B's period set against it. */
+    const at = (p: string | undefined, bPeriod: string | undefined) => {
+      const a = splitA(p);
+      if (!combine) {
+        return { ...a, combined: null };
+      }
+      const b = splitB(bPeriod);
+      const gaps = new Set([...a.gaps, ...b.gaps]);
+      const result = combineValues(combine.op, a.measured, b.measured, gaps);
+      return {
+        measured: result.values,
+        gaps,
+        labels: [...new Set([...a.labels, ...b.labels])].sort(),
+        combined: {
+          a: a.measured,
+          b: b.measured,
+          missing: result.missing,
+          zeroBase: result.zeroBase,
+        },
+      };
+    };
+    const end = at(period, combine?.bPeriod);
     if (!change) {
       return { ...end, change: null };
     }
-    const start = split(change.from);
+    const start = at(change.from, combine?.bFrom ?? undefined);
     const gaps = new Set([...start.gaps, ...end.gaps]);
     const changes = percentChanges(start.measured, end.measured, gaps);
     return {
@@ -380,17 +506,39 @@ export class CorrelationData {
         missing: changes.missing,
         nonPositiveBase: changes.nonPositiveBase,
       },
+      combined: end.combined,
     };
   }
 }
 
-/** How an axis is drawn: its label, unit and decimals (a % change in percent, with its periods in the label). */
+/**
+ * How an axis is drawn: its label, unit and decimals (a % change in percent, with its periods in the label; a computed
+ * axis with its formula, its result's unit and decimals for its values, ADR-0092).
+ */
 function axisSpec(
   option: IndicatorOption | undefined,
   period: string | undefined,
   change: ChangePeriods | null,
+  combine: ActiveCombine | null,
+  values: AxisValues,
 ): AxisSpec {
   const name = option?.indicator.name ?? '';
+  if (combine && !change) {
+    const parts = {
+      op: combine.op,
+      a: combine.a.indicator,
+      b: combine.b.indicator,
+      aPeriod: combine.aPeriod,
+      bPeriod: combine.bPeriod,
+    };
+    return {
+      label: combinedAxisLabel(parts, formatPeriod),
+      unit: combinedUnit(combine.op, combine.a.indicator.unit),
+      decimals: combinedDecimals(combine.op, combine.a.indicator.decimals, [
+        ...values.measured.values(),
+      ]),
+    };
+  }
   return change
     ? {
         label: changeLabel(name, formatPeriod(change.from), formatPeriod(change.to)),

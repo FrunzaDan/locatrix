@@ -31,6 +31,7 @@ import {
   datasetCredit,
 } from '../../../core/data/download-credits';
 import { downloadCsv, slug } from '../../../shared/export/export';
+import { lowerFirst } from '../../../core/i18n/text';
 import { formatNumber, formatValue, unitLabel } from '../../../core/i18n/format';
 import { BandCell, BoxOverlap } from '../../../shared/analytics/groups';
 import {
@@ -53,6 +54,16 @@ import { SourceAttributionComponent } from '../../../shared/ui/source-attributio
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { groupsCsv } from './groups-csv';
+import { buildMatch } from './groups-match-view';
+import {
+  aboveText,
+  MATCH_CHECKBOX,
+  MATCH_COLUMNS,
+  MATCH_HEADING,
+  MATCH_INTRO,
+  MATCH_ZERO,
+  parentsText,
+} from './groups-match-texts';
 import { buildGrouping, buildWithin, Grouping } from './groups-grouping';
 import { groupsLinkNotices } from './groups-link-notices';
 import { groupsNotes } from './groups-notes';
@@ -113,6 +124,7 @@ export class GroupsPanelComponent {
   readonly gbyperiod = input<string>();
   readonly gvalues = input<string>();
   readonly gwithin = input<string>();
+  readonly gmatch = input<string>();
 
   readonly stateChange = output<PanelUrlReport<GroupsUrlState>>();
 
@@ -138,6 +150,16 @@ export class GroupsPanelComponent {
   protected readonly withinOn = this.selection.withinOn;
   protected readonly withinActive = this.selection.withinActive;
   protected readonly withinHint = this.selection.withinReason;
+  protected readonly matchOn = this.selection.matchOn;
+  protected readonly matchActive = this.selection.matchActive;
+  protected readonly matchHint = this.selection.matchReason;
+  protected readonly matchTexts = {
+    heading: MATCH_HEADING,
+    intro: MATCH_INTRO,
+    checkbox: MATCH_CHECKBOX,
+    zero: MATCH_ZERO,
+    columns: MATCH_COLUMNS,
+  };
   // The values drawn, and the sources of the datasets used
   protected readonly axis = this.valueState.axis;
   protected readonly sources = this.valueState.sources;
@@ -154,6 +176,7 @@ export class GroupsPanelComponent {
       gbyperiod: this.gbyperiod,
       gvalues: this.gvalues,
       gwithin: this.gwithin,
+      gmatch: this.gmatch,
     });
     effect(() => {
       if (!this.ready()) {
@@ -167,6 +190,7 @@ export class GroupsPanelComponent {
         gbyperiod: this.gbyperiod(),
         gvalues: this.gvalues(),
         gwithin: this.gwithin(),
+        gmatch: this.gmatch(),
       };
       const state = this.state();
       const notices = this.notices();
@@ -227,6 +251,28 @@ export class GroupsPanelComponent {
       : null,
   );
 
+  /** Each place against similar places nearby (`gmatch=1`): its reference, difference, and each group's reading. */
+  protected readonly match = computed(() =>
+    this.selection.matchActive()
+      ? buildMatch(
+          this.rows(),
+          this.valueState.values(),
+          this.valueState.sizeValues(),
+          (id) => this.geography.entity(id),
+          this.selection.parentLevel(),
+        )
+      : null,
+  );
+
+  protected shareText(share: number | null): string {
+    return aboveText(share);
+  }
+
+  protected parentsLabel(higher: number, parents: number): string {
+    const level = this.selection.parentLevel();
+    return parentsText(higher, parents, level ? this.catalog.levelCount(level, parents) : '');
+  }
+
   protected readonly notes = computed(() => {
     const size = this.valueState.sizeWanted() ? this.selection.sizeOption() : undefined;
     const sizePeriod = this.valueState.sizePeriod();
@@ -240,7 +286,15 @@ export class GroupsPanelComponent {
       byOption: this.byOption(),
       size: size && sizePeriod ? { option: size, period: sizePeriod } : null,
       period: this.period(),
-      withinMissing: this.within()?.banding.missing.length ?? 0,
+      withinMissing:
+        this.within()?.banding.missing.length ?? this.match()?.banding.missing.length ?? 0,
+      match: this.match()
+        ? {
+            parent: lowerFirst(this.catalog.levelName(this.selection.parentLevel())),
+            withParents: this.selection.parentLevel() !== null && this.match()!.result.byParent,
+            without: this.match()!.result.without,
+          }
+        : null,
       levelCount: (n) => this.levelCount(n),
     });
   });
@@ -293,6 +347,7 @@ export class GroupsPanelComponent {
     byPeriod: this.selection.byKind() === 'category' ? this.byPeriod() : null,
     values: this.capitaOn() && this.selection.capitaOption() ? CAPITA : null,
     within: this.withinActive(),
+    match: this.matchActive(),
   }));
   protected readonly activeTemplate = computed(() =>
     matchingGroupsTemplate(this.examples(), this.state()),
@@ -448,6 +503,7 @@ export class GroupsPanelComponent {
             banding: this.grouping()?.banding ?? this.within()?.banding ?? null,
           }
         : null,
+      match: this.match(),
       within: this.within()?.rows ?? [],
     });
     const parts = this.valueState.usedOptions().map((o) =>

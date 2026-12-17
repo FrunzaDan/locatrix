@@ -26,14 +26,14 @@ each source's defects) · [pipeline-specs](pipeline-specs.md) (adding data) · [
 kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tiles) · [database](database.md)
 (published files, versions, statuses) · [artifact-contract](artifact-contract.md) (records → schemas → TS) ·
 [place-files](place-files.md) · [indicator-kind](indicator-kind.md) (observed vs modelled) ·
-[analytics-links](analytics-links.md) (`links` step, changes) · [twins](twins.md) · [clusters](clusters.md)
+[analytics-links](analytics-links.md) (`links` step, changes) · [relations](relations.md) (every tested indicator per level, ADR-0090) · [twins](twins.md) · [clusters](clusters.md)
 (neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [two-source-checks](two-source-checks.md) ·
 [business-registers](business-registers.md) (ONRC, MF).
 
 Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-map](web-map.md) ·
 [gods-eye](gods-eye.md), [console](gods-eye-console.md), [time](gods-eye-time.md), [analyst](gods-eye-analyst.md) ·
 [web-views](web-views.md) (player, images, embeds, Find, dashboard) · [web-value-views](web-value-views.md) ·
-[web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) ·
+[web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) · [evidence](evidence.md) (the evidence ladder, ADR-0091) · [web-relations](web-relations.md) (What goes with…, Explain…) ·
 [web-compare](web-compare.md) (`/compare`, up to three places) ·
 [items](items.md) (records behind counts, "which ones?", ADR-0083) · [value-details](value-details.md) (ADR-0084) ·
 [web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-clusters](web-clusters.md) ·

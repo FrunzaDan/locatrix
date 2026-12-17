@@ -1,0 +1,2496 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-2021-identity-shares",
+  "title": {
+    "en": "Census 2021: shares of residents by ethnicity, mother tongue and religion",
+    "ro": "Recensământ 2021: ponderea rezidenților după etnie, limba maternă și religie"
+  },
+  "description": {
+    "en": "Every group of the census 2021 tables of ethnicity, mother tongue and religion (including \"other\" and \"information not available\") as a percentage of the residents counted in the same table, for every municipality (UAT), county and the country. The denominator is the table's own total (the usually resident population of 1 December 2021), never the population by domicile, which is larger in many places and would understate every share. INS hides small counts as confidential (\"*\"): such a cell is not zero, so its share has no value, and the build report counts the persons hidden. Sensitive data (ADR-0048): what residents declared, with no better or worse side and no ranking. Computed by Locatrix from three published INS census datasets.",
+    "ro": "Fiecare grup din tabelele recensământului din 2021 pe etnie, limbă maternă și religie (inclusiv „altă” categorie și „informație nedisponibilă”) ca procent din rezidenții numărați în același tabel, pentru fiecare localitate (UAT), județ și pentru țară. Numitorul este totalul tabelului (populația rezidentă obișnuită de la 1 decembrie 2021), niciodată populația după domiciliu, care este mai mare în multe localități și ar subestima fiecare pondere. INS ascunde numerele mici ca fiind confidențiale („*”): o astfel de celulă nu este zero, deci ponderea sa nu are valoare, iar raportul de construire numără persoanele ascunse. Date sensibile (ADR-0048): ce au declarat rezidenții, fără o parte mai bună sau mai rea și fără clasament. Calculat de Locatrix din trei seturi de date INS ale recensământului."
+  },
+  "category": "society",
+  "tags": [
+    "ethnicity",
+    "mother-tongue",
+    "religion",
+    "census",
+    "identity",
+    "shares",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "notes": [
+    {
+      "en": "Denominator: the total of the same table (ethnicity_total, mother_tongue_total, religion_total; equal to the census resident population). The population by domicile is not used: where more people keep a legal address in a place than live there (see ro-absent-population-share), it would understate every share.",
+      "ro": "Numitor: totalul aceluiași tabel (ethnicity_total, mother_tongue_total, religion_total; egal cu populația rezidentă de la recensământ). Populația după domiciliu nu este folosită: acolo unde mai multe persoane au domiciliul legal într-o localitate decât locuiesc în ea (vezi ro-absent-population-share), ar subestima fiecare pondere."
+    },
+    {
+      "en": "Confidential cells: INS hides some small counts (\"*\"), usually one small group and a second cell (often \"information not available\") so that the first cannot be worked out. Those places have no share for the hidden groups; the shares of a place may therefore add up to less than 100 %. County and national shares use INS's own county and national rows, which include the persons hidden in the UAT rows.",
+      "ro": "Celule confidențiale: INS ascunde unele numere mici („*”), de obicei un grup mic și o a doua celulă (adesea „informație nedisponibilă”), pentru ca primul să nu poată fi dedus. Acele localități nu au pondere pentru grupurile ascunse; de aceea ponderile unei localități pot însuma mai puțin de 100 %. Ponderile pe județe și pe țară folosesc rândurile INS pe județe și pe țară, care includ persoanele ascunse în rândurile UAT."
+    },
+    {
+      "en": "\"Information not available\" are residents with no census answer recorded (the same people in the three tables), not a group of their own.",
+      "ro": "„Informație nedisponibilă” sunt rezidenții fără un răspuns înregistrat la recensământ (aceleași persoane în cele trei tabele), nu un grup aparte."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "ethnicity_romanian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Romanian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie români (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romanian ethnicity at the census of 1 December 2021 (INS: Români), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia români la recensământul din 1 decembrie 2021 (INS: Români), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Romanian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie români ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_romanian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_hungarian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Hungarian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie maghiari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Hungarian ethnicity at the census of 1 December 2021 (INS: Maghiari), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia maghiari la recensământul din 1 decembrie 2021 (INS: Maghiari), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Hungarian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie maghiari ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_hungarian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_roma_share",
+      "name": {
+        "en": "Share of residents, ethnicity Roma (census 2021)",
+        "ro": "Ponderea rezidenților, etnie romi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Roma ethnicity at the census of 1 December 2021 (INS: Romi), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia romi la recensământul din 1 decembrie 2021 (INS: Romi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Roma ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie romi ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_roma"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_ukrainian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Ukrainian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie ucraineni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ukrainian ethnicity at the census of 1 December 2021 (INS: Ucraineni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia ucraineni la recensământul din 1 decembrie 2021 (INS: Ucraineni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Ukrainian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie ucraineni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_ukrainian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_german_share",
+      "name": {
+        "en": "Share of residents, ethnicity German (census 2021)",
+        "ro": "Ponderea rezidenților, etnie germani (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared German ethnicity at the census of 1 December 2021 (INS: Germani), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia germani la recensământul din 1 decembrie 2021 (INS: Germani), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity German ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie germani ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_german"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_turkish_share",
+      "name": {
+        "en": "Share of residents, ethnicity Turkish (census 2021)",
+        "ro": "Ponderea rezidenților, etnie turci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Turkish ethnicity at the census of 1 December 2021 (INS: Turci), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia turci la recensământul din 1 decembrie 2021 (INS: Turci), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Turkish ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie turci ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_turkish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_lipovan_russian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Lipovan Russian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie ruși-Lipoveni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Lipovan Russian ethnicity at the census of 1 December 2021 (INS: Ruși-Lipoveni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia ruși-Lipoveni la recensământul din 1 decembrie 2021 (INS: Ruși-Lipoveni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Lipovan Russian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie ruși-Lipoveni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_lipovan_russian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_tatar_share",
+      "name": {
+        "en": "Share of residents, ethnicity Tatar (census 2021)",
+        "ro": "Ponderea rezidenților, etnie tătari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Tatar ethnicity at the census of 1 December 2021 (INS: Tătari), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia tătari la recensământul din 1 decembrie 2021 (INS: Tătari), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Tatar ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie tătari ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_tatar"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_serbian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Serbian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie sârbi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Serbian ethnicity at the census of 1 December 2021 (INS: Sârbi), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia sârbi la recensământul din 1 decembrie 2021 (INS: Sârbi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Serbian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie sârbi ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_serbian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_slovak_share",
+      "name": {
+        "en": "Share of residents, ethnicity Slovak (census 2021)",
+        "ro": "Ponderea rezidenților, etnie slovaci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Slovak ethnicity at the census of 1 December 2021 (INS: Slovaci), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia slovaci la recensământul din 1 decembrie 2021 (INS: Slovaci), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Slovak ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie slovaci ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_slovak"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_bulgarian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Bulgarian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie bulgari (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Bulgarian ethnicity at the census of 1 December 2021 (INS: Bulgari), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia bulgari la recensământul din 1 decembrie 2021 (INS: Bulgari), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Bulgarian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie bulgari ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_bulgarian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_croatian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Croatian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie croați (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Croatian ethnicity at the census of 1 December 2021 (INS: Croați), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia croați la recensământul din 1 decembrie 2021 (INS: Croați), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Croatian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie croați ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_croatian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_greek_share",
+      "name": {
+        "en": "Share of residents, ethnicity Greek (census 2021)",
+        "ro": "Ponderea rezidenților, etnie greci (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Greek ethnicity at the census of 1 December 2021 (INS: Greci), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia greci la recensământul din 1 decembrie 2021 (INS: Greci), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Greek ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie greci ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_greek"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_italian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Italian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie italieni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Italian ethnicity at the census of 1 December 2021 (INS: Italieni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia italieni la recensământul din 1 decembrie 2021 (INS: Italieni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Italian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie italieni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_italian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_jewish_share",
+      "name": {
+        "en": "Share of residents, ethnicity Jewish (census 2021)",
+        "ro": "Ponderea rezidenților, etnie evrei (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Jewish ethnicity at the census of 1 December 2021 (INS: Evrei), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia evrei la recensământul din 1 decembrie 2021 (INS: Evrei), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Jewish ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie evrei ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_jewish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_czech_share",
+      "name": {
+        "en": "Share of residents, ethnicity Czech (census 2021)",
+        "ro": "Ponderea rezidenților, etnie cehi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Czech ethnicity at the census of 1 December 2021 (INS: Cehi), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia cehi la recensământul din 1 decembrie 2021 (INS: Cehi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Czech ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie cehi ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_czech"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_polish_share",
+      "name": {
+        "en": "Share of residents, ethnicity Polish (census 2021)",
+        "ro": "Ponderea rezidenților, etnie polonezi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Polish ethnicity at the census of 1 December 2021 (INS: Polonezi), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia polonezi la recensământul din 1 decembrie 2021 (INS: Polonezi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Polish ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie polonezi ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_polish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_ruthenian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Ruthenian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie ruteni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ruthenian ethnicity at the census of 1 December 2021 (INS: Ruteni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia ruteni la recensământul din 1 decembrie 2021 (INS: Ruteni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Ruthenian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie ruteni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_ruthenian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_armenian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Armenian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie armeni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Armenian ethnicity at the census of 1 December 2021 (INS: Armeni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia armeni la recensământul din 1 decembrie 2021 (INS: Armeni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Armenian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie armeni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_armenian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_albanian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Albanian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie albanezi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Albanian ethnicity at the census of 1 December 2021 (INS: Albanezi), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia albanezi la recensământul din 1 decembrie 2021 (INS: Albanezi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Albanian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie albanezi ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_albanian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_macedonian_share",
+      "name": {
+        "en": "Share of residents, ethnicity Macedonian (census 2021)",
+        "ro": "Ponderea rezidenților, etnie macedoneni (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Macedonian ethnicity at the census of 1 December 2021 (INS: Macedoneni), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat etnia macedoneni la recensământul din 1 decembrie 2021 (INS: Macedoneni), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity Macedonian ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie macedoneni ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_macedonian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_other_share",
+      "name": {
+        "en": "Share of residents, ethnicity other ethnicity (census 2021)",
+        "ro": "Ponderea rezidenților, etnie altă etnie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents whose declared ethnicity is not one of the groups the table lists (INS: altă etnie), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți a căror etnie declarată nu este printre grupurile listate în tabel (INS: altă etnie), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity other ethnicity ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie altă etnie ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_other"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "ethnicity_unknown_share",
+      "name": {
+        "en": "Share of residents, ethnicity information not available (census 2021)",
+        "ro": "Ponderea rezidenților, etnie informație nedisponibilă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents for whom the census has no information on ethnicity (INS: informație nedisponibilă), as a percentage of all residents counted in the same census table (table 2.02, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți pentru care recensământul nu are informații despre etnie (INS: informație nedisponibilă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.02, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "ethnicity information not available ÷ residents counted by ethnicity (the table total) × 100",
+        "ro": "etnie informație nedisponibilă ÷ populația rezidentă după etnie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_unknown"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-ethnicity",
+        "indicator": "ethnicity_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_romanian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Romanian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă română (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă română), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba română ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Română), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Romanian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă română ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_romanian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_hungarian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Hungarian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă maghiară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Hungarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă maghiară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba maghiară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Maghiară), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Hungarian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă maghiară ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_hungarian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_romani_share",
+      "name": {
+        "en": "Share of residents, mother tongue Romani (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă romani (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Romani as their mother tongue at the census of 1 December 2021 (INS: limba maternă romani), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba romani ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Romani), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Romani ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă romani ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_romani"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_ukrainian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Ukrainian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă ucraineană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ukrainian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ucraineană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba ucraineană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ucraineană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Ukrainian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă ucraineană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_ukrainian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_german_share",
+      "name": {
+        "en": "Share of residents, mother tongue German (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă germană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared German as their mother tongue at the census of 1 December 2021 (INS: limba maternă germană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba germană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Germană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue German ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă germană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_german"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_turkish_share",
+      "name": {
+        "en": "Share of residents, mother tongue Turkish (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă turcă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Turkish as their mother tongue at the census of 1 December 2021 (INS: limba maternă turcă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba turcă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Turcă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Turkish ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă turcă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_turkish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_russian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Russian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă rusă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Russian as their mother tongue at the census of 1 December 2021 (INS: limba maternă rusă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba rusă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Rusă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Russian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă rusă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_russian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_tatar_share",
+      "name": {
+        "en": "Share of residents, mother tongue Tatar (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă tătară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Tatar as their mother tongue at the census of 1 December 2021 (INS: limba maternă tătară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba tătară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Tătară), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Tatar ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă tătară ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_tatar"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_serbian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Serbian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă sârbă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Serbian as their mother tongue at the census of 1 December 2021 (INS: limba maternă sârbă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba sârbă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Sârbă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Serbian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă sârbă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_serbian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_slovak_share",
+      "name": {
+        "en": "Share of residents, mother tongue Slovak (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă slovacă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Slovak as their mother tongue at the census of 1 December 2021 (INS: limba maternă slovacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba slovacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Slovacă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Slovak ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă slovacă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_slovak"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_bulgarian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Bulgarian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă bulgară (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Bulgarian as their mother tongue at the census of 1 December 2021 (INS: limba maternă bulgară), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba bulgară ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Bulgară), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Bulgarian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă bulgară ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_bulgarian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_croatian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Croatian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă croată (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Croatian as their mother tongue at the census of 1 December 2021 (INS: limba maternă croată), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba croată ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Croată), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Croatian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă croată ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_croatian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_italian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Italian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă italiană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Italian as their mother tongue at the census of 1 December 2021 (INS: limba maternă italiană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba italiană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Italiană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Italian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă italiană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_italian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_greek_share",
+      "name": {
+        "en": "Share of residents, mother tongue Greek (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă greacă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Greek as their mother tongue at the census of 1 December 2021 (INS: limba maternă greacă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba greacă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Greacă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Greek ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă greacă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_greek"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_czech_share",
+      "name": {
+        "en": "Share of residents, mother tongue Czech (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă cehă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Czech as their mother tongue at the census of 1 December 2021 (INS: limba maternă cehă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba cehă ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Cehă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Czech ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă cehă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_czech"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_polish_share",
+      "name": {
+        "en": "Share of residents, mother tongue Polish (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă poloneză (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Polish as their mother tongue at the census of 1 December 2021 (INS: limba maternă poloneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba poloneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Poloneză), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Polish ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă poloneză ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_polish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_ruthenian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Ruthenian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă ruteană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Ruthenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă ruteană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba ruteană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Ruteană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Ruthenian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă ruteană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_ruthenian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_armenian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Armenian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă armeană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Armenian as their mother tongue at the census of 1 December 2021 (INS: limba maternă armeană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba armeană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Armeană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Armenian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă armeană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_armenian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_albanian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Albanian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă albaneză (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Albanian as their mother tongue at the census of 1 December 2021 (INS: limba maternă albaneză), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba albaneză ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Albaneză), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Albanian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă albaneză ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_albanian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_macedonian_share",
+      "name": {
+        "en": "Share of residents, mother tongue Macedonian (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă macedoneană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Macedonian as their mother tongue at the census of 1 December 2021 (INS: limba maternă macedoneană), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba macedoneană ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Macedoneană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Macedonian ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă macedoneană ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_macedonian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_yiddish_share",
+      "name": {
+        "en": "Share of residents, mother tongue Yiddish (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă idiș (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared Yiddish as their mother tongue at the census of 1 December 2021 (INS: limba maternă idiș), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat limba idiș ca limbă maternă la recensământul din 1 decembrie 2021 (INS: Idiș), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue Yiddish ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă idiș ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_yiddish"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_other_share",
+      "name": {
+        "en": "Share of residents, mother tongue other mother tongue (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă altă limbă maternă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents whose declared mother tongue is not one of the languages the table lists (INS: altă limbă maternă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți a căror limbă maternă declarată nu este printre limbile listate în tabel (INS: altă limbă maternă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue other mother tongue ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă altă limbă maternă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_other"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "mother_tongue_unknown_share",
+      "name": {
+        "en": "Share of residents, mother tongue information not available (census 2021)",
+        "ro": "Ponderea rezidenților, limbă maternă informație nedisponibilă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents for whom the census has no information on mother tongue (INS: informație nedisponibilă), as a percentage of all residents counted in the same census table (table 2.03, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți pentru care recensământul nu are informații despre limba maternă (INS: informație nedisponibilă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.03, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "mother tongue information not available ÷ residents counted by mother tongue (the table total) × 100",
+        "ro": "limbă maternă informație nedisponibilă ÷ populația rezidentă după limba maternă (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_unknown"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-mother-tongue",
+        "indicator": "mother_tongue_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_orthodox_share",
+      "name": {
+        "en": "Share of residents, religion Orthodox (Romanian Orthodox Church) (census 2021)",
+        "ro": "Ponderea rezidenților, religie ortodoxă (Biserica Ortodoxă Română) (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Orthodox (Romanian Orthodox Church) religion at the census of 1 December 2021 (INS: religia ortodoxă (Biserica Ortodoxă Română)), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia ortodoxă (Biserica Ortodoxă Română) la recensământul din 1 decembrie 2021 (INS: Ortodoxă (Biserica Ortodoxă Română)), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Orthodox (Romanian Orthodox Church) ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie ortodoxă (Biserica Ortodoxă Română) ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_orthodox"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_roman_catholic_share",
+      "name": {
+        "en": "Share of residents, religion Roman Catholic (census 2021)",
+        "ro": "Ponderea rezidenților, religie romano-Catolică (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Roman Catholic religion at the census of 1 December 2021 (INS: religia romano-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia romano-Catolică la recensământul din 1 decembrie 2021 (INS: Romano-Catolică), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Roman Catholic ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie romano-Catolică ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_roman_catholic"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_reformed_share",
+      "name": {
+        "en": "Share of residents, religion Reformed (census 2021)",
+        "ro": "Ponderea rezidenților, religie reformată (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Reformed religion at the census of 1 December 2021 (INS: religia reformată), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia reformată la recensământul din 1 decembrie 2021 (INS: Reformată), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Reformed ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie reformată ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_reformed"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_pentecostal_share",
+      "name": {
+        "en": "Share of residents, religion Pentecostal (census 2021)",
+        "ro": "Ponderea rezidenților, religie penticostală (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Pentecostal religion at the census of 1 December 2021 (INS: religia penticostală), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia penticostală la recensământul din 1 decembrie 2021 (INS: Penticostală), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Pentecostal ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie penticostală ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_pentecostal"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_greek_catholic_share",
+      "name": {
+        "en": "Share of residents, religion Greek Catholic (census 2021)",
+        "ro": "Ponderea rezidenților, religie greco-Catolică (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Greek Catholic religion at the census of 1 December 2021 (INS: religia greco-Catolică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia greco-Catolică la recensământul din 1 decembrie 2021 (INS: Greco-Catolică), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Greek Catholic ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie greco-Catolică ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_greek_catholic"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_baptist_share",
+      "name": {
+        "en": "Share of residents, religion Baptist (census 2021)",
+        "ro": "Ponderea rezidenților, religie baptistă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Baptist religion at the census of 1 December 2021 (INS: religia baptistă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia baptistă la recensământul din 1 decembrie 2021 (INS: Baptistă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Baptist ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie baptistă ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_baptist"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_adventist_share",
+      "name": {
+        "en": "Share of residents, religion Seventh-day Adventist (census 2021)",
+        "ro": "Ponderea rezidenților, religie adventistă de Ziua a Șaptea (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Seventh-day Adventist religion at the census of 1 December 2021 (INS: religia adventistă de Ziua a Șaptea), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia adventistă de Ziua a Șaptea la recensământul din 1 decembrie 2021 (INS: Adventistă de Ziua a Șaptea), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Seventh-day Adventist ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie adventistă de Ziua a Șaptea ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_adventist"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_muslim_share",
+      "name": {
+        "en": "Share of residents, religion Muslim (census 2021)",
+        "ro": "Ponderea rezidenților, religie musulmană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Muslim religion at the census of 1 December 2021 (INS: religia musulmană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia musulmană la recensământul din 1 decembrie 2021 (INS: Musulmană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Muslim ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie musulmană ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_muslim"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_unitarian_share",
+      "name": {
+        "en": "Share of residents, religion Unitarian (census 2021)",
+        "ro": "Ponderea rezidenților, religie unitariană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Unitarian religion at the census of 1 December 2021 (INS: religia unitariană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia unitariană la recensământul din 1 decembrie 2021 (INS: Unitariană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Unitarian ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie unitariană ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_unitarian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_jehovah_share",
+      "name": {
+        "en": "Share of residents, religion Jehovah's Witnesses (census 2021)",
+        "ro": "Ponderea rezidenților, religie martorii lui Iehova (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared themselves Jehovah's Witnesses at the census of 1 December 2021 (INS: Martorii lui Iehova), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat „martorii lui Iehova” la recensământul din 1 decembrie 2021 (INS: Martorii lui Iehova), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Jehovah's Witnesses ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie martorii lui Iehova ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_jehovah"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_gospel_christian_share",
+      "name": {
+        "en": "Share of residents, religion Christian according to the Gospel (census 2021)",
+        "ro": "Ponderea rezidenților, religie creștină după Evanghelie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Christian according to the Gospel religion at the census of 1 December 2021 (INS: religia creștină după Evanghelie), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia creștină după Evanghelie la recensământul din 1 decembrie 2021 (INS: Creștină după Evanghelie), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Christian according to the Gospel ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie creștină după Evanghelie ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_gospel_christian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_old_rite_share",
+      "name": {
+        "en": "Share of residents, religion Old-Rite Christian (census 2021)",
+        "ro": "Ponderea rezidenților, religie creștină de Rit Vechi (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Old-Rite Christian religion at the census of 1 December 2021 (INS: religia creștină de Rit Vechi), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia creștină de Rit Vechi la recensământul din 1 decembrie 2021 (INS: Creștină de Rit Vechi), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Old-Rite Christian ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie creștină de Rit Vechi ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_old_rite"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_lutheran_share",
+      "name": {
+        "en": "Share of residents, religion Evangelical Lutheran (census 2021)",
+        "ro": "Ponderea rezidenților, religie evanghelică Luterană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Evangelical Lutheran religion at the census of 1 December 2021 (INS: religia evanghelică Luterană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia evanghelică Luterană la recensământul din 1 decembrie 2021 (INS: Evanghelică Luterană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Evangelical Lutheran ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie evanghelică Luterană ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_lutheran"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_serbian_orthodox_share",
+      "name": {
+        "en": "Share of residents, religion Serbian Orthodox (census 2021)",
+        "ro": "Ponderea rezidenților, religie ortodoxă Sârbă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Serbian Orthodox religion at the census of 1 December 2021 (INS: religia ortodoxă Sârbă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia ortodoxă Sârbă la recensământul din 1 decembrie 2021 (INS: Ortodoxă Sârbă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Serbian Orthodox ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie ortodoxă Sârbă ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_serbian_orthodox"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_evangelical_share",
+      "name": {
+        "en": "Share of residents, religion Evangelical (census 2021)",
+        "ro": "Ponderea rezidenților, religie evanghelică (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Evangelical religion at the census of 1 December 2021 (INS: religia evanghelică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia evanghelică la recensământul din 1 decembrie 2021 (INS: Evanghelică), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Evangelical ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie evanghelică ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_evangelical"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_augsburg_share",
+      "name": {
+        "en": "Share of residents, religion Evangelical of the Augsburg Confession (census 2021)",
+        "ro": "Ponderea rezidenților, religie evanghelică de Confesiune Augustană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Evangelical of the Augsburg Confession religion at the census of 1 December 2021 (INS: religia evanghelică de Confesiune Augustană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia evanghelică de Confesiune Augustană la recensământul din 1 decembrie 2021 (INS: Evanghelică de Confesiune Augustană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Evangelical of the Augsburg Confession ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie evanghelică de Confesiune Augustană ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_augsburg"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_mosaic_share",
+      "name": {
+        "en": "Share of residents, religion Mosaic (Jewish) (census 2021)",
+        "ro": "Ponderea rezidenților, religie mozaică (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Mosaic (Jewish) religion at the census of 1 December 2021 (INS: religia mozaică), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia mozaică la recensământul din 1 decembrie 2021 (INS: Mozaică), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Mosaic (Jewish) ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie mozaică ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_mosaic"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_armenian_share",
+      "name": {
+        "en": "Share of residents, religion Armenian (census 2021)",
+        "ro": "Ponderea rezidenților, religie armeană (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared the Armenian religion at the census of 1 December 2021 (INS: religia armeană), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat religia armeană la recensământul din 1 decembrie 2021 (INS: Armeană), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Armenian ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie armeană ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_armenian"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_other_share",
+      "name": {
+        "en": "Share of residents, religion other religion (census 2021)",
+        "ro": "Ponderea rezidenților, religie altă religie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents whose declared religion is not one of the groups the table lists (INS: altă religie, asociații religioase sau grupări religioase), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți a căror religie declarată nu este printre grupurile listate în tabel (INS: altă religie, asociații religioase sau grupări religioase), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion other religion ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie altă religie ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_other"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_none_share",
+      "name": {
+        "en": "Share of residents, religion no religion (census 2021)",
+        "ro": "Ponderea rezidenților, religie fără religie (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared themselves No religion at the census of 1 December 2021 (INS: Fără religie), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat „fără religie” la recensământul din 1 decembrie 2021 (INS: Fără religie), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion no religion ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie fără religie ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_none"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_atheist_share",
+      "name": {
+        "en": "Share of residents, religion Atheist (census 2021)",
+        "ro": "Ponderea rezidenților, religie ateu (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared themselves Atheist at the census of 1 December 2021 (INS: Ateu), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat „ateu” la recensământul din 1 decembrie 2021 (INS: Ateu), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Atheist ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie ateu ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_atheist"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_agnostic_share",
+      "name": {
+        "en": "Share of residents, religion Agnostic (census 2021)",
+        "ro": "Ponderea rezidenților, religie agnostic (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents who declared themselves Agnostic at the census of 1 December 2021 (INS: Agnostic), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți care au declarat „agnostic” la recensământul din 1 decembrie 2021 (INS: Agnostic), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion Agnostic ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie agnostic ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_agnostic"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    },
+    {
+      "id": "religion_unknown_share",
+      "name": {
+        "en": "Share of residents, religion information not available (census 2021)",
+        "ro": "Ponderea rezidenților, religie informație nedisponibilă (recensământ 2021)"
+      },
+      "description": {
+        "en": "Residents for whom the census has no information on religion (INS: informație nedisponibilă), as a percentage of all residents counted in the same census table (table 2.04, its total), not of the population by domicile. No value where INS hid the count as confidential (\"*\"); a hidden count is not zero.",
+        "ro": "Rezidenți pentru care recensământul nu are informații despre religie (INS: informație nedisponibilă), ca procent din toți rezidenții numărați în același tabel al recensământului (tabelul 2.04, totalul său), nu din populația după domiciliu. Fără valoare acolo unde INS a ascuns numărul ca fiind confidențial („*”); un număr ascuns nu este zero."
+      },
+      "unit": {
+        "en": "%",
+        "ro": "%"
+      },
+      "decimals": 2,
+      "formula": {
+        "en": "religion information not available ÷ residents counted by religion (the table total) × 100",
+        "ro": "religie informație nedisponibilă ÷ populația rezidentă după religie (totalul tabelului) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_unknown"
+      },
+      "denominator": {
+        "dataset": "ro-census-2021-religion",
+        "indicator": "religion_total"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both counts come from the same census table, at the census moment of 1 December 2021 (period 2021).",
+        "ro": "Ambele numărări provin din același tabel al recensământului, la momentul recensământului de la 1 decembrie 2021 (perioada 2021)."
+      },
+      "sensitivity": "identity"
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42,
+        "indicators": [
+          "ethnicity_romanian_share",
+          "ethnicity_hungarian_share",
+          "ethnicity_roma_share",
+          "ethnicity_other_share",
+          "ethnicity_unknown_share",
+          "mother_tongue_romanian_share",
+          "mother_tongue_hungarian_share",
+          "mother_tongue_romani_share",
+          "mother_tongue_unknown_share",
+          "religion_orthodox_share",
+          "religion_roman_catholic_share",
+          "religion_pentecostal_share",
+          "religion_unknown_share"
+        ]
+      }
+    ],
+    "comments": [
+      "Shares of one table at one place cannot be declared to add up to 100: confidential cells leave groups out (identity.md §5, research 2026-12-17).",
+      "coverage: only the groups every county publishes; INS hides the rare groups (Croatian, Czech, Tatar …) in some county rows too (23–41 counties in the first build, 2026-12-17)."
+    ]
+  }
+}

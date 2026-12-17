@@ -7,6 +7,7 @@ import {
   isTemplate3d,
   matchingTemplate,
   templateQueryParams,
+  ViewCombine,
 } from './correlation-templates';
 import { isSensitive } from '../../../shared/indicators/indicator-traits';
 import { CorrelationTemplate } from '../../../core/config/country-content.constants';
@@ -93,7 +94,7 @@ export class CorrelationExamples {
       })),
       badges: {
         threeD: !!template.z,
-        change: !!template.yFrom,
+        change: !!template.yFrom || !!template.xFrom,
         twoSources: template.line === 'identity',
         sensitive: axes.some(({ option }) => isSensitive(option?.indicator)),
       },
@@ -127,7 +128,9 @@ export class CorrelationExamples {
    */
   private readonly requestedTemplate = computed(() => {
     const p = this.selection.params;
-    return p.xfrom() || p.zfrom() || p.lag()
+    const combine = (op?: string, w?: string, period?: string): ViewCombine | null =>
+      op && w ? { op, with: w, period: period ?? null } : null;
+    return p.zfrom() || p.lag()
       ? null
       : matchingTemplate(
           this.examples().map((e) => e.template),
@@ -140,7 +143,13 @@ export class CorrelationExamples {
             z: p.z() ?? null,
             zPeriod: p.zperiod() ?? null,
           },
-          p.yfrom() ?? null,
+          {
+            xFrom: p.xfrom() ?? null,
+            yFrom: p.yfrom() ?? null,
+            x: combine(p.xop(), p.xwith(), p.xwithperiod()),
+            y: combine(p.yop(), p.ywith(), p.ywithperiod()),
+            z: combine(p.zop(), p.zwith(), p.zwithperiod()),
+          },
         );
   });
   /**
@@ -225,7 +234,11 @@ export class CorrelationExamples {
   /** The example whose axes, periods and level are all the current ones (also when opened from a shared link). */
   readonly activeTemplate = computed(() => {
     const s = this.selection;
-    return s.xChange() || s.zChange() || s.lagOn()
+    const combine = (key: 'x' | 'y' | 'z'): ViewCombine | null => {
+      const c = s.axisCombine(key).active();
+      return c ? { op: c.op, with: c.b.key, period: c.bPeriod } : null;
+    };
+    return s.zChange() || s.lagOn()
       ? undefined
       : matchingTemplate(
           this.examples().map((e) => e.template),
@@ -238,7 +251,13 @@ export class CorrelationExamples {
             z: s.zKey(),
             zPeriod: s.zPeriod() ?? null,
           },
-          s.yChange()?.from ?? null,
+          {
+            xFrom: s.xChange()?.from ?? null,
+            yFrom: s.yChange()?.from ?? null,
+            x: combine('x'),
+            y: combine('y'),
+            z: combine('z'),
+          },
         );
   });
 
@@ -246,8 +265,22 @@ export class CorrelationExamples {
   readonly identity = computed(() => this.activeTemplate()?.line === 'identity');
 }
 
-/** Query parameters an example link clears: values computed from two periods, and the lag. */
-const NO_COMPUTED_VALUES = { xfrom: null, yfrom: null, zfrom: null, lag: null } as const;
+/** Query parameters an example link clears: values computed from two periods or two indicators, and the lag. */
+const NO_COMPUTED_VALUES = {
+  xfrom: null,
+  yfrom: null,
+  zfrom: null,
+  lag: null,
+  xop: null,
+  xwith: null,
+  xwithperiod: null,
+  yop: null,
+  ywith: null,
+  ywithperiod: null,
+  zop: null,
+  zwith: null,
+  zwithperiod: null,
+} as const;
 
 /** Runs `work` once the browser has painted the next frame (at once where there are no frames, as in tests). */
 function afterPaint(work: () => void): void {

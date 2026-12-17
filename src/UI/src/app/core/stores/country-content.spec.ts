@@ -74,6 +74,24 @@ const EXAMPLES: ContentExamplesArtifact = {
       level: 'lau',
       lookFor: 'Look',
     },
+    {
+      id: 'computed',
+      title: 'Computed',
+      question: 'Q?',
+      x: {
+        ref: { datasetId: 'xx-a', indicatorId: 'a' },
+        period: '2024',
+        combine: { op: 'share', with: { datasetId: 'xx-c', indicatorId: 'c' }, period: '2021' },
+      },
+      y: {
+        ref: { datasetId: 'xx-b', indicatorId: 'b' },
+        period: '2024',
+        combine: { op: 'over', with: { datasetId: 'xx-c', indicatorId: 'c' } },
+      },
+      xFrom: '2020',
+      level: 'lau',
+      lookFor: 'Look',
+    },
   ],
   groups: [
     {
@@ -173,6 +191,22 @@ describe('country content (ADR-0063)', () => {
     expect(three.z?.period).toBe('2023');
     expect(three.yFrom).toBe('2020');
     expect(three.caveats).toBeUndefined();
+    expect(three.xFrom).toBeUndefined();
+    expect(three.x.combine).toBeUndefined();
+  });
+
+  it('carries a computed axis and a % change of X into the template (ADR-0092)', () => {
+    const computed = correlationTemplates(EXAMPLES).find((t) => t.id === 'computed')!;
+    expect(computed.xFrom).toBe('2020');
+    expect(computed.x.combine).toEqual({
+      op: 'share',
+      with: { datasetId: 'xx-c', indicatorId: 'c' },
+      period: '2021',
+    });
+    expect(computed.y.combine).toEqual({
+      op: 'over',
+      with: { datasetId: 'xx-c', indicatorId: 'c' },
+    });
   });
 
   it('gives the Groups tab its examples, an indicator grouping as the indicator itself', () => {

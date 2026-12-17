@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "axisMaths" area (ADR-0026, ai_docs/i18n.md): ids start with "axisMaths.". Wave 2026-12-17. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="axisMaths.name.minus">
+      <notes>
+        <note category="description">Name of a correlation axis computed as A minus B; A and B are indicator names</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="a"/> − <ph id="1" equiv="b" disp="b"/></source>
+        <target><ph id="0" equiv="a"/> − <ph id="1" equiv="b"/></target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.name.over">
+      <notes>
+        <note category="description">Name of a correlation axis computed as A divided by B; A and B are indicator names</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="a"/> ÷ <ph id="1" equiv="b" disp="b"/></source>
+        <target><ph id="0" equiv="a"/> ÷ <ph id="1" equiv="b"/></target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.name.share">
+      <notes>
+        <note category="description">Name of a correlation axis computed as A as a percentage of B; A and B are indicator names</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="a"/> as % of <ph id="1" equiv="b" disp="b"/></source>
+        <target><ph id="0" equiv="a"/> ca % din <ph id="1" equiv="b"/></target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.unit.ratio">
+      <notes>
+        <note category="description">Unit of a correlation axis computed as one indicator divided by another, after a value such as 1.04</note>
+      </notes>
+      <segment>
+        <source>ratio</source>
+        <target>raport</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.formula">
+      <notes>
+        <note category="description">How a computed correlation axis is made; formula such as Voters (2024) ÷ Population (2021)</note>
+      </notes>
+      <segment>
+        <source>Computed in the browser from published values: <ph id="0" equiv="formula" disp="formula"/>, for each place.</source>
+        <target>Calculat în browser din valori publicate: <ph id="0" equiv="formula"/>, pentru fiecare loc.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.hover.inputs">
+      <notes>
+        <note category="description">Hover card line under a value computed from two indicators A and B; their names, published values and periods</note>
+      </notes>
+      <segment>
+        <source>Computed from <ph id="0" equiv="a" disp="an"/>, <ph id="1" equiv="aValue" disp="av"/> (<ph id="2" equiv="aPeriod" disp="ap"/>), and <ph id="3" equiv="b" disp="bn"/>, <ph id="4" equiv="bValue" disp="bv"/> (<ph id="5" equiv="bPeriod" disp="bp"/>)</source>
+        <target>Calculat din <ph id="0" equiv="a"/>, <ph id="1" equiv="aValue"/> (<ph id="2" equiv="aPeriod"/>), și <ph id="3" equiv="b"/>, <ph id="4" equiv="bValue"/> (<ph id="5" equiv="bPeriod"/>)</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.leftOut.missing">
+      <notes>
+        <note category="description">Hint under a computed correlation axis; places lacking A or B have no value; n is a number</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="n" disp="m"/> places with only one of the two values.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="n"/> locuri cu doar una dintre cele două valori.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.leftOut.zero">
+      <notes>
+        <note category="description">Hint under a computed correlation axis; places where B is 0 have no ratio or share; n is a number</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="n" disp="z"/> places where B is 0.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="n"/> locuri unde B este 0.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.leftOut.both">
+      <notes>
+        <note category="description">Hint under a computed correlation axis; places lacking a value, and places where B is 0</note>
+      </notes>
+      <segment>
+        <source>Left out: <ph id="0" equiv="missing" disp="m"/> places with only one of the two values, <ph id="1" equiv="zero" disp="z"/> places where B is 0.</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> locuri cu doar una dintre cele două valori, <ph id="1" equiv="zero"/> locuri unde B este 0.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.opLabel">
+      <notes>
+        <note category="description">Label of the select that computes an axis from its indicator and a second
+              one</note>
+      </notes>
+      <segment>
+        <source>Combine with another indicator…</source>
+        <target>Combinați cu alt indicator…</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.opNone">
+      <notes>
+        <note category="description">Option of the combine select; the axis shows its indicator&apos;s published
+                values</note>
+      </notes>
+      <segment>
+        <source>No: its own values</source>
+        <target>Nu: valorile proprii</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.withPeriod">
+      <notes>
+        <note category="description">Label of the period of the second indicator B of a computed
+                axis</note>
+      </notes>
+      <segment>
+        <source>Period of B</source>
+        <target>Perioada lui B</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.withLabel">
+      <notes>
+        <note category="description">Label of the picker of the second indicator B of a computed axis</note>
+      </notes>
+      <segment>
+        <source>Second indicator (B)</source>
+        <target>Al doilea indicator (B)</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.opMinus">
+      <notes>
+        <note category="description">Option of a computed axis; the axis shows A minus B</note>
+      </notes>
+      <segment>
+        <source>Difference: A − B</source>
+        <target>Diferență: A − B</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.opOver">
+      <notes>
+        <note category="description">Option of a computed axis; the axis shows A divided by B</note>
+      </notes>
+      <segment>
+        <source>Ratio: A ÷ B</source>
+        <target>Raport: A ÷ B</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.opShare">
+      <notes>
+        <note category="description">Option of a computed axis; the axis shows A as a percentage of B</note>
+      </notes>
+      <segment>
+        <source>Share: A as % of B</source>
+        <target>Pondere: A ca % din B</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.control.minusOff">
+      <notes>
+        <note category="description">Why the difference option of a computed axis is off</note>
+      </notes>
+      <segment>
+        <source>A difference needs both indicators in one unit.</source>
+        <target>O diferență cere ca ambii indicatori să aibă aceeași unitate.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.csv.combined">
+      <notes>
+        <note category="description">CSV and image note on a correlation axis computed from two indicators (ADR-0092); keys are dataset/indicator; symbols such as A ÷ B</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="axis" disp="axis"/> axis: <ph id="1" equiv="formula" disp="formula"/> (<ph id="2" equiv="symbols" disp="symbols"/>; A = <ph id="3" equiv="a" disp="aKey"/>, B = <ph id="4" equiv="b" disp="bKey"/>); left out: <ph id="5" equiv="missing" disp="missing"/> places with only one of the two values, <ph id="6" equiv="zero" disp="zero"/> places where B is 0</source>
+        <target>Axa <ph id="0" equiv="axis"/>: <ph id="1" equiv="formula"/> (<ph id="2" equiv="symbols"/>; A = <ph id="3" equiv="a"/>, B = <ph id="4" equiv="b"/>); lăsate deoparte: <ph id="5" equiv="missing"/> locuri cu doar una dintre cele două valori, <ph id="6" equiv="zero"/> locuri unde B este 0</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.notice.op">
+      <notes>
+        <note category="description">Notice; the link&apos;s operation of a computed axis is unknown; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="rejected" disp="rejected"/>” is not an operation the <ph id="1" equiv="axis" disp="axis"/> axis can compute (minus, over or share); it shows its own indicator.</source>
+        <target>„<ph id="0" equiv="rejected"/>” nu este o operație pe care axa <ph id="1" equiv="axis"/> o poate calcula (minus, over sau share); axa arată propriul indicator.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.notice.withNoun">
+      <notes>
+        <note category="description">Noun in the notice that a link&apos;s second indicator of a computed axis is not available; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source>second indicator for the <ph id="0" equiv="axis" disp="axis"/> axis</source>
+        <target>al doilea indicator pentru axa <ph id="0" equiv="axis"/></target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.notice.units">
+      <notes>
+        <note category="description">Notice; a link&apos;s difference of two indicators in different units is not computed; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="a" disp="a"/> and <ph id="1" equiv="b" disp="b"/> are in different units, so the <ph id="2" equiv="axis" disp="axis"/> axis cannot show their difference; it shows <ph id="3" equiv="a" disp="a"/>.</source>
+        <target><ph id="3" equiv="a"/> și <ph id="1" equiv="b"/> au unități diferite, deci axa <ph id="2" equiv="axis"/> nu poate arăta diferența lor; arată <ph id="3" equiv="a"/>.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.notice.clash">
+      <notes>
+        <note category="description">Notice; a link&apos;s computed axis would pair crime and justice data with election or census identity data, which is never shown; axis is X, Y or Z</note>
+      </notes>
+      <segment>
+        <source>The <ph id="0" equiv="axis" disp="axis"/> axis&apos;s second indicator cannot be shown with another axis&apos;s (justice data are never set against civic or identity data); it shows its own indicator.</source>
+        <target>Al doilea indicator al axei <ph id="0" equiv="axis"/> nu poate fi arătat împreună cu al altei axe (datele din justiție nu sunt puse niciodată față în față cu date electorale sau de identitate); axa arată propriul indicator.</target>
+      </segment>
+    </unit>
+    <unit id="axisMaths.lagCombined">
+      <notes>
+        <note category="description">Why the lag control is off while an axis is computed from two indicators (ADR-0092)</note>
+      </notes>
+      <segment>
+        <source>A lag is not available while an axis is computed from two indicators.</source>
+        <target>Un decalaj nu este disponibil cât timp o axă este calculată din doi indicatori.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

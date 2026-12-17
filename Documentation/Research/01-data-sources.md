@@ -774,3 +774,15 @@ Never downloaded: `OD_REPREZENTANTI_LEGALI`, `OD_REPREZENTANTI_IF`; `OD_CAEN_AUT
   of information has to be very precise quoted, with reference to the title of the survey and to the year of the
   datasets", "any distorsion from the original meaning of data is not allowed"; commercial use as recorded for INS
   (Research 06, owner 2026-12-02). Kept unaltered as code pairs in `Countries/RO/Sources/Mf/CaenRev3Table.cs`.
+
+### E (relations wave)
+- **No new source.** `ro-census-2021-identity-shares` (ratio, 69 indicators `<group>_share`, sensitivity identity) divides
+  each group of `ro-census-2021-{ethnicity,mother-tongue,religion}` by the same table's total (INS RPL2021 tables 2.02,
+  2.03, 2.04; source, licence and re-use terms as recorded for `ins-census-2021`). Denominator chosen over population by
+  domicile because domicile understates the shares wherever it exceeds residents (research 2026-12-17, identity §1).
+- Census confidential cells (`*`) are counted per table in the build report (`census.confidential-gap`: residents in no
+  published group of their row, largest gaps by place id, persons the county rows hold that the UAT rows hide); never
+  filled.
+- A register ÷ census ratio (population by domicile ÷ census residents, 2021) is **not** published: it is
+  1 ÷ (1 − `absent_population_share` ÷ 100) from the same two inputs (Vaslui city 53.18 % ↔ 2.136×), so a rank copy of
+  `ro-absent-population-share`.

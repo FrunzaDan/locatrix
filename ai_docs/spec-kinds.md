@@ -44,7 +44,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 ## Declared checks
 
 - `tempo-*`, `eurostat-regional`, `ratio`, `table` may declare `checks`: `sumsTo`, `range`, `coverage`,
-  `noRepeatedPeriod`; `severity` (default warning); `comments` (never published). `points`: `range` only.
+  `noRepeatedPeriod`, `step` (a place changing more than `maxFactor` × from its previous period, both > 0: a break the
+  source does not flag; `check.step`; code builders too, e.g. teachers); `severity` (default warning); `comments` (never published). `points`: `range` only.
 - `Core/Specs/SpecChecks` runs them after the builder, before publishing: `check.sums`, `check.range`,
   `check.coverage`, `check.repeated-period`; values never changed. Sums compare only where every part has a value;
   coverage looks between the level's first and last period.

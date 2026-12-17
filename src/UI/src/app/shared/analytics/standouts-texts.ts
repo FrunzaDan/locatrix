@@ -7,13 +7,15 @@ import type { StandoutClass, StandoutSense } from './standouts';
  * places of the same size and wealth usually show; without one only above or below.
  */
 
-/** The name of a control of the links ("size", "wealth"); another id is shown as it is. */
+/** The name of a control of the links ("size", "wealth", "age"); another id is shown as it is. */
 export function controlName(id: string): string {
   switch (id) {
     case 'size':
       return $localize`:Name of the size control of the stand-outs (population density)@@standouts.text.controlSize:Size`;
     case 'wealth':
       return $localize`:Name of the wealth control of the stand-outs (income or GDP per person)@@standouts.text.controlWealth:Wealth`;
+    case 'age':
+      return $localize`:Name of the age control of the stand-outs and links (the ageing index)@@standouts.text.controlAge:Age structure (ageing index)`;
     default:
       return id;
   }

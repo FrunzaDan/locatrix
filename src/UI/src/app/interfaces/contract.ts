@@ -19,6 +19,7 @@ import type {
 } from './build-report';
 import type { Changelog, ChangelogEntry } from './changelog';
 import type {
+  AxisCombine,
   ContentAxis,
   ContentExamplesArtifact,
   ContentIndicator,
@@ -260,6 +261,7 @@ export type ContractChecks = [
   Expect<Mirrors<ContentExamplesArtifact, Published.ContentExamplesArtifact>>,
   Expect<Mirrors<ContentIndicator, Published.ContentIndicator>>,
   Expect<Mirrors<ContentAxis, Published.ContentAxis>>,
+  Expect<Mirrors<AxisCombine, Published.AxisCombine>>,
   Expect<Mirrors<ContentKpi, Published.ContentKpi>>,
   Expect<Mirrors<ContentRanking, Published.ContentRanking>>,
   Expect<Mirrors<CorrelationExample, Published.CorrelationExample>>,

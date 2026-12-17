@@ -8,6 +8,7 @@ import { IndicatorDefinition, parseIndicatorKey } from '../../../interfaces/cata
 import { GeoLevel } from '../../../interfaces/geography';
 import { lowerFirst } from '../../../core/i18n/text';
 import { formatNumber } from '../../../core/i18n/format';
+import { IndicatorRef } from '../../../interfaces/catalog';
 import {
   featuredFirst,
   filterGroups,
@@ -25,10 +26,15 @@ import { Choice, parseLag, resolveChoice } from '../analytics-url-state';
 import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { lagLabel, orList } from './correlation-texts';
 import { AxisKey, changeOf, CorrelationParams, MIN_PLACES } from './correlation-model';
+import { AxisCombineState } from './correlation-combine';
+import { AxisOp, combinedFormulaText, combinedIndicator } from './axis-combine';
+import { populationIndicator } from './correlation-options';
+import { formatPeriod } from '../../../core/i18n/format';
 
 /**
  * What the correlation panel shows, resolved from its query parameters against the catalog: the indicator of each
- * axis, the level of places, each axis's period and the start of its % change (ADR-0030), and the lag (2D). Each
+ * axis, the level of places, each axis's period and the start of its % change (ADR-0030), a second indicator each axis
+ * may be computed with (ADR-0092), and the lag (2D). Each
  * choice keeps what the link asked for when it is offered, else falls back to a default and records what it rejected
  * (for the panel's notices). Provided by `lx-correlation-panel`, which connects its inputs first.
  */
@@ -166,31 +172,190 @@ export class CorrelationSelection {
   });
   readonly zKey = linkedSignal<string | null>(() => this.zChoice().value);
 
-  readonly xOption = computed(() =>
+  /** Each axis's own indicator (A) as published: its periods and observations are read through it. */
+  readonly xBase = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.xKey() ?? '')),
   );
-  readonly yOption = computed(() =>
+  readonly yBase = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.yKey() ?? '')),
   );
-  readonly zOption = computed(() =>
+  readonly zBase = computed(() =>
     this.is3d() ? this.catalog.indicatorOption(parseIndicatorKey(this.zKey() ?? '')) : undefined,
   );
 
-  /** The indicator on one axis (its sources and dataset link are shown under its picker). */
+  /** The indicator on one axis as published (its sources and dataset link are shown under its picker). */
+  axisBase(key: AxisKey): IndicatorOption | undefined {
+    return key === 'x' ? this.xBase() : key === 'y' ? this.yBase() : this.zBase();
+  }
+
+  // ---- Computed axes (ADR-0092) ----
+
+  /** Each axis's "Combine with another indicator…": operation, B and B's period. */
+  readonly xCombine = this.combineState('x');
+  readonly yCombine = this.combineState('y');
+  readonly zCombine = this.combineState('z');
+  axisCombine(key: AxisKey): AxisCombineState {
+    return key === 'x' ? this.xCombine : key === 'y' ? this.yCombine : this.zCombine;
+  }
+
+  /**
+   * The indicator each axis shows, as every part of the panel reads it: A as published, or for a computed axis an
+   * indicator made of A and B (`combinedIndicator`: the formula as its name, the unit of the result, the most
+   * restrictive sensitivity of the two, no direction).
+   */
+  readonly xOption = computed(() => this.shownOption(this.xBase(), this.xCombine));
+  readonly yOption = computed(() => this.shownOption(this.yBase(), this.yCombine));
+  readonly zOption = computed(() => this.shownOption(this.zBase(), this.zCombine));
+
+  /** The indicator shown on one axis (published or computed). */
   axisOption(key: AxisKey): IndicatorOption | undefined {
     return key === 'x' ? this.xOption() : key === 'y' ? this.yOption() : this.zOption();
   }
 
+  private shownOption(
+    base: IndicatorOption | undefined,
+    combine: AxisCombineState,
+  ): IndicatorOption | undefined {
+    const c = combine.active();
+    if (!base || !c) {
+      return base;
+    }
+    const parts = {
+      op: c.op,
+      a: c.a.indicator,
+      b: c.b.indicator,
+      aPeriod: c.aPeriod,
+      bPeriod: c.bPeriod,
+    };
+    const indicator = combinedIndicator(parts, [], combinedFormulaText(parts, formatPeriod));
+    return {
+      ...base,
+      key: `${base.key}~${c.op}~${c.b.key}`,
+      dataset: {
+        ...base.dataset,
+        geoLevels: base.dataset.geoLevels.filter((l) => c.b.dataset.geoLevels.includes(l)),
+        sourceIds: [...new Set([...base.dataset.sourceIds, ...c.b.dataset.sourceIds])],
+      },
+      indicator,
+    };
+  }
+
+  /** An axis is computed from two indicators. */
+  readonly anyCombined = computed(
+    () =>
+      !!this.xCombine.active() ||
+      !!this.yCombine.active() ||
+      (this.is3d() && !!this.zCombine.active()),
+  );
+
+  private combineState(key: AxisKey): AxisCombineState {
+    const param = (name: 'op' | 'with' | 'withperiod') => () =>
+      this.params[`${key}${name}` as const]();
+    const period = () =>
+      key === 'x' ? this.xPeriod() : key === 'y' ? this.yPeriod() : this.zPeriod();
+    const from = () => (key === 'x' ? this.xFrom() : key === 'y' ? this.yFrom() : this.zFrom());
+    return new AxisCombineState({
+      catalog: this.catalog,
+      outline: (id) => this.observations.outline(id),
+      op: param('op'),
+      with: param('with'),
+      withPeriod: param('withperiod'),
+      a: computed(() => this.axisBase(key)),
+      aPeriod: computed(period),
+      aFrom: computed(from),
+      keys: computed(() => this.withKeys(key)),
+      fallback: (op) => this.withFallback(key, op),
+      periods: (outline, option) => this.periodList(outline, option),
+      on: computed(() => key !== 'z' || this.is3d()),
+      // B of an earlier axis wins: a pair of Bs the rule forbids (ADR-0048) drops this axis's B.
+      clash: computed(() => {
+        const b = this.axisCombine(key).withOption()?.indicator;
+        const earlier = (['x', 'y', 'z'] as const).slice(0, ['x', 'y', 'z'].indexOf(key));
+        return earlier.some((k) => isForbiddenPair(b, this.axisCombine(k).withOption()?.indicator));
+      }),
+    });
+  }
+
+  /** Each axis's picker of B: the indicators {@link withKeys} allows, grouped like the axis pickers. */
+  readonly withGroups = computed(() => {
+    const groups = this.groups();
+    const of = (key: AxisKey) => {
+      const keys = new Set(this.withKeys(key));
+      return filterGroups(groups, (k) => keys.has(k));
+    };
+    return { x: of('x'), y: of('y'), z: this.is3d() ? of('z') : [] };
+  });
+
+  /**
+   * The indicators B of an axis may be: published at a level all the axes' own indicators share, and never a pair the
+   * rule forbids (ADR-0048) with any axis's own indicator. (B of another axis is checked when both are in force.)
+   */
+  private withKeys(key: AxisKey): string[] {
+    const levels = this.baseSharedLevels();
+    const own = (['x', 'y', 'z'] as const).map((k) => this.axisBase(k)?.indicator);
+    return this.keys().filter((k) => {
+      const o = this.catalog.indicatorOption(parseIndicatorKey(k));
+      return (
+        !!o &&
+        o.key !== this.axisBase(key)?.key &&
+        o.dataset.geoLevels.some((l) => levels.includes(l)) &&
+        mayCombine([...own, o.indicator])
+      );
+    });
+  }
+
+  /**
+   * B when the link names none: for a share the total A is part of, else the population published at the level (for a
+   * ratio or share); for a difference the first indicator of A's unit (A's own dataset first).
+   */
+  private withFallback(key: AxisKey, op: AxisOp): string | null {
+    const a = this.axisBase(key);
+    const keys = this.withKeys(key);
+    if (!a) {
+      return null;
+    }
+    const offered = (ref: IndicatorRef | null | undefined) => {
+      const k = ref ? `${ref.datasetId}/${ref.indicatorId}` : null;
+      return k && keys.includes(k) ? k : null;
+    };
+    if (op === 'minus') {
+      const same = keys.filter(
+        (k) =>
+          this.catalog.indicatorOption(parseIndicatorKey(k))?.indicator.unit === a.indicator.unit,
+      );
+      return same.find((k) => k.startsWith(`${a.dataset.id}/`)) ?? same[0] ?? null;
+    }
+    const total =
+      op === 'share' && a.indicator.partOf
+        ? offered({ datasetId: a.dataset.id, indicatorId: a.indicator.partOf })
+        : null;
+    const levels = this.baseSharedLevels();
+    const requested = this.params.level();
+    const level = levels.find((l) => l === requested) ?? levels[0] ?? null;
+    const population = offered(
+      populationIndicator(this.catalog.datasets(), this.geography.countryCode, level, null),
+    );
+    return total ?? population ?? keys[0] ?? null;
+  }
+
   // ---- Level of places ----
 
-  /** Comparable levels all the indicators (two, or three in 3D) are published at, coarse first. */
-  private readonly sharedLevels = computed(() => {
-    const x = this.xOption()?.dataset.geoLevels ?? [];
-    const y = this.yOption()?.dataset.geoLevels ?? [];
-    const z = this.zOption()?.dataset.geoLevels;
+  /** Comparable levels the axes' own indicators (two, or three in 3D) are all published at, coarse first. */
+  private readonly baseSharedLevels = computed(() => {
+    const x = this.xBase()?.dataset.geoLevels ?? [];
+    const y = this.yBase()?.dataset.geoLevels ?? [];
+    const z = this.zBase()?.dataset.geoLevels;
     return this.comparableLevels().filter(
       (l) => x.includes(l) && y.includes(l) && (!z || z.includes(l)),
     );
+  });
+  /** Those levels where every second indicator of a computed axis (ADR-0092) is published too. */
+  private readonly sharedLevels = computed(() => {
+    const withs = (['x', 'y', 'z'] as const).flatMap((k) => {
+      const b = this.axisCombine(k).withOption();
+      return b ? [b.dataset.geoLevels] : [];
+    });
+    return this.baseSharedLevels().filter((l) => withs.every((levels) => levels.includes(l)));
   });
   /**
    * The requested level if both indicators have it, else the maps' coarse level (counties) if they share it, else the
@@ -248,15 +413,15 @@ export class CorrelationSelection {
 
   /** Which periods each axis has at the level; for a dataset published per year, without loading its rows. */
   readonly xOutline = rxResource({
-    params: () => this.xOption()?.dataset.id,
+    params: () => this.xBase()?.dataset.id,
     stream: ({ params }) => this.observations.outline(params),
   });
   readonly yOutline = rxResource({
-    params: () => this.yOption()?.dataset.id,
+    params: () => this.yBase()?.dataset.id,
     stream: ({ params }) => this.observations.outline(params),
   });
   readonly zOutline = rxResource({
-    params: () => this.zOption()?.dataset.id,
+    params: () => this.zBase()?.dataset.id,
     stream: ({ params }) => this.observations.outline(params),
   });
 
@@ -267,9 +432,9 @@ export class CorrelationSelection {
       ? outline.periods(option.indicator.id, level, this.placeIds()).slice().reverse()
       : [];
   }
-  readonly xPeriodList = computed(() => this.periodList(valueOf(this.xOutline), this.xOption()));
-  readonly yPeriodList = computed(() => this.periodList(valueOf(this.yOutline), this.yOption()));
-  readonly zPeriodList = computed(() => this.periodList(valueOf(this.zOutline), this.zOption()));
+  readonly xPeriodList = computed(() => this.periodList(valueOf(this.xOutline), this.xBase()));
+  readonly yPeriodList = computed(() => this.periodList(valueOf(this.yOutline), this.yBase()));
+  readonly zPeriodList = computed(() => this.periodList(valueOf(this.zOutline), this.zBase()));
 
   /**
    * The requested period if the indicator has values at the level for it, else its default: the latest, or for a
@@ -277,27 +442,17 @@ export class CorrelationSelection {
    * the chosen period, so it is kept when the indicator changes if the new one has it.
    */
   readonly xPeriodChoice = computed(() =>
-    periodChoice(
-      this.params.xperiod(),
-      this.xPeriodList(),
-      this.xOption(),
-      !!this.xOutline.error(),
-    ),
+    periodChoice(this.params.xperiod(), this.xPeriodList(), this.xBase(), !!this.xOutline.error()),
   );
   readonly yPeriodChoice = computed(() =>
-    periodChoice(
-      this.params.yperiod(),
-      this.yPeriodList(),
-      this.yOption(),
-      !!this.yOutline.error(),
-    ),
+    periodChoice(this.params.yperiod(), this.yPeriodList(), this.yBase(), !!this.yOutline.error()),
   );
   readonly zPeriodChoice = computed<Choice<string>>(() =>
     this.is3d()
       ? periodChoice(
           this.params.zperiod(),
           this.zPeriodList(),
-          this.zOption(),
+          this.zBase(),
           !!this.zOutline.error(),
         )
       : { value: null, rejected: null },
@@ -342,8 +497,8 @@ export class CorrelationSelection {
   readonly lagList = computed(() => feasibleLags(this.xPeriod(), this.yPeriodList()));
   /** Why no lag can be set, in words; null when one can. */
   readonly lagReason = computed<string | null>(() => {
-    const xo = this.xOption();
-    const yo = this.yOption();
+    const xo = this.xBase();
+    const yo = this.yBase();
     if (!xo || !yo) {
       return null;
     }
@@ -354,6 +509,10 @@ export class CorrelationSelection {
     // clear the lag when the user switches an axis to a % change.
     if (this.xFrom() || this.params.yfrom()) {
       return $localize`:Why the lag control is off while an axis shows a computed % change@@data.correlationPanel.lagChange:A lag is not available while an axis shows a % change.`;
+    }
+    // Y's computed axis is read from the link for the same reason; the controls clear the lag when one is set.
+    if (this.xCombine.op() || this.params.yop()) {
+      return $localize`:Why the lag control is off while an axis is computed from two indicators (ADR-0092)@@axisMaths.lagCombined:A lag is not available while an axis is computed from two indicators.`;
     }
     if (this.lagList().length === 0) {
       const max = formatNumber(MAX_LAG);

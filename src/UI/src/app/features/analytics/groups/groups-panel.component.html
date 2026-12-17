@@ -134,6 +134,17 @@
     @if (withinHint(); as hint) {
       <p id="groups-within-hint" class="hint lx-muted">{{ hint }}</p>
     }
+    <mat-checkbox
+      class="within"
+      [checked]="matchActive()"
+      [disabled]="!!matchHint()"
+      (change)="matchOn.set($event.checked)"
+      [attr.aria-describedby]="matchHint() ? 'groups-match-hint' : null"
+      >{{ matchTexts.checkbox }}</mat-checkbox
+    >
+    @if (matchHint(); as hint) {
+      <p id="groups-match-hint" class="hint lx-muted">{{ hint }}</p>
+    }
   </fieldset>
 
   @if (levelOptions().length > 1) {
@@ -385,6 +396,59 @@
                     {{ cellText(c) }} <span class="lx-muted">({{ fixed(c.n) }})</span>
                   </td>
                 }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (match(); as m) {
+    <section class="match-block" aria-labelledby="groups-match-heading">
+      <h3 id="groups-match-heading">
+        <lx-icon class="lx-head-icon" name="compare_arrows" />{{ matchTexts.heading }}
+      </h3>
+      <p class="lx-muted">{{ matchTexts.intro }}</p>
+      <p class="unit-line lx-muted">{{ unitText() }}</p>
+      <div class="table-scroll" lxScrollHint>
+        <table class="lx-table match-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ matchTexts.columns.group }}</th>
+              <th scope="col" class="num">{{ matchTexts.columns.n }}</th>
+              <th scope="col" class="num">{{ matchTexts.columns.median }}</th>
+              <th scope="col" class="num">{{ matchTexts.columns.above }}</th>
+              <th scope="col">{{ matchTexts.columns.parents }}</th>
+              <th scope="col">
+                <span class="lx-visually-hidden">{{ matchTexts.columns.chart }}</span>
+                <span class="zero-key lx-muted" aria-hidden="true">{{ matchTexts.zero }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of m.rows; track r.key) {
+              <tr>
+                <th scope="row">
+                  <span class="swatch" [style.background]="r.color" aria-hidden="true"></span
+                  >{{ r.label }}
+                </th>
+                <td class="num lx-num" [class.thin]="r.n < 5">{{ fixed(r.n) }}</td>
+                <td class="num lx-num">{{ num(r.median) }}</td>
+                <td class="num lx-num">{{ shareText(r.aboveShare) }}</td>
+                <td>{{ parentsLabel(r.higherParents, r.parents) }}</td>
+                <td class="draw" aria-hidden="true">
+                  @if (r.drawn !== null) {
+                    <span class="track"
+                      ><span class="zero"></span
+                      ><span
+                        class="dot"
+                        [style.left.%]="50 + r.drawn * 45"
+                        [style.background]="r.color"
+                      ></span
+                    ></span>
+                  }
+                </td>
               </tr>
             }
           </tbody>

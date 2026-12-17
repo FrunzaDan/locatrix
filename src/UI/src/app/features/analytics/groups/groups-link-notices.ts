@@ -4,6 +4,7 @@ import { choiceNotice, ON } from '../analytics-url-state';
 import { formatPeriod } from '../../../core/i18n/format';
 import { GroupsUrlState } from '../groups-url-state';
 import { lowerFirst } from '../../../core/i18n/text';
+import { MATCH_NOUN, matchNotice } from './groups-match-texts';
 import { CAPITA, GroupsSelection } from './groups-selection.service';
 import {
   AS_PUBLISHED,
@@ -86,6 +87,14 @@ export function groupsLinkNotices(
       within.rejected === ON && selection.withinReason()
         ? withinNotice(selection.withinReason()!)
         : choiceNotice(WITHIN_NOUN, within.rejected, null),
+    );
+  }
+  const match = selection.matchChoice();
+  if (match.rejected && !(match.rejected === ON && last?.match)) {
+    notices.push(
+      match.rejected === ON && selection.matchReason()
+        ? matchNotice(selection.matchReason()!)
+        : choiceNotice(MATCH_NOUN, match.rejected, null),
     );
   }
   return notices;

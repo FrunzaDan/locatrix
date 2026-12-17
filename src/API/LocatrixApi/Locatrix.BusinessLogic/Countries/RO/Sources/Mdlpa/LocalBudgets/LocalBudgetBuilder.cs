@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Core.Text;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.Domain.Build;
@@ -51,9 +52,24 @@ public sealed record LocalBudgetDatasetSpec(
 /// expenditure line by economic title and by functional chapter (2006 on), and every line of the 1999–2005 tables.
 /// </summary>
 /// <param name="headlineId">The id of the headline dataset of the same level, where the workbooks' checks are reported in full.</param>
-public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBudgetDatasetSpec spec, string headlineId) : IDatasetBuilder, IRomaniaSpecific
+public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBudgetDatasetSpec spec, string headlineId) : IDatasetBuilder, IRomaniaSpecific, IDeclaresChecks
 {
     private const string Lei = "lei";
+
+    /// <summary>How many places the negative-totals issue names.</summary>
+    public const int NamedPlaces = 5;
+
+    /// <summary>
+    /// A budget's total revenue, own revenue and total expenditure are never below zero (ADR-0055 amendment): the
+    /// Ministry's tables hold a few that are (research 2026-12-17, money.md §5: Moldovița's total revenue in 2018, Cătina's
+    /// expenditure in 2018 and 2019, Sâg's own revenue in 2020), published as given and named in one warning of the
+    /// headline dataset. Single lines may be negative (recovered payments), so the detail views declare nothing.
+    /// </summary>
+    public DatasetChecks? Checks => spec.View != LocalBudgetView.Headline
+        ? null
+        : new DatasetChecks(DatasetId, [],
+            [new RangeCheck([Revenue(spec.Level).Id, OwnRevenue(spec.Level).Id, Expenditure(spec.Level).Id], 0, null, null, IssueSeverity.Warning, NamedPlaces)],
+            [], [], Candidates(spec).ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal));
 
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 

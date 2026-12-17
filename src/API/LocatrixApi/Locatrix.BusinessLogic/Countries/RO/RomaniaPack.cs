@@ -148,13 +148,30 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// <summary>
     /// wave 19 L: the links step's controls (ADR-0058). Size: INS population density (UATs and counties). Wealth: GDP per
     /// inhabitant for counties (Eurostat), own revenue per inhabitant for UATs (local budgets ÷ population by domicile).
+    /// Relations wave (ADR-0090, owner question 1 assumed): age, the ageing index (people aged 65 and over per 100 aged
+    /// 0–14, by domicile; UATs and counties): the research on the published data found size and wealth leave the age
+    /// structure in, and the ageing index the biggest single gain. Stand-outs keep size and wealth
+    /// (<see cref="StandoutControlIds"/>).
     /// </summary>
     public IReadOnlyList<LinkControlRef> LinkControls { get; } =
     [
         new("size", null, new("ro-population-density", "population_density")),
         new("wealth", Domain.Geography.GeoLevels.Nuts3, new("ro-gdp-nuts3", "gdp_per_inhabitant")),
         new("wealth", Domain.Geography.GeoLevels.Lau, new("ro-local-budget-per-capita", "own_revenue_per_capita")),
+        new("age", null, new("ro-ageing-index", "ageing_index")),
     ];
+
+    /// <summary>
+    /// Relations wave (ADR-0090): the stand-outs fit on size and wealth only, as when the owner set |z| ≥ 2.5 (ADR-0087).
+    /// </summary>
+    public IReadOnlySet<string> StandoutControlIds { get; } = new HashSet<string>(["size", "wealth"], StringComparer.Ordinal);
+
+    /// <summary>
+    /// Relations wave (ADR-0090): INS's population by domicile (UATs; counties as the sum of their UATs) against the 2021
+    /// census's usually resident population (UATs and counties), both at 2021, the census year.
+    /// </summary>
+    public RegisterCensusPair RegisterCensus { get; } = new(
+        new("ro-population-uat", "population_domicile"), new("ro-census-2021-uat", "resident_population"), "2021");
 
     /// <summary>
     /// wave 19 L: the links step's same-measure families (ADR-0058). Age structure: population age shares, dependency

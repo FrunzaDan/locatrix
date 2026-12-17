@@ -74,6 +74,12 @@
     ],
     "noRepeatedPeriod": [
       { "level": "nuts3" }
+    ],
+    "step": [
+      { "level": "nuts3", "maxFactor": 1.35, "indicators": ["deaths"] }
+    ],
+    "comments": [
+      "step: a county's deaths do not change by more than ×1.35 in one year (the pandemic years reach ×1.32); it names Vâlcea 2024→2025 (3,301 → 4,661), which INS does not flag (research 2026-12-17, time.md §5). UATs are not checked: their small counts move by more than that by chance."
     ]
   }
 }

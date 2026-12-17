@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { TEST_CONFIG } from '../../../testing/fake-data-source';
 import { SourceInfo } from '../../../interfaces/catalog';
 import { CompositionBarComponent } from './composition-bar.component';
 
@@ -17,6 +19,11 @@ const source = {
 } as unknown as SourceInfo;
 
 describe('CompositionBarComponent (ADR-0048 full bars)', () => {
+  // The credit line draws the publisher's icon from the data folder.
+  beforeEach(() =>
+    TestBed.configureTestingModule({ providers: [{ provide: APP_CONFIG, useValue: TEST_CONFIG }] }),
+  );
+
   const parts = [
     { id: 'ro', label: 'Romanians', value: 600 },
     { id: 'hu', label: 'Hungarians', value: 300 },

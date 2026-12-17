@@ -145,7 +145,7 @@
       }
     },
     "checks": {
-      "description": "What the built values must satisfy (ADR-0055), checked by SpecChecks before they are published. A failure is a build-report issue (check.sums, check.range, check.coverage, check.repeated-period); values are never changed. A check that fails on today's data is reported, never loosened.",
+      "description": "What the built values must satisfy (ADR-0055), checked by SpecChecks before they are published. A failure is a build-report issue (check.sums, check.range, check.coverage, check.repeated-period, check.step); values are never changed. A check that fails on today's data is reported, never loosened.",
       "type": "object",
       "additionalProperties": false,
       "required": [],
@@ -214,6 +214,23 @@
               "level": { "$ref": "#/$defs/level" },
               "indicators": { "$ref": "#/$defs/checkIndicators" },
               "minPlaces": { "type": "integer", "minimum": 2, "description": "Absent: 3." },
+              "severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "step": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "maxFactor"],
+            "description": "At 'level', no place's value changes by more than 'maxFactor' times (up or down) from its previous published period, both above zero: a step the source does not flag, such as a recoding or a missing submission (a possible series break).",
+            "properties": {
+              "level": { "$ref": "#/$defs/level" },
+              "maxFactor": { "type": "number", "exclusiveMinimum": 1 },
+              "indicators": { "$ref": "#/$defs/checkIndicators" },
+              "fromYear": { "type": "integer", "minimum": 1800, "maximum": 2100, "description": "Steps into earlier periods are not checked." },
               "severity": { "$ref": "#/$defs/severity" }
             }
           }

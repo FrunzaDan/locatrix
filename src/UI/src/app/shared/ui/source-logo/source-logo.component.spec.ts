@@ -61,7 +61,7 @@ describe('SourceLogoComponent', () => {
     ).toBe('data/logos/2.ico');
   });
 
-  it('marks a light logo for its contour, but not the icon shown for it', async () => {
+  it('marks a light logo for its dark plate, but not the icon shown for it', async () => {
     const light = { ...base, logo: 'logos/1.png', icon: 'logos/2.ico', logoLight: true };
     expect((await render(light)).img()?.classList.contains('light')).toBe(true);
     expect((await render(light, 'icon')).img()?.classList.contains('light')).toBe(false);

@@ -102,6 +102,9 @@ public class SpecChecksTests
     [InlineData("""{ "range": [{ "min": 0, "indicators": [] }] }""", "'indicators' is empty")]
     [InlineData("""{ "range": [{ "min": 0, "minimum": 0 }] }""", "minimum")]
     [InlineData("""{ "sumTo": [{ "from": "lau", "to": "nuts3" }] }""", "sumTo")]
+    [InlineData("""{ "step": [{ "level": "nuts3", "maxFactor": 1 }] }""", "'maxFactor' must be a number above 1")]
+    [InlineData("""{ "step": [{ "level": "region", "maxFactor": 2 }] }""", "'level' must be one of")]
+    [InlineData("""{ "step": [] }""", "'step' is empty")]
     public void A_bad_checks_block_stops_the_build_naming_the_file(string checks, string expected)
     {
         var message = Problem(checks);
@@ -128,8 +131,8 @@ public class SpecChecksTests
 
     private static DatasetChecks Checks(
         IReadOnlyList<SumsToCheck>? sums = null, IReadOnlyList<RangeCheck>? ranges = null, IReadOnlyList<CoverageCheck>? coverage = null,
-        IReadOnlyList<RepeatedPeriodCheck>? repeated = null) =>
-        new("ro-test", sums ?? [], ranges ?? [], coverage ?? [], repeated ?? [], new Dictionary<string, int> { ["n"] = 0, ["r"] = 1 });
+        IReadOnlyList<RepeatedPeriodCheck>? repeated = null, IReadOnlyList<StepCheck>? steps = null) =>
+        new("ro-test", sums ?? [], ranges ?? [], coverage ?? [], repeated ?? [], new Dictionary<string, int> { ["n"] = 0, ["r"] = 1 }, steps);
 
     private static IssueLog Run(DatasetChecks checks, params Observation[] observations)
     {
@@ -236,6 +239,38 @@ public class SpecChecksTests
         var issue = Assert.Single(issues.Issues);
         Assert.Equal(SpecChecks.RepeatedPeriodCode, issue.Code);
         Assert.Contains("2021 (repeats 2020 at all 3 places); 2022 (all 3 places 4)", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_step_above_the_factor_either_way_is_reported_at_its_level_from_the_first_year()
+    {
+        // Real county deaths (ro-deaths-by-cause-county): Vâlcea 3,301 (2024) → 4,661 (2025), ×1.41; Iași's neoplasms
+        // 1,881 → 275, ×6.84; Bistrița-Năsăud 4,637 (2021) → 3,519 (2022), ×1.32, the pandemic's largest, passes.
+        var checks = Checks(steps: [new StepCheck(GeoLevels.Nuts3, 1.35, ["n", "r"], 2010, IssueSeverity.Warning)]);
+        var issues = Run(checks,
+            new("n", "ROA11", "2024", 3301), new("n", "ROA11", "2025", 4661),
+            new("n", "ROA12", "2008", 47), new("n", "ROA12", "2009", 4700), // into a year before 2010: not checked
+            new("n", "ROA12", "2021", 4637), new("n", "ROA12", "2022", 3519),
+            new("r", "ROA12", "2024", 1881), new("r", "ROA12", "2025", 275),
+            new("n", "RO_1", "2024", 1), new("n", "RO_1", "2025", 9), // another level
+            new("r", "ROA11", "2024", 0), new("r", "ROA11", "2025", 9)); // from zero: no factor
+
+        Assert.All(issues.Issues, i => Assert.Equal(SpecChecks.StepCode, i.Code));
+        Assert.Equal(
+            [
+                "n: 1 nuts3 steps from one period to the next above ×1.35, which the source does not flag (a possible series break): County A ROA11 2024→2025 (3301 → 4661, ×1.41) (published as the source gives them).",
+                "r: 1 nuts3 steps from one period to the next above ×1.35, which the source does not flag (a possible series break): County B ROA12 2024→2025 (1881 → 275, ×6.84) (published as the source gives them).",
+            ],
+            issues.Issues.Select(i => i.Message));
+    }
+
+    [Fact]
+    public void A_step_check_is_read_from_a_spec_file()
+    {
+        var checks = Load(WithChecks("""{ "step": [{ "level": "nuts3", "maxFactor": 1.5, "indicators": ["dwellings_completed"], "fromYear": 2000 }] }""")).Checks["ro-test-tempo"];
+        var step = Assert.Single(checks.Steps!);
+        Assert.Equal((GeoLevels.Nuts3, 1.5, 2000, IssueSeverity.Warning), (step.Level, step.MaxFactor, step.FromYear, step.Severity));
+        Assert.Equal(["dwellings_completed"], step.Indicators);
     }
 
     [Fact]

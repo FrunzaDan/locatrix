@@ -33,6 +33,7 @@ import {
   perCapitaOption,
   PerCapitaView,
 } from '../../../shared/analytics/value-view-per-capita';
+import { matchUnavailable } from './groups-match-texts';
 import { capitaUnavailable, GROUPING_LABELS, regionLabel, withinUnavailable } from './groups-texts';
 
 /** A level needs this many places to be offered. */
@@ -58,6 +59,7 @@ export interface GroupsLink {
   readonly gbyperiod: Signal<string | undefined>;
   readonly gvalues: Signal<string | undefined>;
   readonly gwithin: Signal<string | undefined>;
+  readonly gmatch: Signal<string | undefined>;
 }
 
 /**
@@ -369,6 +371,29 @@ export class GroupsSelection {
   readonly withinOn = linkedSignal<boolean>(() => this.withinChoice().value === ON);
   readonly withinActive = computed(() => this.withinOn() && this.withinReason() === null);
   readonly withinHint = this.withinReason;
+
+  // ---- Compared with similar places nearby (same parent and size fifth, other groups) ----
+
+  readonly matchReason = computed<string | null>(() =>
+    this.byKind() === 'size'
+      ? matchUnavailable('size', this.levelNoun())
+      : this.byKind() === 'region'
+        ? matchUnavailable('region', this.levelNoun())
+        : this.sizeOption()
+          ? null
+          : matchUnavailable('population', this.levelNoun()),
+  );
+  readonly matchChoice = computed<Choice<string>>(() => {
+    const raw = this.link.gmatch();
+    if (!raw) {
+      return { value: null, rejected: null };
+    }
+    return raw === ON && this.matchReason() === null
+      ? { value: ON, rejected: null }
+      : { value: null, rejected: raw };
+  });
+  readonly matchOn = linkedSignal<boolean>(() => this.matchChoice().value === ON);
+  readonly matchActive = computed(() => this.matchOn() && this.matchReason() === null);
 
   periodsOf(outline: DatasetOutline | undefined, option: IndicatorOption | undefined): string[] {
     const level = this.level();

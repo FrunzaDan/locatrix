@@ -10,7 +10,7 @@ one product that downloads: the publishers' own pages, all under the raw folder 
   `/favicon.ico`. On a CKAN page also the organisation's image (below).
 - Kept: the first candidate in rank order (at most 6 per kind) that `LogoImage` reads (PNG, JPEG, GIF, WebP, ICO,
   safe SVG; 16 px to 1 MiB) and that is about square for an icon (1.34) or not a banner for a logo (8). An icon
-  light on transparency is refused; a logo with a light outline is kept with `LogoLight` and drawn with a dark contour
+  light on transparency is refused; a logo with a light outline is kept with `LogoLight` and drawn on a dark plate
   on light pages (`LogoLightness`: a PNG's edge pixels, an SVG's named fills; interlaced PNGs at 8 and 16 bits only).
 - Unchanged sources keep their files (fingerprint: code, each source's id, URL and hint); a failed search keeps the
   previous icon and logo; files no source names are deleted.

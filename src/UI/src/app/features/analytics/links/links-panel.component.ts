@@ -399,9 +399,10 @@ export class LinksPanelComponent {
         return $localize`:Name of the size control of a link@@links.panel.controlSize:Size`;
       case 'wealth':
         return $localize`:Name of the wealth control of a link@@links.panel.controlWealth:Wealth`;
-      default:
-        return id;
+      case 'age':
+        return $localize`:Name of the age control of a link (the ageing index)@@links.panel.controlAge:Age structure (ageing index)`;
     }
+    return id;
   }
 
   protected verdictLabel(verdict: ControlVerdict): string {

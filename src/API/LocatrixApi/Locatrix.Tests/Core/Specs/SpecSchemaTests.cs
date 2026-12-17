@@ -83,6 +83,7 @@ public class SpecSchemaTests
         { "checks", "range", typeof(RangeCheckFile) },
         { "checks", "coverage", typeof(CoverageCheckFile) },
         { "checks", "noRepeatedPeriod", typeof(RepeatedPeriodCheckFile) },
+        { "checks", "step", typeof(StepCheckFile) },
     };
 
     [Theory]

@@ -65,5 +65,13 @@
       },
       "snapshotDenominator": true
     }
-  ]
+  ],
+  "checks": {
+    "range": [
+      { "min": 0, "max": 100, "severity": "info" }
+    ],
+    "comments": [
+      "range: a share above 100 % is the allocation list (November 2022) being older than the payments, not an error of the payments: projects were added or enlarged after the list (Baldovinești RO_125677: 7.4 M lei allocated, 92.7 M paid in 2024, confirmed by its local budget). Info, not a warning; the notes say so. Research 2026-12-17, money.md §5."
+    ]
+  }
 }

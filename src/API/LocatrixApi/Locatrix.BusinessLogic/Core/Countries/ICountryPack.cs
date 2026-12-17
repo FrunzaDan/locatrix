@@ -185,7 +185,28 @@ public interface ICountryPack
     /// with distinctive names is indexed. Empty: none left out.
     /// </summary>
     IReadOnlyDictionary<string, string> SearchIndexLeftOut => CountryPacks.NoneLeftOut;
+
+    // relations wave (ADR-0090): the stand-outs' controls and the register ÷ census pair go below this line.
+
+    /// <summary>
+    /// The ids of <see cref="LinkControls"/> the stand-outs fit on (ADR-0087: the owner's |z| ≥ 2.5 was set on size and
+    /// wealth); null: every link control. A link control added later (age, ADR-0090) changes Links found, not Stand-outs.
+    /// </summary>
+    IReadOnlySet<string>? StandoutControlIds => null;
+
+    /// <summary>
+    /// The population by legal domicile and the census residents a place's register ratio divides (ADR-0090: far above 1,
+    /// per-inhabitant values divide by people who live elsewhere), both at the census period; null: the country has no
+    /// such pair, and the relations files carry no register ratio.
+    /// </summary>
+    RegisterCensusPair? RegisterCensus => null;
 }
+
+/// <summary>
+/// Population by domicile (<paramref name="Register"/>) and census residents (<paramref name="Census"/>), both read at
+/// <paramref name="Period"/> (the census year), at every level where both have values (<see cref="ICountryPack.RegisterCensus"/>).
+/// </summary>
+public sealed record RegisterCensusPair(IndicatorRef Register, IndicatorRef Census, string Period);
 
 /// <summary>An indicator of a published dataset.</summary>
 public sealed record IndicatorRef(string DatasetId, string IndicatorId);

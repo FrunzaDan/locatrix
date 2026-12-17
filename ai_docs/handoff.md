@@ -1,4 +1,4 @@
-# Handoff (2026-12-14)
+# Handoff (2026-12-17)
 
 ## Opening prompt for the next session
 
@@ -6,6 +6,10 @@
 
 ## Where it stopped
 
+- Relations wave (2026-12-17, uncommitted): research on every published value (Research 14, nine reports), the Relations
+  tab, the evidence ladder, computed axes, age as a link control, census identity shares, Groups `gmatch`, 81 new
+  examples; full plain build and `./build-test.sh --skip-e2e` passed; **no browser look** (first thing to do: the
+  Relations tab and the 2D ladder on UATs, light/dark/phone/ro). Open owner items: roadmap row "Relations".
 - Finishing waves 1–3 are committed (`e005576b`). Uncommitted: the leftovers session (2026-12-14: MDLPA unreadable
   files skipped, weighted Gaps from the file, 37 payment spellings, SITUR "-" as no value) and the leftovers wave
   (2026-12-15, agents P, V, E: packed polygons and `PointInAreaIndex`, browser look with 5 UI fixes, axe in the page,

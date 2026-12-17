@@ -580,6 +580,14 @@ describe('Analytics page URL state', () => {
     expect(panel.querySelector('details.explainer summary')?.textContent).toContain(
       'How to read this chart',
     );
+    // "How sure is this pattern?" (ADR-0091): the evidence ladder; three towns are too few, and this build has no
+    // relations file, so the controls cannot run.
+    const evidence = panel.querySelector('.evidence-block')!;
+    expect(evidence.querySelector('h3')?.textContent).toContain('How sure is this pattern?');
+    expect(evidence.querySelector('lx-evidence-ladder .grade')?.textContent?.trim()).toBe(
+      'Too few places',
+    );
+    expect(evidence.textContent).toContain('need the relations file of this level');
     const notes = (await csvOf(el, 'lx-correlation-panel')).filter((l) => l.startsWith('#,'));
     expect(notes.join('\n')).toMatch(/Spearman rho = 1\.0000/);
     expect(notes.join('\n')).toContain('Trend line (least squares): Y = ');
@@ -598,6 +606,8 @@ describe('Analytics page URL state', () => {
     );
     // Z defaults to an indicator of a third dataset that shares the level.
     expect(param('z')).toBe('xx-gdp/gdp');
+    // The evidence ladder is on the 2D tab only (relations wave).
+    expect(el.querySelector('.evidence-block')).toBeNull();
     expect(param('zperiod')).toBe('2023');
     expect(notice()).toBe('');
     const panel = el.querySelector('lx-correlation-panel')!;

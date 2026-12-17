@@ -25,6 +25,7 @@ public static partial class ContentChecks
     private static readonly HashSet<string> Groupings = ConstantsOf(typeof(GroupsBy));
     private static readonly HashSet<string> GapMeasures = ConstantsOf(typeof(GapsMeasures));
     private static readonly HashSet<string> GapChanges = ConstantsOf(typeof(GapsChanges));
+    private static readonly HashSet<string> Ops = ConstantsOf(typeof(AxisOps));
 
     /// <summary>Problems of a text: no English, a language that is not the catalog's, a language missing or blank.</summary>
     public static IEnumerable<string> TextProblems(string role, IReadOnlyDictionary<string, string> text, ContentCatalog catalog)
@@ -85,15 +86,23 @@ public static partial class ContentChecks
             .Concat(That(example.Line is null || Lines.Contains(example.Line), $"unknown line '{example.Line}'"))
             .Concat(LevelProblems(example.Level, catalog))
             .Concat(IndicatorProblems("x", example.X.Ref, example.X.Period, example.Level, catalog))
-            .Concat(IndicatorProblems("y", example.Y.Ref, example.Y.Period, example.Level, catalog));
+            .Concat(CombineProblems("x", example.X, example.Level, catalog))
+            .Concat(IndicatorProblems("y", example.Y.Ref, example.Y.Period, example.Level, catalog))
+            .Concat(CombineProblems("y", example.Y, example.Level, catalog));
         if (example.Z is { } z)
         {
-            problems = problems.Concat(IndicatorProblems("z", z.Ref, z.Period, example.Level, catalog));
+            problems = problems.Concat(IndicatorProblems("z", z.Ref, z.Period, example.Level, catalog))
+                .Concat(CombineProblems("z", z, example.Level, catalog));
         }
 
         if (example.YFrom is { } from)
         {
             problems = problems.Concat(IndicatorProblems("yFrom", example.Y.Ref, from, null, catalog));
+        }
+
+        if (example.XFrom is { } xFrom)
+        {
+            problems = problems.Concat(IndicatorProblems("xFrom", example.X.Ref, xFrom, null, catalog));
         }
 
         return problems;
@@ -191,6 +200,26 @@ public static partial class ContentChecks
         {
             yield return $"{role} period '{period}' is not a period of dataset '{dataset.Id}'";
         }
+    }
+
+    /// <summary>
+    /// A computed axis (ADR-0092): a known operation, the second indicator published at the level and at its period (the
+    /// axis's own when none is given), and for <c>minus</c> both indicators in one unit.
+    /// </summary>
+    private static IEnumerable<string> CombineProblems(string role, ContentAxis axis, string level, ContentCatalog catalog)
+    {
+        if (axis.Combine is not { } combine)
+        {
+            return [];
+        }
+
+        var unit = (ContentIndicator i) => catalog.Datasets.FirstOrDefault(d => d.Id == i.DatasetId)?.Indicators.FirstOrDefault(d => d.Id == i.IndicatorId)?.Unit;
+        var units = (A: unit(axis.Ref), B: unit(combine.With));
+        return That(Ops.Contains(combine.Op), $"{role} combine: unknown op '{combine.Op}'")
+            .Concat(IndicatorProblems($"{role} combine.with", combine.With, combine.Period ?? axis.Period, level, catalog))
+            .Concat(That(
+                combine.Op != AxisOps.Minus || units.A is null || units.B is null || units.A == units.B,
+                $"{role} combine: minus needs one unit, not '{units.A}' and '{units.B}'"));
     }
 
     /// <summary>A sensitive or categorical indicator (ADR-0048): never ranked, so no tab that compares places offers it.</summary>

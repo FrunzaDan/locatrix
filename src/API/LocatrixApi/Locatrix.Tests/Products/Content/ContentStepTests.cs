@@ -48,8 +48,8 @@ public class ContentStepTests
             Assert.Equal($"../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
         }
 
-        Assert.Equal(155, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
-        Assert.Equal(31, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
+        Assert.Equal(236, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
+        Assert.Equal(40, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
         Assert.Equal(21, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }
 
@@ -71,8 +71,8 @@ public class ContentStepTests
         Assert.All(all, e => Assert.Contains(e.Theme, themes));
         Assert.All(themes, t => Assert.True(all.Count(e => e.Theme == t) >= 2, t));
         Assert.All(all, e => Assert.Equal(e.Theme == CorrelationThemes.TwoSources, e.Line == CorrelationLines.Identity));
-        Assert.All(all.Where(e => e.Line is not null), e => Assert.True(e.Z is null && e.YFrom is null, e.Id));
-        var views = all.Select(e => JsonSerializer.Serialize(new { e.X, e.Y, e.Z, e.Level, e.YFrom })).ToList();
+        Assert.All(all.Where(e => e.Line is not null), e => Assert.True(e.Z is null && e.YFrom is null && e.XFrom is null, e.Id));
+        var views = all.Select(e => JsonSerializer.Serialize(new { e.X, e.Y, e.Z, e.Level, e.YFrom, e.XFrom })).ToList();
         Assert.Equal(views.Count, views.Distinct(StringComparer.Ordinal).Count());
         var hard = all.Where(e => e.Theme == CorrelationThemes.HardQuestions).ToList();
         Assert.True(hard.Count >= 8);
@@ -122,6 +122,7 @@ public class ContentStepTests
         { "correlations.schema.json", "", typeof(CorrelationsContentFile) },
         { "correlations.schema.json", "correlation", typeof(CorrelationEntry) },
         { "correlations.schema.json", "axis", typeof(ContentAxis) },
+        { "correlations.schema.json", "combine", typeof(AxisCombine) },
         { "groups.schema.json", "", typeof(GroupsContentFile) },
         { "groups.schema.json", "groups", typeof(GroupsEntry) },
         { "gaps.schema.json", "", typeof(GapsContentFile) },
@@ -308,6 +309,67 @@ public class ContentStepTests
         Assert.Contains(problem, issue.Message, StringComparison.Ordinal);
         Assert.Equal((5, 4), (result.RowsRead, result.RowsPublished));
         Assert.Equal("ok", Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.ro.json").Correlations).Id);
+    }
+
+    /// <summary>ADR-0092: a computed axis names a known operation and a second indicator published at the level and period.</summary>
+    [Theory]
+    [InlineData("\"op\": \"over\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"area\" }", null)]
+    [InlineData("\"op\": \"share\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"people\" }, \"period\": \"2023\"", null)]
+    [InlineData("\"op\": \"minus\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"people\" }", null)]
+    [InlineData("\"op\": \"times\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"area\" }", "x combine: unknown op 'times'")]
+    [InlineData("\"op\": \"over\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"births\" }", "x combine.with indicator 'births' is not an indicator of dataset 'xf-people'")]
+    [InlineData("\"op\": \"over\", \"with\": { \"datasetId\": \"xf-none\", \"indicatorId\": \"area\" }", "x combine.with dataset 'xf-none' is not in the catalog for XF")]
+    [InlineData("\"op\": \"over\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"area\" }, \"period\": \"2019\"", "x combine.with period '2019' is not a period of dataset 'xf-people'")]
+    [InlineData("\"op\": \"minus\", \"with\": { \"datasetId\": \"xf-people\", \"indicatorId\": \"area\" }", "x combine: minus needs one unit, not 'persons' and 'km2'")]
+    public void A_computed_axis_is_checked_against_the_catalog(string combine, string? problem)
+    {
+        var store = new Store();
+        var example = Correlation("combined", "people", "2024")
+            .Replace("\"period\": \"2024\" },\n  \"y\"", $"\"period\": \"2024\", \"combine\": {{ {combine} }} }},\n  \"y\"", StringComparison.Ordinal);
+        Assert.Contains("combine", example, StringComparison.Ordinal);
+        var dataset = Dataset("xf-people", "people") with
+        {
+            Indicators = [.. Dataset("xf-people", "people").Indicators, new IndicatorDefinition("area", "area", "", "km2", Aggregation.Sum, 0, [])],
+        };
+
+        var result = Step(store, Correlation("ok", "people", "2024"), example).Run([dataset], BuildTime);
+
+        if (problem is null)
+        {
+            Assert.Empty(result.Issues);
+            var published = Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Correlations.Single(e => e.Id == "combined");
+            Assert.NotNull(published.X.Combine);
+        }
+        else
+        {
+            Assert.Contains(problem, Assert.Single(result.Issues).Message, StringComparison.Ordinal);
+            Assert.Equal("ok", Assert.Single(Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Correlations).Id);
+        }
+    }
+
+    /// <summary>An example's X may show a % change (<c>xFrom</c>), checked like <c>yFrom</c>.</summary>
+    [Theory]
+    [InlineData("2023", null)]
+    [InlineData("2019", "xFrom period '2019' is not a period of dataset 'xf-people'")]
+    public void An_examples_x_change_start_is_a_period_of_its_dataset(string from, string? problem)
+    {
+        var store = new Store();
+        var example = Correlation("changed", "people", "2024")
+            .Replace("\"level\": \"nuts3\"", $"\"xFrom\": \"{from}\", \"level\": \"nuts3\"", StringComparison.Ordinal);
+
+        var result = Step(store, Correlation("ok", "people", "2024"), example).Run([Dataset("xf-people", "people")], BuildTime);
+
+        var published = Read<ContentExamplesArtifact>(store, "content/XF.examples.en.json").Correlations;
+        if (problem is null)
+        {
+            Assert.Empty(result.Issues);
+            Assert.Equal(from, published.Single(e => e.Id == "changed").XFrom);
+        }
+        else
+        {
+            Assert.Contains(problem, Assert.Single(result.Issues).Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(published, e => e.Id == "changed");
+        }
     }
 
     [Fact]

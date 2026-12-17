@@ -1,5 +1,7 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Census;
+using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
@@ -59,6 +61,55 @@ public class CensusIdentityTests
         Assert.DoesNotContain(issues.Issues, i => i.Code == IssueCodes.ValueInvalid && i.Message.StartsWith("MUNICIPIUL BUCURE", StringComparison.Ordinal));
         var confidential = issues.Issues.Single(i => i.Code == "value.confidential");
         Assert.StartsWith("18 confidential cells", confidential.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reports_the_residents_confidential_cells_hide_with_the_largest_gaps_and_the_county_rows_share()
+    {
+        // Alba Iulia: 64,227 residents, its published groups add up to 64,222 (5 hidden); Aiud 21,307 vs 21,295 (12 hidden).
+        // The ALBA row holds, for instance, 68 Italians where its two UATs publish 28 (40 hidden in the UAT rows).
+        var geography = TestGeography.Create();
+        var spec = KindSpecs.Census("ro-census-2021-ethnicity");
+        var issues = new IssueLog();
+        CensusTableBuilder.Match(CensusTableBuilder.Read(Rows(Header, Romania, Alba, AlbaIulia, Aiud, Bucharest, BucharestUat), spec, geography), spec, geography, issues);
+
+        var issue = issues.Issues.Single(i => i.Code == CensusConfidentialGaps.Code);
+        Assert.Equal(IssueSeverity.Info, issue.Severity); // 17 persons: below CensusConfidentialGaps.MaterialGap
+        Assert.Contains("Census table 2.02.1, confidential cells", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("ethnicity_total: 17 persons in 2 of 3 UATs are in no published part of it (0 UATs above 5 % of the total); largest: ", issue.Message, StringComparison.Ordinal);
+        Assert.Matches(@"largest: [^;]+ RO_1213 12 of 21,307 \(0\.1 %\); [^;]+ RO_1017 5 of 64,227 \(0\.0 %\)\.", issue.Message);
+        Assert.Contains("ethnicity_italian 40, ethnicity_slovak 17, ethnicity_ukrainian 15, ethnicity_turkish 14, ethnicity_jewish 4 and 4 more columns.", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_table_whose_rows_add_up_reports_no_gap()
+    {
+        var geography = TestGeography.Create();
+        var spec = KindSpecs.Census("ro-census-2021-ethnicity");
+        var issues = new IssueLog();
+        CensusTableBuilder.Match(CensusTableBuilder.Read(Rows(Header, Romania, Bucharest, BucharestUat), spec, geography), spec, geography, issues);
+
+        Assert.DoesNotContain(issues.Issues, i => i.Code == CensusConfidentialGaps.Code);
+    }
+
+    [Fact]
+    public void Every_group_has_a_share_of_its_own_table_total_with_no_direction()
+    {
+        var shares = DatasetSpecs.Embedded.Of<RatioDatasetSpec>().Single(s => s.Id == "ro-census-2021-identity-shares");
+        var groups = KindSpecs.CensusIdentityTables
+            .SelectMany(t => t.Indicators.Skip(1).Select(i => (Table: t.DatasetId, Group: i.Id, Total: t.Indicators[0].Id)))
+            .ToList();
+
+        Assert.Equal(groups.Select(g => g.Group + "_share"), shares.Ratios.Select(r => r.Indicator.Id));
+        Assert.All(shares.Ratios.Zip(groups), pair =>
+        {
+            var (ratio, group) = pair;
+            Assert.Equal((group.Table, group.Group), (ratio.Numerator.Terms.Single().Input.DatasetId, ratio.Numerator.Terms.Single().Input.IndicatorId));
+            Assert.Equal((group.Table, group.Total), (ratio.Denominator.Terms.Single().Input.DatasetId, ratio.Denominator.Terms.Single().Input.IndicatorId));
+            Assert.Equal((IndicatorSensitivity.Identity, "%", 2, 100.0), (ratio.Indicator.Sensitivity, ratio.Indicator.Unit, ratio.Indicator.Decimals, ratio.Scale));
+            Assert.Null(ratio.Indicator.Direction);
+            Assert.Equal(Aggregation.None, ratio.Indicator.Aggregation);
+        });
     }
 
     [Fact]

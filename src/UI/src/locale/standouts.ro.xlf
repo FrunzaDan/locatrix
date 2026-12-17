@@ -449,6 +449,15 @@
         <target>Avere</target>
       </segment>
     </unit>
+    <unit id="standouts.text.controlAge">
+      <notes>
+        <note category="description">Name of the age control of the stand-outs and links (the ageing index)</note>
+      </notes>
+      <segment>
+        <source>Age structure (ageing index)</source>
+        <target>Structura pe vârste (indicele de îmbătrânire)</target>
+      </segment>
+    </unit>
     <unit id="standouts.text.better">
       <notes>
         <note category="description">A place does better on an indicator with a direction than places of its size and wealth usually do</note>

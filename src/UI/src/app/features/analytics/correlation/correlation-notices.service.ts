@@ -10,8 +10,8 @@ import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
 
 /**
- * Why parts of the correlation panel's link were not used (an indicator, level, period, % change start, log scale, lag
- * or dot size it cannot show), in sentences for the page's notice. Provided by `lx-correlation-panel`.
+ * Why parts of the correlation panel's link were not used (an indicator, level, period, % change start, computed axis,
+ * log scale, lag or dot size it cannot show), in sentences for the page's notice. Provided by `lx-correlation-panel`.
  */
 @Injectable()
 export class CorrelationNotices {
@@ -103,8 +103,59 @@ export class CorrelationNotices {
         s.zOption(),
       );
     }
+    for (const key of s.is3d() ? (['x', 'y', 'z'] as const) : (['x', 'y'] as const)) {
+      this.combineNotices(key, last, notices);
+    }
     this.optionNotices(last, notices);
     return notices;
+  }
+
+  /**
+   * Why an axis's computed value (ADR-0092) in the link was not used: an unknown operation, a second indicator not
+   * offered, a period of it without values, a difference of two units, or a pair the rule forbids (ADR-0048).
+   */
+  private combineNotices(key: AxisKey, last: CorrelationView | null, notices: string[]): void {
+    const c = this.selection.axisCombine(key);
+    const axis = AXIS_NAMES[key];
+    const lastOp = last?.[`${key}Op`];
+    const lastWith = last?.[`${key}With`];
+    const lastPeriod = last?.[`${key}WithPeriod`];
+    const op = c.opChoice();
+    if (op.rejected && op.rejected !== lastOp) {
+      const rejected = op.rejected;
+      notices.push(
+        $localize`:Notice; the link's operation of a computed axis is unknown; axis is X, Y or Z@@axisMaths.notice.op:“${rejected}:rejected:” is not an operation the ${axis}:axis: axis can compute (minus, over or share); it shows its own indicator.`,
+      );
+    }
+    const withChoice = c.withChoice();
+    if (withChoice.rejected && withChoice.rejected !== lastWith) {
+      notices.push(
+        choiceNotice(
+          $localize`:Noun in the notice that a link's second indicator of a computed axis is not available; axis is X, Y or Z@@axisMaths.notice.withNoun:second indicator for the ${axis}:axis: axis`,
+          withChoice.rejected,
+          this.label(withChoice.value),
+        ),
+      );
+    }
+    const period = c.periodChoice();
+    if (period.rejected && period.rejected !== lastPeriod) {
+      notices.push(
+        this.periodNotice(c.withOption()?.indicator.name, period.rejected, period.value),
+      );
+    }
+    const asked = this.selection.params[`${key}op`]();
+    if (asked && asked !== lastOp && c.unitClash()) {
+      const a = this.selection.axisBase(key)?.indicator.name ?? THE_INDICATOR;
+      const b = c.withOption()?.indicator.name ?? THE_INDICATOR;
+      notices.push(
+        $localize`:Notice; a link's difference of two indicators in different units is not computed; axis is X, Y or Z@@axisMaths.notice.units:${a}:a: and ${b}:b: are in different units, so the ${axis}:axis: axis cannot show their difference; it shows ${a}:a:.`,
+      );
+    }
+    if (asked && asked !== lastOp && c.clash()) {
+      notices.push(
+        $localize`:Notice; a link's computed axis would pair crime and justice data with election or census identity data, which is never shown; axis is X, Y or Z@@axisMaths.notice.clash:The ${axis}:axis: axis's second indicator cannot be shown with another axis's (justice data are never set against civic or identity data); it shows its own indicator.`,
+      );
+    }
   }
 
   /** Notices for the log scales, the lag and the dot size of a link that could not be used. */

@@ -36,6 +36,7 @@ public partial class PublishedArtifactTests
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
         _ when relative.StartsWith("clusters/", StringComparison.Ordinal) => ArtifactSchemas.ClustersFile,
         _ when relative.StartsWith("standouts/", StringComparison.Ordinal) => ArtifactSchemas.StandoutsFile,
+        _ when relative.StartsWith("relations/", StringComparison.Ordinal) => ArtifactSchemas.RelationsFile,
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesIndexFile,
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesSchemaFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,

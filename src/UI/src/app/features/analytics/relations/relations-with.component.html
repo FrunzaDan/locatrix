@@ -1,0 +1,388 @@
+<div class="controls">
+  <lx-indicator-select
+    class="picker"
+    label="Indicator"
+    i18n-label="Label of the indicator picker of What goes with…@@relations.with.picker"
+    [groups]="indicatorGroups()"
+    [value]="indicator()"
+    (valueChange)="setIndicator($event)"
+  />
+  <mat-form-field>
+    <mat-label i18n="Label of the sort select of What goes with…@@relations.with.sort"
+      >Sort by</mat-label
+    >
+    <mat-select [value]="sort()" (valueChange)="setSort($event)">
+      <mat-option value="rho">{{ sortLabel('rho') }}</mat-option>
+      <mat-option value="grade">{{ sortLabel('grade') }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+@if (picked(); as p) {
+  @for (note of notesOf(p); track note) {
+    <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
+  }
+}
+@if (categoryChips().length > 0) {
+  <div role="group" class="chips-row" aria-labelledby="relations-categories-label">
+    <span
+      id="relations-categories-label"
+      class="lx-muted"
+      i18n="Label of the category chips of What goes with…@@relations.with.categories"
+      >Categories</span
+    >
+    @for (c of categoryChips(); track c.id) {
+      <button
+        type="button"
+        class="chip"
+        [attr.aria-pressed]="categorySelected(c.id)"
+        (click)="toggleCategory(c.id)"
+      >
+        <lx-icon [name]="c.icon" [size]="16" />{{ c.name }}
+      </button>
+    }
+  </div>
+}
+<div role="group" class="chips-row" aria-labelledby="relations-grades-label">
+  <span
+    id="relations-grades-label"
+    class="lx-muted"
+    i18n="Label of the evidence grade chips of What goes with…@@relations.with.grades"
+    >Evidence</span
+  >
+  @for (g of gradeOrder; track g) {
+    <button
+      type="button"
+      class="chip"
+      [attr.aria-pressed]="gradeSelected(g)"
+      (click)="toggleGrade(g)"
+    >
+      {{ gradeName(g) }}
+    </button>
+  }
+</div>
+<p class="counts lx-muted lx-num" role="status">{{ counts() }}</p>
+
+@if (!scan()) {
+  <lx-view-state
+    kind="empty"
+    message="Choose an indicator."
+    i18n-message="Shown when What goes with… has no indicator@@relations.with.none"
+  />
+} @else {
+  <div #card class="card">
+    <h3 class="card-title">
+      <ng-container
+        i18n="Title of the What goes with… table; NAME is the indicator@@relations.with.title"
+        >What goes with {{ pickedName() }}</ng-container
+      >
+      <span class="lx-muted period">{{ levelName() }}</span>
+    </h3>
+    @if (rows().length === 0) {
+      <lx-view-state
+        kind="empty"
+        message="No indicator matches these choices."
+        i18n-message="
+          Shown when the filters of What goes with… leave no row@@relations.with.noMatch"
+      />
+    } @else {
+      <div
+        class="table-scroll"
+        lxScrollHint
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="pickedName()"
+      >
+        <table class="lx-table">
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                i18n="Column of What goes with…: the other indicator@@relations.with.colIndicator"
+              >
+                Indicator
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column of What goes with…: places counted@@relations.with.colN"
+              >
+                Places (n)
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column of What goes with…: Spearman's rho@@relations.with.colRho"
+              >
+                ρ
+              </th>
+              <th
+                scope="col"
+                class="num"
+                i18n="Column of What goes with…: Pearson's r@@relations.with.colR"
+              >
+                r
+              </th>
+              <th
+                scope="col"
+                i18n="
+                  Column of What goes with…: what each control does to the
+                  pair@@relations.with.colControls"
+              >
+                Held equal
+              </th>
+              <th
+                scope="col"
+                i18n="Column of What goes with…: the evidence grade@@relations.with.colGrade"
+              >
+                Evidence
+              </th>
+              <th scope="col">
+                <span
+                  class="lx-visually-hidden"
+                  i18n="Hidden column header of What goes with…: actions@@relations.with.colActions"
+                  >Actions</span
+                >
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.key) {
+              <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: row, copy: false }" />
+              @for (copy of row.copies; track copy.key) {
+                <ng-container
+                  *ngTemplateOutlet="rowTpl; context: { $implicit: copy, copy: true }"
+                />
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (hasMore()) {
+        <button matButton="outlined" type="button" class="more" (click)="showMore()">
+          <lx-icon class="lx-nudge-down" name="expand_more" matButtonIcon />
+          <ng-container
+            i18n="Button that shows more rows of What goes with…@@relations.with.showMore"
+            >Show more</ng-container
+          >
+        </button>
+      }
+    }
+    @if (definitionRows().length > 0) {
+      <details class="definition">
+        <summary>
+          <ng-container
+            i18n="
+              Folded group of What goes with…: pairs that are one measure or computed from one
+              another, never ranked@@relations.with.definitionGroup"
+            >Same thing or linked by definition</ng-container
+          >
+          <span class="lx-muted lx-num"> ({{ definitionRows().length }})</span>
+        </summary>
+        <div
+          class="table-scroll"
+          lxScrollHint
+          tabindex="0"
+          role="region"
+          aria-label="Same thing or linked by definition"
+          i18n-aria-label="Accessible name of the definition table@@relations.with.definitionTable"
+        >
+          <table class="lx-table">
+            <caption
+              class="lx-muted"
+              i18n="
+                Caption of the definition table of What goes with…@@relations.with.definitionCaption"
+            >
+              Not findings: these pairs are one measure, or one is computed from the other.
+            </caption>
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  i18n="
+                    Column of the definition table: the other
+                    indicator@@relations.with.defColIndicator"
+                >
+                  Indicator
+                </th>
+                <th
+                  scope="col"
+                  i18n="
+                    Column of the definition table: why the pair is true by
+                    definition@@relations.with.colWhy"
+                >
+                  Why
+                </th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="Column of the definition table: places counted@@relations.with.defColN"
+                >
+                  Places (n)
+                </th>
+                <th
+                  scope="col"
+                  class="num"
+                  i18n="Column of the definition table: Spearman's rho@@relations.with.defColRho"
+                >
+                  ρ
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of definitionRows(); track row.key) {
+                <tr>
+                  <th scope="row" class="name">
+                    <lx-icon [name]="row.icon" [size]="16" />{{ row.name }}
+                    <span class="lx-muted period">{{ row.period }}</span>
+                  </th>
+                  <td>{{ row.definition }}</td>
+                  <td class="num lx-num">{{ row.n }}</td>
+                  <td class="num lx-num">{{ row.rho }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    }
+  </div>
+  <lx-image-export
+    class="image-export"
+    [target]="card"
+    [footer]="imageFooter()"
+    fileName="relations"
+  />
+  <div class="download">
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <lx-icon name="download" matButtonIcon />
+      <ng-container i18n="Button that downloads What goes with… as CSV@@relations.with.csv"
+        >CSV of the table</ng-container
+      >
+    </button>
+  </div>
+}
+
+<ul class="notes lx-muted">
+  @for (note of notes; track note) {
+    <li>{{ note }}</li>
+  }
+</ul>
+<div class="credits lx-muted">
+  <span i18n="Before the sources of the Relations tab@@relations.with.sources">Sources:</span>
+  @if (sources().length > 0) {
+    <lx-source-chip [sources]="sources()" />
+  }
+  @if (attribution()) {
+    <span>{{ attribution() }}</span>
+  }
+</div>
+
+<ng-template #rowTpl let-row let-copy="copy">
+  <tr [class.copy]="copy">
+    <th scope="row" class="name">
+      @if (copy) {
+        <span
+          class="lx-muted"
+          i18n="Mark before a row that nearly copies the row above it@@relations.with.copyMark"
+          >≈ near-copy:
+        </span>
+      }
+      <lx-icon [name]="row.icon" [size]="16" />{{ row.name }}
+      <span class="lx-muted period">{{ row.period }}</span>
+      <lx-source-chip
+        class="source"
+        [sources]="row.sources"
+        [datasetId]="row.datasetId"
+        [indicatorId]="row.indicatorId"
+        [compact]="true"
+      />
+      @if (!copy && copiesCount(row) > 0) {
+        <button
+          type="button"
+          class="link-button"
+          [attr.aria-expanded]="copiesOpen().has(row.key)"
+          (click)="toggleCopies(row.key)"
+        >
+          {{ copiesLabel(row) }}
+        </button>
+      }
+    </th>
+    <td class="num lx-num">{{ row.n }}</td>
+    <td class="num lx-num">{{ row.rho }}</td>
+    <td class="num lx-num">{{ row.r }}</td>
+    <td>
+      <ul class="verdicts">
+        @for (c of row.controls; track c.id) {
+          <li class="verdict">
+            {{ c.text }} <span class="lx-muted lx-num">(ρ {{ c.partial }})</span>
+          </li>
+        }
+      </ul>
+    </td>
+    <td>
+      @if (row.evidence) {
+        <lx-evidence-ladder
+          [evidence]="row.evidence"
+          [compact]="true"
+          [xName]="pickedName()"
+          [yName]="row.name"
+          [controlNames]="controlNames()"
+        />
+      } @else {
+        <span class="lx-muted">…</span>
+      }
+    </td>
+    <td class="actions">
+      <button
+        matButton
+        type="button"
+        [attr.aria-expanded]="opened().has(row.key)"
+        [attr.aria-label]="rowLabel(row)"
+        (click)="toggleOpen(row.key)"
+      >
+        <ng-container i18n="Button that opens a Relations row's checks@@relations.with.checks"
+          >Checks</ng-container
+        >
+      </button>
+    </td>
+  </tr>
+  @if (opened().has(row.key)) {
+    <tr class="detail">
+      <td colspan="7">
+        @let evidence = fullEvidence(row);
+        @if (evidence) {
+          <lx-evidence-ladder
+            [evidence]="evidence"
+            [xName]="pickedName()"
+            [yName]="row.name"
+            [controlNames]="controlNames()"
+          />
+        }
+        @for (note of row.notes; track note) {
+          <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
+        }
+        <div class="links">
+          <a
+            matButton="outlined"
+            [routerLink]="row.to2d.commands"
+            [queryParams]="row.to2d.queryParams"
+          >
+            <ng-container
+              i18n="
+                Link that opens a Relations pair in the 2D correlation tab@@relations.with.open2d"
+              >Open in Correlation (2D)</ng-container
+            ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
+          </a>
+          @if (row.to3d) {
+            <a
+              matButton
+              [routerLink]="row.to3d.link.commands"
+              [queryParams]="row.to3d.link.queryParams"
+              >{{ row.to3d.label }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="18"
+            /></a>
+          }
+        </div>
+      </td>
+    </tr>
+  }
+</ng-template>

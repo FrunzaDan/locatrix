@@ -11,7 +11,8 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - `Products/Links/`: `LinksStep`, `LinkFinder` (pair loop, caps, controls), `LinkStatistics`, `IndicatorPairs`
   (C# `isForbiddenPair`), `RatioInputMap`, `LatestValues`, `LinkFamily`. Contract `Locatrix.Domain/Build/Links.cs`.
 - `ICountryPack.LinkControls` (RO: `size` = population density, `wealth` = GDP per inhabitant at nuts3 / own revenue
-  per inhabitant at lau; the web uses these ids). `ICountryPack.LinkFamilies` (RO: `age-structure`, `farmland`,
+  per inhabitant at lau, `age` = ageing index (relations wave); the web uses these ids). `TestedIndicators.Wanted`: the
+  tested set, shared with [relations](relations.md). `ICountryPack.LinkFamilies` (RO: `age-structure`, `farmland`,
   `jobs-and-revenue`, `firms`): pairs true by definition, never tested.
 
 ## How it works
@@ -21,7 +22,8 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - Pair left out (first reason counted): same dataset, same category, same id, one family, forbidden (justice × civic
   or identity), shared ratio input (dividing by population or km² does not count).
 - Kept: n ≥ 30, 0.5 ≤ |ρ| < 0.95; ≤ 25 per category pair, ≤ 4 per indicator, cap 300.
-- Controls: partial ρ over places with all three (n ≥ 30). Within: r inside each parent with ≥ 8 places (RO lau →
+- Controls: one partial ρ per control (size, wealth, age), each over places with x, y and that control (n ≥ 30); a
+  control that is a side is skipped for that link. 2026-12-17: age holds on 300 of 300 county links; UATs 54 hold, 11 vanish. Within: r inside each parent with ≥ 8 places (RO lau →
   nuts3; nuts3 has none).
 - A dependent of every dataset. Report codes `links.level`, `links.level-skipped`, `links.unreadable`,
   `links.control-missing`, `links.budget` (10 min per level). Writes only when content changes.

@@ -31,6 +31,7 @@ import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/tran
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
+import { RelationsArtifact } from '../../interfaces/relations';
 import { StandoutsArtifact } from '../../interfaces/standouts';
 import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 
@@ -138,6 +139,13 @@ export abstract class LocatrixDataSource {
    */
   standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
     return throwError(() => new Error(`${countryCode}: no stand-outs published for ${level}`));
+  }
+  /**
+   * The latest values of every tested indicator of a level over one list of places (`relations/<CC>/<level>.json`,
+   * ADR-0090); an error where none is published.
+   */
+  relations(countryCode: string, level: GeoLevel): Observable<RelationsArtifact> {
+    return throwError(() => new Error(`${countryCode}: no relations published for ${level}`));
   }
   /**
    * Which datasets have their Gaps measures over time published (`gaps/<CC>/index.json`, wave F3); an error where none

@@ -1,0 +1,213 @@
+<p class="lx-muted lede" i18n="Lede of Explain…@@relations.explain.lede">
+  Choose an outcome and up to {{ max }} indicators. Each one's partial ρ says whether it keeps a
+  link with the outcome when the others are held equal.
+</p>
+<div class="pickers">
+  <lx-indicator-select
+    class="picker"
+    label="Outcome (Y)"
+    i18n-label="Label of the outcome picker of Explain…@@relations.explain.yPicker"
+    [groups]="yGroups()"
+    [value]="y()"
+    (valueChange)="setY($event)"
+  />
+  <ol class="xs">
+    @for (key of xs(); track key; let i = $index) {
+      <li class="x">
+        <lx-indicator-select
+          class="picker"
+          [label]="'X' + (i + 1)"
+          [groups]="xGroups(i)"
+          [value]="key"
+          (valueChange)="setX(i, $event)"
+        />
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="terms()[i]?.removeLabel ?? key"
+          (click)="removeX(i)"
+        >
+          <lx-icon name="close" />
+        </button>
+      </li>
+    }
+  </ol>
+  @if (xs().length < max) {
+    <lx-indicator-select
+      class="picker"
+      label="Add an indicator"
+      i18n-label="Label of the picker that adds an indicator to Explain…@@relations.explain.add"
+      [groups]="addGroups()"
+      [value]="null"
+      (valueChange)="addX($event)"
+    />
+  }
+</div>
+<div class="options">
+  <mat-checkbox [checked]="controls()" (change)="setControls($event.checked)">
+    <ng-container
+      i18n="
+        Checkbox of Explain…: hold the level's controls (size, wealth, age) in every
+        model@@relations.explain.controls"
+      >Hold size, wealth and age too</ng-container
+    >
+  </mat-checkbox>
+  <mat-checkbox
+    [checked]="within()"
+    [disabled]="!hasParents()"
+    (change)="setWithin($event.checked)"
+  >
+    <ng-container
+      i18n="
+        Checkbox of Explain…: compare ranks only inside each parent place@@relations.explain.within"
+      >Compare inside each parent place</ng-container
+    >
+  </mat-checkbox>
+</div>
+@for (note of yNotes(); track note) {
+  <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
+}
+
+@if (!y() || xs().length === 0) {
+  <lx-view-state
+    kind="empty"
+    message="Choose an outcome and at least one indicator."
+    i18n-message="Shown when Explain… has no outcome or no indicator@@relations.explain.none"
+  />
+} @else {
+  @if (problem(); as p) {
+    <p class="problem" role="status"><lx-icon name="warning" [size]="18" />{{ p }}</p>
+  }
+  <div #card class="card">
+    <h3 class="card-title">
+      <ng-container i18n="Title of the Explain… table; NAME is the outcome@@relations.explain.title"
+        >{{ yName() }} against several indicators at once</ng-container
+      >
+      <span class="lx-muted period">{{ levelName() }}</span>
+    </h3>
+    @if (summary()) {
+      <p class="summary lx-num" role="status">{{ summary() }}</p>
+    }
+    @if (baseLine()) {
+      <p class="summary lx-muted lx-num">{{ baseLine() }}</p>
+    }
+    <div class="table-scroll" lxScrollHint tabindex="0" role="region" [attr.aria-label]="yName()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th
+              scope="col"
+              i18n="Column of Explain…: the indicator@@relations.explain.colIndicator"
+            >
+              Indicator
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="Column of Explain…: rho with the outcome alone@@relations.explain.colRho"
+            >
+              ρ alone
+            </th>
+            <th
+              scope="col"
+              i18n="
+                Column of Explain…: partial rho holding the others@@relations.explain.colPartial"
+            >
+              Partial ρ, others held equal
+            </th>
+            <th
+              scope="col"
+              i18n="Column of Explain…: what the partial rho says@@relations.explain.colVerdict"
+            >
+              Reading
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Column of Explain…: R squared once the indicator is added in the order
+                listed@@relations.explain.colStep"
+            >
+              R² after adding
+            </th>
+            <th
+              scope="col"
+              class="num"
+              i18n="
+                Column of Explain…: how much R squared falls when the indicator is
+                removed@@relations.explain.colDrop"
+            >
+              R² lost without it
+            </th>
+            <th scope="col">
+              <span class="lx-visually-hidden" i18n="@@relations.with.colActions">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of terms(); track t.key) {
+            <tr>
+              <td class="num lx-num">{{ t.order }}</td>
+              <th scope="row" class="name">
+                <lx-icon [name]="t.icon" [size]="16" />{{ t.name }}
+                <span class="lx-muted period">{{ t.period }}</span>
+              </th>
+              <td class="num lx-num">{{ t.rho }}</td>
+              <td class="partial">
+                <span class="track" aria-hidden="true"
+                  ><span class="fill" [style]="barStyle(t.partialValue)"></span
+                ></span>
+                <span class="lx-num">{{ t.partial }}</span>
+              </td>
+              <td>{{ t.verdict }}</td>
+              <td class="num lx-num">{{ t.step }}</td>
+              <td class="num lx-num">{{ t.drop }}</td>
+              <td>
+                <a matButton [routerLink]="t.to2d.commands" [queryParams]="t.to2d.queryParams">
+                  <ng-container
+                    i18n="
+                      Link of Explain… that opens an indicator against the outcome in the 2D
+                      correlation tab@@relations.explain.open2d"
+                    >Open in 2D</ng-container
+                  ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  @if (result()?.status === 'ok') {
+    <lx-image-export
+      class="image-export"
+      [target]="card"
+      [footer]="imageFooter()"
+      fileName="relations-explain"
+    />
+    <div class="download">
+      <button matButton="outlined" type="button" (click)="exportCsv()">
+        <lx-icon name="download" matButtonIcon />
+        <ng-container i18n="Button that downloads Explain… as CSV@@relations.explain.csv"
+          >CSV of the table</ng-container
+        >
+      </button>
+    </div>
+  }
+}
+
+<ul class="notes lx-muted">
+  @for (note of notes; track note) {
+    <li>{{ note }}</li>
+  }
+</ul>
+<div class="credits lx-muted">
+  <span i18n="@@relations.with.sources">Sources:</span>
+  @if (sources().length > 0) {
+    <lx-source-chip [sources]="sources()" />
+  }
+  @if (attribution()) {
+    <span>{{ attribution() }}</span>
+  }
+</div>

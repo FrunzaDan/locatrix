@@ -23,8 +23,21 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 /// contracts), so one person with two contracts may count twice. Other school years' packages (2019–2020: every contract
 /// since 2013) have another layout and are not read.
 /// </summary>
-public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific
+public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific, IDeclaresChecks
 {
+    /// <summary>
+    /// A county's teachers do not change by more than a third from one school year read to the next (ADR-0055 amendment):
+    /// Dolj 2025–2026 has 4,296 against 6,166 a year before (×1.44; research 2026-12-17, services.md §5), likely an
+    /// incomplete submission the Ministry does not flag. The largest other step is ×1.29 (Ilfov, across the years not read).
+    /// Reported, never corrected; <c>ro-pupils-per-teacher-county</c> inherits it.
+    /// </summary>
+    public DatasetChecks Checks => new(DatasetId, [], [], [], [],
+        DraftIndicators.ToDictionary(i => i.Id, i => i.Decimals, StringComparer.Ordinal),
+        [new StepCheck(GeoLevels.Nuts3, StepFactor, [Total.Id], null, IssueSeverity.Warning)]);
+
+    /// <summary>The largest change of a county's teachers from one school year read to the next that passes unreported.</summary>
+    public const double StepFactor = 1.35;
+
     /// <summary>The packages read: id and the school year (period) each describes, checked against its title and notes.</summary>
     public static IReadOnlyList<(string Package, string Period)> Packages { get; } =
     [

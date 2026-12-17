@@ -1089,6 +1089,354 @@
           "ro": "Salariații sunt numărați acolo unde lucrează și împărțiți la oamenii care locuiesc acolo: o localitate în care fac naveta mulți oameni arată mai mult pe locuitor."
         }
       ]
+    },
+    {
+      "id": "subsidies-2019-by-mayor-party",
+      "title": {
+        "en": "Under one government: subsidies by the mayor's party",
+        "ro": "Sub un guvern: subvenții după partidul primarului"
+      },
+      "question": {
+        "en": "How did state subsidies per inhabitant in 2019 compare between municipalities whose mayor was elected in 2016 for different parties?",
+        "ro": "Cum s-au comparat în 2019 subvențiile de la stat pe locuitor între localitățile al căror primar a fost ales în 2016 din partea unor partide diferite?"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The medians inside each size band; then open the same view for 2021 with the mayors of 2020.",
+        "ro": "Medianele din fiecare clasă de mărime; apoi deschideți aceeași vedere pentru 2021 cu primarii din 2020."
+      },
+      "caveats": [
+        {
+          "en": "Who governed changed in November 2019; payments follow contracts signed earlier.",
+          "ro": "Guvernul s-a schimbat în noiembrie 2019; plățile urmează contracte semnate înainte."
+        },
+        {
+          "en": "The party is the one the mayor was elected for.",
+          "ro": "Partidul este cel din partea căruia a fost ales primarul."
+        }
+      ],
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "subsidies_per_capita"
+        },
+        "period": "2019"
+      },
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2016"
+      },
+      "within": true
+    },
+    {
+      "id": "subsidies-2021-by-mayor-party",
+      "title": {
+        "en": "Under the next government: subsidies by the mayor's party",
+        "ro": "Sub guvernul următor: subvenții după partidul primarului"
+      },
+      "question": {
+        "en": "How did state subsidies per inhabitant in 2021 compare between municipalities whose mayor was elected in 2020 for different parties?",
+        "ro": "Cum s-au comparat în 2021 subvențiile de la stat pe locuitor între localitățile al căror primar a fost ales în 2020 din partea unor partide diferite?"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the order of the parties' medians is the one of 2019.",
+        "ro": "Dacă ordinea medianelor partidelor este cea din 2019."
+      },
+      "caveats": [
+        {
+          "en": "Many mayors changed party before the 2020 election.",
+          "ro": "Mulți primari și-au schimbat partidul înainte de alegerile din 2020."
+        }
+      ],
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-transfers-per-capita",
+          "indicatorId": "subsidies_per_capita"
+        },
+        "period": "2021"
+      },
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2020"
+      },
+      "within": true
+    },
+    {
+      "id": "county-fund-by-mayor-party",
+      "title": {
+        "en": "Does the county council's fund follow the mayor's party?",
+        "ro": "Urmează fondul consiliului județean partidul primarului?"
+      },
+      "question": {
+        "en": "How did the money from the county council's fund per inhabitant in 2025 compare between municipalities whose mayor was elected in 2024 for different parties?",
+        "ro": "Cum s-au comparat în 2025 banii din fondul consiliului județean pe locuitor între localitățile al căror primar a fost ales în 2024 din partea unor partide diferite?"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The size bands first; then pick one county on the map and compare its mayors' parties with the party that leads its council.",
+        "ro": "Întâi clasele de mărime; apoi alegeți un județ pe hartă și comparați partidele primarilor săi cu partidul care conduce consiliul."
+      },
+      "caveats": [
+        {
+          "en": "Each county council decides its own fund; a national comparison mixes the councils of different colours.",
+          "ro": "Fiecare consiliu județean își decide fondul; o comparație națională amestecă consiliile de culori diferite."
+        }
+      ],
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-uat-revenue",
+          "indicatorId": "county_fund"
+        },
+        "period": "2025"
+      },
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2024"
+      },
+      "perInhabitant": true,
+      "within": true
+    },
+    {
+      "id": "pnrr-paid-by-mayor-party",
+      "title": {
+        "en": "Does PNRR money follow the mayor's party?",
+        "ro": "Urmează banii PNRR partidul primarului?"
+      },
+      "question": {
+        "en": "How did PNRR money paid per inhabitant by the development ministry in 2025 compare between municipalities whose mayor was elected in 2024 for different parties?",
+        "ro": "Cum s-au comparat în 2025 banii PNRR plătiți pe locuitor de ministerul dezvoltării între localitățile al căror primar a fost ales în 2024 din partea unor partide diferite?"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "Whether the gap between the two largest parties holds in every size band.",
+        "ro": "Dacă distanța dintre cele mai mari două partide se menține în fiecare clasă de mărime."
+      },
+      "caveats": [
+        {
+          "en": "PNRR money is won in calls; a town hall's capacity to apply matters. Unpaid municipalities do not appear.",
+          "ro": "Banii PNRR se câștigă prin apeluri; contează capacitatea primăriei de a aplica. Localitățile neplătite nu apar."
+        }
+      ],
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-public-money-per-inhabitant",
+          "indicatorId": "pnrr_mdlpa_paid_per_inhabitant"
+        },
+        "period": "2025"
+      },
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2024"
+      },
+      "within": true
+    },
+    {
+      "id": "capital-spending-by-mayor-continuity",
+      "title": {
+        "en": "Do mayors who build keep their party in office?",
+        "ro": "Primarii care construiesc își păstrează partidul la putere?"
+      },
+      "question": {
+        "en": "How did capital expenditure per inhabitant in 2023 compare between municipalities whose mayor's party was kept in 2024 and those where it changed?",
+        "ro": "Cum s-au comparat cheltuielile de capital pe locuitor din 2023 între localitățile în care partidul primarului s-a păstrat în 2024 și cele în care s-a schimbat?"
+      },
+      "level": "lau",
+      "lookFor": {
+        "en": "The same-party group against the changed-party group, inside each size band.",
+        "ro": "Grupul cu același partid față de grupul cu partid schimbat, în fiecare clasă de mărime."
+      },
+      "caveats": [
+        {
+          "en": "The direction is open: capable town halls may both build more and be re-elected.",
+          "ro": "Direcția e deschisă: primăriile capabile pot și construi mai mult, și fi realese."
+        }
+      ],
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-local-budget-uat",
+          "indicatorId": "local_budget_capital_expenditure"
+        },
+        "period": "2023"
+      },
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-continuity",
+          "indicatorId": "mayor_continuity"
+        },
+        "period": "2024"
+      },
+      "perInhabitant": true,
+      "within": true
+    },
+    {
+      "id": "referendum-2012-by-mayor-party",
+      "title": {
+        "en": "Did the 2012 referendum turn out by the mayor's party?",
+        "ro": "A votat referendumul din 2012 după partidul primarului?"
+      },
+      "question": {
+        "en": "How did turnout at the 2012 referendum compare between municipalities whose mayor, elected a few weeks earlier, stood for different parties?",
+        "ro": "Cum s-a comparat prezența la referendumul din 2012 între localitățile al căror primar, ales cu puține săptămâni înainte, a candidat din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2012"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2012"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
+        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă medianele diferă încă între localitățile cu populație asemănătoare."
+      },
+      "caveats": [
+        {
+          "en": "Part of the parties called for a boycott or backed the vote; the party is the mayor's, not the voters', and small groups have few municipalities.",
+          "ro": "O parte dintre partide au cerut boicotul sau au susținut votul; partidul este al primarului, nu al alegătorilor, iar grupurile mici au puține localități."
+        }
+      ]
+    },
+    {
+      "id": "referendum-2018-by-mayor-party",
+      "title": {
+        "en": "Did the 2018 referendum turn out by the mayor's party?",
+        "ro": "A votat referendumul din 2018 după partidul primarului?"
+      },
+      "question": {
+        "en": "How did turnout at the 2018 referendum compare between municipalities whose mayor was elected in 2016 for different parties?",
+        "ro": "Cum s-a comparat prezența la referendumul din 2018 între localitățile al căror primar a fost ales în 2016 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2018"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2016"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "The overlap of the boxes, then the size bands.",
+        "ro": "Suprapunerea căsuțelor, apoi clasele de mărime."
+      },
+      "caveats": [
+        {
+          "en": "Part of the parties called for a boycott or backed the vote; the party is the mayor's, not the voters', and small groups have few municipalities.",
+          "ro": "O parte dintre partide au cerut boicotul sau au susținut votul; partidul este al primarului, nu al alegătorilor, iar grupurile mici au puține localități."
+        }
+      ]
+    },
+    {
+      "id": "referendum-2019-by-mayor-party",
+      "title": {
+        "en": "Did the 2019 referendum turn out by the mayor's party?",
+        "ro": "A votat referendumul din 2019 după partidul primarului?"
+      },
+      "question": {
+        "en": "How did turnout at the 2019 referendum compare between municipalities whose mayor was elected in 2016 for different parties?",
+        "ro": "Cum s-a comparat prezența la referendumul din 2019 între localitățile al căror primar a fost ales în 2016 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-referendum",
+          "indicatorId": "turnout"
+        },
+        "period": "2019"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2016"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "Set it beside 2018: do the same groups lead?",
+        "ro": "Puneți-l lângă 2018: conduc aceleași grupuri?"
+      },
+      "caveats": [
+        {
+          "en": "Part of the parties called for a boycott or backed the vote; the party is the mayor's, not the voters', and small groups have few municipalities.",
+          "ro": "O parte dintre partide au cerut boicotul sau au susținut votul; partidul este al primarului, nu al alegătorilor, iar grupurile mici au puține localități."
+        }
+      ]
+    },
+    {
+      "id": "second-round-2025-by-mayor-party",
+      "title": {
+        "en": "Did the 2025 second round turn out by the mayor's party?",
+        "ro": "A votat al doilea tur din 2025 după partidul primarului?"
+      },
+      "question": {
+        "en": "How did second-round turnout in 2025 compare between municipalities whose mayor was elected in 2024 for different parties?",
+        "ro": "Cum s-a comparat prezența la turul al doilea din 2025 între localitățile al căror primar a fost ales în 2024 din partea unor partide diferite?"
+      },
+      "indicator": {
+        "ref": {
+          "datasetId": "ro-turnout-presidential",
+          "indicatorId": "r2_turnout"
+        },
+        "period": "2025"
+      },
+      "level": "lau",
+      "by": "indicator",
+      "byIndicator": {
+        "ref": {
+          "datasetId": "ro-mayor-party",
+          "indicatorId": "mayor_party"
+        },
+        "period": "2024"
+      },
+      "within": true,
+      "lookFor": {
+        "en": "Compare with the referendum views: is the gap between the groups smaller on an ordinary ballot?",
+        "ro": "Comparați cu vederile de la referendumuri: este distanța dintre grupuri mai mică la un scrutin obișnuit?"
+      },
+      "caveats": [
+        {
+          "en": "The party is the one the mayor was elected for in 2024; mayors change party, and small groups have few municipalities.",
+          "ro": "Partidul este cel din partea căruia a fost ales primarul în 2024; primarii își schimbă partidul, iar grupurile mici au puține localități."
+        }
+      ]
     }
   ]
 }

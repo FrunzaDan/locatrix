@@ -25,6 +25,20 @@ h3 {
   color: var(--lx-text);
   font-size: 14px;
 }
+.evidence-block {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--lx-border);
+  border-radius: 8px;
+}
+.evidence-block h3 {
+  color: var(--lx-text);
+  font-size: 14px;
+}
+.evidence-intro {
+  margin: 6px 0 10px;
+  font-size: 13px;
+}
 .reading-lines {
   margin: 8px 0 0;
   padding-left: 18px;

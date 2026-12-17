@@ -142,3 +142,16 @@ fieldset.options .lag-field ::ng-deep .mdc-floating-label:not(.mdc-floating-labe
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* A computed axis (ADR-0092): the operation, B, B's period and its source, under the axis's own controls. */
+.axis-combine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border-top: 1px dashed var(--lx-border);
+  padding-top: 8px;
+}
+.axis-combine .option-hint {
+  margin: 0;
+  font-size: 12px;
+}

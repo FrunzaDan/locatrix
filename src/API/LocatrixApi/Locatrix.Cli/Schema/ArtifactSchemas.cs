@@ -52,6 +52,7 @@ public static partial class ArtifactSchemas
     public const string TwinsFile = "twins.schema.json";
     public const string ClustersFile = "clusters.schema.json";
     public const string StandoutsFile = "standouts.schema.json";
+    public const string RelationsFile = "relations.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
     public const string TransitIndexFile = "transit-index.schema.json";
@@ -142,6 +143,9 @@ public static partial class ArtifactSchemas
             Document(StandoutsFile, "Locatrix stand-outs (standouts/<CC>/<level>.json)",
                 "For every place of a level, the indicators on which its percentile rank sits far from the rank its controls' ranks predict (least squares on ranks, standardised residual), with the controls, every tested indicator's fit and each place's stand-outs (ADR-0087). Sensitive indicators never tested. Findings about places, never a verdict. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(StandoutsArtifact))),
+            Document(RelationsFile, "Locatrix relations (relations/<CC>/<level>.json)",
+                "The latest values of every indicator the links step tests at a level, one list per indicator over one list of places, with the places' parents, population, register-to-census ratio and the controls (size, wealth, age), so the browser can set any indicator against every other and weigh a pattern's evidence (ADR-0090, ADR-0091). Published values only; never a finding. Nulls left out where marked.",
+                omitsNull: true, docs, b => b.Ref(typeof(RelationsArtifact))),
             Document(RepresentationFile, "Locatrix representation (representation/<CC>.json)",
                 "The members of a country's chamber of deputies per legislature and constituency, as the chamber publishes them, with its official counters and credit (ADR-0048). No personal details beyond name and party. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(RepresentationArtifact))),
@@ -209,6 +213,9 @@ public static partial class ArtifactSchemas
         [(typeof(StandoutsArtifact), nameof(StandoutsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(StandoutsArtifact), nameof(StandoutsArtifact.Level))] = Value(GeoLevel),
         [(typeof(StandoutIndicator), nameof(StandoutIndicator.Period))] = Value(Period),
+        [(typeof(RelationsArtifact), nameof(RelationsArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(RelationsArtifact), nameof(RelationsArtifact.Level))] = Value(GeoLevel),
+        [(typeof(RelationIndicator), nameof(RelationIndicator.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
@@ -261,6 +268,7 @@ public static partial class ArtifactSchemas
         [(typeof(CorrelationExample), nameof(CorrelationExample.Level))] = Value(GeoLevel),
         [(typeof(CorrelationExample), nameof(CorrelationExample.Theme))] = Value(b => b.EnumRef("CorrelationTheme", typeof(CorrelationThemes))),
         [(typeof(CorrelationExample), nameof(CorrelationExample.Line))] = Value(b => b.EnumRef("CorrelationLine", typeof(CorrelationLines))),
+        [(typeof(AxisCombine), nameof(AxisCombine.Op))] = Value(b => b.EnumRef("AxisOp", typeof(AxisOps))),
         [(typeof(GroupsExample), nameof(GroupsExample.Level))] = Value(GeoLevel),
         [(typeof(GroupsExample), nameof(GroupsExample.By))] = Value(b => b.EnumRef(nameof(GroupsBy), typeof(GroupsBy))),
         [(typeof(GapsExample), nameof(GapsExample.Level))] = Value(GeoLevel),

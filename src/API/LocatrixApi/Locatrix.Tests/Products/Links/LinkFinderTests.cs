@@ -130,6 +130,31 @@ public class LinkFinderTests
     }
 
     [Fact]
+    public void Three_controls_give_one_partial_each_and_a_side_that_is_a_control_keeps_the_others()
+    {
+        // Relations wave: age is a third control. Each partial uses only its own control; the link whose side is the age
+        // control is kept, with the size and wealth partials only.
+        var age = Candidate("ageing", "ageing_index", Series(p => 100 + p + Noise(9, p) * 30));
+        var x = Candidate("x", "x", Series(p => p + Noise(6, p) * 10));
+        var y = Candidate("y", "y", Series(p => p + Noise(7, p) * 10));
+        LinkControlValues[] controls =
+        [
+            new("size", Candidate("density", "density", Series(p => p * p + Noise(4, p) * 300))),
+            new("wealth", Candidate("wealth", "wealth", Series(p => Noise(5, p)))),
+            new("age", age),
+        ];
+
+        var links = Scan([x, y, age], controls: controls).Level.Links;
+
+        var xy = Assert.Single(links, l => l.X.DatasetId == "x" && l.Y.DatasetId == "y");
+        Assert.Equal(["size", "wealth", "age"], xy.Controls.Select(c => c.ControlId));
+        var alone = Assert.Single(Scan([x, y], controls: [controls[2]]).Level.Links);
+        Assert.Equal(alone.Controls.Single(), xy.Controls.Single(c => c.ControlId == "age"));
+        var withAge = Assert.Single(links, l => l.X.DatasetId == "ageing" && l.Y.DatasetId == "x");
+        Assert.Equal(["size", "wealth"], withAge.Controls.Select(c => c.ControlId));
+    }
+
+    [Fact]
     public void The_sign_check_counts_parents_whose_own_r_agrees_or_not()
     {
         // Across parents x and y rise together (each parent is 100 higher on both); inside each parent y falls as x rises

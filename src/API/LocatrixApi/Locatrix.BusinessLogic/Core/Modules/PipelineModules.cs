@@ -37,6 +37,7 @@ using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.BusinessLogic.Products.Places;
 using Locatrix.BusinessLogic.Products.PointCounts;
 using Locatrix.BusinessLogic.Products.Ratios;
+using Locatrix.BusinessLogic.Products.Relations;
 using Locatrix.BusinessLogic.Products.SearchIndex;
 using Locatrix.BusinessLogic.Products.Standouts;
 using Locatrix.BusinessLogic.Products.TimetableStops;
@@ -103,6 +104,7 @@ public static class PipelineModules
         new PlacesModule(),
         new PointCountsModule(),
         new RatiosModule(),
+        new RelationsModule(),
         new RomaniaModule(),
         new SeapModule(),
         new SearchIndexModule(),

@@ -280,7 +280,7 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
     }
 
     private static string Describe(string what, FoundImage? image, string? path) =>
-        image is not null ? $"{what} {path} ({image.Info.Describe()}{(image.Light ? ", light outline: drawn with a contour" : "")}, {image.Where}: {image.Url})"
+        image is not null ? $"{what} {path} ({image.Info.Describe()}{(image.Light ? ", light outline: drawn on a dark plate" : "")}, {image.Where}: {image.Url})"
         : path is not null ? $"{what} {path} kept from the previous build"
         : $"no {what}";
 }
