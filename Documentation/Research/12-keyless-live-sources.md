@@ -45,8 +45,7 @@ now, so non-commercial terms are acceptable if recorded. Built so far: USGS and 
   Commons Attribution 4.0 International (CC BY 4.0)." No rate limit stated (poll no faster than 60 s, as for USGS).
   Commercial use allowed; credit "EMSC-CSEM SeismicPortal".
 - **Built 2026-12-08** (owner: "EMSC as a separate layer"): `ro-emsc-earthquakes` beside USGS (ADR-0050 amendment),
-  never merged, so events in both feeds are not double counted. Measured: 14 EMSC events vs 1 USGS event in the box
-  over the 30 days before 2026-12-08 (EMSC carries the small Vrancea events).
+  never merged, so events in both feeds are not double counted.
 
 ### 2.3 GDACS events
 - The JSON API sends `*` (the RSS does not). GeoJSON events (`eventtype`, `alertlevel`, dates, `country`,

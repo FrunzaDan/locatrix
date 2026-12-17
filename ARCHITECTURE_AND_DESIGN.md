@@ -37,8 +37,7 @@ Requirements the design keeps:
 
 ## 2. Repository layout
 
-Same layout as the owner's sibling repositories (ADR-0014); the folder tree is in the
-[README](README.md#repository-layout).
+The folder tree is in the [README](README.md#repository-layout).
 
 Inside `Locatrix.BusinessLogic` the code is organised in modules (ADR-0059; map: `ai_docs/modules.md`):
 `Core/` (engine; names no provider and no country), `Sources/<Provider>/` (providers any country can use),
@@ -164,7 +163,7 @@ interfaces`; `core → interfaces`; `interfaces → nothing`; only specs import 
 
 ## 8. Target architecture (Milestone 2+)
 
-- `src/API/LocatrixApi/Locatrix.WebAPI` (the siblings' host project name): ASP.NET Core 10, Minimal APIs
+- `src/API/LocatrixApi/Locatrix.WebAPI`: ASP.NET Core 10, Minimal APIs
   grouped per module, built-in OpenAPI + Scalar UI, health checks, ProblemDetails.
 - `Locatrix.DataAccess` gains EF Core 10 + Npgsql + NetTopologySuite (PostGIS) and migrations, behind new
   `Core/Abstractions/` in BusinessLogic.

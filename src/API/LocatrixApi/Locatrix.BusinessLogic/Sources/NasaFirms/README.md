@@ -1,9 +1,6 @@
 # Sources/NasaFirms: fire detections
 
-## What it is
-
-NASA FIRMS active-fire detections: `FirmsDetections` reads the yearly CSVs (paths, filters); `FirmsOverlayBuilder`
-publishes the points.
+NASA FIRMS active-fire detections: `FirmsDetections` reads the yearly CSVs; `FirmsOverlayBuilder` publishes the points.
 
 ## Sources
 
@@ -19,8 +16,4 @@ publishes the points.
   skipped.
 - Low-confidence detections and non-vegetation types are left out (counted).
 - Detections, never "fires": agricultural burning is included.
-- The NASA licence page answers 403 to tools; the quote is kept from Research 07.
-
-## Adding to it
-
-A new filter goes in `FirmsDetections`.
+- The NASA licence page answers 403 to tools.

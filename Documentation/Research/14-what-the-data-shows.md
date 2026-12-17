@@ -2,8 +2,7 @@
 
 Nine research agents read every published value (scratch extract of `src/UI/public/data` on 2026-12-17: 2,156
 indicators; counties n = 42, UATs n = 3,181) and tested correlations with the same statistics as the links step
-(Spearman ρ, partial ρ, within-county signs, leave-one-out, earlier periods). The full reports, with methods, n,
-periods and scripts' outputs, are in `14-what-the-data-shows/` (profile, people, money, civic, services, land,
+(Spearman ρ, partial ρ, within-county signs, leave-one-out, earlier periods). The full reports are in `14-what-the-data-shows/` (profile, people, money, civic, services, land,
 identity, structure, time). This note is the owner's summary: **findings for the owner, not site text.** The site
 only asks and points (ADR-0048 amendment); these findings fed the examples, the evidence ladder (ADR-0091) and the
 Relations tab (ADR-0090). Places, never people: every finding is about places (ecological), never about any person.
@@ -92,15 +91,6 @@ Relations tab (ADR-0090). Places, never people: every finding is about places (e
   counties but −0.18 within them (Simpson's paradox).
 - Pandemic: deaths +14 % (2020), +28 % (2021) vs 2015–19, then −6 to −9 % a year; within counties denser places
   were hit harder (ρ +0.21, 37 of 41).
-
-## 3. Data problems found (sent to the build report by agent E where a check can hold them)
-
-Cadastre registered share > 100 % (213 UATs; Pișchia 4,124.6 %); sewer ÷ water network > 100 % (301; Lupac
-3,025 %); negative budget totals (Moldovița 2018 revenue −7.8 M lei); Saligny paid > allocated (433 UATs; the
-allocation list predates later money); census identity cells confidential, not zero (688 UATs miss
-`ethnicity_unknown`); one ballot day with two registered counts (1,343 UATs, locals vs European 2024); 2016 mayor
-continuity mostly party renames (1,530 of 2,444 "another party"); MF 2025 statements provisional (employees −7.5 %
-in all 42 counties); Vâlcea 2025 deaths +41 %; Dolj teachers 2025–26 drop; Moșna exists in Iași and Sibiu.
 
 ## 4. What the general mechanism needed (→ ADR-0090/0091/0092)
 

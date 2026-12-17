@@ -17,8 +17,7 @@ contracted (ADR-0046). Authorities are placed by CUI through the finance ministr
 ## Known source defects
 
 - 7 header layouts (typos, a title row in 2023 T1); date order detected per file; XLS, XLSX, CSV and ODS.
-- A contract is keyed by CUI + notice + contract number + kind + date; a later quarter wins (58,085 revised values).
-- Framework agreements (a ceiling, 580 bn lei) and concessions are left out.
+- Framework agreements (a ceiling) and concessions are left out.
 - Contracts of 5 bn lei or more are kept and warned (ROMATSA's 125.9 bn lei in 2025 is almost certainly a typo; not
   placed).
 - MF's list is today's: placement uses today's seats for every year.

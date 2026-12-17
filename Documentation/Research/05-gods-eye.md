@@ -27,76 +27,17 @@ live service on that date. Section numbers are cited from code: do not renumber.
   sectors**. `nationalCode` is SIRUTA (`1017` = Alba Iulia), the same code TEMPO uses.
 - Stored in EPSG:3844 (Stereo 70); the service reprojects: `outSR=4326&f=geojson` works.
 - Our geography has Bucharest as one UAT (`RO_179132`), so the pipeline merges the 6 sector polygons.
-- Size for the whole country (server-side simplification): about 200 m tolerance = 3.05 MB raw / **0.82 MB gzip**;
-  about 56 m = 7.35 MB / 2.07 MB gzip.
 - Caveat: server-side simplification treats each polygon alone, so shared borders can get slivers.
   The pipeline downloads full resolution and simplifies as a coverage instead (ADR-0011).
-- **Built (phase B).** Full resolution is slow: about 32 KB per polygon, about 3 minutes per 2,000 polygons
-  (95 MB raw, cached). 29 polygons are invalid geometries (self-intersections); they crashed
-  `CoverageSimplifier` until repaired with `GeometryFixer`. After repair, 12 polygons still do not match their
-  neighbours exactly (reported as a warning). Output at 0.001° and 4 decimals: 3,181 UATs, 7.3 MB raw,
-  1.9 MB gzip, loaded only from zoom 8 or when a UAT is selected.
 
-### 4.2 Phase C sources (verified 2026-12-02, built)
-- **Protected areas**: one GeoPackage table `pssites` (INSPIRE Protected sites), 1,578 sites, EPSG:4258,
-  last change 2025-02-06. Schemes: Natura 2000 (213 SCI, 222 SAC, 171 SPA), IUCN national designations (946),
-  Ramsar (20), UNESCO (6). Sites overlap. Overlay simplified at 0.0005° → 4.9 MB raw, 1.2 MB gzip.
-  Share of area per UAT computed at full resolution (overlaps merged): country 23.6 % in any site,
-  **22.8 % in Natura 2000** (in line with the commonly cited ~23 % terrestrial coverage), Tulcea 74 %.
-- **ANM weather**: 140 stations with a location (EDR API `…/edrapi/collections/observations/locations`); the
-  bulk folder has 160, the other 20 are reported. Daily columns `wsi,an,luna,zi,ff,p,r,ta,tn,tx`, rain −1 =
-  trace. For 2025: 119 stations complete; temperature needs ≥ 95 % of days (1 station short), precipitation
-  every day (15 short). Satu Mare checked by hand: 11.7 °C, −11.1, 38.2, 461.1 mm.
-- **ANPM air quality**: 204 stations in the 2024 report; 19 closed (end date) left out; 185 shown, typed by
-  their sampling points (78 background, 48 traffic, 41 industrial, 11 mixed, 7 without a current sampling
-  point). Coordinates EPSG:4326, latitude first. Pollutant codes → EEA notations (checked against the EEA
-  download service). The file also names contact persons: never read or published.
-- **ANPM measurements (E1a 2024)**: 453 series (one per sampling point and pollutant), hourly or daily values
-  with a validity flag; all 453 sampling points are in dataflow D. Validity codes (EEA vocabulary
-  `aq/observationvalidity`, archived copy): 1 valid, 2/3 valid below the detection limit, −1 not valid or
-  missing, −99 calibration/maintenance; the 2024 file uses only 1 and −1. Rules from Directive 2008/50/EC
-  Annex XI A (legislation.gov.uk copy of the EU text): annual mean needs 90 % of the hourly (or daily) values,
-  a daily mean 18 hours. Only 119 of 192 PM10/PM2.5/NO2 series reach 90 % (gaps are not split into
-  maintenance and other losses), so 54 stations have a PM10 mean, 50 PM2.5, 15 NO2; data capture is shown
-  for every series. Highest PM10 mean 36.3 µg/m³ (B-16, 70 days above 50); values checked against an
-  independent script. Stations with two instruments for a pollutant show the one with the best capture.
-  Rated against today's EU annual limits and the 2030 ones (Directive (EU) 2024/2881, from the EEA's 2025 status
-  report tables; EUR-Lex returned no text): PM10 17 meet 2030 / 37 today's only / 0 above; PM2.5 0 / 48 / 2;
-  NO2 7 / 8 / 0; 7 stations had more than the 35 PM10 days above 50 µg/m³ allowed.
-- **Ozone (E1a 2024)**: rules from Annex VII (legislation.gov.uk `/eudr/2008/50/annex/VII`): 8-hour running
-  means (6 of 8 hours, counted on the day they end), daily maximum from 18 of 24 means, a year counts with 5 of
-  6 summer months (Apr–Sep) holding 27 daily values. Target value 120 µg/m³ on at most 25 days (averaged over
-  3 years), 18 from 2030 (EC "EU air quality standards" page). 35 ozone series; 19 stations get a 2024 count
-  (17 within 18 days, B-9 21, B-8 45); 16 series miss the summer-month rule (BV-6: 94 % capture, but May and
-  June too short). One year only, so shown as an indication. B-8 and BV-6 checked against an independent script.
-- **SO2, CO, benzene (E1a 2024)**: Annex XI limits plus the 2030 values (EC page); 90 % capture as for the
-  means (Annex I minimum data capture), a day needs 18 hours. SO2: 42 series, 19 stations qualify, annual means
-  3.8–19.1 µg/m³ (all within the 2030 limit of 20), highest hour 202 µg/m³: no hour above 350, no day above 125
-  or 50. CO (mg/m³, the only pollutant not in µg/m³): 77 series, many wholly invalid; 13 stations qualify, highest
-  daily 8-hour mean 3.51 mg/m³ (MM-3, limit 10, checked by an independent script), no day above 4. Benzene: 3
-  continuous hourly series with 30–45 % of hours valid; Annex I's 35 % time coverage is for planned sampling
-  spread over the year, so the 90 % capture applies and no mean is shown.
-- **Benzo(a)pyrene and metals (E1a 2024, built 2026-12-02)**: EEA codes 5029 BaP, 5018 As, 5014 Cd, 5015 Ni, 5012 Pb
-  (all "in PM10"; checked against the EEA download service's pollutant list; dd.eionet.europa.eu refused TLS). 102
-  daily series: 10 BaP (fixed, ng/m³), 17 As, 25 Cd, 24 Ni (indicative, ng/m³), 26 Pb (indicative, µg/m³). Values 1
-  or −1 only; days not sampled are listed as −1 like lost samples, so the planned samples and Annex IV's 90 % data
-  capture cannot be computed. Rule used: valid days / days in the calendar year ≥ the minimum time coverage of
-  2004/107/EC Annex IV (`/eudr/2004/107/annex/IV`: fixed BaP 33 %, fixed As/Cd/Ni 50 %, indicative 14 %) or, for lead,
-  2008/50/EC Annex I (`/eudr/2008/50/annex/I`: indicative 14 %; fixed needs 90 % data capture). Metals follow ANPM's
-  "eight weeks evenly distributed" design (7 days in Feb, Mar, May, Jun, Aug, Sep, Nov, Dec = 56 days, 15.3 %);
-  series with 47–49 valid days (12.8–13.4 %) get no mean. BaP RO0074A's daily values repeat within a month (likely
-  monthly composites, allowed by Annex IV). Values: target values of Annex I (`/eudr/2004/107/annex/I`: As 6, Cd 5,
-  Ni 20, BaP 1 ng/m³), lead 0.5 µg/m³ (2008/50 Annex XI); the EC standards page gives the same values from 2030 (limit
-  values under 2024/2881). 13 series short of coverage (incl. BaP OT-3, which starts 10 March: 32.2 %). 2024: 9 BaP,
-  17 As, 19 Cd, 21 Ni, 23 Pb station means, all within the EU values (highest BaP 0.91 ng/m³ BV-6, Ni 5.71 BZ-1,
-  Pb 0.179 µg/m³ SB-3). 8 valid zeros (3 series) averaged as 0 and reported. Every value checked by an independent script.
+### 4.2 Earthquakes (verified 2026-12-02, built)
 - **USGS**: "USGS-authored or produced data and information are considered to be in the U.S. Public Domain"
   (usgs.gov copyrights-and-credits); credit "U.S. Geological Survey". 1,067 events M ≥ 2.5 since 1900 in the
   bounding box; **21 have an ISC-GEM origin** (ISC-GEM catalogue: CC BY-SA 3.0, verified on isc.ac.uk), e.g.
   the 1940 M7.7 Vrancea earthquake. They are not published (share-alike) and are listed in the build report.
   The 1,046 published events start in 1973.
 
-### 4.3 IGSU natural risk zones (verified 2026-12-02; floods built 2026-12-03)
+### 4.3 IGSU natural risk zones (verified 2026-12-02; floods built)
 - `NZ.gdb.zip` (966,481,770 bytes, SHA-256 `74f2e00d…94d4`) cached under `data/raw/data-gov-ro/`. Read with a throwaway
   managed probe written from the FileGDB specification (ADR-0017, option 3); not cross-checked with GDAL. FileGDB v10,
   ETRS89 (EPSG:4258), 345 catalogue entries; besides system tables only three hold rows. Package text: RORISK schemas extended to INSPIRE.
@@ -120,22 +61,7 @@ live service on that date. Section numbers are cited from code: do not renumber.
 - `nzRiskZoneS` (20,526 polygons, the same UAT shapes per hazard): risk level is 0 for floods, drought, epidemic and
   meteorological, a fixed 7 / −999 for code 10 and 6 / −111 for forest fires; only avian influenza (242) has values
   (in euro). Not publishable as a risk map. Its link to hazard areas (`RID`) is empty.
-- Data dates 2016–2017, loaded 2018-03-06. Usable first layer: flood areas (tiles, ADR-0016; 128 M vertices need a
-  streaming tiler). The earthquake layer is not a seismic hazard map and must not be shown as one.
-- **Built 2026-12-03** from the cached zip (same SHA-256): overlay `ro-flood-zones` (1,781,061 areas; PMTiles zoom 0–9,
-  156 tiles, 9,854,106 bytes, under the 10 MiB warning; GeoJSON of 3 generalised outlines, 2.2 MB) and dataset
-  `ro-flood-zone-share` (4 indicators × 3,224 places: 3,181 UATs, 42 counties, country). Country: 3.60 % of the area
-  (low 0.64, medium 1.31, high 1.65 %); UATs 0–90.15 % (Sulina), 1,414 UATs at 0; counties 0.38–35.74 % (Tulcea). Each
-  `build --only` took 13.4 min (16.8 min while other builds swapped), max RSS 3.1–3.5 GB.
-- How it was checked: a separate FileGDB reader in JS (written from the specification, not ported) read the same zip:
-  flood rows low 782,245, medium 763,334, high 235,482 (= the table above and the build report), all 10-year, all valid
-  2017-02-24 → 2027-02-24, loaded 2018-03-06, 113,887,484 points (= the build report's sum). Every tile decoded with the
-  `pmtiles` and `@mapbox/vector-tile` packages: one layer, polygons only, one feature per depth class per tile, the same
-  five properties as the catalog (`returnPeriod` 10, `validUntil` 2027-02-24); zoom 9 holds 452,356 polygons covering about
-  9,000 km² (the share dataset: 3.60 % of the UATs' roughly 236,750 km², about 8,500 km²). Shares of four UATs recomputed by scan-converting the
-  raw UAT and flood polygons on a 0.00005° grid (overlaps counted once): Crișan 80.05 % (pipeline 80.02), Horia 17.59
-  (17.59, a UAT where the pipeline merged pieces), Giuvărăști 7.31 (7.31), Măgirești 1.27 (1.27); every depth class within
-  0.03 points.
+- Data dates 2016–2017, loaded 2018-03-06. The earthquake layer is not a seismic hazard map and must not be shown as one.
 
 ### 4.4 GISCO census grid 2021 licence (verified 2026-12-02)
 - GISCO population-distribution page, 2021 grid: "EU copyright rules apply, while the licence would be under CC-BY 4.0".
@@ -153,28 +79,14 @@ live service on that date. Section numbers are cited from code: do not renumber.
 ## 8. Still to confirm
 - INFP catalogue access and terms (it would add the historical earthquakes left out in §4.2).
 - IGSU: a newer edition of the risk zones, or an open format or WFS.
-- Basemap host for production (ADR-0019 "Hosting").
 
 ## 9. Phase D facts (verified 2026-12-02)
 
 ### 9.1 OSM points (ADR-0018)
 - Input `romania-latest.osm.pbf` (Geofabrik), 334,556,644 bytes, header replication timestamp 2026-12-01T20:58:13Z
-  (osmium 1.16.0), read by our own PBF reader (OsmSharp, MIT, was the alternative). The first download took 4 min 28 s
-  (about 1.25 MB/s), close to `RawStore`'s 5-minute timeout.
-- Counts against Geofabrik taginfo (data to 2026-11-30): `amenity=pharmacy` 4,103 (3,930 nodes, 173 ways) = taginfo;
-  `highway=bus_stop` 12,574 vs 12,572 and `public_transport=platform` 14,972 vs 14,966 (one day newer data);
-  `railway=tram_stop` 1,348 and `railway=station` 1,156 equal. Taginfo also: school 4,746, kindergarten 1,498, hospital
-  944, clinic 1,285, doctors 814; the official school network has 17,433 units, so OSM is far from complete for schools.
-- Published: **4,067 pharmacies** (36 outside every UAT polygon: the extract boundary is buffered into Bulgaria,
-  Serbia, Hungary and Ukraine), 169 of them mapped as areas; **16,855 stops** from 28,001 elements (10,128 stop
-  positions and train/metro platforms left out as parts of a stop, 789 platforms or station areas left out as
-  duplicates of a stop node, 229 outside the UATs): bus/trolleybus 12,679, tram 1,439, train 1,963, metro 64, bus
-  stations 710. Operators withheld as possible personal names: 106 (pharmacies), 105 (stops).
-- Spot checks against api.openstreetmap.org (2026-12-02): node 286688343 (Help Net, 24/7, 44.4227211 N 26.034874 E),
-  way 31602290 (Farmacia Dona, Suceava; point inside the 4-node building outline), node 583423 (tram stop Șoseaua Ștefan
-  cel Mare, STB) all match.
-- `ro-osm-pharmacies-per-10k` (population by domicile 1 Jan 2026; national 1.88): Alba Iulia 37 → 4.9908, Cluj-Napoca
-  157 → 4.8329, Slobozia (RO_100549) 1 → 4.6147, each recomputed by an independent script (ray casting).
+  (osmium 1.16.0), read by our own PBF reader (OsmSharp, MIT, was the alternative).
+- Taginfo (data to 2026-11-30): school 4,746; the official school network has 17,433 units, so OSM is far from
+  complete for schools.
 - ODbL duties: the artifact is a Derivative Database (4.4: only under ODbL); keep the licence or its URI with it (4.2);
   offer the whole derived database in machine-readable form (4.6: the downloadable GeoJSON); attribution "©
   OpenStreetMap contributors, ODbL" linking openstreetmap.org/copyright, on the map and in the file. Per-UAT counts

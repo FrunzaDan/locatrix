@@ -7,7 +7,7 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
 
 ## Colour (`core/theme/palette.ts`, the only place with hex values)
 
-- Every map is coloured against a reference (`indicatorReference`, owner 2026-12-03): a rate vs its national value; a
+- Every map is coloured against a reference (`indicatorReference`, owner): a rate vs its national value; a
   total (or a rate without one) vs the mean of the places shown. Rating scale `RATING` (21 nuances, red worst →
   yellow neutral → green best); grey `NO_DATA` = no data.
 - With a `direction` (ADR-0015): better green, worse red. Without: higher greens, lower `BELOW_YELLOWS`, never red.

@@ -16,7 +16,7 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
 - Gallery theme chips (`gtheme`): the examples' own catalog categories, shown when more than one; an unknown id is
   ignored; example links leave it as it is.
 - Indicators: `isRanked` only. Levels with ≥ 5 places. Coverage gaps left out and counted.
-- Measures over time (F3): a dataset published per year has `gaps/<CC>/<level>/<id>.json` (step `gaps-series`, index
+- Measures over time: a dataset published per year has `gaps/<CC>/<level>/<id>.json` (step `gaps-series`, index
   `gaps/<CC>/index.json`): n, mean, SD, Gini, fifths, values below 0 and break flags per period; CV and ratio derived
   in the browser (`spreadOf`). Then only the shown period is loaded (plus start/end when catching up). Weighted, the file's
   per-period weighted measures are used when their population (dataset version, indicator, period) is the view's own
@@ -28,9 +28,8 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
 - Weight by population (`gapw=1`, rates only, ADR-0070): the catalog's population `concept` of the same year;
   weighted Gini, CV, mean, Lorenz; fifths still count places. No population → disabled with a reason.
 - Catching up: x = start value, y = change to the latest period (as value views offer it); chips Spearman ρ, n,
-  partial ρ with the links' `size` control, of which only the year at or before the start is loaded (density: one
-  161 kB yearly file, not all 16 = 2.6 MB; guarded by a spec). Notes: regression to the mean, places left out.
-- Examples (ADR-0070; 21 since the analytics wave): `Countries/<CC>/Content/gaps.json` → optional `gaps` in the examples file; the content step
+  partial ρ with the links' `size` control, of which only the year at or before the start is loaded (guarded by a spec). Notes: regression to the mean, places left out.
+- Examples (ADR-0070): `Countries/<CC>/Content/gaps.json` → optional `gaps` in the examples file; the content step
   drops bad ones (`content.invalid`). Examples are unweighted.
 - Notes, CSVs and PNG footers carry trait notes, series breaks, coverage gaps and credits.
 

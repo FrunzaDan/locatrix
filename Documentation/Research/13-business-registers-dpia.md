@@ -1,6 +1,6 @@
 # 13 — Business registers: sources and data-protection assessment (DPIA)
 
-Research date **2026-12-09** (wave 24). The data-protection assessment roadmap O9 asked for before ONRC aggregates;
+Research date **2026-12-09**. The data-protection assessment roadmap O9 asked for before ONRC aggregates;
 built under ADR-0077 (counts and sums per place only). The owner may overturn any rule marked "assumed" below.
 
 ## Sources checked (2026-12-09, CKAN `package_show`/`package_search`, headers read from the files)
@@ -18,7 +18,6 @@ with only `1048 funcțiune`; the rest in dissolution, liquidation, insolvency, t
 seat. Legal forms (first 1.5 M rows): SRL 66 %, PFA 18 %, II 6 %, PF 4.5 %, AF 2.9 %, IF 1.3 %, SA 0.8 %, others.
 Registration dates 1990–2026. Seats: 15,707 county–locality pairs; 99.9 % of locality texts name the UAT type
 ("Municipiul X", "Sat Y, Comuna Z", "Loc. Y, Oraş Z", "Bucureşti Sectorul N"). No removal date in ONRC; ANAF has one.
-onrc.ro (its own monthly statistics) was under maintenance on 2026-12-09.
 
 ## Personal data in these files
 

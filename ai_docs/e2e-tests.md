@@ -37,12 +37,8 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
 - `audit(page, part…)` audits parts: a spec about one part of a big page (place page, ~100k elements with every tab
   shown) audits that part; `place-page.spec.ts` audits the whole page (a county and a municipality).
 - `audit` runs axe in the page (`setLegacyMode()`) keeping only violation nodes (`resultTypes`, set before
-  `withTags`: `options()` replaces them). Whole place page 2026-12-14: 10 s and ~100 MB of worker heap, against
-  35–50 s and ~1.4 GB with the default `runPartial` (it once ran a worker out of heap); either change alone stays
-  ≥ 20 s and ~1.5 GB. Same rules, same violations. Legacy mode skips cross-origin iframes; the app draws none.
-- Full desktop run 2026-12-15, nothing else running (the suite's own load ~30): 871 s → 666 s with that change, summed
-  test time 3432 s → 2640 s (under other agents' load: 1001 s → 641 s); the four workers end within a few seconds of
-  each other, so the run is bound by total work, not a tail. Target 480 s still not met.
+  `withTags`: `options()` replaces them); the default `runPartial` ran a worker out of heap on the whole place page.
+  Legacy mode skips cross-origin iframes; the app draws none.
 - Map pages wait until no request starts for 2 s before measuring; pages with the shell wait for `#lx-search-trigger`.
 - Never run two Playwright runs at once (shared `test-results/`); give a second one `--output <dir>`.
 - Hover polls: `count()` before `textContent()`, and move the pointer between tries.

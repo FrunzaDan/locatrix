@@ -17,13 +17,11 @@ Overlays `ro-rivers`, `ro-lakes`, `ro-dams`; `points` specs `ro-wastewater-plant
 
 ## Known source defects
 
-- Stereo70 to WGS 84: oblique stereographic plus EPSG:15995 (about 3 m). The rivers SHP is 249 MB, simplified to 3 m
-  while read.
+- Stereo70 to WGS 84: oblique stereographic plus EPSG:15995 (about 3 m).
 - ANAR's Danube length is 1,873 km: shown as the source's figure.
 - Importance categories outside A-D and classes outside I-V are "not stated" (warnings).
 - Dam CD_1185 "Pozitie lipsa în REBAR" (position missing) sits at 46.2° S: a dam more than 0.5° outside the country's
-  bbox is left out with a `value.invalid` warning (`OutsideCountry`). Iron Gates II (AB_0118, on the Danube) lies
-  outside every UAT polygon but inside the bbox: it stays.
+  bbox is left out with a `value.invalid` warning (`OutsideCountry`).
 - The dam holder is never published (it can name a person).
 
 ## Adding to it

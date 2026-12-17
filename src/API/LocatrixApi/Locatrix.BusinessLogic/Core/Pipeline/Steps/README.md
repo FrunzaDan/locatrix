@@ -1,8 +1,7 @@
 # Core/Pipeline/Steps: steps made from packs and builders (ADR-0059)
 
 `../PipelineRunner.cs` makes these steps, sorts them by `PipelinePhase` and runs the phases in order. Shared step
-logic (keep or run by fingerprint, a throw fails the step only, publishing, report entry) is in `../StepExecutor.cs`;
-run state in `../StepContext.cs`.
+logic is in `../StepExecutor.cs`; run state in `../StepContext.cs`.
 
 | Step | Phase | One per | Not selected (`--only`) |
 |---|---|---|---|
@@ -14,6 +13,5 @@ run state in `../StepContext.cs`.
 | `PlacesStep` | Places | pack (`IPlaceFilesWriter`) | report entry carried |
 | `CatalogTextsStep` | CatalogTexts | run | always runs |
 
-Module steps (`ChecksStep`, `LinksStep`, `RepresentationStep`, `TimetablesStep`, ...) are `IPipelineStep` services
-registered by their module and use `StepExecutor.KeepOrRunAsync`. Each step's code hash is its module's
-(`StepCode.HashOf`).
+Module steps (`ChecksStep`, `LinksStep`, ...) are `IPipelineStep` services registered by their module and use
+`StepExecutor.KeepOrRunAsync`.

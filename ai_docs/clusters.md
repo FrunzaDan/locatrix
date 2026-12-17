@@ -21,8 +21,7 @@ places touch (queen contiguity) and the global Moran's I of every indicator the 
 - Moran's I: row-standardised weights over places with a value and ≥ 1 neighbour with a value; E[I] = −1/(N−1); variance
   under normality; z; p = erfc(|z|/√2). Rounded I 4, z 2, p 4; sorted by z descending, then ids.
 - Issues `clusters.level`, `clusters.islands`, `clusters.unreadable`. Writes only when content changes.
-- Size (2026-12-11): nuts3 110 kB, lau 216 kB (≈ 55 kB gzip); 0 islands; step ≈ 8 s.
 
 ## Gotchas
 
-- Simplified boundaries can miss a neighbour across a hairline gap (80 sampled UATs: none missed, 4 corner-only added).
+- Simplified boundaries can miss a neighbour across a hairline gap.

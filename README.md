@@ -3,7 +3,6 @@
 Locatrix turns official open data into location intelligence: map indicators by region, county and municipality,
 compare places over time, correlate indicators, and explore everything on one map (**God's Eye**). It starts with
 **Romania**; nothing in the app hard-codes the country (it comes from configuration and the published catalog).
-It is for analysts (business, public sector, NGOs), journalists and researchers.
 
 Every number shown comes from a real, cited source through the pipeline. There are no mock analytics. The datasets,
 overlays and sources with their licences are listed in the app (Datasets, About → Sources) and in the published
@@ -21,8 +20,6 @@ Milestone 1 needs **no running backend** (ADR-0001). An ASP.NET Core API with Po
 Milestone 2, when documented triggers are met. Architecture: [ARCHITECTURE_AND_DESIGN.md](ARCHITECTURE_AND_DESIGN.md).
 
 ## Repository layout
-
-Same layout as the owner's sibling repositories ([ADR-0014](Documentation/ADR/0014-sibling-repository-layout.md)).
 
 ```
 src/
@@ -59,10 +56,6 @@ dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--on
 Every option and the individual commands: [ai_docs/build-and-run.md](ai_docs/build-and-run.md). Hosting:
 [Documentation/Hosting.md](Documentation/Hosting.md).
 
-The pipeline never drops problems silently: unmatched names, invalid values, gaps and source defects go to
-`build-report.json`, shown on the **Data operations** page. A dataset whose build fails keeps its previous version,
-marked *stale*; the command exits non-zero.
-
 ## Data licences and attribution
 
 Attribution is shown next to every map, chart and export; every source with its licence, commercial-use status and
@@ -83,14 +76,11 @@ attribution is listed on About → Sources and in the catalog. The main terms:
 - Basemap: "Protomaps · © OpenStreetMap contributors" for the self-hosted archive (ADR-0019); fallback © OpenStreetMap
   contributors, OpenMapTiles, OpenFreeMap. The OpenStreetMap Foundation's tile server is not used.
 
-Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite, used to read GeoPackages, is public domain). PrimeNG was
-replaced because its Angular 22 releases need a commercial licence key
-([ADR-0010](Documentation/ADR/0010-angular-material-instead-of-primeng.md)).
+Code dependencies are MIT, Apache-2.0 or BSD-3-Clause (SQLite, used to read GeoPackages, is public domain).
 
 ## Documentation
 
 - Working notes: [ai_docs/index.md](ai_docs/index.md); current state and known issues: [ai_docs/status.md](ai_docs/status.md)
 - Architecture: [ARCHITECTURE_AND_DESIGN.md](ARCHITECTURE_AND_DESIGN.md), [ADRs](Documentation/ADR/README.md),
   [research](Documentation/Research/)
-- Open work and owner decisions: [roadmap](Documentation/Roadmap/roadmap.md); done work:
-  [history](Documentation/Roadmap/history.md)
+- Open work and owner decisions: [roadmap](Documentation/Roadmap/roadmap.md)

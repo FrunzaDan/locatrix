@@ -5,7 +5,7 @@ ADR-0084. Beside every value a small `lx-value-details` button (`shared/value-de
 ## Data (pipeline)
 - `IndicatorDefinition.table` (`SourceTable(code, url?)`): the source's own table. TEMPO: classic interface
   `http://statistici.insse.ro/tempoins/index.jsp?page=tempo3&lang=ro&ind=<code>` (HTTP only; the new TEMPO has no
-  per-table link); Eurostat: data browser `…/databrowser/view/<code>/default/table`. 844 indicators (2026-12-11).
+  per-table link); Eurostat: data browser `…/databrowser/view/<code>/default/table`.
 - `IndicatorDefinition.listing` (`IndicatorListing(related?)`): a count with no list of its own (INS units, school
   facilities, INT101*, Eurostat business demography, ONRC firms by choice, health yearbook). Spec member `"listing":
   {}` or `{"related": {"dataset", "indicator"}}` (tempo and eurostat kinds; `SpecFileChecker.ListingOf`: summed counts,

@@ -12,7 +12,7 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
 - All state in query params (`map-url-state.ts`), written once data loaded; `UrlWrites` ignores the router's echo of
   its own writes. A bad link part (e.g. an `otime=` year the overlay lacks) gives a link notice, never a silent fallback.
 - No fill by default: a link without `layer=` (or with an unknown one) shows the basemap only, on the basemap marked
-  `godsEyeDefault` (Detailed; other maps draw the first, Light) (owner, 2026-12-16).
+  `godsEyeDefault` (Detailed; other maps draw the first, Light) (owner).
   Fill opacity 20 % by default (`?opacity=`); each place outlined in its own colour; coarse level below
   `DETAIL_ZOOM` (8), fine above. Tiled features open from a `feature=` link once a drawn tile holds them.
 - Layer panel: period player, values select ([web-views](web-views.md)), image download; `H` hides it. Dossier:

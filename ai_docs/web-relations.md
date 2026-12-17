@@ -40,12 +40,6 @@ or an outcome against up to six at once ("Explain…"), computed in the browser 
   the app; trait notes of sensitive or money indicators; credits of every dataset used (`download-credits.ts`).
 - PNG: `lx-image-export` reads the card's heading and tables (the actions column has a hidden header, so it is left out).
 
-## Measured (2026-12-17, Node, approximate lau file from the research extract: 209 indicators × 3,181 places, 5.0 MB)
-
-- Parse 21 ms, prepare 113–120 ms (once per level), scan 92–99 ms per indicator; phase-0 evidence stub 280 ms for
-  208 rows (sliced). Values match the research helpers (ageing × share 65+: ρ 0.947, size partial 0.944).
-
 ## Gotchas
 
-- Unit specs only (no axe or browser check in the relations wave; e2e skipped by the owner).
-- `weighEvidence` is called through a typed alias with `{ skip: ['denominator'] }` (B's option; older stubs ignore it).
+- `weighEvidence` is called through a typed alias with `{ skip: ['denominator'] }`.

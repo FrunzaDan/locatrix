@@ -23,5 +23,5 @@ find overlay features by name. Page: [gods-eye](gods-eye.md).
 
 ## Gotchas
 
-- Left out of the index for person names (owner, 2026-12-08): OSM pharmacies, fuel/charging, hospitals, clinics.
+- Left out of the index for person names (owner): OSM pharmacies, fuel/charging, hospitals, clinics.
 - Polygons have straight edges in lng/lat; distances and circles use great circles.

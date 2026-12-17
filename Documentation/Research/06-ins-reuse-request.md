@@ -2,9 +2,7 @@
 
 **Closed on the owner's decision, 2026-12-03:** INS data is public data and may be used, commercial use included,
 with the source quoted precisely and the data not altered. `SourceRegistry.InsTempo` is `CommercialUse.Allowed`,
-attribution "Source: INS (www.insse.ro), TEMPO-Online" with the matrix and period. A reuse request was emailed to
-datestat@insse.ro on 2026-12-02; if INS replies, store the reply outside the repo and adjust the wording only if INS
-asks. (Compacted 2026-12-05; the full note with the request text is in git history.)
+attribution "Source: INS (www.insse.ro), TEMPO-Online" with the matrix and period.
 
 ## What the sources say (read 2026-12-02)
 - INS (https://insse.ro/cms/en/content/re-use-ess-statistics): "NSI Romania can allow the re-use of information
@@ -21,9 +19,6 @@ asks. (Compacted 2026-12-05; the full note with the request text is in git histo
   with a mention of it, so it is probably not TEMPO's licence.
 
 ## Consequences kept in the code
-- ANOFM is partly OGL-ROU-1.0: 17 of its 90 "șomaj" packages (2018-08, 2019-01 – 2019-04, 2019-06 – 2019-07,
-  2019-09 – 2020-05). The builder reads each package's licence; the dataset lists `anofm` (CC BY 4.0) and `anofm-ogl`
-  (OGL-ROU-1.0, with the C1 sentence). Done 2026-12-02.
 - Values are published unaltered; derived values show their formula (ADR-0012).
 - After the phone call (2026-12-08) the public-institution sources with a blank licence keep "licence not stated" and
   commercial use "unconfirmed", and their credit adds "public information, reusable with credit (Law 179/2022)"
@@ -38,7 +33,6 @@ a written reply, store it outside the repo.
 
 ## Sources
 - INS statistician, phone call to the owner, 2026-12-08 (above): the main evidence for the decision.
-- The owner's earlier evidence (2026-12-02), an AI search summary, is not a primary source; the phone call replaced it.
 - INS packages: https://data.gov.ro/api/3/action/package_show?id=baza-de-date-statistice-tempo (verified 2026-12-02).
 - ANOFM licences: https://data.gov.ro/api/3/action/package_search?fq=organization:agentia-nationala-pentru-ocuparea-fortei-de-munca.
 - CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode.en.

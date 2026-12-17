@@ -2,28 +2,27 @@
 
 ## What it is
 
-INS's TEMPO online statistics. `TempoClient` fetches matrices (retries HTTP 5xx twice, 5 s then 10 s). Spec kinds
+INS's TEMPO online statistics. `TempoClient` fetches matrices. Spec kinds
 `tempo-locality` and `tempo-county` build datasets from spec files; two builders make the population series. Sources:
 `ins-tempo`, `ins-siruta` (see [Ins](../README.md)).
 
 ## Builds
 
-`ro-population-uat` (POP107D, from 1992), `ro-population-age-uat`, and every `tempo-locality` (34) and `tempo-county`
-(21) spec; ratios such as `ro-population-age-structure`.
-Every indicator names its matrix as `table` (ADR-0084) with the classic interface's page for it
-(`TempoClient.Table`; the newer interface on port 8077 has no link to one matrix).
+`ro-population-uat` (POP107D, from 1992), `ro-population-age-uat`, and every `tempo-locality` and `tempo-county`
+spec; ratios such as `ro-population-age-structure`.
+Every indicator names its matrix as `table` (ADR-0084) with the classic interface's page for it.
 
 ## Known source defects
 
 - The pivot omits zeros: 0 only for listed localities when the county total matches. A dimension without "Total" is
   summed only if named in `SumOver`. A comma in a label comes as a space (SAN102C). An indicator with no national
   value is reported (`source.no_values`).
-- The pivot can hang for hours or answer an empty 200 (2026-12-03 to 05). Matrix shape is checked; county sums are
+- The pivot can hang for hours or answer an empty 200. Matrix shape is checked; county sums are
   published only when complete. Queries over 20,000 cells are split by category, then year.
-- `firstYear` defaults to 2015 (most specs take the matrix's first, 1990-2000). Before 2015 a 0 is set only from the
+- `firstYear` defaults to 2015. Before 2015 a 0 is set only from the
   UAT's first row.
 - Towns-only matrices (GOS102A-105A, "Municipii si orase"): per-inhabitant ratios exclude counties and the country.
-- ART101B `ro-libraries-uat`; SCL101C `ro-education-units-uat` (primary and lower secondary combined before 2013);
+- SCL101C `ro-education-units-uat` (primary and lower secondary combined before 2013);
   ART112A `ro-spectators-uat` (about 105 localities; sparse levels warn on coverage).
 - Series breaks INS states in words get a flag via the spec's `seriesBreaks` (ADR-0031): LOC101B/LOC103B
   `census_rebased` on 1991, 2001, 2011, 2021 (ratios carry it); POP304B/305B `reference_date_changed` on 2001. No
@@ -33,7 +32,7 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
 - Private land ownership (2010+, `ro-uat-land-fund`) needs a non-Total extra dimension the kind lacks.
 - POP107D: where a county has UATs without a value (created later), INS's TOTAL row is published
   (`value.ins_total_used`); complete sums are checked against it.
-- Population by age: 18 five-year groups + men + women, all 19 ages x 3 sexes per query. A missing cell is 0 only when
+- Population by age: a missing cell is 0 only when
   the groups add up to the place's total; counties and country = INS's TOTAL rows, checked.
 - County matrices: counties and "Regiunea X" matched by name; macroregions not published. "Mun. Bucuresti -incl. SAI"
   = Bucharest + Ilfov (TAN0131 always, PNS101D to 1996, POP206C 1994-1995) goes to RO32 via `places`. A 0 only for

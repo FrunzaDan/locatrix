@@ -16,7 +16,7 @@ the God's Eye dossier and compare ([place-page-search](place-page-search.md)).
 
 - File: credits, peers (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` and per
   indicator `values`/`flags?`/`latest` (rank 1 = best or highest, gaps left out, ties share the rank, `tied` = other peers with the value,
-  percentile = share strictly worse (ADR-0037 amendment 2026-12-15), band rank,
+  percentile = share strictly worse (ADR-0037 amendment), band rank,
   country value, peers' mean), `missing`. A modelled indicator's `latest` is the period holding the build year.
 - Incremental (ADR-0037 amendment): `places/<CC>/.state.json` records what files were written from; only datasets
   rebuilt or whose key (version, direction, decimals, gap flags) changed are recomputed, the rest copied as bytes.

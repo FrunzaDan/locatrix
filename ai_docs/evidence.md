@@ -37,9 +37,8 @@ says what the pattern means about people or what causes it.
 
 ## Gotchas
 
-- Speed at 3,181 places: about 6 ms without the shuffles, about 45 ms with 200 (measured in Node, machine idle);
+- Speed at 3,181 places: about 6 ms without the shuffles, about 45 ms with 200;
   a scan passes `{ skip: ['denominator'] }`.
 - The thresholds of the control verdict repeat `links.ts` (shared/ may not import a feature);
   `correlation-evidence.spec.ts` keeps them equal.
-- `within` uses Spearman inside each parent, not Pearson as the paradox chip does (density × own revenue at lau: same
-  sign in 6/41 counties by Pearson, 37/41 by ranks, structure.md §4.5).
+- `within` uses Spearman inside each parent, not Pearson as the paradox chip does.

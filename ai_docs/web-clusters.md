@@ -19,7 +19,6 @@ list, map), `shared/analytics/morans.ts`, `features/analytics/clusters-url-state
 - Global I computed in the browser from the file's neighbours; equals the C# step (`MORANS_FIXTURE`, 1e-9).
 - Local Moran: 999 conditional permutations, mulberry32 seeded by FNV-1a of `<ds>/<ind>|<period>|<level>` (a link
   always shows the same map); folded pseudo p as PySAL. The note gives the count expected by chance (2·α·n).
-  lau ≈ 0.35 s on the main thread.
 - List "Most alike neighbours" from `clusters/<CC>/<level>.json`, search and category chips, each row a link.
 - Scatter: standardised value vs neighbours' mean, slope I; quadrant key under the chart; PNG with footer.
 - Colours (`clusters-model.ts`): direction → rating green/red, outliers the lighter step; no direction → greens high,

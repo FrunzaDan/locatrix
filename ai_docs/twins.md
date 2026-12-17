@@ -22,7 +22,7 @@ with start values, distance and the paths of one indicator. Ask and point: no ve
 - Refused basis entries (`twins.basis-refused`): sensitive, modelled, categorical, over 6. Unpublished, unreadable or
   < 50 % of places within tolerance: `twins.basis-missing`. A level needs ≥ 2 basis indicators and ≥ 10 places.
 - Distance: each value → percentile rank 0–100 among complete places, Euclidean; 5 nearest, ties by id; one decimal.
-  It is not a similarity percentage. Computed over the whole level, then split: twins cross parents (87 % in RO).
+  It is not a similarity percentage. Computed over the whole level, then split: twins cross parents.
 - A dependent of the basis datasets only. Writes only when content changes; parts carry a hash the web appends
   (`?v=`); a part no longer written is deleted; a kept step must find every part its index names.
 - Web: loads the level file near the viewport (or at once with `?twins`), for a split level then the part of the

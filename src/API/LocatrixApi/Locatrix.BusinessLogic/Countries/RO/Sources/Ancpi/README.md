@@ -12,7 +12,7 @@ the cadastre register stock.
 
 ## Builds
 
-- `ro-uat-area`: km² through `Laea3035`, summed per county and country; vs INS AGR101B +0.001 %. Denominator of
+- `ro-uat-area`: km² through `Laea3035`, summed per county and country. Denominator of
   `ro-population-density`.
 - `ro-cadastre-uat`: registered stock per UAT by month.
 
@@ -23,7 +23,6 @@ the cadastre register stock.
 - Bucharest comes as sectors; 2016 files use three old village codes: counted through SIRUTA's parent.
 - The registered-area share exceeds 100 % in up to 213 UATs: published uncapped (warning).
 - Nothing after 2024-02 on data.gov.ro.
-- `ro-uat-land-fund` (INS AGR101B, 1990-2014, frozen) stands next to `ro-uat-area`; see [Ins/Tempo](../Ins/Tempo/README.md).
 
 ## Adding to it
 

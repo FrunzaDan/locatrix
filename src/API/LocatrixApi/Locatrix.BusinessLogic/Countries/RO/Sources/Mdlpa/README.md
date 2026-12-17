@@ -16,10 +16,8 @@ Allocated: `ro-saligny-allocations` (list 2022-11), `ro-pndl-allocations` (PNDL 
 payment date: `ro-saligny-payments`, `ro-pndl-payments`, `ro-pnrr-mdlpa-payments`. `ro-pnrr-ev-chargers`. Allocations
 and payments are never added; county councils are a county indicator.
 
-Records behind the values (ADR-0083, `items.json`): allocations, one per objective on a UAT (title, programme, lei,
-years, Saligny's ID), counted once for `*_objectives` and weighed by its lei for `*_allocated`
-(`MdlpaAllocationItems`); chargers, one per beneficiary row with stations, weighed by them. County councils' indicators
-get none (records are given at UAT level only); objectives and beneficiaries on no place have none.
+Records behind the values (ADR-0083, `items.json`): allocations, one per objective on a UAT; chargers, one per beneficiary row
+with stations. County councils' indicators get none; objectives and beneficiaries on no place have none.
 
 ## Known source defects
 
@@ -32,9 +30,8 @@ get none (records are given at UAT level only); objectives and beneficiaries on 
 - A file-name year later than its upload falls back to the upload or title (`source.file_date`). A file that cannot
   be read (damaged XLS, not a workbook, cut-off XLSX or sheet XML: `MdlpaSources.IsUnreadable`) is warned
   (`source.missing_resource`) and skipped; the other files are built.
-- Place names: 37 clear misspellings with one possible UAT in the row's county (`MdlpaPaymentSpellings`, each with its
-  SIRUTA code and why; "43700" is Excel's 23 August) are matched (`geo.spelling`). Names under another county's
-  block, names fitting two places and county-only rows stay `geo.unmatched` (listed for the owner in the roadmap).
+- Place names: 37 clear misspellings with one possible UAT in the row's county (`MdlpaPaymentSpellings`) are matched (`geo.spelling`). Names under another county's
+  block, names fitting two places and county-only rows stay `geo.unmatched`.
 - Chargers: "X Total" and "Grand Total" rows are checks; Bucharest's sectors go to the municipality; 14 national
   bodies (87 stations) are reported, not placed.
 

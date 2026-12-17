@@ -14,7 +14,7 @@ ANPIS's monthly report on the minimum guaranteed income (venitul minim garantat,
 `ro-minimum-income-monthly`, `ro-minimum-income-county` (years with all 12 months: beneficiaries = mean, money = sum,
 paid lei, current prices) and ratio `ro-minimum-income-per-1000`. No direction, no rank.
 
-## Known source defects (all 72 files, 2026-12-06)
+## Known source defects
 
 - `;` or `,` delimiters, Windows-1250 or UTF-8, `.` or `,` thousands, `(1.662)` negatives, a header over two lines
   (2021), title lines, a numbering row, a TOTAL row and footnotes (02–08/2022).

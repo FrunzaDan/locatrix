@@ -27,7 +27,7 @@ app, `check.sh` checks only changed files. Neither build script runs the pipelin
 - Pipeline: `dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--only <ids>] [--no-dependents]
   [--changed[=strict]] [--force] [--refresh] [--keep <ids>] [--dry-run] [--out <dir>] [--raw <dir>]`.
   - A plain `build` keeps every step whose fingerprint is unchanged and whose published files still have their
-    recorded SHA-256 (ADR-0038; the re-hash of ~2.4 GB is logged as "Published files hashed").
+    recorded SHA-256 (ADR-0038; the re-hash is logged as "Published files hashed").
   - `--only` rebuilds those ids and the derived datasets that read them; a boundary id (`boundaries-lau`) forces it.
   - `--changed` probes recorded sources and also runs steps whose code changed; `--refresh` ignores the download cache and recomputes the flood analysis
     (~12 min) and climate reduction; `--keep` keeps steps whatever changed (`pack.sh` refuses that report);

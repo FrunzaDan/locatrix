@@ -12,7 +12,7 @@
   },
   "attribution": "Road construction programme: CESTRIN / CNAIR S.A., ArcGIS item 210f9dcdbeaf48349e3ed19e92ee2f19 (licence not stated; public information, reusable with credit (Law 179/2022))",
   "checked": "2026-12-08",
-  "research": "Documentation/Research/07-candidate-sources/transport-infra.md (§1, recommendation 1); Documentation/Research/11-research-07-status.md",
+  "research": "Documentation/Research/01-data-sources.md (R, wave 23)",
   "comments": [
     "Phase 0 of wave 23 (main session, 2026-12-08): FeatureServer https://services9.arcgis.com/HV2pGmqrtzvagcSy/arcgis/rest/services/ProgramConstructie/FeatureServer/0 answered 225 features (returnCountOnly), esriGeometryPolyline, lastEditDate 1796632863391. The item's licenseInfo and accessInformation are empty (Research 07, 2026-12-04). Used with \"licence not stated\" after an INS statistician confirmed by phone (2026-12-08) that Romanian public-institution data is free to use with the source given and the data unaltered (Research 06). Agent R completes this entry.",
     "Agent R (wave 23, 2026-12-08): web-map item 210f9dcdbeaf48349e3ed19e92ee2f19 (sharing/rest/content/items, f=json): \"licenseInfo\": null, \"accessInformation\": null, title \"Transparență\", owner cestrin, access public. The feature-service item c9936c41e2ae4440880efeecfeafd9f3 (ProgramConstructie): \"licenseInfo\": \"\", \"accessInformation\": \"\", description \"\", snippet \"program constructie\". Layer 0 and service JSON: copyrightText \"\", description \"\". No terms anywhere: \"licence not stated\" kept as decided by the owner (INS by phone, Research 06).",

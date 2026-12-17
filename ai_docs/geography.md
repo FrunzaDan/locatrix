@@ -21,8 +21,7 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
   Old local-budget names: `LocalBudgetSpellings` (one UAT of the county must fit; info `geo.spelling`; a duplicate
   row for one UAT and year shows an alias is wrong). Development regions get population as the sum of their counties.
   Points → lowest-level place: `LowestLevelPlacing` (writes `uat` and `municipality`; `LowestLevelLocator` tests each
-  polygon with `PointInAreaIndex`: what a prepared geometry's `Covers` answers, ~25 MB for the UAT polygons instead
-  of ~560 MB). Sums up the levels: `LevelSums.Derive`.
+  polygon with `PointInAreaIndex`: what a prepared geometry's `Covers` answers, ~25 MB for the UAT polygons). Sums up the levels: `LevelSums.Derive`.
 - UAT id = `RO_<SIRUTA>` (`SirutaRegister.UatId`), never SIRUTA's `LAU` column; `FormerUatIds` keeps old ids
   (ADR-0023). SIRUTA via CKAN; fails unless 42 counties.
 - Codes: `GeoEntity.codes` = `[{scheme, value}]` in the pack's `CodeSchemes` order (RO: `siruta`, `nuts`, `lau`,

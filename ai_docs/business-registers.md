@@ -31,4 +31,4 @@ tables they are checked against. Counts and sums only (DPIA: Research 13). Defec
 - Seat ≠ place of activity (Bucharest, Ilfov, county seats inflated); today's seat is used for every past year. Every
   example using turnover or employees says so.
 - MF before ~2015: filers missing from ANAF's file count nationally only. ANAF's `DATA_RADIERE` is not a closure source.
-- Counties hold unplaced firms, so UAT → county sums are info checks. Per-1,000 ratios have region values (F3: `ro-population-uat` sums counties into regions for years every county has).
+- Counties hold unplaced firms, so UAT → county sums are info checks. Per-1,000 ratios have region values (`ro-population-uat` sums counties into regions for years every county has).

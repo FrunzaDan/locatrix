@@ -31,12 +31,6 @@ can set any indicator against every other without loading datasets. Published va
 - Kept by fingerprint (ADR-0038); writes only when content changes. Report `relations.level` (counts, flags, size in
   bytes, time), `relations.unreadable`, `relations.population-missing`.
 
-## Measured (2026-12-17)
-
-- nuts3: 353 indicators × 42 places, 119 per inhabitant, 267 with an earlier period, 286,786 bytes.
-- lau: 208 indicators × 3,181 places, 76 per inhabitant, 139 with an earlier period, 5,472,909 bytes (1.7 MB
-  gzipped). The step: 0.8 s.
-
 ## Gotchas
 
 - Each lau indicator adds about 15 KB (twice that with an earlier period); at 6 MB raw ask the owner before compacting

@@ -15,7 +15,7 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   `BasemapService.styleOf()`; style from `@protomaps/basemaps` (`shared/map/basemap-style.ts`); dark mode switches flavor.
 - Tiled boundaries (`country.boundaryTiles`, ADR-0016): `{url, layer, ids}`; places framed from `bounds-<level>.json`,
   never tile geometry; tile failure → GeoJSON fallback. A place under ~1 px is a point feature in the tiles, drawn by
-  the `lx-dot` circle layer with its fill colour (wave F3), so no UAT vanishes at low zoom.
+  the `lx-dot` circle layer with its fill colour, so no UAT vanishes at low zoom.
 - Overlays: `?overlays=` (fetched on use; a former id is rewritten by `core/ids/former-ids.guard.ts`), points and
   lines clickable (`?feature=`), polygons hover-only; tiled overlays drawn from `pmtiles://`, card from tile
   properties. Property `bands` → `STATUS` colours + icon; else quantiles on `SEQUENTIAL_ORANGE`. Every point carries
@@ -23,8 +23,7 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
 - Lines (ADR-0045): width from `style.sizeBy`; 3 px hover slack (`shared/map/line-layer.ts`). Overlays by year:
   `lx-overlay-time`, `otime=<id>:<year>` for non-latest years.
 - Feature layers (`choropleth-map/feature-layers.ts`) are named per overlay, so `reset()` (fill re-added, theme, style)
-  only marks them for re-adding and keeps what is drawn: the next sync removes it first. Forgetting it left a layer
-  switched off in the same change on the map (a scene's points after "Leave scene", fixed 2026-12-16).
+  only marks them for re-adding and keeps what is drawn: the next sync removes it first.
 - Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
 - Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with rows

@@ -1,7 +1,5 @@
 # Sources/Usgs: earthquakes
 
-## What it is
-
 USGS ComCat earthquakes inside the country's bounding box; `EarthquakesOverlayBuilder` publishes and places them.
 
 ## Sources
@@ -15,7 +13,3 @@ USGS ComCat earthquakes inside the country's bounding box; `EarthquakesOverlayBu
 ## Known source defects
 
 - Only events with `net = us` are used: the other networks are CC BY-SA.
-
-## Adding to it
-
-The magnitude floor is a constant in `EarthquakesOverlayBuilder`.

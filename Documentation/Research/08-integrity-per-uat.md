@@ -1,7 +1,6 @@
 # Crime, integrity and politics per place: sources and limits (2026-12-04)
 
-Question (owner): is there any open source of crime or integrity counts per UAT, or per county as a fallback? Every
-link was opened on 2026-12-04 (curl, CKAN, TEMPO and Eurostat APIs, WebFetch). Rules that follow from it: ADR-0048
+Question (owner): is there any open source of crime or integrity counts per UAT, or per county as a fallback? Rules that follow from it: ADR-0048
 (sensitive indicators) and ADR-0046 (public money, "a correlation is a question").
 
 ## Answer
@@ -43,7 +42,7 @@ or police-station area, aggregated; whether such a breakdown exists is not verif
 `www.curteadeconturi.ro` (403); `politiaromana.ro` (TLS did not verify); old MAI files; sub-county tables in county
 police reports.
 
-## Pitfalls for money, party and integrity views (from the spending-politics research, 2026-12-04)
+## Pitfalls for money, party and integrity views
 - Needs-based allocation: rural communes without sewers or paved roads should get more; party strongholds follow
   geography (PSD rural, UDMR in Harghita/Covasna/Mureș), so a party gap can be a needs gap. Show the needs indicator.
 - Selection: money goes only to UATs that applied; applications track administrative capacity.

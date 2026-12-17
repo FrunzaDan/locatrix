@@ -8,7 +8,7 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 
 ## How it works
 
-- Examples (ADR-0063; 236 since the relations wave (2026-12-17, from the research in Research 14), 42 hard questions, 8 on census identity shares; `xFrom` and `combine` allowed; voters by age band and sex allowed (owner 2026-12-11)): `Countries/RO/Content/correlations.json` → `content/<CC>.examples.<lang>.json`, read by
+- Examples (ADR-0063; `xFrom` and `combine` allowed; voters by age band and sex allowed (owner)): `Countries/RO/Content/correlations.json` → `content/<CC>.examples.<lang>.json`, read by
   `ContentStore.correlationTemplates`; hidden when the catalog lacks an id. Each has a `theme`
   (`CORRELATION_THEMES`); a `z` example shows on 3D only. `ContentStepTests` checks ≥ 2 per theme, no repeated view,
   no coefficient in a text. Texts ask and point, never state a result; sensitive ones carry caveats ("places, not

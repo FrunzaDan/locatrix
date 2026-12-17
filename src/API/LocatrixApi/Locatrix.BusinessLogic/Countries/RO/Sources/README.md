@@ -1,7 +1,6 @@
 # Countries/RO/Sources: Romanian publishers
 
-One folder per publisher, each a module with its `*.source.json` files (one per licence) and a README. Numbers come
-from the publisher's file through the pipeline and are cited; nothing is typed in.
+One folder per publisher, each a module with its `*.source.json` files (one per licence) and a README.
 
 | Module | Data | Module | Data |
 |---|---|---|---|

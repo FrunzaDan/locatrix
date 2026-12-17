@@ -34,7 +34,7 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
 - `gtfs-static` (ADR-0054): `feeds` (each its own source), weekday departures per UAT with a stop; expired feeds left
   out (`gtfs.expired`); a calendar over ten years is averaged from the build date to the end of its dated service with
   the most trips (of those ending within ten years), or one year if all are open-ended (`gtfs.calendar-clipped`).
-- `census-table`, `local-budget`, `roadapt-climate`: former C# lists; members in their `ISpecKind` classes; no
+- `census-table`, `local-budget`, `roadapt-climate`: members in their `ISpecKind` classes; no
   `checks`. AEP elections stay C# (`AepElections`).
 - `table` / `points` (ADR-0061, members in `Sources/Tabular/README.md`): `source`; `input` (`url` or `ckan`) + `period`,
   or `inputs`; `format`; `geo` (`column`, `scheme` id/local-code/county-code/nuts/name, `places`, `sumUp`);

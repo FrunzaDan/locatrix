@@ -1,10 +1,7 @@
 # Sources/Gisco: census grid
 
-## What it is
-
-The 2021 census on a 1 km grid as GISCO publishes it per country (Romania: INS). `CensusGridSource` reads the CSV;
-`PopulationGridBuilder` cuts every UAT by the cells and shares border cells by area (ADR-0022);
-`PopulationGridOverlayBuilder` tiles the inhabited cells. Office and neighbour words come from the pack.
+The 2021 census on a 1 km grid as GISCO publishes it per country (Romania: INS). `PopulationGridBuilder` cuts every
+UAT by the cells (ADR-0022); `PopulationGridOverlayBuilder` tiles the inhabited cells.
 
 ## Sources
 
@@ -12,16 +9,9 @@ The 2021 census on a 1 km grid as GISCO publishes it per country (Romania: INS).
 
 ## Builds
 
-- `ro-population-grid-uat`: inhabited area, population-weighted density, residents in cells of at least 300 and
-  1,500 inhabitants (EPSG:3035).
-- `ro-population-grid` (overlay, z6-10, five density classes).
-- `ro-osm-health-distance` (in `Sources/Osm`) reuses the grid pieces.
+`ro-population-grid-uat`, `ro-population-grid` (overlay); `ro-osm-health-distance` (in `Sources/Osm`) reuses the grid.
 
 ## Known source defects
 
 - Thresholds are the EU 2019/1130 ones (300 and 1,500 per cell) only. This is not DEGURBA.
 - Border cells are shared by area: a UAT's residents are an area-weighted estimate, not a count.
-
-## Adding to it
-
-A new grid year or country: extend `CensusGridSource` and add its `*.source.json`.

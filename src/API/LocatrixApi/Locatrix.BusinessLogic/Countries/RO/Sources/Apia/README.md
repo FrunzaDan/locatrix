@@ -14,7 +14,6 @@ The farm-payment agency's land parcel registry: hectares per SIRUTA and use code
 
 ## Known source defects
 
-- Zips of 1.0-1.6 GB each; sums cached in `data/raw/_computed/<dataset-id>/`.
 - Undocumented use codes (PA, TAn/PPn/CPn, TAi/PPi/CPi) go to "other use codes", listed in the report.
 
 ## Adding to it

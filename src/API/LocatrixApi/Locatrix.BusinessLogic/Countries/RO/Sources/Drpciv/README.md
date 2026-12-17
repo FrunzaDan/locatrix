@@ -17,7 +17,6 @@ The vehicle registration directorate's yearly CSVs: make/model rows added up per
 
 - The 2012-2014 CSVs are dated from the resource description; the year must match the name.
 - The age workbooks title some sheets with a county number or code ("40", "BH").
-- Ratios come in pairs; see [Ckan](../../../../Sources/Ckan/README.md).
 
 ## Adding to it
 

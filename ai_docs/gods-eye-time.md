@@ -15,7 +15,7 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
 
 - Data: `transit/<CC>/index.json` (feeds with bbox, validity, credits) + one file per feed (routes, stops, calendars,
   trips as stop indexes + times in seconds from the service day's midnight). Blank station times are interpolated by
-  stop order (owner, 2026-12-08) and reported; implausible trips (< 5 or > 150 km/h), `frequencies.txt` trips and
+  stop order (owner) and reported; implausible trips (< 5 or > 150 km/h), `frequencies.txt` trips and
   expired feeds left out. Feeds without a stated licence credited "licence not stated".
 - One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause.
 - Transit (`transit=1`): a feed loads when its bbox first meets the view; vehicles on straight lines between stops;
@@ -28,5 +28,4 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
 ## Gotchas
 
 - Bucharest metro: only trip ends are timed; stations between are interpolated; 185 M4 trips left out as implausible.
-- Feed calendars end late Dec 2026 / early Jan 2027: the step drops them until publishers renew.
 - The timeline's offsets follow today's panel widths; change them together.

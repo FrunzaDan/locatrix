@@ -12,13 +12,13 @@ ADR-0083. A count such as "3 museums" opens the list of the three museums, with 
   `items.mismatch`, nothing published. `Write` → one file per indicator and part,
   `datasets/<id>/items/<indicator>.<part>.json` (head, credits, `entries`); a part is the parent of the finest places
   with records (a town's county) or a coarser place itself. Info `items.published` (files, size, largest). Stale
-  files (and the old single `items.json`) are deleted.
+  files are deleted.
 - The items bytes enter `ArtifactVersion.ContentHash`; `KeptDatasetCheck` checks the file's dataset and version.
 - Catalog: `DatasetInfo.items {path, indicators, count, parts}` (`parts`: indicator → part ids). Schema: `schema/items.schema.json`.
 - Give records at the level they are placed at (usually `lau`); a county's list is built from its towns' lists. The
   level check is per indicator (a county-only indicator could have county records).
 
-## Which datasets list records (2026-12-11, after the details wave: 27 datasets; a click loads one county's part)
+## Which datasets list records
 - Spec kinds: `osm-count` indicator `items: true` (`Sources/Osm/OsmCountItems.cs`: names that read as a person's left
   out, chains kept by `brand` or a name shared by 5+; schools, kindergartens, hospitals, clinics, doctors (a name only
   for an institution or company), pharmacies, fuel, charging, supermarkets); `point-count` file `items {name, url, fields}` (monuments, earthquakes; fires never); `gtfs-static`

@@ -16,13 +16,10 @@ specs `ro-census-2021-{activity,birthplace,ethnicity,mother-tongue,religion}`.
 - Names only, matched within the county (ADR-0046); old spellings and renames in `Renamed` (reported). `*` =
   confidential (that age group left out); `-` = 0. INS's county and ROMANIA rows are used as checks.
 - A confidential cell is not zero (INS hides a small count plus a second cell, often "information not available"):
-  `census.confidential-gap` (warning, one per `census-table` with identities) counts the residents of UAT rows in no
-  published part, the UATs above 5 %, the 3 largest gaps by place id and, per column, what the county rows hold that the
-  UAT rows hide (ethnicity: research 2026-12-17, identity.md §5). Shares: `ro-census-2021-identity-shares` (ratio spec).
+  `census.confidential-gap` (warning, one per `census-table` with identities) Shares: `ro-census-2021-identity-shares` (ratio spec).
 - Layouts `CountyRows` (table 1.06.2) and `UrbanRuralColumns` (5.29, urban/rural rows checked); file names without
-  "Tabel-" are found too (`1.06_...xls`, `Tabel_5.29.xlsx`).
-- 7.8 building age (county only): total, 4 types, URBAN and RURAL with 4 types each, by 11 periods = 183 indicators.
-  No RURAL in Bucharest (no values, never 0). Every block and counties-to-ROMANIA sum is checked, never corrected.
+  "Tabel-" are found too.
+- 7.8 building age (county only): no RURAL in Bucharest (no values, never 0). Every block and counties-to-ROMANIA sum is checked, never corrected.
 
 ## Adding to it
 
