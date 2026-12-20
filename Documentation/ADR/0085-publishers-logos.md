@@ -1,6 +1,6 @@
 # ADR-0085: Publishers' logos beside their sources
 
-**Status:** Proposed (owner, 2026-12-11; dark plate and credit-line icons 2026-12-17).
+**Status:** Accepted (owner, 2026-12-17); proposed (owner, 2026-12-11; dark plate and credit-line icons 2026-12-17).
 
 ## Decision
 - A `logos` step (Products/Logos, phase Content) finds, for each source, an icon (about square, small) and a logo,

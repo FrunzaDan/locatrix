@@ -7,14 +7,12 @@
 ## Where it stopped
 
 - Relations wave: **no browser look** (first thing to do: the Relations tab and the 2D ladder on UATs,
-  light/dark/phone/ro). Open owner items: roadmap row "Relations". Assumed choices: roadmap rows "Wave F", "Wave
-  F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).
+  light/dark/phone/ro). Its owner items were decided 2026-12-17 (roadmap). Assumed choices: roadmap rows
+  "Wave F", "Wave F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).
 - The local data is newer than the pinned bundle `data-2026-12-11T07-09-54Z`; a new release only on the owner's word.
-- Open owner items (roadmap): ADRs 0071–0089 still "proposed", a host (O8), review of Research 13 (business DPIA), and
-  from F3: MF 2025 by CAEN strict rule vs reading shared codes as Rev.2; withholding local-budget totals printed below
-  their parts; a plain build probing ONRC's catalogue (Core change); 10 short-form budget aliases to review; placing
-  15 ski slopes and 11 resorts needs an outside gazetteer; the doubtful PNDL/PNRR payment names (roadmap, "Leftovers"
-  row). The IGSU flood expiry is set aside by the owner.
+- Owner decisions of 2026-12-17 are in the roadmap ("Owner decisions taken"); the work they create is the roadmap's
+  "From the owner's decisions" line. Still open: a host (O8, later), NASA's licence page, ADRs 0052, 0053, 0069;
+  placing 15 ski slopes and 11 resorts needs an outside gazetteer. The IGSU flood expiry is set aside by the owner.
 
 ## Owner rules (standing; newest decisions win)
 
@@ -41,8 +39,12 @@
 - No hard-coded country in the web app; .NET 10 only, no Python in the product.
 - Many agents per wave in APFS clones ([agent-waves](agent-waves.md)): Sonnet for well-specified work, Opus for
   pipeline and cross-cutting.
-- Romanian: "loc" for place, "localitate" for a town, "județ" for a county; "God's Eye" untranslated; native review
-  before release (O1).
+- Romanian: "loc" for place, "localitate" for a town, "județ" for a county; "God's Eye" untranslated; the owner
+  reviews it before release (O1).
+- Decided 2026-12-17: ratios carry only the flags their spec names (O2); OSM sums above UAT are a "lower bound" (O3);
+  no guessing of unplaceable names or of 2025 CAEN codes whose two readings disagree; a source value that is visibly
+  the wrong column is withheld and reported, not published; plain builds stay offline; cited targets stay where
+  their law or plan sets them, also shown on regions for context (26 m² green space, R&D 3 %).
 
 ## Worth knowing
 

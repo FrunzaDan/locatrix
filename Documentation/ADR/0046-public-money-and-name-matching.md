@@ -1,6 +1,6 @@
 # ADR-0046: Public money that is not spending, and one name/CUI → UAT matcher
 
-**Status:** Proposed (2026-12-04).
+**Status:** Accepted (owner, 2026-12-17); proposed (2026-12-04).
 
 ## Decision
 - **`IndicatorDefinition.MoneyBasis`** (optional): `allocated`, `contracted`, `paid`, `executed`. Nominal lei of the

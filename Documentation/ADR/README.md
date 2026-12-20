@@ -51,49 +51,49 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0043 | God's Eye scenes as country content; a scene with a bad id is left out and reported | Accepted |
 | 0044 | Catalog split: core, texts per language, details on demand | Accepted |
 | 0045 | `point-count` spec kind (zero rule none-recorded / coverage-gap), overlays by year, line overlays | Accepted |
-| [0046](0046-public-money-and-name-matching.md) | Public money bases (`moneyBasis`); one name/CUI matcher | Proposed |
-| 0047 | Category hierarchy (one parent level) and aliases so old `?category=` links keep working | Proposed |
-| [0048](0048-sensitive-indicators.md) | Sensitive indicators, category values, parts of a whole | Proposed |
+| [0046](0046-public-money-and-name-matching.md) | Public money bases (`moneyBasis`); one name/CUI matcher | Accepted |
+| 0047 | Category hierarchy (one parent level) and aliases so old `?category=` links keep working | Accepted |
+| [0048](0048-sensitive-indicators.md) | Sensitive indicators, category values, parts of a whole | Accepted |
 | 0049 | Source files over 64 MB read only by streaming (`RawFile.OpenRead`), reduced once, cached by fingerprint | Accepted |
-| [0050](0050-live-layers-in-a-static-site.md) | Live layers in a static site (browser-direct only) | Proposed |
-| 0051 | Scheduled train positions from published timetables; never delays, "on time" or a live claim | Proposed |
+| [0050](0050-live-layers-in-a-static-site.md) | Live layers in a static site (browser-direct only) | Accepted |
+| 0051 | Scheduled train positions from published timetables; never delays, "on time" or a live claim | Accepted |
 | 0052 | Webcams: no layer until the terms are settled and a proxy exists (design only, nothing built) | Proposed |
 | [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger | Proposed |
-| 0054 | Static GTFS as a spec kind, counted per UAT; no feed means no value, not zero; "licence not stated" recorded | Proposed |
-| 0055 | Declared checks in spec files: reported (warning by default), never loosened, values never changed | Proposed |
-| 0056 | A source chip and a link onward on every value; collapsible sidebar; motion never animates a number through values that are not the data | Proposed |
-| [0057](0057-indicator-concepts-and-cited-references.md) | Indicator concepts and cited reference values | Proposed |
-| 0058 | Links between indicators found by the build: coefficients and control verdicts, never a cause | Proposed |
+| 0054 | Static GTFS as a spec kind, counted per UAT; no feed means no value, not zero; "licence not stated" recorded | Accepted |
+| 0055 | Declared checks in spec files: reported (warning by default), never loosened, values never changed | Accepted |
+| 0056 | A source chip and a link onward on every value; collapsible sidebar; motion never animates a number through values that are not the data | Accepted |
+| [0057](0057-indicator-concepts-and-cited-references.md) | Indicator concepts and cited reference values | Accepted |
+| 0058 | Links between indicators found by the build: coefficients and control verdicts, never a cause | Accepted |
 | [0059](0059-pipeline-modules-and-vertical-slices.md) | Pipeline modules as vertical slices, country-neutral Core | Accepted |
 | 0060 | Spec-kind registry (an unknown kind is an error); sources as `<id>.source.json` data files | Accepted |
 | [0061](0061-generic-table-and-points-kinds.md) | Generic `table` and `points` spec kinds | Accepted |
 | [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders and import boundaries (ESLint) | Accepted |
 | [0063](0063-artifact-contract-v4.md) | Artifact contract v4: codes, versions, `<cc>-` ids, country content as data; additive optional members need no bump | Accepted |
 | 0064 | Place files stay whole, one data bundle; revisit at >1 GB compressed bundle, >5 min `places` step, place file >1 MB / 150 KB gzip, or a second country (split by country first) | Accepted |
-| 0065 | Contract v4 amended before release: examples per language, no catalog `featured` (folded into 0063) | Proposed |
-| 0066 | Twins: places that started alike | Proposed |
+| 0065 | Contract v4 amended before release: examples per language, no catalog `featured` (folded into 0063) | Accepted |
+| 0066 | Twins: places that started alike | Accepted |
 | 0068 | ANM climate grids (NetCDF-4) via PureHDF, per UAT | Accepted |
 | [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT | Proposed |
 | 0070 | Additive optional members within a contract version: absent = none, no version bump (folded into 0063) | Accepted |
-| 0071 | Build speed: compute caches keyed by a hand-bumped `AnalysisVersion` + own code + inputs (golden tests pin them), `--keep`, comment-insensitive code hashes | Proposed |
-| 0072 | Tiered e2e gate: smoke + affected, full before release | Proposed |
-| 0073 | God's Eye as a console | Proposed |
-| 0074 | God's Eye time: one clock, event feed, all 28 city GTFS feeds drawn as scheduled (licence not stated, dropped if a publisher objects), following a vehicle; never live | Proposed |
-| 0075 | God's Eye area report, measure, pins, fixed-grammar questions, feature search index (layers that may carry person names left out) | Proposed |
-| 0076 | CESTRIN road lines measured per place; SITUR registers counted per place, never a unit's name, contacts or ids | Proposed |
-| 0077 | Business registers (ONRC, MF, ANAF) counted per place; never names, CUIs, addresses, phones or per-firm rows | Proposed |
-| 0078 | Place page tabs with an Overview first | Proposed |
-| 0079 | UX waves 3–5: joined-up pages | Proposed |
-| 0080 | UX waves 6–7: context, swipe maps, sharing | Proposed |
-| 0081 | No sideways scroll, names never squeezed, chart labels where room allows | Proposed |
-| 0082 | Icons beside words everywhere, in two tables | Proposed |
-| 0083 | The records behind a count, published only when they add up to it; legal-entity names only | Proposed |
-| 0084 | Every value opens its details, its source table and, for counts, which ones | Proposed |
-| [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a dark plate for white ones | Proposed |
-| 0086 | Clusters: are neighbouring places alike? | Proposed |
-| 0087 | Stand-outs: places with \|z\| ≥ 2.5 from what size and wealth predict; sensitive indicators never fitted | Proposed |
-| 0088 | Links tested on changes | Proposed |
-| 0089 | Rates for public money, harm and the mayor's continuity; civic × money allowed, justice × civic/identity stay forbidden | Proposed |
-| 0090 | Relations: any indicator against every other, and several at once; age is a third link control | Proposed |
-| 0091 | The evidence ladder: how sure is a pattern? | Proposed |
-| 0092 | Computed axes: a difference, a ratio or a share of two indicators | Proposed |
+| 0071 | Build speed: compute caches keyed by a hand-bumped `AnalysisVersion` + own code + inputs (golden tests pin them), `--keep`, comment-insensitive code hashes | Accepted |
+| 0072 | Tiered e2e gate: smoke + affected, full before release | Accepted |
+| 0073 | God's Eye as a console | Accepted |
+| 0074 | God's Eye time: one clock, event feed, all 28 city GTFS feeds drawn as scheduled (licence not stated, dropped if a publisher objects), following a vehicle; never live | Accepted |
+| 0075 | God's Eye area report, measure, pins, fixed-grammar questions, feature search index (layers that may carry person names left out) | Accepted |
+| 0076 | CESTRIN road lines measured per place; SITUR registers counted per place, never a unit's name, contacts or ids | Accepted |
+| 0077 | Business registers (ONRC, MF, ANAF) counted per place; never names, CUIs, addresses, phones or per-firm rows | Accepted |
+| 0078 | Place page tabs with an Overview first | Accepted |
+| 0079 | UX waves 3–5: joined-up pages | Accepted |
+| 0080 | UX waves 6–7: context, swipe maps, sharing | Accepted |
+| 0081 | No sideways scroll, names never squeezed, chart labels where room allows | Accepted |
+| 0082 | Icons beside words everywhere, in two tables | Accepted |
+| 0083 | The records behind a count, published only when they add up to it; legal-entity names only | Accepted |
+| 0084 | Every value opens its details, its source table and, for counts, which ones | Accepted |
+| [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a dark plate for white ones | Accepted |
+| 0086 | Clusters: are neighbouring places alike? | Accepted |
+| 0087 | Stand-outs: places with \|z\| ≥ 2.5 from what size and wealth predict; sensitive indicators never fitted | Accepted |
+| 0088 | Links tested on changes | Accepted |
+| 0089 | Rates for public money, harm and the mayor's continuity; civic × money allowed, justice × civic/identity stay forbidden | Accepted |
+| 0090 | Relations: any indicator against every other, and several at once; age is a third link control | Accepted |
+| 0091 | The evidence ladder: how sure is a pattern? | Accepted |
+| 0092 | Computed axes: a difference, a ratio or a share of two indicators | Accepted |

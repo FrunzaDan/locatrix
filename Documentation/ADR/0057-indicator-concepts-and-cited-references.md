@@ -1,6 +1,6 @@
 # ADR-0057: Indicator concepts and cited reference values
 
-**Status:** Proposed, implemented (2026-12-05). Amends ADR-0015 (colours against a reference) and ADR-0030 (per
+**Status:** Accepted (owner, 2026-12-17); proposed, implemented (2026-12-05). Amends ADR-0015 (colours against a reference) and ADR-0030 (per
 inhabitant / per km²).
 
 ## Decision

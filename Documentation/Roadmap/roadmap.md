@@ -31,7 +31,12 @@ Leftovers from the waves:
 - **Build/e2e (wave 22):** full desktop e2e 615 s vs the 480 s target; per-step reachability hashing of `Core/`
   (ADR-0071 option 3) if a `Core/` edit's full build is too long.
 - **Wave 21:** a sourced cause for turnout above 100 %; `ro-climate-uat` 2026 when complete.
-- **Relations:** evidence ladder not on 3D; Groups examples cannot open the matched view (`gmatch`).
+- **Relations:** evidence ladder not on 3D.
+- **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a cap of ~10 links per dataset per level; a `match`
+  flag on Groups examples (`gmatch`); local-budget totals printed smaller than their parts withheld, not published
+  (still in the build report); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
+  ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
+  CSVs with OSM-derived values (O4).
 
 Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);
@@ -41,8 +46,8 @@ Other candidates (each needs its licence checked by the agent):
   list; more cited targets (Romania's 2030 commitments, if the owner wants them).
 - **Site:** map questions (guided views that ask and point, never state a result); Explore's category filter in the
   link (only if the owner wants it).
-- **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); native-speaker review of
-  the Romanian; scheduled `build --changed` and basemap refresh in the owner's CI.
+- **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the owner's own review
+  of the Romanian before release (O1); scheduled `build --changed` and basemap refresh in the owner's CI.
 
 ## Not possible now (and why)
 
@@ -58,19 +63,27 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Options |
 |---|---|---|
-| Relations | Identity shares fill 103 of 290 county links | A per-dataset cap of ~10 links per level (also tames voters-by-age) / leave; a `match` flag on Groups examples / none; review titles of the referendum-by-mayor's-party examples and `civic-ballot-refusal-2019` |
-| F3 | Finishing wave 3 leftovers | The MF 2025 strict CAEN rule; withholding budget totals printed below their parts; a plain build probing ONRC's catalogue (Core change); the 10 short-form budget aliases |
-| Places | Payment and budget names unplaced (`geo.unmatched` in the build report) | Leave them unplaced / alias by hand |
-| O1 | Romanian review | A native speaker before release |
-| O2 | A ratio inherits an input's flag | Opt-in per ratio (`CarriedFlags`, today) / always / never |
-| O3 | OSM sums at county/country level | Flag as "lower bound", keep "none mapped" out of ranks / leave |
-| O4 | Basemap/OSM leftovers | Clip margin, stops as tiles, ODbL line in Analytics CSVs, operator names |
-| O8 | Production host | Any static host with Range/206, basemap beside it |
-| O10 | M2 trigger 3 | Reword to "a source that cannot be reduced to aggregates at build time" (ADR-0053) / keep |
-| Wave 18 | TEMPO nuts3 checks; green-space target; R&D 3 % on regions | Scope checks to indicators every county has / keep strict; keep the 26 m² target / drop; keep R&D on regions / drop |
-| Live | USGS events from other agencies' catalogues | Shown live, not stored, not filtered (today) / filter to USGS's own network |
+| O4 | Basemap/OSM leftovers not chosen | Clip margin, stops as tiles, operator names: none for now |
+| O8 | Production host | Cloudflare Pages (fits ~10,000 files, none over 25 MB; the `_headers` sample passes) / Netlify / own server. Owner: decide later |
 | Licence | NASA's licence page answers 403 to tools | The owner reads it in a browser |
-| ADRs | Proposed, waiting for acceptance | See the status column of `Documentation/ADR/README.md` |
+| ADRs | 0052 (webcams), 0053 (proxy as an M2 trigger), 0069 (CORINE) still proposed | Accept when built or when M2 comes |
+
+## Owner decisions taken (2026-12-17)
+
+| # | Decision | Work |
+|---|---|---|
+| Relations | Cap ~10 links per dataset per level; a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Cap and flag to build |
+| F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | Withholding to build |
+| Places | Payment and budget names that cannot be placed stay unplaced (kept in totals, `geo.unmatched`) | None |
+| O1 | The owner reviews the Romanian before release | Owner |
+| O2 | A ratio carries only the flags its spec names (`carriedFlags`) | None |
+| O3 | OSM sums at county/country level flagged "lower bound"; "none mapped" kept out of ranks | To build |
+| O4 | The ODbL line goes in Analytics CSVs with OSM-derived values | To build |
+| O10 | ADR-0001 trigger 3 reads "a source that cannot be reduced to aggregates at build time" | Done |
+| Wave 18 | TEMPO county sum checks scoped to indicators every county has; keep the 26 m² green-space target; keep R&D 3 % on regions | Scoping to build |
+| Live | USGS events from other catalogues: shown live, not stored, not filtered | None |
+| DPIA | Research 13 (business registers) accepted as written | None |
+| ADRs | Every built proposed ADR accepted (0046–0092, except 0052, 0053, 0069) | Done |
 
 Decided rules the work follows are in `ai_docs/handoff.md` ("Owner rules").
 

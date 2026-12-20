@@ -28,9 +28,9 @@ opened in a browser**: the Relations tab, the ladder and computed axes were test
 
 - Relations: `relations/RO/lau.json` 6.1 MB raw / 1.83 MB gzip (277 indicators × 3,181 places;
   nuts3 416 × 42, 0.32 MB); identity shares in links: 103 of 290 county links involve one (small groups marking
-  cities, e.g. no religion × electric cars), pushing others out (owner decision in the roadmap); the evidence ladder
+  cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
-  examples cannot open the matched view (`gmatch`) yet; register ÷ census not published (a rank copy of the absent
+  examples cannot open the matched view (`gmatch`) yet (flag decided, not built); register ÷ census not published (a rank copy of the absent
   share).
 - Build: a change in `Core/` or the pack reruns every step once; a kept step re-hashes every published file (2.55 GB in
   ~1.2–1.7 s); a logo a site changes is picked up only with `--force --refresh`; the build report is 0.88 MB

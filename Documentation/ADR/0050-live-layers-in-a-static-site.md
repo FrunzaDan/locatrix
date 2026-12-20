@@ -1,6 +1,6 @@
 # ADR-0050: Live layers in a static site
 
-**Status:** Proposed (2026-12-05); follows owner decision O15 ("browser-direct only; the rest waits for an M2 proxy;
+**Status:** Accepted (owner, 2026-12-17); proposed (2026-12-05); follows owner decision O15 ("browser-direct only; the rest waits for an M2 proxy;
 no key in the browser").
 
 ## Decision
