@@ -3,10 +3,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   padding: 32px 16px;
   color: var(--lx-text-secondary);
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   text-align: center;
   animation: lx-fade-in var(--lx-motion-medium) var(--lx-ease-out) backwards;
 }
@@ -23,11 +23,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
 }
 :host(.with-skeleton) .line {
   justify-content: flex-start;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .disc {
   display: grid;
@@ -76,7 +76,7 @@
 }
 .lines {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .cards {
   display: grid;
@@ -85,8 +85,8 @@
 }
 .card {
   display: grid;
-  gap: 10px;
-  padding: 18px 20px;
+  gap: 12px;
+  padding: 16px 20px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
   background: var(--lx-surface);
@@ -101,14 +101,14 @@
 .chart {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 12px;
   height: 200px;
   padding: 8px 0 0;
   border-bottom: 1px solid var(--lx-border);
 }
 .column {
   flex: 1;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--lx-radius-sm) var(--lx-radius-sm) 0 0;
 }
 .map {
   display: grid;

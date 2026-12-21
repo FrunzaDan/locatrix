@@ -4,7 +4,7 @@
   gap: 20px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 a {
   min-height: 24px;
@@ -14,7 +14,7 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 4px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   a {
     display: inline-flex;
@@ -54,7 +54,7 @@ a {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--lx-radius);
   color: var(--lx-accent);
   background: var(--lx-accent-soft);
 }
@@ -66,9 +66,9 @@ a {
 }
 .eyebrow {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--lx-text-secondary);
   a {
@@ -77,7 +77,7 @@ a {
 }
 h1 {
   margin: 0;
-  font-size: 30px;
+  font-size: var(--lx-fs-2xl);
   line-height: 1.15;
   letter-spacing: -0.01em;
   background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
@@ -90,7 +90,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
 }
 .chips {
@@ -110,7 +110,7 @@ h1 {
   border-radius: 999px;
   background: var(--lx-chip);
   color: var(--lx-chip-text);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   text-decoration: none;
   &:hover,
   &:focus-visible {
@@ -133,9 +133,9 @@ h1 {
   gap: 2px;
   height: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 12px;
+  border-radius: var(--lx-radius);
   background: var(--lx-surface);
   color: inherit;
   font: inherit;
@@ -154,7 +154,7 @@ button.stat-box {
   }
 }
 .stat-value {
-  font-size: 24px;
+  font-size: var(--lx-fs-2xl);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -162,7 +162,7 @@ button.stat-box {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .section {
@@ -178,7 +178,6 @@ button.stat-box {
   gap: 4px 16px;
   h2 {
     margin: 0;
-    font-size: 18px;
     display: inline-flex;
     align-items: baseline;
     gap: 8px;
@@ -187,11 +186,11 @@ button.stat-box {
   p {
     margin: 0;
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
   }
 }
 .count {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   padding: 0 8px;
   border-radius: 999px;
   background: var(--lx-chip);
@@ -201,7 +200,7 @@ button.stat-box {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .maps {
   list-style: none;
@@ -227,6 +226,6 @@ button.stat-box {
     padding: 16px;
   }
   h1 {
-    font-size: 24px;
+    font-size: var(--lx-fs-2xl);
   }
 }

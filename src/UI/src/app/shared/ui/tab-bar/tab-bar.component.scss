@@ -31,13 +31,22 @@ nav {
     display: none;
   }
 }
+// With a wide window every tab is in view: a row too long for the page takes a second line, never a sideways scroll.
+@media (min-width: 901px) {
+  .links {
+    flex-wrap: wrap;
+    overflow: visible;
+    mask-image: none;
+  }
+}
 /* The marker slides under the current tab; a list item that is not a link, hidden from assistive technology. */
 .marker {
   position: absolute;
   left: 0;
-  bottom: 0;
+  // Under the current link's line; `translate` moves it there.
+  top: 0;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
   pointer-events: none;
   transition:
@@ -50,8 +59,8 @@ a {
   gap: 6px;
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 18px;
-  font-size: 14px;
+  border-radius: 999px;
+  font-size: var(--lx-fs-base);
   white-space: nowrap;
   color: var(--lx-text-secondary);
   text-decoration: none;
@@ -116,7 +125,7 @@ a {
   }
   a {
     padding: 0 10px;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
   }
   .step {
     display: inline-grid;
@@ -126,7 +135,7 @@ a {
     height: 44px;
     margin-bottom: 4px;
     padding: 0;
-    border-radius: 22px;
+    border-radius: 999px;
   }
   .back {
     transform: scaleX(-1);

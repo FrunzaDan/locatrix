@@ -93,7 +93,7 @@
             <ng-container i18n="Table view, an overlay drawn from vector tiles@@godsEye.table.tiled"
               >This layer is drawn from map tiles, so its features cannot be listed
               here.</ng-container
-            >
+            >&ngsp;
             <a
               [href]="overlayState.overlayDownloadUrl(t.info)"
               [attr.download]="t.info.id + '.geojson'"
@@ -353,6 +353,8 @@
             (classHover)="onBivariateHover($event)"
             [xLabel]="bivariate.bivariateLegend().x"
             [yLabel]="bivariate.bivariateLegend().y"
+            [colors]="bivariate.colors()"
+            [colorText]="bivariate.bivariateLegend().colorText"
             [xRanges]="b.xRanges"
             [yRanges]="b.yRanges"
             [count]="b.count"
@@ -517,6 +519,8 @@
         (classHover)="onBivariateHover($event)"
         [xLabel]="bivariate.bivariateLegend().x"
         [yLabel]="bivariate.bivariateLegend().y"
+        [colors]="bivariate.colors()"
+        [colorText]="bivariate.bivariateLegend().colorText"
         [xRanges]="b.xRanges"
         [yRanges]="b.yRanges"
         [count]="b.count"
@@ -527,21 +531,21 @@
     <!-- A layer switched on that draws nothing at this zoom: said on the map, since the panel that says it is closed. -->
     <p class="zoom-note" role="status">{{ viewport.zoomInText() }}</p>
     <div class="open-panel" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
-      <button matButton="filled" type="button" (click)="panels.setPanelOpen(true)">
+      <button matButton type="button" (click)="panels.setPanelOpen(true)">
         <lx-icon name="layers" matButtonIcon />
         <ng-container i18n="Opens the layer panel over the map@@godsEye.page.layers"
           >Layers</ng-container
         >
       </button>
-      <button matButton="filled" type="button" #tableButton (click)="openTable()">
+      <button matButton type="button" #tableButton (click)="openTable()">
         <lx-icon name="table_rows" matButtonIcon />
         <ng-container i18n="Opens the table view of the map@@godsEye.page.table"
           >Table</ng-container
         >
       </button>
-      <lx-copy-link appearance="filled" />
+      <lx-copy-link appearance="text" />
       <lx-image-export
-        appearance="filled"
+        appearance="text"
         [target]="map()"
         [footer]="credits.imageFooter()"
         [fileName]="valueState.tableExportName()"
@@ -577,6 +581,7 @@
       [overlay]="fill.overlay()"
       [rotatable]="true"
       [showLegend]="!panels.panelOpen() && !panels.tableOpen()"
+      [floatingLegend]="true"
       [legendTitle]="valueState.legendTitle()"
       [valueNote]="valueState.kindNote()"
       [legendPlaces]="fill.fillPlaces()"

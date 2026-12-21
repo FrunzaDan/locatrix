@@ -43,16 +43,17 @@ folders (ADR-0062). It reads only the published artifacts.
   `icons-more.constants.ts` (the rest, lazy; lazy routes use `withIcons()`). Charts: ngx-echarts tree-shaken in `shared/charts/echarts-setup.ts`.
 - Theme (ADR-0040): `ThemeService`; CSS colours are `--lx-*` `light-dark()` tokens, drawing code reads `COLOR_THEME`;
   hex values only in `core/theme/palette.ts` ([web-colour-a11y](web-colour-a11y.md)). Languages: [i18n](i18n.md).
+- Design scale (ADR-0095): only `--lx-fs-*`, `--lx-radius*`, `--lx-shadow-*` tokens, no `h2` size (`design-scale.spec.ts`).
+  A map's legend has its own column (`floatingLegend`: God's Eye only). Ranges: `core/i18n/range-text.ts`.
 - Layout (ADR-0081): the shell column is `minmax(0, 1fr)`; `.content` has `overflow-x: clip` and `position: relative`
   as a safety net only: `e2e/layout-overflow.spec.ts` (`@smoke`, en, 1440/1024/390) ignores it and fails on anything
   past the column's edge outside a scroll box. `lx-value-flag` wraps; compact `lx-source-chip` is `max-width: 100%`;
   a hidden `<table>` goes inside a `.lx-visually-hidden` div (tables ignore the 1 px width). An icon-only
   `matIconButton` holds a bare `lx-icon` (no `matButtonIcon`): `styles.scss` centres it; an empty host that is a
   flex item hides itself (`:host:empty`), or it adds a second gap.
-  A box that scrolls sideways (table wrappers) carries `lxScrollHint` (`shared/ui/scroll-hint/`): its content
-  fades at an edge with more past it (mask in `styles.scss`; none while it fits or has keyboard focus).
-  A `mat-tab-group` whose labels page carries `lxTabInView` (`shared/ui/tab-in-view/`): Material scrolls to the
-  selected label before its arrows show, so a far tab opened by a link was left under the "next" arrow.
+  A box that scrolls sideways (table wrappers) carries `lxScrollHint` (`shared/ui/scroll-hint/`): it fades at an edge
+  with more past it. `lx-tab-bar` takes a second line above 900 px instead of scrolling.
+  A `mat-tab-group` whose labels page carries `lxTabInView`, or a far tab opened by a link stays under the arrow.
 - Lists never squeeze a name: `lx-bar-list` puts row flags on their own line and says flags common to all rows once
   ("All values:", `sharedFlags`); place names wrap to two lines with a `title`, never a one-line ellipsis.
   `lx-sparkline [fluid]` draws at the element's width; the composition key drops the shared title (`legendLabels`).

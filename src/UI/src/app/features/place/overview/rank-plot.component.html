@@ -65,7 +65,11 @@
       <div class="track" aria-hidden="true">
         <span class="quartiles"></span>
         <span class="median"></span>
-        <span class="fill" [style.width]="left(r.view.meter)"></span>
+        <span
+          class="fill"
+          [class]="r.view.comparison?.tone ?? ''"
+          [style.width]="left(r.view.meter)"
+        ></span>
         <span
           class="dot"
           [class]="r.view.comparison?.tone ?? ''"

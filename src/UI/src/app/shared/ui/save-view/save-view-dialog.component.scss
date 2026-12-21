@@ -6,15 +6,14 @@
   background: var(--lx-surface);
   color: var(--lx-text);
   border-radius: var(--lx-radius);
-  box-shadow: 0 24px 64px var(--lx-shadow);
+  box-shadow: var(--lx-shadow-lg);
 }
 h2 {
   margin: 0 0 4px;
-  font-size: 18px;
 }
 p {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .field {
   width: 100%;

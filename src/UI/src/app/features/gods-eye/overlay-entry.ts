@@ -22,7 +22,7 @@ import {
   overlayYears,
   yearFilter,
 } from '../../shared/map/overlay-time';
-import { SEQUENTIAL_ORANGE } from '../../core/theme/palette';
+import { SEQUENTIAL } from '../../core/theme/palette';
 import { lowerFirst } from '../../core/i18n/text';
 import { BAND_STYLE, bandOf, bandRangeText } from './overlays/value-bands';
 import {
@@ -160,7 +160,7 @@ export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): Overla
         : null,
     measureScale:
       measure && !measure.bands && typeof state === 'object'
-        ? quantileScale(numbers, SEQUENTIAL_ORANGE.length, SEQUENTIAL_ORANGE)
+        ? quantileScale(numbers, SEQUENTIAL.length, SEQUENTIAL)
         : null,
     measureMissing: values.length - numbers.length,
     measureCount: numbers.length,

@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 header {
   display: flex;
@@ -13,7 +13,7 @@ header {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -21,7 +21,6 @@ header {
 }
 h2 {
   margin: 2px 0 0;
-  font-size: 20px;
 }
 p {
   margin: 0;
@@ -32,9 +31,9 @@ p {
   gap: 4px;
   align-self: flex-start;
   padding: 2px 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   border: 1px solid var(--mat-sys-outline);
-  border-radius: 12px;
+  border-radius: 999px;
 }
 dl {
   margin: 0;
@@ -45,7 +44,7 @@ dl > div {
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--lx-border);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 dt {
   color: var(--lx-text-secondary);
@@ -66,7 +65,7 @@ section {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 ol {
   margin: 0;
@@ -80,7 +79,7 @@ li {
   justify-content: space-between;
   gap: 12px;
   padding: 3px 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 li.passed {
   color: var(--lx-text-secondary);

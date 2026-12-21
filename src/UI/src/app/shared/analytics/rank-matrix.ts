@@ -1,4 +1,4 @@
-import { chartInk, ColorTheme, sequentialRamp } from '../../core/theme/palette';
+import { chartInk, ColorTheme, BELOW_YELLOWS, ratingScale } from '../../core/theme/palette';
 import { pearson, ranks } from './stats';
 
 /**
@@ -87,10 +87,10 @@ export function strengthStep(rho: number): number {
   return STRENGTH_STEPS.filter((bound) => size >= bound).length;
 }
 
-/** Which steps of the ramps the strength steps 1…4 take (blue has 7 steps, orange 5). */
-const BLUE_STEPS = [0, 2, 4, 6] as const;
-/** The orange's third step is too dim for either ink on the light ramp and too bright on the dark one (4.5:1). */
-const ORANGE_STEPS = { light: [0, 1, 3, 4], dark: [0, 1, 2, 4] } as const;
+/** Which shades the strength steps 1…4 take: greens of the rating scale and the yellows below a reference. */
+const GREEN_STEPS = [12, 14, 18, 20] as const;
+/** Not the deepest yellow: neither ink reads on it (4.5:1). */
+const YELLOW_STEPS = [1, 4, 6, 8] as const;
 
 export interface CellFill {
   readonly background: string;
@@ -99,7 +99,7 @@ export interface CellFill {
 }
 
 /**
- * The fill of a ρ: blue for a positive one (ranks rise together), orange for a negative one (one rises as the other
+ * The fill of a ρ: green for a positive one (ranks rise together), yellow for a negative one (one rises as the other
  * falls), darker for a stronger one; null under |ρ| 0.2. Neither is better or worse, and the number is always printed.
  */
 export function cellFill(rho: number, theme: ColorTheme = 'light'): CellFill | null {
@@ -107,9 +107,8 @@ export function cellFill(rho: number, theme: ColorTheme = 'light'): CellFill | n
   if (step === 0) {
     return null;
   }
-  const positive = rho > 0;
-  const ramp = sequentialRamp(positive ? 'blue' : 'orange', theme);
-  const background = ramp[(positive ? BLUE_STEPS : ORANGE_STEPS[theme])[step - 1]];
+  const background =
+    rho > 0 ? ratingScale(theme)[GREEN_STEPS[step - 1]] : BELOW_YELLOWS[YELLOW_STEPS[step - 1]];
   return { background, ink: readableInk(background) };
 }
 

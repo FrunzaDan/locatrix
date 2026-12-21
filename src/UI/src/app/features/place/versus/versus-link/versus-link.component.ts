@@ -35,11 +35,11 @@ import { versusQuery } from '../versus';
     .vs-link {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       min-height: 24px;
       padding: 0 8px;
-      border-radius: 12px;
-      font-size: 12px;
+      border-radius: 999px;
+      font-size: var(--lx-fs-sm);
       color: var(--lx-chip-text);
       background: var(--lx-chip);
       text-decoration: none;

@@ -10,7 +10,6 @@ import { valueFlag } from '../../shared/analytics/flags';
 import { formatPeriod } from '../../core/i18n/format';
 import { rankOrder } from '../../shared/analytics/insights';
 import { rankedPlaceIds } from '../../shared/map/map-places';
-import { BIVARIATE } from '../../core/theme/palette';
 import { valueOf } from '../../core/stores/resource-value';
 import { FeatureTableRow } from './feature-table/feature-table.component';
 import {
@@ -98,6 +97,7 @@ export class GodsEyeTable {
     const fine = level === this.levels.fineLevel();
     // Bivariate map: the second indicator's value and flag, and what each place's colour means.
     const bivariate = this.bivariate.classes();
+    const colors = this.bivariate.colors();
     const second = this.choice.compareOption();
     const values2 = this.bivariate.compareValues();
     const index2 = valueOf(this.bivariate.compareIndex);
@@ -125,7 +125,7 @@ export class GodsEyeTable {
                   : {
                       text: bivariateCellText(cell, option.indicator.name, second.indicator.name),
                       short: bivariateCellShort(cell),
-                      swatch: BIVARIATE[cell],
+                      swatch: colors[cell],
                     },
             }
           : {}),

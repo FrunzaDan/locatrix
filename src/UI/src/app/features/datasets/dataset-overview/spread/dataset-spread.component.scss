@@ -5,7 +5,7 @@
 .columns {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(24px, 1fr);
+  grid-auto-columns: minmax(16px, 1fr);
   align-items: end;
   gap: 4px;
   height: 150px;
@@ -24,10 +24,10 @@
   align-items: stretch;
   gap: 2px;
   height: 100%;
-  min-width: 24px;
+  min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--lx-radius-sm);
   background: transparent;
   color: var(--lx-text-secondary);
   font: inherit;
@@ -44,7 +44,7 @@
 }
 
 .count {
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   text-align: center;
 }
 
@@ -52,12 +52,11 @@
   display: block;
   height: calc(var(--h, 0) * 100% * 0.78);
   min-height: 2px;
-  border-radius: 4px 4px 0 0;
-  background: var(--lx-accent-soft);
-  border-bottom: 2px solid var(--lx-accent);
+  border-radius: var(--lx-radius-sm) var(--lx-radius-sm) 0 0;
+  background-color: var(--c, var(--lx-accent-soft));
   transform-origin: bottom;
   transition:
-    background-color var(--lx-motion-fast) var(--lx-ease-out),
+    opacity var(--lx-motion-fast) var(--lx-ease-out),
     transform var(--lx-motion-fast) var(--lx-ease-out);
 }
 
@@ -66,16 +65,16 @@
 }
 
 .column:not(:disabled):hover .bar {
-  background-color: var(--lx-accent);
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 .column.on .bar {
-  background-color: var(--lx-accent);
+  outline: 2px solid var(--lx-accent);
+  outline-offset: 1px;
 }
 
 .title {
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   line-height: 1.2;
   text-align: center;
   overflow-wrap: anywhere;
@@ -101,25 +100,25 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 
 .hint {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 
 .list {
   margin-top: 10px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: 4px 16px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -138,7 +137,7 @@
 }
 
 .value {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 
@@ -147,7 +146,7 @@
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--lx-border);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--lx-surface);
   color: var(--lx-accent);
   font: inherit;

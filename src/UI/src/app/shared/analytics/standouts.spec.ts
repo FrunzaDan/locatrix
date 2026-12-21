@@ -12,6 +12,7 @@ import {
   placeStandouts,
   senseOf,
   standoutClasses,
+  STANDOUT_BANDS,
   standoutClassOf,
   standoutControls,
   standoutsLink,
@@ -115,6 +116,10 @@ describe('standouts (ADR-0087)', () => {
     ]);
   });
 
+  it('draws its last class from the threshold the build publishes', () => {
+    expect(STANDOUT_BANDS[STANDOUT_BANDS.length - 1]).toBe(TEST_STANDOUTS.minAbsZ);
+  });
+
   it('never offers an indicator from the same dataset as a control', () => {
     const controls = TEST_STANDOUTS.controls;
     expect(isControlDataset('xx-density', controls)).toBe(true);
@@ -131,14 +136,14 @@ describe('standouts (ADR-0087)', () => {
   it('colours better green and worse red with a direction, above green and below yellow without', () => {
     const classes = standoutClasses('lower-is-better');
     expect(classes.map((c) => `${c.side}:${c.sense}:${c.from}`)).toEqual([
-      'above:worse:2.5',
+      'above:worse:3',
       'above:worse:1',
       'close:neutral:0',
       'below:better:1',
-      'below:better:2.5',
+      'below:better:3',
     ]);
-    expect(standoutClassOf(2.5, classes)?.from).toBe(2.5);
-    expect(standoutClassOf(2.49, classes)?.from).toBe(1);
+    expect(standoutClassOf(3, classes)?.from).toBe(3);
+    expect(standoutClassOf(2.99, classes)?.from).toBe(1);
     expect(standoutClassOf(-1.2, classes)?.from).toBe(1);
     expect(standoutClassOf(0.99, classes)?.side).toBe('close');
     const plain = standoutClasses();

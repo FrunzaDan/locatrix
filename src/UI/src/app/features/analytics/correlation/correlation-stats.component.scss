@@ -12,12 +12,12 @@
 }
 .reading {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .caveats {
   margin: 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   line-height: 1.5;
 }

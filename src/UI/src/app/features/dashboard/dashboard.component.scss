@@ -1,13 +1,13 @@
 .kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
 
 .rankings {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(264px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -19,11 +19,10 @@
   gap: 12px;
   h2 {
     margin: 0 0 4px;
-    font-size: 16px;
     font-weight: 600;
   }
   .more {
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
     text-decoration: none;
     white-space: nowrap;
   }
@@ -32,10 +31,10 @@
 .freshness table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   th {
     text-align: left;
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     font-weight: 600;
     color: var(--lx-text-secondary);
     padding: 8px 12px 8px 0;
@@ -44,6 +43,9 @@
   td {
     padding: 10px 12px 10px 0;
     border-bottom: 1px solid var(--lx-divider);
+  }
+  td.lx-num {
+    white-space: nowrap;
   }
   tr:last-child td {
     border-bottom: 0;
@@ -58,7 +60,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   li {
     display: flex;
     flex-wrap: wrap;
@@ -73,11 +75,11 @@
 }
 
 .recent-meta {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 .section-heading {
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
   font-weight: 600;
   margin: 0 0 8px;
 }
@@ -96,12 +98,12 @@
   gap: 16px;
   h3 {
     margin: 0 0 4px;
-    font-size: 15px;
+    font-size: var(--lx-fs-lg);
     font-weight: 600;
   }
   p {
     margin: 0 0 4px;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
 }
 
@@ -109,7 +111,7 @@
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 .mover-cards {
@@ -118,18 +120,18 @@
   gap: 16px;
   h3 {
     margin: 0 0 4px;
-    font-size: 16px;
+    font-size: var(--lx-fs-lg);
     font-weight: 600;
   }
   h4 {
     margin: 12px 0 4px;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
     font-weight: 600;
     color: var(--lx-text-secondary);
   }
   .note {
     margin: 12px 0 0;
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
   }
 }
 
@@ -165,19 +167,19 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding: 0 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .kpi-explore {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .card-source {
   display: block;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .row-source {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .tile,
 .rankings article,
@@ -249,5 +251,6 @@
   }
 }
 .ago {
+  margin-inline-start: 4px;
   white-space: nowrap;
 }

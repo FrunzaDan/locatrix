@@ -5,7 +5,6 @@
 }
 h2 {
   margin: 0;
-  font-size: 18px;
 }
 .search,
 .results {
@@ -35,10 +34,10 @@ h2 {
 .and {
   display: block;
   margin: 4px 0 4px 12px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--lx-text-secondary);
 }
 .how-to p {
@@ -64,13 +63,13 @@ h2 {
   gap: 8px;
 }
 .small {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .rule {
   margin: 0;
 }
 .count {
-  font-size: 20px;
+  font-size: var(--lx-fs-xl);
 }
 .none {
   margin: 0;

@@ -65,11 +65,11 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
     }
     .nearby {
       margin: 8px 0;
-      font-size: 13px;
+      font-size: var(--lx-fs-md);
     }
     h3 {
       margin: 0 0 4px;
-      font-size: 14px;
+      font-size: var(--lx-fs-base);
     }
     p {
       margin: 0 0 2px;
@@ -79,7 +79,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
       align-items: center;
       gap: 4px;
       font-weight: 600;
-      font-size: 12px;
+      font-size: var(--lx-fs-sm);
     }
     ul {
       margin: 4px 0 0;

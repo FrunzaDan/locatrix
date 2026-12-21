@@ -10,7 +10,7 @@
   grid-template-columns: var(--title-w) var(--track-w) var(--value-w) 36px;
   column-gap: 16px;
   margin: 0 0 6px;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   letter-spacing: 0.02em;
   color: var(--lx-text-secondary);
   span {
@@ -38,7 +38,7 @@
   gap: 4px 16px;
   padding: 8px 8px;
   margin: 0 -8px;
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
   animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
   animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
@@ -80,7 +80,7 @@
 }
 .name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text);
   text-decoration: none;
   &:hover,
@@ -90,7 +90,7 @@
   }
 }
 .sub {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@
 .track {
   position: relative;
   height: 10px;
-  border-radius: 5px;
+  border-radius: var(--lx-radius-sm);
   background: var(--lx-track);
 }
 // Quiet ticks at the quarters and a stronger one at the middle.
@@ -127,9 +127,14 @@
   bottom: -3px;
   width: 2px;
   margin-left: -1px;
-  border-radius: 1px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-text-secondary);
   opacity: 0.5;
+}
+// Without a verdict; else the bar and its dot take the value's `lx-verdict-*` (styles.scss).
+.fill,
+.dot {
+  color: var(--lx-accent);
 }
 .fill {
   position: absolute;
@@ -137,7 +142,7 @@
   top: 0;
   bottom: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--lx-accent) 22%, transparent);
+  background: color-mix(in srgb, currentColor 28%, transparent);
   transform-origin: left center;
   animation: rank-grow var(--lx-motion-slow) var(--lx-ease-out) backwards;
   animation-delay: calc(120ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
@@ -149,10 +154,9 @@
   height: 16px;
   margin: -8px 0 0 -8px;
   border-radius: 50%;
-  color: var(--lx-accent);
   background: currentColor;
   border: 3px solid var(--lx-surface);
-  box-shadow: 0 1px 4px var(--lx-shadow);
+  box-shadow: var(--lx-shadow-sm);
   animation: rank-slide var(--lx-motion-slow) var(--lx-ease-spring) backwards;
   animation-delay: calc(120ms + min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
   transition: transform var(--lx-motion-fast) var(--lx-ease-out);
@@ -166,12 +170,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   min-width: 0;
 }
 .strong {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
   color: var(--lx-text);
   text-decoration: none;
   &:hover,
@@ -185,7 +189,7 @@
 }
 .words-rank {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .map-it {

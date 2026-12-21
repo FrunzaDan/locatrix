@@ -45,7 +45,7 @@ import {
 import { StandoutRowData } from './standouts-report';
 
 /**
- * The Stand-outs tab's map (ADR-0087): the level's places coloured by their z class (within ±1, 1 to 2.5, 2.5 or more on
+ * The Stand-outs tab's map (ADR-0087): the level's places coloured by their z class (within ±1, 1 to 3, 3 or more on
  * each side; `standoutClasses`), a legend in words with counts that focuses its places, a tooltip with the side, z, the
  * ranks and the value; grey where a place lacks the indicator or a control. Nothing without boundaries for the level.
  */
@@ -119,7 +119,7 @@ import { StandoutRowData } from './standouts-report';
       display: block;
       height: 420px;
       border: 1px solid var(--lx-border);
-      border-radius: 8px;
+      border-radius: var(--lx-radius-md);
       overflow: hidden;
     }
     .legend {

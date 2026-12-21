@@ -9,16 +9,16 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-surface);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 
   input {
     width: min(360px, 70vw);
     padding: 4px 6px;
     border: 1px solid var(--lx-border);
-    border-radius: 4px;
+    border-radius: var(--lx-radius-sm);
     font: 13px var(--lx-font);
     color: var(--lx-text);
   }

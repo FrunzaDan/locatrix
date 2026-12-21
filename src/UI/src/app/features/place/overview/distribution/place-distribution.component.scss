@@ -3,10 +3,9 @@
 }
 h2 {
   margin: 0;
-  font-size: 16px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .card-head {
   display: flex;
@@ -25,7 +24,7 @@ h2 {
   width: 100%;
   touch-action: pan-y;
   cursor: default;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   fill: var(--lx-text-secondary);
 }
 .axis {
@@ -65,14 +64,14 @@ h2 {
 }
 .me {
   fill: var(--lx-brand-from);
-  stroke: var(--lx-surface, #fff);
+  stroke: var(--lx-surface);
   stroke-width: 1.5;
 }
 .me-label {
   fill: var(--lx-text);
   font-weight: 700;
   paint-order: stroke;
-  stroke: var(--lx-surface, #fff);
+  stroke: var(--lx-surface);
   stroke-width: 3px;
   stroke-linejoin: round;
 }
@@ -82,12 +81,12 @@ h2 {
   display: flex;
   gap: 8px;
   padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 12px;
+  border-radius: var(--lx-radius-sm);
+  font-size: var(--lx-fs-sm);
   white-space: nowrap;
   background: var(--lx-panel-solid);
   border: 1px solid var(--lx-border);
-  box-shadow: 0 2px 8px var(--lx-shadow);
+  box-shadow: var(--lx-shadow-md);
   pointer-events: none;
   &:has(a) {
     pointer-events: auto;
@@ -100,7 +99,7 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .key {
@@ -115,7 +114,7 @@ h2 {
   &.me {
     background: var(--lx-brand-from);
     box-shadow:
-      0 0 0 2px var(--lx-surface, #fff),
+      0 0 0 2px var(--lx-surface),
       0 0 0 3.5px var(--lx-brand-from);
     margin: 0 3px;
   }
@@ -134,16 +133,19 @@ h2 {
   margin: 4px 0;
   font-weight: 600;
 }
+.hint-after {
+  margin-inline-start: 4px;
+}
 .near {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
   margin: 6px 0 10px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .near-title {
   display: block;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .near ul {
@@ -153,7 +155,7 @@ h2 {
 }
 .near li {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   justify-content: space-between;
   min-height: 24px;
   align-items: center;

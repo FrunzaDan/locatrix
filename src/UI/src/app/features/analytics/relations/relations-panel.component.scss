@@ -3,12 +3,12 @@
 }
 h3 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
 }
 .lede {
   margin: 0 0 12px;
   max-width: 80ch;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .controls {
   display: flex;
@@ -33,7 +33,7 @@ h3 {
   background: var(--lx-surface);
   color: var(--lx-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   cursor: pointer;
   &[aria-pressed='true'] {
     border-color: var(--lx-accent);

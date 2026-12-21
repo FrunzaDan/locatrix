@@ -9,8 +9,8 @@
         "ro": "Unde se întâlnesc zonele inundabile la 10 ani cu locurile și celulele de 1 km în care trăiesc mulți oameni?"
       },
       "lookFor": {
-        "en": "Places dark in both colours of the legend, and the flood zones drawn over the denser grid cells when you zoom in.",
-        "ro": "Locurile închise la culoare în ambele culori ale legendei și zonele inundabile desenate peste celulele mai dense ale grilei, când măriți harta."
+        "en": "Dark red places (a large share in the flood zone and many people per km²), and the flood zones drawn over the denser grid cells when you zoom in.",
+        "ro": "Locurile roșu închis (o parte mare în zona inundabilă și mulți oameni pe km²) și zonele inundabile desenate peste celulele mai dense ale grilei, când măriți harta."
       },
       "caveats": [
         {
@@ -79,8 +79,8 @@
         "ro": "Unde arată harta școli pe care lista ministerului nu le are și unde invers?"
       },
       "lookFor": {
-        "en": "Places where one colour of the legend is strong and the other weak, and the school points there: a school may have closed or merged, or not be mapped yet.",
-        "ro": "Locurile în care o culoare a legendei este puternică și cealaltă slabă, și punctele școlilor de acolo: o școală poate fi închisă sau comasată ori încă necartografiată."
+        "en": "Places in the legend's high third for one count and its low third for the other, and the school points there: a school may have closed or merged, or not be mapped yet.",
+        "ro": "Locurile din treimea ridicată a legendei la un număr și din cea scăzută la celălalt, și punctele școlilor de acolo: o școală poate fi închisă sau comasată ori încă necartografiată."
       },
       "caveats": [
         {
@@ -207,8 +207,8 @@
         "ro": "Unde s-au înregistrat cele mai multe firme la 1.000 de locuitori în 2025 și sunt acestea locurile care au deja multe firme în funcțiune?"
       },
       "lookFor": {
-        "en": "Places dark in both colours of the legend, the rings around the large cities, places that register many new firms but hold few in operation (or the reverse), and how the map changes when you play the years back.",
-        "ro": "Locurile închise la culoare în ambele culori ale legendei, inelele din jurul orașelor mari, locurile care înregistrează multe firme noi, dar au puține în funcțiune (sau invers), și cum se schimbă harta când redați anii anteriori."
+        "en": "Dark green places (many firms both registered and in operation), the rings around the large cities, places that register many new firms but hold few in operation (or the reverse), and how the map changes when you play the years back.",
+        "ro": "Locurile verde închis (multe firme și înregistrate, și în funcțiune), inelele din jurul orașelor mari, locurile care înregistrează multe firme noi, dar au puține în funcțiune (sau invers), și cum se schimbă harta când redați anii anteriori."
       },
       "caveats": [
         {

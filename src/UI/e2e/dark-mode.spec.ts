@@ -66,16 +66,16 @@ test('Explore and God’s Eye pass axe in dark, maps included', async ({ page })
   await audit(page);
 });
 
-test('the bivariate map passes axe in dark and its "both high" legend cell is the lifted blue', async ({
+test('the bivariate map passes axe in dark and its "both high" legend cell is the lifted dark green', async ({
   page,
 }) => {
   await page.goto(
     'gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&compare=ro-population-nuts3/population',
   );
   await mapReady(page);
-  // Top row first: the third cell is both high (#5063b5, 3.18:1 on #191919; the old #3b4994 was 2.15:1).
+  // Top row first: the third cell is both high (#3c7547, 3.2:1 on #191919; the light theme's is #0c4a1f).
   const cell = page.locator('lx-bivariate-legend .cell').nth(2);
-  await expect(cell).toHaveCSS('background-color', 'rgb(80, 99, 181)');
+  await expect(cell).toHaveCSS('background-color', 'rgb(60, 117, 71)');
   await audit(page);
 });
 

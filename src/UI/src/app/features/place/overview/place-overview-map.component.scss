@@ -52,7 +52,7 @@
   gap: 6px;
   padding: 10px 14px 12px;
   border-top: 1px solid var(--lx-border);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   line-height: 1.4;
   color: var(--lx-text-secondary);
 
@@ -70,8 +70,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  font-size: 12px;
+  gap: 4px 16px;
+  font-size: var(--lx-fs-sm);
 }
 
 .group,
@@ -92,10 +92,10 @@
   border-radius: 0;
 
   &:first-child {
-    border-radius: 3px 0 0 3px;
+    border-radius: var(--lx-radius-xs) 0 0 var(--lx-radius-xs);
   }
   &:last-child {
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--lx-radius-xs) var(--lx-radius-xs) 0;
   }
 }
 
@@ -109,7 +109,7 @@
   flex: none;
   width: 14px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--lx-radius-xs);
 }
 
 /* Coverage gaps (ADR-0027): the map's hatching, as in the map's own legend. */

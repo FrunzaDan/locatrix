@@ -19,7 +19,7 @@ svg {
 /* "No value for 2020": a gap said in words under the line, where the caller gives it room. */
 .note {
   flex-basis: 100%;
-  font-size: 0.75rem;
+  font-size: var(--lx-fs-sm);
   line-height: 1.3;
 }
 

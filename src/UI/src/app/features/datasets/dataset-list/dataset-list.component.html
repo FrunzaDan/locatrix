@@ -20,7 +20,7 @@
     <mat-label i18n="Label of the catalog search field@@datasets.datasetList.search"
       >Search datasets, indicators, tags</mat-label
     >
-    <lx-icon name="search" matPrefix class="prefix" />
+    <lx-icon name="search" matPrefix />
     <input matInput type="search" [value]="query()" (input)="search($any($event.target).value)" />
   </mat-form-field>
   <mat-form-field>

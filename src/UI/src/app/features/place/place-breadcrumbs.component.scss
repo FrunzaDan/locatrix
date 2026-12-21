@@ -1,7 +1,7 @@
 :host {
   display: block;
   margin: -8px 0 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 ol {
   list-style: none;

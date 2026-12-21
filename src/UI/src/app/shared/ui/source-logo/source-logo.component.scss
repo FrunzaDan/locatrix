@@ -26,6 +26,6 @@ img.light {
   // The logo keeps its 24 px; the plate grows around it.
   box-sizing: content-box;
   padding: 2px 4px;
-  border-radius: 4px;
-  background: light-dark(#191919, transparent);
+  border-radius: var(--lx-radius-sm);
+  background: light-dark(var(--lx-mark-ink), transparent);
 }

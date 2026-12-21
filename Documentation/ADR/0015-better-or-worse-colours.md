@@ -11,5 +11,8 @@
   = no data. Classes on each side are quantiles of the distance to the reference, so every break comes from the data.
 - Without a direction: green above, yellow below, never red; words say "Higher / Lower than …". Red only where a
   direction or a cited limit says worse.
+- A map of two indicators uses the same scheme (owner, 2026-12-21; before: a pink and blue grid): one indicator gives
+  the hue, by its direction or yellow to green without one, and the other makes it darker; when both have a direction,
+  dark red = both worse, dark green = both better.
 - Colour never carries meaning alone: legends, tooltips, panels and CSVs say better/worse in words.
 - Ranks follow the direction: rank 1 = best; otherwise rank 1 = highest.

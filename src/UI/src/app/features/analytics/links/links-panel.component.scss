@@ -3,12 +3,12 @@
 }
 h3 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
 }
 .caveat {
   margin: 0 0 12px;
   max-width: 80ch;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .controls {
   display: flex;
@@ -22,19 +22,19 @@ h3 {
   align-items: center;
   gap: 6px;
   margin: 4px 0 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 1px solid var(--lx-border);
   border-radius: 999px;
   background: var(--lx-surface);
   color: var(--lx-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   cursor: pointer;
   &[aria-pressed='true'] {
     border-color: var(--lx-accent);
@@ -44,7 +44,7 @@ h3 {
 }
 .counts {
   margin: 8px 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .rows {
   list-style: none;
@@ -59,9 +59,9 @@ h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 12px;
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
   font-weight: 600;
 }
 .side {
@@ -72,7 +72,7 @@ h3 {
 }
 .period {
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .stats {
   display: grid;
@@ -95,14 +95,14 @@ h3 {
   padding: 3px 10px;
   border: 1px solid var(--lx-border);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .trait {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .actions {
   display: flex;
@@ -118,7 +118,7 @@ h3 {
 }
 .credits {
   margin-top: 16px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -1,6 +1,6 @@
 :host {
   display: block;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .body {
@@ -20,7 +20,7 @@
 .cell {
   width: 18px;
   height: 18px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   transition:
     transform var(--lx-motion-fast) var(--lx-ease-spring),
     box-shadow var(--lx-motion-press) linear;

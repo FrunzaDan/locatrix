@@ -11,6 +11,8 @@ import { RouterLink } from '@angular/router';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../../core/data/indicator-kind';
 import { formatNumber, formatPeriod, formatValue, formatDate } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
+import { themedColor } from '../../../core/theme/palette';
+import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
@@ -90,6 +92,7 @@ export class DatasetOverviewComponent {
   private readonly geography = inject(GeographyStore);
   private readonly observations = inject(ObservationStore);
   private readonly places = inject(PlaceStore);
+  private readonly theme = inject(COLOR_THEME);
 
   /** Set once the tab was shown; never unset. */
   protected readonly started = linkedSignal<boolean, boolean>({
@@ -258,6 +261,12 @@ export class DatasetOverviewComponent {
         words: comparisonText(verdict, reference),
       };
     };
+  });
+  /** A value's colour on the map in the theme on screen: the spread's columns and the ends' bars wear it too. */
+  protected readonly colorOf = computed(() => {
+    const scale = this.scale();
+    const theme = this.theme();
+    return (value: number) => themedColor(scale.colorFor(value), theme);
   });
   protected readonly countWords = computed(() => {
     const level = this.level();

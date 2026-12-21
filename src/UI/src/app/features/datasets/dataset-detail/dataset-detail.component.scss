@@ -4,7 +4,7 @@
   gap: 16px;
 }
 .back {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   text-decoration: none;
   display: inline-flex;
@@ -18,11 +18,10 @@
 }
 h2 {
   margin: 0 0 12px;
-  font-size: 16px;
 }
 h3 {
   margin: 16px 0 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
 }
 .meta {
@@ -32,15 +31,15 @@ h3 {
   margin: 0;
 }
 dt {
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   color: var(--lx-text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   margin-bottom: 2px;
 }
 dd {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .tags {
   display: flex;
@@ -49,7 +48,7 @@ dd {
   margin-top: 16px;
 }
 .tag {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--lx-bg);
@@ -61,7 +60,7 @@ dd {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .source:last-child {
   border-bottom: none;
@@ -74,7 +73,7 @@ dd {
   font-weight: 600;
 }
 .attribution {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .publisher-logo {
   margin-right: 8px;
@@ -86,7 +85,7 @@ dd {
   font-weight: 500;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .right {
   text-align: right;
@@ -98,7 +97,7 @@ dd {
 .urls {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   line-height: 1.6;
 }
 .urls {
@@ -114,7 +113,7 @@ dd {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   p {
     margin: 0;
   }
@@ -129,7 +128,7 @@ dd {
 }
 .error {
   color: var(--lx-danger);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   margin: 0;
 }
 
@@ -145,7 +144,7 @@ dd {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 }
 .breadcrumb li {
@@ -164,10 +163,10 @@ dd {
 .title-sources {
   display: block;
   margin: -8px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .about-source {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   margin-left: auto;
 }
 .row-links {
@@ -175,7 +174,7 @@ dd {
   flex-wrap: wrap;
   gap: 4px 12px;
   justify-content: flex-end;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 tr[id^='indicator-'] {
   scroll-margin-top: 120px;
@@ -207,7 +206,7 @@ tr[id^='indicator-']:target td {
   flex: 1;
   height: 10px;
   min-width: 2px;
-  border-radius: 1px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-track);
   border: 1px solid var(--lx-border);
   box-sizing: border-box;
@@ -225,7 +224,7 @@ tr[id^='indicator-']:target td {
 .seg {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-track);
 }
 .seg.on {

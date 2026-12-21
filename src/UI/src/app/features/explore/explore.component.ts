@@ -17,6 +17,8 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { BasemapService } from '../../shared/map/basemap.service';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { themedColor } from '../../core/theme/palette';
+import { COLOR_THEME } from '../../core/theme/theme.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
@@ -119,6 +121,7 @@ import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.compo
 export class ExploreComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly theme = inject(COLOR_THEME);
   private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
   /** The default basemap (ADR-0019), or boundaries only. */
   protected readonly basemapStyle = inject(BasemapService).styleOf(() => this.defaultBasemap);
@@ -307,6 +310,12 @@ export class ExploreComponent {
   protected readonly creditSources = this.swipeState.sources;
   /** The page map's colours: one scale over both periods while comparing two, else the page's. */
   protected readonly mapScale = computed(() => this.swipeState.rightScale() ?? this.scale());
+  /** The bars of the top and bottom places take the map's colours, in the theme on screen. */
+  protected readonly barColor = computed(() => {
+    const scale = this.mapScale();
+    const theme = this.theme();
+    return (value: number) => themedColor(scale.colorFor(value), theme);
+  });
   protected toggleSwipe(): void {
     if (this.swipeState.on()) {
       this.swipeState.stop();

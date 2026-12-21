@@ -38,15 +38,15 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 6px 10px 18px;
   color: var(--lx-nav-strong);
   text-decoration: none;
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--lx-fs-xl);
   letter-spacing: -0.01em;
 
-  gap: 10px;
+  gap: 12px;
   transition: padding var(--lx-motion-medium) var(--lx-ease-out);
   .logo {
     flex: none;
@@ -54,7 +54,7 @@
     place-items: center;
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--lx-radius-md);
     background: linear-gradient(135deg, var(--lx-brand-from), var(--lx-brand-to));
   }
 }
@@ -74,7 +74,7 @@ nav {
   .pill {
     position: absolute;
     inset: 0 0 auto 0;
-    border-radius: 8px;
+    border-radius: var(--lx-radius-md);
     background: var(--lx-nav-active);
     opacity: 0;
     pointer-events: none;
@@ -91,9 +91,9 @@ nav {
 
   .section {
     margin: 14px 10px 6px;
-    font-size: 11px;
+    font-size: var(--lx-fs-xs);
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--lx-nav-muted);
     position: relative;
@@ -124,11 +124,11 @@ nav {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 8px 12px;
+    border-radius: var(--lx-radius-md);
     color: var(--lx-nav-text);
     text-decoration: none;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
     font-weight: 500;
     position: relative;
     min-width: 0;
@@ -171,13 +171,13 @@ nav {
       top: 50%;
       translate: 0 -50%;
       z-index: 40;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 4px 12px;
+      border-radius: var(--lx-radius-sm);
       background: var(--lx-surface);
       color: var(--lx-text);
       border: 1px solid var(--lx-border);
-      box-shadow: 0 2px 8px rgba(11, 11, 11, 0.2);
-      font-size: 13px;
+      box-shadow: var(--lx-shadow-md);
+      font-size: var(--lx-fs-md);
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
@@ -204,13 +204,13 @@ nav .pill:not(.ready) ~ a.active {
   gap: 12px;
   width: 100%;
   min-width: 0;
-  padding: 9px 12px;
+  padding: 8px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: transparent;
   color: var(--lx-nav-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   font-weight: 500;
   cursor: pointer;
   position: relative;
@@ -242,7 +242,7 @@ nav .pill:not(.ready) ~ a.active {
   display: grid;
   place-items: center;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   &:focus-visible {
     outline: 2px solid var(--lx-nav-focus);
   }
@@ -251,7 +251,7 @@ nav .pill:not(.ready) ~ a.active {
 .footer {
   padding: 12px 10px 4px;
   border-top: 1px solid var(--lx-nav-rule);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   display: grid;
   gap: 4px;
   .muted {
@@ -261,7 +261,7 @@ nav .pill:not(.ready) ~ a.active {
 
 .footer .disclaimer {
   color: var(--lx-nav-muted);
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   /* No single word ("is.") left alone on the last line. */
   text-wrap: pretty;
 }
@@ -271,7 +271,7 @@ nav .pill:not(.ready) ~ a.active {
 }
 .brand:focus-visible {
   outline-color: var(--lx-nav-focus);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 
 @media (max-width: 960px) {

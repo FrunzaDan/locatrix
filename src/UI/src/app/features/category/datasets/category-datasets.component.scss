@@ -5,7 +5,7 @@
 }
 .group-head {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
   a {
     display: inline-flex;
     align-items: center;
@@ -45,7 +45,7 @@
 }
 h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   line-height: 1.35;
   a {
     color: inherit;
@@ -68,7 +68,7 @@ h4 {
 }
 .description {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -79,7 +79,7 @@ h4 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 12px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   div {
     min-width: 0;
   }

@@ -35,7 +35,10 @@
     min-width: 0;
   }
   .level-toggle ::ng-deep .mat-button-toggle-label-content {
-    padding: 0 12px;
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    padding: 4px 12px;
     line-height: 1.2;
     white-space: normal;
     text-align: center;
@@ -48,18 +51,18 @@
   }
   .export-error {
     color: var(--lx-text-secondary);
-    font-size: 0.875rem;
-  }
-  // Aligns with the form fields, which reserve space for a hint below them.
-  .level-toggle {
-    margin-bottom: 22px;
+    font-size: var(--lx-fs-base);
   }
   // Why a level is greyed out: a row of its own under the filters.
   .level-hint {
     flex-basis: 100%;
-    margin: -16px 0 0;
-    font-size: 12px;
+    margin: 0;
+    font-size: var(--lx-fs-sm);
   }
+}
+
+.tables {
+  margin-top: 16px;
 }
 
 .layout {
@@ -92,7 +95,7 @@
     gap: 12px;
     padding: 10px 16px;
     border-top: 1px solid var(--lx-border);
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
   }
 }
 
@@ -107,7 +110,7 @@
 
 .side {
   .level {
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--lx-text-secondary);
@@ -115,7 +118,6 @@
   }
   h2 {
     margin: 2px 0 8px;
-    font-size: 20px;
   }
   .national {
     display: flex;
@@ -124,20 +126,20 @@
     margin: 16px 0;
   }
   .national .value {
-    font-size: 28px;
-    font-weight: 650;
-    letter-spacing: -0.02em;
+    font-size: var(--lx-fs-2xl);
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
   .hint {
     margin-top: 24px;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
     color: var(--lx-text-secondary);
     display: flex;
     gap: 8px;
     align-items: center;
   }
   .note {
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     color: var(--lx-text-secondary);
     border-left: 3px solid var(--lx-border);
     padding-left: 10px;
@@ -167,7 +169,7 @@
 // Explore's drill-down: which population divides the municipalities, or why the view cannot (ADR-0057).
 .drill-notice {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 .link-notice {
@@ -180,7 +182,7 @@
 
 .chip {
   margin: 8px 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .table-chip {
   margin: 12px 0 0;

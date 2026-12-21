@@ -104,7 +104,6 @@ type FileState = OverlayCollection | 'loading' | 'failed';
     }
     h2 {
       margin: 0 0 12px;
-      font-size: 16px;
       scroll-margin-top: 120px;
     }
     .layers {
@@ -114,7 +113,7 @@ type FileState = OverlayCollection | 'loading' | 'failed';
     }
     legend {
       padding: 0;
-      font-size: 13px;
+      font-size: var(--lx-fs-md);
     }
     .layer-choice {
       display: flex;
@@ -124,7 +123,7 @@ type FileState = OverlayCollection | 'loading' | 'failed';
       cursor: pointer;
     }
     .size {
-      font-size: 12px;
+      font-size: var(--lx-fs-sm);
       font-variant-numeric: tabular-nums;
     }
     .layer-choice input {

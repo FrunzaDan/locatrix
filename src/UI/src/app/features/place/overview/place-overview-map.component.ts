@@ -106,12 +106,13 @@ export class PlaceOverviewMapComponent {
   /** The map is out of sight (scrolled away, another tab): a play under way pauses. */
   readonly suspended = input(false);
   /**
-   * The values the map is coloured with (every place of the level, latest period), so the page can compare the place
+   * The values the map is coloured with (every place of the level, latest period) and its colours, so the page can compare the place
    * with its neighbours without loading them again; an empty map while there are none.
    */
   readonly valuesShown = output<{
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
+    readonly colorFor: (value: number) => string;
   }>();
 
   private readonly catalog = inject(CatalogStore);
@@ -143,7 +144,8 @@ export class PlaceOverviewMapComponent {
     effect(() => {
       const values = this.values();
       const period = this.coloured() ? (this.shownPeriod() ?? null) : null;
-      untracked(() => this.valuesShown.emit({ period, values }));
+      const colorFor = this.scale().colorFor;
+      untracked(() => this.valuesShown.emit({ period, values, colorFor }));
     });
     // Fetch the period after the one shown while the reader looks (the next step is then at once); one at a time.
     effect(() => {

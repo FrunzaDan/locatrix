@@ -3,7 +3,7 @@
 }
 h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
 }
 /* Places far from the line, under the chart: an up and a down list side by side, arrows in neutral ink. */
@@ -12,27 +12,27 @@ h3 {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 4px 24px;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .extremes-heading,
 .extremes-note {
   grid-column: 1 / -1;
 }
 .extremes-heading {
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text);
   margin: 0;
 }
 .extremes-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .extreme-side h4 {
   display: flex;
   align-items: center;
   gap: 4px;
   margin: 6px 0 4px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 600;
   color: var(--lx-text-secondary);
 }
@@ -64,6 +64,6 @@ h3 {
 }
 .extreme-values {
   display: block;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.4;
 }

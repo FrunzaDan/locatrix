@@ -178,8 +178,8 @@
         <note category="description">Words of the colour key of the matrix</note>
       </notes>
       <segment>
-        <source> Blue: the ranks rise together (ρ above 0). Orange: one rises as the other falls (ρ below 0). The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse. </source>
-        <target>Albastru: rangurile cresc împreună (ρ peste 0). Portocaliu: unul crește când celălalt scade (ρ sub 0). Cu cât mai închis, cu atât |ρ| e mai mare; sub 0,2 celula nu are culoare. Culoarea nu spune niciodată mai bine sau mai rău.</target>
+        <source> Green: the ranks rise together (ρ above 0). Yellow: one rises as the other falls (ρ below 0). The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse. </source>
+        <target>Verde: rangurile cresc împreună (ρ peste 0). Galben: unul crește când celălalt scade (ρ sub 0). Cu cât mai închis, cu atât |ρ| e mai mare; sub 0,2 celula nu are culoare. Culoarea nu spune niciodată mai bine sau mai rău.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.foundKey">

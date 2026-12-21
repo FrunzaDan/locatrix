@@ -8,10 +8,10 @@
   gap: 6px;
   cursor: pointer;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   font-weight: 600;
   color: var(--lx-accent);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
 }
 .residuals > summary::-webkit-details-marker {
   display: none;
@@ -25,7 +25,7 @@
 }
 .residuals-body {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .intro {
   margin: 0 0 10px;
@@ -46,7 +46,7 @@
   display: block;
   height: 380px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   overflow: hidden;
 }
 .legend {
@@ -65,14 +65,14 @@
 }
 h4 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 }
 .table-scroll {
   max-height: 360px;
   overflow: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .table-scroll:focus-visible {
   outline: 2px solid var(--lx-accent);
@@ -86,20 +86,20 @@ td {
   padding: 6px 12px;
   height: 36px;
   border-bottom: 1px solid var(--lx-border);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--lx-surface);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-text-secondary);
   text-align: left;
 }
 th[scope='row'] {
-  font-weight: normal;
+  font-weight: 400;
   text-align: left;
 }
 th[scope='row'] a {

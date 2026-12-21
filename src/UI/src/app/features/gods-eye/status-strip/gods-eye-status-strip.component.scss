@@ -1,26 +1,26 @@
 :host {
   position: absolute;
   z-index: 1;
-  left: 0;
-  bottom: 0;
-  // The right half stays free: the map's credits (a licence requirement) and its controls sit there.
-  max-width: 50%;
+  inset: auto 0 0;
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  height: 24px;
-  padding: 0 10px;
+  height: 28px;
+  // The right half is the map's credits (a licence requirement; styles.scss), drawn over this bar.
+  padding: 0 calc(50% + 8px) 0 12px;
   overflow: hidden;
   white-space: nowrap;
-  border-top-right-radius: 8px;
-  background: var(--lx-panel);
+  border-top: 1px solid var(--lx-border);
+  background: var(--lx-panel-solid);
   color: var(--lx-text-secondary);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .part + .part::before {
   content: '·' / '';
+  // Its own box, so a link's underline does not run under the dot.
+  display: inline-block;
   margin: 0 6px;
 }
 
@@ -44,16 +44,11 @@
 
 // Narrow screens: only the readout.
 @media (max-width: 960px) {
-  :host {
-    max-width: 100%;
-    right: 0;
-    border-top-right-radius: 0;
-  }
   .wide,
   .pointer {
     display: none;
   }
-  .part::before {
+  .part + .part::before {
     display: none;
   }
 }

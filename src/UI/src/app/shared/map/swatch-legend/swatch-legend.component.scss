@@ -22,7 +22,7 @@ li {
   min-height: 24px;
   padding: 0 6px;
   margin: 0 -6px;
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   cursor: default;
 }
 li.hot {
@@ -36,11 +36,11 @@ li:focus-visible {
   flex: none;
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: var(--lx-radius-xs);
   border: 1px solid var(--lx-border);
 }
 .count {
   margin: 4px 0 0;
-  font-size: 0.75rem;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }

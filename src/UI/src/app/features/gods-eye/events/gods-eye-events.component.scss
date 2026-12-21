@@ -13,7 +13,7 @@ p {
   font-weight: 600;
 }
 .note {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 ul {
   list-style: none;
@@ -28,11 +28,11 @@ ul {
 .event {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0 10px;
+  gap: 0 12px;
   width: 100%;
   padding: 6px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: transparent;
   color: var(--lx-text);
   font: inherit;
@@ -64,7 +64,7 @@ ul {
   padding: 0 8px;
   border: 1px solid var(--lx-border);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   color: var(--lx-text-secondary);
 }
 section {
@@ -76,7 +76,7 @@ section {
 }
 h3 {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@ h3 {
 .update {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0 10px;
+  gap: 0 12px;
   padding: 6px 8px;
   .where {
     grid-column: 2;

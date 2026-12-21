@@ -4,7 +4,7 @@
 }
 
 /*
- * Along the bottom of the map, just above the status strip (24 px): centred in the room left between the layer panel
+ * Along the bottom of the map, just above the status bar (28 px): centred in the room left between the layer panel
  * (or the table view, or the floating legend) and the right column, never over the map's credits (a licence
  * requirement) and controls on the right. At most 640 px; a narrow room wraps its controls.
  */
@@ -28,13 +28,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
   background: var(--lx-panel-solid);
-  box-shadow:
-    0 1px 3px var(--lx-shadow),
-    0 4px 16px var(--lx-shadow);
-  font-size: 13px;
+  box-shadow: var(--lx-shadow-md);
+  font-size: var(--lx-fs-md);
 }
 :host(.beside-panel) .bar {
   --lx-timeline-left: 324px;
@@ -79,8 +78,8 @@
   margin: 0;
   padding: 1px 8px;
   border: 1px solid var(--mat-sys-outline);
-  border-radius: 12px;
-  font-size: 12px;
+  border-radius: 999px;
+  font-size: var(--lx-fs-sm);
 }
 
 .date {
@@ -93,7 +92,7 @@
   color: var(--lx-text);
   background: transparent;
   border: 1px solid var(--lx-border);
-  border-radius: 6px;
+  border-radius: var(--lx-radius-sm);
   padding: 2px 4px;
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
@@ -110,7 +109,7 @@
 .note {
   flex-basis: 100%;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 

@@ -45,8 +45,11 @@ public sealed class StandoutsStep : IPipelineStep
     /// <summary>The fewest places a level, an indicator's latest period and a fit need (as the links step).</summary>
     public const int MinPlaces = 30;
 
-    /// <summary>A place lists an indicator when |z| is at least this (unrounded).</summary>
-    public const double MinAbsZ = 2.5;
+    /// <summary>
+    /// A place lists an indicator when |z| is at least this (unrounded; owner, 2026-12-21: 3, before 2.5). The web's
+    /// <c>STANDOUT_BANDS</c> (<c>shared/analytics/standouts.ts</c>) holds the same number: change both.
+    /// </summary>
+    public const double MinAbsZ = 3;
 
     /// <summary>The most stand-outs listed per place.</summary>
     public const int MaxPerPlace = 10;

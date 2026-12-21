@@ -4,14 +4,14 @@
   box-sizing: border-box;
   max-width: 100%;
   min-width: 0;
-  gap: 3px;
+  gap: 4px;
   margin-left: 6px;
   padding: 0 6px 0 4px;
   /* A pill when it is one line; a long label wraps inside its container (ADR-0081) and keeps soft corners. */
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-chip);
   color: var(--lx-chip-text);
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   font-weight: 600;
   line-height: 16px;
   white-space: normal;

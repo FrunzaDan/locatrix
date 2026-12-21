@@ -84,7 +84,7 @@ describe('colours', () => {
     expect(cellFill(0.1)).toBeNull();
   });
 
-  it('uses two hues by sign, neither the rating red nor green, and darker for stronger', () => {
+  it('uses green for a positive sign and yellow for a negative one, never red, darker for stronger', () => {
     const up = cellFill(0.9)!;
     const down = cellFill(-0.9)!;
     expect(up.background).not.toBe(down.background);

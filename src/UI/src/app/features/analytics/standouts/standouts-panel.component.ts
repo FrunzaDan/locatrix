@@ -91,7 +91,7 @@ type Side = (typeof SIDES)[number];
 /**
  * The Analytics "Stand-outs" tab (ADR-0087): which places sit far from what their size and wealth predict on one
  * indicator? The browser fits the indicator's percentile ranks on the controls' ranks (`shared/analytics/standouts.ts`,
- * the build's method): chips R², n and residual SD, the controls with their periods and sources, a map of z (±1, ±2.5),
+ * the build's method): chips R², n and residual SD, the controls with their periods and sources, a map of z (±1, ±3),
  * the places furthest above and below (`sodir` keeps one list), every place in a table behind a disclosure, and a CSV
  * with the credits. The controls are the level's in `links.json`; a level without any is not offered, with the reason.
  * Sensitive, categorical and modelled indicators and the controls themselves are never offered. Ask and point: numbers

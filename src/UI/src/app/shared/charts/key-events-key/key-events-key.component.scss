@@ -3,7 +3,7 @@
 }
 .key {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.6;
 }
 /* Each event is one unit: it starts a new line when it does not fit, and a long one wraps within itself. */
@@ -27,7 +27,7 @@ lx-icon {
 /* The switch's label in the key's size; it sits first, the events follow on its line. */
 .toggle {
   margin-right: 12px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   --mat-slide-toggle-label-text-size: 12px;
   --mat-slide-toggle-label-text-color: var(--lx-text-secondary);
 }

@@ -5,13 +5,13 @@
   margin-bottom: 20px;
 }
 .section-heading {
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
   font-weight: 600;
   margin: 0 0 8px;
 }
 .hint {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .search-link {
   padding: 0 2px;
@@ -38,12 +38,12 @@
   padding: 16px;
   h3 {
     margin: 0;
-    font-size: 16px;
+    font-size: var(--lx-fs-lg);
     font-weight: 600;
   }
   p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
   }
 }
 .changed {

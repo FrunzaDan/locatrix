@@ -11,7 +11,7 @@
     align-items: center;
     gap: 6px;
     margin: 0 0 4px;
-    font-size: 15px;
+    font-size: var(--lx-fs-lg);
     lx-icon {
       color: var(--lx-accent);
     }
@@ -42,7 +42,7 @@
   gap: 4px 16px;
   padding: 8px;
   margin: 0 -8px;
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
   &:hover {
     background: var(--lx-row-hover);
@@ -57,7 +57,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 600;
   color: var(--lx-text);
   text-decoration: none;
@@ -71,7 +71,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   min-width: 0;
   &.a {
     grid-area: a;
@@ -91,7 +91,7 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   font-weight: 700;
   color: var(--lx-surface);
 }
@@ -103,7 +103,7 @@
 }
 .b .tag,
 .mark.b {
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   background: var(--lx-text);
 }
 .value {
@@ -114,7 +114,7 @@
 }
 .strong {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
   color: var(--lx-text);
   text-decoration: none;
   &:hover,
@@ -130,7 +130,7 @@
 }
 .rank,
 .cmp {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .cmp {
   display: inline-flex;
@@ -151,7 +151,7 @@
     right: 0;
     top: 12px;
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--lx-radius-sm);
     background: var(--lx-track);
   }
   &.none::before {
@@ -198,7 +198,7 @@
 .words {
   grid-area: words;
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   text-align: center;
 }
 @media (max-width: 640px) {

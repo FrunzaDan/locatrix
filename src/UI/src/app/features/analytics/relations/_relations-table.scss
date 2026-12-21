@@ -9,16 +9,16 @@
   align-items: baseline;
   gap: 4px 8px;
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
 }
 .period {
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .table-scroll {
   overflow-x: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
     outline-offset: 2px;
@@ -27,7 +27,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 th,
 td {
@@ -38,7 +38,7 @@ td {
 }
 thead th {
   color: var(--lx-text-secondary);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -49,13 +49,18 @@ thead th {
 .name {
   min-width: 200px;
   font-weight: 500;
+
+  > lx-icon {
+    margin-inline-end: 6px;
+    vertical-align: -3px;
+  }
 }
 .trait {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .image-export {
   display: inline-block;
@@ -69,11 +74,11 @@ thead th {
   margin: 16px 0 0;
   padding-inline-start: 18px;
   max-width: 80ch;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .credits {
   margin-top: 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -3,10 +3,9 @@
 }
 h2 {
   margin: 0;
-  font-size: 16px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .card-head {
   display: flex;
@@ -41,7 +40,7 @@ h2 {
   position: relative;
   margin: 0 0 6px;
   padding-left: calc(var(--dot) + 12px);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 700;
   color: var(--lx-text-secondary);
   &::before {
@@ -83,7 +82,7 @@ h2 {
   min-width: 0;
 }
 .name {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 600;
   color: var(--lx-text);
   overflow-wrap: anywhere;
@@ -97,7 +96,7 @@ h2 {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .ends {
   display: inline-flex;

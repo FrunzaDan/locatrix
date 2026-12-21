@@ -11,7 +11,7 @@
   background: var(--lx-surface);
   color: var(--lx-text);
   border-radius: var(--lx-radius);
-  box-shadow: var(--lx-shadow);
+  box-shadow: var(--lx-shadow-lg);
   overflow-wrap: anywhere;
 }
 .head {
@@ -21,7 +21,6 @@
   gap: 8px;
   h2 {
     margin: 0;
-    font-size: 18px;
   }
 }
 .part {
@@ -35,18 +34,18 @@
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: 15px;
+    font-size: var(--lx-fs-lg);
     lx-icon {
       color: var(--lx-text-secondary);
     }
   }
   h4 {
     margin: 4px 0 0;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
   }
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
 }
 .value {
@@ -55,7 +54,7 @@
   align-items: center;
   gap: 4px 8px;
   .lx-num {
-    font-size: 22px;
+    font-size: var(--lx-fs-xl);
     font-weight: 600;
   }
 }
@@ -65,7 +64,7 @@
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 4px 16px;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   div {
     display: contents;
   }
@@ -91,7 +90,7 @@
 .urls {
   margin: 0;
   padding-inline-start: 18px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -99,7 +98,7 @@
 .sources {
   list-style: none;
   padding: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .urls {
   gap: 2px;
@@ -109,7 +108,7 @@
   font-weight: 600;
 }
 .small {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 a lx-icon {
   margin-inline-start: 2px;

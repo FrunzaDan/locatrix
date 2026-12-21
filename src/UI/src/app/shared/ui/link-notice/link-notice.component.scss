@@ -5,13 +5,13 @@
 .link-notice {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   padding: 8px 8px 8px 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-bg);
   color: var(--lx-text);
-  font-size: 0.875rem;
+  font-size: var(--lx-fs-base);
 }
 .link-notice-icon {
   flex: none;

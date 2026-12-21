@@ -21,7 +21,7 @@ one-off, a definition, or real.
 - Controls from `links.json` `LinkLevel.controls`, never hard-coded; a level without them is not offered, with a reason.
 - Picker: not sensitive, categorical, modelled or a band bound; per level not of a control's dataset. No fit below 30
   places, when more than half share one value, or without spread; the reason is said.
-- Tab: chips R², n, residual SD; controls with periods and source chips; z map (±1, ±2.5, the build's threshold; direction → better green /
+- Tab: chips R², n, residual SD; controls with periods and source chips; z map (±1, ±3, the build's threshold; direction → better green /
   worse red, else above green / below yellow; grey no data); "Furthest above/below" (10 each); table behind
   `<details>`; CSV with fit note, cautions, credits.
 - Place page ("Stands out" tab, under "Where it stands out"): "Its largest deviations for its size and wealth", loaded

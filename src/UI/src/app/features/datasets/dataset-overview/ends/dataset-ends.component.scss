@@ -10,7 +10,7 @@
 
 h4 {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 600;
   color: var(--lx-text-secondary);
 }
@@ -27,7 +27,7 @@ li {
   grid-template-areas:
     'pos name value tone'
     'pos bar bar bar';
-  align-items: center;
+  align-items: baseline;
   column-gap: 8px;
   padding: 4px 0;
   border-bottom: 1px solid var(--lx-border);
@@ -35,7 +35,7 @@ li {
 
 .position {
   grid-area: pos;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   text-align: right;
 }
@@ -53,7 +53,7 @@ li {
 
 .value {
   grid-area: value;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 .tone {
@@ -65,24 +65,17 @@ li {
   grid-area: bar;
   display: block;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-surface-muted);
   overflow: hidden;
 }
 
-/* Neutral fill; better or worse colours only with a cited direction (the tone's `lx-verdict-*` class). */
+/* The value's colour on the map beside it. */
 .fill {
   display: block;
   height: 100%;
   width: calc(var(--w, 0) * 100%);
-  background: var(--lx-accent);
   transform-origin: left;
-
-  &.lx-verdict-better,
-  &.lx-verdict-worse,
-  &.lx-verdict-lower {
-    background: currentColor;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

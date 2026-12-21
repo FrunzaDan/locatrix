@@ -30,9 +30,8 @@ import {
   RATING,
   RATING_NEUTRAL,
   RATING_SAME,
-  SEQUENTIAL_BLUE,
+  SEQUENTIAL,
   SEQUENTIAL_NEUTRAL,
-  SEQUENTIAL_ORANGE,
 } from '../../core/theme/palette';
 
 const national = { value: 50, label: 'Testland' };
@@ -227,8 +226,8 @@ describe('cited targets (ADR-0057)', () => {
 describe('quantileScale', () => {
   it('maps low values to light and high values to dark steps', () => {
     const scale = quantileScale([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
-    expect(scale.colorFor(1)).toBe(SEQUENTIAL_BLUE[0]);
-    expect(scale.colorFor(14)).toBe(SEQUENTIAL_BLUE[SEQUENTIAL_BLUE.length - 1]);
+    expect(scale.colorFor(1)).toBe(SEQUENTIAL[0]);
+    expect(scale.colorFor(14)).toBe(SEQUENTIAL[SEQUENTIAL.length - 1]);
     expect(scale.colorFor(undefined)).toBe(CHART_INK.noData);
   });
 
@@ -237,10 +236,10 @@ describe('quantileScale', () => {
   });
 
   it('spreads the classes over another ramp when given one', () => {
-    const scale = quantileScale([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5, SEQUENTIAL_ORANGE);
+    const scale = quantileScale([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5, SEQUENTIAL_NEUTRAL);
     expect(scale.classes.length).toBe(5);
-    expect(scale.colorFor(1)).toBe(SEQUENTIAL_ORANGE[0]);
-    expect(scale.colorFor(10)).toBe(SEQUENTIAL_ORANGE[4]);
+    expect(scale.colorFor(1)).toBe(SEQUENTIAL_NEUTRAL[0]);
+    expect(scale.colorFor(10)).toBe(SEQUENTIAL_NEUTRAL.at(-1));
   });
 });
 

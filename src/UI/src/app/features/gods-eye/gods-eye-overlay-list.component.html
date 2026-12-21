@@ -20,16 +20,20 @@
             <!-- What kind of data (its category) and what is drawn (points, lines, areas): pictures next to the name. -->
             <span class="overlay-name">
               <lx-icon class="overlay-kind" [name]="categoryIcon(o.info.category)" [size]="16" />
-              {{ o.info.title }}
-              <lx-icon
-                class="overlay-geometry"
-                [name]="geometryIcon(o.info.geometry)"
-                [size]="14"
-              />
-              @if (loadSize(o); as size) {
-                <!-- What switching it on downloads, from the catalog (a tiled layer: at most its tiles). -->
-                <span class="overlay-size lx-muted">{{ size }}</span>
-              }
+              <span class="overlay-words">
+                {{ o.info.title }}
+                <span class="overlay-facts">
+                  <lx-icon
+                    class="overlay-geometry"
+                    [name]="geometryIcon(o.info.geometry)"
+                    [size]="14"
+                  />
+                  @if (loadSize(o); as size) {
+                    <!-- What switching it on downloads, from the catalog (a tiled layer: at most its tiles). -->
+                    <span class="overlay-size lx-muted">{{ size }}</span>
+                  }
+                </span>
+              </span>
             </span>
           </mat-slide-toggle>
           <!-- The description on hover, keyboard focus and tap (not in a title, which only a mouse shows). -->
@@ -102,7 +106,7 @@
                 ·
                 <ng-container i18n="Before an overlay licence name@@godsEye.overlay.licence"
                   >licence</ng-container
-                >
+                >&ngsp;
                 <a lxNewTab [href]="licence.url">{{ licence.name }}</a>
               }
               @if (overlays.overlayDownloadFailed() === o.info.id) {

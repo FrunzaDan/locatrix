@@ -1,7 +1,7 @@
 :host {
   display: block;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .bar {
   display: flex;
@@ -11,7 +11,7 @@
 }
 h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   font-weight: 600;
 }
 .buttons {
@@ -61,7 +61,7 @@ h3 {
     list-style: none;
     font-weight: 600;
     color: var(--lx-accent);
-    border-radius: 4px;
+    border-radius: var(--lx-radius-sm);
     &::-webkit-details-marker {
       display: none;
     }
@@ -83,6 +83,6 @@ h3 {
   height: 380px;
   margin-top: 8px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   overflow: hidden;
 }

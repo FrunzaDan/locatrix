@@ -1,9 +1,4 @@
-import {
-  RATING,
-  RATING_DARK,
-  SEQUENTIAL_ORANGE,
-  SEQUENTIAL_ORANGE_DARK,
-} from '../../../core/theme/palette';
+import { RATING, RATING_DARK } from '../../../core/theme/palette';
 import { shownFilter, themedExpression } from './feature-style';
 import { MapFeatureLayer } from './map-types';
 
@@ -12,14 +7,14 @@ describe('map colours in dark mode (D12)', () => {
     const expression = [
       'case',
       ['==', ['typeof', ['get', 'level']], 'number'],
-      ['step', ['get', 'level'], SEQUENTIAL_ORANGE[0], 10, RATING[3]],
+      ['step', ['get', 'level'], RATING[14], 10, RATING[3]],
       '#123456',
     ];
     expect(themedExpression(expression, 'light')).toEqual(expression);
     expect(themedExpression(expression, 'dark')).toEqual([
       'case',
       ['==', ['typeof', ['get', 'level']], 'number'],
-      ['step', ['get', 'level'], SEQUENTIAL_ORANGE_DARK[0], 10, RATING_DARK[3]],
+      ['step', ['get', 'level'], RATING_DARK[14], 10, RATING_DARK[3]],
       '#123456',
     ]);
     expect(themedExpression(RATING[0], 'dark')).toBe(RATING_DARK[0]);

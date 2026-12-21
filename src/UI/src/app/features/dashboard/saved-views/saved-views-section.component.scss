@@ -13,7 +13,7 @@
   margin-bottom: 8px;
 }
 .section-heading {
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
   font-weight: 600;
   margin: 0;
 }
@@ -22,7 +22,7 @@
   margin-bottom: 12px;
   p {
     margin: 0 0 8px;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
 }
 .buttons {
@@ -42,7 +42,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 6px 6px 6px 12px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
@@ -67,7 +67,7 @@
   overflow-wrap: anywhere;
 }
 .where {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .actions {
   display: flex;

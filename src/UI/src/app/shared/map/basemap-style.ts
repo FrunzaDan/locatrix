@@ -78,7 +78,10 @@ export function selfHostedStyle(
   urls: SelfHostedUrls,
   language = 'en',
 ): StyleSpecification {
-  const flavor = namedFlavor(source.flavor);
+  const named = namedFlavor(source.flavor);
+  // Past the archive's edge there is only the background: in the land's colour, not the flavor's grey, which reads as
+  // a part of the page that failed to load.
+  const flavor: Flavor = { ...named, background: named.earth };
   let styleLayers = layers(BASEMAP_SOURCE, flavor, {
     lang: source.labelLanguage ?? language,
   }) as LayerSpecification[];

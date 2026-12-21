@@ -8,7 +8,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .head {
@@ -27,7 +27,7 @@
 }
 
 .summary {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 
@@ -40,7 +40,7 @@
 .cell {
   flex: 1 1 0;
   min-width: 3px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: color-mix(
     in srgb,
     var(--lx-accent) calc(var(--s, 0) * 100%),
@@ -64,7 +64,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 
@@ -74,7 +74,7 @@
   align-items: center;
   gap: 4px 8px;
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 
   .cell {
     display: inline-block;

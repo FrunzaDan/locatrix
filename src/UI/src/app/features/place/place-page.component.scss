@@ -11,14 +11,14 @@
 }
 .parent {
   margin: -8px 0 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .error {
   display: flex;
   gap: 6px;
   align-items: center;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 600;
 }
 h2,
@@ -29,11 +29,10 @@ h4 {
 }
 h2 {
   margin: 0 0 12px;
-  font-size: 16px;
 }
 h3 {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
 }
 .links,
 .gaps {
@@ -47,7 +46,7 @@ h3 {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 6px 16px;
 }
 .children {
   display: grid;
@@ -56,7 +55,7 @@ h3 {
 }
 h4 {
   margin: 16px 0 8px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .section-notes {
   list-style: none;
@@ -65,7 +64,7 @@ h4 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   li {
     display: flex;
     gap: 6px;
@@ -79,7 +78,7 @@ h4 {
 }
 .section-sources {
   margin: 16px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   display: flex;
   flex-wrap: wrap;
@@ -95,7 +94,7 @@ h4 {
   border-top: 1px solid var(--lx-border);
 }
 .check {
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   & + .check {
     margin-top: 16px;
     padding-top: 12px;
@@ -118,7 +117,7 @@ h4 {
   }
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .version {
   margin: 12px 0 0;
@@ -166,7 +165,7 @@ h4 {
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px solid var(--lx-border);
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     overflow-wrap: anywhere;
     p {
       margin: 0 0 4px;
@@ -187,10 +186,10 @@ h4 {
     align-items: center;
     gap: 6px;
     padding: 2px 10px 2px 8px;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
     color: var(--lx-text-secondary);
     background: var(--lx-surface-muted);
-    border-radius: 14px;
+    border-radius: 999px;
   }
   lx-icon {
     color: var(--lx-accent);
@@ -245,7 +244,6 @@ h4 {
   margin-bottom: 12px;
   h2 {
     margin: 0;
-    font-size: 18px;
   }
   .image-export {
     margin: 0 0 0 auto;
@@ -261,7 +259,7 @@ h4 {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--lx-radius);
   color: var(--lx-accent);
   background: var(--lx-accent-soft);
   animation: lx-badge-in var(--lx-motion-slow) var(--lx-ease-spring) backwards;
@@ -283,7 +281,7 @@ h4 {
   align-items: center;
   gap: 8px;
   margin: 16px 0 8px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   lx-icon {
     color: var(--lx-accent);
   }
@@ -296,7 +294,7 @@ h4 {
   align-items: center;
   gap: 8px;
   margin: 16px 0 8px;
-  font-size: 15px;
+  font-size: var(--lx-fs-lg);
   lx-icon {
     color: var(--lx-accent);
   }
@@ -312,8 +310,8 @@ h4 {
     align-items: center;
     min-height: 28px;
     padding: 0 10px;
-    border-radius: 14px;
-    font-size: 12px;
+    border-radius: 999px;
+    font-size: var(--lx-fs-sm);
     color: var(--lx-chip-text);
     background: var(--lx-chip);
     text-decoration: none;

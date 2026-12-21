@@ -40,7 +40,7 @@
 }
 .line {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   display: inline-flex;
   align-items: center;

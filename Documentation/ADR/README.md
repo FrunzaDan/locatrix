@@ -91,7 +91,7 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0084 | Every value opens its details, its source table and, for counts, which ones | Accepted |
 | [0085](0085-publishers-logos.md) | Publishers' logos beside their sources, a dark plate for white ones | Accepted |
 | 0086 | Clusters: are neighbouring places alike? | Accepted |
-| 0087 | Stand-outs: places with \|z\| ≥ 2.5 from what size and wealth predict; sensitive indicators never fitted | Accepted |
+| 0087 | Stand-outs: places with \|z\| ≥ 3 (owner, 2026-12-21; before 2.5) from what size and wealth predict; sensitive indicators never fitted | Accepted |
 | 0088 | Links tested on changes | Accepted |
 | 0089 | Rates for public money, harm and the mayor's continuity; civic × money allowed, justice × civic/identity stay forbidden | Accepted |
 | 0090 | Relations: any indicator against every other, and several at once; age is a third link control | Accepted |
@@ -99,3 +99,4 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0092 | Computed axes: a difference, a ratio or a share of two indicators | Accepted |
 | [0093](0093-key-events-on-time-charts.md) | Key events on time charts: cited dates from country content, a dotted line and an icon at their period | Accepted |
 | [0094](0094-artifact-contract-v5.md) | Artifact contract v5: smaller files, the same values | Accepted |
+| [0095](0095-colour-and-design-standard-held-by-tests.md) | One colour standard and one design scale, held by tests | Accepted |

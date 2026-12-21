@@ -10,10 +10,6 @@ mat-form-field {
   }
 }
 
-.lx-indicator-select-search {
-  margin: 0 4px 0 12px;
-  color: var(--lx-text-secondary);
-}
 /* The chosen indicator's category (UX wave 2): it pops in when the choice changes, in the accent colour. */
 .lx-indicator-select-category {
   color: var(--lx-accent);
@@ -48,7 +44,7 @@ mark {
   background: var(--lx-surface-muted);
   color: inherit;
   border-bottom: 2px solid var(--lx-accent);
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
 }
 
 /* The chosen indicator in the list: a quiet accent bar, as a select marks its value. */

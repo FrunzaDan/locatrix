@@ -11,7 +11,7 @@
 .full {
   margin: 0;
   max-width: 260px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   animation: lx-unfold var(--lx-motion-medium) var(--lx-ease-out) backwards;
   transform-origin: top left;

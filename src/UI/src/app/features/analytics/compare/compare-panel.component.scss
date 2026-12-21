@@ -14,7 +14,7 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   margin-right: 6px;
 }
 .table-head {
@@ -25,20 +25,20 @@
 }
 h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
 }
 .table-wrap {
   max-height: 320px;
   overflow: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   margin-top: 8px;
 }
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 th,
 td {
@@ -60,12 +60,12 @@ thead th {
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   margin-right: 6px;
 }
 .flag-legend {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .attribution {
   margin-top: 12px;
@@ -78,7 +78,7 @@ thead th {
 
 .chip {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 th a {
   color: inherit;
@@ -104,7 +104,7 @@ th a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   padding: 6px 16px;
   border: 0;
   background: transparent;
@@ -128,7 +128,7 @@ th a {
 }
 .rank-why {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .rank-note {
   margin-top: 4px;
@@ -148,12 +148,12 @@ th a {
 }
 .mover {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
   border-left: 4px solid var(--mover);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .mover-arrow {
   display: inline-flex;
@@ -171,7 +171,7 @@ th a {
   font-weight: 600;
 }
 .mover-span {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 
 // Movers come in one after another (past the 12th together); the rank step arrow and the category tag.
@@ -189,5 +189,5 @@ th a {
   align-items: center;
   gap: 6px;
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }

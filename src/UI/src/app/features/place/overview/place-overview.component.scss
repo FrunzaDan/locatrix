@@ -8,10 +8,9 @@
 }
 h2 {
   margin: 0;
-  font-size: 16px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .card-head {
   display: flex;
@@ -22,7 +21,7 @@ h2 {
   margin-bottom: 4px;
 }
 .onward {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 // The hero: the map and the facts beside it, a soft wash of the brand behind the facts.
@@ -40,12 +39,12 @@ h2 {
 }
 .map-placeholder {
   height: 360px;
-  border-radius: calc(var(--lx-radius) - 4px);
+  border-radius: var(--lx-radius-md);
 }
 .glance {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   padding: 20px;
   background:
     radial-gradient(
@@ -68,13 +67,13 @@ h2 {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .fact {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   > lx-icon {
     flex: none;
     color: var(--lx-accent);
@@ -83,7 +82,7 @@ h2 {
   &.big > lx-icon {
     padding: 6px;
     box-sizing: content-box;
-    border-radius: 10px;
+    border-radius: var(--lx-radius-md);
     background: var(--lx-accent-soft);
   }
 }
@@ -93,7 +92,7 @@ h2 {
   min-width: 0;
 }
 .fact-label {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   text-decoration: none;
   &:not(.plain):hover,
@@ -103,7 +102,7 @@ h2 {
   }
 }
 .fact-value {
-  font-size: 26px;
+  font-size: var(--lx-fs-2xl);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -113,7 +112,7 @@ h2 {
   color: transparent;
 }
 .fact-meta {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .chips {
@@ -127,8 +126,8 @@ h2 {
   align-items: center;
   min-height: 28px;
   padding: 0 10px;
-  border-radius: 14px;
-  font-size: 12px;
+  border-radius: 999px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-chip-text);
   background: var(--lx-chip);
   text-decoration: none;
@@ -159,7 +158,7 @@ h2 {
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text);
   text-decoration: none;
   &:hover,
@@ -174,7 +173,7 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   li {
     display: flex;
     gap: 6px;
@@ -184,6 +183,12 @@ h2 {
       flex: none;
       position: relative;
       top: 3px;
+    }
+    // A long name wraps beside its number instead of pushing it off the card.
+    a {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .lx-num {
       margin-left: auto;

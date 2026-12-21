@@ -13,7 +13,7 @@
   }
 }
 .small {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .key {
   list-style: none;
@@ -22,7 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   li {
     display: inline-flex;
@@ -33,7 +33,7 @@
 .swatch {
   width: 14px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: var(--lx-radius-xs);
   border: 1px solid var(--lx-border);
 }
 .placeholder {

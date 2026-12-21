@@ -66,8 +66,8 @@ import { insideLegend } from './inside-map-legend';
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 10px;
-      font-size: 12px;
+      gap: 4px 12px;
+      font-size: var(--lx-fs-sm);
       color: var(--lx-text-secondary);
     }
     .group,
@@ -85,7 +85,7 @@ import { insideLegend } from './inside-map-legend';
       height: 10px;
     }
     .group > .swatch {
-      border-radius: 2px;
+      border-radius: var(--lx-radius-xs);
     }
   `,
 })

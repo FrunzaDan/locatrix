@@ -74,7 +74,11 @@
             >{{ b.name }}</a
           >
           <span class="track" aria-hidden="true"
-            ><span class="fill" [style.transform]="'scaleX(' + b.share + ')'"></span
+            ><span
+              class="fill"
+              [style.background]="color()(b.value)"
+              [style.transform]="'scaleX(' + b.share + ')'"
+            ></span
           ></span>
           <span class="value">{{ format()(b.value) }}</span>
           @if (sincePeriod() && b.move !== null) {

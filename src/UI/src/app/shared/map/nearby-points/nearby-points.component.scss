@@ -5,12 +5,12 @@
 
 .nearby {
   margin: 8px 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 h3 {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 
 p {
@@ -18,7 +18,7 @@ p {
 }
 
 .how {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 
 .radii {
@@ -60,7 +60,7 @@ li {
   height: 4px;
   margin: 0 6px 0 2px;
   vertical-align: middle;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-track);
   overflow: hidden;
 
@@ -87,7 +87,7 @@ lx-source-chip {
 .credit {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 
 /* A listed point that can be chosen: a link-like button with the app's focus ring. */

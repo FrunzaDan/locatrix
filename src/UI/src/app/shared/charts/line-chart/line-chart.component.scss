@@ -6,7 +6,7 @@
 }
 .flag-legend {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 /* A flagged value's key: a hollow point as on the chart. */
 .hollow {
@@ -19,7 +19,6 @@
 }
 .break {
   margin-left: 8px;
-  white-space: nowrap;
 }
 .dash {
   display: inline-block;
@@ -31,19 +30,19 @@
 /* "No value for 2020": a missing period, a gap in the line. */
 .gap-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 /* The band's key: a light area as on the chart (ADR-0041 amendment). */
 .band-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .band-swatch {
   display: inline-block;
   width: 14px;
   height: 8px;
   margin-right: 6px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: color-mix(in srgb, currentColor 25%, transparent);
   vertical-align: middle;
 }

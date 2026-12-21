@@ -73,6 +73,14 @@ describe('self-hosted basemap style', () => {
     expect(style.layers.some((l) => l.type === 'fill-extrusion')).toBe(false);
   });
 
+  it("draws the area past the archive's edge in the land's colour", () => {
+    const style = selfHostedStyle(light, urls);
+    const paint = (id: string) => style.layers.find((l) => l.id === id)?.paint as object;
+    expect(paint('background')).toEqual({
+      'background-color': (paint('earth') as { 'fill-color': string })['fill-color'],
+    });
+  });
+
   it('credits ESA WorldCover when the flavor draws landcover', () => {
     const style = selfHostedStyle(detailed, selfHostedUrls(detailed, 'http://localhost/'));
     expect(style.layers.some((l) => l.id === 'landcover')).toBe(true);

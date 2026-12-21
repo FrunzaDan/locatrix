@@ -2,8 +2,9 @@ import {
   ABOVE_SAME,
   aboveArm,
   BELOW_YELLOWS,
-  BIVARIATE,
-  BIVARIATE_DARK,
+  BIVARIATE_ABOVE,
+  BIVARIATE_BOTH_RATED,
+  BIVARIATE_RATED,
   CATEGORICAL,
   CATEGORICAL_DARK,
   categoricalColor,
@@ -27,11 +28,7 @@ import {
   ratingArm,
   ratingColor,
   ratingScale,
-  SEQUENTIAL_BLUE,
-  SEQUENTIAL_BLUE_DARK,
-  SEQUENTIAL_ORANGE,
-  SEQUENTIAL_ORANGE_DARK,
-  sequentialRamp,
+  SEQUENTIAL,
   STATUS,
   themedColor,
   CATEGORY_OTHER,
@@ -76,16 +73,12 @@ describe('palette, light and dark (D12)', () => {
     expect(ratingScale('light')).toBe(RATING);
     expect(ratingScale('dark')).toBe(RATING_DARK);
     expect(RATING_DARK).toHaveLength(RATING.length);
-    expect(SEQUENTIAL_BLUE_DARK).toHaveLength(SEQUENTIAL_BLUE.length);
-    expect(SEQUENTIAL_ORANGE_DARK).toHaveLength(SEQUENTIAL_ORANGE.length);
     expect(CATEGORICAL_DARK).toHaveLength(CATEGORICAL.length);
     expect(NATURE_GREENS_DARK).toHaveLength(NATURE_GREENS.length);
     expect(chartInk()).toBe(CHART_INK);
     expect(chartInk('dark')).toBe(CHART_INK_DARK);
     expect(mapInk('dark')).toBe(MAP_INK_DARK);
     expect(noDataColor('dark')).toBe(NO_DATA_DARK);
-    expect(sequentialRamp('orange', 'dark')).toBe(SEQUENTIAL_ORANGE_DARK);
-    expect(sequentialRamp('blue')).toBe(SEQUENTIAL_BLUE);
   });
 
   it('lifts every rating step to at least 3.2:1 on the dark surface (the light darks are 1.3–2.8:1)', () => {
@@ -134,8 +127,6 @@ describe('palette, light and dark (D12)', () => {
 
   it('keeps every dark ramp, categorical slot and the yellows at least 3:1 on the dark surface', () => {
     for (const color of [
-      ...SEQUENTIAL_BLUE_DARK,
-      ...SEQUENTIAL_ORANGE_DARK,
       ...CATEGORICAL_DARK,
       ...NATURE_GREENS_DARK,
       ...BELOW_YELLOWS,
@@ -144,7 +135,7 @@ describe('palette, light and dark (D12)', () => {
       expect(contrast(color, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
     }
     // Sequential ramps keep their order: lightness falls step by step.
-    for (const ramp of [SEQUENTIAL_BLUE_DARK, SEQUENTIAL_ORANGE_DARK]) {
+    for (const ramp of [SEQUENTIAL, SEQUENTIAL.map((c) => themedColor(c, 'dark'))]) {
       const l = ramp.map(lightness);
       l.slice(1).forEach((v, i) => expect(v).toBeLessThan(l[i]));
     }
@@ -181,8 +172,6 @@ describe('palette, light and dark (D12)', () => {
     expect(themedColor(CATEGORICAL[0], 'dark')).toBe(CATEGORICAL_DARK[0]);
     expect(themedColor(MAP_INK.separator, 'dark')).toBe(MAP_INK_DARK.separator);
     expect(themedColor(MAP_INK.line, 'dark')).toBe(MAP_INK_DARK.line);
-    // The categorical orange is also the orange ramp's second step: the ramp's counterpart wins, so it is one colour.
-    expect(themedColor(SEQUENTIAL_ORANGE[1], 'dark')).toBe(SEQUENTIAL_ORANGE_DARK[1]);
     // Nature greens are rating steps: the same counterparts.
     expect(NATURE_GREENS.map((c) => themedColor(c, 'dark'))).toEqual([...NATURE_GREENS_DARK]);
     expect(themedColor('rgba(0,0,0,0)', 'dark')).toBe('rgba(0,0,0,0)');
@@ -198,8 +187,6 @@ describe('palette, light and dark (D12)', () => {
 
   it('gives sensitive indicators a neutral violet ramp, never a rating colour (ADR-0048)', () => {
     expect(SEQUENTIAL_NEUTRAL.length).toBe(SEQUENTIAL_NEUTRAL_DARK.length);
-    expect(sequentialRamp('neutral')).toBe(SEQUENTIAL_NEUTRAL);
-    expect(sequentialRamp('neutral', 'dark')).toBe(SEQUENTIAL_NEUTRAL_DARK);
     for (const color of [...SEQUENTIAL_NEUTRAL, ...SEQUENTIAL_NEUTRAL_DARK]) {
       expect(RATING as readonly string[]).not.toContain(color);
       expect(RATING_DARK as readonly string[]).not.toContain(color);
@@ -240,31 +227,22 @@ describe('palette, light and dark (D12)', () => {
     expect(categoryValueColor(3, 'light', true)).toBe(CATEGORY_OTHER);
   });
 
-  it('keeps every bivariate cell 3:1 on the dark surface, the light grid unchanged, lightness falling on both axes', () => {
-    expect(BIVARIATE_DARK).toHaveLength(BIVARIATE.length);
-    // The old "both high" cell was 2.15:1; it must not come back.
-    expect(contrast('#3b4994', DARK_SURFACE)).toBeLessThan(2.2);
-    expect(BIVARIATE_DARK).not.toContain('#3b4994');
-    BIVARIATE_DARK.forEach((c, i) => {
-      expect(contrast(c, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
-      expect(themedColor(BIVARIATE[i], 'dark')).toBe(c);
-      expect(themedColor(BIVARIATE[i], 'light')).toBe(BIVARIATE[i]);
-    });
-    // Index y * 3 + x: lightness falls by at least 0.04 per step right (x) and up (y), in both themes.
-    for (const grid of [BIVARIATE, BIVARIATE_DARK]) {
-      for (let y = 0; y < 3; y++) {
-        for (let x = 0; x < 3; x++) {
-          const here = lightness(grid[y * 3 + x]);
-          if (x < 2) {
-            expect(here - lightness(grid[y * 3 + x + 1])).toBeGreaterThanOrEqual(0.04);
-          }
-          if (y < 2) {
-            expect(here - lightness(grid[(y + 1) * 3 + x])).toBeGreaterThanOrEqual(0.04);
-          }
+  it('keeps every two-indicator cell distinct and 3:1 on the dark surface, darker with the depth', () => {
+    for (const grid of [BIVARIATE_ABOVE, BIVARIATE_RATED, BIVARIATE_BOTH_RATED]) {
+      const dark = grid.map((c) => themedColor(c, 'dark'));
+      expect(new Set(grid).size).toBe(9);
+      expect(new Set(dark).size).toBe(9);
+      dark.forEach((c) => expect(contrast(c, DARK_SURFACE)).toBeGreaterThanOrEqual(3));
+    }
+    // Index depth * 3 + hue: lightness falls by at least 0.05 per step of depth, in both themes.
+    for (const grid of [BIVARIATE_ABOVE, BIVARIATE_RATED]) {
+      for (const theme of ['light', 'dark'] as const) {
+        const l = grid.map((c) => lightness(themedColor(c, theme)));
+        for (let i = 0; i < 6; i++) {
+          expect(l[i] - l[i + 3]).toBeGreaterThanOrEqual(0.05);
         }
       }
     }
-    expect(new Set(BIVARIATE_DARK).size).toBe(9);
   });
 });
 

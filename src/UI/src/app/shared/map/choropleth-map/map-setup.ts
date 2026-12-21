@@ -1,3 +1,4 @@
+import { DestroyRef } from '@angular/core';
 import {
   LngLatBoundsLike,
   Map as MapLibreMap,
@@ -67,6 +68,27 @@ export interface MapStart {
    * screen (two fingers move the map), MapLibre's cooperative gestures.
    */
   readonly cooperative?: boolean;
+}
+
+/** Why the map could not start, in words, from what {@link createMap} threw. */
+export function startFailure(error: unknown): string {
+  return error instanceof Error && /webgl/i.test(error.message)
+    ? $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.noWebgl:It requires WebGL2, which is unavailable or disabled.`
+    : $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.rendererFailed:The map renderer failed to start.`;
+}
+
+/** Keeps the map as large as its box, and removes it with the component. */
+export function keepSizeUntilDestroyed(
+  map: MapLibreMap,
+  box: HTMLElement,
+  destroyRef: DestroyRef,
+): void {
+  const observer = new ResizeObserver(() => map.resize());
+  observer.observe(box);
+  destroyRef.onDestroy(() => {
+    observer.disconnect();
+    map.remove();
+  });
 }
 
 /** Creates the map; throws when it cannot start (e.g. no WebGL2). */

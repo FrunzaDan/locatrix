@@ -3,7 +3,7 @@ ol {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 li {
   position: relative;
@@ -11,7 +11,7 @@ li {
   grid-template-columns: 20px 1fr auto;
   column-gap: 8px;
   row-gap: 4px;
-  align-items: center;
+  align-items: baseline;
 }
 /* Row 1: rank, name, value. Flags (when the row has its own) get row 2 across name and value. Last row: mark, bar. */
 .rank,
@@ -34,7 +34,7 @@ li {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 6px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .mark {
   grid-column: 1;
@@ -53,11 +53,11 @@ li.has-flags .track {
   align-items: center;
   gap: 2px 6px;
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .rank {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -73,7 +73,7 @@ a.label {
   }
 }
 .label {
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -85,7 +85,7 @@ a.label {
 }
 .value {
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
@@ -101,13 +101,13 @@ a.label {
   grid-column: 2 / 4;
   height: 6px;
   background: var(--lx-track);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   overflow: hidden;
 }
 .bar {
   display: block;
   height: 100%;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--lx-radius-sm) var(--lx-radius-sm) 0;
   /* Grows from the left on first show, one bar after another; later changes slide to the new length and colour. */
   transform-origin: left center;
   animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;

@@ -25,7 +25,7 @@
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--lx-radius-xs);
   }
 }
 tr.selected td {

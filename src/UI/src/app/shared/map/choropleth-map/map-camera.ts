@@ -51,6 +51,21 @@ export function fitBox(
   });
 }
 
+/**
+ * Frames a map that started before its box was known (the catalog came after the map): without one MapLibre starts on
+ * the whole world, centred on 0° 0°. Does nothing once the camera is anywhere else (a link's view, a scene, the reader).
+ */
+export function frameIfUnplaced(
+  map: MapLibreMap | null,
+  bbox: readonly [number, number, number, number] | null,
+): void {
+  const center = map?.getCenter();
+  // Near 0° 0°, not at it: MapLibre moves the centre by a hair when it fits the world in the box.
+  if (bbox && center && Math.abs(center.lng) < 0.001 && Math.abs(center.lat) < 0.001) {
+    map?.fitBounds(bbox as unknown as LngLatBoundsLike, { padding: 24, duration: 0 });
+  }
+}
+
 /** The camera position, rounded as `viewChanged` reports it (and URLs keep it). */
 export function currentView(map: MapLibreMap): MapView {
   const center = map.getCenter();

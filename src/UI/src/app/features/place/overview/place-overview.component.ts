@@ -14,7 +14,7 @@ import { GeoEntity } from '../../../interfaces/geography';
 import { IconName } from '../../../core/config/icons.constants';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
-import { categoricalColor } from '../../../core/theme/palette';
+import { categoricalColor, NO_DATA, themedColor } from '../../../core/theme/palette';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { ValueFlag, valueFlag } from '../../../shared/analytics/flags';
@@ -194,7 +194,14 @@ export class PlaceOverviewComponent {
   protected readonly mapValues = signal<{
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
+    readonly colorFor?: (value: number) => string;
   }>({ period: null, values: new Map() });
+  /** A value's colour on the overview map, in the theme on screen. */
+  protected readonly mapColor = computed(() => {
+    const { colorFor } = this.mapValues();
+    const theme = this.theme();
+    return (value: number) => themedColor(colorFor?.(value) ?? NO_DATA, theme);
+  });
   protected readonly neighbourBars = computed(() =>
     neighbourBars(this.mapValues().values, this.place(), this.neighbours()),
   );
@@ -205,6 +212,7 @@ export class PlaceOverviewComponent {
   protected onMapValues(shown: {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
+    readonly colorFor: (value: number) => string;
   }): void {
     this.mapValues.set(shown);
   }

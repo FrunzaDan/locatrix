@@ -52,7 +52,7 @@ public class StandoutsStepTests
         var result = step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
 
         var file = JsonSerializer.Deserialize<StandoutsArtifact>(store.Files[LauFile], Web)!;
-        Assert.Equal(("XF", GeoLevels.Lau, 2.5), (file.CountryCode, file.Level, file.MinAbsZ));
+        Assert.Equal(("XF", GeoLevels.Lau, 3.0), (file.CountryCode, file.Level, file.MinAbsZ));
         Assert.Equal(StandoutsStep.MinAbsZ, file.MinAbsZ);
         Assert.Equal(
             [new LinkControl("size", new LinkSide("density", "density", "2025")), new LinkControl("wealth", new LinkSide("wealth", "revenue_per_capita", "2024"))],

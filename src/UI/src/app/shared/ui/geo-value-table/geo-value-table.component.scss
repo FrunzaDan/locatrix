@@ -3,7 +3,7 @@
 }
 .flag-legend {
   margin: 8px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .toolbar {
   display: flex;
@@ -20,10 +20,10 @@
   text-align: right;
 }
 .rank {
-  width: 96px;
+  width: 1%;
 }
 .rank-order {
-  margin-left: 4px;
+  display: block;
   font-weight: 400;
   color: var(--lx-text-secondary);
   white-space: nowrap;
@@ -50,12 +50,13 @@ tr.selected td {
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--lx-radius-xs);
   }
 }
 .verdict {
   white-space: nowrap;
   lx-icon {
+    margin-inline-end: 4px;
     vertical-align: -2px;
   }
 }
@@ -76,7 +77,7 @@ tr.selected td {
   width: 12px;
   height: 12px;
   margin-right: 6px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   vertical-align: -1px;
   box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 15%), rgb(255 255 255 / 20%));
 }
@@ -85,7 +86,7 @@ tr.selected td {
 .value-note {
   display: block;
   font-weight: 400;
-  font-size: 0.75rem;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 
@@ -107,7 +108,7 @@ tr.selected td {
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--lx-radius-xs);
   }
 }
 tr.mat-mdc-row,

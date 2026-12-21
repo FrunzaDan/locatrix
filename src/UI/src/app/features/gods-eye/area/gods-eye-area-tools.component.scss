@@ -1,19 +1,10 @@
 :host {
   display: block;
-  font-size: 13px;
-}
-/* The layer panel's section headings. */
-h2 {
-  margin: 10px 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--lx-text-secondary);
+  font-size: var(--lx-fs-md);
 }
 h3 {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-text-secondary);
 }
@@ -33,7 +24,7 @@ p {
 }
 .hint {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .steps {
   margin-top: 4px;

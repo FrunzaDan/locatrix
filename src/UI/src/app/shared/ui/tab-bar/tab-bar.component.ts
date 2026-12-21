@@ -17,7 +17,8 @@ import { keyTarget, stepTab, TabBarTab, tabParams } from './tab-bar';
  * A page's tab bar (UX wave 4, `phone`; was the place page's and a copy on the dataset page): a sticky row of links,
  * one per tab, each naming its tab in the address (`?tab=economy`), so a tab can be bookmarked, shared, opened in a new
  * tab and reached with Back. The current one is marked `aria-current="page"` and a marker slides under it; the row
- * scrolls sideways and keeps the current tab in the middle; ← → Home End move between the links. On a phone
+ * takes a second line on a wide screen when it is too long, and below 900 px scrolls sideways, the current tab in the
+ * middle; ← → Home End move between the links. On a phone
  * (≤ 600 px) the row is a compact strip with links to the previous and next tab at its ends. README here.
  */
 @Component({
@@ -42,8 +43,8 @@ export class TabBarComponent {
   readonly testId = input<string | null>(null);
 
   private readonly links = viewChild<ElementRef<HTMLElement>>('links');
-  /** Where the sliding marker under the current link sits (px in the link row); null until measured. */
-  protected readonly marker = signal<{ left: number; width: number } | null>(null);
+  /** Where the sliding marker under the current link sits (px in the links' box); null until measured. */
+  protected readonly marker = signal<{ left: number; top: number; width: number } | null>(null);
   protected readonly previous = computed(() => stepTab(this.tabs(), this.active(), -1));
   protected readonly next = computed(() => stepTab(this.tabs(), this.active(), 1));
 
@@ -54,9 +55,15 @@ export class TabBarComponent {
       this.tabs();
       const row = this.links()?.nativeElement;
       const current = row?.querySelector<HTMLElement>('a.current');
-      const next = current ? { left: current.offsetLeft, width: current.offsetWidth } : null;
+      const next = current
+        ? {
+            left: current.offsetLeft,
+            top: current.offsetTop + current.offsetHeight + 1,
+            width: current.offsetWidth,
+          }
+        : null;
       const was = this.marker();
-      if (next?.left !== was?.left || next?.width !== was?.width) {
+      if (next?.left !== was?.left || next?.top !== was?.top || next?.width !== was?.width) {
         this.marker.set(next);
       }
       // Keep the current tab in the middle of the sideways-scrolling row (at once the first time, then smoothly).

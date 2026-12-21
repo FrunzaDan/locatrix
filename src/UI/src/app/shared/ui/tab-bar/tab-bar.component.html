@@ -20,7 +20,7 @@
         class="marker"
         aria-hidden="true"
         [style.width.px]="m.width"
-        [style.transform]="'translateX(' + m.left + 'px)'"
+        [style.transform]="'translate(' + m.left + 'px, ' + m.top + 'px)'"
       ></li>
     }
     @for (tab of tabs(); track tab.id) {

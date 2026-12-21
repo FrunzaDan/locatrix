@@ -7,12 +7,11 @@
 
 h2 {
   margin: 0 0 8px;
-  font-size: 16px;
 }
 
 .sub {
   margin: -4px 0 10px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 
 .hero {
@@ -48,10 +47,14 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 
   select {
+    flex: 1;
+    min-width: 0;
     min-height: 36px;
     max-width: 320px;
     padding: 0 8px;
@@ -59,7 +62,7 @@ h2 {
     color: var(--lx-text);
     background: var(--lx-surface);
     border: 1px solid var(--lx-border);
-    border-radius: 8px;
+    border-radius: var(--lx-radius-md);
   }
 }
 
@@ -73,11 +76,11 @@ h2 {
   min-height: 28px;
   padding: 0 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--lx-surface);
   color: var(--lx-text-secondary);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   cursor: pointer;
   touch-action: manipulation;
   transition:
@@ -131,11 +134,11 @@ h2 {
 .glance dl {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   margin: 0 0 12px;
 
   dt {
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     color: var(--lx-text-secondary);
   }
   dd {

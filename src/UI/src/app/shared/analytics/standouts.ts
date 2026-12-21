@@ -21,10 +21,10 @@ import { ranks } from './stats';
 /** Places a fit needs, as the build's links and stand-outs steps (ADR-0087: n ≥ 30). */
 export const MIN_STANDOUT_PLACES = 30;
 /**
- * The edges of the map's classes in residual SDs: within ±1, 1 to 2.5, 2.5 or more on each side (ADR-0087; 2.5 is the
- * build's stand-out threshold, owner 2026-12-11).
+ * The edges of the map's classes in residual SDs: within ±1, 1 to 3, 3 or more on each side (ADR-0087; 3 is the
+ * build's stand-out threshold, `StandoutsStep.MinAbsZ`, owner 2026-12-21: change both).
  */
-export const STANDOUT_BANDS = [1, 2.5] as const;
+export const STANDOUT_BANDS = [1, 3] as const;
 /** How many places each list ("furthest above", "furthest below") shows. */
 export const STANDOUT_LIST_SIZE = 10;
 

@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 header {
   display: flex;
@@ -10,7 +10,7 @@ header {
   gap: 8px;
 }
 .level {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -18,11 +18,10 @@ header {
 }
 h2 {
   margin: 2px 0 0;
-  font-size: 22px;
 }
 .fact {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .actions {
   display: flex;
@@ -34,7 +33,7 @@ h2 {
   gap: 6px;
   align-items: center;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-danger);
 }
 section {
@@ -47,7 +46,7 @@ h3 {
   gap: 6px;
   align-items: center;
   margin: 0 0 6px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 h3 a {
   color: var(--lx-text);
@@ -59,8 +58,8 @@ ul {
 }
 li {
   position: relative;
-  padding: 6px 80px 6px 8px;
-  border-radius: 8px;
+  padding: 6px 8px;
+  border-radius: var(--lx-radius-md);
 }
 li.active {
   background: var(--lx-accent-soft);
@@ -69,7 +68,7 @@ li.active {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .value {
   display: flex;
@@ -79,12 +78,12 @@ li.active {
   font-weight: 600;
   // A long text value (a party's name) wraps in its own column instead of squeezing the label to a few letters.
   min-width: 0;
-  max-width: 60%;
+  max-width: 45%;
   text-align: right;
   overflow-wrap: anywhere;
 }
 .name {
-  flex: 1 1 40%;
+  flex: 1 1 55%;
   min-width: 0;
 }
 /* The value with its "which ones" button after it (ADR-0083), kept on one line. */
@@ -94,16 +93,21 @@ li.active {
   align-items: center;
   gap: 4px;
 }
+/* Clears the row's two buttons, which sit in its bottom right corner: the name and the value keep the full width. */
 .row-meta {
-  font-size: 12px;
+  min-height: 32px;
+  padding-right: 76px;
+  font-size: var(--lx-fs-sm);
   margin-top: 2px;
+}
+.row-meta + .row-meta {
+  min-height: 0;
 }
 .map-it,
 .views {
   position: absolute;
   right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 0;
 }
 .views {
   right: 40px;
@@ -123,12 +127,12 @@ li.active {
 .flag-legend,
 .trait-note {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .verdict {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   color: var(--lx-text);
 }
 

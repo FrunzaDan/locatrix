@@ -136,11 +136,11 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
     }
     h3 {
       margin: 0 0 4px;
-      font-size: 14px;
+      font-size: var(--lx-fs-base);
     }
     p {
       margin: 0 0 4px;
-      font-size: 12px;
+      font-size: var(--lx-fs-sm);
     }
     ul {
       list-style: none;
@@ -148,7 +148,7 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
       padding: 0;
     }
     li {
-      font-size: 13px;
+      font-size: var(--lx-fs-md);
     }
     .time {
       font-variant-numeric: tabular-nums;

@@ -15,7 +15,7 @@ figure {
   margin: 0;
   padding: 0;
   height: 20px;
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   overflow: hidden;
   background: var(--lx-no-data);
   /* The whole bar unrolls from the left once (its parts keep their proportions while it does). */
@@ -40,7 +40,7 @@ figure {
   opacity: 0.45;
 }
 .key li {
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
 .key li.active {
@@ -54,7 +54,7 @@ figure {
 .focus-line {
   margin: 4px 0;
   min-height: 1.4em;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .key {
   list-style: none;
@@ -63,7 +63,7 @@ figure {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   gap: 2px 12px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .key li {
   display: flex;
@@ -86,15 +86,15 @@ figure {
 .swatch {
   width: 12px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   flex: none;
 }
 .note {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .sources {
   display: block;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }

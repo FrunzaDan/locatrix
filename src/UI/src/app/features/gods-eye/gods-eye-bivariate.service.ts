@@ -1,7 +1,11 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
-import { bivariateClasses } from '../../shared/analytics/bivariate';
+import {
+  bivariateClasses,
+  bivariateColors,
+  bivariateColorText,
+} from '../../shared/analytics/bivariate';
 import { ColorScale } from '../../shared/colour/color-scale';
 import {
   mergeGaps,
@@ -11,7 +15,7 @@ import {
 import { sameYearsRequest, yearsRequest } from '../../shared/analytics/dataset-outline';
 import { flagLookup } from '../../shared/analytics/flags';
 import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../core/i18n/format';
-import { BIVARIATE, CHART_INK } from '../../core/theme/palette';
+import { CHART_INK } from '../../core/theme/palette';
 import { valueOf } from '../../core/stores/resource-value';
 import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
@@ -94,6 +98,10 @@ export class GodsEyeBivariate {
     // Thirds of measured values only: a coverage gap on either axis leaves the place unclassified (ADR-0027).
     return bivariateClasses(this.values.measured().measured, this.compareMeasured().measured);
   });
+  /** The colour of each cell (0–8), by which of the two indicators have a better side. */
+  readonly colors = computed(() =>
+    bivariateColors(this.choice.option()?.indicator, this.choice.compareOption()?.indicator),
+  );
   /** Set when the second indicator has nothing to show at the level being filled. */
   readonly compareHint = computed<string | null>(() => {
     const option = this.choice.compareOption();
@@ -127,6 +135,7 @@ export class GodsEyeBivariate {
     return {
       x: withUnit(labels.x, x?.unit),
       y: withUnit(labels.y, y?.unit),
+      colorText: bivariateColorText(x, y),
       formatX: (v: number) => formatNumber(v, x?.decimals ?? 0),
       formatY: (v: number) => formatNumber(v, y?.decimals ?? 0),
     };
@@ -136,18 +145,19 @@ export class GodsEyeBivariate {
   readonly mapValues = computed<ReadonlyMap<string, number>>(
     () => this.classes()?.cells ?? this.values.shownValues(),
   );
-  readonly mapScale = computed<ColorScale>(() =>
-    this.classes()
+  readonly mapScale = computed<ColorScale>(() => {
+    const colors = this.colors();
+    return this.classes()
       ? withCoverageGaps(
           {
             classes: [],
             noDataColor: CHART_INK.noData,
-            colorFor: (cell) => (cell === undefined ? CHART_INK.noData : BIVARIATE[cell]),
+            colorFor: (cell) => (cell === undefined ? CHART_INK.noData : colors[cell]),
           },
           mergeGaps(this.values.measured(), this.compareMeasured()),
         )
-      : this.values.scale(),
-  );
+      : this.values.scale();
+  });
   readonly describePlace = computed<((id: string) => string[]) | null>(() => {
     if (!this.classes()) {
       return null;

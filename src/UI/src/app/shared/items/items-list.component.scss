@@ -16,7 +16,7 @@
     min-height: 36px;
     padding: 6px 12px;
     border: 1px solid var(--lx-border);
-    border-radius: 10px;
+    border-radius: var(--lx-radius-md);
     font: inherit;
     color: var(--lx-text);
     background: var(--lx-surface);
@@ -33,7 +33,7 @@
 }
 .group h4 {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   .count {
     margin-inline-start: 6px;
     font-weight: 500;
@@ -68,7 +68,7 @@
   }
 }
 .weight {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .fields {
@@ -76,7 +76,7 @@
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 2px 12px;
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   div {
     display: contents;
   }
@@ -100,7 +100,7 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   a {
     display: inline-flex;
     align-items: center;
@@ -112,7 +112,7 @@
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 16px;
+  border-radius: 999px;
   background: var(--lx-surface);
   color: var(--lx-accent);
   font: inherit;

@@ -4,17 +4,17 @@
 }
 .examples {
   border: 1px solid var(--lx-border);
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
 }
 .examples > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   cursor: pointer;
   list-style: none;
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
   touch-action: manipulation;
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
@@ -37,12 +37,12 @@
   border-radius: 999px;
   background: var(--lx-chip);
   color: var(--lx-chip-text);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 20px;
   text-align: center;
 }
 .summary-hint {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .chevron {
   margin-left: auto;
@@ -57,7 +57,7 @@
   padding: 4px 12px 12px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .example {
   display: flex;
@@ -65,9 +65,9 @@
   gap: 6px;
   height: 100%;
   box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-surface);
   color: var(--lx-text);
   text-decoration: none;
@@ -90,7 +90,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 6px;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
 }
 .example-theme {
   display: inline-flex;
@@ -100,7 +100,7 @@
   color: var(--lx-text-secondary);
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
 .badge {
   padding: 1px 7px;
@@ -114,7 +114,7 @@
   color: var(--lx-accent);
 }
 .example-question {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   line-height: 1.4;
 }
 .example-meta {
@@ -122,7 +122,7 @@
   flex-direction: column;
   gap: 2px;
   margin-top: auto;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .meta {
   display: inline-flex;
@@ -146,7 +146,7 @@
   background: var(--lx-surface);
   color: var(--lx-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -169,6 +169,6 @@
   color: inherit;
 }
 .chip-count {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: inherit;
 }

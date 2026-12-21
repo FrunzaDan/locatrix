@@ -9,12 +9,12 @@ section {
 }
 h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .map {
   display: block;
   height: 380px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   overflow: hidden;
 }

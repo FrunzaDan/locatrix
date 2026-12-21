@@ -12,6 +12,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { MAP_INK } from '../../core/theme/palette';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { mapAttribution } from '../../shared/map/attribution';
@@ -85,7 +86,7 @@ export class ExploreMap {
     return this.selection.isFine() && coarse
       ? {
           boundaries: coarse,
-          color: '#3c4043',
+          color: MAP_INK.line,
           width: 1.2,
           attribution: this.attributionFor(this.selection.coarseLevel()),
         }

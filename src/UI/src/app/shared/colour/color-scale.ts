@@ -13,7 +13,7 @@ import {
   RATING_SAME,
   ratingArm,
   ratingColor,
-  SEQUENTIAL_BLUE,
+  SEQUENTIAL,
   SEQUENTIAL_NEUTRAL,
 } from '../../core/theme/palette';
 import { isCategorical, isSensitive, traitNotes, TraitsOf } from '../indicators/indicator-traits';
@@ -456,8 +456,8 @@ export function categoryScale(categories: readonly ValueCategory[]): ColorScale 
 
 export function quantileScale(
   values: readonly number[],
-  maxClasses: number = SEQUENTIAL_BLUE.length,
-  ramp: readonly string[] = SEQUENTIAL_BLUE,
+  maxClasses: number = SEQUENTIAL.length,
+  ramp: readonly string[] = SEQUENTIAL,
 ): ColorScale {
   if (values.length === 0) {
     return { classes: [], noDataColor: CHART_INK.noData, colorFor: () => CHART_INK.noData };

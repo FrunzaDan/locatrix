@@ -5,7 +5,7 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
   background: var(--lx-surface);
@@ -46,7 +46,7 @@
 
 .unit,
 .summary {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 
 .summary {
@@ -65,7 +65,7 @@
   gap: 4px 12px;
   margin-top: auto;
   padding-top: 4px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 
   a,
   .map-it {
@@ -79,7 +79,7 @@
 .map-it {
   padding: 0 8px;
   border: 1px solid var(--lx-border);
-  border-radius: 12px;
+  border-radius: 999px;
   background: transparent;
   color: var(--lx-accent);
   font: inherit;

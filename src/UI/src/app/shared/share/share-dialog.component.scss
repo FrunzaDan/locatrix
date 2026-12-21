@@ -7,7 +7,7 @@
   color: var(--lx-text);
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
-  box-shadow: 0 24px 64px var(--lx-shadow);
+  box-shadow: var(--lx-shadow-lg);
   overflow: hidden;
 }
 
@@ -26,7 +26,6 @@
 
   h2 {
     margin: 0;
-    font-size: 1.15rem;
   }
 }
 
@@ -38,7 +37,7 @@
 
   h3 {
     margin: 0 0 8px;
-    font-size: 1rem;
+    font-size: var(--lx-fs-lg);
   }
 }
 
@@ -48,7 +47,7 @@
   height: auto;
   aspect-ratio: 1200 / 630;
   border: 1px solid var(--lx-border);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
 }
 
 .actions {
@@ -61,7 +60,7 @@
 
 .address {
   overflow-wrap: anywhere;
-  font-size: 0.85rem;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 }
 
@@ -76,7 +75,7 @@
   display: grid;
   gap: 4px;
   margin-bottom: 8px;
-  font-size: 0.9rem;
+  font-size: var(--lx-fs-base);
 
   select,
   textarea {
@@ -85,12 +84,12 @@
     color: var(--lx-text);
     background: var(--lx-surface);
     border: 1px solid var(--lx-border);
-    border-radius: 4px;
+    border-radius: var(--lx-radius-sm);
   }
 
   textarea {
     font-family: ui-monospace, monospace;
-    font-size: 0.8rem;
+    font-size: var(--lx-fs-md);
     resize: vertical;
   }
 }

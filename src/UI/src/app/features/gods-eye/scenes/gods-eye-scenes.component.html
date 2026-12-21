@@ -39,7 +39,7 @@
     }
     <div class="scene-actions">
       <button
-        matButton
+        matButton="outlined"
         type="button"
         class="scene-more"
         [attr.aria-expanded]="expanded()"
@@ -60,7 +60,7 @@
         }
       </button>
       @if (scatterQuery(); as query) {
-        <a matButton routerLink="/analytics" [queryParams]="query" class="scene-scatter">
+        <a matButton="outlined" routerLink="/analytics" [queryParams]="query" class="scene-scatter">
           <lx-icon name="scatter_plot" matButtonIcon />
           <ng-container
             i18n="

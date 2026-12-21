@@ -1,5 +1,5 @@
 import { Map as MapLibreMap } from 'maplibre-gl';
-import { currentBounds, reportShown, roundedPosition } from './map-camera';
+import { currentBounds, frameIfUnplaced, reportShown, roundedPosition } from './map-camera';
 
 describe('map camera readings (wave A)', () => {
   it('reports the bounds as [west, south, east, north] rounded to 4 decimals', () => {
@@ -37,6 +37,20 @@ describe('map camera readings (wave A)', () => {
     on.get('moveend')!();
     expect(zooms).toEqual([4.7, 5.996]);
     expect(bounds.mock.calls).toEqual([[[20, 43, 29, 48]], [[20, 43, 29, 48]]]);
+  });
+
+  it('frames the country when its box arrives after the map, and never moves a camera already placed', () => {
+    const fitBounds = vi.fn();
+    const at = (lng: number, lat: number) =>
+      ({ getCenter: () => ({ lng, lat }), fitBounds }) as unknown as MapLibreMap;
+    frameIfUnplaced(at(0, 0), null);
+    frameIfUnplaced(at(25, 46), [20, 43, 30, 48]);
+    expect(fitBounds).not.toHaveBeenCalled();
+    frameIfUnplaced(at(0, -1e-14), [20, 43, 30, 48]);
+    expect(fitBounds).toHaveBeenCalledExactlyOnceWith([20, 43, 30, 48], {
+      padding: 24,
+      duration: 0,
+    });
   });
 
   it('rounds a pointer position to 5 decimals', () => {

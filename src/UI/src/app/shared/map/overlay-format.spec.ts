@@ -10,7 +10,7 @@ import {
   pointRadius,
   POINT_RADIUS,
 } from './overlay-format';
-import { CATEGORICAL, NATURE_GREENS, RATING, SEQUENTIAL_ORANGE } from '../../core/theme/palette';
+import { CATEGORICAL, NATURE_GREENS, RATING, SEQUENTIAL } from '../../core/theme/palette';
 
 describe('overlay formatting', () => {
   const overlay = testOverlay();
@@ -123,11 +123,7 @@ describe('overlay formatting', () => {
 
     const legend = overlayColors(grid, [grid]).categories;
 
-    expect(legend.map((c) => c.color)).toEqual([
-      SEQUENTIAL_ORANGE[0],
-      SEQUENTIAL_ORANGE[2],
-      SEQUENTIAL_ORANGE[4],
-    ]);
+    expect(legend.map((c) => c.color)).toEqual([SEQUENTIAL[0], SEQUENTIAL[3], SEQUENTIAL[6]]);
     expect(legend.every((c) => c.icon === undefined)).toBe(true);
   });
 

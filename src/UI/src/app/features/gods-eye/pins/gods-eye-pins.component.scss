@@ -9,7 +9,7 @@ h2 {
 }
 p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .rows {
   list-style: none;
@@ -29,9 +29,9 @@ p {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 6px 4px;
-  font-size: 12px;
+  gap: 6px;
+  padding: 8px 0;
+  font-size: var(--lx-fs-sm);
   cursor: pointer;
   &:focus-visible {
     outline: 2px solid var(--mat-sys-primary);
@@ -42,7 +42,7 @@ p {
   }
 }
 .name {
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -50,7 +50,7 @@ p {
   align-self: flex-start;
   padding: 0 8px;
   border: 1px solid var(--mat-sys-outline);
-  border-radius: 12px;
+  border-radius: 999px;
 }
 .remove {
   --mat-icon-button-state-layer-size: 32px;

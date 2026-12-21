@@ -11,7 +11,7 @@ import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-t
 
 /**
  * "Next to its neighbours" on the Overview (2026-12-09): the place and its neighbours on the value the map shows, as
- * published for the map's period, largest first; the place in the brand colours, each neighbour linking to its page.
+ * published for the map's period, largest first; the bars in the map's colours, the place in bold, each neighbour linking to its page.
  */
 @Component({
   selector: 'lx-place-neighbour-bars',
@@ -31,6 +31,8 @@ export class PlaceNeighbourBarsComponent {
   /** The place's row of the value shown: its indicator, unit and sources. */
   readonly view = input.required<RowView>();
   readonly period = input('');
+  /** A value's colour on the map, in the theme on screen. */
+  readonly color = input.required<(value: number) => string>();
 
   private readonly catalog = inject(CatalogStore);
   protected readonly sources = computed(() =>

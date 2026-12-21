@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
   background: var(--lx-surface);
@@ -49,7 +49,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 16px;
   color: inherit;
   text-decoration: none;
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
@@ -68,7 +68,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--lx-radius);
   color: var(--stat-tint, var(--lx-accent));
   background: color-mix(in srgb, var(--stat-tint, var(--lx-accent)) 12%, transparent);
 }
@@ -78,18 +78,18 @@
   min-width: 0;
 }
 .stat-value {
-  font-size: 24px;
+  font-size: var(--lx-fs-2xl);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.01em;
   .of {
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
     font-weight: 500;
     color: var(--lx-text-secondary);
   }
 }
 .stat-label {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .ring {
@@ -125,7 +125,7 @@
   .stat,
   .stat-link {
     gap: 8px;
-    padding: 10px;
+    padding: 12px;
   }
   .stat-icon,
   .ring {
@@ -133,9 +133,9 @@
     height: 34px;
   }
   .stat-icon {
-    border-radius: 10px;
+    border-radius: var(--lx-radius-md);
   }
   .stat-value {
-    font-size: 20px;
+    font-size: var(--lx-fs-xl);
   }
 }

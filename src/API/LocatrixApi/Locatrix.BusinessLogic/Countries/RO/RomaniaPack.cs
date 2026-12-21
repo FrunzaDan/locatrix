@@ -162,7 +162,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     ];
 
     /// <summary>
-    /// Relations wave (ADR-0090): the stand-outs fit on size and wealth only, as when the owner set |z| ≥ 2.5 (ADR-0087).
+    /// Relations wave (ADR-0090): the stand-outs fit on size and wealth only, as when the owner set the |z| threshold (ADR-0087).
     /// </summary>
     public IReadOnlySet<string> StandoutControlIds { get; } = new HashSet<string>(["size", "wealth"], StringComparer.Ordinal);
 

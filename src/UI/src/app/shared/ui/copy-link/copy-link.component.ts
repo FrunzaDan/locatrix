@@ -43,8 +43,8 @@ export const LINK_NOT_COPIED = $localize`:Screen-reader announcement when the br
   styleUrl: './copy-link.component.scss',
 })
 export class CopyLinkComponent {
-  /** `filled` over a map (God's Eye's floating buttons); `outlined` among a page's controls. */
-  readonly appearance = input<'outlined' | 'filled'>('outlined');
+  /** `text` in a toolbar (God's Eye's over the map); `outlined` among a page's controls. */
+  readonly appearance = input<'outlined' | 'text'>('outlined');
   /** Icon only, its words in a tooltip (on hover and focus), where a row of controls has no room for them. */
   readonly compact = input(false);
 

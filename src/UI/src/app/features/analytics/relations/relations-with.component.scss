@@ -19,19 +19,19 @@
   align-items: center;
   gap: 6px;
   margin: 4px 0 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 1px solid var(--lx-border);
   border-radius: 999px;
   background: var(--lx-surface);
   color: var(--lx-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   cursor: pointer;
   &[aria-pressed='true'] {
     border-color: var(--lx-accent);
@@ -41,7 +41,7 @@
 }
 .counts {
   margin: 8px 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .verdicts {
   display: flex;
@@ -55,7 +55,7 @@
   padding: 2px 8px;
   border: 1px solid var(--lx-border);
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   white-space: nowrap;
 }
 tr.copy .name {
@@ -72,7 +72,7 @@ tr.detail td {
   background: none;
   color: var(--lx-accent);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -89,13 +89,13 @@ tr.detail td {
   margin-top: 12px;
   summary {
     cursor: pointer;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
   caption {
     caption-side: top;
     padding: 6px 8px;
     text-align: start;
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
   }
 }
 .more {

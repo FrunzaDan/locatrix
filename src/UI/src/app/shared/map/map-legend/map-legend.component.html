@@ -15,7 +15,7 @@
           Under a map legend's cited target (ADR-0057), before the link to the act that sets
           it@@references.mapLegend.source"
         >Shown for comparison, from</ng-container
-      >
+      >&ngsp;
       <a [href]="cited.url" target="_blank" rel="noopener"
         >{{ cited.citation }}<lx-icon class="lx-nudge-out cite-icon" name="open_in_new" [size]="14"
       /></a>
@@ -47,11 +47,7 @@
           (focus)="enter(key, true)"
         >
           <span class="swatch" [style.background]="ink(c.color)"></span>
-          @if (c.from === c.to) {
-            <span>{{ format()(c.from) }}</span>
-          } @else {
-            <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
-          }
+          <span>{{ rangeOf(c) }}</span>
         </li>
       }
     </ul>
@@ -84,6 +80,9 @@
     }
   </ul>
 } @else {
+  @if (unit(); as u) {
+    <p class="unit">{{ u }}</p>
+  }
   <ul class="lx-stagger">
     @for (c of scale().classes; track $index) {
       @let key = classKey(c);
@@ -100,7 +99,7 @@
         @if (c.label !== undefined) {
           <span>{{ c.label }}</span>
         } @else {
-          <span>{{ format()(c.from) }} – {{ format()(c.to) }}</span>
+          <span>{{ rangeOf(c) }}</span>
         }
       </li>
     }

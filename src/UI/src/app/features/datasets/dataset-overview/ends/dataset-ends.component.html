@@ -48,7 +48,7 @@
     }
     @if (r.share !== null) {
       <span class="bar" aria-hidden="true"
-        ><span class="fill" [class]="r.tone?.cls ?? ''" [style.--w]="r.share"></span
+        ><span class="fill" [style.background]="r.color" [style.--w]="r.share"></span
       ></span>
     }
   </li>

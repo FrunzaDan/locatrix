@@ -189,7 +189,7 @@ public interface ICountryPack
     // relations wave (ADR-0090): the stand-outs' controls and the register ÷ census pair go below this line.
 
     /// <summary>
-    /// The ids of <see cref="LinkControls"/> the stand-outs fit on (ADR-0087: the owner's |z| ≥ 2.5 was set on size and
+    /// The ids of <see cref="LinkControls"/> the stand-outs fit on (ADR-0087: the owner's |z| threshold was set on size and
     /// wealth); null: every link control. A link control added later (age, ADR-0090) changes Links found, not Stand-outs.
     /// </summary>
     IReadOnlySet<string>? StandoutControlIds => null;

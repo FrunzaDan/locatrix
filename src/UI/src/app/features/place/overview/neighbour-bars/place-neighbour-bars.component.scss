@@ -3,10 +3,9 @@
 }
 h2 {
   margin: 0;
-  font-size: 16px;
 }
 .small {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .card-head {
   display: flex;
@@ -16,7 +15,7 @@ h2 {
   flex-wrap: wrap;
   margin-bottom: 4px;
 }
-// Next to its neighbours: horizontal bars, the place in the accent.
+// Next to its neighbours: horizontal bars in the map's colours, the place in bold.
 .bars {
   list-style: none;
   margin: 8px 0 12px;
@@ -29,9 +28,9 @@ h2 {
   min-height: 28px;
   display: grid;
   grid-template-columns: minmax(90px, 150px) 1fr auto;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
   animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
 }
@@ -54,7 +53,7 @@ a.bar-name {
 }
 .bar-track {
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--lx-radius-sm);
   background: var(--lx-track);
   overflow: hidden;
 }
@@ -62,7 +61,6 @@ a.bar-name {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--lx-text-secondary) 45%, transparent);
   transform-origin: left center;
   transition: transform var(--lx-motion-slow) var(--lx-ease-out);
   animation: lx-grow-x var(--lx-motion-slow) var(--lx-ease-out) backwards;
@@ -70,9 +68,6 @@ a.bar-name {
 .bar-row.me {
   .bar-name {
     font-weight: 700;
-  }
-  .bar-fill {
-    background: linear-gradient(90deg, var(--lx-brand-from), var(--lx-brand-to));
   }
 }
 .bar-value {

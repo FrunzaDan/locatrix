@@ -47,13 +47,49 @@
         <target>Toate</target>
       </segment>
     </unit>
+    <unit id="maps.bivariate.bothRated">
+      <notes>
+        <note category="description">Under the legend of a map of two indicators that both have a better side</note>
+      </notes>
+      <segment>
+        <source>Dark red: both are worse. Dark green: both are better. Orange or ochre: one is better, the other worse.</source>
+        <target>Roșu închis: mai rău la ambii indicatori. Verde închis: mai bine la ambii. Portocaliu sau ocru: mai bine la unul, mai rău la celălalt.</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.firstRated">
+      <notes>
+        <note category="description">Under the legend of a map of two indicators, only the first has a better side</note>
+      </notes>
+      <segment>
+        <source>Red to green: the first indicator, from worse to better. Darker: the second is higher.</source>
+        <target>De la roșu la verde: primul indicator, de la mai rău la mai bine. Mai închis: al doilea este mai ridicat.</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.secondRated">
+      <notes>
+        <note category="description">Under the legend of a map of two indicators, only the second has a better side</note>
+      </notes>
+      <segment>
+        <source>Red to green: the second indicator, from worse to better. Darker: the first is higher.</source>
+        <target>De la roșu la verde: al doilea indicator, de la mai rău la mai bine. Mai închis: primul este mai ridicat.</target>
+      </segment>
+    </unit>
+    <unit id="maps.bivariate.above">
+      <notes>
+        <note category="description">Under the legend of a map of two indicators, neither has a better side</note>
+      </notes>
+      <segment>
+        <source>Yellow to green: the first indicator, from low to high. Darker: the second is higher.</source>
+        <target>De la galben la verde: primul indicator, de la scăzut la ridicat. Mai închis: al doilea este mai ridicat.</target>
+      </segment>
+    </unit>
     <unit id="maps.bivariateLegend.gridName">
       <notes>
         <note category="description">Accessible name of the bivariate colour grid; x and y are indicator names</note>
       </notes>
       <segment>
-        <source>Colour grid: <ph id="0" equiv="x" disp="this.xLabel()"/> increases to the right, <ph id="1" equiv="y" disp="this.yLabel()"/> increases upwards; dark blue means both are high.</source>
-        <target>Grilă de culori: <ph id="0" equiv="x"/> crește spre dreapta, <ph id="1" equiv="y"/> crește în sus; albastrul închis înseamnă că ambele sunt mari.</target>
+        <source>Colour grid: <ph id="0" equiv="x" disp="this.xLabel()"/> increases to the right, <ph id="1" equiv="y" disp="this.yLabel()"/> increases upwards.</source>
+        <target>Grilă de culori: <ph id="0" equiv="x"/> crește spre dreapta, <ph id="1" equiv="y"/> crește în sus.</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.unavailable">

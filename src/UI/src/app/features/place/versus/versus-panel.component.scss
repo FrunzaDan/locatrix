@@ -4,7 +4,7 @@
 .versus {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .head {
   display: flex;
@@ -46,8 +46,8 @@
 .place {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 12px 16px;
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
   background: var(--lx-surface-muted);
@@ -73,7 +73,7 @@
     background: var(--lx-accent);
   }
   .b & {
-    border-radius: 6px;
+    border-radius: var(--lx-radius-sm);
     background: var(--lx-text);
   }
 }
@@ -86,7 +86,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  font-size: 18px;
+  font-size: var(--lx-fs-xl);
   font-weight: 700;
   color: var(--lx-text);
   text-decoration: none;
@@ -98,7 +98,7 @@
   }
 }
 .meta {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   a {
     display: inline-flex;
@@ -133,12 +133,12 @@
     min-height: 40px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
 }
 .values-head {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
 }
 .note {
   display: flex;

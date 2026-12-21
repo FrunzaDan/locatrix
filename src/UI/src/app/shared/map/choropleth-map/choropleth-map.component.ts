@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { Map as MapLibreMap } from 'maplibre-gl';
 import { IndicatorDirection } from '../../../interfaces/catalog';
 import { BasemapStyle } from '../basemap-style';
@@ -29,13 +30,20 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 import { BoundaryOverlay } from './boundary-overlay';
 import { FeatureLayers } from './feature-layers';
-import { currentView, fitBox, flyToView, reportShown } from './map-camera';
+import { currentView, fitBox, flyToView, frameIfUnplaced, reportShown } from './map-camera';
 import { mapImage, pulseRing } from './map-export';
 import { MapKeyboard } from './map-keyboard';
 import { PARENT_NAME } from '../../hover-card/parent-name';
 import { MapHoverLink, reportPointer } from './map-hover';
 import { drawingMode, MapSelection, mapPopup, registerPointer, unlessDrawing } from './map-pointer';
-import { addControls, applyFallbackTheme, createMap, fallbackStyle } from './map-setup';
+import {
+  addControls,
+  applyFallbackTheme,
+  createMap,
+  fallbackStyle,
+  keepSizeUntilDestroyed,
+  startFailure,
+} from './map-setup';
 import { followPartner } from './map-partner';
 import { HoverTrendOf, MapSpots } from './map-spots';
 import {
@@ -91,12 +99,13 @@ let nextMapId = 0;
 @Component({
   selector: 'lx-choropleth-map',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MapLegendComponent, IconComponent, MatIconButton],
+  imports: [MapLegendComponent, IconComponent, MatIconButton, MatTooltip],
   templateUrl: './choropleth-map.component.html',
   styleUrl: './choropleth-map.component.scss',
   host: {
     '[class.keyboard]': 'keyboardActive()',
     '[class.controls-bottom]': "controlsPosition() === 'bottom-right'",
+    '[class.docked]': 'legendDocked()',
   },
 })
 export class ChoroplethMapComponent implements ImageTarget {
@@ -134,6 +143,13 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly controlsPosition = input<'top-right' | 'bottom-right' | 'none'>('top-right');
   /** Set false when the page shows the legend elsewhere. */
   readonly showLegend = input(true);
+  /** Over the map instead of beside it: only for a map that fills the page, with room around the country. */
+  readonly floatingLegend = input(false);
+  protected readonly legendShown = computed(
+    () => this.showLegend() && this.scale().classes.length > 0,
+  );
+  /** The legend has room of its own, kept while the values load, so it hides no place and the country is framed once. */
+  protected readonly legendDocked = computed(() => this.showLegend() && !this.floatingLegend());
   /** The level's plural in a sentence ("counties"): the legend then ends with the values' distribution strip. */
   readonly legendPlaces = input('');
   /** The selected place's name for the legend's strip. */
@@ -233,10 +249,7 @@ export class ChoroplethMapComponent implements ImageTarget {
   private readonly keysControl = viewChild<ElementRef<HTMLElement>>('keysControl');
   private readonly resetControl = viewChild<ElementRef<HTMLElement>>('resetControl');
   private readonly injector = inject(Injector);
-  /**
-   * The theme drawn (D12): every colour goes on the map through {@link themedColor}, so scales built in light colours
-   * show their dark counterparts; a switch re-colours the layers in place, keeping the view.
-   */
+  /** The theme drawn (D12): every colour goes on the map through {@link themedColor}; a switch re-colours in place. */
   private readonly theme = inject(COLOR_THEME);
   private drawnTheme?: ColorTheme;
   /** The last thing the map said to screen readers (a polite live region). */
@@ -334,12 +347,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           cooperative: this.cooperativeGestures(),
         });
       } catch (error) {
-        const webgl = error instanceof Error && /webgl/i.test(error.message);
-        this.unavailable.set(
-          webgl
-            ? $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.noWebgl:It requires WebGL2, which is unavailable or disabled.`
-            : $localize`:Why the map cannot start, followed by where the values are instead@@maps.choroplethMap.rendererFailed:The map renderer failed to start.`,
-        );
+        this.unavailable.set(startFailure(error));
         console.error('Choropleth map could not be created', error);
         return;
       }
@@ -377,13 +385,10 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.map = map;
       this.created.set(map);
 
-      const resizeObserver = new ResizeObserver(() => map.resize());
-      resizeObserver.observe(this.container().nativeElement);
-      destroyRef.onDestroy(() => {
-        resizeObserver.disconnect();
-        map.remove();
-      });
+      keepSizeUntilDestroyed(map, this.container().nativeElement, destroyRef);
     });
+
+    effect(() => frameIfUnplaced(this.created(), this.bbox()));
 
     // A place pointed at outside the map is outlined as if hovered, unless the pointer is on a place of the map.
     effect(() => this.hoverLink.follow(this.created(), this.hoverPlace()));
@@ -414,10 +419,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     effect(() => drawingMode(this.map, this.drawing()));
 
     // The canvas is the map's tab stop; its name follows the mapped indicator.
-    effect(() => {
-      const label = this.ariaLabel();
-      this.map?.getCanvas().setAttribute('aria-label', label);
-    });
+    effect(() => this.created()?.getCanvas().setAttribute('aria-label', this.ariaLabel()));
 
     // Say which place was selected (from the map, the keyboard, a table or the search), with its value and rank.
     effect(() => {

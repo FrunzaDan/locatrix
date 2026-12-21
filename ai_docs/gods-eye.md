@@ -9,6 +9,9 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
 
 ## How it works
 
+- Layout: fills the window under the top bar, 8 px margins (`#main-content:has(> lx-gods-eye-page)` in `styles.scss`).
+  Bottom edge = one 28 px bar: status strip left, MapLibre's credits right (one line, opens on hover or focus); every
+  panel stays 40 px above the bottom. `.open-panel` is the map's toolbar; map buttons are icons with tooltips.
 - All state in query params (`map-url-state.ts`), written once data loaded; `UrlWrites` ignores the router's echo of
   its own writes. A bad link part (e.g. an `otime=` year the overlay lacks) gives a link notice, never a silent fallback.
 - No fill by default: a link without `layer=` (or with an unknown one) shows the basemap only, on the basemap marked

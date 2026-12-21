@@ -6,7 +6,7 @@
 .lede {
   margin: 0 0 8px;
   max-width: 80ch;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .pickers {
   display: flex;
@@ -38,14 +38,14 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-status-warning-bg);
   color: var(--lx-status-warning);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .summary {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .partial {
   display: flex;
@@ -58,7 +58,7 @@
   display: inline-block;
   width: 120px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-track);
   &::after {
     content: '';
@@ -74,5 +74,5 @@
   top: 0;
   bottom: 0;
   background: var(--lx-accent);
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
 }

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
+import { rangeText } from '../../../../core/i18n/range-text';
 import { GeographyStore } from '../../../../core/stores/geography-store.service';
 import { placeLink } from '../../../../shared/url/app-links';
 import { PlaceValue, SpreadBin } from '../dataset-overview';
@@ -22,6 +23,8 @@ interface SpreadColumn {
   readonly label: string;
   readonly places: readonly PlaceValue[];
   readonly farOut: boolean;
+  /** The map's colour of the column's middle place; null for an empty column. */
+  readonly color: string | null;
   /** 0–1 of the tallest column. */
   readonly height: number;
 }
@@ -45,8 +48,12 @@ const LISTED = 60;
 export class DatasetSpreadComponent {
   readonly bins = input<readonly SpreadBin[]>([]);
   /** A categorical indicator's places per category (`categoryCounts`); null for a numeric one. */
-  readonly categories = input<readonly { label: string; ids: readonly string[] }[] | null>(null);
+  readonly categories = input<
+    readonly { label: string; ids: readonly string[]; code?: number }[] | null
+  >(null);
   readonly format = input.required<(value: number) => string>();
+  /** A value's (or a category's place's) colour on the map, in the theme on screen. */
+  readonly color = input.required<(value: number) => string>();
   /** "12 counties" in the build's language (`CatalogStore.levelCount`). */
   readonly countWords = input.required<(count: number) => string>();
   /** Accessible name of the row of columns. */
@@ -63,6 +70,7 @@ export class DatasetSpreadComponent {
           label: `${this.countWords()(c.ids.length)}: ${c.label}`,
           places: c.ids.map((id) => ({ id, value: NaN })),
           farOut: false,
+          color: c.code === undefined ? null : this.color()(c.code),
         }))
       : this.bins().map((b) => ({
           key: `b${b.index}`,
@@ -71,13 +79,16 @@ export class DatasetSpreadComponent {
               ? ''
               : b.low === b.high
                 ? this.format()(b.low)
-                : `${this.format()(b.low)} – ${this.format()(b.high ?? b.low)}`,
+                : rangeText(this.format()(b.low), this.format()(b.high ?? b.low)),
           label:
             b.low === undefined
               ? this.countWords()(0)
               : `${this.countWords()(b.places.length)}, ${this.rangeWords(b)}`,
           places: b.places,
           farOut: b.farOut,
+          color: b.places.length
+            ? this.color()(b.places[Math.floor(b.places.length / 2)].value)
+            : null,
         }));
     const tallest = Math.max(1, ...raw.map((c) => c.places.length));
     return raw.map((c) => ({ ...c, height: c.places.length / tallest }));

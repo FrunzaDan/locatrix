@@ -1,6 +1,6 @@
 :host {
   display: block;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .plot {

@@ -2,9 +2,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
   margin: 8px 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .label {
   color: var(--lx-text-secondary);

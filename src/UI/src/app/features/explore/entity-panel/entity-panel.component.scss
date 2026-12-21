@@ -7,7 +7,7 @@ header {
   align-items: flex-start;
 }
 .level {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--lx-text-secondary);
@@ -15,29 +15,28 @@ header {
 }
 h2 {
   margin: 2px 0 12px;
-  font-size: 20px;
 }
 .context {
   margin: -8px 0 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .place-link {
   display: inline-flex;
   gap: 4px;
   align-items: center;
   margin: -4px 0 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 h3 {
   margin: 20px 0 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
   font-weight: 600;
 }
 .value {
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: var(--lx-fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   // The value's details (ADR-0084), at the button's own size beside the big number.
   .details {
     margin-left: 8px;
@@ -60,16 +59,16 @@ h3 {
 }
 .band {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 /* Sensitivity note and money basis (ADR-0048, ADR-0046). */
 .trait-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .chip {
   margin-top: 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .suggest {
   display: flex;
@@ -77,5 +76,5 @@ h3 {
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }

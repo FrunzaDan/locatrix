@@ -208,7 +208,7 @@ export const TEST_STANDOUTS: StandoutsArtifact = {
   countryCode: 'XX',
   level: 'nuts3',
   controls: STANDOUT_CONTROLS,
-  minAbsZ: 2.5,
+  minAbsZ: 3,
   indicators: [
     {
       datasetId: 'xx-doctors',

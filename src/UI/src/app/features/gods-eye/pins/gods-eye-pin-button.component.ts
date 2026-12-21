@@ -46,7 +46,7 @@ import { PIN_LIMIT } from './pins';
     }
     .full {
       margin: 4px 0 0;
-      font-size: 12px;
+      font-size: var(--lx-fs-sm);
     }
   `,
 })

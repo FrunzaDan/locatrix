@@ -1,10 +1,10 @@
-import { CATEGORICAL, SEQUENTIAL_BLUE } from '../../../core/theme/palette';
+import { BELOW_YELLOWS, ratingColor } from '../../../core/theme/palette';
 import { ColorScale } from '../../../shared/colour/color-scale';
 
 /**
- * The colours of the Find places map (UX wave 7, ADR-0080): a place meeting every condition filled, one failing a
- * condition in the lightest step, one that cannot be told (a value missing) in the no-data grey. Nothing says better or
- * worse, so no rating colour.
+ * The colours of the Find places map (UX wave 7, ADR-0080): a place meeting every condition green, one failing a
+ * condition pale yellow, one that cannot be told (a value missing) in the no-data grey. Nothing says better or worse,
+ * so never red.
  */
 
 /** The value a place gets on the map: 1 meets all conditions, 0 fails one; a place that cannot be told has none. */
@@ -18,9 +18,9 @@ export function mapValues(outcomes: ReadonlyMap<string, boolean | null>): Map<st
   return values;
 }
 
-/** Light colours of the map: the match fill (categorical slot 1) and the others' (the blue ramp's lightest step). */
-export const MATCH_COLOR = CATEGORICAL[0];
-export const OTHER_COLOR = SEQUENTIAL_BLUE[0];
+/** Light colours of the map: the match fill and the others'. */
+export const MATCH_COLOR = ratingColor(0.6);
+export const OTHER_COLOR = BELOW_YELLOWS[1];
 
 /** A two-class scale for `lx-small-map` (`themedColor` gives both their dark counterparts). */
 export function matchScale(noData: string): ColorScale {

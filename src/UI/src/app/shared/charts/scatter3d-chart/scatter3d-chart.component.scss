@@ -11,20 +11,20 @@
   margin: 0;
   padding: 16px;
   border: 1px dashed var(--lx-border);
-  border-radius: 8px;
-  font-size: 13px;
+  border-radius: var(--lx-radius-md);
+  font-size: var(--lx-fs-md);
 }
 .hint {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .key {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 16px;
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }

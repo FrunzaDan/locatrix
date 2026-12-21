@@ -24,6 +24,8 @@ interface EndRow {
   /** 0–1 of the largest value listed, for the bar; null when a value is negative (no bar then). */
   readonly share: number | null;
   readonly tone: EndTone | null;
+  /** The bar's fill: the value's colour on the map. */
+  readonly color: string;
 }
 
 /**
@@ -46,6 +48,8 @@ export class DatasetEndsComponent {
   readonly total = input.required<number>();
   readonly format = input.required<(value: number) => string>();
   readonly tone = input<(value: number) => EndTone | null>(() => null);
+  /** A value's colour on the map, in the theme on screen. */
+  readonly color = input.required<(value: number) => string>();
 
   private readonly geography = inject(GeographyStore);
 
@@ -69,6 +73,7 @@ export class DatasetEndsComponent {
       value: this.format()(p.value),
       share: this.anyNegative() || largest === 0 ? null : p.value / largest,
       tone: this.tone()(p.value),
+      color: this.color()(p.value),
     };
   }
 

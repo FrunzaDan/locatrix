@@ -57,7 +57,11 @@
                 </div>
                 @if (m.meter !== null) {
                   <div class="meter" aria-hidden="true">
-                    <span class="meter-fill" [style.transform]="'scaleX(' + m.meter + ')'"></span>
+                    <span
+                      class="meter-fill"
+                      [class]="m.comparison?.tone ?? ''"
+                      [style.transform]="'scaleX(' + m.meter + ')'"
+                    ></span>
                   </div>
                 }
                 @if (m.comparison; as c) {

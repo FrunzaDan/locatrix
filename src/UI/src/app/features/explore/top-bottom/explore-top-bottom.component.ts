@@ -51,6 +51,8 @@ export class ExploreTopBottomComponent {
   readonly rankOrder = input<'best' | 'highest'>('highest');
   /** Prints a value with its unit. */
   readonly format = input.required<(v: number) => string>();
+  /** A value's colour on the map, in the theme on screen. */
+  readonly color = input.required<(v: number) => string>();
   /** The places' noun, plural ("Counties"). */
   readonly placesNoun = input('');
   /** The place under the map's pointer: its bar is lit (idea 3). */

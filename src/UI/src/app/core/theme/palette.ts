@@ -1,8 +1,11 @@
 /**
  * Data-visualisation palette, light and dark (D12). Values come from the validated reference palette of the dataviz
- * method: categorical slots in fixed order (adjacent pairs pass CVD checks), single-hue sequential blue ramp,
- * and chart chrome inks; plus the rating scale (dark red worst → yellow neutral → dark green best) for every colour
+ * method: categorical slots in fixed order (adjacent pairs pass CVD checks) and chart chrome inks; plus the rating scale (dark red worst → yellow neutral → dark green best) for every colour
  * that says better or worse, and grey for no data. Change colours here only, and re-run the palette validator when doing so.
+ *
+ * The standard (ADR-0095, held by `colour-standard.spec.ts`): a colour that stands for a VALUE is on the red → orange →
+ * yellow → green scale and nowhere else; the categorical slots, violet and nature greens only tell THINGS apart. A new
+ * colour here must be sorted into one of the two in that spec.
  *
  * Dark mode is selected, not flipped: each dark set is the light one with the steps that fall below 3:1 on the dark
  * chart surface ({@link CHART_INK_DARK}.surface, #191919) lifted in OKLCH lightness (hue kept, order kept, each arm
@@ -41,51 +44,11 @@ export const CATEGORICAL_DARK = [
   '#eb6263',
 ] as const;
 
-/** Sequential blue ramp, light → dark (steps 100…700), for choropleth magnitude classes. */
-export const SEQUENTIAL_BLUE = [
-  '#cce3fd',
-  '#9dc8f7',
-  '#6aabf1',
-  '#338ced',
-  '#2370cd',
-  '#1757ac',
-  '#0e3d7e',
-] as const;
-
-/**
- * Sequential orange ramp, light → dark, for values of map overlay points: a second hue so points stay apart from a
- * blue choropleth beneath. One hue, monotone lightness, light end at 2.02:1 on white (dataviz validator, ordinal).
- */
-export const SEQUENTIAL_ORANGE = ['#f9a26c', '#f47230', '#d65a1c', '#a84313', '#73300f'] as const;
-
-/**
- * {@link SEQUENTIAL_BLUE} on the dark surface: the light end kept, the rest lifted so the darkest step clears 3.2:1 on
- * #191919 (adjacent ΔE 5.8–7.6, lightness still falling step by step).
- */
-export const SEQUENTIAL_BLUE_DARK = [
-  '#cce3fd',
-  '#a7d0fd',
-  '#81bcfc',
-  '#59a6ff',
-  '#4590f0',
-  '#3f7ed6',
-  '#3b6aaf',
-] as const;
-
-/** {@link SEQUENTIAL_ORANGE} on the dark surface, lifted the same way (darkest step 3.26:1 on #191919). */
-export const SEQUENTIAL_ORANGE_DARK = [
-  '#f9a26c',
-  '#fc7f44',
-  '#eb6d34',
-  '#c96136',
-  '#9f5738',
-] as const;
-
 /**
  * Sequential violet ramp, light → dark, for sensitive indicators (ADR-0048: census identity, turnout, justice counts):
- * magnitude only, in a hue that is neither the rating scale's red/yellow/green nor the blue of other magnitudes, so a
+ * magnitude only, in a hue that is neither the rating scale's red/yellow/green nor another data colour, so a
  * dark place never reads as better or worse. One hue (OKLCH h 305), lightness 0.93 → 0.36 in even steps (dataviz
- * validator, ordinal: monotone, adjacent ΔL ≥ 0.06); like {@link SEQUENTIAL_BLUE} its lightest step recedes towards
+ * validator, ordinal: monotone, adjacent ΔL ≥ 0.06); its lightest step recedes towards
  * the surface (1.24:1 on white) and the darkest is 11.6:1.
  */
 export const SEQUENTIAL_NEUTRAL = [
@@ -275,11 +238,19 @@ export function ratingArm(
   );
 }
 
+/**
+ * Low → high for a plain magnitude without a reference (classes of an overlay: inhabitants of a grid cell): yellow
+ * (low) to dark green (high), steps of the rating scale's better side, lightness falling. The site has no blue or
+ * orange ramp (owner, 2026-12-21).
+ */
+export const SEQUENTIAL = [10, 11, 12, 14, 16, 18, 20].map((i) => RATING[i]);
+
 /** The neutral yellow: a value equal to (about the same as) its reference. */
 export const RATING_SAME = RATING[RATING_NEUTRAL];
 
 /**
- * Below a reference without a better side (both themes: the deepest ochre is still 4.0:1 on #191919) ; an indicator with no direction, owner 2026-12-03): yellow shades, nearest
+ * Below a reference without a better side (an indicator with no direction, owner 2026-12-03; both themes: the deepest
+ * ochre is still 4.0:1 on #191919): yellow shades, nearest
  * the reference first, deepening to ochre at the minimum. No red: a lower value is not a worse one. Above such a
  * reference takes the rating scale's greens ({@link aboveArm}).
  */
@@ -328,38 +299,51 @@ export const NATURE_GREENS = ['#94c761', '#3d9444', '#1a8a6e', '#195c28'] as con
 export const NATURE_GREENS_DARK = ['#9dd06a', '#57ad5c', '#1a8a6e', '#43834d'] as const;
 
 /**
- * Bivariate 3 × 3 grid (Joshua Stevens' blue–pink scheme), indexed `y * 3 + x`: x grows left → right (teal),
- * y grows bottom → top (pink), both high = dark blue. Two light ramps keep the cells apart for most colour-vision
- * types; the legend and tooltips always give both values as text. This is the light theme; the dark one is
- * {@link BIVARIATE_DARK}.
+ * The grids of a two-indicator (3 × 3) map, in the app's one scheme (owner 2026-12-21: no pink, blue or teal). Indexed
+ * `depth * 3 + hue`: one indicator gives the hue, the other makes it darker. `bivariateColors` picks the grid and
+ * turns it to the indicators' directions.
+ *
+ * Without a better side: yellow (low) → lime → green (high), as {@link aboveArm}; never red.
  */
-export const BIVARIATE = [
-  '#e8e8e8',
-  '#ace4e4',
-  '#5ac8c8',
-  '#dfb0d6',
-  '#a5add3',
-  '#5698b9',
-  '#be64ac',
-  '#8c62aa',
-  '#3b4994',
+export const BIVARIATE_ABOVE = [
+  '#f6e696',
+  '#c9dc7c',
+  '#8ccf86',
+  '#f1cf3c',
+  '#9bb53c',
+  '#3d9444',
+  '#ab850f',
+  '#667a1f',
+  '#0c4a1f',
+] as const;
+
+/** One indicator has a better side and gives the hue: red (worse) → yellow → green (better); the other the depth. */
+export const BIVARIATE_RATED = [
+  '#ec5a4f',
+  '#f6e696',
+  '#94c761',
+  '#c0151f',
+  '#f1cf3c',
+  '#3d9444',
+  '#67000d',
+  '#ab850f',
+  '#0c4a1f',
 ] as const;
 
 /**
- * {@link BIVARIATE} on the dark surface: the same grid, only the "both high" cell lifted (#3b4994 was 2.15:1 on
- * #191919, now 3.18:1; every other cell was already ≥ 3.7:1). It stays the darkest cell, so lightness still falls
- * along both axes by at least 0.04 OKLCH per step.
+ * Both indicators have a better side, indexed `second * 3 + first` from worse to better: both worse dark red, both
+ * better dark green, the middle yellow; one better and the other worse is ochre (first better) or orange.
  */
-export const BIVARIATE_DARK = [
-  '#e8e8e8',
-  '#ace4e4',
-  '#5ac8c8',
-  '#dfb0d6',
-  '#a5add3',
-  '#5698b9',
-  '#be64ac',
-  '#8c62aa',
-  '#5063b5',
+export const BIVARIATE_BOTH_RATED = [
+  '#67000d',
+  '#dd4740',
+  '#ab850f',
+  '#c0151f',
+  '#f4d03f',
+  '#4aa84e',
+  '#f58b2e',
+  '#94c761',
+  '#0c4a1f',
 ] as const;
 
 /**
@@ -414,20 +398,6 @@ export function categoricalColor(index: number, theme: ColorTheme = 'light'): st
   return slots[Math.min(Math.max(Math.floor(index), 0), slots.length - 1)];
 }
 
-/** A sequential ramp of a theme, light → dark (lifted on the dark surface). */
-export function sequentialRamp(
-  hue: 'blue' | 'orange' | 'neutral',
-  theme: ColorTheme = 'light',
-): readonly string[] {
-  if (hue === 'neutral') {
-    return theme === 'dark' ? SEQUENTIAL_NEUTRAL_DARK : SEQUENTIAL_NEUTRAL;
-  }
-  if (hue === 'orange') {
-    return theme === 'dark' ? SEQUENTIAL_ORANGE_DARK : SEQUENTIAL_ORANGE;
-  }
-  return theme === 'dark' ? SEQUENTIAL_BLUE_DARK : SEQUENTIAL_BLUE;
-}
-
 /**
  * Map chrome: the background without a basemap, the line between filled places (the surface colour, so places sit
  * apart), the outline of places without a fill, and the hatching of coverage gaps.
@@ -473,11 +443,8 @@ const DARK_OF: ReadonlyMap<string, string> = (() => {
       }
     });
   add(RATING, RATING_DARK);
-  add(SEQUENTIAL_BLUE, SEQUENTIAL_BLUE_DARK);
-  add(SEQUENTIAL_ORANGE, SEQUENTIAL_ORANGE_DARK);
   add(NATURE_GREENS, NATURE_GREENS_DARK);
   add(SEQUENTIAL_NEUTRAL, SEQUENTIAL_NEUTRAL_DARK);
-  add(BIVARIATE, BIVARIATE_DARK);
   add(CATEGORICAL, CATEGORICAL_DARK);
   add([CATEGORY_OTHER], [CATEGORY_OTHER_DARK]);
   add([...OWN_COLOR_DARK.keys()], [...OWN_COLOR_DARK.values()]);

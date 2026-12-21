@@ -20,6 +20,7 @@ import {
 } from '../../colour/color-scale';
 import { LegendEntry, legendEntryOf } from '../map-motion';
 import { IconComponent } from '../../ui/icon/icon.component';
+import { longSharedUnit, rangeText, withoutUnit } from '../../../core/i18n/range-text';
 import { upperFirst } from '../../analytics/coverage-gaps';
 import { IconName } from '../../../core/config/icons.constants';
 import { IndicatorDirection } from '../../../interfaces/catalog';
@@ -206,6 +207,18 @@ export class MapLegendComponent {
     return c.label !== undefined
       ? { kind: 'class', index, from: c.from, to: c.to, label: c.label }
       : { kind: 'class', index, from: c.from, to: c.to };
+  }
+
+  /** A long unit the classes share: said once (the reference line, or a line of its own), not on every row. */
+  protected readonly unit = computed(() => {
+    const format = this.format();
+    const ranges = this.scale().classes.filter((c) => c.label === undefined);
+    return longSharedUnit(ranges.flatMap((c) => [format(c.from), format(c.to)]));
+  });
+
+  protected rangeOf(c: ColorClass): string {
+    const [from, to] = [c.from, c.to].map((v) => withoutUnit(this.format()(v), this.unit()));
+    return rangeText(from, to);
   }
 
   protected ink(color: string): string {

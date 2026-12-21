@@ -27,13 +27,13 @@
 .letter {
   width: 36px;
   height: 36px;
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
 }
 .tag {
   width: 20px;
   height: 20px;
   margin-inline-end: 4px;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   vertical-align: middle;
 }
 .who {
@@ -44,7 +44,7 @@
   min-width: 0;
 }
 .name {
-  font-size: 17px;
+  font-size: var(--lx-fs-lg);
   font-weight: 700;
   color: var(--lx-text);
   text-decoration: none;
@@ -56,13 +56,13 @@
   }
 }
 .meta {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   a {
     color: inherit;
   }
 }
 .failed {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-danger-text);
 }
 .remove {
@@ -76,7 +76,7 @@
 }
 .hint {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .tools {
   display: flex;
@@ -99,7 +99,7 @@
     min-height: 36px;
     padding: 6px 12px;
     border: 1px solid var(--lx-border);
-    border-radius: 10px;
+    border-radius: var(--lx-radius-md);
     font: inherit;
     color: var(--lx-text);
     background: var(--lx-surface);
@@ -117,7 +117,7 @@
 .summary {
   flex-basis: 100%;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .category {
   display: flex;
@@ -127,7 +127,7 @@
 }
 .cat-head {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--lx-fs-lg);
   button {
     display: flex;
     align-items: center;
@@ -144,7 +144,7 @@
     &:focus-visible {
       outline: 2px solid var(--lx-accent);
       outline-offset: 2px;
-      border-radius: 6px;
+      border-radius: var(--lx-radius-sm);
     }
   }
   .chevron {
@@ -156,13 +156,13 @@
   }
 }
 .cat-count {
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   font-weight: 500;
 }
 .cat-best,
 .cat-note {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .body {
   display: flex;
@@ -179,7 +179,7 @@
   margin-bottom: 6px;
   h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
     a {
       color: var(--lx-text);
       &:hover,
@@ -195,7 +195,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   table-layout: fixed;
   min-width: 560px;
 }
@@ -207,7 +207,7 @@ td {
   vertical-align: top;
 }
 thead th {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-text-secondary);
   overflow-wrap: anywhere;
@@ -245,7 +245,7 @@ tbody th {
 .note {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 400;
   color: var(--lx-text-secondary);
 }
@@ -257,11 +257,11 @@ td {
   .period,
   .rank {
     display: block;
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
     color: var(--lx-text-secondary);
   }
   .none {
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
   }
   &.best {
     background: var(--lx-status-good-bg);
@@ -272,7 +272,7 @@ td {
   align-items: center;
   gap: 4px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-status-good);
 }

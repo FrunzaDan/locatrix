@@ -19,13 +19,13 @@
   margin: 0;
   padding: 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
 }
 .control legend {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 4px;
+  padding: 0 8px;
   font-weight: 600;
 }
 .toggle {
@@ -34,7 +34,7 @@
 }
 .hint {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .stat-chips {
   display: flex;
@@ -46,17 +46,17 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
   background: var(--lx-surface);
 }
 .chip-label {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
 .chip-value {
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
   font-weight: 600;
 }
 .controls-used {
@@ -64,7 +64,7 @@
   flex-wrap: wrap;
   gap: 6px 12px;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   margin-bottom: 10px;
 }
 .control-chip {
@@ -79,7 +79,7 @@
   gap: 6px;
   align-items: flex-start;
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
 }
 .map-block {
@@ -98,7 +98,7 @@
   display: block;
   height: 420px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
   overflow: hidden;
 }
 .legend {
@@ -115,14 +115,14 @@
     display: flex;
     align-items: center;
     margin: 0 0 8px;
-    font-size: 15px;
+    font-size: var(--lx-fs-lg);
   }
 }
 .table-scroll {
   max-height: 420px;
   overflow: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .table-scroll.tall {
   max-height: 520px;
@@ -137,24 +137,25 @@ table {
 }
 th,
 td {
-  padding: 6px 10px;
+  padding: 6px 12px;
   height: 36px;
   border-bottom: 1px solid var(--lx-border);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--lx-surface);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-text-secondary);
   text-align: left;
 }
 th[scope='row'] {
-  font-weight: normal;
+  font-weight: 400;
   text-align: left;
+  white-space: nowrap; // the swatch, the name and its button stay on one line
 }
 th[scope='row'] a {
   display: inline-block;
@@ -174,7 +175,7 @@ td.num {
   width: 10px;
   height: 10px;
   margin-right: 6px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   border: 1px solid var(--lx-border);
   vertical-align: middle;
 }
@@ -186,7 +187,7 @@ td.num {
     gap: 6px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
 }
 .table-head {
@@ -197,7 +198,7 @@ td.num {
 .notes {
   margin: 12px 0 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.5;
 }
 .attribution {
@@ -213,7 +214,7 @@ td.num {
   margin-left: 6px;
   padding: 0;
   border: 1px solid var(--lx-border);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
   background: transparent;
   color: var(--lx-text-secondary);
   vertical-align: middle;

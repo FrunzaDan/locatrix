@@ -36,7 +36,14 @@
   grid-column: 1 / -1;
   grid-row: 2;
 }
-@media (max-width: 599px) {
+// Nine tabs: narrower sides, so the row holds as many as it can before it pages with arrows.
+.tabs ::ng-deep .mat-mdc-tab-header .mdc-tab {
+  padding-inline: 12px;
+}
+.tabs ::ng-deep .mat-mdc-tab-body-content {
+  overflow-x: clip;
+}
+@media (max-width: 1500px) {
   .tabs {
     grid-template-columns: minmax(0, 1fr);
   }

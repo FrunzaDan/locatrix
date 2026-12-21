@@ -35,7 +35,7 @@ $status-line: 24px;
   left: 8px;
   right: 8px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   background: var(--lx-track);
   overflow: hidden;
   animation: lx-fade-in var(--lx-motion-fast) var(--lx-ease-out) backwards;
@@ -91,7 +91,7 @@ $status-line: 24px;
 .status {
   min-height: $status-line;
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--lx-fs-md);
   line-height: 16px;
   padding-top: 8px;
   box-sizing: border-box;

@@ -69,8 +69,8 @@ export class ImageExportComponent {
   readonly footer = input<ImageFooter | null>(null);
   /** The file name without extension. */
   readonly fileName = input('image');
-  /** `filled` over a map (God's Eye's floating buttons); `outlined` among a page's controls. */
-  readonly appearance = input<'outlined' | 'filled'>('outlined');
+  /** `text` in a toolbar (God's Eye's over the map); `outlined` among a page's controls. */
+  readonly appearance = input<'outlined' | 'text'>('outlined');
   /** Icon only, its words in a tooltip, where a row of controls has no room for them. */
   readonly compact = input(false);
 

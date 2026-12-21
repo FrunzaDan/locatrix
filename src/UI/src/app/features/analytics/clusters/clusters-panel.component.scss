@@ -3,16 +3,16 @@
 }
 h3 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: var(--lx-fs-lg);
 }
 h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .intro {
   margin: 0 0 12px;
   max-width: 80ch;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .controls {
   display: grid;
@@ -28,13 +28,13 @@ h4 {
   margin: 0;
   padding: 12px;
   border: 1px solid var(--lx-border);
-  border-radius: 10px;
+  border-radius: var(--lx-radius-md);
 }
 .control legend {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 4px;
+  padding: 0 8px;
   font-weight: 600;
 }
 mat-button-toggle-group {
@@ -47,7 +47,7 @@ mat-button-toggle-group {
 }
 .hint {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .stats {
   display: grid;
@@ -58,7 +58,7 @@ mat-button-toggle-group {
 .notes {
   margin: 0 0 16px;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.5;
 }
 .views {
@@ -87,7 +87,7 @@ mat-button-toggle-group {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px 12px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .quadrant.tr,
 .quadrant.br {
@@ -102,10 +102,10 @@ mat-button-toggle-group {
   gap: 6px;
   cursor: pointer;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
   font-weight: 600;
   color: var(--lx-accent);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
 }
 .table-details > summary::-webkit-details-marker {
   display: none;
@@ -129,7 +129,7 @@ mat-button-toggle-group {
   max-height: 420px;
   overflow: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .table-scroll:focus-visible {
   outline: 2px solid var(--lx-accent);
@@ -143,20 +143,20 @@ td {
   padding: 6px 12px;
   height: 36px;
   border-bottom: 1px solid var(--lx-border);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 thead th {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--lx-surface);
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   color: var(--lx-text-secondary);
   text-align: left;
 }
 th[scope='row'] {
-  font-weight: normal;
+  font-weight: 400;
   text-align: left;
 }
 th[scope='row'] a {
@@ -174,7 +174,7 @@ thead th.num {
 }
 .credits {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

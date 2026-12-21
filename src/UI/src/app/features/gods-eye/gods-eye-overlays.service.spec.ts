@@ -12,7 +12,7 @@ import { openGodsEye } from '../../testing/gods-eye-page';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { OTHER_COLOR } from '../../shared/map/overlay-format';
-import { SEQUENTIAL_ORANGE } from '../../core/theme/palette';
+import { SEQUENTIAL } from '../../core/theme/palette';
 
 // God's Eye overlays (GodsEyeOverlays, the overlay list): switches, legends, years, downloads, tiles, the card.
 
@@ -482,7 +482,7 @@ describe("God's Eye overlays", () => {
     expect(layer?.solid).toBe(true);
     expect(layer?.color).toEqual({
       property: 'kind',
-      colors: { sparse: SEQUENTIAL_ORANGE[0], dense: SEQUENTIAL_ORANGE[4] },
+      colors: { sparse: SEQUENTIAL[0], dense: SEQUENTIAL[SEQUENTIAL.length - 1] },
       fallback: OTHER_COLOR,
     });
     expect(panel(el).textContent).toContain('5,000 or more inhabitants per km²');

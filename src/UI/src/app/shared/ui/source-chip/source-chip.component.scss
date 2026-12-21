@@ -2,7 +2,7 @@
 :host {
   display: inline-block;
   max-width: 100%;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.5;
   color: var(--lx-text-secondary);
   transition: color var(--lx-motion-press) linear;
@@ -38,7 +38,7 @@ a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 2px;
-  border-radius: 3px;
+  border-radius: var(--lx-radius-xs);
   transition:
     color var(--lx-motion-press) linear,
     text-decoration-color var(--lx-motion-press) linear,

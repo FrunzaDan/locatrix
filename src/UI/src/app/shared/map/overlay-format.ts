@@ -4,7 +4,7 @@ import {
   CHART_INK,
   NATURE_GREENS,
   ratingArm,
-  SEQUENTIAL_ORANGE,
+  SEQUENTIAL,
 } from '../../core/theme/palette';
 import { formatUtcDate, formatValue } from '../../core/i18n/format';
 
@@ -113,13 +113,13 @@ export function overlayColors(
     };
   }
   if (categories.length > 0 && overlay.style.ordered) {
-    // Ordered classes (ADR-0022): light → dark on one neutral hue, spread over the ramp.
+    // Ordered classes (ADR-0022): yellow (low) → dark green (high), spread over the ramp.
     const last = Math.max(categories.length - 1, 1);
     return {
       single: null,
       categories: categories.map((c, i) => ({
         label: c.label,
-        color: SEQUENTIAL_ORANGE[Math.round((i / last) * (SEQUENTIAL_ORANGE.length - 1))],
+        color: SEQUENTIAL[Math.round((i / last) * (SEQUENTIAL.length - 1))],
       })),
     };
   }

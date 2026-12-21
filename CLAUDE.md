@@ -15,6 +15,10 @@ task needs.
 
 - Never show invented numbers. Every value comes from a cited source through the pipeline.
 - Never drop source problems silently. Report them in the build report.
+- One colour standard (ADR-0095): a colour that stands for a value is dark red → red → orange → yellow → green → dark
+  green (no better side: yellow low, green high, never red). No blue, teal, violet or pink ramps, no colour codes outside
+  `palette.ts`. Sizes, corners and shadows only from the `--lx-*` tokens. If `colour-standard.spec.ts` or
+  `design-scale.spec.ts` fails, fix the design; never widen their lists without the owner.
 - No hard-coded country or geography in the web app. Use `APP_CONFIG` and the catalog.
 - Backend is .NET 10 only (no Python). It is a modular monolith.
 - Check the licence of every new dependency and data source before adding it.

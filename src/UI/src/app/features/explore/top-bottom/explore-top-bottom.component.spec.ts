@@ -21,6 +21,7 @@ async function render(values: readonly number[]) {
   fixture.componentRef.setInput('period', '2020');
   fixture.componentRef.setInput('rankingKey', 'pop|nuts3|');
   fixture.componentRef.setInput('format', (v: number) => `${v} people`);
+  fixture.componentRef.setInput('color', (v: number) => (v > 1 ? 'rgb(1, 2, 3)' : 'rgb(4, 5, 6)'));
   fixture.componentRef.setInput('placesNoun', 'counties');
   await fixture.whenStable();
   const el = fixture.nativeElement as HTMLElement;
@@ -38,6 +39,9 @@ describe('ExploreTopBottomComponent', () => {
     expect(first.textContent?.trim()).toBe('Place 11');
     expect(first.getAttribute('href')).toBe('/places/XX11');
     expect(text()).toContain('12 counties ranked, 2020');
+    const fills = [...el.querySelectorAll<HTMLElement>('.fill')].map((f) => f.style.background);
+    expect(fills[0]).toBe('rgb(1, 2, 3)'); // the map's colour of its value, never the no-data grey
+    expect(fills[fills.length - 1]).toBe('rgb(4, 5, 6)');
     expect(text()).toContain('Highest');
     expect(text()).toContain('12 people');
   });

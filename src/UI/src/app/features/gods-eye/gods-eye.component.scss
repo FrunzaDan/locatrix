@@ -1,8 +1,10 @@
 :host {
   display: block;
-  // The map fills the content area below the top bar (56 px) minus the shell's content padding.
-  height: calc(100dvh - 132px);
-  min-height: 520px;
+  // The map fills the window below the top bar (56 px) and the page's thin margins (8 px, styles.scss).
+  height: calc(100dvh - 72px);
+  min-height: 480px;
+  // The map's own legend stays above the status bar, as every panel does.
+  --lx-map-legend-bottom: 40px;
 }
 
 .stage {
@@ -25,12 +27,11 @@
   position: absolute;
   z-index: 2;
   overflow: auto;
-  padding: 14px 16px;
+  padding: 12px 16px;
   background: var(--lx-panel-solid);
-  border-radius: 12px;
-  box-shadow:
-    0 1px 3px var(--lx-shadow),
-    0 4px 16px rgba(11, 11, 11, 0.08);
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  box-shadow: var(--lx-shadow-md);
 }
 
 .layers {
@@ -58,19 +59,11 @@
   }
   h1 {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--lx-fs-xl);
   }
   header p {
     margin: 4px 0 0;
-    font-size: 13px;
-  }
-  h2 {
-    margin: 10px 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--lx-text-secondary);
+    font-size: var(--lx-fs-md);
   }
   mat-form-field {
     width: 100%;
@@ -89,7 +82,7 @@
     flex: 1;
   }
   .slider-label {
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
     color: var(--lx-text-secondary);
   }
   mat-slider {
@@ -97,7 +90,7 @@
   }
   .hint {
     margin: 6px 0 10px;
-    font-size: 12px;
+    font-size: var(--lx-fs-sm);
   }
   footer {
     margin-top: 12px;
@@ -112,10 +105,11 @@
   left: 12px;
   bottom: 40px;
   max-width: 320px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--lx-panel);
-  box-shadow: 0 1px 3px var(--lx-shadow);
+  padding: 8px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-panel-solid);
+  box-shadow: var(--lx-shadow-sm);
 }
 
 .open-panel {
@@ -124,23 +118,28 @@
   top: 12px;
   left: 12px;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-panel-solid);
+  box-shadow: var(--lx-shadow-sm);
 }
 
 // Under the buttons, clear of the zoom controls; empty (nothing to zoom in for) it takes no room.
 .zoom-note {
   position: absolute;
   z-index: 1;
-  top: 56px;
+  top: 64px;
   left: 12px;
   max-width: calc(100% - 150px);
   margin: 0;
   color: var(--lx-text);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   &:not(:empty) {
-    padding: 6px 10px;
-    border-radius: 8px;
+    padding: 6px 12px;
+    border-radius: var(--lx-radius-md);
     background: var(--lx-panel);
   }
 }
@@ -172,15 +171,17 @@
   }
   h2 {
     margin: 0;
-    font-size: 18px;
+    // Focused when the panel opens: the ring keeps clear of the words.
+    outline-offset: 4px;
+    border-radius: var(--lx-radius-sm);
   }
   h3 {
     margin: 18px 0 6px;
-    font-size: 14px;
+    font-size: var(--lx-fs-base);
   }
   p {
     margin: 4px 0 10px;
-    font-size: 13px;
+    font-size: var(--lx-fs-md);
   }
 }
 
@@ -196,33 +197,55 @@
 }
 
 @media (max-width: 960px) {
+  // The timeline takes the row above the status bar: the legends sit over it, and scroll when they are long.
   :host {
-    height: calc(100dvh - 116px);
+    --lx-map-legend-bottom: 88px;
+  }
+  .floating-legend {
+    left: 8px;
+    bottom: 88px;
+    max-height: 45%;
+    overflow-y: auto;
   }
   // The dossier sheet takes the width: the legend and the timeline would peek out around or sit under it.
   .floating-legend:has(~ .dossier),
   .dossier ~ lx-gods-eye-timeline {
     display: none;
   }
-  // The map's buttons scroll sideways instead of running off the map; a fade on the right hints at the rest.
+  // All four of the map's buttons fit beside the zoom buttons: the link and the image are their icon alone (the label
+  // stays their name).
   .open-panel {
-    // Stops short of the zoom buttons.
-    right: 56px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     > * {
       flex: none;
     }
+    lx-copy-link,
+    lx-image-export {
+      ::ng-deep button {
+        min-width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      ::ng-deep button lx-icon {
+        margin: 0;
+      }
+      ::ng-deep .mdc-button__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
   }
+  // Beside the map's buttons, which would cover the panels' close button.
   .table-panel {
     left: 8px;
-    right: 8px;
+    right: var(--lx-map-controls-right, 56px);
     width: auto;
   }
   .layers {
     left: 8px;
-    right: 8px;
+    right: var(--lx-map-controls-right, 56px);
     width: auto;
     max-height: 60%;
   }
@@ -250,7 +273,7 @@
   flex-direction: column;
   gap: 4px;
   margin: 4px 0 8px;
-  font-size: 0.8125rem;
+  font-size: var(--lx-fs-md);
 }
 /* A feature's card grows from the side of the map where its point is. */
 .feature-card {

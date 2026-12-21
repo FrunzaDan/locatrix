@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: 4px;
   margin: 2px 0 8px 46px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 p {
   margin: 0;
@@ -19,7 +19,7 @@ p {
   align-self: flex-start;
   padding: 2px 8px;
   border: 1px solid var(--mat-sys-outline);
-  border-radius: 12px;
+  border-radius: 999px;
 }
 .failed {
   display: flex;

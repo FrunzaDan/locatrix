@@ -9,7 +9,7 @@
   background: var(--lx-skeleton);
 
   @media (max-width: 599.98px) {
-    height: 320px;
+    height: 460px; // the legend sits under the map
   }
 }
 

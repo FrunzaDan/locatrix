@@ -16,7 +16,7 @@
   <p class="lx-card-subtitle">
     <a [routerLink]="view().indicatorLink.commands" [fragment]="view().indicatorLink.fragment">{{
       view().row.indicator.name
-    }}</a>
+    }}</a>&ngsp;
     <span
       i18n="
         After the indicator's name above the neighbours bar chart: what changes
@@ -41,7 +41,11 @@
           >
         }
         <span class="bar-track" aria-hidden="true">
-          <span class="bar-fill" [style.transform]="'scaleX(' + b.share + ')'"></span>
+          <span
+            class="bar-fill"
+            [style.transform]="'scaleX(' + b.share + ')'"
+            [style.background]="color()(b.value)"
+          ></span>
         </span>
         <span class="bar-value lx-num">{{ format(b.value) }}</span>
       </li>

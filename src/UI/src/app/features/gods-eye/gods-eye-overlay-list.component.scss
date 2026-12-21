@@ -18,7 +18,7 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--lx-text-secondary);
@@ -44,7 +44,7 @@
   flex-direction: column;
   gap: 4px;
   margin: 0 0 6px 46px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 /* The kind of data and the geometry, next to an overlay's name (decoration: the name and counts say it in words). */
 .overlay-name {
@@ -61,10 +61,18 @@
   color: var(--lx-text-secondary);
   opacity: 0.8;
 }
+/* The name, and under it what is drawn and its size: beside the name, a long size made the panel scroll sideways. */
+.overlay-words {
+  min-width: 0;
+}
+.overlay-facts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 /* What switching a layer on downloads, after its pictures. */
 .overlay-size {
-  flex: none;
-  font-size: 11px;
+  font-size: var(--lx-fs-xs);
   font-variant-numeric: tabular-nums;
 }
 /* An overlay's details fold open and closed (height and fade; clipped only while folding, so focus rings show). */
@@ -86,7 +94,7 @@
   gap: 6px;
 }
 .overlay-download {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 /* Nothing of the layer is drawn yet: read before its legend. */
 .overlay-zoom {
@@ -129,7 +137,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   color: var(--lx-text);
 }
 .overlay-legend li {
@@ -141,7 +149,7 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
 }
 .swatch {
   flex: none;
@@ -165,7 +173,7 @@
 .swatch.area {
   width: 14px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
   opacity: 0.75;
 }
 /* A line overlay (ADR-0045): a short stroke, as the map draws it. */
@@ -173,7 +181,7 @@
   width: 16px;
   height: 3px;
   border: none;
-  border-radius: 2px;
+  border-radius: var(--lx-radius-xs);
 }
 
 /* The detail's height grows from nothing (and back): `interpolate-size` lets `height: auto` animate. */

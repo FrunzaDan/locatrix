@@ -3,19 +3,19 @@
 }
 .bubble-key {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .identity-key {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .size-key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 16px;
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }
 .size-item {
   display: inline-flex;
@@ -32,5 +32,5 @@
 }
 .groups {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
 }

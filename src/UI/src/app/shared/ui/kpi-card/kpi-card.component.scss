@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   background: var(--lx-surface);
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius);
@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text-secondary);
   font-weight: 500;
 }
@@ -44,14 +44,14 @@
   }
 }
 .value {
-  font-size: 30px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-size: var(--lx-fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--lx-text);
   line-height: 1.1;
   /* A value that carries its unit in words ("33.1 enterprises per 1,000 inhabitants") is smaller, not a tower. */
   :host(.long) & {
-    font-size: 20px;
+    font-size: var(--lx-fs-xl);
     line-height: 1.25;
   }
 }
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   color: var(--lx-text);
   font-weight: 500;
 }
@@ -69,7 +69,7 @@
   color: var(--lx-text-secondary);
 }
 .caption {
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
   line-height: 1.4;
 }

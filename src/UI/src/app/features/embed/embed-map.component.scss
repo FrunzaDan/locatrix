@@ -43,7 +43,7 @@
 .credits {
   flex: 0 0 auto;
   padding: 6px 12px 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.4;
   color: var(--lx-text-secondary);
   border-top: 1px solid var(--lx-border);

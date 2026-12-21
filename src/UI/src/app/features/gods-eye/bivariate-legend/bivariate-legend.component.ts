@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { formatNumber } from '../../../core/i18n/format';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
-import { BIVARIATE, themedColor } from '../../../core/theme/palette';
+import { themedColor } from '../../../core/theme/palette';
 
 const LOW = $localize`:Bivariate legend, the lowest class of a variable (low values)@@maps.bivariateLegend.low:Low`;
 const MIDDLE = $localize`:Bivariate legend, the middle class of a variable@@maps.bivariateLegend.middle:Middle`;
@@ -39,6 +39,9 @@ export class BivariateLegendComponent {
   readonly yLabel = input.required<string>();
   readonly xRanges = input.required<readonly (readonly [number, number])[]>();
   readonly yRanges = input.required<readonly (readonly [number, number])[]>();
+  /** The colour of each cell, `y * 3 + x` (`bivariateColors`), and what the colours say. */
+  readonly colors = input.required<readonly string[]>();
+  readonly colorText = input.required<string>();
   readonly count = input(0);
   readonly formatX = input<(value: number) => string>((v) => String(v));
   readonly formatY = input<(value: number) => string>((v) => String(v));
@@ -56,7 +59,7 @@ export class BivariateLegendComponent {
 
   protected readonly ariaLabel = computed(
     () =>
-      $localize`:Accessible name of the bivariate colour grid; x and y are indicator names@@maps.bivariateLegend.gridName:Colour grid: ${this.xLabel()}:x: increases to the right, ${this.yLabel()}:y: increases upwards; dark blue means both are high.`,
+      $localize`:Accessible name of the bivariate colour grid; x and y are indicator names@@maps.bivariateLegend.gridName:Colour grid: ${this.xLabel()}:x: increases to the right, ${this.yLabel()}:y: increases upwards.`,
   );
 
   /** Ties can leave fewer than three classes: label them by what they are. */
@@ -75,6 +78,6 @@ export class BivariateLegendComponent {
   }
 
   protected color(row: number, col: number): string {
-    return themedColor(BIVARIATE[row * 3 + col], this.colorTheme());
+    return themedColor(this.colors()[row * 3 + col], this.colorTheme());
   }
 }

@@ -291,7 +291,12 @@
         </section>
       }
       @if (neighbourBars().length > 0 && mapRow(); as m) {
-        <lx-place-neighbour-bars [bars]="neighbourBars()" [view]="m" [period]="neighbourPeriod()" />
+        <lx-place-neighbour-bars
+          [bars]="neighbourBars()"
+          [view]="m"
+          [period]="neighbourPeriod()"
+          [color]="mapColor()"
+        />
       }
     </div>
   }

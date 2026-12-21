@@ -2,6 +2,7 @@ import { computed, inject, Injectable, linkedSignal, signal } from '@angular/cor
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { MAP_INK } from '../../core/theme/palette';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { featureBounds } from '../../shared/map/geometry';
@@ -18,8 +19,6 @@ import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeLink } from './gods-eye-link.service';
 import { GodsEyePlace } from './gods-eye-place.service';
-
-const DARK_LINE = '#3c4043';
 
 /**
  * The level God's Eye fills and the boundaries it draws. With two boundary levels (counties and municipalities), the
@@ -185,7 +184,7 @@ export class GodsEyeBoundaries {
       // County outlines inside a region fill.
       return {
         boundaries: coarse,
-        color: this.choice.layerKey() ? '#ffffff' : DARK_LINE,
+        color: this.choice.layerKey() ? MAP_INK.separator : MAP_INK.line,
         width: 0.6,
         attribution: this.levels.attributionFor(this.levels.coarseLevel()),
       };
@@ -193,7 +192,7 @@ export class GodsEyeBoundaries {
     if (this.fillIsFine() && coarse) {
       return {
         boundaries: coarse,
-        color: DARK_LINE,
+        color: MAP_INK.line,
         width: 1.4,
         attribution: this.levels.attributionFor(this.levels.coarseLevel()),
       };
@@ -201,7 +200,7 @@ export class GodsEyeBoundaries {
     if (!this.fillIsFine() && this.levels.detailed() && fine) {
       return {
         boundaries: fine,
-        color: this.choice.layerKey() ? '#ffffff' : DARK_LINE,
+        color: this.choice.layerKey() ? MAP_INK.separator : MAP_INK.line,
         width: 0.4,
         attribution: this.levels.attributionFor(this.levels.fineLevel()),
       };
@@ -212,7 +211,9 @@ export class GodsEyeBoundaries {
    * With a layer, each place's outline takes its own colour at full strength (`tintOutlines`) over the faint fill;
    * with no fill the borders need ink to be visible on the basemap.
    */
-  readonly outlineColor = computed(() => (this.choice.layerKey() ? '#ffffff' : DARK_LINE));
+  readonly outlineColor = computed(() =>
+    this.choice.layerKey() ? MAP_INK.separator : MAP_INK.line,
+  );
   readonly outlineWidth = computed(() =>
     this.choice.layerKey() ? (this.fillIsFine() ? 1 : 2) : this.fillIsFine() ? 0.5 : 1,
   );

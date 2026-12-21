@@ -3,7 +3,7 @@
 }
 h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--lx-fs-base);
   color: var(--lx-text-secondary);
 }
 .num {
@@ -13,41 +13,41 @@ h3 {
   max-height: 420px;
   overflow: auto;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .reading-block {
   margin-top: 16px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .reading-block h3 {
   color: var(--lx-text);
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .evidence-block {
   margin-top: 12px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--lx-border);
-  border-radius: 8px;
+  border-radius: var(--lx-radius-md);
 }
 .evidence-block h3 {
   color: var(--lx-text);
-  font-size: 14px;
+  font-size: var(--lx-fs-base);
 }
 .evidence-intro {
   margin: 6px 0 10px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .evidence-problem {
   margin: 0 0 10px;
   color: var(--lx-text);
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .reading-lines {
   margin: 8px 0 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
   line-height: 1.55;
 }
 .reading-lines li + li {
@@ -55,7 +55,7 @@ h3 {
 }
 .explainer {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .explainer > summary {
   display: inline-flex;
@@ -64,7 +64,7 @@ h3 {
   cursor: pointer;
   list-style: none;
   color: var(--lx-accent);
-  border-radius: 4px;
+  border-radius: var(--lx-radius-sm);
 }
 .explainer > summary::-webkit-details-marker {
   display: none;
@@ -87,7 +87,7 @@ h3 {
 }
 .lag-intro {
   margin: 4px 0 8px;
-  font-size: 12px;
+  font-size: var(--lx-fs-sm);
   line-height: 1.5;
 }
 .lag-scroll {
@@ -96,11 +96,11 @@ h3 {
 .lag-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--lx-fs-md);
 }
 .lag-table th,
 .lag-table td {
-  padding: 4px 10px;
+  padding: 4px 12px;
   text-align: left;
 }
 .lag-table .num {

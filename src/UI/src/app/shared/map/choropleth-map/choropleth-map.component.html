@@ -32,12 +32,12 @@
         class="keys-button reset-button"
         aria-label="Reset view: show the whole map"
         i18n-aria-label="Map control button that frames the whole map again@@mapUx.map.resetLabel"
+        matTooltip="Reset view"
+        i18n-matTooltip="Map control button that frames the whole map again@@mapUx.map.reset"
+        matTooltipPosition="left"
         (click)="resetRequested.emit()"
       >
-        <lx-icon name="public" [size]="18" />
-        <ng-container i18n="Map control button that frames the whole map again@@mapUx.map.reset"
-          >Reset view</ng-container
-        >
+        <lx-icon name="public" [size]="20" />
       </button>
     </div>
   }
@@ -50,14 +50,16 @@
         aria-haspopup="dialog"
         [attr.aria-expanded]="helpOpen()"
         [attr.aria-controls]="helpOpen() ? helpId : null"
+        aria-label="Keyboard"
+        i18n-aria-label="
+          Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
+        matTooltip="Keyboard"
+        i18n-matTooltip="
+          Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
+        matTooltipPosition="left"
         (click)="toggleHelp($event.currentTarget)"
       >
-        <lx-icon name="keyboard" [size]="18" />
-        <ng-container
-          i18n="
-            Map control button that opens the list of keyboard keys@@maps.choroplethMap.keyboard"
-          >Keyboard</ng-container
-        >
+        <lx-icon name="keyboard" [size]="20" />
       </button>
     </div>
   }
@@ -106,7 +108,7 @@
       </ul>
     </section>
   }
-  @if (showLegend() && scale().classes.length > 0) {
+  @if (legendShown()) {
     <lx-map-legend
       class="legend"
       (classHover)="legendHover.set($event)"
