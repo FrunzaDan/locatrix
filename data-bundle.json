@@ -1,10 +1,10 @@
 {
-  "version": "2026-12-11T07-09-54Z",
-  "generatedAt": "2026-12-11T07:09:54.342326+00:00",
-  "file": "locatrix-data-2026-12-11T07-09-54Z.tar.gz",
-  "sha256": "504d3a2b71ee8331b10114ce62dd1027b1416c6698a958479cfe65fc39792296",
-  "bytes": 417067627,
-  "files": 6308,
-  "unpackedBytes": 2549810892,
-  "url": "https://github.com/FrunzaDan/locatrix/releases/download/data-2026-12-11T07-09-54Z/locatrix-data-2026-12-11T07-09-54Z.tar.gz"
+  "version": "2026-12-17T07-53-01Z",
+  "generatedAt": "2026-12-17T07:53:01.704646+00:00",
+  "file": "locatrix-data-2026-12-17T07-53-01Z.tar.gz",
+  "sha256": "5bd53aced0a6f8139e384a15a417876c8c7c31d2a6b525028e40d0946365c851",
+  "bytes": 456911295,
+  "files": 10010,
+  "unpackedBytes": 2852592120,
+  "url": "https://github.com/FrunzaDan/locatrix/releases/download/data-2026-12-17T07-53-01Z/locatrix-data-2026-12-17T07-53-01Z.tar.gz"
 }
