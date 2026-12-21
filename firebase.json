@@ -1,0 +1,32 @@
+{
+  "hosting": {
+    "public": "src/UI/dist/locatrix-web/browser",
+    "ignore": ["**/.*", "basemap/**"],
+    "rewrites": [
+      { "regex": "^/en/(.*/)?[^/.]*$", "destination": "/en/index.html" },
+      { "regex": "^/ro/(.*/)?[^/.]*$", "destination": "/ro/index.html" },
+      { "regex": "^/(.*/)?[^/.]*$", "destination": "/index.html" }
+    ],
+    "headers": [
+      {
+        "regex": "^/.*$",
+        "headers": [
+          { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "regex": "^/(en|ro)/embed(/.*)?$",
+        "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors *" }]
+      },
+      {
+        "regex": "^/(en|ro)/[^/]+\\.(js|css)$",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+        "regex": "^/.*\\.pmtiles$",
+        "headers": [{ "key": "Content-Type", "value": "application/vnd.pmtiles" }]
+      }
+    ]
+  }
+}

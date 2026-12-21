@@ -83,3 +83,6 @@ appsettings.*.local.json
 
 # --- locatrix: Vitest browser-mode screenshots ---
 __screenshots__/
+
+# --- locatrix: Firebase Hosting deploy cache ---
+.firebase/

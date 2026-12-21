@@ -51,6 +51,21 @@ the options the checker reports the FAILs it should (compression, cache and fram
 `E2E_BASE_URL=https://example.org/ npm run e2e` (in `src/UI`) skips the local server and opens `<url>en/` as the
 base. Use it only against a host you run.
 
+## Firebase Hosting (prepared, not deployed)
+
+[firebase.json](../firebase.json) applies the rules above to `src/UI/dist/locatrix-web/browser/`. No project id is
+stored in the repo. `tools/host/deploy-firebase.sh <project-id>` builds the app, deploys a 7-day preview channel and
+runs the checker against it; add `--live` to publish the live site (run `firebase login` once first).
+
+- **Basemap:** not published; the app falls back to OpenFreeMap.
+- **Spark limits** (checked 2026-12-20): 10 GB storage, counting retained releases, and data transfer that the docs
+  give as 10 GB/month but the pricing page as 360 MB/day. Over the transfer limit the site is disabled; over storage,
+  deploys fail. The published folder is about 2.7 GB, so set the console to retain 2 releases.
+- **Checked in the local emulator** (2026-12-20): everything passes except Range, which the emulator ignores.
+  **Still open:** Range on `.pmtiles` on a real preview channel. The checker asks for br/gzip with its Range request
+  and browsers ask for identity, so if only "not compressed" fails, repeat that request with
+  `Accept-Encoding: identity`.
+
 ## Sample configurations
 
 | File | Host | Status |
