@@ -4,8 +4,9 @@
 
 ## Decision
 - `$localize` compile-time; one build per language under its own path (`en/`, `ro/`), one shared `data/` and
-  `basemap/`, a root `index.html` that sends `/` and old links to the last chosen language, else the browser's, else
-  English, keeping path, query and fragment.
+  `basemap/`, a root `index.html` that sends `/` and old links to the last chosen language, else
+  `DEFAULT_LANGUAGE`, keeping path, query and fragment. That is Romanian since 2026-12-21 (owner); before, the
+  browser's language, else English.
 - **A host must**: per language, answer `<lang>/index.html` for extension-less paths under `<lang>/`; serve `data/`
   and `basemap/` as files only (404 when missing, Range/206 for `.pmtiles`); answer the root `index.html` for other
   extension-less paths; redirect `/<lang>` to `/<lang>/`. nginx: `location /en/ { try_files $uri $uri/ /en/index.html; }`,

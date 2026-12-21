@@ -46,7 +46,7 @@ Needs Node.js 26 with npm 12 and the .NET SDK 10.0.405 or a later 10.0 feature b
 keys: every source is public. Internet access is needed for the pipeline and, optionally, the basemap.
 
 ```bash
-./run.sh                    # dev server at http://localhost:4210/en/ (--lang ro|all, --rebuild-data, --refresh-data, --fetch-basemap)
+./run.sh                    # dev server at http://localhost:4212/ro/ (--lang en|all, --rebuild-data, --refresh-data, --fetch-basemap)
 ./build.sh                  # .NET solution (warnings are errors) and the web app's production build
 ./build-test.sh             # build, then every check and test; --skip-e2e, --skip-tests, --full (every browser test)
 dotnet run --project src/API/LocatrixApi/Locatrix.Cli -- build [--refresh] [--only <id>]   # the data pipeline
@@ -58,8 +58,8 @@ Every option and the individual commands: [ai_docs/build-and-run.md](ai_docs/bui
 
 ## Data licences and attribution
 
-Attribution is shown next to every map, chart and export; every source with its licence, commercial-use status and
-attribution is listed on About → Sources and in the catalog. The main terms:
+Attribution is shown next to every map, chart and export; every source with its licence and attribution is
+listed on About → Sources and in the catalog. The main terms:
 
 - Eurostat: reuse allowed with acknowledgement.
 - INS (TEMPO-Online, SIRUTA): public statistics, reuse (commercial included) with precise attribution ("Source: INS

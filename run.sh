@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Starts the Angular dev server and opens the browser; Ctrl+C stops it. English by default
-# (http://localhost:4210/en/); each language has its own dev server and folder (ADR-0026).
+# Starts the Angular dev server and opens the browser; Ctrl+C stops it. Romanian by default
+# (http://localhost:4212/ro/); each language has its own dev server and folder (ADR-0026).
 # The app reads the published data in src/UI/public/data. If that data is missing, the .NET
 # pipeline builds it first (this needs internet access the first time).
-#   ./run.sh                  start with the published data, in English
-#   ./run.sh --lang ro        in Romanian instead (http://localhost:4212/ro/, npm run start:ro)
-#   ./run.sh --lang all       both: Romanian in the background, English opened; the language switch
+#   ./run.sh                  start with the published data, in Romanian (npm run start:ro)
+#   ./run.sh --lang en        in English instead (http://localhost:4210/en/, npm start)
+#   ./run.sh --lang all       both: English in the background, Romanian opened; the language switch
 #                             then works (each dev server proxies the other's folder)
 #   ./run.sh --rebuild-data   run the pipeline first, reusing downloads cached in data/raw
 #   ./run.sh --refresh-data   run the pipeline first, downloading every source again
 #   ./run.sh --fetch-basemap  download (or resume) the self-hosted basemap into data/basemap first
 #                             (~0.9 GB, about a minute; ADR-0019). Without it the maps use the public fallback.
-# Options combine, e.g. ./run.sh --lang ro --fetch-basemap. The production layout (en/, ro/, one data/,
+# Options combine, e.g. ./run.sh --lang en --fetch-basemap. The production layout (en/, ro/, one data/,
 # root index.html) is served by `npm run build && npm run serve:dist` in src/UI (http://localhost:4213/).
 # A small static server (src/UI/scripts/basemap-server.mjs) serves data/basemap on BASEMAP_PORT (4211);
 # ng serve proxies /basemap to it (src/UI/proxy.conf.mjs), so the archive is never copied into a build.
@@ -26,9 +26,9 @@ BASEMAP_PORT="${BASEMAP_PORT:-4211}"
 
 DATA_MODE=""
 FETCH_BASEMAP=""
-UI_LANG="en"
+UI_LANG="ro"
 usage() {
-  echo "Usage: $0 [--lang en|ro|all] [--rebuild-data | --refresh-data] [--fetch-basemap]" >&2
+  echo "Usage: $0 [--lang ro|en|all] [--rebuild-data | --refresh-data] [--fetch-basemap]" >&2
 }
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -51,7 +51,7 @@ done
 case "$UI_LANG" in
   en | ro | all) ;;
   *)
-    echo "Unknown language: '$UI_LANG' (en, ro or all)" >&2
+    echo "Unknown language: '$UI_LANG' (ro, en or all)" >&2
     usage
     exit 1
     ;;
@@ -135,18 +135,18 @@ if [[ ! -d node_modules ]]; then
   npm ci
 fi
 case "$UI_LANG" in
-  ro)
-    echo "    Romanian: http://localhost:4212/ro/"
-    npm run start:ro -- --open
-    ;;
-  all)
-    echo "    Romanian in the background: http://localhost:4212/ro/; English: http://localhost:4210/en/"
-    npm run start:ro &
-    BACKGROUND_PIDS+=("$!")
-    npm start -- --open
-    ;;
-  *)
+  en)
     echo "    English: http://localhost:4210/en/"
     npm start -- --open
+    ;;
+  all)
+    echo "    English in the background: http://localhost:4210/en/; Romanian: http://localhost:4212/ro/"
+    npm start &
+    BACKGROUND_PIDS+=("$!")
+    npm run start:ro -- --open
+    ;;
+  *)
+    echo "    Romanian: http://localhost:4212/ro/"
+    npm run start:ro -- --open
     ;;
 esac

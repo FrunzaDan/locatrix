@@ -16,26 +16,26 @@
     </unit>
     <unit id="datasetsMotion.about.kindOpen">
       <segment>
-        <source>open licence: commercial use allowed, keep the attribution</source>
-        <target>licență deschisă: utilizare comercială permisă, păstrați atribuirea</target>
+        <source>open licence: keep the attribution</source>
+        <target>licență deschisă: păstrați atribuirea</target>
       </segment>
     </unit>
     <unit id="datasetsMotion.about.kindShareAlike">
       <segment>
-        <source>share-alike: commercial use allowed, copies keep the same licence</source>
-        <target>distribuire în aceleași condiții: utilizare comercială permisă, copiile păstrează aceeași licență</target>
+        <source>share-alike: copies keep the same licence</source>
+        <target>distribuire în aceleași condiții: copiile păstrează aceeași licență</target>
       </segment>
     </unit>
-    <unit id="datasetsMotion.about.kindNonCommercial">
+    <unit id="datasetsMotion.about.kindRestricted">
       <segment>
-        <source>non-commercial only: do not use the data commercially</source>
-        <target>doar necomercial: nu folosiți datele în scop comercial</target>
+        <source>restricted licence: read its terms</source>
+        <target>licență cu restricții: citiți condițiile</target>
       </segment>
     </unit>
     <unit id="datasetsMotion.about.kindNotStated">
       <segment>
-        <source>licence not stated: commercial use is unconfirmed</source>
-        <target>licență nespecificată: utilizarea comercială nu este confirmată</target>
+        <source>licence not stated by the source</source>
+        <target>licență nespecificată de sursă</target>
       </segment>
     </unit>
   </file>

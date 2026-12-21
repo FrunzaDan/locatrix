@@ -121,7 +121,7 @@ export class AboutComponent {
       const k = licenceKind(s.licence);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
-    return (['open', 'share-alike', 'non-commercial', 'not-stated'] as const)
+    return (['open', 'share-alike', 'restricted', 'not-stated'] as const)
       .filter((k) => counts.has(k))
       .map((k) => ({ kind: k, count: counts.get(k) ?? 0 }));
   });

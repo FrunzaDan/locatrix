@@ -192,7 +192,7 @@ describe('AboutComponent', () => {
     expect([...row.children].map(text)).toEqual(['Exam results', 'Pass rate', 'Higher is better']);
   });
 
-  it('lists every source with licence, commercial use and attribution, and own licences', async () => {
+  it('lists every source with licence and attribution, and own licences', async () => {
     const el = await render();
     const sources = section(el, 'about-sources');
     const rows = [...sources.querySelectorAll('table tbody tr')];
@@ -201,14 +201,13 @@ describe('AboutComponent', () => {
       'Test statistics (opens in a new tab)',
       'Test office',
       'CC BY 4.0 (opens in a new tab)',
-      'Commercial use allowed',
       '“Source: Test office”',
       'Population by regionExam resultsWeather stations',
       '2',
       '1',
     ]);
-    expect(text(rows[1].children[3])).toBe('Commercial terms unconfirmed');
-    expect(text(rows[1].children[6])).toBe('0');
+    expect(text(sources)).not.toMatch(/commercial/i);
+    expect(text(rows[1].children[5])).toBe('0');
     // Each source's row is the target of `/about#source-<id>` and links the datasets that use it.
     expect(rows[0].id.startsWith('source-')).toBe(true);
     expect(rows[0].querySelector('a[href="/datasets/xx-population"]')).not.toBeNull();

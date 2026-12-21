@@ -665,15 +665,6 @@
         <target>Licență</target>
       </segment>
     </unit>
-    <unit id="about.page.commercialColumn">
-      <notes>
-        <note category="description">Column: whether the licence allows commercial use</note>
-      </notes>
-      <segment>
-        <source> Commercial use </source>
-        <target>Utilizare comercială</target>
-      </segment>
-    </unit>
     <unit id="about.page.attributionColumn">
       <notes>
         <note category="description">Column: the attribution the licence requires</note>

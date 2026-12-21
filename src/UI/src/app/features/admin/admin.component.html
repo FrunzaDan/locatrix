@@ -264,14 +264,6 @@
           <th
             scope="col"
             i18n="
-              Sources table column: whether the licence allows commercial
-              use@@datasets.admin.colCommercialUse"
-          >
-            Commercial use
-          </th>
-          <th
-            scope="col"
-            i18n="
               Sources table column: the attribution text the licence
               requires@@datasets.admin.colAttribution"
           >
@@ -299,7 +291,6 @@
             <td>
               <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
             </td>
-            <td><lx-status-tag [status]="s.licence.commercialUse" /></td>
             <td class="attribution">{{ s.attribution }}</td>
           </tr>
         }

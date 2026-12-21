@@ -11,8 +11,8 @@ app, `check.sh` checks only changed files. Neither build script runs the pipelin
 - `build-test.sh [--full | --base <ref>] [--skip-tests] [--skip-e2e]`: build, .NET format and tests, web format,
   lint, e2e type check, web tests, e2e. Browser tiers (ADR-0072, [e2e-tests](e2e-tests.md)): default smoke + affected
   since `--base` (default `HEAD`); `--full` before a data release or deploy.
-- `run.sh [--lang en|ro|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: basemap server on 4211, app on 4210
-  (`/en/`), 4212 (`/ro/`).
+- `run.sh [--lang ro|en|all] [--rebuild-data|--refresh-data] [--fetch-basemap]`: basemap server on 4211, app on 4212
+  (`/ro/`, the default), 4210 (`/en/`).
 - `check.sh [web|dotnet] [--since <base>] [paths…]`: prettier, eslint, tsc and matching specs, or build, format and
   the matching test folder. Skips `[Trait("Category", "PublishedData")]` tests (they read every published file).
 

@@ -25,21 +25,6 @@ const STATUS: Record<string, { label: string; tone: Tone; icon: IconName }> = {
     tone: 'critical',
     icon: 'cancel',
   },
-  allowed: {
-    label: $localize`:A source's licence allows commercial use@@datasets.statusTag.commercialAllowed:Commercial use allowed`,
-    tone: 'good',
-    icon: 'check',
-  },
-  'not-allowed': {
-    label: $localize`:A source's licence forbids commercial use@@datasets.statusTag.commercialNotAllowed:Non-commercial only`,
-    tone: 'critical',
-    icon: 'block',
-  },
-  unconfirmed: {
-    label: $localize`:A source's commercial-use terms are not confirmed@@datasets.statusTag.commercialUnconfirmed:Commercial terms unconfirmed`,
-    tone: 'warning',
-    icon: 'help',
-  },
   info: {
     label: $localize`:Severity of an informational build-report message@@datasets.statusTag.info:Info`,
     tone: 'info',

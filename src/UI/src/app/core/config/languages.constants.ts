@@ -15,5 +15,8 @@ export const LANGUAGES: readonly AppLanguage[] = [
   { code: 'ro', name: 'Română' },
 ];
 
+/** The language the root page opens when the reader has not chosen one; one of `LANGUAGES`. */
+export const DEFAULT_LANGUAGE = 'ro';
+
 /** localStorage key of the language chosen last with the switch; the root page sends `/` there. */
 export const LANGUAGE_STORAGE_KEY = 'lx-language';

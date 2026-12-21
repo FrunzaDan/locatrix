@@ -114,20 +114,22 @@ test('the language switch keeps the page and its query and remembers the choice'
   await expect(page).toHaveURL(/\/ro\/dashboard$/);
 });
 
-test('old links without a language open the same view in the chosen language', async ({ page }) => {
+test('old links without a language open the same view in the chosen language, else in Romanian', async ({
+  page,
+}) => {
   const county = published.entities().find((e) => e.level === 'nuts3');
   await page.goto(`/gods-eye?place=${county!.id}`, COMMIT);
-  await expect(page).toHaveURL(new RegExp(`/en/gods-eye\\?.*place=${county!.id}`));
-  await page.evaluate(() => localStorage.setItem('lx-language', 'ro'));
+  await expect(page).toHaveURL(new RegExp(`/ro/gods-eye\\?.*place=${county!.id}`));
+  await page.evaluate(() => localStorage.setItem('lx-language', 'en'));
   await page.goto('/explore?level=lau', COMMIT);
-  await expect(page).toHaveURL(/\/ro\/explore\?.*level=lau/);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
+  await expect(page).toHaveURL(/\/en\/explore\?.*level=lau/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test.describe('with a Romanian browser', () => {
-  test.use({ locale: 'ro-RO' });
+test.describe('with an English browser', () => {
+  test.use({ locale: 'en-US' });
 
-  test('`/` opens the Romanian build', async ({ page }) => {
+  test('`/` opens the Romanian build by default', async ({ page }) => {
     await page.goto('/', COMMIT);
     await expect(page).toHaveURL(/\/ro\/dashboard$/);
     await audit(page);

@@ -14,8 +14,8 @@ describe('licenceKind', () => {
     expect(licenceKind(l('ODbL-1.0', 'Open Database License 1.0', 'allowed'))).toBe('share-alike');
     expect(licenceKind(l('CC-BY-SA-4.0', 'x', 'allowed'))).toBe('share-alike');
   });
-  it('is non-commercial when commercial use is not allowed', () => {
-    expect(licenceKind(l('x', 'y', 'not-allowed'))).toBe('non-commercial');
+  it('is restricted when commercial use is not allowed', () => {
+    expect(licenceKind(l('x', 'y', 'not-allowed'))).toBe('restricted');
   });
   it('is not stated when unconfirmed', () => {
     expect(licenceKind(l('not-stated', 'Licence not stated', 'unconfirmed'))).toBe('not-stated');

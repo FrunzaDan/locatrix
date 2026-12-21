@@ -201,15 +201,6 @@
         <target>Licență</target>
       </segment>
     </unit>
-    <unit id="datasets.admin.colCommercialUse">
-      <notes>
-        <note category="description">Sources table column: whether the licence allows commercial use</note>
-      </notes>
-      <segment>
-        <source> Commercial use </source>
-        <target>Utilizare comercială</target>
-      </segment>
-    </unit>
     <unit id="datasets.admin.colAttribution">
       <notes>
         <note category="description">Sources table column: the attribution text the licence requires</note>
@@ -1027,33 +1018,6 @@
       <segment>
         <source>Failed</source>
         <target>Eșuat</target>
-      </segment>
-    </unit>
-    <unit id="datasets.statusTag.commercialAllowed">
-      <notes>
-        <note category="description">A source&apos;s licence allows commercial use</note>
-      </notes>
-      <segment>
-        <source>Commercial use allowed</source>
-        <target>Utilizare comercială permisă</target>
-      </segment>
-    </unit>
-    <unit id="datasets.statusTag.commercialNotAllowed">
-      <notes>
-        <note category="description">A source&apos;s licence forbids commercial use</note>
-      </notes>
-      <segment>
-        <source>Non-commercial only</source>
-        <target>Doar utilizare necomercială</target>
-      </segment>
-    </unit>
-    <unit id="datasets.statusTag.commercialUnconfirmed">
-      <notes>
-        <note category="description">A source&apos;s commercial-use terms are not confirmed</note>
-      </notes>
-      <segment>
-        <source>Commercial terms unconfirmed</source>
-        <target>Condiții comerciale neconfirmate</target>
       </segment>
     </unit>
     <unit id="datasets.statusTag.info">
