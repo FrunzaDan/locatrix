@@ -7,8 +7,8 @@
     "ro": "Recensământul 2021: ponderea clădirilor rezidențiale vechi și noi, pe județe"
   },
   "description": {
-    "en": "The share of residential buildings built before 1991 and the share built after 2010, among the buildings whose period of construction is known, on 1 December 2021, for every county and the country. Computed by Locatrix from INS's 2021 census figures; INS publishes no building age per municipality.",
-    "ro": "Ponderea clădirilor rezidențiale construite înainte de 1991 și ponderea celor construite după 2010, din clădirile cu perioada construirii cunoscută, la 1 decembrie 2021, pentru fiecare județ și pentru țară. Calculat de Locatrix din cifrele INS ale recensământului din 2021; INS nu publică vechimea clădirilor pe localități."
+    "en": "The share of residential buildings built before 1991 and the share built after 2010, among the buildings whose period of construction is known, on 1 December 2021, for every county and the country. Computed by Clar from INS's 2021 census figures; INS publishes no building age per municipality.",
+    "ro": "Ponderea clădirilor rezidențiale construite înainte de 1991 și ponderea celor construite după 2010, din clădirile cu perioada construirii cunoscută, la 1 decembrie 2021, pentru fiecare județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021; INS nu publică vechimea clădirilor pe localități."
   },
   "category": "housing",
   "tags": [

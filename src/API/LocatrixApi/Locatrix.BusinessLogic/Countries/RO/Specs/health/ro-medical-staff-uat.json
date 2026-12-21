@@ -109,8 +109,8 @@
       "ro": "INS numără personalul medical o singură dată, la unitatea sanitară a locului de muncă principal, deci valorile arată unde lucrează personalul, nu unde locuiesc pacienții: orașele cu spitale deservesc și împrejurimile."
     },
     {
-      "en": "SAN104B gives each category by form of ownership (public, mixed, private) with no total; Locatrix adds the three forms up. INS's county and national rows are added up the same way.",
-      "ro": "SAN104B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Locatrix adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel."
+      "en": "SAN104B gives each category by form of ownership (public, mixed, private) with no total; Clar adds the three forms up. INS's county and national rows are added up the same way.",
+      "ro": "SAN104B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Clar adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel."
     },
     {
       "en": "From 1993 INS includes the medical staff of other ministries with their own health network (transport, justice, defence) and of units for people with disabilities and residential units for the elderly.",

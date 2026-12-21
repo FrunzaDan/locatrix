@@ -218,7 +218,7 @@ public sealed partial class TempoUatPopulationBuilder(TempoClient tempo) : IData
             [
                 $"INS TEMPO matrix {Matrix}: {matrix.MatrixName.Trim()}",
                 "UATs are joined by the SIRUTA code embedded in TEMPO locality labels.",
-                "County and national values are sums of UAT values (derived by Locatrix), checked against INS's own totals.",
+                "County and national values are sums of UAT values (derived by Clar), checked against INS's own totals.",
                 "Development-region values are sums of their counties' values, published only for years in which every county of the region has one (a ratio per inhabitant of a region divides two such sums).",
                 "UATs created after 1992 have no values for the years before they existed; for a county (and the country) with such a UAT in a year, INS's own total is published instead of a sum.",
             ]);

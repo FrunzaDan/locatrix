@@ -36,7 +36,7 @@ describe('live-summary', () => {
   it('says each state and pause in one sentence', () => {
     expect(stateText('Quakes', 'live', null)).toBe('Quakes is live.');
     expect(stateText('Quakes', 'failed', null)).toBe(
-      'Quakes could not be loaded. Locatrix will try again.',
+      'Quakes could not be loaded. Clar will try again.',
     );
     expect(stateText('Quakes', 'live', 'idle')).toContain('Live paused');
     expect(stateText('Quakes', 'stale', 'history')).toContain('Choose Now');
@@ -44,7 +44,7 @@ describe('live-summary', () => {
 
   it('says a layer of a kind this build cannot read is not shown', () => {
     expect(unknownKindText('Quakes', 'lines')).toBe(
-      'Quakes is not shown: this version of Locatrix cannot read its feed (kind "lines").',
+      'Quakes is not shown: this version of Clar cannot read its feed (kind "lines").',
     );
   });
 });

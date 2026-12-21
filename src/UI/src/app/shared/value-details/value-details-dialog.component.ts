@@ -43,7 +43,7 @@ const URLS = 5;
 
 /**
  * A value's details (ADR-0084), in four parts: the value (place, period, value with its unit, rank and percentile,
- * the source's flags, whether the source published it or Locatrix computed it); what it measures (description,
+ * the source's flags, whether the source published it or Clar computed it); what it measures (description,
  * direction, the indicator's notes, the dataset's notes); which ones, for a count (its own records, another source's
  * register of the same things shown as that source's with both counts, or "the source gives only totals" with its
  * table); and its sources (publisher, licence, attribution, table, source pages, dates, version, onward links).

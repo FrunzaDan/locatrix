@@ -58,6 +58,8 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
 
 ## Gotchas / conventions
 
+- Two names: visitors see **Clar** (`appName`, `PublishedCredits.AppName`, every text in `src/locale`, specs and
+  `Core/Localisation`); code, folders, namespaces, the repo, storage keys (`locatrix.*`) and User-Agents stay Locatrix.
 - No fake analytics: every figure traces to a catalog source and is shown with its attribution. Verify a source's
   capabilities and cite URLs in `Documentation/Research`. Fail loudly: problems go to `IssueLog` → build report →
   Data operations; a failed dataset stays stale.

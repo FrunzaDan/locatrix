@@ -7,8 +7,8 @@
     "ro": "Rețeaua de gaze naturale și gazele distribuite pe locuitor"
   },
   "description": {
-    "en": "Gas distribution network length per 1,000 inhabitants and natural gas supplied (total and for household use) per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Lungimea rețelei de distribuție a gazelor la 1.000 de locuitori și gazele naturale distribuite (total și pentru uz casnic) pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Gas distribution network length per 1,000 inhabitants and natural gas supplied (total and for household use) per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Lungimea rețelei de distribuție a gazelor la 1.000 de locuitori și gazele naturale distribuite (total și pentru uz casnic) pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

@@ -67,7 +67,7 @@ describe("God's Eye page with municipalities", () => {
     expect(dossier.textContent).toContain('70 people');
     expect(dossier.textContent).toContain('2nd highest of 3');
     expect(dossier.textContent).toContain('Testland: 300 people');
-    expect(dossier.textContent).toContain('computed by Locatrix: people ÷ something');
+    expect(dossier.textContent).toContain('computed by Clar: people ÷ something');
 
     const openCounty = [...dossier.querySelectorAll('button')].find((b) =>
       b.textContent?.includes('Open North'),

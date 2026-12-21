@@ -126,8 +126,8 @@
       "ro": "Suprafața locuibilă națională are salturi la sfârșitul anilor 1991, 2001, 2011 și 2021, cei mai apropiați de recensămintele din ianuarie 1992, martie 2002, octombrie 2011 și decembrie 2021 (de la 246,8 la 258,5 milioane m² din 1990 în 1991, de la 273,9 la 304,5 din 2000 în 2001, de la 330,0 la 407,4 din 2010 în 2011 și de la 438,0 la 503,3 din 2020 în 2021, față de variații anuale de 1,3–4,4 milioane m² în rest); ca pentru fondul de locuințe, INS menționează doar recalcularea din 2021."
     },
     {
-      "en": "Every value of 1991, 2001, 2011 and 2021 carries Locatrix's flag 'census_rebased' (break in series: INS recalculated the housing stock from a population and housing census), so charts draw the breaks; INS's tables have no flag for them.",
-      "ro": "Fiecare valoare din 1991, 2001, 2011 și 2021 poartă marcajul Locatrix „census_rebased” (serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor), ca graficele să arate întreruperile; tabelele INS nu au un marcaj pentru ele."
+      "en": "Every value of 1991, 2001, 2011 and 2021 carries Clar's flag 'census_rebased' (break in series: INS recalculated the housing stock from a population and housing census), so charts draw the breaks; INS's tables have no flag for them.",
+      "ro": "Fiecare valoare din 1991, 2001, 2011 și 2021 poartă marcajul Clar „census_rebased” (serie întreruptă: INS a recalculat fondul de locuințe pe baza unui recensământ al populației și locuințelor), ca graficele să arate întreruperile; tabelele INS nu au un marcaj pentru ele."
     },
     {
       "en": "For 1990–1994 INS published this series per locality in thousand m² and converted it to m², so the localities of a county may not add up to its total in those years (INS note); where they do not, municipalities without a row get no value.",

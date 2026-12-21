@@ -7,8 +7,8 @@
     "ro": "Recensământul 2021: ponderea populației active, ocupate, a șomerilor și a pensionarilor"
   },
   "description": {
-    "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's census table 5.29.",
-    "ro": "Rezidenții activi, ocupați și pensionarii, ca pondere în populația rezidentă, și șomerii, ca pondere în populația activă, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din tabelul 5.29 al recensământului INS."
+    "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's census table 5.29.",
+    "ro": "Rezidenții activi, ocupați și pensionarii, ca pondere în populația rezidentă, și șomerii, ca pondere în populația activă, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 5.29 al recensământului INS."
   },
   "category": "labour",
   "tags": [

@@ -270,7 +270,7 @@ export class CategoryPageComponent {
         const name = this.name();
         const app = this.appName;
         this.title.setTitle(
-          $localize`:Browser tab title of a category's page, e.g. Health · Locatrix@@categoryPage.page.documentTitle:${name}:category: · ${app}:app:`,
+          $localize`:Browser tab title of a category's page, e.g. Health · Clar@@categoryPage.page.documentTitle:${name}:category: · ${app}:app:`,
         );
       }
     });

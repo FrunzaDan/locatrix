@@ -7,8 +7,8 @@
     "ro": "Autoturisme la 1.000 de persoane și ponderea autoturismelor electrice și hibride"
   },
   "description": {
-    "en": "Registered passenger cars per 1,000 residents and per 1,000 inhabitants by domicile, and electric and hybrid cars as a share of all passenger cars, for every county and the country. Computed by Locatrix from DRPCIV's registered fleet, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Autoturismele înmatriculate la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu și ponderea autoturismelor electrice și hibride în totalul autoturismelor, pentru fiecare județ și pentru țară. Calculat de Locatrix din parcul înmatriculat DRPCIV, populația rezidentă Eurostat și populația după domiciliu INS."
+    "en": "Registered passenger cars per 1,000 residents and per 1,000 inhabitants by domicile, and electric and hybrid cars as a share of all passenger cars, for every county and the country. Computed by Clar from DRPCIV's registered fleet, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Autoturismele înmatriculate la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu și ponderea autoturismelor electrice și hibride în totalul autoturismelor, pentru fiecare județ și pentru țară. Calculat de Clar din parcul înmatriculat DRPCIV, populația rezidentă Eurostat și populația după domiciliu INS."
   },
   "category": "transport",
   "tags": [

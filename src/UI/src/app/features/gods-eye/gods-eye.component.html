@@ -144,10 +144,10 @@
       <lx-timetable-table />
       <lx-gods-eye-transit-table />
       @for (t of liveState.liveTables(); track t.info.id) {
-        <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Locatrix. -->
+        <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Clar. -->
         <h3><lx-icon class="lx-head-icon" name="layers" />{{ t.info.title }}</h3>
         <p class="lx-muted" i18n="Under a live layer's heading in the table view@@live.table.note">
-          Live · not checked by Locatrix. Rows change as the feed updates.
+          Live · not checked by Clar. Rows change as the feed updates.
         </p>
         @if (t.rows) {
           <lx-feature-table

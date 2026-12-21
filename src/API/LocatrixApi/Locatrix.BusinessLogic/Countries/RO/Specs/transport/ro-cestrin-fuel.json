@@ -157,8 +157,8 @@
       "ro": "Numele = denumirea drumului; grupul de marcă este „Grupul de marcă” (ALTE CATEGORII = altele). Stratul a fost publicat ca „BezinariiPublic” (o greșeală de scriere pe care o găsește căutarea după proprietar; „BenzinariiPublic” răspunde „Invalid URL”). „Observații” este textul publicat și marchează 22 de rânduri „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; cele dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma operatoare (unele sunt nume de persoane) și referințele autorizațiilor."
     },
     {
-      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
-      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+      "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
     }
   ]
 }

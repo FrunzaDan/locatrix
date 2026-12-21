@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for public procurement (wave 15 agent Q): SEAP contracts per UAT and county, placed through the Ministry of Finance's list of public entities (ADR-0046). SEAP's own words: acord-cadru, contract subsecvent, ordonator principal de credite.",
+  "about": "Clar's Romanian for public procurement (wave 15 agent Q): SEAP contracts per UAT and county, placed through the Ministry of Finance's list of public entities (ADR-0046). SEAP's own words: acord-cadru, contract subsecvent, ordonator principal de credite.",
   "texts": {
     "Public procurement contracts (SEAP/SICAP open data)": "Contracte de achiziții publice (date deschise SEAP/SICAP)",
     "Source: SEAP/SICAP open data, Agenția pentru Agenda Digitală a României, via data.gov.ro (CC BY 4.0)": "Sursa: date deschise SEAP/SICAP, Agenția pentru Agenda Digitală a României, prin data.gov.ro (CC BY 4.0)",

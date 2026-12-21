@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the analytics wave (2026-12-11, ADR-0089): the texts of ro-mayor-continuity, a derived dataset built in C#. The rate datasets (spec files) carry their Romanian next to the English.",
+  "about": "Clar's Romanian for the analytics wave (2026-12-11, ADR-0089): the texts of ro-mayor-continuity, a derived dataset built in C#. The rate datasets (spec files) carry their Romanian next to the English.",
   "texts": {
     "Mayor's party against the previous election (AEP)": "Partidul primarului față de scrutinul anterior (AEP)",
     "For each municipality, town and commune, whether the party (or independent status) of the mayor elected in 2016, 2020 and 2024 is the one of the previous local election, computed from AEP's results.": "Pentru fiecare municipiu, oraș și comună, dacă partidul (sau statutul de independent) al primarului ales în 2016, 2020 și 2024 este cel de la scrutinul local anterior, calculat din rezultatele AEP.",

@@ -306,7 +306,7 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
     [
         "Paid in the period: the sums of MDLPA's payment lists by calendar year of the payment date, in nominal lei; not allocations, not contract values, and not a measure of need or of wrongdoing.",
         "A payment to an association of municipalities, a partnership or a name that matches no UAT of its county is on no place; the build report lists each with its lei, and gives every file's rows and lei (on UATs, to county councils, on no place). Bucharest's sectors are added up into Bucharest.",
-        "MDLPA's lists name beneficiaries, not SIRUTA codes: Locatrix matches each name inside its county. A payment repeated in a later list is counted once.",
+        "MDLPA's lists name beneficiaries, not SIRUTA codes: Clar matches each name inside its county. A payment repeated in a later list is counted once.",
     ];
 }
 

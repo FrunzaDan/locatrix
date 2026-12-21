@@ -428,7 +428,7 @@ public sealed partial class LocalBudgetSource : IDisposable
         if (differing.Count == 0)
         {
             issues.Info("source.national_total_checked",
-                $"{year}: the national county-council value is the sum of the {withCouncil.Count} county councils (computed by Locatrix); it equals the Ministry's \"total CJ\" row.");
+                $"{year}: the national county-council value is the sum of the {withCouncil.Count} county councils (computed by Clar); it equals the Ministry's \"total CJ\" row.");
             return sum;
         }
 
@@ -436,7 +436,7 @@ public sealed partial class LocalBudgetSource : IDisposable
         var a = bucharest.Sheet is null ? null : Section(bucharest.Sheet, 'A', n);
         var isBucharest = a is not null && differing.All(c => Math.Abs(total[c] - sum[c] - a[c]) <= tolerance);
         issues.Info("source.national_total_differs",
-            $"{year}: the Ministry's \"total CJ\" row ({Format(total[0])} lei revenue) is not the sum of the {withCouncil.Count} county councils ({Format(sum[0])} lei; {differing.Count} columns differ){(isBucharest ? "; the difference is section A of the Bucharest sheet, the general budget of the Municipality of Bucharest, which is not a county council" : "")}. The national value published is the sum of the county councils, computed by Locatrix.");
+            $"{year}: the Ministry's \"total CJ\" row ({Format(total[0])} lei revenue) is not the sum of the {withCouncil.Count} county councils ({Format(sum[0])} lei; {differing.Count} columns differ){(isBucharest ? "; the difference is section A of the Bucharest sheet, the general budget of the Municipality of Bucharest, which is not a county council" : "")}. The national value published is the sum of the county councils, computed by Clar.");
         return sum;
     }
 

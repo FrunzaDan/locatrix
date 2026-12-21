@@ -7,8 +7,8 @@
     "ro": "Spațiile verzi pe locuitor și ca pondere din suprafața intravilană"
   },
   "description": {
-    "en": "Green space per inhabitant by domicile for every municipality and town, and green space as a percentage of the area inside the buildable perimeter (intravilan) for every municipality and town, county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Spațiile verzi pe locuitor după domiciliu pentru fiecare municipiu și oraș, și spațiile verzi ca procent din suprafața din perimetrul construibil (intravilan) pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Green space per inhabitant by domicile for every municipality and town, and green space as a percentage of the area inside the buildable perimeter (intravilan) for every municipality and town, county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Spațiile verzi pe locuitor după domiciliu pentru fiecare municipiu și oraș, și spațiile verzi ca procent din suprafața din perimetrul construibil (intravilan) pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

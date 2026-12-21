@@ -157,8 +157,8 @@
       "ro": "Numele = denumirea autostrăzii. Coloanele de facilități sunt publicate ca text 1/0; stratul nu are legendă, deci 1 este citit ca există și 0 ca nu există; toate rândurile spun „NU” la încărcarea electrică. „Observații” conține textul publicat: „IN CONSTRUCTIE” (5 rânduri, în construcție), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0” pentru nimic."
     },
     {
-      "en": "Each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
-      "ro": "Localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+      "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
+      "ro": "Localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
     }
   ]
 }

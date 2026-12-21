@@ -51,7 +51,7 @@ test('switched on: the chip, the source, the state, the window and the link roun
   await page.goto('gods-eye');
   await mapReady(page);
   await switchOn(page);
-  await expect(chip(page)).toContainText('Live · not checked by Locatrix');
+  await expect(chip(page)).toContainText('Live · not checked by Clar');
   await expect(chip(page)).toContainText(/updated \d\d:\d\d \(\d+ s ago\)/);
   await expect(chip(page).getByRole('link', { name: source().name })).toBeVisible();
   await expect(chip(page).locator(`a[href="${source().licence.url}"]`)).toHaveCount(1);
@@ -95,7 +95,7 @@ test('a feed that cannot be read is said to have failed', async ({ page }) => {
   await page.goto(`gods-eye?live=${LAYER.id}`);
   await mapReady(page);
   await expect(chip(page)).toContainText(
-    `${LAYER.title} could not be loaded. Locatrix will try again.`,
+    `${LAYER.title} could not be loaded. Clar will try again.`,
   );
   await expect(page.locator('.stage > [role="status"]').first()).toContainText(
     'could not be loaded',
@@ -126,7 +126,7 @@ test('a layer of a feed kind this build cannot read is said in the panel, never 
   await page.goto(`gods-eye?live=${LAYER.id}`);
   await mapReady(page);
   await expect(live(page).locator('.unknown-kind')).toContainText(
-    `${LAYER.title} is not shown: this version of Locatrix cannot read its feed (kind "gtfs-rt").`,
+    `${LAYER.title} is not shown: this version of Clar cannot read its feed (kind "gtfs-rt").`,
   );
   await expect(live(page).getByRole('switch', { name: LAYER.title })).toHaveCount(0);
   await expect(chip(page)).toHaveCount(0);

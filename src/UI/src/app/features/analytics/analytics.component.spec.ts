@@ -753,7 +753,7 @@ describe('Analytics page URL state', () => {
       (li) => li.textContent ?? '',
     );
     expect(lines[0]).toBe(
-      'X axis: the % change of Population from 2023 to 2024, computed by Locatrix from the published values of both periods as (b − a) / a × 100 (a = 2023, b = 2024). It is not a value the source publishes.',
+      'X axis: the % change of Population from 2023 to 2024, computed by Clar from the published values of both periods as (b − a) / a × 100 (a = 2023, b = 2024). It is not a value the source publishes.',
     );
     // Region 1 grew from 20 to 21: +5 %.
     expect(panel.querySelector('tbody')?.textContent).toContain('5.0 %');
@@ -763,7 +763,7 @@ describe('Analytics page URL state', () => {
     );
     expect(csv.find((l) => l.startsWith('XX1,'))).toBe('XX1,Region 1,5,10,20,21,');
     expect(csv.join('\n')).toContain(
-      'X axis: computed by Locatrix from published values, not published by the source: % change of Population (xx-population/population) from 2023 (a) to 2024 (b) = (b − a) / a × 100; left out: 0 places with a value in only one period, 0 places with a 2023 value of 0 or below',
+      'X axis: computed by Clar from published values, not published by the source: % change of Population (xx-population/population) from 2023 (a) to 2024 (b) = (b − a) / a × 100; left out: 0 places with a value in only one period, 0 places with a 2023 value of 0 or below',
     );
   });
 
@@ -949,7 +949,7 @@ describe('Analytics page URL state', () => {
     const panel = el.querySelector('lx-correlation-panel')!;
     expect(panel.textContent).toContain('on the Correlation (2D) tab only');
     expect(panel.querySelector('.reading-lines')?.textContent).toContain(
-      'Z axis: the % change of GDP from 2022 to 2023, computed by Locatrix',
+      'Z axis: the % change of GDP from 2022 to 2023, computed by Clar',
     );
   });
 

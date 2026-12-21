@@ -194,7 +194,7 @@ public sealed class AncpiCadastreBuilder : IDatasetBuilder, IRomaniaSpecific
         [
             "Each month is ANCPI's count on the first day of that month, the date in the file name: the 2016 files are titled \"la data de 01 <month>\", and the 2022–2024 files (e.g. 20240201) are listed on data.gov.ro under the month before (\"Ianuarie 2024\").",
             "ANCPI gives two rows per UAT, inside (intravilan) and outside (extravilan) the built-up area; the totals add up the rows the file lists. Apartments are only in the intravilan rows.",
-            "The share divides the registered area by the UAT area in the same file (SUPRAFATA_UAT_HA), which is close to the area Locatrix measures from ANCPI's polygons (dataset ro-uat-area). ANCPI's registered area is larger than its UAT area in some UATs: those shares are published as computed, above 100 %, and counted in the build report.",
+            "The share divides the registered area by the UAT area in the same file (SUPRAFATA_UAT_HA), which is close to the area Clar measures from ANCPI's polygons (dataset ro-uat-area). ANCPI's registered area is larger than its UAT area in some UATs: those shares are published as computed, above 100 %, and counted in the build report.",
             "Rows given under a locality code (the six Bucharest sectors; three villages in some 2016–2017 files) are counted in their UAT, as in the SIRUTA register.",
             "These are counts of what ANCPI's records hold, not of every property that exists: land not yet registered is not in them.",
             .. extraNotes,

@@ -52,8 +52,8 @@
       "ro": "INS listează în această matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
     },
     {
-      "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities; it is not part of INS's national total, so Locatrix publishes Bucharest's own row and reports that one.",
-      "ro": "Pentru 1993 INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități; acesta nu intră în totalul național al INS, deci Locatrix publică rândul propriu al Bucureștiului și îl raportează pe acela."
+      "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities; it is not part of INS's national total, so Clar publishes Bucharest's own row and reports that one.",
+      "ro": "Pentru 1993 INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități; acesta nu intră în totalul național al INS, deci Clar publică rândul propriu al Bucureștiului și îl raportează pe acela."
     }
   ],
   "checks": {

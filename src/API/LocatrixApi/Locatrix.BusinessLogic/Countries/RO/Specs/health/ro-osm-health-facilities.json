@@ -7,8 +7,8 @@
     "ro": "Spitale, clinici și cabinete medicale cartografiate în OpenStreetMap, pe localități (UAT)"
   },
   "description": {
-    "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Spitalele, clinicile și cabinetele medicale cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Spitalele, clinicile și cabinetele medicale cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "health",
   "tags": [

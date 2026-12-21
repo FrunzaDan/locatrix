@@ -7,8 +7,8 @@
     "ro": "Paturi de spital la 1.000 de persoane (tabelul Ministerului Sănătății)"
   },
   "description": {
-    "en": "Beds in the hospitals of the Ministry of Health's table per 1,000 residents and per 1,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from the ministry's table, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Paturile din spitalele din tabelul Ministerului Sănătății la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelul ministerului, populația rezidentă Eurostat și populația după domiciliu INS."
+    "en": "Beds in the hospitals of the Ministry of Health's table per 1,000 residents and per 1,000 inhabitants by domicile, for every county and the country. Computed by Clar from the ministry's table, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Paturile din spitalele din tabelul Ministerului Sănătății la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Clar din tabelul ministerului, populația rezidentă Eurostat și populația după domiciliu INS."
   },
   "category": "health",
   "tags": [

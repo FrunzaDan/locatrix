@@ -8,8 +8,8 @@
         <note category="description">Browser tab title of the overview page</note>
       </notes>
       <segment>
-        <source>Dashboard · Locatrix</source>
-        <target>Tablou de bord · Locatrix</target>
+        <source>Dashboard · Clar</source>
+        <target>Tablou de bord · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.explore">
@@ -17,8 +17,8 @@
         <note category="description">Browser tab title of the Explore page</note>
       </notes>
       <segment>
-        <source>Explore · Locatrix</source>
-        <target>Explorare · Locatrix</target>
+        <source>Explore · Clar</source>
+        <target>Explorare · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.godsEye">
@@ -26,8 +26,8 @@
         <note category="description">Browser tab title of the full-screen map page</note>
       </notes>
       <segment>
-        <source>God's Eye · Locatrix</source>
-        <target>God's Eye · Locatrix</target>
+        <source>God's Eye · Clar</source>
+        <target>God's Eye · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.datasets">
@@ -35,8 +35,8 @@
         <note category="description">Browser tab title of the dataset catalog</note>
       </notes>
       <segment>
-        <source>Datasets · Locatrix</source>
-        <target>Seturi de date · Locatrix</target>
+        <source>Datasets · Clar</source>
+        <target>Seturi de date · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.dataset">
@@ -44,8 +44,8 @@
         <note category="description">Browser tab title of one dataset's page</note>
       </notes>
       <segment>
-        <source>Dataset · Locatrix</source>
-        <target>Set de date · Locatrix</target>
+        <source>Dataset · Clar</source>
+        <target>Set de date · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.analytics">
@@ -53,8 +53,8 @@
         <note category="description">Browser tab title of the Analytics page</note>
       </notes>
       <segment>
-        <source>Analytics · Locatrix</source>
-        <target>Analize · Locatrix</target>
+        <source>Analytics · Clar</source>
+        <target>Analize · Clar</target>
       </segment>
     </unit>
     <unit id="core.title.admin">
@@ -62,8 +62,8 @@
         <note category="description">Browser tab title of the build report page</note>
       </notes>
       <segment>
-        <source>Data operations · Locatrix</source>
-        <target>Operațiuni cu date · Locatrix</target>
+        <source>Data operations · Clar</source>
+        <target>Operațiuni cu date · Clar</target>
       </segment>
     </unit>
     <unit id="core.shell.skipToMain">

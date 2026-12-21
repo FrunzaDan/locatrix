@@ -14,7 +14,7 @@
 /** The two themes a colour can be drawn for. */
 export type ColorTheme = 'light' | 'dark';
 
-/** Categorical slots, assigned in this order and never cycled. Max 8 series; Locatrix caps comparisons at 6. */
+/** Categorical slots, assigned in this order and never cycled. Max 8 series; Clar caps comparisons at 6. */
 export const CATEGORICAL = [
   '#257de0',
   '#f47230',

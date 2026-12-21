@@ -7,8 +7,8 @@
     "ro": "Ponderea spitalelor acreditate (categoriile II–IV ANMCS)"
   },
   "description": {
-    "en": "Hospitals accredited in the second accreditation cycle (categories II, III and IV) as a percentage of the hospitals with an accreditation category, for every county and the country, in December of each year. Computed by Locatrix from ANMCS's accreditation lists.",
-    "ro": "Spitalele acreditate în al doilea ciclu de acreditare (categoriile II, III și IV) ca procent din spitalele încadrate într-o categorie de acreditare, pentru fiecare județ și pentru țară, în decembrie al fiecărui an. Calculat de Locatrix din listele de acreditare ale ANMCS."
+    "en": "Hospitals accredited in the second accreditation cycle (categories II, III and IV) as a percentage of the hospitals with an accreditation category, for every county and the country, in December of each year. Computed by Clar from ANMCS's accreditation lists.",
+    "ro": "Spitalele acreditate în al doilea ciclu de acreditare (categoriile II, III și IV) ca procent din spitalele încadrate într-o categorie de acreditare, pentru fiecare județ și pentru țară, în decembrie al fiecărui an. Calculat de Clar din listele de acreditare ale ANMCS."
   },
   "category": "health",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Indicele de îmbătrânire: persoane de 65 de ani și peste la 100 de copii de 0–14 ani"
   },
   "description": {
-    "en": "People aged 65 and over per 100 children aged 0–14, by domicile on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Locatrix from INS's population by domicile by age group (TEMPO POP107D); the same as the share aged 65 and over divided by the share aged 0–14.",
-    "ro": "Persoanele de 65 de ani și peste la 100 de copii de 0–14 ani, după domiciliu, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din populația după domiciliu pe grupe de vârstă a INS (TEMPO POP107D); egal cu ponderea persoanelor de 65 de ani și peste împărțită la ponderea celor de 0–14 ani."
+    "en": "People aged 65 and over per 100 children aged 0–14, by domicile on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Clar from INS's population by domicile by age group (TEMPO POP107D); the same as the share aged 65 and over divided by the share aged 0–14.",
+    "ro": "Persoanele de 65 de ani și peste la 100 de copii de 0–14 ani, după domiciliu, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din populația după domiciliu pe grupe de vârstă a INS (TEMPO POP107D); egal cu ponderea persoanelor de 65 de ani și peste împărțită la ponderea celor de 0–14 ani."
   },
   "category": "demographics",
   "tags": [

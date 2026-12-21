@@ -85,7 +85,7 @@ public sealed class CensusDwellingsBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 7.12, \"Clădiri, locuințe, camere de locuit și suprafața camerelor de locuit\" (revised).",
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
-                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Locatrix checks that municipalities add up to their county and counties to the country.",
+                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Clar checks that municipalities add up to their county and counties to the country.",
                 "Conventional dwellings include unoccupied ones (holiday homes, dwellings for sale or rent, abandoned dwellings); the occupied ones are given separately.",
                 "The living floor area is that of all conventional dwellings, occupied or not.",
                 "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is one UAT: INS's sector rows are checked against the city row, not published.",

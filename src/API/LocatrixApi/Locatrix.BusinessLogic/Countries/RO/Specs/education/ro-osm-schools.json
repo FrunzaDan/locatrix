@@ -7,8 +7,8 @@
     "ro": "Școli și grădinițe cartografiate în OpenStreetMap, pe localități (UAT)"
   },
   "description": {
-    "en": "Schools and kindergartens mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Școlile și grădinițele cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "en": "Schools and kindergartens mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Școlile și grădinițele cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "education",
   "tags": [

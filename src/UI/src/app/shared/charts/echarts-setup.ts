@@ -1,5 +1,5 @@
 /**
- * Tree-shaken ECharts build (ADR-0007): register only what Locatrix uses. Loaded lazily by ngx-echarts,
+ * Tree-shaken ECharts build (ADR-0007): register only what Clar uses. Loaded lazily by ngx-echarts,
  * so the chart library is not part of the initial bundle.
  */
 import { LineChart, ScatterChart } from 'echarts/charts';

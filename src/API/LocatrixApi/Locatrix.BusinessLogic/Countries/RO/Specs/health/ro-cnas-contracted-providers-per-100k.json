@@ -7,8 +7,8 @@
     "ro": "Furnizori de medicină de familie, stomatologie și ambulatoriu de specialitate în contract cu casa de asigurări la 100.000 de persoane"
   },
   "description": {
-    "en": "Family medicine practices, dental practices and outpatient specialist clinics under contract with the county health insurance houses on 31 March, per 100,000 residents and per 100,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from CNAS's lists of contracted providers, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Cabinetele de medicină de familie, cabinetele stomatologice și clinicile de specialitate din ambulatoriu în contract cu casele județene de asigurări de sănătate la 31 martie, la 100.000 de rezidenți și la 100.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din listele CNAS ale furnizorilor în contract, populația rezidentă Eurostat și populația după domiciliu INS."
+    "en": "Family medicine practices, dental practices and outpatient specialist clinics under contract with the county health insurance houses on 31 March, per 100,000 residents and per 100,000 inhabitants by domicile, for every county and the country. Computed by Clar from CNAS's lists of contracted providers, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Cabinetele de medicină de familie, cabinetele stomatologice și clinicile de specialitate din ambulatoriu în contract cu casele județene de asigurări de sănătate la 31 martie, la 100.000 de rezidenți și la 100.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Clar din listele CNAS ale furnizorilor în contract, populația rezidentă Eurostat și populația după domiciliu INS."
   },
   "category": "health",
   "tags": [

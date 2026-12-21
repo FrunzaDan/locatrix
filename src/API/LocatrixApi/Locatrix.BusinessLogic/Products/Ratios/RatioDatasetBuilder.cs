@@ -163,7 +163,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             .Concat(
             [
                 "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
-                "Computed by Locatrix from: " + string.Join("; ", used.Select(d => $"{d.Id} (version {d.Version})")) + ".",
+                "Computed by Clar from: " + string.Join("; ", used.Select(d => $"{d.Id} (version {d.Version})")) + ".",
             ])
             .ToList();
 

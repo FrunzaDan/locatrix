@@ -65,7 +65,7 @@ public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats, IComputeC
         var draft = new DatasetDraft(
             DatasetId,
             "Protected natural areas: share of area",
-            "Share of every municipality's (UAT's), county's and the country's area inside protected natural areas, overall and for Natura 2000 sites. Computed by Locatrix by overlaying the Ministry of Environment's protected-area polygons on ANCPI's UAT polygons.",
+            "Share of every municipality's (UAT's), county's and the country's area inside protected natural areas, overall and for Natura 2000 sites. Computed by Clar by overlaying the Ministry of Environment's protected-area polygons on ANCPI's UAT polygons.",
             Categories.Environment,
             ["environment", "protected areas", "natura 2000", "uat"],
             [SourceRegistry.ProtectedAreas.Id, SourceRegistry.AncpiUat.Id, SirutaRegister.Source.Id],

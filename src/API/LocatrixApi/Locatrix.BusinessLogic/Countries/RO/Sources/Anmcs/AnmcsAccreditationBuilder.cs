@@ -50,7 +50,7 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
 
     public static readonly IndicatorDefinition Categorised = new(
         "hospitals_with_category", "Hospitals with an accreditation category",
-        "Hospitals placed in one of the accreditation categories II–VI of the second accreditation cycle, as listed by ANMCS in December of the year. Computed by Locatrix as the sum of the categories.",
+        "Hospitals placed in one of the accreditation categories II–VI of the second accreditation cycle, as listed by ANMCS in December of the year. Computed by Clar as the sum of the categories.",
         "hospitals", Aggregation.Sum, 0, Derived);
 
     public static readonly IndicatorDefinition InProcess = new(

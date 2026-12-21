@@ -3,7 +3,7 @@ import { basemapsAt } from './basemaps';
 
 /** Production configuration. No secrets: the app only reads public, static data artifacts. */
 export const environment: AppConfig = {
-  appName: 'Locatrix',
+  appName: 'Clar',
   /**
    * The published data, served once for every language (ADR-0026): each language's build lives in its own folder
    * (`<app root>/en/`, `<app root>/ro/`, the page's base href), so `../data` is `<app root>/data/` from both, on any

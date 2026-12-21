@@ -7,8 +7,8 @@
     "ro": "Locuințe terminate la 1.000 de locuitori"
   },
   "description": {
-    "en": "New dwellings completed during the year divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets.",
-    "ro": "Locuințele noi terminate în cursul anului împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate."
+    "en": "New dwellings completed during the year divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets.",
+    "ro": "Locuințele noi terminate în cursul anului împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate."
   },
   "category": "housing",
   "tags": [

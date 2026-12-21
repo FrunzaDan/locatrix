@@ -7,8 +7,8 @@
     "ro": "Ponderea autoturismelor vechi și a celor diesel"
   },
   "description": {
-    "en": "Passenger cars over 20 and over 12 years old, and diesel passenger cars, as a share of all passenger cars on 31 December, for every county and the country. Computed by Locatrix from DRPCIV's yearly summary tables (2012–2023).",
-    "ro": "Autoturismele mai vechi de 20 și de 12 ani și autoturismele diesel, ca pondere în totalul autoturismelor la 31 decembrie, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelele anuale centralizatoare ale DRPCIV (2012–2023)."
+    "en": "Passenger cars over 20 and over 12 years old, and diesel passenger cars, as a share of all passenger cars on 31 December, for every county and the country. Computed by Clar from DRPCIV's yearly summary tables (2012–2023).",
+    "ro": "Autoturismele mai vechi de 20 și de 12 ani și autoturismele diesel, ca pondere în totalul autoturismelor la 31 decembrie, pentru fiecare județ și pentru țară. Calculat de Clar din tabelele anuale centralizatoare ale DRPCIV (2012–2023)."
   },
   "category": "transport",
   "tags": [

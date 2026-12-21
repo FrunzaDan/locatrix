@@ -30,7 +30,7 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition MeanIncome = new(
         "family_doctor_mean_income", "Average gross income per family doctor per quarter (CNAS)",
-        "Average gross income per family doctor and quarter, computed at the guaranteed value of the points, over the doctors paid for the whole quarter. Computed by Locatrix from CNAS's mean income and number of doctors in each class of list size.",
+        "Average gross income per family doctor and quarter, computed at the guaranteed value of the points, over the doctors paid for the whole quarter. Computed by Clar from CNAS's mean income and number of doctors in each class of list size.",
         "lei per quarter", Aggregation.None, 0, [],
         "Σ (doctors in a list-size class × the class's mean income) ÷ Σ doctors");
 

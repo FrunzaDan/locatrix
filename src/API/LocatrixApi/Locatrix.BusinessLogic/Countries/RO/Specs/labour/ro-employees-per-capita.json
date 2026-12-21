@@ -7,8 +7,8 @@
     "ro": "Salariați la 1.000 de locuitori"
   },
   "description": {
-    "en": "Average number of employees, counted where they work, per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Numărul mediu al salariaților, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Average number of employees, counted where they work, per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Numărul mediu al salariaților, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "labour",
   "tags": [

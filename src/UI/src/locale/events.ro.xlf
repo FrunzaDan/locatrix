@@ -45,8 +45,8 @@
         <note category="description">Event feed of God&apos;s Eye, under live events</note>
       </notes>
       <segment>
-        <source>Live events: times from the feed, not checked by Locatrix.</source>
-        <target>Evenimente în direct: orele provin din flux și nu sunt verificate de Locatrix.</target>
+        <source>Live events: times from the feed, not checked by Clar.</source>
+        <target>Evenimente în direct: orele provin din flux și nu sunt verificate de Clar.</target>
       </segment>
     </unit>
     <unit id="events.dated.note">
@@ -84,8 +84,8 @@
               the view</note>
       </notes>
       <segment>
-        <source>From Locatrix&apos;s changelog, the latest ten; not limited to the view.</source>
-        <target>Din jurnalul de modificări Locatrix, ultimele zece; nu sunt limitate la zona vizibilă.</target>
+        <source>From Clar&apos;s changelog, the latest ten; not limited to the view.</source>
+        <target>Din jurnalul de modificări Clar, ultimele zece; nu sunt limitate la zona vizibilă.</target>
       </segment>
     </unit>
     <unit id="events.updates.none">

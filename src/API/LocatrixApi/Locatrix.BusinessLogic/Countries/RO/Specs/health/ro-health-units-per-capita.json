@@ -7,8 +7,8 @@
     "ro": "Cabinete de medicină de familie și farmacii la 10.000 de locuitori"
   },
   "description": {
-    "en": "Family-doctor practices and pharmacies divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets. Units are counted where they are, not where their patients live.",
-    "ro": "Cabinetele de medicină de familie și farmaciile împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate. Unitățile sunt numărate acolo unde se află, nu acolo unde locuiesc pacienții lor."
+    "en": "Family-doctor practices and pharmacies divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets. Units are counted where they are, not where their patients live.",
+    "ro": "Cabinetele de medicină de familie și farmaciile împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate. Unitățile sunt numărate acolo unde se află, nu acolo unde locuiesc pacienții lor."
   },
   "category": "health",
   "tags": [

@@ -7,8 +7,8 @@
         <note category="description">Browser tab title of a category&apos;s page until its name is known</note>
       </notes>
       <segment>
-        <source>Category · Locatrix</source>
-        <target>Categorie · Locatrix</target>
+        <source>Category · Clar</source>
+        <target>Categorie · Clar</target>
       </segment>
     </unit>
     <unit id="categoryPage.crumbs.label">
@@ -286,7 +286,7 @@
     </unit>
     <unit id="categoryPage.page.documentTitle">
       <notes>
-        <note category="description">Browser tab title of a category&apos;s page, e.g. Health · Locatrix</note>
+        <note category="description">Browser tab title of a category&apos;s page, e.g. Health · Clar</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="category" disp="name"/> · <ph id="1" equiv="app" disp="app"/></source>

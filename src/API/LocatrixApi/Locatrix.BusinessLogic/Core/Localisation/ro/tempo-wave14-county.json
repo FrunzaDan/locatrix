@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the notes TempoCountyBuilder writes (tempo-county spec files, wave 14). The datasets' own texts sit next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
+  "about": "Clar's Romanian for the notes TempoCountyBuilder writes (tempo-county spec files, wave 14). The datasets' own texts sit next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
   "texts": {
     "Counties and development regions are matched by name. County, regional and national values are INS's own where the matrix gives them.": "Județele și regiunile de dezvoltare sunt asociate după nume. Valorile pe județe, regiuni și țară sunt ale INS acolo unde matricea le dă.",
     "Where the matrix has no row for a development region, its value is the sum of its counties, published only when every county of the region has a value.": "Acolo unde matricea nu are un rând pentru o regiune de dezvoltare, valoarea ei este suma județelor sale, publicată doar când fiecare județ al regiunii are o valoare.",

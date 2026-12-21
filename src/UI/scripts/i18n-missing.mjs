@@ -3,7 +3,7 @@
 // files listed in angular.json, and reports, per locale:
 //   - missing translations, grouped by the folder of the code that uses them (from the extracted locations);
 //   - translations whose message no longer exists (stale), ids in the wrong area's file, ids in two files;
-//   - targets identical to their source (fine for names such as "Locatrix", worth a look otherwise).
+//   - targets identical to their source (fine for names such as "Clar", worth a look otherwise).
 //   npm run i18n:missing                         extract, then report everything
 //   node scripts/i18n-missing.mjs [--folder src/app/features/gods-eye] [--xliff] [--strict]
 //     --folder <prefix>  only messages used under this folder (repeatable)

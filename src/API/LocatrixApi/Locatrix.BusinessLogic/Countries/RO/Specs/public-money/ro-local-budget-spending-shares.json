@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale: ponderea cheltuielilor de capital și a proiectelor cu finanțare UE"
   },
   "description": {
-    "en": "Capital expenditure, projects financed from non-reimbursable external (EU) funds and PNRR projects as shares of the total expenditure of the budget of every municipality, town and commune (UAT), with county and national values, 1999–2025. Computed by Locatrix from MDLPA's local budget execution.",
-    "ro": "Cheltuielile de capital, proiectele cu finanțare din fonduri externe nerambursabile (UE) și proiectele PNRR ca ponderi în cheltuielile totale ale bugetului fiecărui municipiu, oraș și comune (UAT), cu valori pe județe și pe țară, 1999–2025. Calculat de Locatrix din execuția bugetelor locale a MDLPA."
+    "en": "Capital expenditure, projects financed from non-reimbursable external (EU) funds and PNRR projects as shares of the total expenditure of the budget of every municipality, town and commune (UAT), with county and national values, 1999–2025. Computed by Clar from MDLPA's local budget execution.",
+    "ro": "Cheltuielile de capital, proiectele cu finanțare din fonduri externe nerambursabile (UE) și proiectele PNRR ca ponderi în cheltuielile totale ale bugetului fiecărui municipiu, oraș și comune (UAT), cu valori pe județe și pe țară, 1999–2025. Calculat de Clar din execuția bugetelor locale a MDLPA."
   },
   "category": "public-money",
   "tags": [

@@ -107,10 +107,10 @@ describe('DatasetDetailComponent downloads', () => {
     ]);
     expect(file['contents']).toEqual([
       expect.objectContaining({
-        computed: ['Population: Country values computed by Locatrix as sums of smaller areas'],
+        computed: ['Population: Country values computed by Clar as sums of smaller areas'],
       }),
     ]);
-    expect(file['disclaimer']).toContain('Locatrix is not affiliated with or endorsed');
+    expect(file['disclaimer']).toContain('Clar is not affiliated with or endorsed');
     expect(file['rows']).toHaveLength(3);
   });
 
@@ -124,7 +124,7 @@ describe('DatasetDetailComponent downloads', () => {
     expect(lines.length - notes.length).toBe(4); // header + three values
     expect(notes[0]).toContain('licence of this data: Open Database License 1.0');
     expect(notes[1]).toContain('attribution: “Source: Test office”; licence: CC BY 4.0');
-    expect(notes[2]).toContain('Population: Country values computed by Locatrix');
+    expect(notes[2]).toContain('Population: Country values computed by Clar');
     expect(notes[3]).toContain('Data are provided as is by their publishers');
   });
 

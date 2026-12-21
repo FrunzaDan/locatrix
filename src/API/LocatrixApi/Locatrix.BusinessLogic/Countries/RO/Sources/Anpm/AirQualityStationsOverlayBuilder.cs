@@ -83,7 +83,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
 
         if (unknown.Count > 0)
         {
-            context.Issues.Warning("source.unknown-category", $"Pollutant codes not in Locatrix's list, shown as codes: {string.Join(", ", unknown)}", latest.Resource.Url);
+            context.Issues.Warning("source.unknown-category", $"Pollutant codes not in Clar's list, shown as codes: {string.Join(", ", unknown)}", latest.Resource.Url);
         }
 
         var closed = stations.Where(s => s.Closed).ToList();
@@ -220,9 +220,9 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             latest.Resource.LastModified,
             [
                 "Station type follows the EU classification of the main emission source near the station (traffic, industrial, background); \"more than one type\" means its sampling points are classified differently.",
-                "Each station's municipality (UAT) is found by Locatrix from its coordinates in ANCPI's UAT polygons; the municipality name in ANPM's station list is shown as reported, and the two can differ.",
+                "Each station's municipality (UAT) is found by Clar from its coordinates in ANCPI's UAT polygons; the municipality name in ANPM's station list is shown as reported, and the two can differ.",
                 "Pollutants are those with a sampling point still operating at the end of the report.",
-                $"PM10, PM2.5 and NO2 values are computed by Locatrix from ANPM's validated {latest.Year} measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
+                $"PM10, PM2.5 and NO2 values are computed by Clar from ANPM's validated {latest.Year} measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
                 "An annual mean is shown only when at least 90 % of the year's hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
                 "PM10 days above 50 µg/m³ counts the days whose mean (from at least 18 valid hours, or one daily sample) is above 50 µg/m³, over the stations that meet the 90 % rule. The EU limit values in force are 50 µg/m³ on at most 35 days a year and 40 µg/m³ as the annual mean for PM10, 40 µg/m³ for NO2 and 25 µg/m³ for PM2.5 (annual means).",
                 "Colours compare each value with those limits and with the stricter annual limits to be met by 1 January 2030 under Directive (EU) 2024/2881: 20 µg/m³ for PM10, 10 µg/m³ for PM2.5 and 20 µg/m³ for NO2. A value equal to a limit meets it. The 2030 daily PM10 rule (45 µg/m³ on at most 18 days) uses another threshold, so the day count is compared with today's rule only.",

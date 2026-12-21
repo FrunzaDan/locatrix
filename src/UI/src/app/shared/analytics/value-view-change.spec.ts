@@ -117,7 +117,7 @@ describe('change view', () => {
     for (const id of ['XX3', 'XX4', 'XX5', 'XX6']) {
       expect(v.value(id)).toBeUndefined();
     }
-    expect(v.notes[0]).toContain('Computed by Locatrix from published values');
+    expect(v.notes[0]).toContain('Computed by Clar from published values');
     expect(v.notes[0]).toContain('(b − a) / a × 100');
     expect(v.notes[0]).toContain(`${dataset.id}/population`);
     expect(v.notes[0]).toContain('from 2020 (a) to 2024 (b)');

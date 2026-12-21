@@ -152,9 +152,9 @@ public class PlaceSharedFilesTests
 
         Assert.Equal(
             [
-                new PlaceContentNote("people", GeoLevels.Nuts3, "People: County values computed by Locatrix as sums of smaller areas"),
-                new PlaceContentNote("people", GeoLevels.Country, "People: country values computed by Locatrix as sums of smaller areas"),
-                new PlaceContentNote("rate", null, "Rate: computed by Locatrix: a ÷ b"),
+                new PlaceContentNote("people", GeoLevels.Nuts3, "People: County values computed by Clar as sums of smaller areas"),
+                new PlaceContentNote("people", GeoLevels.Country, "People: country values computed by Clar as sums of smaller areas"),
+                new PlaceContentNote("rate", null, "Rate: computed by Clar: a ÷ b"),
             ],
             entry.Computed!);
     }

@@ -62,4 +62,5 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
   failed once in 34 runs (the year select closed before the click); with a dozen agents building, place
   pages and timetable specs time out.
 - Romanian of the new tabs and unit forms await the native review (O1).
-- Hosting: no host chosen (O8); `E2E_BASE_URL` untested.
+- Hosting: Cloudflare Workers prepared (O8, `Documentation/Hosting.md`), nothing deployed; CPU time and Range on the real
+  network unchecked; `E2E_BASE_URL` untested.

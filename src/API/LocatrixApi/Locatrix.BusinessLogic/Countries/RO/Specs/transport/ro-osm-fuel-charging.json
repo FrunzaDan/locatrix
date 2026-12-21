@@ -7,8 +7,8 @@
     "ro": "Stații de carburant și stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap, pe localități (UAT)"
   },
   "description": {
-    "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Stațiile de carburant și stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Stațiile de carburant și stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "transport",
   "tags": [

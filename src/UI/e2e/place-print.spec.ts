@@ -52,7 +52,7 @@ test('the place page prints as a report', async ({ page }) => {
   await expect(page.locator('lx-source-attribution').first()).toBeVisible();
   const colophon = page.locator('.print-colophon');
   await expect(colophon).toBeVisible();
-  await expect(colophon).toContainText('Printed from Locatrix on');
+  await expect(colophon).toContainText('Printed from Clar on');
   await expect(colophon).toContainText(new Date().toLocaleDateString('en-GB', { year: 'numeric' }));
   await expect(colophon).toContainText(page.url());
 });

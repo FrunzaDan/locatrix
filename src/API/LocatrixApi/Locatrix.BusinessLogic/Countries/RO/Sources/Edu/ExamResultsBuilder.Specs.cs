@@ -21,7 +21,7 @@ public sealed partial class ExamResultsBuilder
         "ro-national-evaluation",
         "Evaluarea Națională",
         "National evaluation (grade 8): results per municipality (UAT)",
-        "Results of the Evaluarea Națională at the end of grade 8 (Romanian, mathematics and, for minority-language schools, the mother tongue) per municipality, town and commune, by the location of the candidates' schools: candidates, the mean final average and the share with an average of at least 5, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Locatrix from the counts.",
+        "Results of the Evaluarea Națională at the end of grade 8 (Romanian, mathematics and, for minority-language schools, the mother tongue) per municipality, town and commune, by the location of the candidates' schools: candidates, the mean final average and the share with an average of at least 5, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Clar from the counts.",
         ["education", "exams", "evaluarea nationala", "grade 8", "uat"],
         ["evaluare", "evaluarea"],
         [
@@ -61,7 +61,7 @@ public sealed partial class ExamResultsBuilder
         "ro-baccalaureate",
         "Bacalaureat",
         "Baccalaureate: results per municipality (UAT)",
-        "Results of the Bacalaureat per municipality, town and commune, by the location of the candidates' high schools, for the first (June–July) and the second (August) session separately: candidates enrolled, present and passed, and the pass rate, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Locatrix from the counts.",
+        "Results of the Bacalaureat per municipality, town and commune, by the location of the candidates' high schools, for the first (June–July) and the second (August) session separately: candidates enrolled, present and passed, and the pass rate, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Clar from the counts.",
         ["education", "exams", "bacalaureat", "high school", "uat"],
         ["bacalaureat"],
         [

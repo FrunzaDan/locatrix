@@ -7,8 +7,8 @@
     "ro": "Farmacii cartografiate în OpenStreetMap, pe localități (UAT)"
   },
   "description": {
-    "en": "Pharmacies mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Locatrix. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Farmaciile cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Locatrix. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "en": "Pharmacies mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+    "ro": "Farmaciile cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "health",
   "tags": [

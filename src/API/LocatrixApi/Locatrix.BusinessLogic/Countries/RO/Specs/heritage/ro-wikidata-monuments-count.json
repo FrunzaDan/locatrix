@@ -7,8 +7,8 @@
     "ro": "Monumente istorice pe Wikidata, pe localități (UAT)"
   },
   "description": {
-    "en": "Historic monuments (LMI) that Wikidata holds with coordinates, counted per municipality by Locatrix. A subset of the official list: not every listed monument is on Wikidata with coordinates.",
-    "ro": "Monumente istorice (LMI) pe care Wikidata le are cu coordonate, numărate pe localități de Locatrix. Un subset al listei oficiale: nu orice monument listat este pe Wikidata cu coordonate."
+    "en": "Historic monuments (LMI) that Wikidata holds with coordinates, counted per municipality by Clar. A subset of the official list: not every listed monument is on Wikidata with coordinates.",
+    "ro": "Monumente istorice (LMI) pe care Wikidata le are cu coordonate, numărate pe localități de Clar. Un subset al listei oficiale: nu orice monument listat este pe Wikidata cu coordonate."
   },
   "category": "heritage",
   "tags": [

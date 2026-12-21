@@ -97,7 +97,7 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
         var draft = new DatasetDraft(
             DatasetId,
             "School network: education units per municipality (UAT)",
-            "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education's school network. County and national values are sums computed by Locatrix.",
+            "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education's school network. County and national values are sums computed by Clar.",
             Categories.Education, ["education", "schools", "kindergartens", "uat"],
             [SourceRegistry.SchoolNetwork.Id, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "Yearly (per school year)",
             DraftIndicators, [resource.Url], file.RetrievedAt, latest.Package.MetadataModified,

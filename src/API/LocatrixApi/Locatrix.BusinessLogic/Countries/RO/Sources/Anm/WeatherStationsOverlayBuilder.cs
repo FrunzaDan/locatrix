@@ -131,7 +131,7 @@ public sealed partial class WeatherStationsOverlayBuilder(LowestLevelPlacing pla
         var draft = new OverlayDraft(
             OverlayId,
             "Weather stations (yearly climate)",
-            $"Weather stations of the National Meteorological Administration (ANM) with the mean, lowest and highest air temperature and the total precipitation of {year}, computed by Locatrix from ANM's quality-controlled daily data.",
+            $"Weather stations of the National Meteorological Administration (ANM) with the mean, lowest and highest air temperature and the total precipitation of {year}, computed by Clar from ANM's quality-controlled daily data.",
             Categories.Climate,
             OverlayGeometry.Point,
             [SourceRegistry.AnmClimate.Id],
@@ -153,8 +153,8 @@ public sealed partial class WeatherStationsOverlayBuilder(LowestLevelPlacing pla
             [
                 $"Mean temperature is the average of the daily means (measured at 2 m). It, and the lowest and highest values, are published only when at least {MinTemperatureCoverage:P0} of the days of the year were measured.",
                 "Total precipitation is published only when every day of the year has a value. Days with a trace (under 0.05 mm, coded −1 by ANM) count as 0.",
-                "Each station's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; a station outside every UAT has none.",
-                "Computed by Locatrix from ANM daily values; ANM does not publish these yearly figures in this form.",
+                "Each station's municipality (UAT) is found by Clar in ANCPI's UAT polygons; a station outside every UAT has none.",
+                "Computed by Clar from ANM daily values; ANM does not publish these yearly figures in this form.",
             ],
             Decimals: 4);
 

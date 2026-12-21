@@ -7,8 +7,8 @@
     "ro": "Șomeri înregistrați la 1.000 de rezidenți, lunar"
   },
   "description": {
-    "en": "People registered as unemployed with the employment agencies at the end of each month (ANOFM) per 1,000 residents, for every county and the country. Computed by Locatrix from ANOFM's monthly reports and Eurostat's resident population.",
-    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul fiecărei luni (ANOFM) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Locatrix din rapoartele lunare ANOFM și populația rezidentă Eurostat."
+    "en": "People registered as unemployed with the employment agencies at the end of each month (ANOFM) per 1,000 residents, for every county and the country. Computed by Clar from ANOFM's monthly reports and Eurostat's resident population.",
+    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul fiecărei luni (ANOFM) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANOFM și populația rezidentă Eurostat."
   },
   "category": "labour",
   "tags": [

@@ -1,5 +1,7 @@
 # Locatrix: Location Intelligence Platform
 
+Visitors see this project as **Clar**; the code and the repository keep the name Locatrix.
+
 Locatrix turns official open data into location intelligence: map indicators by region, county and municipality,
 compare places over time, correlate indicators, and explore everything on one map (**God's Eye**). It starts with
 **Romania**; nothing in the app hard-codes the country (it comes from configuration and the published catalog).
@@ -35,7 +37,7 @@ src/
 schema/                     JSON Schemas of the artifacts (generated)
 Documentation/              ADR/, Research/, Roadmap/, Hosting.md
 ai_docs/                    short working notes (start at ai_docs/index.md)
-tools/                      agents/ (wave scripts), data/ (data bundle), host/ (host checker and samples)
+tools/                      agents/ (wave scripts), data/ (data bundle), host/ (host checker, Cloudflare Worker, deploy scripts)
 data/raw/                   download cache of raw source files (git-ignored)
 build.sh, build-test.sh, run.sh, global.json
 ```

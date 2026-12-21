@@ -14,7 +14,7 @@ export interface ImageFooter {
   /** The colour classes of the legend; absent for a chart. */
   readonly scale?: ColorScale;
   readonly format?: (value: number) => string;
-  /** Whether the values are computed by Locatrix (ADR-0030). */
+  /** Whether the values are computed by Clar (ADR-0030). */
   readonly computed: boolean;
   /** The formula, the inputs and the places left out, for computed values. */
   readonly notes: readonly string[];

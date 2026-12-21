@@ -86,7 +86,7 @@
     <unit id="traits.composition.share">
       <notes>
         <note category="description">Heading of a full bar&apos;s table: the share of the total, computed by
-              Locatrix</note>
+              Clar</note>
       </notes>
       <segment>
         <source> Share of the total (computed) </source>
@@ -101,8 +101,8 @@
       <segment>
         <source> Total: <ph id="0" equiv="TOTAL" disp="{{
         total  // i18n(ph=&quot;total&quot;)
-      }}"/>. Shares of the total computed by Locatrix from the source&apos;s counts. </source>
-        <target> Total: <ph id="0" equiv="TOTAL"/>. Ponderile în total sunt calculate de Locatrix din numerele publicate de sursă. </target>
+      }}"/>. Shares of the total computed by Clar from the source&apos;s counts. </source>
+        <target> Total: <ph id="0" equiv="TOTAL"/>. Ponderile în total sunt calculate de Clar din numerele publicate de sursă. </target>
       </segment>
     </unit>
     <unit id="traits.composition.noValue">

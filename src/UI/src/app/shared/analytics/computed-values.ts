@@ -1,5 +1,5 @@
 /**
- * Values Locatrix computes in the browser from published values (ADR-0030). Every function here takes values as
+ * Values Clar computes in the browser from published values (ADR-0030). Every function here takes values as
  * published and applies one fixed formula; callers mark the result as computed wherever it is shown or downloaded
  * (label, tooltip, reading, CSV notes) and carry the inputs' flags. Nothing here invents, estimates or fills a value.
  */

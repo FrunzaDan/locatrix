@@ -92,7 +92,7 @@ export function stubFeed(events: StubEvent[], feed = 'usgs-geojson'): string {
   }
   return JSON.stringify({
     type: 'FeatureCollection',
-    metadata: { generated: Date.now(), title: 'Locatrix e2e stub', count: events.length },
+    metadata: { generated: Date.now(), title: 'Clar e2e stub', count: events.length },
     features: events.map((e) => ({
       type: 'Feature',
       id: e.id,

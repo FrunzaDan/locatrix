@@ -60,7 +60,7 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific, 
 
     public static readonly IndicatorDefinition Total = new(
         "teachers", "Teachers in pre-university education",
-        "Teachers in pre-university education, the sum of the five grades the Ministry of Education's table gives (computed by Locatrix; the national value is the Ministry's own total row where the table has one).",
+        "Teachers in pre-university education, the sum of the five grades the Ministry of Education's table gives (computed by Clar; the national value is the Ministry's own total row where the table has one).",
         "teachers", Aggregation.Sum, 0, Derived);
 
     public string DatasetId => "ro-teachers-by-grade";
@@ -121,7 +121,7 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific, 
             [
                 "Periods are school years (\"2024-2025\"). The 2020–2021 table is the number of active employment contracts on 18.08.2021; the later two are the numbers of teachers in February 2025 and February 2026 (file names). A search of data.gov.ro (2026-12-04) found no table for 2021–2022 to 2023–2024; 2019–2020 lists every contract since 2013 and is not read.",
                 "Teachers are counted by didactic grade: grade I and II, permanent (definitivat) without a grade, beginner (debutant) and without teacher training. The 2024–2025 and 2025–2026 tables also split them by age (18–90); the ages are added up here.",
-                "County values are the sums of the age columns of each grade row (computed by Locatrix). The national value is the Ministry's own total row where the table has one (2020–2021, 2024–2025; the build report compares it with the sum of the counties); the 2025–2026 table has none, so the national value is the sum of the counties.",
+                "County values are the sums of the age columns of each grade row (computed by Clar). The national value is the Ministry's own total row where the table has one (2020–2021, 2024–2025; the build report compares it with the sum of the counties); the 2025–2026 table has none, so the national value is the sum of the counties.",
                 "Pupils per teacher per county are computed in ro-pupils-per-teacher-county (kindergarten and pre-university pupils of INS over these teachers, with INS's year label matched to the school year); the Ministry's table does not name the levels it covers and counts employment contracts in 2020–2021, so read that ratio as an order of size.",
                 "Counts, neither better nor worse.",
             ]);

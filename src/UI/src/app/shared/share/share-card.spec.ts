@@ -15,7 +15,7 @@ const measure = (text: string, font: string): number =>
 const plain = (text: string): number => text.length * 10;
 
 const MODEL: ShareCardModel = {
-  siteName: 'Locatrix',
+  siteName: 'Clar',
   title: 'Cluj-Napoca',
   subtitle: 'Municipality in Cluj',
   values: [
@@ -79,7 +79,7 @@ describe('layoutShareCard', () => {
     expect(all).toContain('286,598 people');
     expect(all).toContain('2024 · INS');
     expect(all).toContain('March 2024 · ANOFM');
-    expect(all).toContain('Locatrix');
+    expect(all).toContain('Clar');
     expect(all).toContain('Cluj-Napoca');
     expect(all).toContain('https://example.org/en/places/RO_1');
     expect(all.join(' ')).toContain('OGL-ROU-1.0');

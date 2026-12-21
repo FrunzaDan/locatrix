@@ -17,8 +17,8 @@
         <note category="description">What the timeline of a place&apos;s largest moves shows; place is its name; formula is (b − a) / a × 100</note>
       </notes>
       <segment>
-        <source>The largest moves of <ph id="0" equiv="place" disp="place"/>’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Locatrix as Explore’s change map computes it: <ph id="1" equiv="formula" disp="formula"/>.</source>
-        <target>Cele mai mari mișcări ale valorilor-cheie din <ph id="0" equiv="place"/> între două perioade publicate consecutive. Ambele valori sunt cele publicate; fiecare variație este variația % de la valoarea mai veche la cea mai nouă, calculată de Locatrix la fel ca harta de variație din Explorare: <ph id="1" equiv="formula"/>.</target>
+        <source>The largest moves of <ph id="0" equiv="place" disp="place"/>’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Clar as Explore’s change map computes it: <ph id="1" equiv="formula" disp="formula"/>.</source>
+        <target>Cele mai mari mișcări ale valorilor-cheie din <ph id="0" equiv="place"/> între două perioade publicate consecutive. Ambele valori sunt cele publicate; fiecare variație este variația % de la valoarea mai veche la cea mai nouă, calculată de Clar la fel ca harta de variație din Explorare: <ph id="1" equiv="formula"/>.</target>
       </segment>
     </unit>
     <unit id="placeChanges.section.shown">

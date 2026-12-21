@@ -7,8 +7,8 @@
         <note category="description">Browser tab title of the map made to be framed by other sites</note>
       </notes>
       <segment>
-        <source>Map · Locatrix</source>
-        <target>Hartă · Locatrix</target>
+        <source>Map · Clar</source>
+        <target>Hartă · Clar</target>
       </segment>
     </unit>
     <unit id="embed.failed">

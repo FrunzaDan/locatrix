@@ -258,7 +258,7 @@ public static class CatalogLocaliser
 
             issues.Info("text.translated",
                 $"{language.Language}: {map.Count} of {map.Count + missing.Count} distinct texts translated "
-                + $"({string.Join(", ", origins.OrderBy(o => o.Key, StringComparer.Ordinal).Select(o => $"{o.Value} {(o.Key == TextOrigin.Source ? "in the source's own words" : "by Locatrix")}"))}).");
+                + $"({string.Join(", ", origins.OrderBy(o => o.Key, StringComparer.Ordinal).Select(o => $"{o.Value} {(o.Key == TextOrigin.Source ? "in the source's own words" : "by Clar")}"))}).");
 
             // Translations equal to the English (codes, units such as "km²") are left out: the English is shown anyway.
             var differing = map.Where(kv => kv.Value != kv.Key).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);

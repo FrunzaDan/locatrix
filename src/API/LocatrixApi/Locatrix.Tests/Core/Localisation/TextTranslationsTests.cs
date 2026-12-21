@@ -16,7 +16,7 @@ public partial class TextTranslationsTests
           "patterns": {
             "Every flood polygon ({count:n}) is intersected.": "Fiecare poligon ({count:n}) este intersectat.",
             "{count:nd} source files in total.": "{count:nd} fișiere sursă în total.",
-            "Computed by Locatrix from: {inputs:ls}.": "Calculat de Locatrix din: {inputs:ls}.",
+            "Computed by Clar from: {inputs:ls}.": "Calculat de Clar din: {inputs:ls}.",
             "Eurostat dataset {code}: {name:t}": "Setul de date Eurostat {code}: {name:t}"
           }
         }
@@ -68,8 +68,8 @@ public partial class TextTranslationsTests
     public void Translates_every_item_of_a_list_and_nothing_when_one_item_is_unknown()
     {
         var ro = Romanian(Ours);
-        Assert.Equal("Calculat de Locatrix din: Populație; Județe.", ro.Translate("Computed by Locatrix from: Population; Counties."));
-        Assert.Null(ro.Translate("Computed by Locatrix from: Population; Unknown."));
+        Assert.Equal("Calculat de Clar din: Populație; Județe.", ro.Translate("Computed by Clar from: Population; Counties."));
+        Assert.Null(ro.Translate("Computed by Clar from: Population; Unknown."));
         Assert.Equal("Setul de date Eurostat demo_r: nașteri", ro.Translate("Eurostat dataset demo_r: births"));
         Assert.Null(ro.Translate("Eurostat dataset demo_r: deaths"));
     }

@@ -87,7 +87,7 @@ export function levelCoverage(level: string, have: number, total: number): strin
 
 /** A movers card's subtitle: "Change 2023–2024 (computed)". */
 export function computedChangeSubtitle(from: string, to: string): string {
-  return $localize`:Subtitle of a biggest-movers card, % change between two periods computed by Locatrix, e.g. Change 2023–2024 (computed)@@dashboard.movers.subtitle:Change ${from}:from:–${to}:to: (computed)`;
+  return $localize`:Subtitle of a biggest-movers card, % change between two periods computed by Clar, e.g. Change 2023–2024 (computed)@@dashboard.movers.subtitle:Change ${from}:from:–${to}:to: (computed)`;
 }
 
 /** The places a movers card left out, in words; empty when none. */

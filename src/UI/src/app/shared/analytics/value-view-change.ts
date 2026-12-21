@@ -112,7 +112,7 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
   };
   const key = `${dataset.id}/${indicator.id}`;
   const notes = [
-    $localize`:Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100@@change.values.noteFormula:Computed by Locatrix from published values, not published by the source: % change of ${indicator.name}:indicator: (${key}:key:) from ${fromLabel}:from: (a) to ${toLabel}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:.`,
+    $localize`:Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100@@change.values.noteFormula:Computed by Clar from published values, not published by the source: % change of ${indicator.name}:indicator: (${key}:key:) from ${fromLabel}:from: (a) to ${toLabel}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:.`,
     $localize`:Note of a change map (CSV, image), the places without a computed value and why; the counts are "1 place", "3 places"@@change.values.noteLeftOut:Left out: ${left.missing}:missing: with a value in only one of the two periods, ${left.base}:base: with a ${fromLabel}:from: value of 0 or below, ${left.gaps}:gaps: whose value in either period is a coverage gap (not a measured value).`,
     countryValue === undefined
       ? $localize`:Note of a change map (CSV, image), when the country has no % change to compare with@@change.values.noteReferenceAverage:Colours compare each place with the average % change of the places shown.`

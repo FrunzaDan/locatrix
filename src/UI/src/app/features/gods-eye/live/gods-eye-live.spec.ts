@@ -136,7 +136,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
     const section = liveSection(el);
     expect(section.textContent).toContain('Earthquakes now (USGS)');
     expect(section.querySelector('[role="switch"]')?.getAttribute('aria-checked')).toBe('false');
-    expect(section.textContent).not.toContain('not checked by Locatrix');
+    expect(section.textContent).not.toContain('not checked by Clar');
     http.expectNone(() => true);
     expect(query(router).get('live')).toBeNull();
     // The timeline has no live section while no live layer is on.
@@ -154,7 +154,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     await stable();
     const section = liveSection(el);
-    expect(section.textContent).toContain('Live · not checked by Locatrix');
+    expect(section.textContent).toContain('Live · not checked by Clar');
     expect(section.textContent).toContain('updated');
     expect(section.textContent).toContain('Earthquakes now (USGS) is live.');
     const links = [...section.querySelectorAll('a')].map((a) => a.getAttribute('href'));
@@ -240,7 +240,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
       .flush('', { status: 503, statusText: 'Unavailable' });
     await stable();
     expect(liveSection(el).textContent).toContain(
-      'Earthquakes now (USGS) could not be loaded. Locatrix will try again.',
+      'Earthquakes now (USGS) could not be loaded. Clar will try again.',
     );
   });
 
@@ -291,7 +291,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
     await stable();
     const nearby = el.querySelector('lx-place-dossier lx-live-nearby') as HTMLElement;
     expect(nearby.textContent).toContain('Around here now');
-    expect(nearby.textContent).toContain('Live · not checked by Locatrix');
+    expect(nearby.textContent).toContain('Live · not checked by Clar');
     // North lies far from the sample's events.
     expect(nearby.textContent).toContain('No earthquakes within 100 km in the last 24 hours.');
   });
@@ -318,7 +318,7 @@ describe("God's Eye live layers (ADR-0050)", () => {
     await stable();
     const section = liveSection(el);
     expect(section.querySelector('.unknown-kind')?.textContent).toContain(
-      'Tracks now is not shown: this version of Locatrix cannot read its feed (kind "gtfs-rt").',
+      'Tracks now is not shown: this version of Clar cannot read its feed (kind "gtfs-rt").',
     );
     expect(section.querySelectorAll('[role="switch"]')).toHaveLength(1);
     expect(query(router).get('live')).toBe('quakes');

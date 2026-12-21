@@ -124,17 +124,17 @@ public sealed class CensusBuildingAgeBuilder : IDatasetBuilder, IRomaniaSpecific
 
     public static readonly IndicatorDefinition KnownPeriod = new(
         "residential_buildings_period_known", "Residential buildings with a known construction period (census 2021)",
-        "Residential buildings on 1 December 2021 whose construction period INS knows: the total less those with the period not available (sum of INS's ten periods, made by Locatrix).",
+        "Residential buildings on 1 December 2021 whose construction period INS knows: the total less those with the period not available (sum of INS's ten periods, made by Clar).",
         "buildings", Aggregation.Sum, 0, []);
 
     public static readonly IndicatorDefinition BeforeAndIn1990 = new(
         "residential_buildings_built_before_1991", "Residential buildings built before 1991 (census 2021)",
-        "Residential buildings on 1 December 2021 built up to 1990: the sum of INS's periods before 1919, 1919–1945, 1946–1960, 1961–1970, 1971–1980 and 1981–1990 (made by Locatrix).",
+        "Residential buildings on 1 December 2021 built up to 1990: the sum of INS's periods before 1919, 1919–1945, 1946–1960, 1961–1970, 1971–1980 and 1981–1990 (made by Clar).",
         "buildings", Aggregation.Sum, 0, []);
 
     public static readonly IndicatorDefinition After2010 = new(
         "residential_buildings_built_after_2010", "Residential buildings built after 2010 (census 2021)",
-        "Residential buildings on 1 December 2021 built from 2011: the sum of INS's periods 2011–2015 and 2016–2021 (made by Locatrix).",
+        "Residential buildings on 1 December 2021 built from 2011: the sum of INS's periods 2011–2015 and 2016–2021 (made by Clar).",
         "buildings", Aggregation.Sum, 0, []);
 
     /// <summary>The sums made by Locatrix: indicator, first and last of the ten period columns (0-based), or the known-period rule.</summary>
@@ -168,9 +168,9 @@ public sealed class CensusBuildingAgeBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: table 7.8, \"Clădiri rezidențiale după perioada construirii și tipul clădirii rezidențiale, pe medii de rezidență și județe\"." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
                 "Reference moment: 1 December 2021. The period 2021 is the census year.",
-                "County level only: INS publishes the period of construction per county and residence environment (urban, rural), not per municipality. Locatrix reads each county's total row, its four type rows, and its URBAN and RURAL rows with their four type rows, each with the total and the eleven period columns. Bucharest is one county-level sheet with no RURAL row (no rural value is published for it).",
+                "County level only: INS publishes the period of construction per county and residence environment (urban, rural), not per municipality. Clar reads each county's total row, its four type rows, and its URBAN and RURAL rows with their four type rows, each with the total and the eleven period columns. Bucharest is one county-level sheet with no RURAL row (no rural value is published for it).",
                 "Residential buildings exclude collective living quarters (INS note 1 of the table).",
-                "Every count is INS's. Locatrix sums INS's periods for three indicators (built before 1991, built after 2010, known period) and checks that every block's periods add up to its total, that the types and urban plus rural add up to the place's value in each column, and that the counties add up to the country in each column. Differences are reported, never corrected.",
+                "Every count is INS's. Clar sums INS's periods for three indicators (built before 1991, built after 2010, known period) and checks that every block's periods add up to its total, that the types and urban plus rural add up to the place's value in each column, and that the counties add up to the country in each column. Differences are reported, never corrected.",
                 "Shares of buildings built before 1991 and after 2010 are computed against the buildings whose construction period is known; INS gives no period for a few percent of buildings.",
             ]);
 

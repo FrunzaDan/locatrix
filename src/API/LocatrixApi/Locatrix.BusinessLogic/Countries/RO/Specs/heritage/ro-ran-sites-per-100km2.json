@@ -7,8 +7,8 @@
     "ro": "Situri arheologice din repertoriul național (RAN) la 100 km²"
   },
   "description": {
-    "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Locatrix from ro-ran-sites-uat and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Siturile arheologice din Repertoriul Arheologic Național la 100 km² de suprafață pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din ro-ran-sites-uat și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Clar from ro-ran-sites-uat and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Siturile arheologice din Repertoriul Arheologic Național la 100 km² de suprafață pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din ro-ran-sites-uat și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
   },
   "category": "heritage",
   "tags": [

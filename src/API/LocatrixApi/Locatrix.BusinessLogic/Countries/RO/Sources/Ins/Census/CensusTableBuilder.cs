@@ -98,7 +98,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             [
                 .. spec.Notes,
                 "Reference moment: 1 December 2021. The period 2021 is the census year." + (CensusAgeBuilder.UploadMonth(url) is { } month ? $" INS uploaded this file in {month}." : ""),
-                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Locatrix checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.",
+                "Every value is INS's: municipalities from their rows, counties from INS's county rows, the country from the ROMANIA row. Clar checks that municipalities add up to their county, counties to the country, and the columns of every row to its totals.",
                 "INS hides some small values as confidential (\"*\"); those values are left out, the rest of the row is kept.",
                 "Places are matched by name within their county, because the table gives no SIRUTA codes. Bucharest is a single row (one UAT, sectors not given).",
             ]);

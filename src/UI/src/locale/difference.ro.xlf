@@ -52,8 +52,8 @@
         <note category="description">Note of a difference map (CSV, image); key is dataset/indicator; formula is b − a; unit is the unit of the difference, e.g. pp for percentage points</note>
       </notes>
       <segment>
-        <source>Computed by Locatrix from published values, not published by the source: difference of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="DIFFERENCE_FORMULA"/>, in <ph id="5" equiv="unit" disp="unitLabel(unit)"/>.</source>
-        <target>Calculat de Locatrix din valori publicate, nepublicat de sursă: diferența pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>, în <ph id="5" equiv="unit"/>.</target>
+        <source>Computed by Clar from published values, not published by the source: difference of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="DIFFERENCE_FORMULA"/>, in <ph id="5" equiv="unit" disp="unitLabel(unit)"/>.</source>
+        <target>Calculat de Clar din valori publicate, nepublicat de sursă: diferența pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>, în <ph id="5" equiv="unit"/>.</target>
       </segment>
     </unit>
     <unit id="difference.values.noteLeftOut">

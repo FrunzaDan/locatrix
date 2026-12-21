@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the health lists of wave 9: ANMCS hospital accreditation and CNAS's lists of contracted providers. Category names follow ANMCS's own Romanian (Order 10/2018); CNAS's list names quoted in the English stay as published. The Romanian of the ratio datasets sits next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
+  "about": "Clar's Romanian for the health lists of wave 9: ANMCS hospital accreditation and CNAS's lists of contracted providers. Category names follow ANMCS's own Romanian (Order 10/2018); CNAS's list names quoted in the English stay as published. The Romanian of the ratio datasets sits next to the English in their spec files (Countries/<CC>/Specs, ADR-0031).",
   "texts": {
     "Hospital accreditation (ANMCS)": "Acreditarea spitalelor (ANMCS)",
     "Hospital accreditation (ANMCS), 2018 list": "Acreditarea spitalelor (ANMCS), lista din 2018",
@@ -28,7 +28,7 @@
     "Hospitals not accredited (category VI)": "Spitale neacreditate (categoria VI)",
     "Hospitals not accredited (\"neacreditat\") in the second accreditation cycle, as listed by ANMCS in December of the year.": "Spitale neacreditate („neacreditat”) în al doilea ciclu de acreditare, conform listei ANMCS din decembrie al anului.",
     "Hospitals with an accreditation category": "Spitale încadrate într-o categorie de acreditare",
-    "Hospitals placed in one of the accreditation categories II–VI of the second accreditation cycle, as listed by ANMCS in December of the year. Computed by Locatrix as the sum of the categories.": "Spitalele încadrate într-una dintre categoriile de acreditare II–VI ale celui de-al doilea ciclu de acreditare, conform listei ANMCS din decembrie al anului. Calculat de Locatrix ca sumă a categoriilor.",
+    "Hospitals placed in one of the accreditation categories II–VI of the second accreditation cycle, as listed by ANMCS in December of the year. Computed by Clar as the sum of the categories.": "Spitalele încadrate într-una dintre categoriile de acreditare II–VI ale celui de-al doilea ciclu de acreditare, conform listei ANMCS din decembrie al anului. Calculat de Clar ca sumă a categoriilor.",
     "Hospitals in the accreditation process (no category yet)": "Spitale în proces de acreditare (încă fără categorie)",
     "Hospitals of ANMCS's multi-year accreditation plan whose second-cycle evaluation was under way in December of the year (\"în proces de evaluare\", \"evaluat și în curs de acreditare\"). Only the 2018–2022 lists include them.": "Spitalele din planul multianual de acreditare al ANMCS a căror evaluare din ciclul al doilea era în desfășurare în decembrie al anului („în proces de evaluare”, „evaluat și în curs de acreditare”). Doar listele din 2018–2022 le includ.",
     "hospitals": "spitale",

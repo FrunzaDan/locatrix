@@ -1,0 +1,16 @@
+// Cloudflare Workers static assets (Documentation/Hosting.md). No account id here: wrangler uses the signed-in account.
+{
+  "name": "clar",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../../../src/UI/dist/locatrix-web/browser",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    // A missing file reaches the Worker, which answers a page or a 404.
+    "not_found_handling": "none",
+    // These requests count towards the free 100,000 a day; files matched directly do not.
+    "run_worker_first": ["/data/*.pmtiles"]
+  }
+}

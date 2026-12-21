@@ -86,10 +86,10 @@ describe('PlaceDossierComponent CSV', () => {
         'Dataset “Population by region” (xx-population); licence: each source’s licence below applies',
       );
       expect(notes.join('\n')).toContain(
-        'Pharmacies per 10,000: computed by Locatrix: pharmacies ÷ population × 10,000',
+        'Pharmacies per 10,000: computed by Clar: pharmacies ÷ population × 10,000',
       );
       expect(notes.join('\n')).toContain(
-        'Population: Country values computed by Locatrix as sums of smaller areas',
+        'Population: Country values computed by Clar as sums of smaller areas',
       );
       expect(notes.filter((n) => n.includes('Source “Test statistics”'))).toHaveLength(1);
     } finally {

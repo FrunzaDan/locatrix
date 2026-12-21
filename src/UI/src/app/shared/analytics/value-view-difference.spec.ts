@@ -170,7 +170,7 @@ describe('difference view', () => {
     for (const id of ['XX4', 'XX5', 'XX6', 'XX7']) {
       expect(v.value(id)).toBeUndefined();
     }
-    expect(v.notes[0]).toContain('Computed by Locatrix from published values');
+    expect(v.notes[0]).toContain('Computed by Clar from published values');
     expect(v.notes[0]).toContain('b − a');
     expect(v.notes[0]).toContain('percentage points (pp)');
     expect(v.notes[0]).toContain(`${dataset.id}/share`);

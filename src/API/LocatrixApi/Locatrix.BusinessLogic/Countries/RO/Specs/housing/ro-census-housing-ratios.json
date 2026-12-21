@@ -7,8 +7,8 @@
     "ro": "Recensământul 2021: locuințe, grad de ocupare și suprafață locuibilă pe rezident"
   },
   "description": {
-    "en": "Conventional dwellings per 1,000 residents, the share of dwellings occupied and the living floor area per resident on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's 2021 census figures.",
-    "ro": "Locuințele convenționale la 1.000 de rezidenți, ponderea locuințelor ocupate și suprafața camerelor de locuit pe rezident la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din cifrele INS ale recensământului din 2021."
+    "en": "Conventional dwellings per 1,000 residents, the share of dwellings occupied and the living floor area per resident on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's 2021 census figures.",
+    "ro": "Locuințele convenționale la 1.000 de rezidenți, ponderea locuințelor ocupate și suprafața camerelor de locuit pe rezident la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
   },
   "category": "housing",
   "tags": [

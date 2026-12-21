@@ -7,8 +7,8 @@
     "ro": "Cheltuielile bugetelor locale cu sănătatea pe locuitor"
   },
   "description": {
-    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2024. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
-    "ro": "Cheltuielile cu sănătatea ale bugetului fiecărui municipiu, oraș și comune (UAT) pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali, 2006–2024. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS; numai cheltuielile bugetelor locale."
+    "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2024. Computed by Clar from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
+    "ro": "Cheltuielile cu sănătatea ale bugetului fiecărui municipiu, oraș și comune (UAT) pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali, 2006–2024. Calculat de Clar din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS; numai cheltuielile bugetelor locale."
   },
   "category": "health",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Firme înmatriculate la 1.000 de locuitori (registrul comerțului, ONRC)"
   },
   "description": {
-    "en": "Firms registered in the trade register in the year, counted at today's seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country, for the years with a population. Computed by Locatrix from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Firmele înmatriculate în registrul comerțului în anul respectiv, numărate la sediul de azi, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii cu populație. Calculat de Locatrix din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+    "en": "Firms registered in the trade register in the year, counted at today's seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country, for the years with a population. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+    "ro": "Firmele înmatriculate în registrul comerțului în anul respectiv, numărate la sediul de azi, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii cu populație. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [

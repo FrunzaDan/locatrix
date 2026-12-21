@@ -83,7 +83,7 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
     );
     expect(cells[1]).toEqual(['Hungarians', '300', '30.0%']);
     expect(cells[2]).toEqual(['Not declared', 'no value', '–']);
-    expect(el.querySelector('.note')?.textContent).toContain('computed by Locatrix');
+    expect(el.querySelector('.note')?.textContent).toContain('computed by Clar');
     expect(el.querySelector('lx-source-attribution')?.textContent).toContain(
       'Source: INS, Census 2021',
     );

@@ -32,7 +32,7 @@ interface LiveEntry {
 
 /**
  * The "Live" section of God's Eye's layer panel (ADR-0050): one switch per live layer of the catalog (all off by
- * default), and for each layer on its chip "Live · not checked by Locatrix" with the source, its licence link and
+ * default), and for each layer on its chip "Live · not checked by Clar" with the source, its licence link and
  * "updated HH:MM (n s ago)", its state in words, its events in the window and in view, Resume after the idle pause and
  * Start when the browser asks to save data; and the "Live summary" button (key L on the map). History | Now and the
  * window (1 h / 24 h / 7 d) are in the timeline bar (`lx-gods-eye-timeline`, wave B, ADR-0074); this section says

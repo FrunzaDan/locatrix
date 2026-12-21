@@ -99,8 +99,8 @@
       "ro": "Capacitatea și încărcarea sunt în locuitori echivalenți (un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2); încărcarea și volumul epurat sunt cele raportate pentru 2022, goale unde fișierul nu are valori."
     },
     {
-      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
-      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
+      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
+      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
     }
   ]
 }

@@ -458,10 +458,10 @@
         <note category="description">An indicator computed by the app, then its formula</note>
       </notes>
       <segment>
-        <source> Computed by Locatrix: <ph id="0" equiv="FORMULA" disp="{{
+        <source> Computed by Clar: <ph id="0" equiv="FORMULA" disp="{{
             o.indicator.formula  // i18n(ph=&quot;formula&quot;)
           }}"/>. </source>
-        <target>Calculat de Locatrix: <ph id="0" equiv="FORMULA"/>.</target>
+        <target>Calculat de Clar: <ph id="0" equiv="FORMULA"/>.</target>
       </segment>
     </unit>
     <unit id="places.explore.computedSums">
@@ -472,8 +472,8 @@
       <segment>
         <source> <ph id="0" equiv="LEVEL" disp="{{
             levelName(mapLevel()) // i18n(ph=&quot;level&quot;)
-          }}"/> values are computed by Locatrix as sums of smaller areas. </source>
-        <target>Valorile la nivelul „<ph id="0" equiv="LEVEL"/>” sunt calculate de Locatrix ca sume ale unităților teritoriale mai mici.</target>
+          }}"/> values are computed by Clar as sums of smaller areas. </source>
+        <target>Valorile la nivelul „<ph id="0" equiv="LEVEL"/>” sunt calculate de Clar ca sume ale unităților teritoriale mai mici.</target>
       </segment>
     </unit>
     <unit id="places.explore.tableView">
@@ -1083,10 +1083,10 @@
                   formula</note>
       </notes>
       <segment>
-        <source>· computed by Locatrix: <ph id="0" equiv="FORMULA" disp="{{
+        <source>· computed by Clar: <ph id="0" equiv="FORMULA" disp="{{
                   r.indicator.formula // i18n(ph=&quot;formula&quot;)
                 }}"/></source>
-        <target>· calculat de Locatrix: <ph id="0" equiv="FORMULA"/></target>
+        <target>· calculat de Clar: <ph id="0" equiv="FORMULA"/></target>
       </segment>
     </unit>
     <unit id="places.placeDossier.computedSum">
@@ -1094,8 +1094,8 @@
         <note category="description">An indicator the app adds up from smaller areas</note>
       </notes>
       <segment>
-        <source>· computed by Locatrix as a sum of smaller areas</source>
-        <target>· calculat de Locatrix ca sumă a unităților teritoriale mai mici</target>
+        <source>· computed by Clar as a sum of smaller areas</source>
+        <target>· calculat de Clar ca sumă a unităților teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.showOnMap">

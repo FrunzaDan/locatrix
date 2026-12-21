@@ -66,7 +66,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
 /**
  * `/embed/map` (wave 11, agent Q; owner, question 5): a map for other sites to frame, with its legend, credits and a
- * "view on Locatrix" link to Explore with the same query. Explore's query parameters (`dataset`, `indicator`, `level`,
+ * "view on Clar" link to Explore with the same query. Explore's query parameters (`dataset`, `indicator`, `level`,
  * `period`, `place`) and the value view's (`values`, `from`, `pop`, so a computed view embeds marked). Rendered outside
  * the shell (`App`): no navigation, no tracking, no cookies. A parameter that cannot be used falls back as Explore's
  * does and is said in one line. `theme=light|dark` picks its theme (D12; default: the system's).
@@ -433,7 +433,7 @@ export class EmbedMapComponent {
     return [...parts, ...(values ? [values] : [])].join(' ') || null;
   });
 
-  /** "View on Locatrix": Explore with the view shown here, as an absolute URL. */
+  /** "View on Clar": Explore with the view shown here, as an absolute URL. */
   protected readonly exploreUrl = computed(() => {
     const option = this.option();
     const query = embedQueryString({

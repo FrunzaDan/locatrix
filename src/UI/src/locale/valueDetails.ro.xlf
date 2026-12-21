@@ -88,7 +88,7 @@
     <unit id="valueDetails.value.madeBy">
       <notes>
         <note category="description">In a value&apos;s details, who made the value, the source or
-            Locatrix</note>
+            Clar</note>
       </notes>
       <segment>
         <source> Made by </source>
@@ -173,7 +173,7 @@
     <unit id="valueDetails.which.totals">
       <notes>
         <note category="description">In a value&apos;s details, a count with no list of the things it counts (the source gives only
-              totals, or Locatrix shows only totals)</note>
+              totals, or Clar shows only totals)</note>
       </notes>
       <segment>
         <source>Only the total for each place is published here, not a list of what it counts.</source>

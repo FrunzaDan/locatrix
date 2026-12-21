@@ -76,7 +76,7 @@ public static partial class SiturDatasets
         "Each row is placed on a UAT by its county and locality names (the commune, town or city first, then the village or locality, through SIRUTA's localities); rows whose locality is blank or names no UAT of their county are on no place and are listed with their counts in the build report, never spread.";
 
     private const string SumsNote =
-        "County and national values are sums of the UAT values (derived by Locatrix), so they leave out the rows on no place.";
+        "County and national values are sums of the UAT values (derived by Clar), so they leave out the rows on no place.";
 
     private const string PrivacyNote =
         "Only counts and sums per place are published: no unit's e-mail, web address, registration or tax number.";
@@ -196,11 +196,11 @@ public static partial class SiturDatasets
                 new(list, "no number of spaces (\"-\" or blank): the unit is counted, its spaces are not", r => WholeNumber(r["Număr spații"]) is null),
                 new(list, "no number of bed places (\"-\" or blank): the unit is counted, its bed places are not and it is not among the units with at least 5 bed places", r => WholeNumber(r["Număr locuri"]) is null),
                 new(list, "a classification without a level of 1 to 5: the unit is counted in the totals and its type, not in a classification", r => ClassLevel(r[Category(r)]) is null),
-                new(list, "a type of unit outside Locatrix's groups: counted in the totals only", r => AccommodationGroup(r["Tip unitate"]) is null),
+                new(list, "a type of unit outside Clar's groups: counted in the totals only", r => AccommodationGroup(r["Tip unitate"]) is null),
             ],
             [
                 ClassifiedNote,
-                "Types are grouped by Locatrix: hotels with apartment hotels; campsites with camping cabins, bungalows, camping spaces, tourist stops and holiday villages; floating pontoons with river and sea ships. The others are SITUR's own types.",
+                "Types are grouped by Clar: hotels with apartment hotels; campsites with camping cabins, bungalows, camping spaces, tourist stops and holiday villages; floating pontoons with river and sea ships. The others are SITUR's own types.",
                 "Classifications are counted by their level whatever the symbol: stars, flowers (agritourism guesthouses) or daisies (campsites and similar).",
                 "Spaces are SITUR's \"Număr spații\": rooms, apartments, cabins or pitches, depending on the type. Bed places are \"Număr locuri\". Entries with \"-\" in either are counted as units only; how many is in the build report.",
                 "INS's tourism statistics (TEMPO TUR101C) count units of at least 5 bed places existing in a year; the indicator of units with at least 5 bed places is the closest to it, and the two are compared per county in the two-source checks.",
@@ -231,7 +231,7 @@ public static partial class SiturDatasets
             [],
             [
                 ClassifiedNote,
-                "Types are grouped by Locatrix from SITUR's \"Tip structură\": restaurants (every type starting with \"Restaurant\"), bars and cafés (day bar, night bar, snack bar, buffet bar, café-bar or café, club or disco bar) and the other types.",
+                "Types are grouped by Clar from SITUR's \"Tip structură\": restaurants (every type starting with \"Restaurant\"), bars and cafés (day bar, night bar, snack bar, buffet bar, café-bar or café, club or disco bar) and the other types.",
                 "Seats (\"Nr. locuri\") are listed in the records as the register gives them; most rows give \"-\" and then show no seats.",
                 PlacementNote,
                 SumsNote,

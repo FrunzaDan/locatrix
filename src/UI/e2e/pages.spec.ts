@@ -163,15 +163,13 @@ test('a derived dataset shows its formula, inputs and every source', async ({ pa
   // The dataset page's tabs (UX wave 3): the formula in Indicators, the sources in Sources, the notes in Details.
   await page.goto(`datasets/${dataset.id}?tab=indicators`);
   await expect(page.getByRole('heading', { name: dataset.title })).toBeVisible();
-  await expect(
-    page.getByText(`Computed by Locatrix: ${dataset.indicators[0].formula}`),
-  ).toBeVisible();
+  await expect(page.getByText(`Computed by Clar: ${dataset.indicators[0].formula}`)).toBeVisible();
   await page.locator('[data-testid="dataset-tabs"] a[data-tab="sources"]').click();
   for (const source of ['School network', 'SIRUTA register', 'INS TEMPO-Online']) {
     await expect(page.getByRole('link', { name: new RegExp(source) }).first()).toBeVisible();
   }
   await page.locator('[data-testid="dataset-tabs"] a[data-tab="details"]').click();
-  await expect(page.getByText(/Computed by Locatrix from: ro-school-network/)).toBeVisible();
+  await expect(page.getByText(/Computed by Clar from: ro-school-network/)).toBeVisible();
 });
 
 test('analytics compares places and computes a correlation', async ({ page }) => {
@@ -200,7 +198,7 @@ test('the national education ratio matches the published value', async ({ page }
   );
   await page.goto('explore?dataset=ro-education-per-capita&indicator=education_units_per_1000');
   await expect(page.locator('.national .value')).toContainText(formatted(value, 2));
-  await expect(page.getByText(/Computed by Locatrix: education units/)).toBeVisible();
+  await expect(page.getByText(/Computed by Clar: education units/)).toBeVisible();
 });
 
 test.describe('on a phone', () => {

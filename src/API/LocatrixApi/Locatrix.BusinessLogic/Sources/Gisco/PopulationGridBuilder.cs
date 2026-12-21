@@ -104,7 +104,7 @@ public sealed class PopulationGridBuilder(string countryCode) : IDatasetBuilder,
         var draft = new DatasetDraft(
             DatasetId,
             "Population grid: where people live in each municipality",
-            $"How the residents of every municipality (UAT), county and the country are spread over the land, from the 2021 census population grid (1 km² cells): the area of inhabited cells, the population-weighted density and the share of residents in dense cells. Computed by Locatrix from {context.Country.StatisticsOffice}'s grid published by Eurostat and {context.Country.LowestLevelPolygonsName}.",
+            $"How the residents of every municipality (UAT), county and the country are spread over the land, from the 2021 census population grid (1 km² cells): the area of inhabited cells, the population-weighted density and the share of residents in dense cells. Computed by Clar from {context.Country.StatisticsOffice}'s grid published by Eurostat and {context.Country.LowestLevelPolygonsName}.",
             Categories.Demographics,
             ["population", "census", "density", "settlement", "grid", "uat"],
             [SourceRegistry.GiscoCensusGrid.Id, .. lowestLevel.SourceIds],

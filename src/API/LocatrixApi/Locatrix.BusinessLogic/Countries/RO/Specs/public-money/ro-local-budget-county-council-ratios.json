@@ -7,8 +7,8 @@
     "ro": "Bugetele consiliilor județene: ponderi ale cheltuielilor, cheltuieli cu sănătatea și transferuri"
   },
   "description": {
-    "en": "Capital, EU-funded and PNRR project shares of each county council's expenditure, and its health spending and transfers received per resident (Eurostat) and per inhabitant by domicile (INS), for every county, in nominal lei; the shares also for the 41 county councils together. Computed by Locatrix from MDLPA's local budget execution and the two population series.",
-    "ro": "Ponderile cheltuielilor de capital, ale proiectelor cu finanțare UE și ale proiectelor PNRR în cheltuielile fiecărui consiliu județean, precum și cheltuielile sale cu sănătatea și transferurile primite pe rezident (Eurostat) și pe locuitor după domiciliu (INS), pentru fiecare județ, în lei nominali; ponderile și pentru cele 41 de consilii județene la un loc. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din cele două serii de populație."
+    "en": "Capital, EU-funded and PNRR project shares of each county council's expenditure, and its health spending and transfers received per resident (Eurostat) and per inhabitant by domicile (INS), for every county, in nominal lei; the shares also for the 41 county councils together. Computed by Clar from MDLPA's local budget execution and the two population series.",
+    "ro": "Ponderile cheltuielilor de capital, ale proiectelor cu finanțare UE și ale proiectelor PNRR în cheltuielile fiecărui consiliu județean, precum și cheltuielile sale cu sănătatea și transferurile primite pe rezident (Eurostat) și pe locuitor după domiciliu (INS), pentru fiecare județ, în lei nominali; ponderile și pentru cele 41 de consilii județene la un loc. Calculat de Clar din execuția bugetelor locale a MDLPA și din cele două serii de populație."
   },
   "category": "public-money",
   "tags": [

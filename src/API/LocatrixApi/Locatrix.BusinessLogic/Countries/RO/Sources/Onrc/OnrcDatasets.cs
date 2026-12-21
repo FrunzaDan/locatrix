@@ -129,7 +129,7 @@ public static class OnrcDatasets
 
     public static readonly IndicatorDefinition MedianAgeIndicator = new(
         "onrc_median_age", "Median age of firms in operation (ONRC)",
-        "The median of the completed years between each firm's registration date and the register's date, over the firms in operation with a readable date: the value at position ⌈n/2⌉ of their ages in order. Computed by Locatrix at each level from all the firms of the place (not from the UATs' medians).",
+        "The median of the completed years between each firm's registration date and the register's date, over the firms in operation with a readable date: the value at position ⌈n/2⌉ of their ages in order. Computed by Clar at each level from all the firms of the place (not from the UATs' medians).",
         "years", Aggregation.None, 0, []);
 
     public static readonly OnrcDataset Age = new(

@@ -7,8 +7,8 @@
     "ro": "Detecții de incendii la 100 km²"
   },
   "description": {
-    "en": "Satellite fire detections (NASA FIRMS) per 100 square kilometres, for every municipality, county and the country. Computed by Locatrix from the published detections and ANCPI's UAT areas.",
-    "ro": "Detecțiile de incendii din satelit (NASA FIRMS) la 100 de kilometri pătrați, pentru fiecare localitate, județ și pentru țară. Calculat de Locatrix din detecțiile publicate și din suprafețele UAT ale ANCPI."
+    "en": "Satellite fire detections (NASA FIRMS) per 100 square kilometres, for every municipality, county and the country. Computed by Clar from the published detections and ANCPI's UAT areas.",
+    "ro": "Detecțiile de incendii din satelit (NASA FIRMS) la 100 de kilometri pătrați, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din detecțiile publicate și din suprafețele UAT ale ANCPI."
   },
   "category": "hazards",
   "tags": [

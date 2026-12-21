@@ -60,7 +60,7 @@ test('the route table has the pages', () => {
 for (const route of routes) {
   test(`${route} opens with its heading`, { tag: '@smoke' }, async ({ page }) => {
     await page.goto(address(route));
-    await expect(page).toHaveTitle(/Locatrix/);
+    await expect(page).toHaveTitle(/Clar/);
     await expect(page.locator('h1').first()).not.toBeEmpty();
     if (route === 'gods-eye' || route === 'explore' || route === 'embed/map') {
       await mapReady(page);

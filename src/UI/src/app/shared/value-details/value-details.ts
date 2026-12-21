@@ -36,8 +36,8 @@ export function valueDetailsData(
 }
 
 /**
- * Who made the value (the indicator's `formula`, `derivedLevels`): `formula` Locatrix computed it from other
- * datasets, `sum` Locatrix added it up from smaller areas at this level, `source` the source published it.
+ * Who made the value (the indicator's `formula`, `derivedLevels`): `formula` Clar computed it from other
+ * datasets, `sum` Clar added it up from smaller areas at this level, `source` the source published it.
  */
 export type ValueMaker = 'formula' | 'sum' | 'source';
 

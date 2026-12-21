@@ -7,8 +7,8 @@
     "ro": "Firme radiate la 100 de firme din registrul comerțului (instantanee ONRC)"
   },
   "description": {
-    "en": "Firms removed from the trade register in the year per 100 firms that were in the register, not removed, at its start (the snapshot closest to 1 January), at their seat, for every municipality (UAT), county, development region and the country. Computed by Locatrix from ONRC's open data. Firms are counted at their seat (not where they work).",
-    "ro": "Firmele radiate din registrul comerțului în an la 100 de firme care erau în registru, neradiate, la începutul lui (instantaneul cel mai apropiat de 1 ianuarie), la sediu, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Locatrix din datele deschise ale ONRC. Firmele sunt numărate la sediul lor (nu acolo unde lucrează)."
+    "en": "Firms removed from the trade register in the year per 100 firms that were in the register, not removed, at its start (the snapshot closest to 1 January), at their seat, for every municipality (UAT), county, development region and the country. Computed by Clar from ONRC's open data. Firms are counted at their seat (not where they work).",
+    "ro": "Firmele radiate din registrul comerțului în an la 100 de firme care erau în registru, neradiate, la începutul lui (instantaneul cel mai apropiat de 1 ianuarie), la sediu, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC. Firmele sunt numărate la sediul lor (nu acolo unde lucrează)."
   },
   "category": "economy",
   "tags": [

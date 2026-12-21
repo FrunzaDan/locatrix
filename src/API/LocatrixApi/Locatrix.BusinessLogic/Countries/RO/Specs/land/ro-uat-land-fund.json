@@ -275,8 +275,8 @@
       "ro": "Ultimul an este 2014: matricea INS se oprește acolo (ultima actualizare 8 iulie 2015), iar notele ei spun că seriile rămân la nivelul anului 2014 până când ANCPI finalizează cadastrarea țării."
     },
     {
-      "en": "This is INS's official area, not the area of the boundary polygons the map shows (dataset ro-uat-area, ANCPI's polygons measured by Locatrix). Compared for 2014 (checked 2026-12-04): the country differs by +0.001 %, counties by 0.08 % in the median (at most 0.86 %), municipalities by 0.46 % in the median; a quarter of the municipalities differ by more than 2 % and a tenth by more than 6 %.",
-      "ro": "Aceasta este suprafața oficială a INS, nu suprafața poligoanelor de limită afișate pe hartă (setul de date ro-uat-area, poligoanele ANCPI măsurate de Locatrix). Comparate pentru 2014 (verificare din 4 decembrie 2026): țara diferă cu +0,001 %, județele cu 0,08 % în mediană (cel mult 0,86 %), localitățile cu 0,46 % în mediană; un sfert dintre localități diferă cu mai mult de 2 %, iar o zecime cu mai mult de 6 %."
+      "en": "This is INS's official area, not the area of the boundary polygons the map shows (dataset ro-uat-area, ANCPI's polygons measured by Clar). Compared for 2014 (checked 2026-12-04): the country differs by +0.001 %, counties by 0.08 % in the median (at most 0.86 %), municipalities by 0.46 % in the median; a quarter of the municipalities differ by more than 2 % and a tenth by more than 6 %.",
+      "ro": "Aceasta este suprafața oficială a INS, nu suprafața poligoanelor de limită afișate pe hartă (setul de date ro-uat-area, poligoanele ANCPI măsurate de Clar). Comparate pentru 2014 (verificare din 4 decembrie 2026): țara diferă cu +0,001 %, județele cu 0,08 % în mediană (cel mult 0,86 %), localitățile cu 0,46 % în mediană; un sfert dintre localități diferă cu mai mult de 2 %, iar o zecime cu mai mult de 6 %."
     },
     {
       "en": "Forests, water, built-up land, roads and railways, degraded land and the non-agricultural total are recorded from 2010; earlier years have only the total and the agricultural categories.",

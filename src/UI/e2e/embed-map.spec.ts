@@ -28,7 +28,7 @@ test('shows the map, legend and credits without the shell, and links to Explore 
   await expect(page.locator('lx-data-disclaimer')).toContainText('Not affiliated');
   await expect(page.locator('.notice')).toHaveCount(0);
 
-  const link = page.getByRole('link', { name: /^View on Locatrix/ });
+  const link = page.getByRole('link', { name: /^View on Clar/ });
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
   const url = new URL((await link.getAttribute('href'))!);
@@ -65,7 +65,7 @@ test('a computed view is embedded marked, and its link keeps the view', async ({
   const computed = page.locator('.computed');
   const notice = page.locator('.notice');
   await expect(computed.or(notice).first()).toBeVisible();
-  const link = page.getByRole('link', { name: /^View on Locatrix/ });
+  const link = page.getByRole('link', { name: /^View on Clar/ });
   if (await computed.isVisible()) {
     await expect(computed).toContainText(/computed/i);
     await expect(link).toHaveAttribute('href', /[?&]values=km2(&|$)/);

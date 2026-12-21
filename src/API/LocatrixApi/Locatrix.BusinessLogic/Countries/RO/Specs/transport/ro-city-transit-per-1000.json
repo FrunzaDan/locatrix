@@ -7,8 +7,8 @@
     "ro": "Transport public urban la 1.000 de locuitori (mersuri GTFS)"
   },
   "description": {
-    "en": "Public transport departures on an average weekday and stops of the GTFS timetables read, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) a feed serves. Computed by Locatrix from ro-city-transit and ro-population-uat; a municipality without a feed has no value.",
-    "ro": "Plecările din transportul public într-o zi lucrătoare medie și stațiile din mersurile GTFS citite, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare UAT deservită de un flux. Calculat de Locatrix din ro-city-transit și ro-population-uat; o UAT fără flux nu are valoare."
+    "en": "Public transport departures on an average weekday and stops of the GTFS timetables read, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) a feed serves. Computed by Clar from ro-city-transit and ro-population-uat; a municipality without a feed has no value.",
+    "ro": "Plecările din transportul public într-o zi lucrătoare medie și stațiile din mersurile GTFS citite, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare UAT deservită de un flux. Calculat de Clar din ro-city-transit și ro-population-uat; o UAT fără flux nu are valoare."
   },
   "category": "transport",
   "tags": [

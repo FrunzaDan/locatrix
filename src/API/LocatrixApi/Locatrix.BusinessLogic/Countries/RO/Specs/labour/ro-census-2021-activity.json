@@ -207,8 +207,8 @@
       "ro": "Șomerii din recensământ nu sunt șomerii înregistrați la ANOFM (setul de date ro-registered-unemployment)."
     },
     {
-      "en": "Locatrix also checks INS's urban and rural rows: the towns add up to the urban row and the communes to the rural row of each county.",
-      "ro": "Locatrix verifică și rândurile INS pentru mediul urban și rural: orașele se adună la rândul urban, iar comunele la rândul rural al fiecărui județ."
+      "en": "Clar also checks INS's urban and rural rows: the towns add up to the urban row and the communes to the rural row of each county.",
+      "ro": "Clar verifică și rândurile INS pentru mediul urban și rural: orașele se adună la rândul urban, iar comunele la rândul rural al fiecărui județ."
     }
   ]
 }

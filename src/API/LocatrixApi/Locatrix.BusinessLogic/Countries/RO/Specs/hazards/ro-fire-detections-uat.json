@@ -7,8 +7,8 @@
     "ro": "Detecții de incendii prin satelit, pe localități (UAT) și ani (NASA FIRMS)"
   },
   "description": {
-    "en": "Active-fire detections by the VIIRS and MODIS satellite instruments (NASA FIRMS) in every municipality (UAT) per year, with county, development region and national totals, counted by Locatrix from the map layer of fire detections. Detections, including agricultural burning, not a count of fires.",
-    "ro": "Detecțiile de incendii active ale instrumentelor satelitare VIIRS și MODIS (NASA FIRMS) în fiecare localitate (UAT), pe ani, cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Locatrix din stratul de hartă al detecțiilor de incendii. Detecții, inclusiv arderi agricole, nu un număr de incendii."
+    "en": "Active-fire detections by the VIIRS and MODIS satellite instruments (NASA FIRMS) in every municipality (UAT) per year, with county, development region and national totals, counted by Clar from the map layer of fire detections. Detections, including agricultural burning, not a count of fires.",
+    "ro": "Detecțiile de incendii active ale instrumentelor satelitare VIIRS și MODIS (NASA FIRMS) în fiecare localitate (UAT), pe ani, cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Clar din stratul de hartă al detecțiilor de incendii. Detecții, inclusiv arderi agricole, nu un număr de incendii."
   },
   "category": "hazards",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Medici și medici de familie la 1.000 de locuitori"
   },
   "description": {
-    "en": "Doctors and family doctors divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets. Staff are counted where they work, so towns with hospitals have high values and the communes around them low ones.",
-    "ro": "Medicii și medicii de familie împărțiți la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate. Personalul este numărat acolo unde lucrează, deci orașele cu spitale au valori mari, iar comunele din jur valori mici."
+    "en": "Doctors and family doctors divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets. Staff are counted where they work, so towns with hospitals have high values and the communes around them low ones.",
+    "ro": "Medicii și medicii de familie împărțiți la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate. Personalul este numărat acolo unde lucrează, deci orașele cu spitale au valori mari, iar comunele din jur valori mici."
   },
   "category": "health",
   "tags": [

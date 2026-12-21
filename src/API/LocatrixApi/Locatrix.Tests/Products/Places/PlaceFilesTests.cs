@@ -268,7 +268,7 @@ public class PlaceFilesTests
         var county = world.Place("nuts3", "XX1");
         Assert.Equal(["XX2"], county.Neighbours);
         Assert.Empty(world.Place("lau", "XX_1").Neighbours); // no UAT boundaries published
-        Assert.Contains("People: County values computed by Locatrix as sums of smaller areas", county.Contents.Single().Computed!);
+        Assert.Contains("People: County values computed by Clar as sums of smaller areas", county.Contents.Single().Computed!);
         Assert.Null(world.Place("lau", "XX_1").Contents.Single(c => c.Id == "xx-population").Computed);
     }
 

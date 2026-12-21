@@ -52,8 +52,8 @@
         <note category="description">Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100</note>
       </notes>
       <segment>
-        <source>Computed by Locatrix from published values, not published by the source: % change of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>.</source>
-        <target>Calculată de Locatrix din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
+        <source>Computed by Clar from published values, not published by the source: % change of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>.</source>
+        <target>Calculată de Clar din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
       </segment>
     </unit>
     <unit id="change.values.placesOne">

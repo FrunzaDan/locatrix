@@ -64,7 +64,7 @@ public sealed class ProtectedAreasOverlayBuilder(IComputeCache? cache = null) : 
             source.RetrievedAt,
             source.SourceUpdatedAt,
             [
-                "The map draws vector tiles cut from the source polygons, simplified by Locatrix to one tile unit (about 3 m on the ground at zoom 11, the most detailed level; coarser when zoomed out). The downloadable GeoJSON is simplified to about 50 m; use the source for exact borders.",
+                "The map draws vector tiles cut from the source polygons, simplified by Clar to one tile unit (about 3 m on the ground at zoom 11, the most detailed level; coarser when zoomed out). The downloadable GeoJSON is simplified to about 50 m; use the source for exact borders.",
                 "A place can be inside several sites at once (for example a national park that is also a Natura 2000 site).",
             ],
             Decimals: 4,

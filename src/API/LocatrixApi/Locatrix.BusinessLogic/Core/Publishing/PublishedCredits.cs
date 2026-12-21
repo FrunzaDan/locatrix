@@ -19,7 +19,7 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 public static class PublishedCredits
 {
     /// <summary>The app's name in the notes and the disclaimer (the web app's <c>APP_CONFIG.appName</c> in production).</summary>
-    public const string AppName = "Locatrix";
+    public const string AppName = "Clar";
 
     /// <summary>The web app's <c>dataDisclaimer</c> (<c>core.credits.disclaimer</c>), in English.</summary>
     public static string Disclaimer { get; } =

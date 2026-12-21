@@ -173,5 +173,5 @@ export const USGS_EARTHQUAKES: LiveFeedAdapter = {
     return $localize`:Live events near a place, none@@live.nearby.none:No earthquakes within ${km}:km: km in ${span}:window:.`;
   },
   // The spaces at both ends are the template's, where this text was first marked: the message stays the same.
-  mapKey: $localize`:Key of the live points on the map@@live.panel.key: Rings: larger for a stronger earthquake, fainter when older. Not Locatrix data: never ranked, coloured by rating or stored. `,
+  mapKey: $localize`:Key of the live points on the map@@live.panel.key: Rings: larger for a stronger earthquake, fainter when older. Not Clar data: never ranked, coloured by rating or stored. `,
 };

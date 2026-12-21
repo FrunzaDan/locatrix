@@ -88,7 +88,7 @@ test('shows a derived indicator with its formula and the published value', async
   });
   const row = dossier(page).locator('li.active');
   await expect(row).toContainText(formatted(value, ratio.decimals));
-  await expect(row).toContainText(`computed by Locatrix: ${ratio.formula}`);
+  await expect(row).toContainText(`computed by Clar: ${ratio.formula}`);
 });
 
 test('maps an indicator from the dossier and restores the whole state from the URL', async ({

@@ -96,7 +96,7 @@ public sealed class OsmCountBuilder(OsmPoiSource source, OsmCountSpec spec) : ID
                 .. spec.Notes,
                 .. spec.MergeNested ? [OsmLayers.MergedNestedNote] : Array.Empty<string>(),
                 .. items.Count > 0 ? [OsmCountItems.Note] : Array.Empty<string>(),
-                "County and national values are sums of the UAT counts (derived by Locatrix).",
+                "County and national values are sums of the UAT counts (derived by Clar).",
             ],
             FlagLabels: new Dictionary<string, string> { [OsmLayers.NoneMappedFlag] = OsmLayers.NoneMappedLabel },
             Licence: OsmLayers.Licence,

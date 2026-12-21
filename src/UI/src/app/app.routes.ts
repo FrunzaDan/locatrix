@@ -10,7 +10,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    title: $localize`:Browser tab title of the overview page@@core.title.dashboard:Dashboard · Locatrix`,
+    title: $localize`:Browser tab title of the overview page@@core.title.dashboard:Dashboard · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
@@ -19,20 +19,20 @@ export const routes: Routes = [
   {
     path: 'explore',
     canActivate: [formerIdsGuard],
-    title: $localize`:Browser tab title of the Explore page@@core.title.explore:Explore · Locatrix`,
+    title: $localize`:Browser tab title of the Explore page@@core.title.explore:Explore · Clar`,
     loadComponent: () =>
       withIcons(import('./features/explore/explore.component').then((m) => m.ExploreComponent)),
   },
   {
     path: 'gods-eye',
     canActivate: [formerIdsGuard],
-    title: $localize`:Browser tab title of the full-screen map page@@core.title.godsEye:God's Eye · Locatrix`,
+    title: $localize`:Browser tab title of the full-screen map page@@core.title.godsEye:God's Eye · Clar`,
     loadComponent: () =>
       withIcons(import('./features/gods-eye/gods-eye.component').then((m) => m.GodsEyeComponent)),
   },
   {
     path: 'datasets',
-    title: $localize`:Browser tab title of the dataset catalog@@core.title.datasets:Datasets · Locatrix`,
+    title: $localize`:Browser tab title of the dataset catalog@@core.title.datasets:Datasets · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/datasets/dataset-list/dataset-list.component').then(
@@ -44,7 +44,7 @@ export const routes: Routes = [
     path: 'datasets/:id',
     canActivate: [formerIdsGuard],
     data: { formerIdPath: 'dataset' },
-    title: $localize`:Browser tab title of one dataset's page@@core.title.dataset:Dataset · Locatrix`,
+    title: $localize`:Browser tab title of one dataset's page@@core.title.dataset:Dataset · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/datasets/dataset-detail/dataset-detail.component').then(
@@ -54,7 +54,7 @@ export const routes: Routes = [
   },
   {
     path: 'categories/:id',
-    title: $localize`:Browser tab title of a category's page until its name is known@@categoryPage.title.category:Category · Locatrix`,
+    title: $localize`:Browser tab title of a category's page until its name is known@@categoryPage.title.category:Category · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/category/category-page.component').then((m) => m.CategoryPageComponent),
@@ -62,19 +62,19 @@ export const routes: Routes = [
   },
   {
     path: 'places/:id',
-    title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Locatrix`,
+    title: $localize`:Browser tab title of a place's page until its name is known@@placePage.title.place:Place · Clar`,
     loadComponent: () =>
       withIcons(import('./features/place/place-page.component').then((m) => m.PlacePageComponent)),
   },
   {
     path: 'find',
-    title: $localize`:Browser tab title of the page that finds places by conditions on their values@@placeFinder.title.page:Find places · Locatrix`,
+    title: $localize`:Browser tab title of the page that finds places by conditions on their values@@placeFinder.title.page:Find places · Clar`,
     loadComponent: () =>
       withIcons(import('./features/find/find-page.component').then((m) => m.FindPageComponent)),
   },
   {
     path: 'compare',
-    title: $localize`:Browser tab title of the page that shows up to three places side by side@@comparePage.title.page:Compare places · Locatrix`,
+    title: $localize`:Browser tab title of the page that shows up to three places side by side@@comparePage.title.page:Compare places · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/compare/compare-page.component').then((m) => m.ComparePageComponent),
@@ -83,7 +83,7 @@ export const routes: Routes = [
   {
     path: 'analytics',
     canActivate: [formerIdsGuard],
-    title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Locatrix`,
+    title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/analytics/analytics.component').then((m) => m.AnalyticsComponent),
@@ -91,13 +91,13 @@ export const routes: Routes = [
   },
   {
     path: 'about',
-    title: $localize`:Browser tab title of the about and methodology page@@about.title.about:About and methodology · Locatrix`,
+    title: $localize`:Browser tab title of the about and methodology page@@about.title.about:About and methodology · Clar`,
     loadComponent: () =>
       withIcons(import('./features/about/about.component').then((m) => m.AboutComponent)),
   },
   {
     path: 'admin',
-    title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Locatrix`,
+    title: $localize`:Browser tab title of the build report page@@core.title.admin:Data operations · Clar`,
     loadComponent: () =>
       withIcons(import('./features/admin/admin.component').then((m) => m.AdminComponent)),
   },
@@ -105,13 +105,13 @@ export const routes: Routes = [
     // A map for other sites to frame (wave 11, agent Q): rendered without the shell (`App`).
     path: 'embed/map',
     canActivate: [formerIdsGuard],
-    title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Locatrix`,
+    title: $localize`:Browser tab title of the map made to be framed by other sites@@embed.title.map:Map · Clar`,
     loadComponent: () =>
       withIcons(import('./features/embed/embed-map.component').then((m) => m.EmbedMapComponent)),
   },
   {
     path: 'embed/chart',
-    title: $localize`:Browser tab title of the chart made to be framed by other sites@@shareCard.title.embedChart:Chart · Locatrix`,
+    title: $localize`:Browser tab title of the chart made to be framed by other sites@@shareCard.title.embedChart:Chart · Clar`,
     loadComponent: () =>
       withIcons(
         import('./features/embed/embed-chart.component').then((m) => m.EmbedChartComponent),

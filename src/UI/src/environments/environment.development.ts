@@ -2,7 +2,7 @@ import { AppConfig } from '../app/core/config/app-config.constants';
 import { basemapsAt } from './basemaps';
 
 export const environment: AppConfig = {
-  appName: 'Locatrix (dev)',
+  appName: 'Clar (dev)',
   /** `ng serve` serves `public/` under the language's base href (`/en/data`, `/ro/data`) without copying it. */
   dataBaseUrl: 'data',
   defaultCountry: 'RO',

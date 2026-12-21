@@ -7,8 +7,8 @@
     "ro": "Populația absentă: populația după domiciliu nerecenzată ca rezidentă în 2021"
   },
   "description": {
-    "en": "The population by domicile minus the usually resident population of the 2021 census, as a share of the population by domicile, for every municipality (UAT), county and the country. A rough measure of the people who keep a legal address in a place but do not live there (abroad or elsewhere in Romania). Computed by Locatrix from two published INS datasets taken 11 months apart.",
-    "ro": "Populația după domiciliu minus populația rezidentă de la recensământul din 2021, ca pondere în populația după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. O măsură aproximativă a persoanelor care au domiciliul legal într-o localitate, dar nu locuiesc acolo (în străinătate sau în altă parte a țării). Calculat de Locatrix din două seturi de date INS publicate, măsurate la 11 luni distanță."
+    "en": "The population by domicile minus the usually resident population of the 2021 census, as a share of the population by domicile, for every municipality (UAT), county and the country. A rough measure of the people who keep a legal address in a place but do not live there (abroad or elsewhere in Romania). Computed by Clar from two published INS datasets taken 11 months apart.",
+    "ro": "Populația după domiciliu minus populația rezidentă de la recensământul din 2021, ca pondere în populația după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. O măsură aproximativă a persoanelor care au domiciliul legal într-o localitate, dar nu locuiesc acolo (în străinătate sau în altă parte a țării). Calculat de Clar din două seturi de date INS publicate, măsurate la 11 luni distanță."
   },
   "category": "demographics",
   "tags": [

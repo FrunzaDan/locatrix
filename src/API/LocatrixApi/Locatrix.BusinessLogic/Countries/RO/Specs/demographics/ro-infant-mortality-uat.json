@@ -7,8 +7,8 @@
     "ro": "Decedați sub 1 an la 1.000 de născuți vii"
   },
   "description": {
-    "en": "Deaths under 1 year per 1,000 live births of the same year, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Decedații sub 1 an la 1.000 de născuți vii din același an, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Deaths under 1 year per 1,000 live births of the same year, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Decedații sub 1 an la 1.000 de născuți vii din același an, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "demographics",
   "tags": [

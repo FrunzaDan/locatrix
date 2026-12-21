@@ -7,8 +7,8 @@
     "ro": "Transferuri către bugetele locale pe locuitor"
   },
   "description": {
-    "en": "Amounts the budget of every municipality, town and commune (UAT) received from the state budget and other budgets, per inhabitant by domicile: amounts shared from VAT, subsidies, and both together, with county and national values, in nominal lei, 2006–2025. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile.",
-    "ro": "Sumele primite de bugetul fiecărui municipiu, oraș și comune (UAT) de la bugetul de stat și de la alte bugete, pe locuitor după domiciliu: sume defalcate din TVA, subvenții și ambele la un loc, cu valori pe județe și pe țară, în lei nominali, 2006–2025. Calculat de Locatrix din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS."
+    "en": "Amounts the budget of every municipality, town and commune (UAT) received from the state budget and other budgets, per inhabitant by domicile: amounts shared from VAT, subsidies, and both together, with county and national values, in nominal lei, 2006–2025. Computed by Clar from MDLPA's local budget execution and INS's population by domicile.",
+    "ro": "Sumele primite de bugetul fiecărui municipiu, oraș și comune (UAT) de la bugetul de stat și de la alte bugete, pe locuitor după domiciliu: sume defalcate din TVA, subvenții și ambele la un loc, cu valori pe județe și pe țară, în lei nominali, 2006–2025. Calculat de Clar din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS."
   },
   "category": "public-money",
   "tags": [

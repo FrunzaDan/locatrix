@@ -7,8 +7,8 @@
     "ro": "Sporul natural și soldul migrației la 1.000 de locuitori"
   },
   "description": {
-    "en": "Live births minus deaths, and arrivals minus departures with a change of domicile or of residence, per 1,000 inhabitants by domicile on 1 January, for every municipality (UAT), county and the country. Computed by Locatrix from published INS counts; INS publishes these balances per county only.",
-    "ro": "Născuții vii minus decedații și stabilirile minus plecările cu schimbarea domiciliului sau a reședinței, la 1.000 de locuitori după domiciliu de la 1 ianuarie, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din numărătorile INS publicate; INS publică aceste solduri numai pe județe."
+    "en": "Live births minus deaths, and arrivals minus departures with a change of domicile or of residence, per 1,000 inhabitants by domicile on 1 January, for every municipality (UAT), county and the country. Computed by Clar from published INS counts; INS publishes these balances per county only.",
+    "ro": "Născuții vii minus decedații și stabilirile minus plecările cu schimbarea domiciliului sau a reședinței, la 1.000 de locuitori după domiciliu de la 1 ianuarie, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din numărătorile INS publicate; INS publică aceste solduri numai pe județe."
   },
   "category": "demographics",
   "tags": [

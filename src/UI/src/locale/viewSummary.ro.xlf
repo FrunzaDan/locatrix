@@ -153,8 +153,8 @@
         <note category="description">View summary of God&apos;s Eye, under the live events in view</note>
       </notes>
       <segment>
-        <source>Live feed, not checked by Locatrix.</source>
-        <target>Flux în timp real, neverificat de Locatrix.</target>
+        <source>Live feed, not checked by Clar.</source>
+        <target>Flux în timp real, neverificat de Clar.</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.trains">

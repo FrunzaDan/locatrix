@@ -12,6 +12,6 @@
   },
   "attribution": "Source: Wikidata (CC0), items with a heritage-register code and coordinates",
   "comments": [
-    "Wikidata, queried through the Wikimedia Query Service (SPARQL, https://query.wikidata.org/sparql). Licence quoted from https://www.wikidata.org/wiki/Wikidata:Licensing on 2026-12-04: \"All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License\". CC0 allows commercial use and asks for no attribution; Locatrix credits Wikidata all the same. Community-edited, so a subset of any official list."
+    "Wikidata, queried through the Wikimedia Query Service (SPARQL, https://query.wikidata.org/sparql). Licence quoted from https://www.wikidata.org/wiki/Wikidata:Licensing on 2026-12-04: \"All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License\". CC0 allows commercial use and asks for no attribution; Clar credits Wikidata all the same. Community-edited, so a subset of any official list."
   ]
 }

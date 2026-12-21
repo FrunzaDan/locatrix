@@ -7,8 +7,8 @@
     "ro": "Densitatea populației"
   },
   "description": {
-    "en": "Inhabitants by domicile per km² of area for every municipality (UAT), county and the country, from 2011. Computed by Locatrix from INS's population by domicile and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Locuitori după domiciliu pe km² de suprafață pentru fiecare municipiu (UAT), județ și pentru țară, din 2011. Calculat de Locatrix din populația după domiciliu a INS și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Inhabitants by domicile per km² of area for every municipality (UAT), county and the country, from 2011. Computed by Clar from INS's population by domicile and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Locuitori după domiciliu pe km² de suprafață pentru fiecare municipiu (UAT), județ și pentru țară, din 2011. Calculat de Clar din populația după domiciliu a INS și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
   },
   "category": "demographics",
   "tags": [
@@ -31,8 +31,8 @@
         "ro": "Densitatea populației"
       },
       "description": {
-        "en": "Inhabitants by domicile on 1 January per km² of the place's area, computed by Locatrix from ANCPI's boundary polygons (today's boundaries, equal-area projection). The population by domicile includes people living abroad, so places with much emigration have fewer residents per km² than this.",
-        "ro": "Locuitori după domiciliu la 1 ianuarie pe km² din suprafața unității, calculată de Locatrix din poligoanele de limită ale ANCPI (limitele de azi, proiecție echivalentă). Populația după domiciliu include persoanele care trăiesc în străinătate, așa că localitățile cu multă emigrație au mai puțini rezidenți pe km² decât această valoare."
+        "en": "Inhabitants by domicile on 1 January per km² of the place's area, computed by Clar from ANCPI's boundary polygons (today's boundaries, equal-area projection). The population by domicile includes people living abroad, so places with much emigration have fewer residents per km² than this.",
+        "ro": "Locuitori după domiciliu la 1 ianuarie pe km² din suprafața unității, calculată de Clar din poligoanele de limită ale ANCPI (limitele de azi, proiecție echivalentă). Populația după domiciliu include persoanele care trăiesc în străinătate, așa că localitățile cu multă emigrație au mai puțini rezidenți pe km² decât această valoare."
       },
       "unit": {
         "en": "inhabitants per km²",

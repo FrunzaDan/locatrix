@@ -93,7 +93,7 @@ public sealed class RoadOpenedKmBuilder : IDatasetBuilder, IDeclaresChecks, IRom
         var draft = new DatasetDraft(
             Id,
             "Road construction programme: km opened per year",
-            "Km of the national road company's programme roads in use (motorways, expressways and a few national roads; CESTRIN for CNAIR) by the year their opening text states, inside every municipality, town and commune (UAT), county and the country. Computed by Locatrix from CESTRIN's lines and ANCPI's UAT boundaries; sections whose text states no year are not in any year.",
+            "Km of the national road company's programme roads in use (motorways, expressways and a few national roads; CESTRIN for CNAIR) by the year their opening text states, inside every municipality, town and commune (UAT), county and the country. Computed by Clar from CESTRIN's lines and ANCPI's UAT boundaries; sections whose text states no year are not in any year.",
             Categories.Transport,
             ["roads", "motorways", "expressways", "road construction", "infrastructure", "uat", "county"],
             [RoadProgrammeSource.SourceId, .. lowest.SourceIds],

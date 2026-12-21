@@ -325,7 +325,7 @@ export class CorrelationExport {
     const key = option.key;
     const missing = change.missing;
     const base = change.nonPositiveBase;
-    return $localize`:CSV note on an axis showing a % change computed by Locatrix (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100@@data.correlationPanel.csv.computed:${name}:axis: axis: computed by Locatrix from published values, not published by the source: % change of ${indicator}:indicator: (${key}:key:) from ${change.from}:from: (a) to ${change.to}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:; left out: ${missing}:missing: places with a value in only one period, ${base}:base: places with a ${change.from}:from: value of 0 or below`;
+    return $localize`:CSV note on an axis showing a % change computed by Clar (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100@@data.correlationPanel.csv.computed:${name}:axis: axis: computed by Clar from published values, not published by the source: % change of ${indicator}:indicator: (${key}:key:) from ${change.from}:from: (a) to ${change.to}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:; left out: ${missing}:missing: places with a value in only one period, ${base}:base: places with a ${change.from}:from: value of 0 or below`;
   }
 }
 

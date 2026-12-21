@@ -15,7 +15,7 @@ function card(): HTMLElement {
         <th><span class="lx-visually-hidden">Map</span></th>
       </tr></thead>
       <tbody><tr>
-        <th><span>Residents</span><span> Computed by Locatrix: a / b</span></th>
+        <th><span>Residents</span><span> Computed by Clar: a / b</span></th>
         <td class="num">1,200 <span class="lx-visually-hidden">hidden</span></td>
         <td><svg width="96" height="24"><polyline points="3,20 48,10" stroke="#123456"/><polyline points="70,8 93,4" stroke="#123456"/><circle class="end" cx="93" cy="4" r="2.5"/></svg><span class="lx-visually-hidden">2015 → 2024</span></td>
         <td class="map"><a href="#"><lx-icon>map</lx-icon></a></td>
@@ -34,7 +34,7 @@ describe('readCard', () => {
     expect(table.headers).toEqual(['Indicator', 'Latest value', 'Trend']);
     expect(table.numeric).toEqual([false, true, false]);
     expect(table.rows[0].map((c) => c.text)).toEqual([
-      'Residents Computed by Locatrix: a / b',
+      'Residents Computed by Clar: a / b',
       '1,200',
       '',
     ]);

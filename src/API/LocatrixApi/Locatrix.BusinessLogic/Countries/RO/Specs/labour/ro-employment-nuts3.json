@@ -990,7 +990,7 @@
       { "level": "nuts3" }
     ],
     "comments": [
-      "self_employed_k is in thousands rounded to 0.01 (county values 0.01-0.02 are typical), so 2006 equal to 2005 at every county is what the rounded source prints; reported, not a copy by Locatrix."
+      "self_employed_k is in thousands rounded to 0.01 (county values 0.01-0.02 are typical), so 2006 equal to 2005 at every county is what the rounded source prints; reported, not a copy by Clar."
     ]
   }
 }

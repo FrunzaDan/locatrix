@@ -34,7 +34,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, I
 
     public static readonly IndicatorDefinition Area = new(
         "area_km2", "Area",
-        "Area inside the place's boundary polygon from ANCPI, computed by Locatrix on the equal-area ETRS89-LAEA projection (EPSG:3035); county and national values are sums of the UAT areas. Not INS's official surface area (INS's land fund, TEMPO AGR101B, is kept at 2014).",
+        "Area inside the place's boundary polygon from ANCPI, computed by Clar on the equal-area ETRS89-LAEA projection (EPSG:3035); county and national values are sums of the UAT areas. Not INS's official surface area (INS's land fund, TEMPO AGR101B, is kept at 2014).",
         "km²", Aggregation.Sum, 2, Derived,
         "area of the ANCPI UAT polygon projected to EPSG:3035", Concept: IndicatorConcept.AreaKm2);
 
@@ -90,7 +90,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, I
         var draft = new DatasetDraft(
             DatasetId,
             "Area per municipality (UAT)",
-            "Area of every municipality, town and commune (UAT) in km², with county and national sums, computed by Locatrix from ANCPI's UAT boundary polygons on an equal-area projection.",
+            "Area of every municipality, town and commune (UAT) in km², with county and national sums, computed by Clar from ANCPI's UAT boundary polygons on an equal-area projection.",
             Categories.Land,
             ["area", "geography", "boundaries", "uat"],
             [SourceRegistry.AncpiUat.Id, SirutaRegister.Source.Id],
@@ -103,7 +103,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, I
             [
                 "ANCPI's UAT polygons (feature service \"AU Unități administrative\", full resolution, served as WGS 84 with 6 decimals) are projected to ETRS89-LAEA (EPSG:3035), an equal-area projection, and measured there; the six Bucharest sectors are merged into Bucharest. Polygons ANCPI publishes as invalid geometries are repaired first (listed under boundaries-lau).",
                 "The period is the year ANCPI last edited the polygons (the layer's data edit date); areas describe today's boundaries, also when read with the population of earlier years.",
-                "County and national values are sums of the UAT areas (computed by Locatrix); a county gets a value only when every one of its UATs has a polygon.",
+                "County and national values are sums of the UAT areas (computed by Clar); a county gets a value only when every one of its UATs has a polygon.",
                 "For comparison, INS's land fund (TEMPO AGR101B, all land by use, 2014: the last year INS publishes until the national cadastre is finished) totals 23,839,071 ha (238,390.71 km²) for Romania; the build report gives the difference from the national sum.",
                 "Neither better nor worse: an area has no direction.",
             ]);

@@ -190,12 +190,12 @@
       "ro": "Încărcarea generată este în locuitori echivalenți (un locuitor echivalent este o încărcare organică de 60 g CBO5 pe zi, Directiva 91/271/CEE, articolul 2); fișierul ANAR separă miile cu virgulă („20,599” înseamnă 20 599), citite ca atare. Punctele sunt dimensionate după ea."
     },
     {
-      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
-      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Locatrix în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
+      "en": "Coordinates are given to three decimals (about 100 m); each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality.",
+      "ro": "Coordonatele au trei zecimale (circa 100 m); localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină."
     },
     {
-      "en": "'With secondary treatment' has values below 0 in the 2022 file (from -24.31 to 1.2 per cent of the generated load). They are published as the source gives them; the source does not explain them, and Locatrix does not correct them.",
-      "ro": "„Cu epurare secundară” are în fișierul 2022 valori sub 0 (de la -24,31 la 1,2 la sută din încărcarea generată). Ele sunt publicate așa cum le dă sursa; sursa nu le explică, iar Locatrix nu le corectează."
+      "en": "'With secondary treatment' has values below 0 in the 2022 file (from -24.31 to 1.2 per cent of the generated load). They are published as the source gives them; the source does not explain them, and Clar does not correct them.",
+      "ro": "„Cu epurare secundară” are în fișierul 2022 valori sub 0 (de la -24,31 la 1,2 la sută din încărcarea generată). Ele sunt publicate așa cum le dă sursa; sursa nu le explică, iar Clar nu le corectează."
     }
   ]
 }

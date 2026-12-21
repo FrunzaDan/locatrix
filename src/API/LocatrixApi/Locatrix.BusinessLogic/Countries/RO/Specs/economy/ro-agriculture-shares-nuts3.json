@@ -7,8 +7,8 @@
     "ro": "Ponderea agriculturii în valoarea adăugată brută și în populația ocupată"
   },
   "description": {
-    "en": "Agriculture, forestry and fishing as a percentage of the gross value added of all activities and of the employed persons of all activities, by county (NUTS 3), development region (NUTS 2) and the country, from 2000. Computed by Locatrix from Eurostat's regional accounts as published in ro-gva-nuts3 and ro-employment-nuts3.",
-    "ro": "Agricultura, silvicultura și pescuitul ca procent din valoarea adăugată brută a tuturor activităților și din persoanele ocupate în toate activitățile, pe județe (NUTS 3), regiuni de dezvoltare (NUTS 2) și pentru țară, din 2000. Calculat de Locatrix din conturile regionale Eurostat publicate în ro-gva-nuts3 și ro-employment-nuts3."
+    "en": "Agriculture, forestry and fishing as a percentage of the gross value added of all activities and of the employed persons of all activities, by county (NUTS 3), development region (NUTS 2) and the country, from 2000. Computed by Clar from Eurostat's regional accounts as published in ro-gva-nuts3 and ro-employment-nuts3.",
+    "ro": "Agricultura, silvicultura și pescuitul ca procent din valoarea adăugată brută a tuturor activităților și din persoanele ocupate în toate activitățile, pe județe (NUTS 3), regiuni de dezvoltare (NUTS 2) și pentru țară, din 2000. Calculat de Clar din conturile regionale Eurostat publicate în ro-gva-nuts3 și ro-employment-nuts3."
   },
   "category": "economy",
   "tags": [

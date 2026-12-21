@@ -7,8 +7,8 @@
     "ro": "Firme radiate din registrul comerțului la 1.000 de locuitori (instantanee ONRC)"
   },
   "description": {
-    "en": "Firms removed from the trade register in the year, found by comparing ONRC's yearly snapshots and counted at their last seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Firmele radiate din registrul comerțului în an, aflate prin compararea instantaneelor anuale ONRC și numărate la ultimul sediu, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+    "en": "Firms removed from the trade register in the year, found by comparing ONRC's yearly snapshots and counted at their last seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
+    "ro": "Firmele radiate din registrul comerțului în an, aflate prin compararea instantaneelor anuale ONRC și numărate la ultimul sediu, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [

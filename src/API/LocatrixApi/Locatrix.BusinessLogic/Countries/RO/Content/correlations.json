@@ -1422,8 +1422,8 @@
       "yFrom": "2015",
       "level": "lau",
       "lookFor": {
-        "en": "Where the places sit around the trend, and the places with many units per 1,000 inhabitants and a large fall in pupils. Y is a % change computed by Locatrix from 2015 to 2025; places with no pupils in 2015 are left out and counted.",
-        "ro": "Unde se află localitățile față de tendință și care au multe unități la 1.000 de locuitori și o scădere mare a numărului de elevi. Y este o schimbare în % calculată de Locatrix între 2015 și 2025; localitățile fără elevi în 2015 sunt lăsate deoparte și numărate."
+        "en": "Where the places sit around the trend, and the places with many units per 1,000 inhabitants and a large fall in pupils. Y is a % change computed by Clar from 2015 to 2025; places with no pupils in 2015 are left out and counted.",
+        "ro": "Unde se află localitățile față de tendință și care au multe unități la 1.000 de locuitori și o scădere mare a numărului de elevi. Y este o schimbare în % calculată de Clar între 2015 și 2025; localitățile fără elevi în 2015 sunt lăsate deoparte și numărate."
       },
       "caveats": [
         {
@@ -1606,8 +1606,8 @@
       "yFrom": "2014",
       "level": "lau",
       "lookFor": {
-        "en": "Whether the places line up, and the places that extended the network a lot with little EU spending in 2014. Y is a % change computed by Locatrix from 2014 to 2024; places with no sewer network in 2014 are left out and counted.",
-        "ro": "Dacă localitățile se aliniază și care localități și-au extins mult rețeaua cu cheltuieli europene mici în 2014. Y este o schimbare în % calculată de Locatrix între 2014 și 2024; localitățile fără rețea de canalizare în 2014 sunt lăsate deoparte și numărate."
+        "en": "Whether the places line up, and the places that extended the network a lot with little EU spending in 2014. Y is a % change computed by Clar from 2014 to 2024; places with no sewer network in 2014 are left out and counted.",
+        "ro": "Dacă localitățile se aliniază și care localități și-au extins mult rețeaua cu cheltuieli europene mici în 2014. Y este o schimbare în % calculată de Clar între 2014 și 2024; localitățile fără rețea de canalizare în 2014 sunt lăsate deoparte și numărate."
       },
       "caveats": [
         {
@@ -1782,8 +1782,8 @@
       "yFrom": "2017",
       "level": "lau",
       "lookFor": {
-        "en": "Whether the places with a large flood zone differ from the rest, and the places far from the trend. Y is a % change computed by Locatrix from 2017 to 2025.",
-        "ro": "Dacă localitățile cu o zonă inundabilă mare diferă de celelalte și care se abat mult de la tendință. Y este o schimbare în % calculată de Locatrix între 2017 și 2025."
+        "en": "Whether the places with a large flood zone differ from the rest, and the places far from the trend. Y is a % change computed by Clar from 2017 to 2025.",
+        "ro": "Dacă localitățile cu o zonă inundabilă mare diferă de celelalte și care se abat mult de la tendință. Y este o schimbare în % calculată de Clar între 2017 și 2025."
       },
       "caveats": [
         {
@@ -2340,8 +2340,8 @@
       "yFrom": "2015",
       "level": "lau",
       "lookFor": {
-        "en": "Whether the places with many jobs kept their population, and the places with few jobs that grew anyway, often next to a large town. Y is a % change computed by Locatrix from 2015 to 2025; size the dots by population.",
-        "ro": "Dacă localitățile cu multe locuri de muncă și-au păstrat populația și care localități cu puține locuri de muncă au crescut totuși, adesea lângă un oraș mare. Y este o schimbare în % calculată de Locatrix între 2015 și 2025; dimensionați punctele după populație."
+        "en": "Whether the places with many jobs kept their population, and the places with few jobs that grew anyway, often next to a large town. Y is a % change computed by Clar from 2015 to 2025; size the dots by population.",
+        "ro": "Dacă localitățile cu multe locuri de muncă și-au păstrat populația și care localități cu puține locuri de muncă au crescut totuși, adesea lângă un oraș mare. Y este o schimbare în % calculată de Clar între 2015 și 2025; dimensionați punctele după populație."
       },
       "caveats": [
         {
@@ -2382,8 +2382,8 @@
       "yFrom": "2014",
       "level": "nuts3",
       "lookFor": {
-        "en": "Whether the counties line up, and the counties that grew or held steady. Y is a % change computed by Locatrix from 2014 to 2025.",
-        "ro": "Dacă județele se aliniază și care județe au crescut sau au rămas stabile. Y este o schimbare în % calculată de Locatrix între 2014 și 2025."
+        "en": "Whether the counties line up, and the counties that grew or held steady. Y is a % change computed by Clar from 2014 to 2025.",
+        "ro": "Dacă județele se aliniază și care județe au crescut sau au rămas stabile. Y este o schimbare în % calculată de Clar între 2014 și 2025."
       },
       "caveats": [
         {
@@ -2971,8 +2971,8 @@
       "yFrom": "2011",
       "level": "lau",
       "lookFor": {
-        "en": "Whether the places with many empty dwellings are the ones that lost people, and the places with many empty dwellings and a growing population, which may be holiday areas. Y is a % change computed by Locatrix from 2011 to 2021.",
-        "ro": "Dacă localitățile cu multe locuințe goale sunt cele care au pierdut oameni și care localități au multe locuințe goale și o populație în creștere, ceea ce poate indica zone de vacanță. Y este o schimbare în % calculată de Locatrix între 2011 și 2021."
+        "en": "Whether the places with many empty dwellings are the ones that lost people, and the places with many empty dwellings and a growing population, which may be holiday areas. Y is a % change computed by Clar from 2011 to 2021.",
+        "ro": "Dacă localitățile cu multe locuințe goale sunt cele care au pierdut oameni și care localități au multe locuințe goale și o populație în creștere, ceea ce poate indica zone de vacanță. Y este o schimbare în % calculată de Clar între 2011 și 2021."
       },
       "caveats": [
         {
@@ -8975,8 +8975,8 @@
         "ro": "Spor natural la 1.000 de locuitori: Eurostat sau evidențele INS?"
       },
       "question": {
-        "en": "Do the Eurostat natural change rate and the one Locatrix computes from INS births and deaths per 1,000 inhabitants by domicile agree in 2024?",
-        "ro": "Rata sporului natural de la Eurostat și cea calculată de Locatrix din nașterile și decesele INS la 1.000 de locuitori după domiciliu se potrivesc în 2024?"
+        "en": "Do the Eurostat natural change rate and the one Clar computes from INS births and deaths per 1,000 inhabitants by domicile agree in 2024?",
+        "ro": "Rata sporului natural de la Eurostat și cea calculată de Clar din nașterile și decesele INS la 1.000 de locuitori după domiciliu se potrivesc în 2024?"
       },
       "x": {
         "ref": {
@@ -9807,8 +9807,8 @@
       "yFrom": "2011",
       "level": "lau",
       "lookFor": {
-        "en": "Not the overall trend but the top-right corner: which places combine many absent people with a growing register, and in which counties they are. Y is a % change computed by Locatrix.",
-        "ro": "Nu tendința generală, ci colțul din dreapta sus: ce localități combină mulți absenți cu un registru în creștere și în ce județe sunt. Y este o schimbare în % calculată de Locatrix."
+        "en": "Not the overall trend but the top-right corner: which places combine many absent people with a growing register, and in which counties they are. Y is a % change computed by Clar.",
+        "ro": "Nu tendința generală, ci colțul din dreapta sus: ce localități combină mulți absenți cu un registru în creștere și în ce județe sunt. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -9849,8 +9849,8 @@
       "yFrom": "2016",
       "level": "lau",
       "lookFor": {
-        "en": "Whether any slope appears at all, and whether it changes if you move X to 2012 or 2019 or use the lag option. Y is a % change computed by Locatrix.",
-        "ro": "Dacă apare vreo pantă și dacă ea se schimbă când mutați X pe 2012 sau 2019 ori folosiți opțiunea de decalaj. Y este o schimbare în % calculată de Locatrix."
+        "en": "Whether any slope appears at all, and whether it changes if you move X to 2012 or 2019 or use the lag option. Y is a % change computed by Clar.",
+        "ro": "Dacă apare vreo pantă și dacă ea se schimbă când mutați X pe 2012 sau 2019 ori folosiți opțiunea de decalaj. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -9891,8 +9891,8 @@
       "yFrom": "2019",
       "level": "nuts3",
       "lookFor": {
-        "en": "Whether the line rises, which counties sit far from it, and what happens when you set Y to 2021 (the second wave). Y is a % change computed by Locatrix.",
-        "ro": "Dacă linia urcă, ce județe stau departe de ea și ce se întâmplă când puneți Y pe 2021 (al doilea val). Y este o schimbare în % calculată de Locatrix."
+        "en": "Whether the line rises, which counties sit far from it, and what happens when you set Y to 2021 (the second wave). Y is a % change computed by Clar.",
+        "ro": "Dacă linia urcă, ce județe stau departe de ea și ce se întâmplă când puneți Y pe 2021 (al doilea val). Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -9929,8 +9929,8 @@
       "yFrom": "2019",
       "level": "nuts3",
       "lookFor": {
-        "en": "Whether older counties stand out at all, and where Ilfov and the Moldovan counties sit. Y is a % change computed by Locatrix.",
-        "ro": "Dacă județele mai îmbătrânite ies în evidență și unde se află Ilfov și județele din Moldova. Y este o schimbare în % calculată de Locatrix."
+        "en": "Whether older counties stand out at all, and where Ilfov and the Moldovan counties sit. Y is a % change computed by Clar.",
+        "ro": "Dacă județele mai îmbătrânite ies în evidență și unde se află Ilfov și județele din Moldova. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -9974,8 +9974,8 @@
       "yFrom": "2019",
       "level": "lau",
       "lookFor": {
-        "en": "Use the log axis for density; compare the partial r of density with Z held fixed. Y is a % change computed by Locatrix.",
-        "ro": "Folosiți axa logaritmică pentru densitate; comparați r parțial al densității cu Z ținut fix. Y este o schimbare în % calculată de Locatrix."
+        "en": "Use the log axis for density; compare the partial r of density with Z held fixed. Y is a % change computed by Clar.",
+        "ro": "Folosiți axa logaritmică pentru densitate; comparați r parțial al densității cu Z ținut fix. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -10012,8 +10012,8 @@
       "yFrom": "2015",
       "level": "lau",
       "lookFor": {
-        "en": "Whether the line falls, and whether the paradox check shows the same sign in most counties. Y is a % change computed by Locatrix.",
-        "ro": "Dacă linia coboară și dacă verificarea de paradox arată același semn în majoritatea județelor. Y este o schimbare în % calculată de Locatrix."
+        "en": "Whether the line falls, and whether the paradox check shows the same sign in most counties. Y is a % change computed by Clar.",
+        "ro": "Dacă linia coboară și dacă verificarea de paradox arată același semn în majoritatea județelor. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -10050,8 +10050,8 @@
       "yFrom": "2015",
       "level": "nuts3",
       "lookFor": {
-        "en": "Whether the line rises and which counties age fast with few recorded emigrants. Y is a % change computed by Locatrix.",
-        "ro": "Dacă linia urcă și ce județe îmbătrânesc repede cu puțini emigranți înregistrați. Y este o schimbare în % calculată de Locatrix."
+        "en": "Whether the line rises and which counties age fast with few recorded emigrants. Y is a % change computed by Clar.",
+        "ro": "Dacă linia urcă și ce județe îmbătrânesc repede cu puțini emigranți înregistrați. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -10095,8 +10095,8 @@
       "yFrom": "2014",
       "level": "lau",
       "lookFor": {
-        "en": "Use log axes; see whether the slope survives with density held fixed and in how many counties it keeps its sign. Y is a % change computed by Locatrix.",
-        "ro": "Folosiți axe logaritmice; vedeți dacă panta rezistă cu densitatea ținută fixă și în câte județe își păstrează semnul. Y este o schimbare în % calculată de Locatrix."
+        "en": "Use log axes; see whether the slope survives with density held fixed and in how many counties it keeps its sign. Y is a % change computed by Clar.",
+        "ro": "Folosiți axe logaritmice; vedeți dacă panta rezistă cu densitatea ținută fixă și în câte județe își păstrează semnul. Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -10137,8 +10137,8 @@
       "yFrom": "2014",
       "level": "lau",
       "lookFor": {
-        "en": "Compare with Y set to own revenue in lei (not per inhabitant): does the slope keep its direction? Y is a % change computed by Locatrix.",
-        "ro": "Comparați cu Y pus pe veniturile proprii în lei (nu pe locuitor): își păstrează panta direcția? Y este o schimbare în % calculată de Locatrix."
+        "en": "Compare with Y set to own revenue in lei (not per inhabitant): does the slope keep its direction? Y is a % change computed by Clar.",
+        "ro": "Comparați cu Y pus pe veniturile proprii în lei (nu pe locuitor): își păstrează panta direcția? Y este o schimbare în % calculată de Clar."
       },
       "caveats": [
         {
@@ -10182,8 +10182,8 @@
       },
       "level": "lau",
       "lookFor": {
-        "en": "The places at the far right of the computed axis, and whether they sit in a few counties; X is the European turnout minus the referendum turnout, computed by Locatrix in percentage points.",
-        "ro": "Localitățile din dreapta extremă a axei calculate și dacă se află în câteva județe; X este prezența la europarlamentare minus prezența la referendum, calculată de Locatrix în puncte procentuale."
+        "en": "The places at the far right of the computed axis, and whether they sit in a few counties; X is the European turnout minus the referendum turnout, computed by Clar in percentage points.",
+        "ro": "Localitățile din dreapta extremă a axei calculate și dacă se află în câteva județe; X este prezența la europarlamentare minus prezența la referendum, calculată de Clar în puncte procentuale."
       },
       "caveats": [
         {
@@ -10231,8 +10231,8 @@
       },
       "level": "lau",
       "lookFor": {
-        "en": "Use the residual map for the places far above the trend; Y is voters registered divided by census residents, computed by Locatrix.",
-        "ro": "Folosiți harta reziduurilor pentru localitățile mult deasupra tendinței; Y este numărul alegătorilor înscriși împărțit la locuitorii de la recensământ, calculat de Locatrix."
+        "en": "Use the residual map for the places far above the trend; Y is voters registered divided by census residents, computed by Clar.",
+        "ro": "Folosiți harta reziduurilor pentru localitățile mult deasupra tendinței; Y este numărul alegătorilor înscriși împărțit la locuitorii de la recensământ, calculat de Clar."
       },
       "caveats": [
         {

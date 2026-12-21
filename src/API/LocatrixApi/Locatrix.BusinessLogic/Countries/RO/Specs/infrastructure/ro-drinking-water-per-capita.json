@@ -7,8 +7,8 @@
     "ro": "Apa potabilă distribuită pe locuitor"
   },
   "description": {
-    "en": "Drinking water supplied, total and for household use, per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Apa potabilă distribuită, total și pentru uz casnic, pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Drinking water supplied, total and for household use, per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Apa potabilă distribuită, total și pentru uz casnic, pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

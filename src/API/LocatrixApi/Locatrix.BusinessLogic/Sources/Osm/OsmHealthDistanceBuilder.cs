@@ -136,7 +136,7 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
         var draft = new DatasetDraft(
             DatasetId,
             "Straight-line distance to the nearest hospital and pharmacy (OpenStreetMap, census grid)",
-            "How far residents live, in a straight line, from the nearest hospital and the nearest pharmacy mapped in OpenStreetMap, for every municipality (UAT), county and the country: the population-weighted mean distance from the 2021 census grid's 1 km cells and the share of residents beyond 5, 10 and 20 km. Straight-line distance, not travel time. Computed by Locatrix; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+            "How far residents live, in a straight line, from the nearest hospital and the nearest pharmacy mapped in OpenStreetMap, for every municipality (UAT), county and the country: the population-weighted mean distance from the 2021 census grid's 1 km cells and the share of residents beyond 5, 10 and 20 km. Straight-line distance, not travel time. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
             Categories.Health,
             ["health", "hospitals", "pharmacies", "distance", "accessibility", "openstreetmap", "grid", "uat"],
             [SourceRegistry.OpenStreetMap.Id, SourceRegistry.GiscoCensusGrid.Id, .. lowestLevel.SourceIds],

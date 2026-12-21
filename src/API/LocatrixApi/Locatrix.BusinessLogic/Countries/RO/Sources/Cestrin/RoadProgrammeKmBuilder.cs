@@ -138,7 +138,7 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
         var draft = new DatasetDraft(
             Id,
             "Road construction programme: km per place by stage and road class",
-            "Km of the national road company's construction programme (CESTRIN for CNAIR) inside every municipality, town and commune (UAT), county and the country: motorways, expressways, bypasses and national roads in use, being built, in tender, being prepared, with local authorities and in rehabilitation. Computed by Locatrix from CESTRIN's lines and ANCPI's UAT boundaries.",
+            "Km of the national road company's construction programme (CESTRIN for CNAIR) inside every municipality, town and commune (UAT), county and the country: motorways, expressways, bypasses and national roads in use, being built, in tender, being prepared, with local authorities and in rehabilitation. Computed by Clar from CESTRIN's lines and ANCPI's UAT boundaries.",
             Categories.Transport,
             ["roads", "motorways", "expressways", "bypasses", "road construction", "infrastructure", "uat", "county"],
             [RoadProgrammeSource.SourceId, .. lowest.SourceIds],

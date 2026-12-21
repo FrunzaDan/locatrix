@@ -102,12 +102,12 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
         .. Scenarios.SelectMany(s => new[]
         {
             Indicator(IndicatorId(s.Id), $"{Parameter.Name} ({s.Name})",
-                $"{Parameter.Definition} Median of RO-ADAPT's climate models (its 50th percentile) under {s.Name}, averaged by Locatrix over each 30-year window.", s.Name)
+                $"{Parameter.Definition} Median of RO-ADAPT's climate models (its 50th percentile) under {s.Name}, averaged by Clar over each 30-year window.", s.Name)
                 with { Band = new IndicatorBand(IndicatorId(s.Id, Parameter.Low), IndicatorId(s.Id, Parameter.High), Parameter.BandLabel) },
             Indicator(IndicatorId(s.Id, Parameter.Low), $"{Parameter.Name} ({s.Name}), {Parameter.LowLabel}",
-                $"{Parameter.Definition} RO-ADAPT's {Parameter.LowLabel} under {s.Name}, averaged by Locatrix over each 30-year window: the lower edge of the band around the median.", s.Name),
+                $"{Parameter.Definition} RO-ADAPT's {Parameter.LowLabel} under {s.Name}, averaged by Clar over each 30-year window: the lower edge of the band around the median.", s.Name),
             Indicator(IndicatorId(s.Id, Parameter.High), $"{Parameter.Name} ({s.Name}), {Parameter.HighLabel}",
-                $"{Parameter.Definition} RO-ADAPT's {Parameter.HighLabel} under {s.Name}, averaged by Locatrix over each 30-year window: the upper edge of the band around the median.", s.Name),
+                $"{Parameter.Definition} RO-ADAPT's {Parameter.HighLabel} under {s.Name}, averaged by Clar over each 30-year window: the upper edge of the band around the median.", s.Name),
         }),
     ];
 
@@ -120,10 +120,10 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
     public static IReadOnlyList<string> CommonNotes { get; } =
     [
         "Modelled values, not measurements: projections of the EURO-CORDEX regional climate models as RO-ADAPT (ANM) bias-adjusts and publishes them, under the scenarios RCP4.5 (emissions stabilised) and RCP8.5 (high emissions). RO-ADAPT says the years up to 2005 are the models' reference (calibration) period, based on ANM's measurements, and later years are fully simulated; 1971–2000 is the models' climate of that period, not the weather observed in it.",
-        "RO-ADAPT publishes a value for every year from 1971 to 2100; Locatrix averages the source's yearly values over each 30-year window (1971–2000, 2021–2050, 2041–2070, 2071–2100). The windows 2021–2050 and 2041–2070 overlap. A single year of a model run is not a forecast of that year's weather, which is why only 30-year means are shown.",
-        "The value is the median of the models (RO-ADAPT's 50th percentile). RO-ADAPT does not say over what its percentiles are taken; Locatrix's check (2026-12-04) found the spread about the same in every UAT, as wide in Bucharest's sectors as in mountain UATs, so it is the spread across the models, not across the UAT's grid cells. The band is Locatrix's average of the yearly lower and upper percentiles over the window, not the percentiles of the models' 30-year means; it shows how far the models disagree and is not a confidence interval.",
-        "Municipality, county and development-region values are RO-ADAPT's own, each computed by RO-ADAPT over the place's area; Locatrix does not add or average them. There is no national value: RO-ADAPT publishes the country only as a grid.",
-        "RO-ADAPT gives Bucharest as its six sectors, which are not places in Locatrix: Bucharest's municipality value is the source's value for Bucharest county, the same territory.",
+        "RO-ADAPT publishes a value for every year from 1971 to 2100; Clar averages the source's yearly values over each 30-year window (1971–2000, 2021–2050, 2041–2070, 2071–2100). The windows 2021–2050 and 2041–2070 overlap. A single year of a model run is not a forecast of that year's weather, which is why only 30-year means are shown.",
+        "The value is the median of the models (RO-ADAPT's 50th percentile). RO-ADAPT does not say over what its percentiles are taken; Clar's check (2026-12-04) found the spread about the same in every UAT, as wide in Bucharest's sectors as in mountain UATs, so it is the spread across the models, not across the UAT's grid cells. The band is Clar's average of the yearly lower and upper percentiles over the window, not the percentiles of the models' 30-year means; it shows how far the models disagree and is not a confidence interval.",
+        "Municipality, county and development-region values are RO-ADAPT's own, each computed by RO-ADAPT over the place's area; Clar does not add or average them. There is no national value: RO-ADAPT publishes the country only as a grid.",
+        "RO-ADAPT gives Bucharest as its six sectors, which are not places in Clar: Bucharest's municipality value is the source's value for Bucharest county, the same territory.",
         "Neither better nor worse: a climate value has no direction here.",
     ];
 

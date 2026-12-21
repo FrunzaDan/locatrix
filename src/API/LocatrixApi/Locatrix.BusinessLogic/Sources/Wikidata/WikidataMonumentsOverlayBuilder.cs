@@ -146,7 +146,7 @@ public sealed partial class WikidataMonumentsOverlayBuilder(LowestLevelPlacing p
                 "Wikidata is edited by volunteers: the monuments and coordinates are what its community has entered, not the official register, and can be wrong or out of date.",
                 register.CodeNote,
                 $"Names are Wikidata's {context.Country.Adjective} labels, or English ones when there is no {context.Country.Adjective} label.",
-                $"Each monument's municipality (UAT) is found by Locatrix in {context.Country.LowestLevelPolygonsName}; points outside every UAT have none.",
+                $"Each monument's municipality (UAT) is found by Clar in {context.Country.LowestLevelPolygonsName}; points outside every UAT have none.",
                 .. list.WithSeveralCoordinates > 0
                     ? [$"{OsmLayers.CountText(list.WithSeveralCoordinates)} items have more than one coordinate on Wikidata; the first in text order is shown."]
                     : Array.Empty<string>(),

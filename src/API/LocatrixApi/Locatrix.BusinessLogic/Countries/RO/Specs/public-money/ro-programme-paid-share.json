@@ -7,8 +7,8 @@
     "ro": "Anghel Saligny: ponderea din alocare plătită în fiecare an"
   },
   "description": {
-    "en": "The lei paid per municipality and year for the Anghel Saligny programme as a percentage of the municipality's allocation. Computed by Locatrix from MDLPA's lists of allocations and payments.",
-    "ro": "Leii plătiți pe localitate și pe an pentru programul Anghel Saligny ca procent din alocarea localității. Calculat de Locatrix din listele MDLPA de alocări și plăți."
+    "en": "The lei paid per municipality and year for the Anghel Saligny programme as a percentage of the municipality's allocation. Computed by Clar from MDLPA's lists of allocations and payments.",
+    "ro": "Leii plătiți pe localitate și pe an pentru programul Anghel Saligny ca procent din alocarea localității. Calculat de Clar din listele MDLPA de alocări și plăți."
   },
   "category": "public-money",
   "tags": [

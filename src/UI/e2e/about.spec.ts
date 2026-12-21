@@ -73,8 +73,8 @@ test('the English about page lists every source and flag of the catalog and pass
   page,
 }) => {
   await page.goto('about');
-  await expect(page.locator('h1')).toHaveText('About Locatrix');
-  await expect(page).toHaveTitle('About and methodology · Locatrix');
+  await expect(page.locator('h1')).toHaveText('About Clar');
+  await expect(page).toHaveTitle('About and methodology · Clar');
   await checkCounts(page, 'en');
   // The directions table, once opened, has one row per indicator with a direction.
   const directed = listed().flatMap((d) => d.indicators.filter((i) => i.direction));
@@ -92,7 +92,7 @@ test('the navigation and the data disclaimer open the about page', async ({ page
     .getByRole('link', { name: 'About', exact: true })
     .click();
   await expect(page).toHaveURL(/\/en\/about$/);
-  await expect(page.locator('h1')).toHaveText('About Locatrix');
+  await expect(page.locator('h1')).toHaveText('About Clar');
   await page.goto('datasets');
   await page
     .getByRole('main')
@@ -110,7 +110,7 @@ test('the Romanian about page is translated, lists the same sources and passes a
 }) => {
   await page.goto('/ro/about');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ro');
-  await expect(page.locator('h1')).toHaveText(ro('about.page.title', ['Locatrix']));
+  await expect(page.locator('h1')).toHaveText(ro('about.page.title', ['Clar']));
   await expect(page).toHaveTitle(ro('about.title.about'));
   await expect(
     page.getByRole('navigation').getByRole('link', { name: ro('about.nav.about'), exact: true }),

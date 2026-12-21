@@ -7,8 +7,8 @@
     "ro": "Autostrăzi și drumuri expres în folosință la 1.000 km²"
   },
   "description": {
-    "en": "Km of motorways and expressways in use per 1,000 km² of area for every municipality (UAT), county and the country. Computed by Locatrix from ro-road-programme-km (CESTRIN's road construction programme) and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Km de autostrăzi și drumuri expres în folosință la 1.000 km² de suprafață pentru fiecare unitate administrativ-teritorială (UAT), județ și pentru țară. Calculat de Locatrix din ro-road-programme-km (programul de construcție a drumurilor al CESTRIN) și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "en": "Km of motorways and expressways in use per 1,000 km² of area for every municipality (UAT), county and the country. Computed by Clar from ro-road-programme-km (CESTRIN's road construction programme) and the area of ANCPI's UAT polygons (ro-uat-area).",
+    "ro": "Km de autostrăzi și drumuri expres în folosință la 1.000 km² de suprafață pentru fiecare unitate administrativ-teritorială (UAT), județ și pentru țară. Calculat de Clar din ro-road-programme-km (programul de construcție a drumurilor al CESTRIN) și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
   },
   "category": "transport",
   "tags": [

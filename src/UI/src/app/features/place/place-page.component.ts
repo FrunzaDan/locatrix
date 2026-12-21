@@ -580,7 +580,7 @@ export class PlacePageComponent {
       if (name) {
         const app = this.appName;
         this.title.setTitle(
-          $localize`:Browser tab title of a place's page, e.g. Cluj · Locatrix@@placePage.page.documentTitle:${name}:place: · ${app}:app:`,
+          $localize`:Browser tab title of a place's page, e.g. Cluj · Clar@@placePage.page.documentTitle:${name}:place: · ${app}:app:`,
         );
       }
     });

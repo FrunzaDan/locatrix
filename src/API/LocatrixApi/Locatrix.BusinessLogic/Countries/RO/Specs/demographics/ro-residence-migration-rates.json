@@ -7,8 +7,8 @@
     "ro": "Schimbările de reședință la 1.000 de locuitori"
   },
   "description": {
-    "en": "Arrivals and departures with a change of residence per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Stabilirile și plecările cu reședința la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Arrivals and departures with a change of residence per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Stabilirile și plecările cu reședința la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "demographics",
   "tags": [

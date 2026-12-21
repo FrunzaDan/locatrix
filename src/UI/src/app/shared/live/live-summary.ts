@@ -88,7 +88,7 @@ export function stateText(title: string, state: LiveState, pause: LivePause | nu
     case 'stale':
       return $localize`:Live layer state, no answer for three refresh periods@@live.state.stale:${title}:layer: has not been updated for a while; the last answer is shown.`;
     case 'failed':
-      return $localize`:Live layer state, the feed could not be read@@live.state.failed:${title}:layer: could not be loaded. Locatrix will try again.`;
+      return $localize`:Live layer state, the feed could not be read@@live.state.failed:${title}:layer: could not be loaded. Clar will try again.`;
   }
 }
 
@@ -102,7 +102,7 @@ export function whenText(time: number, now: number): string {
  * never fetched or drawn. `kind` is the feed kind as the catalog names it (absent in a catalog older than ADR-0063).
  */
 export function unknownKindText(title: string, kind: string | undefined): string {
-  return $localize`:A live layer whose feed kind this version of the app cannot read; kind is a short code such as "points"@@live.kind.unknown:${title}:layer: is not shown: this version of Locatrix cannot read its feed (kind "${kind ?? ''}:kind:").`;
+  return $localize`:A live layer whose feed kind this version of the app cannot read; kind is a short code such as "points"@@live.kind.unknown:${title}:layer: is not shown: this version of Clar cannot read its feed (kind "${kind ?? ''}:kind:").`;
 }
 
 /** God's Eye's map key for the live summary (ADR-0050), listed with the map's keys while a live layer is on. */

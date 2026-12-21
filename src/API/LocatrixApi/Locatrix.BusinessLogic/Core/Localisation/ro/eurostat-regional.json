@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the Eurostat regional tables of ADR-0035: the tables' own English titles (quoted, with a Romanian gloss, as for demo_r_pjanaggr3) and the status labels Eurostat combines (break, estimated, provisional, low reliability). The spec texts sit in Countries/RO/Specs.",
+  "about": "Clar's Romanian for the Eurostat regional tables of ADR-0035: the tables' own English titles (quoted, with a Romanian gloss, as for demo_r_pjanaggr3) and the status labels Eurostat combines (break, estimated, provisional, low reliability). The spec texts sit in Countries/RO/Specs.",
   "texts": {
     "Fertility indicators by NUTS 3 region": "„Fertility indicators by NUTS 3 region” (indicatori de fertilitate pe regiuni NUTS 3)",
     "Population change - Demographic balance and crude rates at regional level (NUTS 3)": "„Population change - Demographic balance and crude rates at regional level (NUTS 3)” (mișcarea populației: bilanțul demografic și ratele brute la nivel regional, NUTS 3)",

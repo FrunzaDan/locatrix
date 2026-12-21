@@ -272,11 +272,11 @@ function trendSentence(step: TrendStep, names: ReadingNames): string {
 }
 
 /**
- * The axis label of a % change computed by Locatrix (ADR-0030): "Population, % change 2014–2024 (computed)". Periods
+ * The axis label of a % change computed by Clar (ADR-0030): "Population, % change 2014–2024 (computed)". Periods
  * are passed already formatted.
  */
 export function changeLabel(name: string, from: string, to: string): string {
-  return $localize`:Axis label and table header of a % change between two periods computed by Locatrix from published values (ADR-0030)@@data.correlationPanel.changeLabel:${name}:indicator:, % change ${from}:from:–${to}:to: (computed)`;
+  return $localize`:Axis label and table header of a % change between two periods computed by Clar from published values (ADR-0030)@@data.correlationPanel.changeLabel:${name}:indicator:, % change ${from}:from:–${to}:to: (computed)`;
 }
 
 /**
@@ -284,7 +284,7 @@ export function changeLabel(name: string, from: string, to: string): string {
  * formula, and that it is not a published value. Periods are passed already formatted.
  */
 export function computedSentence(axis: string, name: string, from: string, to: string): string {
-  return $localize`:Correlation reading on an axis showing a % change computed by Locatrix (ADR-0030); axis is X, Y or Z; formula is (b − a) / a × 100@@data.correlationPanel.reading.computed:${axis}:axis: axis: the % change of ${name}:indicator: from ${from}:from: to ${to}:to:, computed by Locatrix from the published values of both periods as ${PERCENT_CHANGE_FORMULA}:formula: (a = ${from}:from:, b = ${to}:to:). It is not a value the source publishes.`;
+  return $localize`:Correlation reading on an axis showing a % change computed by Clar (ADR-0030); axis is X, Y or Z; formula is (b − a) / a × 100@@data.correlationPanel.reading.computed:${axis}:axis: axis: the % change of ${name}:indicator: from ${from}:from: to ${to}:to:, computed by Clar from the published values of both periods as ${PERCENT_CHANGE_FORMULA}:formula: (a = ${from}:from:, b = ${to}:to:). It is not a value the source publishes.`;
 }
 
 /** The places left out of a computed % change, one sentence per reason; the period already formatted. */

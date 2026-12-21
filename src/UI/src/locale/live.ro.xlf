@@ -63,8 +63,8 @@
         <note category="description">Badge of every live layer (ADR-0050)</note>
       </notes>
       <segment>
-        <source>Live · not checked by Locatrix</source>
-        <target>Live · neverificat de Locatrix</target>
+        <source>Live · not checked by Clar</source>
+        <target>Live · neverificat de Clar</target>
       </segment>
     </unit>
     <unit id="live.chip.licence">
@@ -108,8 +108,8 @@
         <note category="description">Key of the live points on the map</note>
       </notes>
       <segment>
-        <source> Rings: larger for a stronger earthquake, fainter when older. Not Locatrix data: never ranked, coloured by rating or stored. </source>
-        <target> Cercuri: mai mari pentru un cutremur mai puternic, mai estompate când sunt mai vechi. Nu sunt date Locatrix: niciodată clasate, colorate după evaluare sau stocate. </target>
+        <source> Rings: larger for a stronger earthquake, fainter when older. Not Clar data: never ranked, coloured by rating or stored. </source>
+        <target> Cercuri: mai mari pentru un cutremur mai puternic, mai estompate când sunt mai vechi. Nu sunt date Clar: niciodată clasate, colorate după evaluare sau stocate. </target>
       </segment>
     </unit>
     <unit id="live.kind.unknown">
@@ -117,8 +117,8 @@
         <note category="description">A live layer whose feed kind this version of the app cannot read; kind is a short code such as &quot;points&quot;</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="layer" disp="title"/> is not shown: this version of Locatrix cannot read its feed (kind &quot;<ph id="1" equiv="kind" disp="kind"/>&quot;).</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Locatrix nu îi poate citi fluxul (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
+        <source><ph id="0" equiv="layer" disp="title"/> is not shown: this version of Clar cannot read its feed (kind &quot;<ph id="1" equiv="kind" disp="kind"/>&quot;).</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Clar nu îi poate citi fluxul (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
       </segment>
     </unit>
     <unit id="live.panel.summary">
@@ -198,8 +198,8 @@
         <note category="description">Under a live layer&apos;s heading in the table view</note>
       </notes>
       <segment>
-        <source> Live · not checked by Locatrix. Rows change as the feed updates. </source>
-        <target> Live · neverificat de Locatrix. Rândurile se schimbă când se actualizează fluxul. </target>
+        <source> Live · not checked by Clar. Rows change as the feed updates. </source>
+        <target> Live · neverificat de Clar. Rândurile se schimbă când se actualizează fluxul. </target>
       </segment>
     </unit>
     <unit id="live.table.magnitude">
@@ -423,8 +423,8 @@
         <note category="description">Live layer state, the feed could not be read</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="layer" disp="title"/> could not be loaded. Locatrix will try again.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu a putut fi încărcat. Locatrix va încerca din nou.</target>
+        <source><ph id="0" equiv="layer" disp="title"/> could not be loaded. Clar will try again.</source>
+        <target><ph id="0" equiv="layer" disp="title"/> nu a putut fi încărcat. Clar va încerca din nou.</target>
       </segment>
     </unit>
     <unit id="live.event.magnitude">

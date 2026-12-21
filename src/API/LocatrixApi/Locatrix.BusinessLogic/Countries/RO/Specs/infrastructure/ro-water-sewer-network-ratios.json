@@ -7,8 +7,8 @@
     "ro": "Rețelele de apă și de canalizare la 1.000 de locuitori și canalizarea raportată la apă"
   },
   "description": {
-    "en": "Drinking-water and public sewer network lengths per 1,000 inhabitants by domicile, and the sewer network length as a percentage of the water network length, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Lungimile rețelelor de apă potabilă și de canalizare publică la 1.000 de locuitori după domiciliu și lungimea rețelei de canalizare ca procent din lungimea rețelei de apă, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Drinking-water and public sewer network lengths per 1,000 inhabitants by domicile, and the sewer network length as a percentage of the water network length, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Lungimile rețelelor de apă potabilă și de canalizare publică la 1.000 de locuitori după domiciliu și lungimea rețelei de canalizare ca procent din lungimea rețelei de apă, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

@@ -116,7 +116,7 @@ export interface KeyValue {
  * from the catalog instead of a place's values); null when it may not be: no values at the map's level, sensitive or
  * categorical (never ranked or coloured by judgement, ADR-0048), modelled (ADR-0041), a band's bound, no period.
  * Otherwise a population +8, a direction (a better side) +4, a rate or share +2, a long series +1, a recent one +1,
- * values the source publishes at the level itself (not summed up by Locatrix) +1.
+ * values the source publishes at the level itself (not summed up by Clar) +1.
  */
 export function keyValueScore(
   dataset: DatasetInfo,

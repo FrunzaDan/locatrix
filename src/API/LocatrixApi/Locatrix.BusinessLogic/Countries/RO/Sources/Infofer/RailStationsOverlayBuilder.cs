@@ -168,7 +168,7 @@ public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPo
             network.SourceUrls,
             network.RetrievedAt,
             network.SourceUpdatedAt,
-            [.. Notes(network), "Each station's municipality (UAT) is found by Locatrix in ANCPI's UAT polygons; stations abroad (border and cross-border stations) have none."],
+            [.. Notes(network), "Each station's municipality (UAT) is found by Clar in ANCPI's UAT polygons; stations abroad (border and cross-border stations) have none."],
             Decimals: 5);
 
         return new OverlayBuildOutput(draft, features);

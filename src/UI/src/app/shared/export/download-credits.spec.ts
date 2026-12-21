@@ -66,7 +66,7 @@ const pharmacies = testDataset({
     },
   ],
 });
-/** Population, summed by Locatrix from municipalities for regions and the country. */
+/** Population, summed by Clar from municipalities for regions and the country. */
 const population = testDataset({
   indicators: [{ ...testDataset().indicators[0], derivedLevels: ['nuts3', 'country'] }],
 });

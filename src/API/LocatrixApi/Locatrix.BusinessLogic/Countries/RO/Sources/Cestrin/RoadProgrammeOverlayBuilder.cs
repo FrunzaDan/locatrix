@@ -105,9 +105,9 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
         new("start", "Start (as published)", OverlayPropertyKind.Text),
         new("end", "Completion (as published)", OverlayPropertyKind.Text),
         new("opening", "Opening (as published)", OverlayPropertyKind.Text),
-        new("openingYear", "Opening year (read by Locatrix)", OverlayPropertyKind.Number, Decimals: 0),
-        new("openingDate", "Opening date (read by Locatrix)", OverlayPropertyKind.Date),
-        new("openingStatus", "Opening year: opened or planned (read by Locatrix)", OverlayPropertyKind.Text),
+        new("openingYear", "Opening year (read by Clar)", OverlayPropertyKind.Number, Decimals: 0),
+        new("openingDate", "Opening date (read by Clar)", OverlayPropertyKind.Date),
+        new("openingStatus", "Opening year: opened or planned (read by Clar)", OverlayPropertyKind.Text),
         new("projectValue", "Project value (as published, not a checked amount)", OverlayPropertyKind.Text),
         new("procedure", "Procurement details (as published)", OverlayPropertyKind.Text),
         new("remarks", "Remarks (as published)", OverlayPropertyKind.Text),
@@ -118,13 +118,13 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
     public static IReadOnlyList<string> Notes { get; } =
     [
         "CESTRIN (CNAIR's road technical centre) publishes the construction programme as a public ArcGIS layer; it edits it continuously and states no date per section (the layer was last edited on the date shown as the source's update). The licence is not stated; the data is public information, reused with credit (Law 179/2022).",
-        "The stage is read by Locatrix from the programme category: \"… în folosință\" is in use; \"… în execuție\" being built; \"… în licitație …\" in tender for the works; \"… în pregătire …\" and \"… în faza proiectare …\" being prepared (feasibility study, technical design); \"proiecte în colaborare cu autoritățile locale\" projects with local authorities; \"… în reabilitare/modernizare\" rehabilitation or modernisation. The category is also shown as published.",
+        "The stage is read by Clar from the programme category: \"… în folosință\" is in use; \"… în execuție\" being built; \"… în licitație …\" in tender for the works; \"… în pregătire …\" and \"… în faza proiectare …\" being prepared (feasibility study, technical design); \"proiecte în colaborare cu autoritățile locale\" projects with local authorities; \"… în reabilitare/modernizare\" rehabilitation or modernisation. The category is also shown as published.",
         "The road class is read from the road rank: motorway (autostradă), expressway (drum expres), high-speed road (drum de mare viteză), bypass (variantă ocolitoare, drum de ocolire), national road (drum național), connecting or radial road (drum de legătură, drumuri radiale).",
-        "The opening year is published by CESTRIN as free text. Locatrix reads a year only from \"ANUL 2013\", a bare year (\"2024\"), a month and year (\"IUNIE 2024\") or a full date (\"30.07.2018\"): on a section in use it is the opening; for \"ESTIMAT …\" texts, and a year not yet passed on a section not in use, it is a planned year; a past year on a section not in use is shown without saying which. Other texts (several stages, years or dates, deadlines) are left unread; the text is always shown as published.",
+        "The opening year is published by CESTRIN as free text. Clar reads a year only from \"ANUL 2013\", a bare year (\"2024\"), a month and year (\"IUNIE 2024\") or a full date (\"30.07.2018\"): on a section in use it is the opening; for \"ESTIMAT …\" texts, and a year not yet passed on a section not in use, it is a planned year; a past year on a section not in use is shown without saying which. Other texts (several stages, years or dates, deadlines) are left unread; the text is always shown as published.",
         "Lines of projects not yet built (and many projects with local authorities) are drawn by CESTRIN as schematic routes, often far from the length it states; sections whose drawn line and published length differ by more than 10 % are listed in the build report and published as they are.",
         "The contractor, progress, dates and project value are CESTRIN's texts as published; the project value is not a checked amount and mixes values with and without VAT and of design and works.",
         "Not published: the accounts of the people who edit the layer and the source of each drawing, which names the people who sent it.",
-        "Modified by Locatrix: the lines are simplified to about 10 m for the map. This is not the official version of the data; use the source for it.",
+        "Modified by Clar: the lines are simplified to about 10 m for the map. This is not the official version of the data; use the source for it.",
     ];
 
     private OverlayFeature Feature(RoadSection s, OpeningYear opening, double drawnKm, int snapshotYear)
@@ -188,7 +188,7 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
         if (unknownCategories.Count > 0)
         {
             issues.Warning(IssueCodes.SourceSchemaChanged,
-                $"{unknownCategories.Sum(g => g.Count())} road programme sections have a category Locatrix has no stage for (stage \"other\"): {string.Join("; ", unknownCategories.Select(g => $"\"{g.Key}\" ({g.Count()})"))}",
+                $"{unknownCategories.Sum(g => g.Count())} road programme sections have a category Clar has no stage for (stage \"other\"): {string.Join("; ", unknownCategories.Select(g => $"\"{g.Key}\" ({g.Count()})"))}",
                 RoadProgrammeSource.LayerUrl);
         }
 
@@ -196,7 +196,7 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
         if (unknownRanks.Count > 0)
         {
             issues.Warning(IssueCodes.SourceSchemaChanged,
-                $"{unknownRanks.Sum(g => g.Count())} road programme sections have a road rank Locatrix has no class for (class \"other\"): {string.Join("; ", unknownRanks.Select(g => $"\"{g.Key}\" ({g.Count()})"))}",
+                $"{unknownRanks.Sum(g => g.Count())} road programme sections have a road rank Clar has no class for (class \"other\"): {string.Join("; ", unknownRanks.Select(g => $"\"{g.Key}\" ({g.Count()})"))}",
                 RoadProgrammeSource.LayerUrl);
         }
     }
@@ -220,7 +220,7 @@ public sealed class RoadProgrammeOverlayBuilder : IOverlayBuilder, IRomaniaSpeci
         if (unread.Count > 0)
         {
             issues.Warning("opening.unread",
-                $"{unread.Sum(g => g.Count())} road programme sections have an opening text Locatrix does not read as a year ({unread.Count} different texts, each listed below); the text is published as it is.",
+                $"{unread.Sum(g => g.Count())} road programme sections have an opening text Clar does not read as a year ({unread.Count} different texts, each listed below); the text is published as it is.",
                 RoadProgrammeSource.LayerUrl);
             foreach (var g in unread)
             {

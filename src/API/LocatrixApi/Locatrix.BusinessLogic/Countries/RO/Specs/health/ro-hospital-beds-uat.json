@@ -352,8 +352,8 @@
       "ro": "INS numără paturile acolo unde se află unitatea, deci orașele cu spitale deservesc și împrejurimile; majoritatea comunelor nu au unități cu paturi și nu sunt listate de INS."
     },
     {
-      "en": "SAN102C gives each category by form of ownership (public, private) with no total; Locatrix adds the two forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Locatrix does not add categories up.",
-      "ro": "SAN102C dă fiecare categorie pe forme de proprietate (publică, privată), fără total; Locatrix adună cele două forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Locatrix nu adună categoriile."
+      "en": "SAN102C gives each category by form of ownership (public, private) with no total; Clar adds the two forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Clar does not add categories up.",
+      "ro": "SAN102C dă fiecare categorie pe forme de proprietate (publică, privată), fără total; Clar adună cele două forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Clar nu adună categoriile."
     },
     {
       "en": "Beds in units for people with disabilities and in residential units for the elderly are not included (INS methodology). From 2022 day-only units with hospital beds are counted in their own category, so those series break between 2021 and 2022.",

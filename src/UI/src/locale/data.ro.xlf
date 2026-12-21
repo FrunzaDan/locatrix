@@ -1147,7 +1147,7 @@
     <unit id="data.correlationPanel.modeChange">
       <notes>
         <note category="description">Switch option; the axis shows the % change between two periods, computed by
-              Locatrix</note>
+              Clar</note>
       </notes>
       <segment>
         <source>% change (computed)</source>
@@ -1298,8 +1298,8 @@
         <note category="description">Explainer of the correlation chart</note>
       </notes>
       <segment>
-        <source> A % change between two periods is computed by Locatrix from the published values of both periods; it is marked &quot;(computed)&quot; wherever it appears, and the download lists both values. </source>
-        <target>O variație procentuală între două perioade este calculată de Locatrix din valorile publicate ale ambelor perioade; este marcată „(calculată)” oriunde apare, iar descărcarea conține ambele valori.</target>
+        <source> A % change between two periods is computed by Clar from the published values of both periods; it is marked &quot;(computed)&quot; wherever it appears, and the download lists both values. </source>
+        <target>O variație procentuală între două perioade este calculată de Clar din valorile publicate ale ambelor perioade; este marcată „(calculată)” oriunde apare, iar descărcarea conține ambele valori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagNotAnnual">
@@ -1457,11 +1457,11 @@
     </unit>
     <unit id="data.correlationPanel.csv.computed">
       <notes>
-        <note category="description">CSV note on an axis showing a % change computed by Locatrix (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100</note>
+        <note category="description">CSV note on an axis showing a % change computed by Clar (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="axis" disp="name"/> axis: computed by Locatrix from published values, not published by the source: % change of <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="key" disp="key"/>) from <ph id="3" equiv="from" disp="change.from"/> (a) to <ph id="4" equiv="to" disp="change.to"/> (b) = <ph id="5" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>; left out: <ph id="6" equiv="missing" disp="missing"/> places with a value in only one period, <ph id="7" equiv="base" disp="base"/> places with a <ph id="8" equiv="from" disp="change.from"/> value of 0 or below</source>
-        <target>Axa <ph id="0" equiv="axis"/>: calculată de Locatrix din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="1" equiv="indicator"/> (<ph id="2" equiv="key"/>) de la <ph id="3" equiv="from"/> (a) la <ph id="4" equiv="to"/> (b) = <ph id="5" equiv="formula"/>; omise: <ph id="6" equiv="missing"/> locuri cu valoare într-o singură perioadă, <ph id="7" equiv="base"/> locuri cu valoarea din <ph id="8" equiv="from"/> egală cu 0 sau mai mică</target>
+        <source><ph id="0" equiv="axis" disp="name"/> axis: computed by Clar from published values, not published by the source: % change of <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="key" disp="key"/>) from <ph id="3" equiv="from" disp="change.from"/> (a) to <ph id="4" equiv="to" disp="change.to"/> (b) = <ph id="5" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>; left out: <ph id="6" equiv="missing" disp="missing"/> places with a value in only one period, <ph id="7" equiv="base" disp="base"/> places with a <ph id="8" equiv="from" disp="change.from"/> value of 0 or below</source>
+        <target>Axa <ph id="0" equiv="axis"/>: calculată de Clar din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="1" equiv="indicator"/> (<ph id="2" equiv="key"/>) de la <ph id="3" equiv="from"/> (a) la <ph id="4" equiv="to"/> (b) = <ph id="5" equiv="formula"/>; omise: <ph id="6" equiv="missing"/> locuri cu valoare într-o singură perioadă, <ph id="7" equiv="base"/> locuri cu valoarea din <ph id="8" equiv="from"/> egală cu 0 sau mai mică</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.and">
@@ -1574,7 +1574,7 @@
     </unit>
     <unit id="data.correlationPanel.changeLabel">
       <notes>
-        <note category="description">Axis label and table header of a % change between two periods computed by Locatrix from published values (ADR-0030)</note>
+        <note category="description">Axis label and table header of a % change between two periods computed by Clar from published values (ADR-0030)</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/>, % change <ph id="1" equiv="from" disp="from"/>–<ph id="2" equiv="to" disp="to"/> (computed)</source>
@@ -1583,11 +1583,11 @@
     </unit>
     <unit id="data.correlationPanel.reading.computed">
       <notes>
-        <note category="description">Correlation reading on an axis showing a % change computed by Locatrix (ADR-0030); axis is X, Y or Z; formula is (b − a) / a × 100</note>
+        <note category="description">Correlation reading on an axis showing a % change computed by Clar (ADR-0030); axis is X, Y or Z; formula is (b − a) / a × 100</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="axis" disp="axis"/> axis: the % change of <ph id="1" equiv="indicator" disp="name"/> from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/>, computed by Locatrix from the published values of both periods as <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/> (a = <ph id="5" equiv="from" disp="from"/>, b = <ph id="6" equiv="to" disp="to"/>). It is not a value the source publishes.</source>
-        <target>Axa <ph id="0" equiv="axis"/>: variația procentuală pentru <ph id="1" equiv="indicator"/> de la <ph id="2" equiv="from"/> la <ph id="3" equiv="to"/>, calculată de Locatrix din valorile publicate ale ambelor perioade ca <ph id="4" equiv="formula"/> (a = <ph id="5" equiv="from"/>, b = <ph id="6" equiv="to"/>). Nu este o valoare publicată de sursă.</target>
+        <source><ph id="0" equiv="axis" disp="axis"/> axis: the % change of <ph id="1" equiv="indicator" disp="name"/> from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/>, computed by Clar from the published values of both periods as <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/> (a = <ph id="5" equiv="from" disp="from"/>, b = <ph id="6" equiv="to" disp="to"/>). It is not a value the source publishes.</source>
+        <target>Axa <ph id="0" equiv="axis"/>: variația procentuală pentru <ph id="1" equiv="indicator"/> de la <ph id="2" equiv="from"/> la <ph id="3" equiv="to"/>, calculată de Clar din valorile publicate ale ambelor perioade ca <ph id="4" equiv="formula"/> (a = <ph id="5" equiv="from"/>, b = <ph id="6" equiv="to"/>). Nu este o valoare publicată de sursă.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.changeMissing">

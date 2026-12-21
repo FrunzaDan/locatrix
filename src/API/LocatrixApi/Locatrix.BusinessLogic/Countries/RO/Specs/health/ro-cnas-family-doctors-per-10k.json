@@ -7,8 +7,8 @@
     "ro": "Medici de familie (contract CNAS) la 10.000 de persoane"
   },
   "description": {
-    "en": "Family doctors under contract with the health insurance houses who were paid for the whole quarter, per 10,000 residents and per 10,000 inhabitants by domicile, for every county and the country. Computed by Locatrix from CNAS's quarterly family doctor tables, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Medicii de familie în contract cu casele de asigurări de sănătate care au fost plătiți pentru întregul trimestru, la 10.000 de rezidenți și la 10.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Locatrix din tabelele trimestriale CNAS privind medicii de familie, populația rezidentă Eurostat și populația după domiciliu INS."
+    "en": "Family doctors under contract with the health insurance houses who were paid for the whole quarter, per 10,000 residents and per 10,000 inhabitants by domicile, for every county and the country. Computed by Clar from CNAS's quarterly family doctor tables, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Medicii de familie în contract cu casele de asigurări de sănătate care au fost plătiți pentru întregul trimestru, la 10.000 de rezidenți și la 10.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară. Calculat de Clar din tabelele trimestriale CNAS privind medicii de familie, populația rezidentă Eurostat și populația după domiciliu INS."
   },
   "category": "health",
   "tags": [

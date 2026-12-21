@@ -9,7 +9,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
 
 /**
  * "Around here now" in God's Eye's dossier (ADR-0050): the events of each switched-on live layer within 100 km of the
- * selected place, in the layer's window, with the chip "Live · not checked by Locatrix" and its source. Shown only
+ * selected place, in the layer's window, with the chip "Live · not checked by Clar" and its source. Shown only
  * while a live layer is on; never part of the place's values, files or CSV.
  */
 @Component({
@@ -25,7 +25,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
         <p class="badge">
           <lx-icon name="schedule" [size]="16" />
           <span i18n="Badge of every live layer (ADR-0050)@@live.chip.badge"
-            >Live · not checked by Locatrix</span
+            >Live · not checked by Clar</span
           >
         </p>
         <p class="lx-muted">

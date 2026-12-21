@@ -7,8 +7,8 @@
     "ro": "Structura pe vârste: ponderea copiilor, a populației în vârstă de muncă și a celor de 65+ ani, raportul de dependență a vârstnicilor, femei la 100 de bărbați"
   },
   "description": {
-    "en": "Shares of the population aged 0–14, 15–64 and 65 and over, the old-age dependency ratio and the number of women per 100 men, on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Locatrix from INS's population by domicile by age group and sex (TEMPO POP107D).",
-    "ro": "Ponderea populației de 0–14, 15–64 și 65 de ani și peste, raportul de dependență a vârstnicilor și numărul de femei la 100 de bărbați, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din populația după domiciliu pe grupe de vârstă și sexe a INS (TEMPO POP107D)."
+    "en": "Shares of the population aged 0–14, 15–64 and 65 and over, the old-age dependency ratio and the number of women per 100 men, on 1 January of every year from 1992, for every municipality (UAT), county and the country. Computed by Clar from INS's population by domicile by age group and sex (TEMPO POP107D).",
+    "ro": "Ponderea populației de 0–14, 15–64 și 65 de ani și peste, raportul de dependență a vârstnicilor și numărul de femei la 100 de bărbați, la 1 ianuarie a fiecărui an din 1992, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din populația după domiciliu pe grupe de vârstă și sexe a INS (TEMPO POP107D)."
   },
   "category": "demographics",
   "tags": [

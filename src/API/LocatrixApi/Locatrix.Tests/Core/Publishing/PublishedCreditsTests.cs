@@ -60,11 +60,11 @@ public sealed class PublishedCreditsTests : IDisposable
         Assert.Equal(["eurostat", "ins-tempo", "eurostat"], content.Sources);
         Assert.Equal(
         [
-            "Population: County, Country values computed by Locatrix as sums of smaller areas",
-            "Rate: Country values computed by Locatrix from smaller areas",
-            "Doctors per 10,000: computed by Locatrix: doctors ÷ population × 10,000",
+            "Population: County, Country values computed by Clar as sums of smaller areas",
+            "Rate: Country values computed by Clar from smaller areas",
+            "Doctors per 10,000: computed by Clar: doctors ÷ population × 10,000",
         ], content.Computed);
-        Assert.StartsWith("Locatrix is not affiliated with or endorsed by the data publishers.", credits.Disclaimer, StringComparison.Ordinal);
+        Assert.StartsWith("Clar is not affiliated with or endorsed by the data publishers.", credits.Disclaimer, StringComparison.Ordinal);
         Assert.Empty(issues.Issues);
     }
 

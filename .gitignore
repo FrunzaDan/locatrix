@@ -86,3 +86,6 @@ __screenshots__/
 
 # --- locatrix: Firebase Hosting deploy cache ---
 .firebase/
+
+# --- locatrix: Cloudflare wrangler's local state ---
+.wrangler/

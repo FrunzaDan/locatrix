@@ -233,7 +233,7 @@ describe("God's Eye view summary: Events tab, live events", () => {
     const text = panel?.textContent ?? '';
     expect(text).toContain('Events shown: 2 of 2');
     expect(text).toContain('Earthquakes now (USGS)');
-    expect(text).toContain('Live events: times from the feed, not checked by Locatrix.');
+    expect(text).toContain('Live events: times from the feed, not checked by Clar.');
     const rows = [...(panel?.querySelectorAll('button.event') ?? [])];
     expect(rows.length).toBe(2);
     // Clicking a live event does not throw and leaves the panel (a live point has no card).

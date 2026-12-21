@@ -88,7 +88,7 @@ export class PlaceChangesComponent {
   protected readonly intro = computed(() => {
     const place = this.place().name;
     const formula = PERCENT_CHANGE_FORMULA;
-    return $localize`:What the timeline of a place's largest moves shows; place is its name; formula is (b − a) / a × 100@@placeChanges.section.intro:The largest moves of ${place}:place:’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Locatrix as Explore’s change map computes it: ${formula}:formula:.`;
+    return $localize`:What the timeline of a place's largest moves shows; place is its name; formula is (b − a) / a × 100@@placeChanges.section.intro:The largest moves of ${place}:place:’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Clar as Explore’s change map computes it: ${formula}:formula:.`;
   });
 
   /** "Moves shown: 8 of 57". */

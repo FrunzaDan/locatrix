@@ -7,8 +7,8 @@
     "ro": "Lemnul recoltat la 1.000 ha de pădure"
   },
   "description": {
-    "en": "Timber harvested (INS) per 1,000 hectares of forest, for every county, region and the country. Computed by Locatrix from INS's timber harvested and forest area.",
-    "ro": "Lemnul recoltat (INS) la 1.000 de hectare de pădure, pentru fiecare județ, regiune și pentru țară. Calculat de Locatrix din lemnul recoltat și suprafața pădurilor ale INS."
+    "en": "Timber harvested (INS) per 1,000 hectares of forest, for every county, region and the country. Computed by Clar from INS's timber harvested and forest area.",
+    "ro": "Lemnul recoltat (INS) la 1.000 de hectare de pădure, pentru fiecare județ, regiune și pentru țară. Calculat de Clar din lemnul recoltat și suprafața pădurilor ale INS."
   },
   "category": "environment",
   "tags": [

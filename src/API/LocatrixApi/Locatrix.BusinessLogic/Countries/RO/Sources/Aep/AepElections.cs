@@ -153,7 +153,7 @@ public static class AepElections
         ["parliamentary"] =
         [
             new("", "2012", "2012-12-09", "parliamentary election of 9 December 2012 (Chamber of Deputies)", "alegeri-pentru-camera-deputatilor-si-senat-2012", "rezultatenivelsectieparlamentare2012.csv", Parliament2012,
-                "The 2012 file names each station's UAT without SIRUTA codes: Locatrix matched the names (non-exact and unmatched names are in the build report); the Chamber of Deputies' rows are read. The Central Electoral Bureau's 41.76 % divides the voters by every list (permanent, supplementary, special ballot box: 18,423,066); here, as for the other years, by the permanent lists."),
+                "The 2012 file names each station's UAT without SIRUTA codes: Clar matched the names (non-exact and unmatched names are in the build report); the Chamber of Deputies' rows are read. The Central Electoral Bureau's 41.76 % divides the voters by every list (permanent, supplementary, special ballot box: 18,423,066); here, as for the other years, by the permanent lists."),
             new("", "2016", "2016-12-11", "parliamentary election of 11 December 2016 (Chamber of Deputies)", "alegeri_parlamentare_2016", "siap2016cd2016121419150015-2.csv", Parliament2016),
             new("", "2020", "2020-12-06", "parliamentary election of 6 December 2020 (Chamber of Deputies)", "alegerea-senatului-si-a-camerei-deputatilor-din-6-decembrie-2020", "rezultate-finale-vot-sectie-cd.csv", Parliament2020),
             new("", "2024", "2024-12-01", "parliamentary election of 1 December 2024", null, Prezenta + "parlamentare01122024/data/csv/simpv/presence_now.csv", Presence),
@@ -164,7 +164,7 @@ public static class AepElections
                 "AEP's 2009 file stops at its 16,384th row (Excel 95's limit) inside Vâlcea's list: Vâlcea, Vrancea and Bucharest have no value for 2009, and there is no national value."),
             new("", "2014", "2014-05-25", "European Parliament election of 25 May 2014", "alegerea-membrilor-din-romania-pentru-parlamentul-european-2014", "siaep2014-stat-statistica-la-nivel-de-sectie-de-votare1.xls", Ep2014),
             new("", "2019", "2019-05-26", "European Parliament election of 26 May 2019", "europarlamentare_2019", "rezultateromania.csv", Ep2019,
-                "The 2019 file names each station's UAT and county without SIRUTA codes: Locatrix matched the names (unmatched names are in the build report); stations abroad are in a separate file, not read."),
+                "The 2019 file names each station's UAT and county without SIRUTA codes: Clar matched the names (unmatched names are in the build report); stations abroad are in a separate file, not read."),
             new("", "2024", "2024-06-09", "European Parliament election of 9 June 2024", null, Prezenta + "europarlamentare09062024/data/csv/simpv/presence_now.csv", Presence),
         ],
         ["local"] =
@@ -186,9 +186,9 @@ public static class AepElections
                 "2009: the referendum on a one-chamber parliament; the referendum of the same day on at most 300 members of parliament is not shown (one value per year)."),
             new("", "2012", "2012-07-29", "national referendum of 29 July 2012 on removing the President", "referendum-national-pentru-demiterea-presedintelui-romaniei-2012", "sv-date.xls", Referendum2012),
             new("", "2018", "2018-10-07", "national referendum of 6–7 October 2018 on the definition of the family", "referendum_2018", "rezultatereferendum2018.xlsx", Referendum2018,
-                "The 2018 file names each station's UAT and county without SIRUTA codes: Locatrix matched the names (unmatched names are in the build report)."),
+                "The 2018 file names each station's UAT and county without SIRUTA codes: Clar matched the names (unmatched names are in the build report)."),
             new("", "2019", "2019-05-26", "national referendum of 26 May 2019 on justice (question 1)", "referendum_mai_2019", "rezultateromaniaintrebarea1.csv", Referendum2019,
-                "2019: the ballot of question 1; the file names each station's UAT and county without SIRUTA codes (Locatrix matched the names); stations abroad are in a separate file, not read."),
+                "2019: the ballot of question 1; the file names each station's UAT and county without SIRUTA codes (Clar matched the names); stations abroad are in a separate file, not read."),
         ],
     };
 

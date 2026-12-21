@@ -7,8 +7,8 @@
     "ro": "Energia termică distribuită pe locuitor"
   },
   "description": {
-    "en": "Heat distributed by the local public heating systems per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Heat distributed by the local public heating systems per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [

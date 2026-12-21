@@ -19,7 +19,7 @@ import {
 } from './value-view-per-capita';
 
 /**
- * Which values a map shows (wave 11, ADR-0030 and its amendment): the values as published, or values Locatrix computes
+ * Which values a map shows (wave 11, ADR-0030 and its amendment): the values as published, or values Clar computes
  * in the browser from published ones with one fixed formula, always marked "(computed)". Explore and God's Eye read
  * the main indicator's values only through {@link viewValues}, so each kind is one branch in its own file:
  * `value-view-change.ts` (% change since a period) and `value-view-per-capita.ts` (per inhabitant, per km²).
@@ -96,7 +96,7 @@ export interface ViewedValues {
    * in a notice). Null when the view is shown.
    */
   readonly unavailable: string | null;
-  /** Whether the values are computed by Locatrix (ADR-0030): "(computed)" in every label, table, tooltip and CSV. */
+  /** Whether the values are computed by Clar (ADR-0030): "(computed)" in every label, table, tooltip and CSV. */
   readonly computed: boolean;
   value(placeId: string): number | undefined;
   /** The value's flag in words: the source's, or for a computed value its inputs' with their periods. */

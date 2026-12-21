@@ -90,8 +90,8 @@
       "ro": "INS listează în aceste matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
     },
     {
-      "en": "INS determines the capacity for each intake and treatment plant, and the values follow where the plants stand: a town supplied by a plant in another municipality has 0 (Cluj-Napoca from 2014, Alba Iulia from 2004). Locatrix publishes no capacity per inhabitant for that reason.",
-      "ro": "INS determină capacitatea pentru fiecare instalație de captare și tratare, iar valorile urmează amplasarea instalațiilor: un oraș alimentat de o instalație din altă localitate are 0 (Cluj-Napoca din 2014, Alba Iulia din 2004). Din acest motiv Locatrix nu publică o capacitate pe locuitor."
+      "en": "INS determines the capacity for each intake and treatment plant, and the values follow where the plants stand: a town supplied by a plant in another municipality has 0 (Cluj-Napoca from 2014, Alba Iulia from 2004). Clar publishes no capacity per inhabitant for that reason.",
+      "ro": "INS determină capacitatea pentru fiecare instalație de captare și tratare, iar valorile urmează amplasarea instalațiilor: un oraș alimentat de o instalație din altă localitate are 0 (Cluj-Napoca din 2014, Alba Iulia din 2004). Din acest motiv Clar nu publică o capacitate pe locuitor."
     },
     {
       "en": "The national volume of drinking water supplied falls by a quarter from 2014 to 2015 (from 995 to 744 million m³); INS's notes give no reason, so compare years on either side of 2015 with care.",

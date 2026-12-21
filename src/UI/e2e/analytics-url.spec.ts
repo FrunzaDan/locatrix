@@ -131,7 +131,7 @@ test('a % change between two periods is computed in the browser and marked as co
   );
   const panel = page.locator('lx-correlation-panel');
   await expect(panel.locator('th').nth(1)).toContainText(`% change ${from}–${to} (computed)`);
-  await expect(panel.locator('.reading-lines')).toContainText('computed by Locatrix');
+  await expect(panel.locator('.reading-lines')).toContainText('computed by Clar');
   await expect(panel.locator('.reading-lines')).toContainText('On the log scale of Y');
   await expect.poll(() => param(page, 'xfrom')).toBe(from);
   expect(param(page, 'logy')).toBe('1');

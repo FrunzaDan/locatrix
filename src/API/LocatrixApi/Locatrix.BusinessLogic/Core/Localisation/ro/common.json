@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the catalog's shared words: country, levels, categories, sources, licences, units, update frequencies, flag labels, and patterns for notes builders write with values in them. Formal Romanian, ș/ț with a comma below, quotes „…”. To be reviewed by a native speaker before release. The Romanian of the datasets defined by spec files (TEMPO locality matrices, Eurostat regional tables, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
+  "about": "Clar's Romanian for the catalog's shared words: country, levels, categories, sources, licences, units, update frequencies, flag labels, and patterns for notes builders write with values in them. Formal Romanian, ș/ț with a comma below, quotes „…”. To be reviewed by a native speaker before release. The Romanian of the datasets defined by spec files (TEMPO locality matrices, Eurostat regional tables, ratios) sits next to the English in those files (Countries/<CC>/Specs, ADR-0031).",
   "number": { "group": ".", "decimal": "," },
   "countLink": { "text": " de", "from": 20 },
   "texts": {
@@ -62,7 +62,7 @@
     "Protected areas: Ministry of Environment, Waters and Forests, via data.gov.ro (CC BY 4.0)": "Arii protejate: Ministerul Mediului, Apelor și Pădurilor, prin data.gov.ro (CC BY 4.0)",
     "Census 2021 population grid (1 km)": "Grila populației de la recensământul din 2021 (1 km)",
     "Eurostat (GISCO), data from Institutul Național de Statistică (INS)": "Eurostat (GISCO), date de la Institutul Național de Statistică (INS)",
-    "Source: Eurostat, Census 2021 population grid (1 km), © European Union, CC BY 4.0; processed by Locatrix": "Sursa: Eurostat, grila populației de la recensământul din 2021 (1 km), © Uniunea Europeană, CC BY 4.0; prelucrare Locatrix",
+    "Source: Eurostat, Census 2021 population grid (1 km), © European Union, CC BY 4.0; processed by Clar": "Sursa: Eurostat, grila populației de la recensământul din 2021 (1 km), © Uniunea Europeană, CC BY 4.0; prelucrare Clar",
     "Daily climate data from weather stations": "Date climatice zilnice de la stațiile meteorologice",
     "Air-quality stations: ANPM, via data.gov.ro (CC BY 4.0)": "Stații de calitate a aerului: ANPM, prin data.gov.ro (CC BY 4.0)",
     "Air-quality measurements: ANPM, via data.gov.ro (CC BY 4.0)": "Măsurători de calitate a aerului: ANPM, prin data.gov.ro (CC BY 4.0)",
@@ -150,7 +150,7 @@
     "°C": "°C"
   },
   "patterns": {
-    "Computed by Locatrix from: {inputs:ls}.": "Calculat de Locatrix din: {inputs:ls}.",
+    "Computed by Clar from: {inputs:ls}.": "Calculat de Clar din: {inputs:ls}.",
     "{dataset} (version {version})": "{dataset} (versiunea {version})",
     "{count:nd} source files in total; first 20 listed.": "{count:nd} fișiere-sursă în total; sunt listate primele 20.",
     "INS TEMPO matrix {code}: {name}": "Matricea INS TEMPO {code}: „{name}”",

@@ -1,6 +1,6 @@
 {
   "about": "Plural forms of the catalog units that count things (ADR-0029; published as optional members, ADR-0070), keyed by the unit as the catalog writes it in English (its plural), for the web app to write \"1 unit\", \"26 de unități\". English gives \"one\" (\"other\" is the unit itself); Romanian gives one (1), few (0, 2–19, 101–119…, any number with decimals: the unit's catalog translation) and other (20 and up, with \"de\"). Only count nouns: rates (\"per …\"), symbols and abbreviations (km, ha, °C, %), multiplier units (\"million lei\", \"thousand persons\": English does not inflect them and Romanian inflects the multiplier), scores and phrases that are not a plural noun have no entry and are written as their catalog text. The codes persons and percent are worded by the app. Checked by the catalog-texts step: a unit no catalog entry uses, or a Romanian few form that is not the unit's translation, is a warning in the build report.",
-  "review": "Romanian forms by Locatrix, awaiting native review (owner item O1).",
+  "review": "Romanian forms by Clar, awaiting native review (owner item O1).",
   "units": {
     "accidents": { "en": { "one": "accident" }, "ro": { "one": "accident", "few": "accidente", "other": "de accidente" } },
     "agencies": { "en": { "one": "agency" }, "ro": { "one": "agenție", "few": "agenții", "other": "de agenții" } },

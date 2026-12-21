@@ -7,8 +7,8 @@
     "ro": "Paturi de spital pe spital"
   },
   "description": {
-    "en": "Hospital beds (continuous admission) divided by the number of hospitals, in every municipality (UAT) that has a hospital, county and the country, from 1995: the average size of the hospitals in a place. Computed by Locatrix from two published INS datasets (TEMPO SAN102C and SAN101B).",
-    "ro": "Paturile de spital (spitalizare continuă) împărțite la numărul de spitale, în fiecare localitate (UAT) care are un spital, în fiecare județ și în țară, din 1995: mărimea medie a spitalelor dintr-o localitate. Calculat de Locatrix din două seturi de date INS publicate (TEMPO SAN102C și SAN101B)."
+    "en": "Hospital beds (continuous admission) divided by the number of hospitals, in every municipality (UAT) that has a hospital, county and the country, from 1995: the average size of the hospitals in a place. Computed by Clar from two published INS datasets (TEMPO SAN102C and SAN101B).",
+    "ro": "Paturile de spital (spitalizare continuă) împărțite la numărul de spitale, în fiecare localitate (UAT) care are un spital, în fiecare județ și în țară, din 1995: mărimea medie a spitalelor dintr-o localitate. Calculat de Clar din două seturi de date INS publicate (TEMPO SAN102C și SAN101B)."
   },
   "category": "health",
   "tags": [

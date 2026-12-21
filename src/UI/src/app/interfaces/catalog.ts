@@ -76,7 +76,7 @@ export interface Catalog {
 }
 
 /**
- * A live layer (ADR-0050): the only URLs the app may fetch live; shown with "Live · not checked by Locatrix", never
+ * A live layer (ADR-0050): the only URLs the app may fetch live; shown with "Live · not checked by Clar", never
  * ranked, coloured by rating or stored.
  */
 export interface LiveLayerInfo {
@@ -318,9 +318,9 @@ export interface IndicatorDefinition {
   readonly unit: string;
   readonly aggregation: Aggregation;
   readonly decimals: number;
-  /** Levels whose values were computed by Locatrix rather than published by the source. */
+  /** Levels whose values were computed by Clar rather than published by the source. */
   readonly derivedLevels: readonly GeoLevel[];
-  /** Set when Locatrix computes the indicator from other datasets: the formula in plain words. */
+  /** Set when Clar computes the indicator from other datasets: the formula in plain words. */
   readonly formula?: string;
   /** Which side of the national value is better; absent when neither is (ADR-0015). Rates and shares only. */
   readonly direction?: IndicatorDirection;

@@ -7,8 +7,8 @@
     "ro": "Unități de învățământ la 1.000 de locuitori"
   },
   "description": {
-    "en": "Education units in the school network divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published datasets.",
-    "ro": "Unitățile de învățământ din rețeaua școlară împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date publicate."
+    "en": "Education units in the school network divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published datasets.",
+    "ro": "Unitățile de învățământ din rețeaua școlară împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date publicate."
   },
   "category": "education",
   "tags": [

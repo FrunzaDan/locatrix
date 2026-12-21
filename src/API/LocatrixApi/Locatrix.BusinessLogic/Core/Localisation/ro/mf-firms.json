@@ -1,7 +1,7 @@
 {
   "language": "ro",
   "origin": "locatrix",
-  "about": "Locatrix's Romanian for the Ministry of Finance's annual financial statements per place (wave 24 agent F, ADR-0077): MF's own line names (Cifra de afaceri netă, Număr mediu de salariați) and CAEN Rev.2 section names as INS writes them.",
+  "about": "Clar's Romanian for the Ministry of Finance's annual financial statements per place (wave 24 agent F, ADR-0077): MF's own line names (Cifra de afaceri netă, Număr mediu de salariați) and CAEN Rev.2 section names as INS writes them.",
   "texts": {
     "lei, current prices": "lei, prețuri curente",
     "employees": "salariați",

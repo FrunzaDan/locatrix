@@ -37,7 +37,7 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
 
     public static readonly IndicatorDefinition MeanIncomeFullDay = new(
         "outpatient_doctor_mean_income_7h", "Average gross income per outpatient specialist working 7 hours or more, per quarter (CNAS)",
-        "Average gross income per quarter of the outpatient clinical specialists working 7 hours or more. Computed by Locatrix from CNAS's mean income and number of doctors in each specialty.",
+        "Average gross income per quarter of the outpatient clinical specialists working 7 hours or more. Computed by Clar from CNAS's mean income and number of doctors in each specialty.",
         "lei per quarter", Aggregation.None, 0, [],
         "Σ (doctors in a specialty × the specialty's mean income) ÷ Σ doctors");
 
@@ -48,7 +48,7 @@ public sealed partial class CnasOutpatientIncomeBuilder : IDatasetBuilder, IRoma
 
     public static readonly IndicatorDefinition MeanIncomeReduced = new(
         "outpatient_doctor_mean_income_reduced", "Average gross income per outpatient specialist working reduced hours, per quarter (CNAS)",
-        "Average gross income per quarter of the outpatient clinical specialists working reduced hours. Computed by Locatrix from CNAS's mean income and number of doctors in each specialty.",
+        "Average gross income per quarter of the outpatient clinical specialists working reduced hours. Computed by Clar from CNAS's mean income and number of doctors in each specialty.",
         "lei per quarter", Aggregation.None, 0, [],
         "Σ (doctors in a specialty × the specialty's mean income) ÷ Σ doctors");
 

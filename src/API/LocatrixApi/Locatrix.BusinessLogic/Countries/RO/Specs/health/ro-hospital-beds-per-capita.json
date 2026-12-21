@@ -7,8 +7,8 @@
     "ro": "Paturi de spital la 1.000 de locuitori"
   },
   "description": {
-    "en": "Hospital beds for continuous admission and for day cases divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with a hospital, every county and the country. Computed by Locatrix from two published INS datasets. Beds are counted where the hospital is, so towns with hospitals have high values.",
-    "ro": "Paturile de spital pentru spitalizare continuă și pentru spitalizare de zi împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT) cu spital, fiecare județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate. Paturile sunt numărate acolo unde se află spitalul, deci orașele cu spitale au valori mari."
+    "en": "Hospital beds for continuous admission and for day cases divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with a hospital, every county and the country. Computed by Clar from two published INS datasets. Beds are counted where the hospital is, so towns with hospitals have high values.",
+    "ro": "Paturile de spital pentru spitalizare continuă și pentru spitalizare de zi împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT) cu spital, fiecare județ și pentru țară. Calculat de Clar din două seturi de date INS publicate. Paturile sunt numărate acolo unde se află spitalul, deci orașele cu spitale au valori mari."
   },
   "category": "health",
   "tags": [

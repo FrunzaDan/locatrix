@@ -100,7 +100,7 @@ function section(el: HTMLElement, headingId: string): HTMLElement {
 describe('AboutComponent', () => {
   it('says what the app is with the catalog country and counts, headings in order', async () => {
     const el = await render();
-    expect(text(el.querySelector('h1'))).toBe('About Locatrix');
+    expect(text(el.querySelector('h1'))).toBe('About Clar');
     const what = section(el, 'about-what');
     expect(text(what)).toContain('public data about Testland');
     expect(text(what.querySelector('[data-fact="sources"]'))).toBe('2');
@@ -114,7 +114,7 @@ describe('AboutComponent', () => {
     const embed = section(el, 'about-embed');
     const code = text(embed.querySelector('pre'));
     expect(code).toContain(`src="${new URL('embed/map', document.baseURI).href}"`);
-    expect(code).toContain('title="Map from Locatrix"');
+    expect(code).toContain('title="Map from Clar"');
     expect(embed.querySelector('button')).not.toBeNull();
   });
 

@@ -7,8 +7,8 @@
     "ro": "Bugetele locale pe locuitor și ponderea veniturilor proprii"
   },
   "description": {
-    "en": "Own revenue and expenditure of the local budget per inhabitant by domicile, and own revenue as a share of total revenue, for every municipality (UAT), the counties and the country. Computed by Locatrix from MDLPA's local budget execution and INS's population by domicile.",
-    "ro": "Veniturile proprii și cheltuielile bugetului local pe locuitor după domiciliu, precum și ponderea veniturilor proprii în veniturile totale, pentru fiecare localitate (UAT), pentru județe și pentru țară. Calculat de Locatrix din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu publicată de INS."
+    "en": "Own revenue and expenditure of the local budget per inhabitant by domicile, and own revenue as a share of total revenue, for every municipality (UAT), the counties and the country. Computed by Clar from MDLPA's local budget execution and INS's population by domicile.",
+    "ro": "Veniturile proprii și cheltuielile bugetului local pe locuitor după domiciliu, precum și ponderea veniturilor proprii în veniturile totale, pentru fiecare localitate (UAT), pentru județe și pentru țară. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu publicată de INS."
   },
   "category": "public-money",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Beneficiari de venit minim garantat la 1.000 de rezidenți"
   },
   "description": {
-    "en": "Beneficiaries of the minimum guaranteed income (families and single persons, the year's monthly average) per 1,000 residents, for every county and the country. Computed by Locatrix from ANPIS's monthly reports and Eurostat's resident population.",
-    "ro": "Beneficiarii de venit minim garantat (familii și persoane singure, media lunară a anului) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Locatrix din rapoartele lunare ANPIS și populația rezidentă Eurostat."
+    "en": "Beneficiaries of the minimum guaranteed income (families and single persons, the year's monthly average) per 1,000 residents, for every county and the country. Computed by Clar from ANPIS's monthly reports and Eurostat's resident population.",
+    "ro": "Beneficiarii de venit minim garantat (familii și persoane singure, media lunară a anului) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANPIS și populația rezidentă Eurostat."
   },
   "category": "society",
   "tags": [

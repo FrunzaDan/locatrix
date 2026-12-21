@@ -145,7 +145,7 @@ describe('CategoryPageComponent', () => {
     expect(text()).toContain('Values by regions');
     expect(text()).toContain('Latest period: 2024');
     expect(el.querySelector('.hero lx-source-chip')?.textContent).toContain('Test statistics');
-    expect(TestBed.inject(Title).getTitle()).toBe('Environment · Locatrix');
+    expect(TestBed.inject(Title).getTitle()).toBe('Environment · Clar');
   });
 
   it('draws a small map per key value with links to Explore, the dataset and the places', async () => {

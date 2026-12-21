@@ -7,8 +7,8 @@
     "ro": "Teren arabil, păduri și teren construit: ponderi în suprafața oficială (1990–2014)"
   },
   "description": {
-    "en": "Arable land, forests and other forest vegetation, and built-up land as percentages of INS's official area of every municipality (UAT), county and the country, from INS's land fund (1990–2014; forests and built-up land from 2010). Computed by Locatrix from the published dataset ro-uat-land-fund.",
-    "ro": "Terenul arabil, pădurile și alte terenuri cu vegetație forestieră și terenul construit ca procente din suprafața oficială INS a fiecărei localități (UAT), a fiecărui județ și a țării, din fondul funciar INS (1990–2014; pădurile și terenul construit din 2010). Calculat de Locatrix din setul de date publicat ro-uat-land-fund."
+    "en": "Arable land, forests and other forest vegetation, and built-up land as percentages of INS's official area of every municipality (UAT), county and the country, from INS's land fund (1990–2014; forests and built-up land from 2010). Computed by Clar from the published dataset ro-uat-land-fund.",
+    "ro": "Terenul arabil, pădurile și alte terenuri cu vegetație forestieră și terenul construit ca procente din suprafața oficială INS a fiecărei localități (UAT), a fiecărui județ și a țării, din fondul funciar INS (1990–2014; pădurile și terenul construit din 2010). Calculat de Clar din setul de date publicat ro-uat-land-fund."
   },
   "category": "environment",
   "tags": [

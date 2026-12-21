@@ -89,10 +89,10 @@ public sealed class MainRoadsOverlayBuilder : IOverlayBuilder, IRomaniaSpecific,
             roads.SourceUpdatedAt,
             [
                 "The dataset is the official version of the main roads for the strategic noise maps of stage IV (deadline 30 June 2022), as the ministry states; the year the traffic was counted is not stated. The ministry will update it in 2027.",
-                "The annual traffic flow and the length are the source's figures, as published. The average daily traffic is computed by Locatrix as the annual flow divided by 365.",
-                "The road category is read by Locatrix from the road number (A motorway, DN national road, DJ county road); other numbers (bypasses VO_, ring roads CB, CORA, C65F) are shown as other. The source does not say which of the four administrators holds each section.",
+                "The annual traffic flow and the length are the source's figures, as published. The average daily traffic is computed by Clar as the annual flow divided by 365.",
+                "The road category is read by Clar from the road number (A motorway, DN national road, DJ county road); other numbers (bypasses VO_, ring roads CB, CORA, C65F) are shown as other. The source does not say which of the four administrators holds each section.",
                 "Lines are drawn wider for busier sections.",
-                "Modified by Locatrix: the source is in ETRS89 / LAEA Europe (EPSG:3035) and Locatrix converts it to longitude and latitude; the lines are simplified to about 10 m. This is not the official version of the data; use the source for it.",
+                "Modified by Clar: the source is in ETRS89 / LAEA Europe (EPSG:3035) and Clar converts it to longitude and latitude; the lines are simplified to about 10 m. This is not the official version of the data; use the source for it.",
             ],
             Decimals: 5);
 

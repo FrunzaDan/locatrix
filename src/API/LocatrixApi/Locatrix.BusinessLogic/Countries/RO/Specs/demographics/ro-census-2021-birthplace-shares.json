@@ -7,8 +7,8 @@
     "ro": "Recensământul 2021: rezidenții născuți în localitate, în alt județ și în străinătate"
   },
   "description": {
-    "en": "Residents born in the municipality where they were enumerated, in another county and in another country, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's census table 1.06.",
-    "ro": "Rezidenții născuți în localitatea în care au fost recenzați, în alt județ și în altă țară, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din tabelul 1.06 al recensământului INS."
+    "en": "Residents born in the municipality where they were enumerated, in another county and in another country, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's census table 1.06.",
+    "ro": "Rezidenții născuți în localitatea în care au fost recenzați, în alt județ și în altă țară, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 1.06 al recensământului INS."
   },
   "category": "demographics",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Născuți vii și decedați la 1.000 de locuitori"
   },
   "description": {
-    "en": "Live births and deaths during the year divided by the population by domicile on 1 January, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Locatrix from two published INS datasets; INS's own crude rates use the population on 1 July and differ slightly.",
-    "ro": "Născuții vii și decedații din cursul anului împărțiți la populația după domiciliu de la 1 ianuarie, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din două seturi de date INS publicate; ratele brute proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+    "en": "Live births and deaths during the year divided by the population by domicile on 1 January, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets; INS's own crude rates use the population on 1 July and differ slightly.",
+    "ro": "Născuții vii și decedații din cursul anului împărțiți la populația după domiciliu de la 1 ianuarie, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate; ratele brute proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
   },
   "category": "demographics",
   "tags": [

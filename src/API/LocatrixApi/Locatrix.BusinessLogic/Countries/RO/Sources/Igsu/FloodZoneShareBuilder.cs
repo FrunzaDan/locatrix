@@ -80,7 +80,7 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValid
         var draft = new DatasetDraft(
             DatasetId,
             "Flood zones (10-year flood): share of area",
-            "Share of every municipality's (UAT's), county's and the country's area inside the flood zones IGSU expects for a 10-year flood, overall and by water depth. Computed by Locatrix by overlaying IGSU's flood areas on ANCPI's UAT polygons.",
+            "Share of every municipality's (UAT's), county's and the country's area inside the flood zones IGSU expects for a 10-year flood, overall and by water depth. Computed by Clar by overlaying IGSU's flood areas on ANCPI's UAT polygons.",
             Categories.Hazards,
             ["environment", "flood", "risk", "uat"],
             [SourceRegistry.IgsuRiskZones.Id, SourceRegistry.AncpiUat.Id, SirutaRegister.Source.Id],
@@ -93,7 +93,7 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValid
             [
                 $"IGSU's 10-year flood areas, valid from {facts.ValidFrom} until {facts.ValidUntil} (as stated in the file); the period {facts.DataYear} is the year their validity starts.",
                 "Water depth is IGSU's class (low, medium, high); the file gives no depth thresholds.",
-                $"Every flood polygon ({facts.Areas:N0}) is intersected with every UAT at full resolution. The depth classes form a partition, so the pieces are summed; Locatrix checks that per UAT (no crossing boundaries, no piece inside another) and merges the pieces first where the check fails.",
+                $"Every flood polygon ({facts.Areas:N0}) is intersected with every UAT at full resolution. The depth classes form a partition, so the pieces are summed; Clar checks that per UAT (no crossing boundaries, no piece inside another) and merges the pieces first where the check fails.",
                 "Areas are measured on longitude/latitude polygons corrected for latitude (cos φ), as for the protected-area share; the flood source is ETRS89, the UAT polygons WGS 84 (under a metre apart).",
                 "County and national values divide the summed flood area by the summed UAT area (a ratio of sums). Flood areas outside every UAT (beyond the border) are not counted.",
                 "Lower is better: a smaller share of the area is exposed to a frequent (10-year) flood. The share says nothing about the people or buildings exposed.",

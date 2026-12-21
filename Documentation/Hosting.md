@@ -1,6 +1,6 @@
 # Hosting Locatrix
 
-The web app is static files, so any static host works (roadmap O8 is open: no host is chosen, nothing is deployed).
+The web app is static files, so any static host works (roadmap O8: Cloudflare Workers is prepared; nothing is deployed).
 This page lists what the host must do, how to check it, and sample configurations.
 
 ## What to publish
@@ -52,6 +52,28 @@ the options the checker reports the FAILs it should (compression, cache and fram
 `E2E_BASE_URL=https://example.org/ npm run e2e` (in `src/UI`) skips the local server and opens `<url>en/` as the
 base. Use it only against a host you run.
 
+## Cloudflare Workers (the owner's choice, prepared, not deployed)
+
+[tools/host/cloudflare/](../tools/host/cloudflare/) publishes `src/UI/dist/locatrix-web/browser/` as Workers static assets.
+[worker.mjs](../tools/host/cloudflare/worker.mjs) does what static assets do not: Range on `.pmtiles` (they answer 200
+with the whole file) and each language's deep links. No account id is stored in the repo.
+
+| Command | What it does |
+|---|---|
+| `tools/host/deploy-cloudflare.sh --local` | Cloudflare's runtime on this machine, http://localhost:4214; no account |
+| `tools/host/deploy-cloudflare.sh` | Publishes `clar-preview.<account>.workers.dev` (public) and runs the checker against it |
+| `tools/host/deploy-cloudflare.sh --live` | Publishes `clar.<account>.workers.dev` |
+
+Each builds first (`--no-build` skips it). Publishing needs a Cloudflare account and one `npx wrangler@4.173.1 login`.
+
+- **Free plan** (checked 2026-12-21): 20,000 files a version, 25 MiB a file; requests answered by a static asset are
+  free and unlimited, and the docs name no bandwidth cap. Worker requests (tile ranges, deep links, missing files):
+  100,000 a day, then 429 on those addresses; 10 ms of CPU each. The site has about 10,900 files, none over 10 MB.
+- **Basemap:** not published (896 MB, over the file limit); the app falls back to OpenFreeMap.
+- **Checked in the local runtime** (2026-12-21): the checker passes and ranges of all seven archives equal the files'
+  bytes. **Still open:** CPU time on the free plan and Range through the real network; the local runtime enforces neither.
+- **Tests:** `node --test tools/host/cloudflare/worker-tests.mjs` (part of `build-test.sh`).
+
 ## Firebase Hosting (prepared, not deployed)
 
 [firebase.json](../firebase.json) applies the rules above to `src/UI/dist/locatrix-web/browser/`. No project id is
@@ -71,7 +93,7 @@ runs the checker against it; add `--live` to publish the live site (run `firebas
 
 | File | Host | Status |
 |---|---|---|
-| `tools/host/samples/_headers` | Netlify, Cloudflare Pages (headers only; they do routing, Range and compression) | Rules **run** through `static-server.mjs --headers`: all PASS. Not tried on a real host. Netlify joins a header set by two rules and may not know `! Name` (Cloudflare Pages does); on Netlify give the embed paths their own header set in `netlify.toml` |
+| `tools/host/samples/_headers` | Cloudflare Workers (copied by `deploy-cloudflare.sh`), Netlify (headers only; routing is configured there) | Rules **run** through `static-server.mjs --headers`: all PASS. Cloudflare's local runtime applies them too. Not tried on a real host. Not enough for Cloudflare Pages, which answers a Range request with 200. Netlify joins a header set by two rules and may not know `! Name`; on Netlify give the embed paths their own header set in `netlify.toml` |
 | `tools/host/samples/nginx.conf` | nginx | Written to pass, **not run** (nginx is not installed here) |
 | `tools/host/samples/Caddyfile` | Caddy 2 | Written to pass, **not run** (caddy is not installed here) |
 

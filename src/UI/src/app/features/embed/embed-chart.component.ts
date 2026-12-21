@@ -31,7 +31,7 @@ import { pageUrl } from '../../shared/url/embed';
 
 /**
  * `/embed/chart` (UX wave 7, ADR-0080): one place's series of one indicator as the line chart, with its unit, period
- * range, credits and licences and a link to the place on Locatrix, for other sites to frame (like `/embed/map`, outside
+ * range, credits and licences and a link to the place on Clar, for other sites to frame (like `/embed/map`, outside
  * the shell: no navigation, no tracking, no cookies). Parameters `place`, `dataset`, `indicator` (and `theme`); a
  * missing or unusable one gives a plain message, never a guess. Breaks and flags are drawn as the line chart does.
  */

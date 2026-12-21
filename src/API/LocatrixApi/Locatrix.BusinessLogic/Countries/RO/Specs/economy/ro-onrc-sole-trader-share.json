@@ -7,8 +7,8 @@
     "ro": "Ponderea comercianților persoane fizice în firmele în funcțiune (registrul comerțului, ONRC)"
   },
   "description": {
-    "en": "Sole traders and family businesses (PFA, II, IF, PF, AF) as a percentage of the firms in operation in the trade register, for every municipality (UAT), county, development region and the country. Computed by Locatrix from ONRC's open data.",
-    "ro": "Comercianții persoane fizice și întreprinderile familiale (PFA, II, IF, PF, AF) ca procent din firmele în funcțiune în registrul comerțului, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Locatrix din datele deschise ale ONRC."
+    "en": "Sole traders and family businesses (PFA, II, IF, PF, AF) as a percentage of the firms in operation in the trade register, for every municipality (UAT), county, development region and the country. Computed by Clar from ONRC's open data.",
+    "ro": "Comercianții persoane fizice și întreprinderile familiale (PFA, II, IF, PF, AF) ca procent din firmele în funcțiune în registrul comerțului, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC."
   },
   "category": "economy",
   "tags": [

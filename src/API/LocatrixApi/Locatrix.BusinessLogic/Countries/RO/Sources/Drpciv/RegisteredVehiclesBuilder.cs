@@ -135,7 +135,7 @@ public sealed partial class RegisteredVehiclesBuilder : IDatasetBuilder, IRomani
                 "Vehicles are counted in the county of registration given by DRPCIV (column JUDET), which need not be where they are driven.",
                 "Passenger cars are DRPCIV's national category \"AUTOTURISM\" (EU categories M1, M1G and a few others); vans, mixed-use vehicles (\"AUTOMOBIL MIXT\") and motorcycles are not included.",
                 $"Electric and hybrid cars come from DRPCIV's second yearly file, which adds the fuel; trailers have no fuel and are not in it. Hybrid fuel codes counted: {(hybridCodes.Count == 0 ? "none" : string.Join(", ", hybridCodes))}.",
-                "The source lists vehicles by make and model; Locatrix publishes only the county totals.",
+                "The source lists vehicles by make and model; Clar publishes only the county totals.",
                 "Years 2012–2014: the CSV resources are named \"parc_auto_YYYY.csv\" and dated only in their description (\"Situatia cuprinde parcul auto la 31.12.YYYY\"); the date is taken from the description and must match the year in the name. Those years have no fuel file, so no electric or hybrid counts.",
                 "The Excel copies of the yearly fleet (2012–2023) are not read here; they feed the passenger cars by age dataset (ro-passenger-cars-by-age).",
             ]);

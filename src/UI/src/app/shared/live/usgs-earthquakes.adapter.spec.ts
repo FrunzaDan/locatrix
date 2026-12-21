@@ -110,7 +110,7 @@ describe('USGS earthquakes adapter', () => {
       'earthquakes',
     ]);
     expect(a.mapKey.trim()).toBe(
-      'Rings: larger for a stronger earthquake, fainter when older. Not Locatrix data: never ranked, coloured by rating or stored.',
+      'Rings: larger for a stronger earthquake, fainter when older. Not Clar data: never ranked, coloured by rating or stored.',
     );
     expect(a.size).toEqual({ value: 'magnitude', domain: [2, 7] });
   });

@@ -42,7 +42,7 @@
     <unit id="groups.panel.perInhabitant">
       <notes>
         <note category="description">Switch option; values divided by the population, computed by
-          Locatrix</note>
+          Clar</note>
       </notes>
       <segment>
         <source>Per inhabitant (computed)</source>

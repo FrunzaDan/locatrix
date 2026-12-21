@@ -761,8 +761,8 @@
       "ro": "INS numără unitățile sanitare acolo unde se află, deci valorile arată unde se oferă îngrijire, nu unde locuiesc pacienții."
     },
     {
-      "en": "SAN101B gives each category by form of ownership (public, mixed, private) with no total; Locatrix adds the three forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Locatrix does not add categories up.",
-      "ro": "SAN101B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Locatrix adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Locatrix nu adună categoriile."
+      "en": "SAN101B gives each category by form of ownership (public, mixed, private) with no total; Clar adds the three forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Clar does not add categories up.",
+      "ro": "SAN101B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Clar adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Clar nu adună categoriile."
     },
     {
       "en": "Until 2021 health centres with hospital beds were counted as health centres; from 2022 they are counted as hospitals, and centres with only day beds as units with day admission only: these series break between 2021 and 2022.",

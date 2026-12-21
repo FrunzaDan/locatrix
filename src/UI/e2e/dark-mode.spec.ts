@@ -218,7 +218,7 @@ test('/embed/map follows the system, takes theme=, passes axe in dark and stores
   expect((await theme(page)).attribute).toBe('light');
   await audit(page);
 
-  // A reader who chose Light on Locatrix still gets the system's theme in an embed without theme=.
+  // A reader who chose Light on Clar still gets the system's theme in an embed without theme=.
   await page.evaluate(() => localStorage.setItem('lx-theme', 'light'));
   await page.goto(`embed/map?${SCHOOLS}&level=nuts3`);
   await mapReady(page);

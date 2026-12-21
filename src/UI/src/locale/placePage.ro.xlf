@@ -7,8 +7,8 @@
         <note category="description">Browser tab title of a place&apos;s page until its name is known</note>
       </notes>
       <segment>
-        <source>Place · Locatrix</source>
-        <target>Loc · Locatrix</target>
+        <source>Place · Clar</source>
+        <target>Loc · Clar</target>
       </segment>
     </unit>
     <unit id="placePage.entityPanel.placePage">
@@ -399,7 +399,7 @@
     </unit>
     <unit id="placePage.page.documentTitle">
       <notes>
-        <note category="description">Browser tab title of a place&apos;s page, e.g. Cluj · Locatrix</note>
+        <note category="description">Browser tab title of a place&apos;s page, e.g. Cluj · Clar</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="name"/> · <ph id="1" equiv="app" disp="app"/></source>

@@ -7,8 +7,8 @@
     "ro": "Recensământul 2021: ponderea rezidenților de 65+ ani și de 0–14 ani"
   },
   "description": {
-    "en": "Residents aged 65 and over, and aged 0–14, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Locatrix from INS's 2021 census figures.",
-    "ro": "Rezidenții în vârstă de 65 de ani și peste și cei de 0–14 ani, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din cifrele INS ale recensământului din 2021."
+    "en": "Residents aged 65 and over, and aged 0–14, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's 2021 census figures.",
+    "ro": "Rezidenții în vârstă de 65 de ani și peste și cei de 0–14 ani, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
   },
   "category": "demographics",
   "tags": [

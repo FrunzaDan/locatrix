@@ -7,8 +7,8 @@
     "ro": "Suprafața locuibilă pe locuitor și pe locuință și ponderea locuințelor publice"
   },
   "description": {
-    "en": "Living floor area per inhabitant by domicile and per dwelling, and dwellings in public ownership as a percentage of all dwellings, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets.",
-    "ro": "Suprafața locuibilă pe locuitor după domiciliu și pe locuință și locuințele în proprietate publică ca procent din toate locuințele, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate."
+    "en": "Living floor area per inhabitant by domicile and per dwelling, and dwellings in public ownership as a percentage of all dwellings, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
+    "ro": "Suprafața locuibilă pe locuitor după domiciliu și pe locuință și locuințele în proprietate publică ca procent din toate locuințele, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "housing",
   "tags": [

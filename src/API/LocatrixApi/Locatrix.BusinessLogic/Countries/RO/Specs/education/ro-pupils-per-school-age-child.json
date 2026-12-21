@@ -7,7 +7,7 @@
     "ro": "Elevi la un copil de vârstă școlară"
   },
   "description": {
-    "en": "Pupils enrolled in pre-university education in every municipality (UAT), county and the country, divided by the children and young people aged 5–19 with their domicile there. Pupils are counted where their school is and children where they live, so the ratio shows where pupils go to school: above 1 a place teaches more pupils than it has children of that age, below 1 many travel elsewhere. Computed by Locatrix from two published INS datasets.",
+    "en": "Pupils enrolled in pre-university education in every municipality (UAT), county and the country, divided by the children and young people aged 5–19 with their domicile there. Pupils are counted where their school is and children where they live, so the ratio shows where pupils go to school: above 1 a place teaches more pupils than it has children of that age, below 1 many travel elsewhere. Computed by Clar from two published INS datasets.",
     "ro": "Elevii înscriși în învățământul preuniversitar din fiecare localitate (UAT), județ și din țară, împărțiți la copiii și tinerii de 5–19 ani cu domiciliul acolo. Elevii sunt numărați acolo unde este școala, iar copiii acolo unde locuiesc, deci raportul arată unde merg elevii la școală: peste 1 o localitate școlarizează mai mulți elevi decât copiii de vârsta respectivă pe care îi are, sub 1 mulți merg la școală în altă parte."
   },
   "category": "education",

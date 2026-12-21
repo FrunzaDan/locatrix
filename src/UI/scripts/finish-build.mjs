@@ -85,7 +85,7 @@ writeFileSync(
 <html lang="${defaultLanguage.code}">
   <head>
     <meta charset="utf-8" />
-    <title>Locatrix</title>
+    <title>Clar</title>
     <base href="${root}" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />

@@ -7,8 +7,8 @@
     "ro": "Cutremure înregistrate, pe localități (UAT) și ani (USGS)"
   },
   "description": {
-    "en": "Earthquakes of magnitude 2.5 and above whose epicentre lies in the municipality (UAT), per year, as recorded by the U.S. Geological Survey, with county, development region and national totals, counted by Locatrix from the earthquakes map layer.",
-    "ro": "Cutremurele cu magnitudinea de cel puțin 2,5 al căror epicentru se află în localitate (UAT), pe ani, așa cum le-a înregistrat Institutul Geologic al Statelor Unite (USGS), cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Locatrix din stratul de hartă al cutremurelor."
+    "en": "Earthquakes of magnitude 2.5 and above whose epicentre lies in the municipality (UAT), per year, as recorded by the U.S. Geological Survey, with county, development region and national totals, counted by Clar from the earthquakes map layer.",
+    "ro": "Cutremurele cu magnitudinea de cel puțin 2,5 al căror epicentru se află în localitate (UAT), pe ani, așa cum le-a înregistrat Institutul Geologic al Statelor Unite (USGS), cu totaluri pe județe, regiuni de dezvoltare și țară, numărate de Clar din stratul de hartă al cutremurelor."
   },
   "category": "hazards",
   "tags": [

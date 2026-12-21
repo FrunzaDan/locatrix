@@ -7,8 +7,8 @@
     "ro": "Decese pe cauze la 100.000 de rezidenți (brute)"
   },
   "description": {
-    "en": "Deaths by cause of death (INS) per 100,000 residents, for every county, region and the country. Crude rates, not age-standardised. Computed by Locatrix from the published deaths and Eurostat's population.",
-    "ro": "Decesele pe cauze de deces (INS) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Rate brute, nestandardizate pe vârstă. Calculat de Locatrix din decesele publicate și din populația Eurostat."
+    "en": "Deaths by cause of death (INS) per 100,000 residents, for every county, region and the country. Crude rates, not age-standardised. Computed by Clar from the published deaths and Eurostat's population.",
+    "ro": "Decesele pe cauze de deces (INS) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Rate brute, nestandardizate pe vârstă. Calculat de Clar din decesele publicate și din populația Eurostat."
   },
   "category": "health",
   "tags": [

@@ -76,7 +76,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
         var draft = new DatasetDraft(
             DatasetId,
             "EU large-infrastructure projects (POIM 2014–2020) per county where they are carried out (MIPE)",
-            "Projects of the Large Infrastructure Operational Programme 2014–2020 (POIM: transport, environment, energy) from the Ministry of European Investments and Projects' list of contracted projects: number of projects, EU funds contracted and payments made to beneficiaries up to the list's cut-off date, per county where the project is carried out, with the national total computed by Locatrix. The list names no locality, so this is a county value.",
+            "Projects of the Large Infrastructure Operational Programme 2014–2020 (POIM: transport, environment, energy) from the Ministry of European Investments and Projects' list of contracted projects: number of projects, EU funds contracted and payments made to beneficiaries up to the list's cut-off date, per county where the project is carried out, with the national total computed by Clar. The list names no locality, so this is a county value.",
             Categories.PublicMoney, ["EU funds", "projects", "POIM", "county"],
             [SourceRegistry.MipeProjects.Id], TemporalResolution.Snapshot, "Quarterly (MIPE adds a cut-off file per programme)",
             DraftIndicators, [pick.Url], raw.RetrievedAt, package.MetadataModified?[..10],

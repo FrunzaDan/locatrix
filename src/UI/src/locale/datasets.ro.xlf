@@ -518,11 +518,11 @@
     </unit>
     <unit id="datasets.datasetDetail.computed">
       <notes>
-        <note category="description">An indicator the app computes, then its formula; Locatrix is the app&apos;s name</note>
+        <note category="description">An indicator the app computes, then its formula; Clar is the app&apos;s name</note>
       </notes>
       <segment>
-        <source> Computed by Locatrix: <ph id="0" equiv="INTERPOLATION" disp="{{ i.formula }}"/> </source>
-        <target>Calculat de Locatrix: <ph id="0" equiv="INTERPOLATION"/></target>
+        <source> Computed by Clar: <ph id="0" equiv="INTERPOLATION" disp="{{ i.formula }}"/> </source>
+        <target>Calculat de Clar: <ph id="0" equiv="INTERPOLATION"/></target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.colUnit">
@@ -563,11 +563,11 @@
     </unit>
     <unit id="datasets.datasetDetail.colDerived">
       <notes>
-        <note category="description">Indicators table column: the levels whose values the app computed; Locatrix is the app&apos;s name</note>
+        <note category="description">Indicators table column: the levels whose values the app computed; Clar is the app&apos;s name</note>
       </notes>
       <segment>
-        <source> Derived by Locatrix at </source>
-        <target>Calculat de Locatrix la nivelurile</target>
+        <source> Derived by Clar at </source>
+        <target>Calculat de Clar la nivelurile</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.allLevels">
@@ -842,11 +842,11 @@
     </unit>
     <unit id="datasets.datasetList.subtitle">
       <notes>
-        <note category="description">Subtitle of the dataset catalog page; Locatrix is the app&apos;s name</note>
+        <note category="description">Subtitle of the dataset catalog page; Clar is the app&apos;s name</note>
       </notes>
       <segment>
-        <source>Every dataset published by the Locatrix data pipeline, with its source, licence, coverage and freshness.</source>
-        <target>Toate seturile de date publicate de procesul de generare a datelor Locatrix, cu sursa, licența, acoperirea și actualitatea lor.</target>
+        <source>Every dataset published by the Clar data pipeline, with its source, licence, coverage and freshness.</source>
+        <target>Toate seturile de date publicate de procesul de generare a datelor Clar, cu sursa, licența, acoperirea și actualitatea lor.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetList.filters">

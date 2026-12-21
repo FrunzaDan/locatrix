@@ -7,8 +7,8 @@
     "ro": "Banii publici pe locuitor: achiziții, programe și fonduri UE"
   },
   "description": {
-    "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Locatrix from the published datasets of MDLPA, SEAP and the European-investment ministry and from INS's population by domicile.",
-    "ro": "Valoarea contractelor de achiziții (SEAP), alocările și plățile PNDL, Anghel Saligny și PNRR, fondurile UE și stațiile PNRR de încărcare pe locuitor după domiciliu, pentru fiecare localitate, județ și pentru țară. Calculat de Locatrix din seturile de date publicate ale MDLPA, SEAP și ministerului investițiilor europene și din populația după domiciliu a INS."
+    "en": "Procurement contract value (SEAP), PNDL, Anghel Saligny and PNRR allocations and payments, EU funds and PNRR EV stations per inhabitant by domicile, for every municipality, county and the country. Computed by Clar from the published datasets of MDLPA, SEAP and the European-investment ministry and from INS's population by domicile.",
+    "ro": "Valoarea contractelor de achiziții (SEAP), alocările și plățile PNDL, Anghel Saligny și PNRR, fondurile UE și stațiile PNRR de încărcare pe locuitor după domiciliu, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din seturile de date publicate ale MDLPA, SEAP și ministerului investițiilor europene și din populația după domiciliu a INS."
   },
   "category": "public-money",
   "tags": [

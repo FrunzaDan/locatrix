@@ -7,8 +7,8 @@
     "ro": "Căsătorii și divorțuri la 1.000 de locuitori"
   },
   "description": {
-    "en": "Marriages and divorces during the year per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Locatrix from published INS datasets; INS's own rates use the population on 1 July and differ slightly.",
-    "ro": "Căsătoriile și divorțurile din cursul anului la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Locatrix din seturi de date INS publicate; ratele proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+    "en": "Marriages and divorces during the year per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets; INS's own rates use the population on 1 July and differ slightly.",
+    "ro": "Căsătoriile și divorțurile din cursul anului la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate; ratele proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
   },
   "category": "demographics",
   "tags": [

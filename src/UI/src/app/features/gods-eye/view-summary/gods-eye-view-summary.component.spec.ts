@@ -257,7 +257,7 @@ describe("God's Eye view summary: live events in view", () => {
     expect(text).toContain('Live in view');
     expect(text).toContain('Earthquakes now (USGS)');
     expect(text).toMatch(/2 earthquakes in view, newest at \d\d:\d\d \([\d,]+ d ago\)/);
-    expect(text).toContain('Live feed, not checked by Locatrix.');
+    expect(text).toContain('Live feed, not checked by Clar.');
     // A live layer is said once, in its own part, not again among the layers.
     expect(text).not.toContain('Layers on the map');
   });

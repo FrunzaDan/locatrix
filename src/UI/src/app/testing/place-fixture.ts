@@ -113,7 +113,7 @@ const CREDITS = {
     },
   ],
   contentsPath: 'places/XX/contents.json',
-  disclaimer: 'Locatrix is not affiliated with or endorsed by the data publishers.',
+  disclaimer: 'Clar is not affiliated with or endorsed by the data publishers.',
 } as const;
 
 /** The credits entries of the place files' datasets, `places/XX/contents.json`; `version`: as of another build. */

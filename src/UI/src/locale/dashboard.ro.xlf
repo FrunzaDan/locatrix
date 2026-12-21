@@ -34,8 +34,8 @@
         <note category="description">Under Biggest movers: what is compared and how</note>
       </notes>
       <segment>
-        <source> The featured indicators at the coarsest map level, between their last two published periods. Percentages are computed by Locatrix from the published values. </source>
-        <target> Indicatorii prezentați, la cel mai larg nivel de hartă, între ultimele două perioade publicate. Procentele sunt calculate de Locatrix din valorile publicate. </target>
+        <source> The featured indicators at the coarsest map level, between their last two published periods. Percentages are computed by Clar from the published values. </source>
+        <target> Indicatorii prezentați, la cel mai larg nivel de hartă, între ultimele două perioade publicate. Procentele sunt calculate de Clar din valorile publicate. </target>
       </segment>
     </unit>
     <unit id="dashboard.movers.loading">
@@ -114,7 +114,7 @@
     </unit>
     <unit id="dashboard.movers.subtitle">
       <notes>
-        <note category="description">Subtitle of a biggest-movers card, % change between two periods computed by Locatrix, e.g. Change 2023–2024 (computed)</note>
+        <note category="description">Subtitle of a biggest-movers card, % change between two periods computed by Clar, e.g. Change 2023–2024 (computed)</note>
       </notes>
       <segment>
         <source>Change <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> (computed)</source>

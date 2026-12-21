@@ -25,8 +25,8 @@
         <note category="description">Browser tab title of the page that finds places by conditions on their values</note>
       </notes>
       <segment>
-        <source>Find places · Locatrix</source>
-        <target>Găsește locuri · Locatrix</target>
+        <source>Find places · Clar</source>
+        <target>Găsește locuri · Clar</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.remove">

@@ -70,7 +70,7 @@ Other candidates (each needs its licence checked by the agent):
 | # | Decision | Options |
 |---|---|---|
 | O4 | Basemap/OSM leftovers not chosen | Clip margin, stops as tiles, operator names: none for now |
-| O8 | Production host | Cloudflare Pages (fits ~10,700 files, none over 25 MB; the `_headers` sample passes) / Netlify / own server. Owner: decide later |
+| O8 | Production host | Cloudflare Workers (owner's preference 2026-12-21; prepared and checked locally, `Documentation/Hosting.md`): the first preview deploy decides / Firebase (prepared) / own server |
 | Licence | NASA's licence page answers 403 to tools | The owner reads it in a browser |
 | ADRs | 0052 (webcams), 0053 (proxy as an M2 trigger), 0069 (CORINE) still proposed | Accept when built or when M2 comes |
 

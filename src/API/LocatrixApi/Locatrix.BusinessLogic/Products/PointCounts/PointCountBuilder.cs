@@ -200,14 +200,14 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
             info.Provenance.SourceUpdatedAt,
             [
                 spec.DateProperty is null
-                    ? $"Counted by Locatrix from the map layer {info.Id} (version {info.Version}): each point in the municipality (UAT) it lies in."
-                    : $"Counted by Locatrix from the map layer {info.Id} (version {info.Version}): each point in the municipality (UAT) it lies in, by the year of its date.",
+                    ? $"Counted by Clar from the map layer {info.Id} (version {info.Version}): each point in the municipality (UAT) it lies in."
+                    : $"Counted by Clar from the map layer {info.Id} (version {info.Version}): each point in the municipality (UAT) it lies in, by the year of its date.",
                 .. counted,
                 zeroNote,
                 .. spec.Notes,
                 .. entries.Count > 0 ? [ItemsNote] : Array.Empty<string>(),
                 "Points outside every municipality (abroad or at sea) are not counted.",
-                "County, development region and national values are sums of the municipalities (derived by Locatrix).",
+                "County, development region and national values are sums of the municipalities (derived by Clar).",
             ],
             FlagLabels: spec.Zero == PointCountZero.CoverageGap ? new Dictionary<string, string> { [CoverageGapFlag] = spec.ZeroLabel! } : null,
             Licence: info.Licence,

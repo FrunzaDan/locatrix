@@ -73,7 +73,7 @@ public sealed class RailPerUatBuilder(LowestLevelPlacing placing) : IDatasetBuil
             [
                 .. RailStationsOverlayBuilder.Notes(network),
                 string.Create(CultureInfo.InvariantCulture, $"The period {network.Period} is the timetable year."),
-                "Each station is placed in a UAT by Locatrix with ANCPI's UAT polygons; a UAT with no station has 0 (the timetables cover the operators' whole network). County and national values are sums of the UATs (derived by Locatrix).",
+                "Each station is placed in a UAT by Clar with ANCPI's UAT polygons; a UAT with no station has 0 (the timetables cover the operators' whole network). County and national values are sums of the UATs (derived by Clar).",
                 "Each count lists its stations as the timetables name them, with the operators whose trains call there; the train calls of a municipality list the same stations, each weighted by its calls on an average weekday.",
             ]);
         return new DatasetBuildOutput(draft, observations, items);

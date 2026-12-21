@@ -114,7 +114,7 @@ public class CountryPackTests
         // A builder without a country runs against the first pack; one naming its country, against that country's.
         Assert.Equal([("xf-people", "XF"), ("xg-people", "XG")],
             catalog.Datasets.OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => (d.Id, d.CountryCode)));
-        Assert.Contains("People: Realm values computed by Locatrix as sums of smaller areas",
+        Assert.Contains("People: Realm values computed by Clar as sums of smaller areas",
             System.Text.Encoding.UTF8.GetString(store.Files["datasets/xg-people/observations.json"]), StringComparison.Ordinal);
 
         var report = JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;

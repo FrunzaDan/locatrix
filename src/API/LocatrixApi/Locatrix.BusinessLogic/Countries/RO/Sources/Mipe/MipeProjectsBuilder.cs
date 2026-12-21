@@ -86,7 +86,7 @@ public sealed partial class MipeProjectsBuilder : IDatasetBuilder, IRomaniaSpeci
         var draft = new DatasetDraft(
             DatasetId,
             "EU projects contracted under the 2014–2020 programmes, per municipality (MIPE)",
-            "Projects contracted under the 2014–2020 operational programmes (POR, POIM, POC, POCU, POCA, POAD, POAT) from the Ministry of European Investments and Projects' list: number of projects, EU funds contracted and payments made to beneficiaries up to the list's cut-off date, per municipality, town and commune, with county and national totals computed by Locatrix.",
+            "Projects contracted under the 2014–2020 operational programmes (POR, POIM, POC, POCU, POCA, POAD, POAT) from the Ministry of European Investments and Projects' list: number of projects, EU funds contracted and payments made to beneficiaries up to the list's cut-off date, per municipality, town and commune, with county and national totals computed by Clar.",
             Categories.PublicMoney, ["EU funds", "projects", "POR", "POIM", "POC", "POCU", "uat"],
             [SourceRegistry.MipeProjects.Id, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "Quarterly (MIPE adds a cut-off file per programme)",
             DraftIndicators, files.Select(f => f.Url).ToList(), DateTimeOffset.UtcNow, package.MetadataModified?[..10],

@@ -37,7 +37,7 @@ import { wholePlace } from '../core/data/place-parts';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
 export const TEST_CONFIG: AppConfig = {
-  appName: 'Locatrix',
+  appName: 'Clar',
   dataBaseUrl: 'data',
   defaultCountry: 'XX',
   basemaps: [],

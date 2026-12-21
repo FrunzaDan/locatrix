@@ -12,6 +12,6 @@
   },
   "attribution": "© OpenStreetMap contributors",
   "comments": [
-    "OpenStreetMap data, read from Geofabrik's daily Romania extract (download.geofabrik.de; the extract carries no user names or ids). Licensed ODbL 1.0: everything Locatrix derives from it is published as separate ODbL artifacts, never mixed into the CC BY datasets (ADR-0018). Attribution per the OSMF attribution guideline, linking the copyright page (the source URL)."
+    "OpenStreetMap data, read from Geofabrik's daily Romania extract (download.geofabrik.de; the extract carries no user names or ids). Licensed ODbL 1.0: everything Clar derives from it is published as separate ODbL artifacts, never mixed into the CC BY datasets (ADR-0018). Attribution per the OSMF attribution guideline, linking the copyright page (the source URL)."
   ]
 }

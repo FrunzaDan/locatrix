@@ -41,7 +41,7 @@ public sealed class RanSitesPerUatBuilder : IDatasetBuilder, IRomaniaSpecific
         var draft = new DatasetDraft(
             DatasetId,
             "Archaeological sites in the national repertory (RAN), per municipality (UAT)",
-            "Archaeological sites listed in the National Archaeological Repertory of the National Heritage Institute, counted per municipality, town and commune from the SIRUTA code of each record, with county and national totals computed by Locatrix.",
+            "Archaeological sites listed in the National Archaeological Repertory of the National Heritage Institute, counted per municipality, town and commune from the SIRUTA code of each record, with county and national totals computed by Clar.",
             Categories.Heritage, ["archaeology", "heritage", "sites", "uat"],
             [RanSitesOverlayBuilder.SourceId, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "When the repertory is republished (the XML dated 2025-10-14 is the latest)",
             [Sites],
@@ -52,7 +52,7 @@ public sealed class RanSitesPerUatBuilder : IDatasetBuilder, IRomaniaSpecific
                 "Records without a SIRUTA code, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the build report.",
                 "Each count lists its sites as the repertory names them, with the type of site, its period or culture and its locality, and the link to the site's RAN record; the repertory's descriptions, discoverers and contributors are not published.",
                 "A value of 0 means the repertory lists no site there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
-                "County and national values are sums of the UAT counts (derived by Locatrix), so they leave out the records no UAT was found for.",
+                "County and national values are sums of the UAT counts (derived by Clar), so they leave out the records no UAT was found for.",
                 "The repertory's file states the licence CC BY-SA 4.0 on every record (the data.gov.ro package says OGL-ROU-1.0); this dataset is published under CC BY-SA 4.0.",
             ],
             FlagLabels: new Dictionary<string, string> { [InpCounts.NoneListedFlag] = InpCounts.NoneListedLabel },

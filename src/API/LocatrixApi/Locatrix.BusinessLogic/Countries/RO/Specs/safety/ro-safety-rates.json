@@ -7,8 +7,8 @@
     "ro": "Accidente rutiere și intervenții de urgență la 100.000 de rezidenți"
   },
   "description": {
-    "en": "Road accidents with injuries (police) and emergency interventions (IGSU) per 100,000 residents, for every county, region and the country. Computed by Locatrix from the published datasets and Eurostat's population.",
-    "ro": "Accidentele rutiere cu victime (poliție) și intervențiile de urgență (IGSU) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Calculat de Locatrix din seturile de date publicate și din populația Eurostat."
+    "en": "Road accidents with injuries (police) and emergency interventions (IGSU) per 100,000 residents, for every county, region and the country. Computed by Clar from the published datasets and Eurostat's population.",
+    "ro": "Accidentele rutiere cu victime (poliție) și intervențiile de urgență (IGSU) la 100.000 de rezidenți, pentru fiecare județ, regiune și pentru țară. Calculat de Clar din seturile de date publicate și din populația Eurostat."
   },
   "category": "safety",
   "tags": [

@@ -7,8 +7,8 @@
     "ro": "Medici specialiști din ambulatoriu (contract CNAS) la 10.000 de persoane"
   },
   "description": {
-    "en": "Doctors of clinical specialties under contract in outpatient specialty care per 10,000 residents and per 10,000 inhabitants by domicile, for every county and the country, at the end of each quarter. Computed by Locatrix from CNAS's tables, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Medicii de specialități clinice în contract din asistența ambulatorie de specialitate la 10.000 de rezidenți și la 10.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară, la sfârșitul fiecărui trimestru. Calculat de Locatrix din tabelele CNAS, populația rezidentă Eurostat și populația după domiciliu INS."
+    "en": "Doctors of clinical specialties under contract in outpatient specialty care per 10,000 residents and per 10,000 inhabitants by domicile, for every county and the country, at the end of each quarter. Computed by Clar from CNAS's tables, Eurostat's resident population and INS's population by domicile.",
+    "ro": "Medicii de specialități clinice în contract din asistența ambulatorie de specialitate la 10.000 de rezidenți și la 10.000 de locuitori după domiciliu, pentru fiecare județ și pentru țară, la sfârșitul fiecărui trimestru. Calculat de Clar din tabelele CNAS, populația rezidentă Eurostat și populația după domiciliu INS."
   },
   "category": "health",
   "tags": [

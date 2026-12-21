@@ -1,6 +1,7 @@
-# Locatrix headers for Netlify / Cloudflare Pages (put this file in the root of the published folder, next to the root
-# index.html). Rules apply in order and a header set twice is joined, so the embed rule first drops the 'self' policy.
-# Compression is automatic on both hosts (br/gzip for text, never for .pmtiles). Range/206 is native.
+# Locatrix headers for Cloudflare Workers static assets and Netlify (put this file in the root of the published folder,
+# next to the root index.html). Rules apply in order and a header set twice is joined, so the embed rule first drops the
+# 'self' policy. Compression is automatic on both hosts (br/gzip for text, never for .pmtiles). Cloudflare does not
+# answer Range on static assets: tools/host/cloudflare/worker.mjs does.
 
 # Every page: framed only by the same site. Nothing is sent for X-Frame-Options (CSP is the one rule).
 /*

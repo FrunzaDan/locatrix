@@ -90,6 +90,8 @@ else
     npm test -- --watch=false
     # The browser-test selection (e2e/affected.mjs): node's own test runner, no package.
     node --test e2e/affected-tests.mjs
+    # The Cloudflare Worker's ranges and deep links (tools/host/cloudflare).
+    node --test "$ROOT_DIR/tools/host/cloudflare/worker-tests.mjs"
   )
 fi
 

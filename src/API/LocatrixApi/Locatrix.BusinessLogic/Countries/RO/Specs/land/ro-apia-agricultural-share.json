@@ -7,8 +7,8 @@
     "ro": "Terenul agricol din straturile APIA: pondere în suprafața localității"
   },
   "description": {
-    "en": "The area of APIA's reference parcels (physical blocks, 2025 and 2026) and of the parcels farmers declared to APIA (2025) as percentages of the area of every municipality (UAT), county and the country. Computed by Locatrix from the published datasets ro-apia-reference-blocks, ro-apia-declared-parcels and ro-uat-area.",
-    "ro": "Suprafața parcelelor de referință APIA (blocuri fizice, 2025 și 2026) și a parcelelor declarate de fermieri la APIA (2025) ca procente din suprafața fiecărei localități (UAT), a fiecărui județ și a țării. Calculat de Locatrix din seturile de date publicate ro-apia-reference-blocks, ro-apia-declared-parcels și ro-uat-area."
+    "en": "The area of APIA's reference parcels (physical blocks, 2025 and 2026) and of the parcels farmers declared to APIA (2025) as percentages of the area of every municipality (UAT), county and the country. Computed by Clar from the published datasets ro-apia-reference-blocks, ro-apia-declared-parcels and ro-uat-area.",
+    "ro": "Suprafața parcelelor de referință APIA (blocuri fizice, 2025 și 2026) și a parcelelor declarate de fermieri la APIA (2025) ca procente din suprafața fiecărei localități (UAT), a fiecărui județ și a țării. Calculat de Clar din seturile de date publicate ro-apia-reference-blocks, ro-apia-declared-parcels și ro-uat-area."
   },
   "category": "land",
   "tags": [

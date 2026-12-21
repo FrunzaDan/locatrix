@@ -7,8 +7,8 @@
     "ro": "Salariați care lucrează într-o localitate la o persoană ocupată rezidentă (2021)"
   },
   "description": {
-    "en": "The average number of employees counted where they work in 2021, divided by the employed residents counted by the 2021 census, for every municipality (UAT), county and the country. Above 1 a place has more employees working in it than employed people living in it (people commute in); well below 1 most working residents work elsewhere or are not employees. Computed by Locatrix from two published INS datasets.",
-    "ro": "Numărul mediu de salariați numărați acolo unde lucrează în 2021, împărțit la persoanele ocupate rezidente numărate la recensământul din 2021, pentru fiecare localitate (UAT), județ și pentru țară. Peste 1 o localitate are mai mulți salariați care lucrează în ea decât persoane ocupate care locuiesc în ea (oamenii fac naveta spre ea); mult sub 1 cei mai mulți rezidenți ocupați lucrează în altă parte sau nu sunt salariați. Calculat de Locatrix din două seturi de date INS publicate."
+    "en": "The average number of employees counted where they work in 2021, divided by the employed residents counted by the 2021 census, for every municipality (UAT), county and the country. Above 1 a place has more employees working in it than employed people living in it (people commute in); well below 1 most working residents work elsewhere or are not employees. Computed by Clar from two published INS datasets.",
+    "ro": "Numărul mediu de salariați numărați acolo unde lucrează în 2021, împărțit la persoanele ocupate rezidente numărate la recensământul din 2021, pentru fiecare localitate (UAT), județ și pentru țară. Peste 1 o localitate are mai mulți salariați care lucrează în ea decât persoane ocupate care locuiesc în ea (oamenii fac naveta spre ea); mult sub 1 cei mai mulți rezidenți ocupați lucrează în altă parte sau nu sunt salariați. Calculat de Clar din două seturi de date INS publicate."
   },
   "category": "labour",
   "tags": [
