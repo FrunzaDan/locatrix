@@ -5,14 +5,15 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { provideFakeData } from '../../testing/fake-data-source';
 import { FlaggedDataSource } from '../../testing/flagged-data';
+import { IndicatorLevels } from '../../testing/indicator-levels';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { EmbedMapComponent } from './embed-map.component';
 
-async function open(url: string) {
+async function open(url: string, source: LocatrixDataSource = new FlaggedDataSource()) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(),
-      { provide: LocatrixDataSource, useValue: new FlaggedDataSource() },
+      { provide: LocatrixDataSource, useValue: source },
       provideRouter(
         [{ path: 'embed/map', component: EmbedMapComponent }],
         withComponentInputBinding(),
@@ -75,5 +76,33 @@ describe('EmbedMapComponent', () => {
   it('says a values setting that is not offered', async () => {
     const { el } = await open(`/embed/map?${QUERY}&values=bogus`);
     expect(el.querySelector('.notice')?.textContent).toContain('values=bogus');
+  });
+
+  it('opens an indicator where it has values, fetching only those boundaries', async () => {
+    const source = new IndicatorLevels();
+    const { el, map } = await open('/embed/map?dataset=xx-mixed&indicator=regional', source);
+    expect([...map().values().keys()]).toEqual(['A1', 'A2']);
+    expect(source.boundariesAsked).toEqual(['nuts2']);
+    expect(el.querySelector('.notice')).toBeNull();
+  });
+
+  it('maps a dataset published by the finest level only', async () => {
+    const { el, map } = await open(
+      '/embed/map?dataset=xx-parish&indicator=mayor',
+      new IndicatorLevels(),
+    );
+    expect([...map().values().keys()]).toEqual(['X_1', 'X_2', 'X_3']);
+    expect(el.querySelector('.notice')).toBeNull();
+  });
+
+  it('keeps an empty level the address asks for and says where there are values', async () => {
+    const { el, map } = await open(
+      '/embed/map?dataset=xx-mixed&indicator=regional&level=nuts3&period=2024',
+      new IndicatorLevels(),
+    );
+    expect(map().values().size).toBe(0);
+    expect(el.querySelector('.notice')?.textContent?.trim()).toBe(
+      'Regional share has no values by province; it has values by area.',
+    );
   });
 });

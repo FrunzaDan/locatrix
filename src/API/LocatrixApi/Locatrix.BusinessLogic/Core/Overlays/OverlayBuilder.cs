@@ -73,8 +73,12 @@ public sealed record OverlayDraft(
 /// for a layer too large to hold as features (the flood zones, ADR-0017); null: cut from <paramref name="Features"/>.
 /// </param>
 /// <param name="FeatureCount">The source areas drawn in that archive, when the GeoJSON only holds an overview of them.</param>
+/// <param name="FilePeriod">
+/// The one period ("2025") <paramref name="Features"/> hold, and hold whole, when the layer is by period
+/// (<see cref="OverlayDraft.Time"/>) and its other periods are in the archive only (<see cref="OverlayInfo.FilePeriod"/>).
+/// </param>
 public sealed record OverlayBuildOutput(
-    OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features, byte[]? Archive = null, int? FeatureCount = null);
+    OverlayDraft Overlay, IReadOnlyList<OverlayFeature> Features, byte[]? Archive = null, int? FeatureCount = null, string? FilePeriod = null);
 
 /// <summary>
 /// Thrown by an overlay builder that has nothing to build for its country (its pack lacks a member the layer needs): the

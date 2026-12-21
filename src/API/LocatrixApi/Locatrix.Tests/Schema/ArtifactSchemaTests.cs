@@ -45,11 +45,11 @@ public class ArtifactSchemaTests
     }
 
     [Theory]
-    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3,45.4]}}""", null)]
-    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3]}}""", "/bounds/RO_1017 has 3 items")]
-    [InlineData("""{"schemaVersion":4,"level":"county","bounds":{}}""", "/level is \"county\", expected one of")]
-    [InlineData("""{"schemaVersion":4,"level":"lau"}""", "/ lacks the required member 'bounds'")]
-    [InlineData("""{"schemaVersion":4,"level":"lau","bounds":{},"extra":1}""", "/extra is not a declared member")]
+    [InlineData("""{"schemaVersion":5,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3,45.4]}}""", null)]
+    [InlineData("""{"schemaVersion":5,"level":"lau","bounds":{"RO_1017":[23.1,45.2,23.3]}}""", "/bounds/RO_1017 has 3 items")]
+    [InlineData("""{"schemaVersion":5,"level":"county","bounds":{}}""", "/level is \"county\", expected one of")]
+    [InlineData("""{"schemaVersion":5,"level":"lau"}""", "/ lacks the required member 'bounds'")]
+    [InlineData("""{"schemaVersion":5,"level":"lau","bounds":{},"extra":1}""", "/extra is not a declared member")]
     [InlineData("""{"level":"lau","bounds":{}}""", "/ lacks the required member 'schemaVersion'")]
     [InlineData("""{"schemaVersion":3,"level":"lau","bounds":{}}""", "/schemaVersion")]
     public void Validator_reports_each_rule_with_its_pointer(string json, string? error)
@@ -70,19 +70,22 @@ public class ArtifactSchemaTests
     }
 
     [Theory]
-    [InlineData("""["population","RO111","2024",555957]""", true)]
-    [InlineData("""["population","RO111","2024-Q2",1.5,null]""", true)]
-    [InlineData("""["population","RO111","2024-06",1,"p"]""", true)]
-    [InlineData("""["population","RO111","2025-2026",1]""", true)]
-    [InlineData("""["population","RO111","2024",null]""", false)]
-    [InlineData("""["population","RO111","24",1]""", false)]
-    [InlineData("""["population","RO111","2024",1,"p","x"]""", false)]
-    [InlineData("""["population","RO111","2024"]""", false)]
-    public void Observation_rows_are_tuples_of_the_columns(string row, bool valid)
+    [InlineData("""{"indicator":0,"period":0,"values":[555957]}""", "2024", true)]
+    [InlineData("""{"indicator":0,"period":0,"values":[1.5,null],"flags":[0,null]}""", "2024-Q2", true)]
+    [InlineData("""{"indicator":0,"period":0,"places":[0],"values":[1],"flags":0}""", "2024-06", true)]
+    [InlineData("""{"indicator":0,"period":0,"values":[1]}""", "2025-2026", true)]
+    [InlineData("""{"indicator":0,"period":0,"values":["1"]}""", "2024", false)]
+    [InlineData("""{"indicator":0,"period":0,"values":[1]}""", "24", false)]
+    [InlineData("""{"indicator":0,"period":0,"values":[1],"flags":"p"}""", "2024", false)]
+    [InlineData("""{"indicator":0,"period":0,"places":[-1],"values":[1]}""", "2024", false)]
+    [InlineData("""{"indicator":"population","period":0,"values":[1]}""", "2024", false)]
+    [InlineData("""{"indicator":0,"period":0,"values":[1],"x":1}""", "2024", false)]
+    [InlineData("""{"indicator":0,"period":0}""", "2024", false)]
+    public void Observation_series_point_into_the_files_lists(string series, string period, bool valid)
     {
         using var schema = JsonDocument.Parse(ArtifactSchemas.Build().Single(s => s.FileName == ArtifactSchemas.ObservationsYear).Text);
         using var instance = JsonDocument.Parse(
-            $$"""{"schemaVersion":4,"datasetId":"x","year":"2024","attribution":"a","sources":[],"contents":[],"disclaimer":"d","columns":["indicator","geo","period","value","flag"],"rows":[{{row}}]}""");
+            $$"""{"schemaVersion":5,"datasetId":"x","year":"2024","attribution":"a","sources":[],"contents":[],"disclaimer":"d","indicators":["population"],"places":["RO111"],"periods":["{{period}}"],"flags":["p"],"series":[{{series}}]}""");
 
         var errors = new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement);
 

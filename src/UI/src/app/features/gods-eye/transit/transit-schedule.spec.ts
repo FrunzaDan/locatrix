@@ -1,4 +1,4 @@
-import type { TransitFeedArtifact } from '../../../interfaces/transit';
+import type { TransitFeed } from '../../../interfaces/transit';
 import { TEST_TRANSIT_FEED } from '../../../testing/test-transit';
 import {
   prepareFeed,
@@ -76,11 +76,11 @@ describe('transit schedule', () => {
   });
 
   it("finds the previous date's trips still running past midnight on its own service date", () => {
-    const night: TransitFeedArtifact = {
+    const night: TransitFeed = {
       ...TEST_TRANSIT_FEED,
       services: [TEST_TRANSIT_FEED.services[1]],
       // Leaves Market 23:50, reaches Station 00:10 the next day.
-      trips: [{ route: 0, service: 0, stops: [0, 1], times: [85800, 87000] }],
+      trips: [{ route: 0, service: 0, stops: [0, 1], start: 85800, offsets: [0, 1200] }],
     };
     const prepared = prepareFeed(night);
     // Friday 2027-01-08 00:00 → the Thursday's trip, halfway.
@@ -97,9 +97,12 @@ describe('transit schedule', () => {
   });
 
   it('indexes every trip in each quarter of an hour it is under way, and never a trip with one stop', () => {
-    const feed: TransitFeedArtifact = {
+    const feed: TransitFeed = {
       ...TEST_TRANSIT_FEED,
-      trips: [...TEST_TRANSIT_FEED.trips, { route: 0, service: 0, stops: [0], times: [29000] }],
+      trips: [
+        ...TEST_TRANSIT_FEED.trips,
+        { route: 0, service: 0, stops: [0], start: 29000, offsets: [0] },
+      ],
     };
     const prepared = prepareFeed(feed);
     const slot = (t: number) => {
@@ -140,7 +143,7 @@ describe('transit schedule', () => {
 });
 
 /** `trips` trips of 30 stops 2 minutes apart, starting evenly from 05:00 to 23:00, every day, over a 40×40 grid of stops. */
-function syntheticFeed(trips: number): TransitFeedArtifact {
+function syntheticFeed(trips: number): TransitFeed {
   const stops = Array.from({ length: 1600 }, (_, i) => ({
     name: `S${i}`,
     longitude: 21 + (i % 40) * 0.005,
@@ -156,7 +159,8 @@ function syntheticFeed(trips: number): TransitFeedArtifact {
         route: i % 2,
         service: 0,
         stops: Array.from({ length: 30 }, (_, k) => (i * 7 + k) % 1600),
-        times: Array.from({ length: 30 }, (_, k) => start + k * 120),
+        start,
+        offsets: Array.from({ length: 30 }, (_, k) => k * 120),
       };
     }),
   };

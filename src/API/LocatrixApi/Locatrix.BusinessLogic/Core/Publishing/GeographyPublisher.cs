@@ -9,13 +9,19 @@ using Locatrix.Domain.Geography;
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
 /// <summary>
-/// Publishes a country's geography: <c>geo/&lt;CC&gt;/entities.json</c>, each boundary level's GeoJSON with its credits
+/// Publishes a country's geography: <c>geo/&lt;CC&gt;/entities.json</c>, its places' codes (<c>codes.json</c>), each boundary level's GeoJSON with its credits
 /// (ADR-0025 amendment), and the level's vector tiles and bounds file (ADR-0016, 2026-12-02 amendment).
 /// </summary>
 /// <param name="sources">The source registry, for the credits.</param>
 public sealed class GeographyPublisher(IArtifactStore store, IReadOnlyList<SourceInfo> sources)
 {
-    /// <summary>Writes <c>geo/&lt;CC&gt;/entities.json</c>, its credits after the ids (ADR-0025 amendment).</summary>
+    /// <summary>The path of a country's place codes.</summary>
+    public static string CodesPathOf(string countryCode) => $"geo/{countryCode}/codes.json";
+
+    /// <summary>
+    /// Writes <c>geo/&lt;CC&gt;/entities.json</c> and the places' codes next to it, their credits after the ids (ADR-0025
+    /// amendment). The codes first, so an <c>entities.json</c> without them never stands alone.
+    /// </summary>
     /// <param name="issues">Gets a warning for a register source the registry does not have.</param>
     public void PublishEntities(GeographyReference geography, IssueLog issues)
     {
@@ -24,7 +30,12 @@ public sealed class GeographyPublisher(IArtifactStore store, IReadOnlyList<Sourc
         var artifact = new GeographyArtifact(
             ContractVersion.Current, geography.CountryCode, geography.Edition, geography.SourceUrl,
             credits.Attribution, credits.Licence, credits.Sources, credits.Contents, credits.Disclaimer,
-            geography.Entities);
+            [.. geography.Entities.Select(GeoPlace.Of)]);
+        var codes = new GeoCodesArtifact(
+            ContractVersion.Current, geography.CountryCode, geography.Edition, geography.SourceUrl,
+            credits.Attribution, credits.Licence, credits.Sources, credits.Contents, credits.Disclaimer,
+            [.. geography.Entities.Select(e => new PlaceCodes(e.Id, e.Codes))]);
+        store.Write(CodesPathOf(geography.CountryCode), JsonSerializer.SerializeToUtf8Bytes(codes, PublishedJson.Compact));
         store.Write(Path.Combine("geo", geography.CountryCode, "entities.json"), JsonSerializer.SerializeToUtf8Bytes(artifact, PublishedJson.Compact));
     }
 

@@ -97,10 +97,13 @@ public sealed class PipelineRunner(
         var requested = options.OnlyIds;
         if (options.Changed != ChangedMode.Off)
         {
-            var candidates = all.Where(s => s.Phase is PipelinePhase.Datasets or PipelinePhase.Overlays).Select(s => s.Id).Where(options.Includes);
+            var candidates = all.Where(s => s.ChecksSources).Select(s => s.Id).Where(options.Includes);
             var rare = builders.Where(b => b is IRareStep).Select(b => b.DatasetId)
                 .Concat(overlayBuilders.Where(b => b is IRareStep).Select(b => b.OverlayId)).ToHashSet(StringComparer.Ordinal);
             freshness = await new SourceFreshness(remote).CheckAsync(candidates, previousReport, options.Changed, buildTime, ct, rare);
+            // Steps that read sources nothing can date politely are named with the command that refreshes them, never skipped silently.
+            freshness = freshness.WithNotChecked(
+                all.Where(s => s.NotChecked is not null && options.Includes(s.Id)).Select(s => (s.Id, s.NotChecked!)), buildTime);
             // The sources cannot see code: a step whose code changed runs too, as a plain build would run it (2026-12-14).
             codeChanged = CodeChanges.Find(previousReport, all.Select(s => (s.Id, s.CodeHash)), options.Includes, options.KeepIds, StepCode.NameOf);
             freshness = freshness.WithCodeChanges(codeChanged);
@@ -129,7 +132,8 @@ public sealed class PipelineRunner(
             var unchanged = previousReport.Steps.Select(s => StepExecutor.WithFreshness(s, freshness)).ToList();
             await StepExecutor.CheckValidityAsync(unchanged, ValidityChecked(), raw, logger, buildTime, CachedGeographies(packs, ct), ct);
             publisher.PublishReport(new BuildReport(ContractVersion.Current, buildTime, unchanged) { Run = run });
-            logger.LogInformation("No source changed: nothing was built.");
+            logger.LogInformation("No checked source changed: nothing was built.{NotChecked}",
+                freshness.NotChecked.Count == 0 ? "" : $" Not checked: {string.Join(", ", freshness.NotChecked.Order(StringComparer.Ordinal))} (see above).");
             return StepExecutor.Failed(unchanged).Count == 0 ? 0 : 1;
         }
 

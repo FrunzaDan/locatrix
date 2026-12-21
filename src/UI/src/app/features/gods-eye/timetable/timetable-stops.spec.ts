@@ -2,7 +2,7 @@ import { TimetableStopsArtifact } from '../../../interfaces/timetable-stops';
 import { offersDepartures, railStationsIn } from './timetable-stops';
 
 const INDEX: TimetableStopsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261214-0123abcd',
   countryCode: 'XX',
   levels: [

@@ -22,7 +22,7 @@ public sealed record ArtifactSchema(string FileName, string Text);
 /// The JSON Schemas (draft 2020-12) of every published artifact kind (ADR-0033), committed in <c>schema/</c> at the
 /// repository root and rewritten by <c>locatrix schema</c>. The records' shapes come from <c>Locatrix.Domain</c> through
 /// <see cref="SchemaBuilder"/>; this class adds what the records cannot say (value lists from the domain's constants,
-/// patterns, fixed lengths) and writes by hand the parts the publisher writes by hand: observation rows as arrays, the
+/// patterns, fixed lengths) and writes by hand the parts the publisher writes by hand: the observation series, the
 /// credits as top-level members (<c>Publishing/PublishedCredits</c>), the GeoJSON and the bounds files.
 /// </summary>
 public static partial class ArtifactSchemas
@@ -45,7 +45,6 @@ public static partial class ArtifactSchemas
     public const string BuildReportFile = "build-report.schema.json";
     public const string BuildInputsFile = "build-inputs.schema.json";
     public const string BuildStepIssuesFile = "build-report-issues.schema.json";
-    public const string Place = "place.schema.json";
     public const string Changelog = "changelog.schema.json";
     public const string Checks = "checks.schema.json";
     public const string LinksFile = "links.schema.json";
@@ -53,6 +52,8 @@ public static partial class ArtifactSchemas
     public const string ClustersFile = "clusters.schema.json";
     public const string StandoutsFile = "standouts.schema.json";
     public const string RelationsFile = "relations.schema.json";
+    public const string RelationsContextFile = "relations-context.schema.json";
+    public const string RelationsEarlierSchemaFile = "relations-earlier.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
     public const string TransitIndexFile = "transit-index.schema.json";
@@ -75,7 +76,7 @@ public static partial class ArtifactSchemas
     public static IReadOnlyList<ArtifactSchema> Build()
     {
         var docs = DocComments.For(typeof(PublishedCatalog).Assembly);
-        return WithGapsDocuments(docs,
+        return WithPlaceDocuments(docs, WithGapsDocuments(docs,
         [
             Document(Catalog, "Locatrix catalog (catalog.json)",
                 "The core catalog: every country, source, dataset and overlay the build published (ADR-0009; ARCHITECTURE_AND_DESIGN.md §6), without the details and the translations (ADR-0044: catalog-details.json, catalog-texts/). Written compact, nulls included.",
@@ -99,13 +100,13 @@ public static partial class ArtifactSchemas
                 "A boundary level as an RFC 7946 FeatureCollection with its credits as foreign members: one feature per place with its canonical id and name (ADR-0025 amendment).",
                 omitsNull: true, docs, BoundaryCollection),
             Document(Observations, "Locatrix observations (datasets/<id>/observations.json, one file)",
-                "A dataset's values as rows of a fixed column order, after its credits (ADR-0009, ADR-0025 2026-12-04 amendment).",
+                "A dataset's values, after its credits: the indicator, place, period and flag ids once, then one series of values per indicator and period (ADR-0009, 2026-12-21 amendment; ADR-0025).",
                 omitsNull: true, docs, ObservationsFile),
             Document(ObservationsManifest, "Locatrix observations manifest (datasets/<id>/observations.json, per year)",
-                "A dataset larger than 5 MiB: the list of its yearly files, with each indicator's periods per level (ADR-0009, 2026-12-03 amendments).",
+                "A dataset whose one file would be larger than 96 KiB: the list of its yearly files, with each indicator's periods per level (ADR-0009, 2026-12-03 amendments).",
                 omitsNull: true, docs, Manifest),
             Document(ObservationsYear, "Locatrix observations of one year (datasets/<id>/years/<yyyy>.json)",
-                "One year of a dataset published per year: the rows of that year, without the dataset's version (ADR-0009, 2026-12-03 amendment).",
+                "One year of a dataset published per year: the values of that year, without the dataset's version (ADR-0009, 2026-12-03 amendment).",
                 omitsNull: true, docs, YearPart),
             Document(ItemsFile, "Locatrix records behind counts (datasets/<id>/items.json)",
                 "The records a dataset's counts are made of (ADR-0083): per indicator, place and period, each record's name as the source writes it (never a person's), a few fields, a link and a weight; each list's weights add up to the published value. After the credits.",
@@ -122,9 +123,6 @@ public static partial class ArtifactSchemas
             Document(BuildInputsFile, "Locatrix build inputs (build-inputs.json)",
                 "The build report's sidecar: each step's source files, for its fingerprint (ADR-0038, 2026-12-04 amendment). Not read by the web app. Written indented, nulls included.",
                 omitsNull: false, docs, b => b.Ref(typeof(BuildInputs))),
-            Document(Place, "Locatrix place (places/<CC>/<level>/<id>.json)",
-                "Everything the published datasets say about one place: each indicator's series and its latest rank, after the credits (ADR-0037). Nulls left out except in value lists and the latest value's fields.",
-                omitsNull: true, docs, b => b.Ref(typeof(PlaceArtifact))),
             Document(Changelog, "Locatrix changelog (changelog.json)",
                 "Every dataset and overlay added, changed (a new version) or removed, build by build, newest first (ADR-0034, 2026-12-04 amendment). Written indented, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ChangelogArtifact))),
@@ -146,6 +144,12 @@ public static partial class ArtifactSchemas
             Document(RelationsFile, "Locatrix relations (relations/<CC>/<level>.json)",
                 "The latest values of every indicator the links step tests at a level, one list per indicator over one list of places, with the places' parents, population, register-to-census ratio and the controls (size, wealth, age), so the browser can set any indicator against every other and weigh a pattern's evidence (ADR-0090, ADR-0091). Published values only; never a finding. Nulls left out where marked.",
                 omitsNull: true, docs, b => b.Ref(typeof(RelationsArtifact))),
+            Document(RelationsContextFile, "Locatrix relations context (relations/<CC>/<level>.context.json)",
+                "The part of a level's relations file the evidence of one chosen pair needs (ADR-0091): the places with their parents, population and register-to-census ratio, the controls with their values, and every tested indicator's families, inputs and per-inhabitant flag without its values, with the file of its earlier period. Published values only; never a finding. Nulls left out where marked.",
+                omitsNull: true, docs, b => b.Ref(typeof(RelationsContextArtifact))),
+            Document(RelationsEarlierSchemaFile, "Locatrix relations, one indicator's earlier values (relations/<CC>/<level>/<datasetId>.<indicatorId>.json)",
+                "One indicator's published values at its earlier period, in the order of the places of the level's context file, for the check whether a pattern held earlier (ADR-0091). Nulls left out where marked.",
+                omitsNull: true, docs, b => b.Ref(typeof(RelationsEarlierArtifact))),
             Document(RepresentationFile, "Locatrix representation (representation/<CC>.json)",
                 "The members of a country's chamber of deputies per legislature and constituency, as the chamber publishes them, with its official counters and credit (ADR-0048). No personal details beyond name and party. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(RepresentationArtifact))),
@@ -156,7 +160,7 @@ public static partial class ArtifactSchemas
                 "A country's city transit feeds whose scheduled trips are published, one file each, with their extent, validity and credits (ADR-0074). Scheduled, never live. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TransitIndexArtifact))),
             Document(TransitFeedFile, "Locatrix city transit feed (transit/<CC>/<feed>.json)",
-                "One city's scheduled trips from its static GTFS feed: routes, stops with positions, service calendars and trips with timed stops by index (ADR-0074). Scheduled, never live. Written compact, nulls left out.",
+                "One city's scheduled trips from its static GTFS feed: routes, stops with positions, service calendars, and trips as [pattern, profile, service, start] over the patterns (route, headsign, stops) and profiles (seconds from each stop to the next) they share, all by index (ADR-0074). Scheduled, never live. Written compact, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TransitFeedArtifact))),
             Document(TimetableStopsFile, "Locatrix timetable stops (timetable-stops/<CC>.json)",
                 "Which places of every level hold a stop of the published rail timetable or city transit feeds, with the stops counted per kind; read from the published timetable files, a place above counting the stops of the places below it. Places without a stop are not listed. Nulls left out.",
@@ -170,7 +174,7 @@ public static partial class ArtifactSchemas
             Document(ContentExamplesFile, "Locatrix example questions (content/<CC>.examples.<language>.json)",
                 "A country's example questions of Analytics (correlation, Groups and Gaps tabs) in one language, texts as plain strings (ADR-0065), from Countries/<CC>/Content/correlations.json, groups.json and gaps.json (the optional gaps member, ADR-0070: absent means none); every id checked against the build's catalog, an entry with an unknown one left out and reported (ADR-0063). They ask and point, never state a result. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ContentExamplesArtifact))),
-        ]);
+        ]));
     }
 
     private static ArtifactSchema Document(
@@ -190,14 +194,13 @@ public static partial class ArtifactSchemas
     }
 
     // What the records' types do not say. Keyed by the CLR record type and property name.
-    private static readonly Dictionary<(Type Type, string Property), Func<SchemaBuilder, JsonNode, JsonNode>> Rules = WithGapsRules(new()
+    private static readonly Dictionary<(Type Type, string Property), Func<SchemaBuilder, JsonNode, JsonNode>> Rules = WithPlaceRules(WithGapsRules(new()
     {
         [(typeof(PublishedCatalog), nameof(PublishedCatalog.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(CatalogDetails), nameof(CatalogDetails.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(CatalogTexts), nameof(CatalogTexts.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(CatalogDescriptions), nameof(CatalogDescriptions.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(GeographyArtifact), nameof(GeographyArtifact.SchemaVersion))] = Value(SchemaVersion),
-        [(typeof(PlaceArtifact), nameof(PlaceArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(BuildReport), nameof(BuildReport.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(BuildInputs), nameof(BuildInputs.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(BuildStepIssues), nameof(BuildStepIssues.SchemaVersion))] = Value(SchemaVersion),
@@ -216,6 +219,13 @@ public static partial class ArtifactSchemas
         [(typeof(RelationsArtifact), nameof(RelationsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(RelationsArtifact), nameof(RelationsArtifact.Level))] = Value(GeoLevel),
         [(typeof(RelationIndicator), nameof(RelationIndicator.Period))] = Value(Period),
+        [(typeof(RelationsContextArtifact), nameof(RelationsContextArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(RelationsContextArtifact), nameof(RelationsContextArtifact.Level))] = Value(GeoLevel),
+        [(typeof(RelationsContextIndicator), nameof(RelationsContextIndicator.Period))] = Value(Period),
+        [(typeof(RelationsEarlierFile), nameof(RelationsEarlierFile.Period))] = Value(Period),
+        [(typeof(RelationsEarlierArtifact), nameof(RelationsEarlierArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(RelationsEarlierArtifact), nameof(RelationsEarlierArtifact.Level))] = Value(GeoLevel),
+        [(typeof(RelationsEarlierArtifact), nameof(RelationsEarlierArtifact.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
@@ -234,14 +244,6 @@ public static partial class ArtifactSchemas
         [(typeof(CountryInfo), nameof(CountryInfo.BoundarySources))] = Keys(GeoLevel),
         [(typeof(CountryInfo), nameof(CountryInfo.BoundaryTiles))] = Keys(GeoLevel),
         [(typeof(CountryInfo), nameof(CountryInfo.Bbox))] = Value(Bbox),
-        [(typeof(PlaceFiles), nameof(PlaceFiles.Levels))] = Items(GeoLevel),
-        [(typeof(PlaceArtifact), nameof(PlaceArtifact.Level))] = Value(GeoLevel),
-        [(typeof(PlaceArtifact), nameof(PlaceArtifact.Version))] = Value(Version),
-        [(typeof(PlaceDataset), nameof(PlaceDataset.Version))] = Value(Version),
-        [(typeof(PlaceDataset), nameof(PlaceDataset.Periods))] = Items(Period),
-        [(typeof(PlaceLatest), nameof(PlaceLatest.Period))] = Value(Period),
-        [(typeof(PlaceIndicator), nameof(PlaceIndicator.Flags))] = (_, s) => { s["items"] = new JsonObject { ["type"] = new JsonArray("string", "null") }; return s; },
-        [(typeof(PopulationBand), nameof(PopulationBand.Period))] = Value(Period),
         [(typeof(DatasetInfo), nameof(DatasetInfo.GeoLevels))] = Items(GeoLevel),
         [(typeof(DatasetInfo), nameof(DatasetInfo.TemporalResolution))] = Value(b => b.EnumRef(nameof(TemporalResolution), typeof(TemporalResolution))),
         [(typeof(DatasetInfo), nameof(DatasetInfo.Periods))] = Items(Period),
@@ -286,12 +288,7 @@ public static partial class ArtifactSchemas
         [(typeof(OverlayStyle), nameof(OverlayStyle.Hue))] = Value(b => b.EnumRef(nameof(OverlayHue), typeof(OverlayHue))),
         [(typeof(OverlayStyle), nameof(OverlayStyle.SizeDomain))] = (_, s) => { s["minItems"] = 2; s["maxItems"] = 2; return s; },
         [(typeof(OverlayCategory), nameof(OverlayCategory.Severity))] = (_, s) => { s["minimum"] = 1; s["maximum"] = 3; return s; },
-        [(typeof(CreditContent), nameof(CreditContent.Type))] = Value(b => b.Ref("CreditContentType", () => new JsonObject
-        {
-            ["description"] = "What a credits entry is: the web app's `CreditPart.kind` (`dataset`, `overlay`, `boundaries` with the level as id), or `geography` (`entities.json`, the country code as id).",
-            ["enum"] = new JsonArray("dataset", "overlay", "boundaries", "geography"),
-        })),
-        [(typeof(GeoEntity), nameof(GeoEntity.Level))] = Value(GeoLevel),
+        [(typeof(CreditContent), nameof(CreditContent.Type))] = Value(CreditContentType),
         [(typeof(ObservationPart), nameof(ObservationPart.Year))] = Value(Year),
         [(typeof(ObservationPart), nameof(ObservationPart.Hash))] = Value(b => b.Ref("Hash", () => new JsonObject
         {
@@ -321,6 +318,16 @@ public static partial class ArtifactSchemas
         [(typeof(SearchIndexFeature), nameof(SearchIndexFeature.Position))] = (_, s) => { s["minItems"] = 2; s["maxItems"] = 2; return s; },
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ValidFrom))] = Value(CalendarDate),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ValidTo))] = Value(CalendarDate),
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.Profiles))] = (_, s) => { s["items"]!["items"]!["minimum"] = 0; return s; },
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.Trips))] = (_, s) =>
+        {
+            var trip = s["items"]!;
+            trip["minItems"] = 4;
+            trip["maxItems"] = 4;
+            trip["items"]!["minimum"] = 0;
+            return s;
+        },
+        [(typeof(TransitPattern), nameof(TransitPattern.Stops))] = (_, s) => { s["minItems"] = 2; return s; },
         [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidFrom))] = Value(CalendarDate),
         [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidTo))] = Value(CalendarDate),
         [(typeof(TimetableCalendar), nameof(TimetableCalendar.From))] = Value(CalendarDate),
@@ -328,7 +335,7 @@ public static partial class ArtifactSchemas
         [(typeof(Legislature), nameof(Legislature.Id))] = Value(Year),
         [(typeof(Legislature), nameof(Legislature.Start))] = Value(Year),
         [(typeof(Legislature), nameof(Legislature.End))] = Value(Year),
-    });
+    }));
 
     private static Func<SchemaBuilder, JsonNode, JsonNode> Value(Func<SchemaBuilder, JsonObject> definition) =>
         (b, s) => SchemaBuilder.IsNullable(s) ? SchemaBuilder.OrNull(definition(b)) : definition(b);
@@ -354,6 +361,12 @@ public static partial class ArtifactSchemas
     {
         ["description"] = "A CLDR plural category (https://cldr.unicode.org/index/cldr-spec/plural-rules).",
         ["enum"] = new JsonArray("zero", "one", "two", "few", "many", "other"),
+    });
+
+    private static JsonObject CreditContentType(SchemaBuilder b) => b.Ref(nameof(CreditContentType), () => new JsonObject
+    {
+        ["description"] = "What a credits entry is: the web app's `CreditPart.kind` (`dataset`, `overlay`, `boundaries` with the level as id), or `geography` (`entities.json`, the country code as id).",
+        ["enum"] = new JsonArray("dataset", "overlay", "boundaries", "geography"),
     });
 
     private static JsonObject Version(SchemaBuilder b) => b.Ref(nameof(Version), () => new JsonObject
@@ -403,90 +416,6 @@ public static partial class ArtifactSchemas
             ["type"] = "object",
             ["additionalProperties"] = Bbox(b),
         }, true)));
-
-    // Observation files: leading members, the credits (ArtifactCredits as top-level members), then the data.
-
-    private static JsonObject ObservationsFile(SchemaBuilder b) => b.Ref(nameof(ObservationsFile), () => WithCredits(b,
-        "A dataset's observations in one file.",
-        [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("version", Version(b), true)],
-        [("columns", Columns(b), true), ("rows", Rows(b), true)]));
-
-    private static JsonObject Manifest(SchemaBuilder b) => b.Ref(nameof(ObservationsManifest), () => WithCredits(b,
-        "The observations file of a dataset published per year: no rows, the list of its yearly files instead.",
-        [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("version", Version(b), true)],
-        [
-            ("columns", Columns(b), true),
-            ("parts", new JsonObject { ["type"] = "array", ["items"] = b.Ref(typeof(ObservationPart)) }, true),
-            ("coverage", new JsonObject
-            {
-                ["description"] = "Indicator id → level → the sorted periods with at least one value, so a view loads only the years it shows.",
-                ["type"] = "object",
-                ["additionalProperties"] = new JsonObject
-                {
-                    ["type"] = "object",
-                    ["propertyNames"] = GeoLevel(b),
-                    ["additionalProperties"] = new JsonObject { ["type"] = "array", ["items"] = Period(b) },
-                },
-            }, true),
-            ("earlier", new JsonObject
-            {
-                ["description"] = "Indicator id → year → the sorted ids of the places whose last row is in that year, before the indicator's last year. Indicators with none are left out.",
-                ["type"] = "object",
-                ["additionalProperties"] = new JsonObject
-                {
-                    ["type"] = "object",
-                    ["propertyNames"] = Year(b),
-                    ["additionalProperties"] = new JsonObject { ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" } },
-                },
-            }, true),
-        ]));
-
-    private static JsonObject YearPart(SchemaBuilder b) => b.Ref("ObservationsYearPart", () => WithCredits(b,
-        "One year's rows of a dataset published per year; every period starts with `year`.",
-        [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("year", Year(b), true)],
-        [("columns", Columns(b), true), ("rows", Rows(b), true)]));
-
-    private static JsonObject ItemsDocument(SchemaBuilder b) => b.Ref("ItemsArtifact", () => WithCredits(b,
-        "A dataset's records behind its counts.",
-        [("schemaVersion", SchemaVersion(b), true), ("datasetId", DatasetId(), true), ("version", Version(b), true)],
-        [("entries", new JsonObject { ["type"] = "array", ["items"] = b.Ref(typeof(ItemEntry)) }, true)]));
-
-    private static JsonObject DatasetId() => new() { ["description"] = "The dataset's id in the catalog.", ["type"] = "string" };
-
-    private static JsonObject Columns(SchemaBuilder b) => b.Ref("ObservationColumns", () =>
-    {
-        JsonObject Tuple(params string[] names) => new()
-        {
-            ["type"] = "array",
-            ["prefixItems"] = new JsonArray([.. names.Select(n => (JsonNode?)new JsonObject { ["const"] = n })]),
-            ["items"] = false,
-            ["minItems"] = names.Length,
-        };
-
-        return new JsonObject
-        {
-            ["description"] = "The row layout. The fifth column, `flag`, is written only when some value carries a source status flag (ADR-0009, 2026-12-02 amendment).",
-            ["anyOf"] = new JsonArray(Tuple("indicator", "geo", "period", "value"), Tuple("indicator", "geo", "period", "value", "flag")),
-        };
-    });
-
-    private static JsonObject Rows(SchemaBuilder b) => new()
-    {
-        ["type"] = "array",
-        ["items"] = b.Ref("ObservationRow", () => new JsonObject
-        {
-            ["description"] = "One value, in the order of `columns`: indicator id, place id, period, value and, with a `flag` column, the source's status code or null.",
-            ["type"] = "array",
-            ["prefixItems"] = new JsonArray(
-                new JsonObject { ["type"] = "string" },
-                new JsonObject { ["type"] = "string" },
-                Period(b),
-                new JsonObject { ["type"] = "number" },
-                new JsonObject { ["type"] = new JsonArray("string", "null") }),
-            ["items"] = false,
-            ["minItems"] = 4,
-        }),
-    };
 
     /// <summary>An object of the leading members, the credits' members (as <c>PublishedCredits.WriteMembers</c> writes them) and the data.</summary>
     private static JsonObject WithCredits(

@@ -110,9 +110,7 @@ export class GodsEyeEventsComponent {
   /** Dated layers on, drawn from tiles: not listed. */
   protected readonly tiled = computed(() => tiledDated(this.datedOverlays()));
   protected readonly anyLive = computed(() => this.live.service.views().length > 0);
-  protected readonly anyDated = computed(() =>
-    this.datedOverlays().some((o) => o.info.tiles === undefined),
-  );
+  protected readonly anyDated = computed(() => this.datedOverlays().some((o) => !o.fromTiles));
 
   /** The sources of the layers that have rows listed, one chip each. */
   protected readonly layerSources = computed(() => {

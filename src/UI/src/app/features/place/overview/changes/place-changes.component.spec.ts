@@ -13,7 +13,6 @@ const NORTH: GeoEntity = {
   name: 'North',
   level: 'nuts3',
   parentId: 'XX',
-  codes: [],
 };
 
 function row(

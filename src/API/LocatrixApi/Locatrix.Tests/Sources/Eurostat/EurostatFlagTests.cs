@@ -86,7 +86,7 @@ public sealed class EurostatFlagTests : IDisposable
     }
 
     [Fact]
-    public async Task Publisher_writes_a_flag_column_and_the_flags_with_labels_and_counts_in_the_catalog()
+    public async Task Publisher_writes_the_flags_beside_the_values_and_with_labels_and_counts_in_the_catalog()
     {
         var issues = new IssueLog();
         var context = new BuildContext(new SampleRawStore(GdpSample, _rawDirectory), TestGeography.Create(), issues);
@@ -98,10 +98,10 @@ public sealed class EurostatFlagTests : IDisposable
         Assert.Equal([new ObservationFlag("b", "break in time series", 3, SeriesBreak: true), new ObservationFlag("p", "provisional", 8)], entry.Flags);
         Assert.Equal(DatasetStatus.Published, entry.Status);
         using var doc = JsonDocument.Parse(store.Files[entry.ObservationsPath]);
-        Assert.Equal(["indicator", "geo", "period", "value", "flag"], doc.RootElement.GetProperty("columns").EnumerateArray().Select(c => c.GetString()));
-        Assert.Contains("[\"gdp_total\",\"RO\",\"2023\",321577.9,null]", Encoding.UTF8.GetString(store.Files[entry.ObservationsPath]), StringComparison.Ordinal);
+        Assert.Equal(["b", "p"], doc.RootElement.GetProperty("flags").EnumerateArray().Select(c => c.GetString()));
+        Assert.Contains(new Observation("gdp_total", "RO", "2023", 321577.9), new ArtifactPublisher(store).ReadObservations(entry));
         Assert.Equal(output.Observations.OrderBy(o => o.IndicatorId + o.GeoId + o.Period, StringComparer.Ordinal),
-            ArtifactPublisher.ParseObservations(doc.RootElement).OrderBy(o => o.IndicatorId + o.GeoId + o.Period, StringComparer.Ordinal));
+            new ArtifactPublisher(store).ReadObservations(entry).OrderBy(o => o.IndicatorId + o.GeoId + o.Period, StringComparer.Ordinal));
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class EurostatFlagTests : IDisposable
     }
 
     [Fact]
-    public void A_dataset_without_flags_keeps_four_columns_and_older_artifacts_still_load()
+    public void A_dataset_without_flags_lists_none_and_older_artifacts_still_load()
     {
         var store = new MemoryArtifactStore();
         var draft = new DatasetDraft("test", "Test", "", Categories.Demographics, [], [], TemporalResolution.Annual, "Annual",
@@ -154,11 +154,16 @@ public sealed class EurostatFlagTests : IDisposable
         var entry = new ArtifactPublisher(store).PublishDataset(new DatasetResult("test", output, new IssueLog()), TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
 
         Assert.Null(entry.Flags);
-        Assert.Contains("\"columns\":[\"indicator\",\"geo\",\"period\",\"value\"],\"rows\":[[\"population\",\"RO\",\"2024\",19.5]]",
+        Assert.EndsWith("""
+            "indicators":["population"],"places":["RO"],"periods":["2024"],"series":[{"indicator":0,"period":0,"values":[19.5]}]}
+            """,
             Encoding.UTF8.GetString(store.Files[entry.ObservationsPath]), StringComparison.Ordinal);
         Assert.DoesNotContain("\"flags\"", JsonSerializer.Serialize(entry, JsonSerializerOptions.Web), StringComparison.Ordinal);
-        using var flagged = JsonDocument.Parse("""{"columns":["indicator","geo","period","value","flag"],"rows":[["population","RO","2024",19.5,"e"],["population","RO121","2024",1,null]]}""");
-        Assert.Equal(["e", null], ArtifactPublisher.ParseObservations(flagged.RootElement).Select(o => o.Flag));
+        var flagged = new List<Observation>();
+        ObservationDecoder.ReadObservations(
+            """{"schemaVersion":4,"columns":["indicator","geo","period","value","flag"],"rows":[["population","RO","2024",19.5,"e"],["population","RO121","2024",1,null]]}"""u8.ToArray(),
+            "x.json", flagged);
+        Assert.Equal(["e", null], flagged.Select(o => o.Flag));
     }
 
     public void Dispose() => Directory.Delete(_rawDirectory, recursive: true);

@@ -54,6 +54,26 @@ public partial class StepKeepTests
     }
 
     [Fact]
+    public async Task A_deleted_or_cut_file_the_place_files_share_runs_the_places_step_which_writes_it_again()
+    {
+        const string shared = "places/XF/contents.json";
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        var whole = store.Files[shared];
+        Assert.Contains(Sidecar(store).Steps.Single(e => e.Id == "places").Outputs!, f => f.Path == shared);
+
+        store.Files.Remove(shared);
+        Assert.Equal(0, await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct));
+        Assert.Equal(whole, store.Files[shared]);
+
+        store.Files[shared] = whole[..(whole.Length / 2)];
+        Assert.Equal(0, await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct));
+        Assert.Equal(whole, store.Files[shared]);
+        Assert.Null(Report(store).Steps.Single(s => s.Id == "places").KeptSince);
+    }
+
+    [Fact]
     public async Task A_deleted_place_file_runs_the_places_step_and_an_unchanged_one_keeps_it()
     {
         var (store, raw, people, ratio) = Setup();

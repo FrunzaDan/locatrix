@@ -11,6 +11,8 @@ using Locatrix.Cli.Schema;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Schema;
 
 namespace Locatrix.Tests.Products.Links;
@@ -25,7 +27,6 @@ public class LinksStepTests
 {
     private const int Uats = 40;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
     private static readonly int[] TwoYears = [2020, 2025];
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 6, 0, 0, 0, TimeSpan.Zero);
 
@@ -183,13 +184,7 @@ public class LinksStepTests
     private static DatasetInfo Publish(MemoryStore store, string id, IndicatorDefinition[] indicators, IEnumerable<(string Indicator, int Place, string Period, double Value)> rows)
     {
         var path = $"datasets/{id}/observations.json";
-        store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            datasetId = id,
-            version = "v1",
-            columns = Columns,
-            rows = rows.Select(r => new object[] { r.Indicator, Uat(r.Place), r.Period, r.Value }),
-        });
+        store.Files[path] = ObservationFiles.Whole(id, "v1", rows.Select(r => new Observation(r.Indicator, Uat(r.Place), r.Period, r.Value)));
         return IndicatorPairsTests.Dataset(id, indicators) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
     }
 
@@ -198,18 +193,12 @@ public class LinksStepTests
     {
         var path = $"datasets/{id}/observations.json";
         store.Files[$"datasets/{id}/years/2023.json"] = "{ not json"u8.ToArray();
-        store.Files[$"datasets/{id}/years/2024.json"] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            datasetId = id,
-            year = "2024",
-            columns = Columns,
-            rows = rows.Select(r => new object[] { indicator.Id, Uat(r.Place), r.Period, r.Value }),
-        });
+        store.Files[$"datasets/{id}/years/2024.json"] = ObservationFiles.Year(id, "2024", rows.Select(r => new Observation(indicator.Id, Uat(r.Place), r.Period, r.Value)));
         store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
         {
+            ["schemaVersion"] = ContractVersion.Current,
             ["datasetId"] = id,
             ["version"] = "v1",
-            ["columns"] = Columns,
             ["parts"] = new[]
             {
                 new { year = "2023", path = $"datasets/{id}/years/2023.json", observationCount = 40, hash = "00000000" },
@@ -227,28 +216,23 @@ public class LinksStepTests
     private static DatasetInfo PublishYears(MemoryStore store, string id, string indicator, int first, int last, Func<int, int, (double Value, string? Flag)> value)
     {
         var path = $"datasets/{id}/observations.json";
-        string[] columns = ["indicator", "geo", "period", "value", "flag"];
         var years = Enumerable.Range(first, last - first + 1).Select(y => y.ToString(CultureInfo.InvariantCulture)).ToList();
         foreach (var year in years)
         {
             store.Files[$"datasets/{id}/years/{year}.json"] = year == "2022"
                 ? "{ not json"u8.ToArray()
-                : JsonSerializer.SerializeToUtf8Bytes(new
+                : ObservationFiles.Year(id, year, Enumerable.Range(0, Uats).Select(p =>
                 {
-                    datasetId = id,
-                    year,
-                    columns,
-                    rows = Enumerable.Range(0, Uats).Select(p => value(p, int.Parse(year, CultureInfo.InvariantCulture)) is var (v, flag)
-                        ? new object?[] { indicator, Uat(p), year, v, flag }
-                        : null),
-                });
+                    var (v, flag) = value(p, int.Parse(year, CultureInfo.InvariantCulture));
+                    return new Observation(indicator, Uat(p), year, v, flag);
+                }));
         }
 
         store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
         {
+            ["schemaVersion"] = ContractVersion.Current,
             ["datasetId"] = id,
             ["version"] = "v1",
-            ["columns"] = columns,
             ["parts"] = years.Select(y => new { year = y, path = $"datasets/{id}/years/{y}.json", observationCount = Uats, hash = "00000000" }),
             ["coverage"] = new Dictionary<string, object> { [indicator] = new Dictionary<string, List<string>> { ["lau"] = years } },
         });

@@ -1,9 +1,16 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
+import { forkJoin, map } from 'rxjs';
+import { DataVersionError, dataVersionMessage } from '../../../core/data/contract-version';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { EvidencePoint, weighEvidence } from '../../../shared/analytics/evidence';
-import { evidenceContext } from '../../../shared/analytics/evidence-relations';
+import {
+  EarlierFiles,
+  earlierFilesOf,
+  EarlierValues,
+  evidenceContext,
+  EvidenceSide,
+} from '../../../shared/analytics/evidence-relations';
 import { controlName } from '../../../shared/analytics/standouts-texts';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
@@ -42,6 +49,18 @@ import { andList, AXIS_NAMES } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
 import { CorrelationData } from './correlation-data.service';
 import { CorrelationExamples } from './correlation-examples.service';
+
+const sameFiles = (a: EarlierFiles | null, b: EarlierFiles | null) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    (['x', 'y'] as const).every((k) => a[k].path === b[k].path && a[k].hash === b[k].hash));
+
+/** The clear sentence for a file of another contract version; null for any other error. An error may wrap it. */
+function versionProblemOf(error: unknown): string | null {
+  const cause = error instanceof Error && error.cause !== undefined ? error.cause : error;
+  return cause instanceof DataVersionError ? dataVersionMessage(cause) : null;
+}
 
 /**
  * What the correlation panel reads from its points: r and the reading (utils/correlation-reading.ts: trend, R², ρ,
@@ -274,7 +293,10 @@ export class CorrelationReading {
 
   // ---- How sure is this pattern? (ADR-0091, relations wave) ----
 
-  /** The relations file of the level (controls, parents, population, register ratio); null when none is published. */
+  /**
+   * The level's relations context (controls, parents, population, register ratio, what is known of each indicator); null
+   * when none is published. An error is kept: the reading then says that its checks could not be made.
+   */
   readonly relations = rxResource({
     params: () => {
       const level = this.selection.chosenLevel();
@@ -282,16 +304,14 @@ export class CorrelationReading {
         ? undefined
         : { countryCode: this.geography.countryCode, level };
     },
-    stream: ({ params }) =>
-      this.dataSource.relations(params.countryCode, params.level).pipe(catchError(() => of(null))),
+    stream: ({ params }) => this.dataSource.relationsContext(params.countryCode, params.level),
   });
 
   /**
-   * The evidence ladder of the 2D pattern: every check on the values as published (r as plotted), with the level's
-   * relations file when there is one (otherwise its checks are n/a and the parents come from the geography). None on
-   * the 3D tab, for two sources of one thing (identity line) and for a categorical axis.
+   * The two sides as the evidence reads them. None on the 3D tab, for two sources of one thing (identity line) and for
+   * a categorical axis.
    */
-  readonly evidence = computed(() => {
+  private readonly evidenceSides = computed(() => {
     const s = this.selection;
     const xo = s.xOption();
     const yo = s.yOption();
@@ -301,29 +321,65 @@ export class CorrelationReading {
       !xo ||
       !yo ||
       isCategorical(xo.indicator) ||
-      isCategorical(yo.indicator) ||
-      this.relations.isLoading()
+      isCategorical(yo.indicator)
     ) {
+      return null;
+    }
+    const x: EvidenceSide = {
+      datasetId: xo.dataset.id,
+      indicatorId: xo.indicator.id,
+      period: s.xPeriod(),
+      computed: !!s.xChange(),
+    };
+    const y: EvidenceSide = {
+      datasetId: yo.dataset.id,
+      indicatorId: yo.indicator.id,
+      period: s.yPeriod(),
+      computed: !!s.yChange() || s.lagOn(),
+    };
+    return { xo, yo, x, y };
+  });
+
+  /** The files of the two sides' earlier values, when the earlier check applies to them. */
+  private readonly earlierFiles = computed(
+    () => {
+      const sides = this.evidenceSides();
+      const context = valueOf(this.relations);
+      return sides && context ? earlierFilesOf(context, sides.x, sides.y) : null;
+    },
+    { equal: sameFiles },
+  );
+
+  /** The earlier values of the two chosen sides only: one small file each. */
+  private readonly earlierValues = rxResource({
+    params: () => this.earlierFiles() ?? undefined,
+    stream: ({ params }) =>
+      forkJoin({
+        x: this.dataSource.relationsEarlier(params.x),
+        y: this.dataSource.relationsEarlier(params.y),
+      }).pipe(map(({ x, y }): EarlierValues => ({ x: x.values, y: y.values }))),
+  });
+
+  /**
+   * The evidence ladder of the 2D pattern: every check on the values as published (r as plotted), with the level's
+   * relations context when there is one (otherwise its checks are n/a and the parents come from the geography). None
+   * while a file it needs is loading.
+   */
+  readonly evidence = computed(() => {
+    const s = this.selection;
+    const sides = this.evidenceSides();
+    if (!sides || this.relations.isLoading() || this.earlierValues.isLoading()) {
       return null;
     }
     const points = this.data.points();
     if (points.length === 0) {
       return null;
     }
+    const { xo, yo, x, y } = sides;
     const artifact = valueOf(this.relations) ?? null;
-    const x = {
-      datasetId: xo.dataset.id,
-      indicatorId: xo.indicator.id,
-      period: s.xPeriod(),
-      computed: !!s.xChange(),
-    };
-    const y = {
-      datasetId: yo.dataset.id,
-      indicatorId: yo.indicator.id,
-      period: s.yPeriod(),
-      computed: !!s.yChange() || s.lagOn(),
-    };
-    const context = artifact ? evidenceContext(artifact, x, y) : null;
+    const context = artifact
+      ? evidenceContext(artifact, x, y, valueOf(this.earlierValues) ?? null)
+      : null;
     const parentOf = context ? null : this.parentOf(points.map((p) => p.id));
     const evidencePoints: EvidencePoint[] = points.map((p) => {
       if (context) {
@@ -343,6 +399,7 @@ export class CorrelationReading {
           : undefined,
       perInhabitant: context?.perInhabitant,
       earlier: context?.earlier,
+      earlierNotLoaded: context?.earlierNotLoaded,
       levelPlaces: context?.levelPlaces ?? s.places().length,
       missingPopulations: context?.missingPopulationsOf(new Set(points.map((p) => p.id))),
       sensitive: isSensitive(xo.indicator) || isSensitive(yo.indicator),
@@ -359,8 +416,14 @@ export class CorrelationReading {
       controlNames,
       xName: s.xChange() ? this.data.xAxis().label : xo.indicator.name,
       yName: s.yChange() ? this.data.yAxis().label : yo.indicator.name,
-      /** The level has no relations file: controls, shared population and register checks could not run. */
-      noRelations: !artifact,
+      /** The level has no relations file: controls, shared population, register and earlier checks could not run. */
+      noRelations: !artifact && !this.relations.error(),
+      /** It has one that could not be read: the same checks could not be made. */
+      relationsNotLoaded: !!this.relations.error(),
+      /** The earlier values of the pair could not be read: that check could not be made. */
+      earlierNotLoaded: !!context?.earlierNotLoaded,
+      /** Why, when the file is of a contract this app does not read. */
+      versionProblem: versionProblemOf(this.relations.error() ?? this.earlierValues.error()),
     };
   });
 

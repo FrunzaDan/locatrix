@@ -121,14 +121,13 @@ class FindDataSource extends FakeDataSource {
       name,
       level: level as 'lau',
       parentId,
-      codes: [],
     });
     return of({
       countryCode,
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         place('XX1', 'North', 'nuts3', 'XX'),
         place('XX2', 'South', 'nuts3', 'XX'),
         place('L1', 'Alder', 'lau', 'XX1'),

@@ -7,7 +7,8 @@ namespace Locatrix.Domain.Places;
 /// Everything the published datasets say about one place, in one small file:
 /// <c>places/&lt;CC&gt;/&lt;level&gt;/&lt;id&gt;.json</c> (ADR-0037). Every value is copied from a published observations file;
 /// ranks, percentiles and population bands are worked out by the pipeline from those values only. Credits come first, in
-/// the shape of the other observation files (ADR-0025 amendment).
+/// the shape of the other observation files (ADR-0025 amendment). The list of the datasets' credits is in one
+/// shared file (contract 5, <see cref="PlaceContents"/>), which <paramref name="ContentsPath"/> names.
 /// </summary>
 /// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>, ADR-0063).</param>
 /// <param name="Id">The place's canonical id (ADR-0023), as in <c>entities.json</c>.</param>
@@ -17,9 +18,12 @@ namespace Locatrix.Domain.Places;
 /// <param name="ParentId">The place it lies in, one level up (a UAT's county); null for the country.</param>
 /// <param name="Version"><c>yyyyMMdd-&lt;sha8&gt;</c> of the file's content without the version; unchanged content keeps it.</param>
 /// <param name="Attribution">Every required attribution of the place's sources, each once, joined with " · ".</param>
-/// <param name="Licence">The file's own licence; null: each source's and each dataset's licence applies (see <paramref name="Contents"/>).</param>
+/// <param name="Licence">The file's own licence; null: each source's and each dataset's licence applies (see <paramref name="ContentsPath"/>).</param>
 /// <param name="Sources">Each source of the datasets below once.</param>
-/// <param name="Contents">One entry per dataset below, with its own licence and computed-value notes.</param>
+/// <param name="ContentsPath">
+/// Path of the country's <see cref="PlaceContents"/>, relative to the data folder: the credits entry of each dataset below,
+/// the one of the same dataset version. An entry that is not there means the files are of two builds: an error, never a gap.
+/// </param>
 /// <param name="Disclaimer">The data disclaimer the web app shows and writes into every download.</param>
 /// <param name="Peers">The places this one is ranked among.</param>
 /// <param name="Neighbours">Ids of the places at the same level that share a border with this one, sorted; empty when none or no boundaries.</param>
@@ -36,7 +40,7 @@ public sealed record PlaceArtifact(
     string Attribution,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LicenceRef? Licence,
     IReadOnlyList<CreditSource> Sources,
-    IReadOnlyList<CreditContent> Contents,
+    string ContentsPath,
     string Disclaimer,
     PlacePeers Peers,
     IReadOnlyList<string> Neighbours,
@@ -62,7 +66,7 @@ public sealed record PlacePeers(int Count, [property: JsonIgnore(Condition = Jso
 public sealed record PopulationBand(string DatasetId, string IndicatorId, string Period, int Index, int Of, double From, double To, int Count);
 
 /// <param name="Id">The dataset's id in the catalog.</param>
-/// <param name="Version">The dataset's version the values were copied from.</param>
+/// <param name="Version">The dataset's version the values were copied from; also names its entry in the shared contents.</param>
 /// <param name="Periods">The periods this place has a value in for any of the dataset's indicators, ascending; every indicator's <c>values</c> line up with it.</param>
 /// <param name="Indicators">The dataset's indicators with at least one value for this place, in catalog order.</param>
 public sealed record PlaceDataset(string Id, string Version, IReadOnlyList<string> Periods, IReadOnlyList<PlaceIndicator> Indicators);
@@ -108,7 +112,60 @@ public sealed record PlaceLatest(
     string? CountryFlag,
     double? Average);
 
+/// <summary>
+/// The credits entries of every dataset in a country's place files, once: <c>places/&lt;CC&gt;/contents.json</c> (contract 5;
+/// before, each place file repeated them). A place's own list is the entries of its datasets (same id and
+/// <see cref="PlaceContent.Version"/>), each with the notes of the indicators the place has at its level.
+/// </summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>, ADR-0063).</param>
+/// <param name="CountryCode">The country's ISO code.</param>
+/// <param name="Attribution">Every required attribution of the datasets' sources, each once, joined with " · ".</param>
+/// <param name="Licence">The one own licence of the datasets; null: each source's and each dataset's licence applies.</param>
+/// <param name="Sources">Each source of the datasets once.</param>
+/// <param name="Contents">One entry per dataset with a value for any place, in catalog order.</param>
+/// <param name="Disclaimer">The data disclaimer the web app shows and writes into every download.</param>
+public sealed record PlaceContents(
+    int SchemaVersion,
+    string CountryCode,
+    string Attribution,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LicenceRef? Licence,
+    IReadOnlyList<CreditSource> Sources,
+    IReadOnlyList<PlaceContent> Contents,
+    string Disclaimer);
+
+/// <summary>A dataset's credits entry (<see cref="CreditContent"/>) for the places of every level.</summary>
+/// <param name="Type">What the entry describes: <c>dataset</c>.</param>
+/// <param name="Id">The dataset's id in the catalog.</param>
+/// <param name="Version">The dataset's version; a place's dataset entry of another version does not go with this entry.</param>
+/// <param name="Title">The dataset's title.</param>
+/// <param name="Licence">The dataset's own licence; null: each source's licence applies.</param>
+/// <param name="Sources">Ids of the dataset's sources.</param>
+/// <param name="Computed">The notes on computed values, in the order of the catalog's indicators; null when none.</param>
+public sealed record PlaceContent(
+    string Type,
+    string Id,
+    string Version,
+    string Title,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LicenceRef? Licence,
+    IReadOnlyList<string> Sources,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PlaceContentNote>? Computed);
+
+/// <param name="Indicator">The indicator the note is about: it goes with a place that has a value of it.</param>
+/// <param name="Level">The level whose values the note is about; null: every level (a formula).</param>
+/// <param name="Note">The note, as in <see cref="CreditContent.Computed"/>.</param>
+public sealed record PlaceContentNote(
+    string Indicator,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Level,
+    string Note);
+
 /// <summary>Where a country's place files are (ADR-0037): <c>&lt;Path&gt;/&lt;level&gt;/&lt;id&gt;.json</c>.</summary>
 /// <param name="Path">The folder, relative to the catalog (<c>places/RO</c>).</param>
 /// <param name="Levels">The levels with a file for every place.</param>
-public sealed record PlaceFiles(string Path, IReadOnlyList<string> Levels);
+/// <param name="Contents">
+/// Path of the shared <see cref="PlaceContents"/>; absent for place files of the contract before, which hold everything
+/// themselves.
+/// </param>
+public sealed record PlaceFiles(
+    string Path,
+    IReadOnlyList<string> Levels,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Contents = null);

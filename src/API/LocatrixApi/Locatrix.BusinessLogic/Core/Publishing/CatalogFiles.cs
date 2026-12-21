@@ -13,7 +13,7 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 /// dataset <c>catalog-descriptions/&lt;dataset id&gt;.json</c> with <c>.&lt;language&gt;.json</c> beside it (its indicators'
 /// descriptions and their translations, for a page that shows one description; wave 15 amendment). In
 /// memory the pipeline keeps one <see cref="PublishedCatalog"/> with everything; this class splits it into the files
-/// and reads them back into one, the files of schema versions 1 (one file) and 2 (descriptions in the core) too; 3 and 4
+/// and reads them back into one, the files of schema versions 1 (one file) and 2 (descriptions in the core) too; 3 to 5
 /// (ADR-0063: every file versioned) have the same catalog shape. Any other version throws.
 /// </summary>
 public static class CatalogFiles

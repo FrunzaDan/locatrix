@@ -28,7 +28,7 @@ const FILE: GapsSeriesFile = {
 };
 
 const INDEX: GapsSeriesIndex = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-12-14T00:00:00Z',
   countryCode: 'RO',
   minPlaces: 5,
@@ -44,7 +44,7 @@ const VALUES_2024 = new Map([
 ]);
 
 const ARTIFACT: GapsSeriesArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   countryCode: 'RO',
   level: 'lau',
   datasetId: DATASET.id,

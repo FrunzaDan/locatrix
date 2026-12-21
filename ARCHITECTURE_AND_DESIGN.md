@@ -99,7 +99,7 @@ previous published version is kept, marked stale.
 |---|---|---|
 | 1. Original source data | `data/raw/` (git-ignored, re-downloadable) | Exact bytes as downloaded + `index.json` (url, sha256, retrievedAt) |
 | 2. Normalized data | in memory during the build | Typed records with canonical geo ids |
-| 3. Geographic reference | `public/data/geo/<CC>/` (`entities.json`, `boundaries-<level>.geojson`, `.pmtiles`) | Entities, hierarchy, codes; polygons |
+| 3. Geographic reference | `public/data/geo/<CC>/` (`entities.json`, `codes.json`, `boundaries-<level>.geojson`, `.pmtiles`) | Entities, hierarchy, codes; polygons |
 | 4. Derived indicators | inside dataset observations, flagged in indicator metadata | e.g. county sums of UAT population |
 | 5. Visualization-ready | `public/data/datasets/<id>/observations.json` (+ yearly files, ADR-0009), `places/`, `overlays/` | Compact observation arrays, place files, overlays |
 
@@ -122,7 +122,7 @@ older readers can ignore does not bump it. `catalog.json` is the compact core; n
   (ADR-0057).
 - **GeoEntity**: canonical id (`RO`, `RO121`, `RO_1017`), level, name, parent, codes `[{scheme, value}]` (ADR-0063),
   former ids (ADR-0023). Milestone 2 adds validity dates, editions and change records (split, merge, rename).
-- **Observation**: rows `[indicator, geo, period, value(, flag)]`, missing values omitted; a flag carries the source's
+- **Observation**: `[indicator, geo, period, value(, flag)]`, stored as one series per indicator and period (ADR-0094), missing values omitted; a flag carries the source's
   status code with its label in the catalog.
 - **Overlay**: points, lines or polygons with declared properties and style (ADR-0013), tiled as PMTiles when large
   (ADR-0016). **Place file**: one place's series and ranks (ADR-0037).

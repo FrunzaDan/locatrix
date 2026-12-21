@@ -11,7 +11,9 @@ import {
   sizesFor,
   stackDots,
   stripOf,
+  Swarm,
   swarm,
+  SwarmOptions,
 } from './place-distribution';
 
 /** A small deterministic generator so the samples are the same on every run. */
@@ -69,6 +71,69 @@ describe('stackDots', () => {
       50,
     );
     expect([...y]).toEqual([0, 0]);
+  });
+});
+
+/** `swarm` as it was before a pass could stop early: every radius tried is laid out to the last dot. */
+function swarmInFullPasses(...[entries, layout, width, options]: Parameters<typeof swarm>): Swarm {
+  const xs = entries.map((e, index) => ({ x: layout.x(e.value) * width, index }));
+  let radius = options.radius;
+  for (;;) {
+    const { y, clamped } = stackDots(xs, radius, options.maxHalf);
+    if (!clamped || radius <= options.minRadius) {
+      const dots = entries.map((e, i) => ({ ...e, x: xs[i].x, y: y[i] }));
+      const half = dots.reduce((m, d) => Math.max(m, Math.abs(d.y)), 0) + radius;
+      return { dots, radius, half, crowded: clamped };
+    }
+    radius = Math.max(options.minRadius, radius * 0.85);
+  }
+}
+
+describe('stopping a pass at the first dot that does not fit', () => {
+  const spread = (values: readonly number[]) => {
+    const entries = values.map((value, i) => ({ id: `P${i}`, value, group: 'other' as const }));
+    return { entries, layout: stripLayout([...values].sort((a, b) => a - b))! };
+  };
+  const next = rng(3);
+  const percentages = Array.from({ length: 3180 }, () => Math.round(next() * next() * 1000) / 10);
+  const inputs: readonly [string, readonly number[], number, SwarmOptions, boolean][] = [
+    ['skewed counts, desktop', [...sample(3200).values()], 776, sizesFor(800), true],
+    ['skewed counts, phone', [...sample(3200, 11).values()], 330, sizesFor(360), true],
+    ['percentages, desktop', percentages, 1100, sizesFor(1100), false],
+    ['percentages, phone', percentages, 330, sizesFor(360), true],
+    ['mostly zero', percentages.map((v) => (v < 30 ? 0 : v)), 776, sizesFor(800), true],
+    ['42 counties', [...sample(42).values()], 776, sizesFor(800), false],
+    ['one value everywhere', Array.from({ length: 300 }, () => 5), 776, sizesFor(800), true],
+  ];
+
+  it.each(inputs)('lays out the same strip: %s', (_name, values, width, options, crowded) => {
+    const { entries, layout } = spread(values);
+    const result = swarm(entries, layout, width, options);
+    expect(result).toEqual(swarmInFullPasses(entries, layout, width, options));
+    expect(result.crowded).toBe(crowded);
+  });
+
+  it('leaves the dots after it unplaced', () => {
+    const items = [0, 0, 0, 90].map((x, index) => ({ x, index }));
+    const occupied = vi.spyOn(Map.prototype, 'set');
+    const { clamped } = stackDots(items, 5, 5, true);
+    const placed = occupied.mock.calls.length;
+    occupied.mockRestore();
+    expect(clamped).toBe(true);
+    expect(placed).toBe(1);
+  });
+
+  it('is what `swarm` does at every radius but the last', () => {
+    const { entries, layout } = spread(Array.from({ length: 60 }, () => 5));
+    const work = (run: typeof swarm) => {
+      const looked = vi.spyOn(Map.prototype, 'get');
+      const { crowded } = run(entries, layout, 300, { radius: 3.4, minRadius: 1.6, maxHalf: 20 });
+      const calls = looked.mock.calls.length;
+      looked.mockRestore();
+      expect(crowded).toBe(true);
+      return calls;
+    };
+    expect(work(swarm)).toBeLessThan(work(swarmInFullPasses) / 2);
   });
 });
 

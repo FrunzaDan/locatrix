@@ -20,8 +20,6 @@ internal sealed class PlaceWorld
     public static readonly DateTimeOffset Day1 = new(2026, 12, 4, 0, 0, 0, TimeSpan.Zero);
     public static readonly DateTimeOffset Day2 = new(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
 
-    private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-
     public PlaceMemoryStore Store { get; } = new();
 
     public GeographyReference Geography { get; } = new("XX", "test", "test://", Entities());
@@ -35,11 +33,15 @@ internal sealed class PlaceWorld
         world.Publish(Pharmacies());
         world.Publish(Waits());
         var factory = new GeometryFactory();
-        world.Store.Files["geo/XX/boundaries-nuts3.geojson"] = BoundaryGeoJson.Write(
+        world.Store.Files["geo/XX/boundaries-nuts3.geojson"] = Boundaries(
             [(world.Geography.Matcher.ById("XX1")!, factory.ToGeometry(new Envelope(0, 1, 0, 1))),
              (world.Geography.Matcher.ById("XX2")!, factory.ToGeometry(new Envelope(1, 2, 0, 1)))]);
         return world;
     }
+
+    /// <summary>A level's polygons as the publisher writes them (with the contract's version).</summary>
+    public static byte[] Boundaries(IReadOnlyList<(GeoEntity Entity, Geometry Geometry)> features) =>
+        BoundaryCredits.Add(BoundaryGeoJson.Write(features), new ArtifactCredits("test", null, [], [], "test"), JsonSerializerOptions.Web);
 
     public void Publish(DatasetBuildOutput output)
     {
@@ -89,8 +91,8 @@ internal sealed class PlaceWorld
     public SortedDictionary<string, byte[]> PlaceFiles() =>
         new(Store.Files.Where(f => f.Key.StartsWith("places/", StringComparison.Ordinal)).ToDictionary(), StringComparer.Ordinal);
 
-    public PlaceArtifact Place(string level, string id) =>
-        JsonSerializer.Deserialize<PlaceArtifact>(Store.Files[$"places/XX/{level}/{id}.json"], Web)!;
+    /// <summary>A place with what it shares with others, as one place file held it before contract 5.</summary>
+    public WholePlace Place(string level, string id) => WholePlace.Read(Store.Files, $"places/XX/{level}/{id}.json");
 
     private static List<GeoEntity> Entities() =>
     [
@@ -211,12 +213,20 @@ internal sealed class PlaceMemoryStore : IArtifactStore
 
     public List<string> Writes { get; } = [];
 
+    /// <summary>The write after which the store fails, as a run killed half-way; null: never.</summary>
+    public int? FailAfter { get; set; }
+
     public bool Exists(string relativePath) => Files.ContainsKey(relativePath);
 
     public byte[]? Read(string relativePath) => Files.GetValueOrDefault(relativePath);
 
     public void Write(string relativePath, byte[] bytes)
     {
+        if (Writes.Count >= FailAfter)
+        {
+            throw new IOException("The run stops here.");
+        }
+
         Files[relativePath] = bytes;
         Writes.Add(relativePath);
     }

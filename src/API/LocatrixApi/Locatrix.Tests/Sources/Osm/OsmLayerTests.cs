@@ -127,8 +127,8 @@ public sealed class OsmLayerTests : IDisposable
         Assert.Null(feature.Properties["operator"]);
         Assert.Contains(issues.Issues, i => i.Code == "osm.operator-withheld");
         Assert.Equal("kind", output.Overlay.Style.ColorBy);
-        Assert.Same(await source.LoadAsync(raw, TestGeography.Create(), CancellationToken.None),
-            await source.LoadAsync(raw, TestGeography.Create(), CancellationToken.None));
+        Assert.Same(await source.LoadAsync(raw, TestGeography.Create(), new IssueLog(), CancellationToken.None),
+            await source.LoadAsync(raw, TestGeography.Create(), new IssueLog(), CancellationToken.None));
     }
 
     [Fact]

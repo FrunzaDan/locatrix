@@ -55,7 +55,7 @@ const totals: DatasetInfo = testDataset({
 });
 
 const FILE: ItemsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   datasetId: 'xx-register',
   version: '20260101-abcdef12',
   attribution: 'Source: Test office',

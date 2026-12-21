@@ -21,13 +21,20 @@ example.org {
 	@embed path /en/embed/* /ro/embed/*
 	@hashed path_regexp ^/(en|ro)/.+\.(js|css)$
 
+	# Data files the app asks for with their content hash (?v=<hash>).
+	@versioned {
+		path_regexp ^/data/(datasets/[^/]+/years|twins/[^/]+/[^/]+|gaps/[^/]+/[^/]+|relations/[^/]+/[^/]+)/[^/]+\.json$
+		query v=*
+	}
+
 	# Framing: any site may frame the embed map; every other page only the same site.
 	header Content-Security-Policy "frame-ancestors 'self'"
 	header @embed Content-Security-Policy "frame-ancestors *"
 
-	# Caching: revalidate everything (index.html, data), except hashed build files.
+	# Caching: revalidate everything (index.html, data), except hashed build files and data asked for by its hash.
 	header Cache-Control "no-cache"
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	header @versioned Cache-Control "public, max-age=31536000, immutable"
 
 	# If the basemap is served to another origin, also:
 	# @basemap path /basemap/*

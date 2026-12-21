@@ -6,7 +6,6 @@ const place = (id: string, urban: boolean | undefined, parentId?: string): GeoEn
   countryCode: 'XX',
   level: 'lau',
   name: id,
-  codes: [],
   urban,
   parentId,
 });

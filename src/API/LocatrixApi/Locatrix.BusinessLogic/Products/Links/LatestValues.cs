@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Catalog;
@@ -49,11 +48,11 @@ public static class LatestValues
             ? (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal)
             : [];
         var filter = new RowFilter(indicators, null, gaps.Count > 0 ? gaps : null);
-        var root = ParseFile(bytes, filter, placeOf, collected);
+        var root = ReadFile(bytes, dataset.ObservationsPath, filter, placeOf, collected);
         var filesRead = 1;
         long bytesRead = bytes.Length;
         var tried = new Dictionary<(string Indicator, string Level), int>();
-        foreach (var (year, path) in root.Parts.OrderByDescending(p => p.Year, StringComparer.Ordinal))
+        foreach (var (year, path) in (root.Parts ?? []).OrderByDescending(p => p.Year, StringComparer.Ordinal))
         {
             // Read a year only when a wanted indicator has no period with enough places yet, has values that year and
             // has not yet been looked for in MaxParts parts. A year without such an indicator is skipped, not the end:
@@ -70,7 +69,7 @@ public static class LatestValues
             }
 
             var part = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
-            ParseFile(part, filter, placeOf, collected);
+            ReadFile(part, path, filter, placeOf, collected);
             filesRead++;
             bytesRead += part.Length;
             foreach (var key in keys)
@@ -128,7 +127,7 @@ public static class LatestValues
             gaps.Count > 0 ? gaps : null);
         var bytes = store.Read(dataset.ObservationsPath) ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
         var collected = new Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>>();
-        var root = ParseFile(bytes, filter, placeOf, collected);
+        var root = ReadFile(bytes, dataset.ObservationsPath, filter, placeOf, collected);
         var filesRead = 1;
         long bytesRead = bytes.Length;
         // A yearly part is read only when a wanted indicator has a wanted period in it at a wanted level (by the
@@ -141,10 +140,10 @@ public static class LatestValues
                 .Select(p => p.Length >= 4 ? p[..4] : p));
         }
 
-        foreach (var (year, path) in root.Parts.Where(p => years.Contains(p.Year)).OrderByDescending(p => p.Year, StringComparer.Ordinal))
+        foreach (var (year, path) in (root.Parts ?? []).Where(p => years.Contains(p.Year)).OrderByDescending(p => p.Year, StringComparer.Ordinal))
         {
             var part = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
-            ParseFile(part, filter, placeOf, collected);
+            ReadFile(part, path, filter, placeOf, collected);
             filesRead++;
             bytesRead += part.Length;
         }
@@ -168,133 +167,39 @@ public static class LatestValues
         return new PeriodRead(values, filesRead, bytesRead);
     }
 
-    /// <summary>Which rows a parse keeps: the indicators, optionally only some (indicator, level, period), and not the flags listed.</summary>
+    /// <summary>Which values a read keeps: the indicators, optionally only some (indicator, level, period), and not the flags listed.</summary>
     private sealed record RowFilter(IReadOnlySet<string> Indicators, Func<string, string, string, bool>? Keep, IReadOnlySet<string>? SkipFlags);
 
     private static bool Resolved(
         Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>> collected, (string, string) key, int minPlaces) =>
         collected.TryGetValue(key, out var periods) && periods.Values.Any(v => v.Count >= minPlaces);
 
-    private sealed record Root(IReadOnlyList<(string Year, string Path)> Parts, IReadOnlyDictionary<(string Indicator, string Level), IReadOnlyList<string>> Coverage);
-
-    /// <summary>Collects the wanted rows of one file; returns its parts and coverage when it is a manifest.</summary>
-    private static Root ParseFile(
-        byte[] bytes, RowFilter filter, Func<string, (string Level, int Index)?> placeOf,
-        Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>> collected)
-    {
-        var parts = new List<(string Year, string Path)>();
-        var coverage = new Dictionary<(string, string), IReadOnlyList<string>>();
-        var columns = new[] { "indicator", "geo", "period", "value" };
-        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 16 });
-        Expect(reader.Read() && reader.TokenType == JsonTokenType.StartObject, "not a JSON object");
-        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+    /// <summary>Collects the wanted values of one file; returns its parts and coverage when it is a manifest.</summary>
+    private static ObservationFile ReadFile(
+        byte[] bytes, string file, RowFilter filter, Func<string, (string Level, int Index)?> placeOf,
+        Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>> collected) =>
+        ObservationDecoder.Read(bytes, file, (indicator, _) => filter.Indicators.Contains(indicator), block =>
         {
-            var name = reader.GetString();
-            reader.Read();
-            switch (name)
+            for (var i = 0; i < block.Count; i++)
             {
-                case "columns" when reader.TokenType == JsonTokenType.StartArray:
-                    var list = new List<string>();
-                    while (reader.Read() && reader.TokenType == JsonTokenType.String)
-                    {
-                        list.Add(reader.GetString()!);
-                    }
-
-                    columns = [.. list];
-                    break;
-                case "rows" when reader.TokenType == JsonTokenType.StartArray:
-                    ReadRows(ref reader, columns, filter, placeOf, collected);
-                    break;
-                case "parts" when reader.TokenType == JsonTokenType.StartArray:
-                    using (var doc = JsonDocument.ParseValue(ref reader))
-                    {
-                        parts.AddRange(doc.RootElement.EnumerateArray()
-                            .Select(p => (p.GetProperty("year").GetString()!, p.GetProperty("path").GetString()!)));
-                    }
-
-                    break;
-                case "coverage" when reader.TokenType == JsonTokenType.StartObject:
-                    using (var doc = JsonDocument.ParseValue(ref reader))
-                    {
-                        foreach (var indicator in doc.RootElement.EnumerateObject())
-                        {
-                            foreach (var level in indicator.Value.EnumerateObject())
-                            {
-                                coverage[(indicator.Name, level.Name)] = [.. level.Value.EnumerateArray().Select(p => p.GetString()!)];
-                            }
-                        }
-                    }
-
-                    break;
-                case PublishedFileVersion.Member:
-                    PublishedFileVersion.Check(ref reader, "an observations file");
-                    break;
-                default:
-                    reader.Skip();
-                    break;
-            }
-        }
-
-        return new Root(parts, coverage);
-    }
-
-    private static void ReadRows(
-        ref Utf8JsonReader reader, string[] columns, RowFilter filter, Func<string, (string Level, int Index)?> placeOf,
-        Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>> collected)
-    {
-        var indicatorAt = Array.IndexOf(columns, "indicator");
-        var geoAt = Array.IndexOf(columns, "geo");
-        var periodAt = Array.IndexOf(columns, "period");
-        var valueAt = Array.IndexOf(columns, "value");
-        var flagAt = filter.SkipFlags is null ? -1 : Array.IndexOf(columns, "flag");
-        Expect(indicatorAt >= 0 && geoAt >= 0 && periodAt >= 0 && valueAt >= 0, "columns lack indicator, geo, period or value");
-        var cells = new string?[columns.Length];
-        while (reader.Read() && reader.TokenType == JsonTokenType.StartArray)
-        {
-            double? value = null;
-            Array.Clear(cells);
-            var column = 0;
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-            {
-                if (column == valueAt)
+                if (placeOf(block.Place(i)) is not { } place
+                    || (filter.Keep is { } keep && !keep(block.Indicator, place.Level, block.Period))
+                    || (filter.SkipFlags is { } skip && block.Flag(i) is { } flag && skip.Contains(flag)))
                 {
-                    value = reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : null;
-                }
-                else if (column < cells.Length)
-                {
-                    cells[column] = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
+                    continue;
                 }
 
-                column++;
+                if (!collected.TryGetValue((block.Indicator, place.Level), out var periods))
+                {
+                    collected[(block.Indicator, place.Level)] = periods = new Dictionary<string, List<(int, double)>>(StringComparer.Ordinal);
+                }
+
+                if (!periods.TryGetValue(block.Period, out var values))
+                {
+                    periods[block.Period] = values = [];
+                }
+
+                values.Add((place.Index, block.Value(i)));
             }
-
-            if (value is not { } v || !double.IsFinite(v) || cells[indicatorAt] is not { } indicator || !filter.Indicators.Contains(indicator)
-                || cells[geoAt] is not { } geo || placeOf(geo) is not { } place || cells[periodAt] is not { } period
-                || (filter.Keep is { } keep && !keep(indicator, place.Level, period))
-                || (flagAt >= 0 && cells[flagAt] is { } flag && filter.SkipFlags!.Contains(flag)))
-            {
-                continue;
-            }
-
-            if (!collected.TryGetValue((indicator, place.Level), out var periods))
-            {
-                collected[(indicator, place.Level)] = periods = new Dictionary<string, List<(int, double)>>(StringComparer.Ordinal);
-            }
-
-            if (!periods.TryGetValue(period, out var values))
-            {
-                periods[period] = values = [];
-            }
-
-            values.Add((place.Index, v));
-        }
-    }
-
-    private static void Expect(bool condition, string what)
-    {
-        if (!condition)
-        {
-            throw new InvalidDataException($"Published observations unreadable: {what}.");
-        }
-    }
+        });
 }

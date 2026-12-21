@@ -37,8 +37,9 @@ public sealed record PlaceFilesState(
     /// <summary>
     /// Bump when the code that computes an entry changes what it writes without changing the contract's shape (a rank
     /// rule, a rounding): every place file is then rebuilt by the next run, incremental or not.
+    /// 2: the observations are read from series (contract 5).
     /// </summary>
-    public const int FormatVersion = 1;
+    public const int FormatVersion = 2;
 
     private static readonly JsonSerializerOptions Compact = new(JsonSerializerDefaults.Web)
     {

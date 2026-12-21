@@ -65,7 +65,7 @@ public sealed class FloodZoneShareBuilder(FloodZoneAnalysis analysis, FloodValid
         {
             var areas = result.Uats.ToDictionary(
                 u => u.Key,
-                u => new ProtectedAreaShareBuilder.UatAreas(u.Value.Total * u.Value.Weight, part(u.Value.Measure) * u.Value.Weight, 0),
+                u => new UatAreas(u.Value.Total * u.Value.Weight, part(u.Value.Measure) * u.Value.Weight, 0),
                 StringComparer.Ordinal);
             observations.AddRange(ProtectedAreaShareBuilder.Aggregate(indicator.Id, facts.DataYear, areas, a => a.Any, context.Geography, context.Issues));
         }

@@ -1,4 +1,4 @@
-# Handoff (2026-12-17)
+# Handoff (2026-12-21)
 
 ## Opening prompt for the next session
 
@@ -9,7 +9,10 @@
 - Relations wave: **no browser look** (first thing to do: the Relations tab and the 2D ladder on UATs,
   light/dark/phone/ro). Its owner items were decided 2026-12-17 (roadmap). Assumed choices: roadmap rows
   "Wave F", "Wave F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).
-- The local data is newer than the pinned bundle `data-2026-12-11T07-09-54Z`; a new release only on the owner's word.
+- Efficiency work done 2026-12-21: faster refreshes and builds, contract 5 (ADR-0094), a new data bundle. Every value was
+  compared with the version before by separate scripts. The Romanian of its new texts awaits the owner (O1). Next: the
+  roadmap's "Efficiency" line; the readers of contract 4 go after one release.
+- The pinned bundle is in `data-bundle.json`; a new release only on the owner's word.
 - Owner decisions of 2026-12-17 are in the roadmap ("Owner decisions taken"); the work they create is the roadmap's
   "From the owner's decisions" line. Still open: a host (O8, later), NASA's licence page, ADRs 0052, 0053, 0069;
   placing 15 ski slopes and 11 resorts needs an outside gazetteer. The IGSU flood expiry is set aside by the owner.

@@ -5,8 +5,6 @@ import { parseIndicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { exploreQuery, parseTab, tabQuery } from '../../shared/url/explore-url-state';
 import { formatPeriod } from '../../core/i18n/format';
-import { groupIndicators } from '../../shared/indicators/indicator-groups';
-import { defaultMapLevel } from '../../shared/map/map-levels';
 import { settledFor } from '../../core/stores/resource-value';
 import { lowerFirst } from '../../core/i18n/text';
 import { valueViewNotice, valueViewQuery } from '../../shared/url/value-view-url';
@@ -117,12 +115,11 @@ export class ExploreLinkSync {
         $localize`:Link notice; the category from the link is not one of the catalog's@@places.explore.noticeBadCategory:“${category}:category:” is not a category; showing all categories.`,
       );
     }
-    const mappable = groupIndicators(
-      selection.categoryOptionsShown(),
-      selection.listedLevels(),
-    ).flatMap((g) => g.items.map((i) => i.value));
     const fromQuery = dataset && indicator ? `${dataset}/${indicator}` : null;
-    const shown = fromQuery && mappable.includes(fromQuery) ? fromQuery : (mappable[0] ?? null);
+    const shown =
+      fromQuery && selection.mappableKeys().includes(fromQuery)
+        ? fromQuery
+        : selection.defaultKey();
     const shownName = this.catalog.indicatorOption(parseIndicatorKey(shown ?? ''))?.indicator.name;
     const instead = shownName
       ? $localize`:Ends a link notice, after a semicolon; name is the indicator shown instead@@places.explore.noticeShowing:; showing ${shownName}:name:`
@@ -140,9 +137,9 @@ export class ExploreLinkSync {
     }
     const level = link.level();
     if (level && !selection.boundaryLevels().some((l) => l === level)) {
-      const coarseName = selection.levelName(coarse);
+      const shownLevel = selection.levelName(selection.mapLevel());
       notices.push(
-        $localize`:Link notice; level is the level from the link, shown is the level name shown instead, e.g. County@@places.explore.noticeNotLevel:“${level}:level:” is not a map level; showing ${coarseName}:shown:.`,
+        $localize`:Link notice; level is the level from the link, shown is the level name shown instead, e.g. County@@places.explore.noticeNotLevel:“${level}:level:” is not a map level; showing ${shownLevel}:shown:.`,
       );
     } else if (level && shown) {
       // A level the shown dataset is not published at (municipalities, or regions above the counties).
@@ -150,19 +147,24 @@ export class ExploreLinkSync {
       if (option && !option.dataset.geoLevels.includes(level as GeoLevel)) {
         const name = option.indicator.name;
         const fineName = lowerFirst(selection.levelName(level as GeoLevel));
-        const coarseName = selection.levelName(
-          defaultMapLevel(selection.mapLevels(), option.dataset.geoLevels),
-        );
+        const shownLevel = selection.levelName(selection.mapLevel());
         notices.push(
-          $localize`:Link notice; level is the fine level in lower case, shown the level name shown instead, e.g. County@@places.explore.noticeNoFineValues:${name}:indicator: has no values by ${fineName}:level:; showing ${coarseName}:shown:.`,
+          $localize`:Link notice; level is the fine level in lower case, shown the level name shown instead, e.g. County@@places.explore.noticeNoFineValues:${name}:indicator: has no values by ${fineName}:level:; showing ${shownLevel}:shown:.`,
         );
       }
     }
-    // The period of another indicator than the link's is not judged: the indicator's notice says enough.
+    // The period of another indicator than the link's is not judged: the indicator's notice says enough. Nor is one at a
+    // level with no values at all: the words under the level switch say so.
     const period = link.period();
     const option = selection.option();
     const shownPeriod = selection.selectedPeriod();
-    if (period && option && (!fromQuery || fromQuery === shown) && period !== shownPeriod) {
+    if (
+      period &&
+      option &&
+      (!fromQuery || fromQuery === shown) &&
+      period !== shownPeriod &&
+      !selection.levelInstead()
+    ) {
       const name = option.indicator.name;
       notices.push(
         shownPeriod

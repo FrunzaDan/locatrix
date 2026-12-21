@@ -332,13 +332,13 @@
         <target>Fiecare valoare a acestui loc, în fiecare perioadă, cu sursele, licențele și marcajele sale.</target>
       </segment>
     </unit>
-    <unit id="placePage.page.json">
+    <unit id="placePage.jsonExport.failed">
       <notes>
-        <note category="description">Link to the published place file</note>
+        <note category="description">Message when the JSON download of a place could not be made, because the file with its sources and licences did not load</note>
       </notes>
       <segment>
-        <source>Published file (JSON)</source>
-        <target>Fișierul publicat (JSON)</target>
+        <source>The JSON file could not be made, because its list of sources and licences could not be loaded. Reload the page and try again.</source>
+        <target>Fișierul JSON nu a putut fi creat, pentru că lista surselor și a licențelor nu a putut fi încărcată. Reîncărcați pagina și încercați din nou.</target>
       </segment>
     </unit>
     <unit id="placePage.page.version">

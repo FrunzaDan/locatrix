@@ -1,11 +1,15 @@
-import { RelationIndicator, RelationsArtifact } from '../../interfaces/relations';
+import {
+  RelationsContextArtifact,
+  RelationsContextIndicator,
+  RelationsEarlierFile,
+} from '../../interfaces/relations';
 import { EvidenceInput, EvidencePoint, fastSpearman, MIN_EVIDENCE_PLACES } from './evidence';
 
 /**
- * What the evidence checks (ADR-0091) take from a level's relations file (ADR-0090) for one pair: each place's parent,
- * controls, population and register ratio, the controls that do not apply, whether the pair is true by definition,
- * which sides divide by the population, and the pair at the indicators' earlier period. Pure; the 2D tab and the
- * Relations tab share it.
+ * What the evidence checks (ADR-0091) take from a level's relations context file (ADR-0090) for one pair: each place's
+ * parent, controls, population and register ratio, the controls that do not apply, whether the pair is true by
+ * definition, which sides divide by the population, and the pair at the indicators' earlier period, whose values come
+ * from a file per side ({@link earlierFilesOf}). Pure; used by the 2D tab.
  */
 
 /** One side of the pair as the reader chose it. */
@@ -16,6 +20,18 @@ export interface EvidenceSide {
   readonly period?: string;
   /** The side is computed (a % change, a lag): it no longer divides by the population and has no earlier period. */
   readonly computed?: boolean;
+}
+
+/** The files holding a pair's values at the earlier periods. */
+export interface EarlierFiles {
+  readonly x: RelationsEarlierFile;
+  readonly y: RelationsEarlierFile;
+}
+
+/** The values of those files, each in the order of the context's places. */
+export interface EarlierValues {
+  readonly x: readonly (number | null)[];
+  readonly y: readonly (number | null)[];
 }
 
 export type EvidenceContext = Omit<EvidenceInput, 'points' | 'scanned' | 'sensitive' | 'log'> & {
@@ -29,10 +45,10 @@ const keyOf = (s: { datasetId: string; indicatorId: string }) => `${s.datasetId}
 
 /** The file's entry of a side, if it is tested there. */
 export function relationEntry(
-  artifact: RelationsArtifact,
+  context: RelationsContextArtifact,
   side: { datasetId: string; indicatorId: string },
-): RelationIndicator | undefined {
-  return artifact.indicators.find(
+): RelationsContextIndicator | undefined {
+  return context.indicators.find(
     (i) => i.datasetId === side.datasetId && i.indicatorId === side.indicatorId,
   );
 }
@@ -48,8 +64,8 @@ function shares<T>(
 export function definitionOf(
   x: EvidenceSide,
   y: EvidenceSide,
-  xe: RelationIndicator | undefined,
-  ye: RelationIndicator | undefined,
+  xe: RelationsContextIndicator | undefined,
+  ye: RelationsContextIndicator | undefined,
 ): EvidenceInput['definition'] {
   if (xe && ye && shares(xe.families, ye.families)) {
     return 'same-family';
@@ -71,12 +87,12 @@ export function definitionOf(
 
 /** The control ids that do not apply: a side is the control's indicator, of its family or shares an input with it. */
 export function controlsNotApplicableOf(
-  artifact: RelationsArtifact,
-  sides: readonly { side: EvidenceSide; entry: RelationIndicator | undefined }[],
+  context: RelationsContextArtifact,
+  sides: readonly { side: EvidenceSide; entry: RelationsContextIndicator | undefined }[],
 ): string[] {
-  return artifact.controls
+  return context.controls
     .filter((c) => {
-      const ce = relationEntry(artifact, c.indicator);
+      const ce = relationEntry(context, c.indicator);
       return sides.some(
         ({ side, entry }) =>
           keyOf(side) === keyOf(c.indicator) ||
@@ -88,29 +104,33 @@ export function controlsNotApplicableOf(
     .map((c) => c.id);
 }
 
-/** ρ of the pair at the file's earlier periods, when both sides have one and are shown at the file's period. */
-export function earlierOf(
+/**
+ * The files of the pair's earlier values, when the earlier check applies: both sides have an earlier period, are shown
+ * at the context's period and are not computed. Null: there is nothing to check (the check is then not made).
+ */
+export function earlierFilesOf(
+  context: RelationsContextArtifact,
   x: EvidenceSide,
   y: EvidenceSide,
-  xe: RelationIndicator | undefined,
-  ye: RelationIndicator | undefined,
-): EvidenceInput['earlier'] {
-  if (
-    !xe?.earlierPeriod ||
-    !ye?.earlierPeriod ||
-    !xe.earlierValues ||
-    !ye.earlierValues ||
+): EarlierFiles | null {
+  const xe = relationEntry(context, x);
+  const ye = relationEntry(context, y);
+  return !xe?.earlier ||
+    !ye?.earlier ||
     x.computed ||
     y.computed ||
     (x.period !== undefined && x.period !== xe.period) ||
     (y.period !== undefined && y.period !== ye.period)
-  ) {
-    return undefined;
-  }
+    ? null
+    : { x: xe.earlier, y: ye.earlier };
+}
+
+/** ρ of the pair at the earlier periods over the places with both values; undefined with too few of them. */
+export function earlierOf(files: EarlierFiles, values: EarlierValues): EvidenceInput['earlier'] {
   const xs: number[] = [];
   const ys: number[] = [];
-  xe.earlierValues.forEach((v, i) => {
-    const w = ye.earlierValues![i];
+  values.x.forEach((v, i) => {
+    const w = values.y[i];
     if (v !== null && w !== null && w !== undefined && Number.isFinite(v) && Number.isFinite(w)) {
       xs.push(v);
       ys.push(w);
@@ -121,31 +141,37 @@ export function earlierOf(
     return undefined;
   }
   const period =
-    xe.earlierPeriod === ye.earlierPeriod
-      ? xe.earlierPeriod
-      : `${xe.earlierPeriod}/${ye.earlierPeriod}`;
+    files.x.period === files.y.period ? files.x.period : `${files.x.period}/${files.y.period}`;
   return [{ period, rho, n: xs.length }];
 }
 
-/** The evidence context of a pair from a level's relations file. */
+/**
+ * The evidence context of a pair from a level's relations context file.
+ *
+ * @param earlier The values of {@link earlierFilesOf}'s files; null when they were not read. When the pair has such files
+ *   and no values are given, the context says so (`earlierNotLoaded`): the check is never left out silently.
+ */
 export function evidenceContext(
-  artifact: RelationsArtifact,
+  context: RelationsContextArtifact,
   x: EvidenceSide,
   y: EvidenceSide,
+  earlier: EarlierValues | null,
 ): EvidenceContext {
-  const xe = relationEntry(artifact, x);
-  const ye = relationEntry(artifact, y);
-  const at = new Map(artifact.places.map((id, i) => [id, i]));
-  const controlValues = artifact.controls.map((c) => ({
-    id: c.id,
-    values: relationEntry(artifact, c.indicator)?.values ?? [],
-  }));
+  const xe = relationEntry(context, x);
+  const ye = relationEntry(context, y);
+  const files = earlierFilesOf(context, x, y);
+  // Values of another number of places cannot be set beside each other: as good as not read.
+  const values =
+    earlier && [earlier.x, earlier.y].every((v) => v.length === context.places.length)
+      ? earlier
+      : null;
+  const at = new Map(context.places.map((id, i) => [id, i]));
   const present = (v: number | null | undefined): v is number =>
     v !== null && v !== undefined && Number.isFinite(v);
   return {
-    levelPlaces: artifact.places.length,
-    controlIds: artifact.controls.map((c) => c.id),
-    controlsNotApplicable: controlsNotApplicableOf(artifact, [
+    levelPlaces: context.places.length,
+    controlIds: context.controls.map((c) => c.id),
+    controlsNotApplicable: controlsNotApplicableOf(context, [
       { side: x, entry: xe },
       { side: y, entry: ye },
     ]),
@@ -154,22 +180,23 @@ export function evidenceContext(
       x: !x.computed && !!xe?.perInhabitant,
       y: !y.computed && !!ye?.perInhabitant,
     },
-    earlier: earlierOf(x, y, xe, ye),
+    ...(files && values ? { earlier: earlierOf(files, values) } : {}),
+    ...(files && !values ? { earlierNotLoaded: true } : {}),
     point: (id, xv, yv) => {
       const i = at.get(id);
       if (i === undefined) {
         return { id, x: xv, y: yv };
       }
       const controls: Record<string, number> = {};
-      for (const c of controlValues) {
+      for (const c of context.controls) {
         const v = c.values[i];
         if (present(v)) {
           controls[c.id] = v;
         }
       }
-      const parent = artifact.parents?.[i];
-      const population = artifact.population[i];
-      const ratio = artifact.registerRatio?.[i];
+      const parent = context.parents?.[i];
+      const population = context.population[i];
+      const ratio = context.registerRatio?.[i];
       return {
         id,
         x: xv,
@@ -181,8 +208,8 @@ export function evidenceContext(
       };
     },
     missingPopulationsOf: (ids) =>
-      artifact.places.flatMap((id, i) => {
-        const p = artifact.population[i];
+      context.places.flatMap((id, i) => {
+        const p = context.population[i];
         return !ids.has(id) && present(p) ? [p] : [];
       }),
   };

@@ -29,8 +29,22 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
-# Data keeps its file names between builds (the version is inside the file), so it is revalidated, not immutable.
-# The /* rule already sends no-cache; browsers then use the ETag the host adds (a 304 costs no body).
+# Data files the app asks for with their content hash (?v=<hash>): yearly observations, twins and Gaps parts, earlier values of relations.
+/data/datasets/:dataset/years/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/data/twins/:country/:level/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/data/gaps/:country/:level/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/data/relations/:country/:level/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# All other data keeps its address between builds (the version is inside the file), so it is revalidated: the /* rule
+# already sends no-cache; browsers then use the ETag the host adds (a 304 costs no body).
 
 # Optional, when the basemap is served from another origin (then also add CORS; see Documentation/Hosting.md):
 # /basemap/*

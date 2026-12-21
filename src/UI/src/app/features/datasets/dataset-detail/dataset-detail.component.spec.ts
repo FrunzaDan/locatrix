@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { BuildReport } from '../../../interfaces/build-report';
+import { BuildFreshness, BuildReport } from '../../../interfaces/build-report';
 import { Licence } from '../../../interfaces/catalog';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import {
@@ -225,29 +225,12 @@ describe('DatasetDetailComponent freshness', () => {
 
   it('says when build --changed last checked the sources', async () => {
     class Checked extends FakeDataSource {
+      override freshness(): Observable<BuildFreshness> {
+        return of({ schemaVersion: 5, checkedAt: { [dataset.id]: '2026-12-03T12:00:00Z' } });
+      }
+      // The dates come from their own small file: the whole report is never downloaded for them.
       override buildReport(): Observable<BuildReport> {
-        return of({
-          generatedAt: '2026-12-04T10:00:00Z',
-          steps: [
-            {
-              id: dataset.id,
-              kind: 'dataset',
-              status: 'published',
-              startedAt: '2026-12-04T10:00:00Z',
-              durationMs: 1,
-              rowsRead: 1,
-              rowsPublished: 1,
-              issues: [],
-              freshness: {
-                checkedAt: '2026-12-03T12:00:00Z',
-                changed: 'no',
-                ran: false,
-                reason: 'No source changed.',
-                sources: [],
-              },
-            },
-          ],
-        });
+        throw new Error('The build report was asked for.');
       }
     }
     expect((await overview(new Checked(testCatalog([dataset])), 'details'))['Last checked']).toBe(
@@ -255,12 +238,12 @@ describe('DatasetDetailComponent freshness', () => {
     );
   });
 
-  it('loads the build report only once the Details tab is open', async () => {
+  it('loads the dates of the checks only once the Details tab is open', async () => {
     let asked = 0;
     class Counting extends FakeDataSource {
-      override buildReport(): Observable<BuildReport> {
+      override freshness(): Observable<BuildFreshness> {
         asked++;
-        return super.buildReport();
+        return super.freshness();
       }
     }
     await overview(new Counting(testCatalog([dataset])));

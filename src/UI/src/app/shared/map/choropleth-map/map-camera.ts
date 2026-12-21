@@ -73,6 +73,20 @@ export function currentBounds(map: MapLibreMap): MapBounds {
   ];
 }
 
+/** Says what the camera shows, and its zoom unrounded, once the map has loaded and after every camera move. */
+export function reportShown(
+  map: MapLibreMap,
+  bounds: { emit(bounds: MapBounds): void },
+  zoom: { emit(zoom: number): void },
+): void {
+  const report = () => {
+    bounds.emit(currentBounds(map));
+    zoom.emit(map.getZoom());
+  };
+  map.once('load', report);
+  map.on('moveend', report);
+}
+
 /** A pointer position as [longitude, latitude], rounded to 5 decimals. */
 export function roundedPosition(lng: number, lat: number): MapPosition {
   return [round(lng, 5), round(lat, 5)];

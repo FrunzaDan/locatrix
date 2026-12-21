@@ -148,5 +148,9 @@ describe('GodsEyeFollow', () => {
       [0.6, 0.6],
     ]);
     expect(trail.describe({ id: 'x', name: 'x' }).join(' ')).toContain('not live');
+    // The next tick keeps every option of the layer, so the map does not draw it again.
+    clock.chosenSeconds.set(7301);
+    TestBed.tick();
+    expect(follow.layers()[0].describe).toBe(trail.describe);
   });
 });

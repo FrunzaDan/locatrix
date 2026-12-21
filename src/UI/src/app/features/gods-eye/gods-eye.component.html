@@ -100,6 +100,7 @@
               i18n="Link that downloads an overlay's whole file@@godsEye.overlay.download"
               >Download the data (GeoJSON)</a
             >
+            {{ partialFileNote(t.info) }}
           </p>
         } @else if (t.rows) {
           <lx-feature-table
@@ -523,6 +524,8 @@
         [formatY]="bivariate.bivariateLegend().formatY"
       />
     }
+    <!-- A layer switched on that draws nothing at this zoom: said on the map, since the panel that says it is closed. -->
+    <p class="zoom-note" role="status">{{ viewport.zoomInText() }}</p>
     <div class="open-panel" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
       <button matButton="filled" type="button" (click)="panels.setPanelOpen(true)">
         <lx-icon name="layers" matButtonIcon />
@@ -595,6 +598,7 @@
       (boundaryTilesFailed)="fill.onBoundaryTilesFailed($event)"
       (viewChanged)="levels.currentView.set($event)"
       (boundsChanged)="viewport.box.set($event)"
+      (zoomChanged)="viewport.zoom.set($event)"
       (pointerMoved)="viewport.cursor.set($event)"
       [drawing]="areaState.drawing()"
       (mapClicked)="areaState.mapClick($event)"

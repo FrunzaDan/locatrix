@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Geography;
@@ -71,9 +70,6 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
 
     /// <summary>Deletes a published file (a missing one is not an error): the keep check's damaged file, before its step runs.</summary>
     public void DeleteArtifact(string relativePath) => store.Delete(relativePath);
-
-    /// <inheritdoc cref="ObservationsReader.Parse"/>
-    public static List<Observation> ParseObservations(JsonElement artifact) => ObservationsReader.Parse(artifact);
 
     /// <inheritdoc cref="GeographyPublisher.PublishEntities"/>
     public void PublishGeography(GeographyReference geography, IssueLog issues) => _geography.PublishEntities(geography, issues);

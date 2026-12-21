@@ -1,25 +1,13 @@
 import { Injectable, signal } from '@angular/core';
-import { GeoCode, GeographyArtifact } from '../../interfaces/geography';
 
 /**
  * The artifact contract this app reads (ADR-0063): every published file says its `schemaVersion`. Files of the contract
  * before are still read for one release; any other version is refused with a {@link DataVersionError}, never misread.
  */
-export const CONTRACT_VERSION = 4;
+export const CONTRACT_VERSION = 5;
 
-/**
- * What a kind's files carried in the contract before, still read for one release: the catalog's files 3, the kinds that
- * had a number of their own 1, the others none (`undefined`).
- */
-export const PREVIOUS_VERSION = {
-  catalog: 3,
-  own: 1,
-  none: undefined,
-  /** A kind new in this contract (content, ADR-0063): no version before it is read. */
-  newKind: null,
-} as const;
-
-export type PreviousVersion = (typeof PREVIOUS_VERSION)[keyof typeof PREVIOUS_VERSION];
+/** The contract before, still read for one release: a dataset the last build could not rebuild can be of it. */
+export const PREVIOUS_VERSION = 4;
 
 /** How a file's version reads: the current contract, or the one before (to be mapped by the caller where it differs). */
 export type ContractRead = 'current' | 'previous';
@@ -39,11 +27,10 @@ export class DataVersionError extends Error {
 }
 
 /**
- * Checks a file's `schemaVersion` (ADR-0063): the current contract, or `previous` (the kind's version before; `undefined`
- * for a kind that had none, so a file without one; `null` for a kind new in this contract). Anything else throws a {@link DataVersionError}: newer when it says a
- * higher number, older otherwise.
+ * Checks a file's `schemaVersion` (ADR-0063): the current contract or the one before. Anything else, a file without a
+ * version too, throws a {@link DataVersionError}: newer when it says a higher number, older otherwise.
  */
-export function readContract(file: string, data: unknown, previous: PreviousVersion): ContractRead {
+export function readContract(file: string, data: unknown): ContractRead {
   const found =
     data !== null && typeof data === 'object' && 'schemaVersion' in data
       ? (data as { readonly schemaVersion: unknown }).schemaVersion
@@ -51,45 +38,10 @@ export function readContract(file: string, data: unknown, previous: PreviousVers
   if (found === CONTRACT_VERSION) {
     return 'current';
   }
-  if (previous !== null && found === previous) {
+  if (found === PREVIOUS_VERSION) {
     return 'previous';
   }
   throw new DataVersionError(file, found, typeof found === 'number' && found > CONTRACT_VERSION);
-}
-
-/** A place's codes in a file of contract 3: one member per scheme, named in camel case (`countyCode`). */
-type PreviousCodes = Readonly<Record<string, string | undefined>>;
-
-/** `countyCode` → `county-code`: the scheme id of a member of contract 3's codes object. */
-export function schemeOfMember(member: string): string {
-  return member.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-}
-
-/**
- * A place's codes as contract 4 lists them (ADR-0063): a list stays as it is; contract 3's object becomes the list of
- * its members with a value, in the file's order (the order the pipeline wrote, which is the pack's).
- */
-export function codesOf(codes: readonly GeoCode[] | PreviousCodes | undefined): readonly GeoCode[] {
-  if (Array.isArray(codes)) {
-    return codes as readonly GeoCode[];
-  }
-  return Object.entries((codes ?? {}) as PreviousCodes).flatMap(([member, value]) =>
-    value ? [{ scheme: schemeOfMember(member), value }] : [],
-  );
-}
-
-/** `entities.json` in contract 4's shape: a file of contract 3 gets its codes as lists. */
-export function currentGeography(file: GeographyArtifact, read: ContractRead): GeographyArtifact {
-  if (read === 'current') {
-    return file;
-  }
-  return {
-    ...file,
-    entities: file.entities.map((e) => ({
-      ...e,
-      codes: codesOf(e.codes as readonly GeoCode[] | PreviousCodes | undefined),
-    })),
-  };
 }
 
 /** The sentence a view shows when the data source refused a file of another contract version. */

@@ -3,6 +3,7 @@ using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Tiles;
 using Locatrix.Domain.Catalog;
+using NetTopologySuite.Geometries;
 
 namespace Locatrix.BusinessLogic.Core.Overlays;
 
@@ -15,47 +16,30 @@ public static class OverlayTiling
     /// <summary>The MVT layer name: the overlay id.</summary>
     public static string LayerName(OverlayDraft draft) => draft.Id;
 
-    public static byte[] Archive(OverlayBuildOutput output)
-    {
-        var draft = output.Overlay;
-        var spec = draft.Tiles ?? throw new InvalidOperationException($"Overlay {draft.Id} does not ask for tiles.");
-        var features = output.Features.Select(f => new VectorFeature(f.DetailGeometry ?? f.Geometry, Properties(f))).ToList();
-        var tiles = VectorTiler.Tile(features, LayerName(draft), spec.MinZoom, spec.MaxZoom);
+    public static byte[] Archive(OverlayBuildOutput output) =>
+        Archive(output.Overlay, Cut(output.Overlay, output.Features), Bounds(output.Features));
 
-        var bounds = features.Select(f => f.Geometry.EnvelopeInternal).Aggregate((a, b) =>
+    /// <summary>The features' vector tiles (uncompressed MVT by z, x, y), from their detail geometry when they have one.</summary>
+    public static Dictionary<(int Z, int X, int Y), byte[]> Cut(OverlayDraft draft, IReadOnlyList<OverlayFeature> features)
+    {
+        var spec = draft.Tiles ?? throw new InvalidOperationException($"Overlay {draft.Id} does not ask for tiles.");
+        return VectorTiler.Tile([.. features.Select(f => new VectorFeature(f.DetailGeometry ?? f.Geometry, Properties(f)))], LayerName(draft), spec.MinZoom, spec.MaxZoom);
+    }
+
+    /// <summary>The box [west, south, east, north] around the geometries the tiles are cut from.</summary>
+    public static double[] Bounds(IReadOnlyList<OverlayFeature> features)
+    {
+        var bounds = new Envelope();
+        foreach (var f in features)
         {
-            var e = a.Copy();
-            e.ExpandToInclude(b);
-            return e;
-        });
-        var fields = new Dictionary<string, string> { ["id"] = "String", ["name"] = "String" };
-        foreach (var p in draft.Properties)
-        {
-            fields[p.Id] = p.Kind == OverlayPropertyKind.Number ? "Number" : "String";
+            bounds.ExpandToInclude((f.DetailGeometry ?? f.Geometry).EnvelopeInternal);
         }
 
-        var metadata = JsonSerializer.Serialize(new Dictionary<string, object>
-        {
-            ["name"] = draft.Title,
-            ["description"] = draft.Description,
-            ["attribution"] = Attribution(draft),
-            ["type"] = "overlay",
-            ["vector_layers"] = new[]
-            {
-                new Dictionary<string, object>
-                {
-                    ["id"] = LayerName(draft), ["fields"] = fields, ["minzoom"] = spec.MinZoom, ["maxzoom"] = spec.MaxZoom,
-                },
-            },
-        });
-
-        return PmTilesWriter.Write(tiles, new PmTilesInfo(
-            spec.MinZoom, spec.MaxZoom, [bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY], metadata));
+        return [bounds.MinX, bounds.MinY, bounds.MaxX, bounds.MaxY];
     }
 
     /// <summary>
-    /// An archive of tiles the builder cut itself (a layer too large for <see cref="Archive(OverlayBuildOutput)"/>), with the
-    /// same metadata.
+    /// An archive of tiles cut before: by <see cref="Cut"/>, or by the builder itself (a layer too large to hold as features).
     /// </summary>
     public static byte[] Archive(OverlayDraft draft, IReadOnlyDictionary<(int Z, int X, int Y), byte[]> tiles, double[] bounds)
     {

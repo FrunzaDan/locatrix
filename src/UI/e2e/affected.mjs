@@ -161,6 +161,7 @@ export const DATA_FOLLOWS_CHANGELOG = new Set([
   'places',
   'changelog.json',
   'build-report.json',
+  'build-freshness.json',
   'build-inputs.json',
 ]);
 

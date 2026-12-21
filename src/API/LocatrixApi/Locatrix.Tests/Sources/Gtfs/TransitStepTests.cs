@@ -53,6 +53,12 @@ public sealed class TransitStepTests
         Assert.Matches("^20261205-[0-9a-f]{8}$", feed.Version);
         Assert.Equal(("gtfs-ro-iasi", "Iași, SCTP Iasi", "Europe/Bucharest", 4), (feed.Id, feed.Name, feed.TimeZone, feed.Trips.Count));
         Assert.Equal(["gtfs-ro-iasi"], feed.Credits!.Sources.Select(s => s.Id));
+        // The file's trips are those the reader read, in its order.
+        await using (var zip = File.OpenRead(Fixture))
+        {
+            AssertSameTrips(GtfsTransit.Read(zip, December5).Trips, TransitTrips.Expand(feed));
+        }
+
         Assert.Equal(("RO", "Europe/Bucharest"), (index.CountryCode, index.TimeZone));
         var entry = Assert.Single(index.Feeds);
         Assert.Equal(("transit/RO/gtfs-ro-iasi.json", "2025-11-24", "2026-12-31", 51, 4), (entry.Path, entry.ValidFrom, entry.ValidTo, entry.Stops, entry.Trips));
@@ -71,6 +77,53 @@ public sealed class TransitStepTests
         await step.RunAsync(raw, December5.AddDays(4), ct);
         Assert.Equal(feedBytes, store.Files["transit/RO/gtfs-ro-iasi.json"]);
         Assert.Equal(indexBytes, store.Files["transit/RO/index.json"]);
+    }
+
+    [Fact]
+    public void Trips_are_packed_by_what_they_share_and_read_back_exactly()
+    {
+        TransitTrip[] trips =
+        [
+            new(0, 1, "Alfa", [3, 0, 1], [28800, 29400, 30000]),
+            new(0, 1, "Alfa", [3, 0, 1], [32400, 33000, 33600]), // the same but an hour later
+            new(0, 0, "Alfa", [3, 0, 1], [28800, 28800, 30000]), // other times between the stops, two of them equal
+            new(0, 1, null, [3, 0, 1], [28800, 29400, 30000]), // no headsign is not an empty one
+            new(0, 1, "", [3, 0, 1], [28800, 29400, 30000]),
+            new(1, 1, "Alfa", [3, 0, 1], [86000, 86600, 87200]), // another route, past midnight
+            new(1, 1, "Alfa", [3, 0], [0, 600]),
+        ];
+
+        var packed = TransitTrips.Pack(trips);
+
+        Assert.Equal(5, packed.Patterns.Count);
+        Assert.Equal([[600, 600], [0, 1200], [600]], packed.Profiles);
+        Assert.Equal([[0, 0, 1, 28800], [0, 0, 1, 32400], [0, 1, 0, 28800], [1, 0, 1, 28800], [2, 0, 1, 28800], [3, 0, 1, 86000], [4, 2, 1, 0]], packed.Trips);
+        var file = Packed(packed);
+        AssertSameTrips(trips, TransitTrips.Expand(file));
+        // Through the file's bytes too.
+        AssertSameTrips(trips, TransitTrips.Expand(JsonSerializer.Deserialize<TransitFeedArtifact>(JsonSerializer.SerializeToUtf8Bytes(file, Web), Web)!));
+    }
+
+    [Fact]
+    public void Trips_whose_stops_and_times_do_not_fit_are_refused()
+    {
+        Assert.Throws<InvalidDataException>(() => TransitTrips.Pack([new TransitTrip(0, 0, null, [0, 1], [10])]));
+        var file = Packed(new PackedTrips([new TransitPattern(0, null, [0, 1, 2])], [[60]], [[0, 0, 0, 10]]));
+        Assert.Throws<InvalidDataException>(() => TransitTrips.Expand(file));
+    }
+
+    private static TransitFeedArtifact Packed(PackedTrips p) => new(
+        TransitFeedArtifact.CurrentSchemaVersion, "", "f", "F", "f", "Europe/Bucharest", "2026-01-01", "2026-12-31", [], [], [], p.Patterns, p.Profiles, p.Trips);
+
+    private static void AssertSameTrips(IReadOnlyList<TransitTrip> expected, IReadOnlyList<TransitTrip> actual)
+    {
+        Assert.Equal(expected.Count, actual.Count);
+        Assert.All(expected.Zip(actual), p =>
+        {
+            Assert.Equal((p.First.Route, p.First.Service, p.First.Headsign), (p.Second.Route, p.Second.Service, p.Second.Headsign));
+            Assert.Equal(p.First.Stops, p.Second.Stops);
+            Assert.Equal(p.First.Times, p.Second.Times);
+        });
     }
 
     [Fact]
@@ -111,6 +164,34 @@ public sealed class TransitStepTests
             Assert.Contains(failed.Issues, i => i.Code == IssueCodes.BuildFailed && i.Message.Contains("transit/RO/gtfs-ro-iasi.json is kept", StringComparison.Ordinal));
             Assert.Equal(before.Keys.Order(), store.Files.Keys.Order());
             Assert.Equal(before["transit/RO/gtfs-ro-iasi.json"], store.Files["transit/RO/gtfs-ro-iasi.json"]);
+        }
+        finally
+        {
+            File.Delete(broken);
+        }
+    }
+
+    [Fact]
+    public async Task A_feed_kept_in_the_contract_before_stays_as_it_is_and_is_replaced_once_it_can_be_read()
+    {
+        // The layout of contract version 4: a trip with its own stops and times.
+        var old = System.Text.Encoding.UTF8.GetBytes("""{"schemaVersion":4,"version":"20261201-00000000","id":"gtfs-ro-iasi","stops":[],"trips":[{"route":0,"service":0,"stops":[0,1],"times":[1,2]}]}""");
+        var store = new Store();
+        var step = new TransitStep(store, [Iasi]);
+        var ct = TestContext.Current.CancellationToken;
+        await step.RunAsync(new FixedRaw(Fixture), December5, ct);
+        store.Files["transit/RO/gtfs-ro-iasi.json"] = old;
+        var broken = Path.Combine(Path.GetTempPath(), $"transit-old-{Guid.NewGuid():N}.zip");
+        await File.WriteAllTextAsync(broken, "not a zip", ct);
+        try
+        {
+            await step.RunAsync(new FixedRaw(broken), December5.AddDays(1), ct);
+            Assert.Equal(old, store.Files["transit/RO/gtfs-ro-iasi.json"]);
+            Assert.Contains("transit/RO/gtfs-ro-iasi.json", step.Files);
+
+            await step.RunAsync(new FixedRaw(Fixture), December5.AddDays(2), ct);
+            var feed = JsonSerializer.Deserialize<TransitFeedArtifact>(store.Files["transit/RO/gtfs-ro-iasi.json"], Web)!;
+            Assert.Equal((ContractVersion.Current, 4), (feed.SchemaVersion, TransitTrips.Expand(feed).Count));
         }
         finally
         {
@@ -174,7 +255,7 @@ public sealed class TransitStepTests
     {
         var path = Path.Combine(RepoPaths.PublishedData, "transit", "RO", $"{feedId}.json");
         var feed = JsonSerializer.Deserialize<TransitFeedArtifact>(File.ReadAllBytes(path), Web)!;
-        Assert.Contains(feed.Trips, t =>
+        Assert.Contains(TransitTrips.Expand(feed), t =>
             feed.Routes[t.Route].Name == route && t.Headsign == headsign && t.Stops.Count == calls
             && feed.Stops[t.Stops[0]].Name == from && t.Times[0] == leaves && feed.Stops[t.Stops[^1]].Name == to && t.Times[^1] == arrives);
     }

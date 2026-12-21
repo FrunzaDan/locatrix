@@ -6,35 +6,16 @@ using Locatrix.Domain.Places;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
-/// <summary>Turns one dataset's published values into each place's entry for it, with the credits content it needs.</summary>
+/// <summary>Turns one dataset's published values into each place's entry for it.</summary>
 internal static class PlaceDatasetEntries
 {
-    /// <summary>
-    /// A dataset's credits content entry for a file of a level holding some of its indicators, once per level and set of
-    /// indicators; a missing source is reported once per dataset (by the first entry worked out).
-    /// </summary>
-    internal static CreditContent ContentOf(
-        DatasetInfo dataset, string level, IReadOnlyList<string> indicatorIds, Dictionary<string, CreditContent> cache, PlaceFilesInput input, IssueLog issues)
-    {
-        var key = $"{level}|{string.Join(',', indicatorIds)}";
-        if (!cache.TryGetValue(key, out var content))
-        {
-            var contentIssues = cache.Count == 0 ? issues : new IssueLog();
-            cache[key] = content = PlaceCredits.Content(
-                dataset, dataset.Indicators.Where(i => indicatorIds.Contains(i.Id, StringComparer.Ordinal)), level, input.Sources, input.LevelNames, contentIssues);
-        }
-
-        return content;
-    }
-
     /// <summary>
     /// Adds one dataset to every place with a value: its periods, each indicator's values and flags lined up with them, and
     /// the latest value's rank among the level's places in that period.
     /// </summary>
     internal static void Add(
         DatasetInfo dataset, PublishedValues values, List<GeoEntity> places, string[] levelOf, int country, BandIndex bands,
-        List<byte[]>[] entries, List<CreditContent>[] contents, HashSet<string>[] withValues, Dictionary<string, CreditContent> contentCache,
-        PlaceFilesInput input, IssueLog issues)
+        List<byte[]>[] entries, HashSet<string>[] withValues, int buildYear)
     {
         var n = values.Count;
         if (n == 0)
@@ -68,13 +49,12 @@ internal static class PlaceDatasetEntries
 
         if (modelledPeriods is not null)
         {
-            var year = input.BuildTime.Year;
             for (var cell = 0; cell < modelledPeriods.Length; cell++)
             {
                 if (modelledPeriods[cell] is { } own)
                 {
                     own.Sort();
-                    latestPeriod[cell] = own[ModelledPeriods.DefaultIndex([.. own.Select(p => values.Periods[p])], year)];
+                    latestPeriod[cell] = own[ModelledPeriods.DefaultIndex([.. own.Select(p => values.Periods[p])], buildYear)];
                 }
             }
         }
@@ -162,7 +142,6 @@ internal static class PlaceDatasetEntries
             var entry = new PlaceDataset(dataset.Id, dataset.Version, [.. periods.Select(p => values.Periods[p])], indicators);
             entries[place].Add(JsonSerializer.SerializeToUtf8Bytes(entry, PlaceFileJson.Compact));
             withValues[place].Add(dataset.Id);
-            contents[place].Add(ContentOf(dataset, levelOf[place], [.. indicators.Select(i => i.Id)], contentCache, input, issues));
         }
     }
 

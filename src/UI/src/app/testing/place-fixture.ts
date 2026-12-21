@@ -1,6 +1,6 @@
 import { Catalog, DatasetInfo } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
-import { PlaceArtifact, PlaceDataset } from '../interfaces/place';
+import { PlaceArtifact, PlaceContents, PlaceDataset } from '../interfaces/place';
 import { testCatalog, testDataset } from './fake-data-source';
 
 /**
@@ -112,11 +112,27 @@ const CREDITS = {
       },
     },
   ],
+  contentsPath: 'places/XX/contents.json',
   disclaimer: 'Locatrix is not affiliated with or endorsed by the data publishers.',
 } as const;
 
-function contents(ids: readonly string[]): PlaceArtifact['contents'] {
-  return ids.map((id) => ({ type: 'dataset', id, title: id, sources: ['src'] }));
+/** The credits entries of the place files' datasets, `places/XX/contents.json`; `version`: as of another build. */
+export function testPlaceContents(version = '20260101-abcdef12'): PlaceContents {
+  const { attribution, sources, disclaimer } = CREDITS;
+  return {
+    schemaVersion: 5,
+    countryCode: 'XX',
+    attribution,
+    sources,
+    contents: ['xx-population', 'xx-income', 'xx-doctors'].map((id) => ({
+      type: 'dataset',
+      id,
+      version,
+      title: id,
+      sources: ['src'],
+    })),
+    disclaimer,
+  };
 }
 
 /** The place file of XX, XX1 or XX2; undefined for any other id. */
@@ -124,14 +140,13 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
   switch (id) {
     case 'XX':
       return {
-        schemaVersion: 4,
+        schemaVersion: 5,
         id: 'XX',
         name: 'Testland',
         level: 'country',
         countryCode: 'XX',
         version: '20260101-00000000',
         ...CREDITS,
-        contents: contents(['xx-population']),
         peers: { count: 1 },
         neighbours: [],
         datasets: [population(300, 1, 1)],
@@ -139,7 +154,7 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
       };
     case 'XX1':
       return {
-        schemaVersion: 4,
+        schemaVersion: 5,
         id: 'XX1',
         name: 'North',
         level: 'nuts3',
@@ -147,7 +162,6 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
         parentId: 'XX',
         version: '20260101-11111111',
         ...CREDITS,
-        contents: contents(['xx-population', 'xx-income', 'xx-doctors']),
         peers: { count: 2 },
         neighbours: ['XX2'],
         datasets: [
@@ -191,7 +205,7 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
       };
     case 'XX2':
       return {
-        schemaVersion: 4,
+        schemaVersion: 5,
         id: 'XX2',
         name: 'South',
         level: 'nuts3',
@@ -199,7 +213,6 @@ export function testPlaceFile(id: string): PlaceArtifact | undefined {
         parentId: 'XX',
         version: '20260101-22222222',
         ...CREDITS,
-        contents: contents(['xx-population']),
         peers: { count: 2 },
         neighbours: ['XX1'],
         datasets: [population(200, 1, 2)],

@@ -87,9 +87,7 @@ export class GodsEyePinsComponent {
       }
       const entry = entries.find((e) => e.info.id === pin.layerId);
       const title = entry?.info.title ?? pin.layerId;
-      const file = entry?.state;
-      const feature =
-        typeof file === 'object' ? file.features.find((f) => f.id === pin.id) : undefined;
+      const feature = this.overlays.loadedFile(pin.layerId)?.features.find((f) => f.id === pin.id);
       return {
         pin,
         key: pinKey(pin),

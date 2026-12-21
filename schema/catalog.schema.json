@@ -215,6 +215,10 @@
         "timetableStops": {
           "description": "Path of the country's `timetable-stops/<CC>.json`: which places, at every level, hold a stop of the published rail timetable or city transit feeds (TimetableStopsArtifact); absent when none is published (an additive optional member, ADR-0070).",
           "type": "string"
+        },
+        "codesPath": {
+          "description": "Path of the country's `geo/<CC>/codes.json`: its places' codes in other registers (GeoCodesArtifact); absent in catalogs of the contract before, whose `entities.json` has them.",
+          "type": "string"
         }
       },
       "required": [
@@ -845,6 +849,14 @@
         "byteSize": {
           "description": "The size in bytes of Path as published (uncompressed; a server may send it gzipped): the file the web app loads whole when the overlay is switched on without tiles, listed in \"Points nearby\" or downloaded. A tiled overlay is drawn from OverlayTiles instead (its own OverlayTiles.ByteSize). Measured when the file is written, or by the catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.",
           "type": "integer"
+        },
+        "filePeriod": {
+          "description": "For an overlay by period (Time) whose file at Path holds one period only: that period (\"2025\"), every feature of it. The web app draws the file while it shows that period and the tiles for any other. Absent when the file is not one whole period, or not known to be (a catalog written before 2026-12-21).",
+          "type": "string"
+        },
+        "fileFeatureCount": {
+          "description": "For an overlay with tiles: how many features the file at Path holds, which can be fewer than FeatureCount (one period of the layer, or an overview of it). Absent without tiles: the file is then the whole layer.",
+          "type": "integer"
         }
       },
       "required": [
@@ -1023,6 +1035,10 @@
           "items": {
             "$ref": "#/$defs/GeoLevel"
           }
+        },
+        "contents": {
+          "description": "Path of the shared PlaceContents; absent for place files of the contract before, which hold everything themselves.",
+          "type": "string"
         }
       },
       "required": [
@@ -1319,9 +1335,9 @@
       "additionalProperties": false
     },
     "SchemaVersion": {
-      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 5. Readers refuse a version they do not know.",
       "type": "integer",
-      "const": 4
+      "const": 5
     },
     "SourceInfo": {
       "type": "object",

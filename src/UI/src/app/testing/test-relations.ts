@@ -1,7 +1,19 @@
 import { Observable, of, throwError } from 'rxjs';
 import { Catalog, DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../interfaces/geography';
-import { RelationIndicator, RelationsArtifact } from '../interfaces/relations';
+import {
+  RelationIndicator,
+  RelationsArtifact,
+  RelationsContextArtifact,
+  RelationsEarlierArtifact,
+  RelationsEarlierFile,
+} from '../interfaces/relations';
+import {
+  earlierFilesOf,
+  evidenceContext,
+  EvidenceContext,
+  EvidenceSide,
+} from '../shared/analytics/evidence-relations';
 import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
 
 /**
@@ -84,7 +96,7 @@ export function testRelations(overrides: Partial<RelationsArtifact> = {}): Relat
     d === null ? null : round(d * 0.9 + 0.3 * b.noise[(i + 3) % RELATION_PLACES], 2),
   );
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     generatedAt: '2026-12-17T00:00:00Z',
     countryCode: 'XX',
     level: 'lau',
@@ -125,6 +137,79 @@ export function testRelations(overrides: Partial<RelationsArtifact> = {}): Relat
     ],
     ...overrides,
   };
+}
+
+/** The context file and the earlier files (by path) of a relations file, as the pipeline takes it apart (ADR-0091). */
+export function splitRelations(file: RelationsArtifact): {
+  readonly context: RelationsContextArtifact;
+  readonly earlier: ReadonlyMap<string, RelationsEarlierArtifact>;
+} {
+  const { schemaVersion, generatedAt, countryCode, level } = file;
+  const earlier = new Map<string, RelationsEarlierArtifact>();
+  const indicators = file.indicators.map((i) => {
+    const { datasetId, indicatorId, period, families, inputs, perInhabitant } = i;
+    let pointer: RelationsEarlierFile | undefined;
+    if (i.earlierPeriod && i.earlierValues) {
+      const path = `relations/${countryCode}/${level}/${datasetId}.${indicatorId}.json`;
+      pointer = { period: i.earlierPeriod, path, hash: 'c0ffee00' };
+      earlier.set(path, {
+        schemaVersion,
+        generatedAt,
+        hash: pointer.hash,
+        countryCode,
+        level,
+        datasetId,
+        indicatorId,
+        period: i.earlierPeriod,
+        values: i.earlierValues,
+      });
+    }
+    return {
+      datasetId,
+      indicatorId,
+      period,
+      perInhabitant,
+      ...(families ? { families } : {}),
+      ...(inputs ? { inputs } : {}),
+      ...(pointer ? { earlier: pointer } : {}),
+    };
+  });
+  return {
+    context: {
+      schemaVersion,
+      generatedAt,
+      countryCode,
+      level,
+      places: file.places,
+      ...(file.parents ? { parents: file.parents } : {}),
+      controls: file.controls.map((c) => ({
+        ...c,
+        values: file.indicators.find(
+          (i) => i.datasetId === c.indicator.datasetId && i.indicatorId === c.indicator.indicatorId,
+        )!.values,
+      })),
+      population: file.population,
+      populationIndicator: file.populationIndicator,
+      ...(file.registerRatio ? { registerRatio: file.registerRatio } : {}),
+      indicators,
+    },
+    earlier,
+  };
+}
+
+/** The evidence context of two indicators of a relations file, read from its split files as the 2D tab does. */
+export function relationsEvidence(
+  file: RelationsArtifact,
+  x: EvidenceSide,
+  y: EvidenceSide,
+): EvidenceContext {
+  const { context, earlier } = splitRelations(file);
+  const files = earlierFilesOf(context, x, y);
+  const values = files && {
+    x: earlier.get(files.x.path)!.values,
+    y: earlier.get(files.y.path)!.values,
+  };
+  return evidenceContext(context, x, y, values);
 }
 
 /** Catalog names of the test indicators (agent C, relations wave). */
@@ -204,20 +289,31 @@ export class RelationsData extends FakeDataSource {
       : throwError(() => new Error(`${countryCode}: no relations for ${level}`));
   }
 
+  override relationsContext(
+    _countryCode: string,
+    level: GeoLevel,
+  ): Observable<RelationsContextArtifact | null> {
+    return of(this.file && level === this.file.level ? splitRelations(this.file).context : null);
+  }
+
+  override relationsEarlier(file: RelationsEarlierFile): Observable<RelationsEarlierArtifact> {
+    const values = this.file && splitRelations(this.file).earlier.get(file.path);
+    return values ? of(values) : throwError(() => new Error(`${file.path}: no earlier values`));
+  }
+
   override geography(countryCode: string): Observable<GeographyArtifact> {
     return of({
       countryCode,
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...RELATION_PARENTS.map((id) => ({
           id,
           countryCode,
           name: `Region ${id}`,
           level: 'nuts3' as GeoLevel,
           parentId: 'XX',
-          codes: [],
         })),
         ...Array.from({ length: RELATION_PLACES }, (_, i) => ({
           id: `XX_${i + 1}`,
@@ -225,7 +321,6 @@ export class RelationsData extends FakeDataSource {
           name: `Commune ${i + 1}`,
           level: 'lau' as GeoLevel,
           parentId: RELATION_PARENTS[i % RELATION_PARENTS.length],
-          codes: [],
         })),
       ],
     });

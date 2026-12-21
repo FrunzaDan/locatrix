@@ -32,6 +32,12 @@ Leftovers from the waves:
   (ADR-0071 option 3) if a `Core/` edit's full build is too long.
 - **Wave 21:** a sourced cause for turnout above 100 %; `ro-climate-uat` 2026 when complete.
 - **Relations:** evidence ladder not on 3D.
+- **Efficiency (2026-12-21, contract 5, ADR-0094):** remove the readers of contract 4 after one release; a refresh of
+  the sitting legislature only (an unfinished term asks for every page again); the rail timetable in the packed shape of
+  the city feeds (~155 KB gzip less); `--changed` measured against live sources (calculated so far: 55 MB on a second run).
+- **Found on the way, not started:** datasets that publish the same figure twice should say "same figure as …"; map
+  layers are hard to find; a key figure's comparison counts published periods, so a missing month would shift the 12-month comparison (unemployment); Explore's swipe picker still filters by the
+  dataset's levels, not the indicator's.
 - **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a cap of ~10 links per dataset per level; a `match`
   flag on Groups examples (`gmatch`); local-budget totals printed smaller than their parts withheld, not published
   (still in the build report); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
@@ -64,7 +70,7 @@ Other candidates (each needs its licence checked by the agent):
 | # | Decision | Options |
 |---|---|---|
 | O4 | Basemap/OSM leftovers not chosen | Clip margin, stops as tiles, operator names: none for now |
-| O8 | Production host | Cloudflare Pages (fits ~10,000 files, none over 25 MB; the `_headers` sample passes) / Netlify / own server. Owner: decide later |
+| O8 | Production host | Cloudflare Pages (fits ~10,700 files, none over 25 MB; the `_headers` sample passes) / Netlify / own server. Owner: decide later |
 | Licence | NASA's licence page answers 403 to tools | The owner reads it in a browser |
 | ADRs | 0052 (webcams), 0053 (proxy as an M2 trigger), 0069 (CORINE) still proposed | Accept when built or when M2 comes |
 

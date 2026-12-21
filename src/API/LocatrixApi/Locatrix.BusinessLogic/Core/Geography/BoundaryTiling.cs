@@ -8,7 +8,7 @@ using NetTopologySuite.Geometries;
 namespace Locatrix.BusinessLogic.Core.Geography;
 
 /// <summary>The vector tiles of a boundary level and the bounding box of each place (ADR-0016, 2026-12-02 amendment).</summary>
-/// <param name="Bounds">The bounds file: <c>{"schemaVersion":4,"level":…,"bounds":{"&lt;id&gt;":[west, south, east, north]}}</c>.</param>
+/// <param name="Bounds">The bounds file: <c>{"schemaVersion":5,"level":…,"bounds":{"&lt;id&gt;":[west, south, east, north]}}</c>.</param>
 /// <param name="Zooms">Per zoom: tiles and their gzip-compressed bytes (what a reader downloads).</param>
 public sealed record BoundaryTileArchive(
     byte[] Archive, string Layer, int MinZoom, int MaxZoom, byte[] Bounds, IReadOnlyList<TileZoomSize> Zooms);

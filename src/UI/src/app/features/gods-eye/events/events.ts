@@ -151,9 +151,11 @@ export function overlayEvents(overlay: DatedOverlay, view: MapBounds): FeedEvent
   return events;
 }
 
-/** Overlays on whose dated features are drawn from tiles: never downloaded, so not listed (said, never 0). */
-export function tiledDated(overlays: readonly { readonly info: OverlayInfo }[]): OverlayInfo[] {
-  return overlays.filter((o) => o.info.time && o.info.tiles).map((o) => o.info);
+/** Overlays on whose dated features are drawn from tiles now: not downloaded, so not listed (said, never 0). */
+export function tiledDated(
+  overlays: readonly { readonly info: OverlayInfo; readonly fromTiles: boolean }[],
+): OverlayInfo[] {
+  return overlays.filter((o) => o.info.time && o.fromTiles).map((o) => o.info);
 }
 
 /** Newest first; equal times by layer title, then id, so the list does not jump. */

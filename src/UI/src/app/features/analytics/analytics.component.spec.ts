@@ -49,16 +49,15 @@ class AnalyticsDataSource extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...REGIONS.map((r) => ({
           ...r,
           countryCode,
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
         // prettier-ignore
-        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: [], formerIds: ['XX__11'] },
+        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', formerIds: ['XX__11'] },
       ],
     });
   }
@@ -141,7 +140,6 @@ class LevelsDataSource extends AnalyticsDataSource {
             name: `Town ${i + 1}`,
             level: 'lau' as const,
             parentId: 'XX1',
-            codes: [],
           })),
         ],
       })),

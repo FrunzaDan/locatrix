@@ -1,6 +1,6 @@
 # Sources/Osm: OpenStreetMap
 
-Geofabrik's country PBF (ADR-0018), read once per build by `OsmPoiSource`; `OsmLayers` and `OsmFacilities` define the
+Geofabrik's country PBF (ADR-0018), read once per extract by `OsmPoiSource`; `OsmLayers` and `OsmFacilities` define the
 layers (ADR-0036); `OsmCountBuilder` builds counts (kind `osm-count`).
 
 ## Sources
@@ -13,6 +13,13 @@ layers (ADR-0036); `OsmCountBuilder` builds counts (kind `osm-count`).
 - `osm-count` specs (`ro-osm-*`), with `-per-10k` ratios in `Products/Ratios`; `ro-osm-*-points` overlays.
 - `ro-osm-health-distance`: straight-line km from inhabited grid cells to the nearest hospital or pharmacy. Never
   call it travel time.
+
+## The stored extract
+
+`OsmStoredExtract` keeps the elements found under `data/raw/_computed/<cc>-osm-extract` (ADR-0071). The key holds the
+extract, every filter of every `osm-count` spec and all code of this folder, so a new or changed filter reads the extract
+again. Each element's UAT is found on every build. Code outside this folder that changes what is found needs a new
+`AnalysisVersion` and a new pinned hash in `OsmStoredExtractTests`.
 
 ## Known source defects and rules
 

@@ -10,7 +10,7 @@ import {
 } from './country-content';
 
 const CONTENT: CountryContentArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261206-abcdef12',
   countryCode: 'XX',
   levelPlurals: { nuts3: { en: 'Regions', ro: 'Regiuni' } },
@@ -46,7 +46,7 @@ const CONTENT: CountryContentArtifact = {
 
 /** One language's file (ADR-0065): every text is Romanian, plain. */
 const EXAMPLES: ContentExamplesArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261206-abcdef12',
   countryCode: 'XX',
   language: 'ro',

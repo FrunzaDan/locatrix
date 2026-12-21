@@ -79,7 +79,7 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var grid = await CensusGridSource.LoadAsync(context.Raw, context.Country.Code, context.Issues, ct);
-        var snapshot = await source.LoadAsync(context.Raw, context.Geography, ct);
+        var snapshot = await source.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
         context.RowsRead = grid.RowsRead;
 
         // The facilities inside the country, as the counts take them (same filter, same merging of nested elements).

@@ -2,7 +2,7 @@ import { RepresentationArtifact } from '../../../interfaces/representation';
 import { creditLine, placeRepresentation, readDate } from './representation';
 
 const ARTIFACT: RepresentationArtifact = {
-  schemaVersion: 1,
+  schemaVersion: 5,
   version: '20261204-abcdef12',
   countryCode: 'XX',
   readOn: '2026-12-04',

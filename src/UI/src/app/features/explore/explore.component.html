@@ -109,7 +109,12 @@
     }
   </div>
   @if (levelHint(); as hint) {
-    <p id="explore-level-hint" class="level-hint lx-muted">{{ hint }}</p>
+    <div class="level-hint lx-muted" [attr.role]="levelInstead() ? 'status' : null">
+      <span id="explore-level-hint">{{ hint }}</span>
+      @if (levelInstead(); as level) {
+        <button matButton type="button" (click)="setLevel(level)">{{ levelInsteadLabel() }}</button>
+      }
+    </div>
   }
 </section>
 

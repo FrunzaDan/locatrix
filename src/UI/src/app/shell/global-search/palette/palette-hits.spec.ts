@@ -12,7 +12,7 @@ import {
 describe('palette hits', () => {
   it('links each kind of result to its page', () => {
     const place = placeHit(
-      { id: 'XX_1', countryCode: 'XX', level: 'lau', name: 'Florești', codes: [] },
+      { id: 'XX_1', countryCode: 'XX', level: 'lau', name: 'Florești' },
       'Municipality',
       'North',
     );

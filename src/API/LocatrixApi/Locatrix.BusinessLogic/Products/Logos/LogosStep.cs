@@ -46,6 +46,9 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
 
     public bool Active => true;
 
+    /// <summary>Not checked by <c>build --changed</c>: nearly 200 requests over every publisher's site, for images that rarely change.</summary>
+    public string? NotChecked => "a publisher's icon and logo rarely change, and looking for new ones asks every publisher's site.";
+
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -76,7 +79,7 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
         // answer would make every plain build search again. Here a failed fetch is reported (logo.unavailable) and the
         // fingerprint is recorded all the same; the failed URL is not among the recorded source files, so only --refresh
         // (which the keep check reads as "not in the cache") or a changed input (code, source list, URL, hint) tries again.
-        using var requests = RawRequestLog.Begin(refresh: context.Freshness is not null);
+        using var requests = RawRequestLog.Begin(refresh: context.Freshness?.Refreshes(StepId) == true);
         var issues = new IssueLog();
         if (runIssue is not null)
         {
@@ -106,7 +109,8 @@ public sealed class LogosStep(IArtifactStore store) : IPipelineStep
             result = result with { Issues = [.. result.Issues, runIssue] };
         }
 
-        context.Steps.Add(Recorded(result!, Fingerprint(sources), requests.Log, context.BuildTime, () => owned.Hasher.Hash(owned.Paths(), ct)));
+        var recorded = Recorded(result!, Fingerprint(sources), requests.Log, context.BuildTime, () => owned.Hasher.Hash(owned.Paths(), ct));
+        context.Steps.Add(StepExecutor.WithFreshness(recorded, context.Freshness));
     }
 
     /// <summary>

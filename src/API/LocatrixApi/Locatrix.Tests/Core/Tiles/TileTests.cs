@@ -201,6 +201,45 @@ public class TileTests
     }
 
     [Fact]
+    public void Says_what_the_file_of_a_tiled_overlay_holds_and_refuses_a_period_that_is_not_true_of_it()
+    {
+        var areas = Areas(new OverlayStyle(ColorBy: "group"));
+        OverlayFeature Of(string id, string? since) => areas.Features[0] with
+        {
+            Id = id,
+            Properties = new Dictionary<string, object?> { ["group"] = "national", ["since"] = since, ["areaKm2"] = 1.5 },
+        };
+        var all = areas with
+        {
+            Overlay = areas.Overlay with { Period = "2024–2025", Time = new OverlayTime("since", OverlayTimeResolution.Year) },
+            Features = [Of("A", "2024-05-01"), Of("B", "2025-01-01"), Of("C", "2025-12-31")],
+        };
+        var latest = all with { Features = [.. all.Features.Skip(1)], Archive = OverlayTiling.Archive(all), FeatureCount = 3, FilePeriod = "2025" };
+        var dir = Path.Combine(Path.GetTempPath(), $"lx-tiles-{Guid.NewGuid():N}");
+        try
+        {
+            var publisher = new ArtifactPublisher(new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir }));
+            OverlayInfo Publish(OverlayBuildOutput output) =>
+                publisher.PublishOverlay("test-areas", output, new IssueLog(), TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
+
+            var entry = Publish(latest);
+            Assert.Equal((3, 2, "2025"), (entry.FeatureCount, entry.FileFeatureCount, entry.FilePeriod));
+            var whole = Publish(all);
+            Assert.Equal((3, 3, (string?)null), (whole.FeatureCount, whole.FileFeatureCount, whole.FilePeriod));
+            var untiled = Publish(all with { Overlay = all.Overlay with { Tiles = null } });
+            Assert.Equal((3, (int?)null, (string?)null), (untiled.FeatureCount, untiled.FileFeatureCount, untiled.FilePeriod));
+
+            Assert.Contains("feature A", Assert.Throws<InvalidDataException>(() => Publish(all with { FilePeriod = "2025" })).Message, StringComparison.Ordinal);
+            Assert.Throws<InvalidDataException>(() => Publish(latest with { Features = [Of("B", null)] }));
+            Assert.Throws<InvalidDataException>(() => Publish(latest with { Overlay = latest.Overlay with { Time = null } }));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_measures_on_a_tiled_overlay_because_the_web_app_would_not_have_every_value()
     {
         var draft = Areas(new OverlayStyle(ColorBy: "group", Measures: ["areaKm2"])).Overlay;

@@ -22,6 +22,8 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
 
     public bool Active => true;
 
+    public bool ChecksSources => true;
+
 
     /// <summary>The code hash its fingerprint records: its builder's module.</summary>
 
@@ -60,7 +62,7 @@ public sealed class OverlayStep(IOverlayBuilder builder) : IPipelineStep
             return;
         }
 
-        using var requests = RawRequestLog.Begin(refresh: context.Freshness is not null);
+        using var requests = RawRequestLog.Begin(refresh: context.Freshness?.Refreshes(Id) == true);
         var issues = new IssueLog();
         if (runIssue is not null)
         {

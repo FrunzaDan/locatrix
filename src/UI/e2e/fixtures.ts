@@ -7,6 +7,12 @@ import {
   type Locator,
   type Page,
 } from '@playwright/test';
+import { readObservations, type PublishedValues } from '../src/app/core/data/observation-table';
+import type {
+  ObservationRow,
+  ObservationsArtifact,
+  ObservationsFile,
+} from '../src/app/interfaces/observations';
 
 /** The data shipped with the production build: expected values come from here, never from literals. */
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
@@ -59,6 +65,9 @@ export interface OverlayEntry {
   path: string;
   sourceIds: string[];
   tiles?: { path: string; layer: string; minZoom: number; maxZoom: number };
+  /** The one period its GeoJSON holds, and how many features that file has, when tiles hold the whole layer. */
+  filePeriod?: string;
+  fileFeatureCount?: number;
   /** The ids it was published under before (ADR-0063). */
   formerIds?: string[];
   properties: {
@@ -80,7 +89,7 @@ export interface OverlayFeature {
 
 const jsonCache = new Map<string, unknown>();
 
-/** Parsed once per path: the built data does not change during a run (entities.json is 664 KB). */
+/** Parsed once per path: the built data does not change during a run (entities.json is 416 KB). */
 function readJson<T>(relativePath: string): T {
   if (!jsonCache.has(relativePath)) {
     jsonCache.set(relativePath, JSON.parse(readFileSync(join(DATA_DIR, relativePath), 'utf8')));
@@ -120,15 +129,15 @@ export const published = {
   },
   /**
    * Published rows of a dataset: [indicator, geo, period, value, flag?] (the flag column is optional). A dataset over
-   * the split size is a manifest of yearly files (ADR-0009 amendments): their rows, joined in year order.
+   * the split size is a manifest of yearly files (ADR-0009 amendments): their rows, joined in year order. The files are
+   * read with the app's own decoder (`observation-table.ts`).
    */
-  rows(datasetId: string): [string, string, string, number, (string | null)?][] {
-    type Row = [string, string, string, number, (string | null)?];
-    const file = readJson<{ rows?: Row[]; parts?: { path: string }[] }>(
-      this.dataset(datasetId).observationsPath,
-    );
-    return (
-      file.rows ?? (file.parts ?? []).flatMap((part) => readJson<{ rows: Row[] }>(part.path).rows)
+  rows(datasetId: string): readonly ObservationRow[] {
+    const path = this.dataset(datasetId).observationsPath;
+    const file = readJson<PublishedValues | { parts: { path: string }[] }>(path);
+    const files = 'parts' in file ? file.parts.map((part) => part.path) : [path];
+    return files.flatMap(
+      (f) => readObservations<ObservationsArtifact>(f, readJson<PublishedValues>(f)).rows,
     );
   },
   overlay(id: string): OverlayEntry {
@@ -159,6 +168,21 @@ export const published = {
     return row[3];
   },
 };
+
+/** An observations file as published but with other rows (fixture values), for a route to serve. */
+export function withRows(file: ObservationsFile, rows: readonly ObservationRow[]): object {
+  const ids = (cell: 0 | 1 | 2) => [...new Set(rows.map((r) => r[cell]))].sort();
+  const [indicators, places, periods] = [ids(0), ids(1), ids(2)];
+  const values = new Map(rows.map((r) => [`${r[0]}|${r[1]}|${r[2]}`, r[3]]));
+  const series = indicators.flatMap((i, indicator) =>
+    periods.map((p, period) => ({
+      indicator,
+      period,
+      values: places.map((g) => values.get(`${i}|${g}|${p}`) ?? null),
+    })),
+  );
+  return { ...file, indicators, places, periods, flags: undefined, series };
+}
 
 /** Number as the app formats it (utils/format.ts: en-GB grouping, the indicator's decimals). */
 export function formatted(value: number, decimals: number): string {

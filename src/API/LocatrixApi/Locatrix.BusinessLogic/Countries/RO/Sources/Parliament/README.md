@@ -15,6 +15,10 @@ date, address, photo or CV (a test scans fields and values). Never sorted by a c
 
 The `representation` step: 5 legislatures (2008-2024) x 43 constituencies; member counters for 2020 and 2024.
 
+`--changed` does not check it (no page has a date). `--only representation --refresh` asks for every page again, newest
+legislature first (403 cached cdep.ro pages of 1,107 are 2024's). If the captcha stops it, run it later without
+`--refresh`: pages already read stay cached, the others keep their older copy.
+
 ## Known source defects
 
 - Constituencies match counties by name (Ilfov's `cir` is 42, Bucharest's 41); the diaspora goes on no place.

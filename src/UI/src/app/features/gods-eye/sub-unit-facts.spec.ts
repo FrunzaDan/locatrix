@@ -7,7 +7,6 @@ const place = (id: string, level: GeoLevel, kind?: string): GeoEntity => ({
   name: id,
   level,
   parentId: 'XX',
-  codes: [],
   ...(kind ? { kind } : {}),
 });
 const names: Record<string, string> = { nuts2: 'Region', nuts3: 'County', lau: 'Municipality' };

@@ -203,9 +203,14 @@ describe("God's Eye live layers (ADR-0050)", () => {
   });
 
   it('fetches the other window and keeps it in the link', async () => {
-    const { el, http, router, stable } = await open('/gods-eye?live=quakes');
+    const { el, http, router, stable, map } = await open('/gods-eye?live=quakes');
     http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
     await stable();
+    const drawn = () =>
+      map()
+        .featureLayers()
+        .find((l) => l.id === 'live:quakes')!;
+    const first = drawn();
     // One window choice, in the timeline bar; the panel has none.
     expect(liveSection(el).querySelector('.windows')).toBeNull();
     const week = [...liveTime(el).querySelectorAll('.windows button')].find(
@@ -215,6 +220,10 @@ describe("God's Eye live layers (ADR-0050)", () => {
     await stable();
     http.expectOne(WEEK).flush(USGS_FEED_SAMPLE);
     await stable();
+    // A new answer gives the map new points with the same options, so it does not draw the layer again.
+    expect(drawn().data).not.toBe(first.data);
+    expect(drawn().sizeBy).toBe(first.sizeBy);
+    expect(drawn().describe).toBe(first.describe);
     expect(query(router).get('lwin')).toBe('week');
     expect(liveSection(el).textContent).toContain('in the last 7 days');
     expect(

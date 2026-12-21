@@ -36,7 +36,7 @@ export function buildPlaceFile(spec: PlaceFileSpec): PlaceArtifact {
     }
   }
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     id: spec.placeId,
     name: spec.placeId,
     level: spec.level,
@@ -44,7 +44,7 @@ export function buildPlaceFile(spec: PlaceFileSpec): PlaceArtifact {
     version: '20260101-00000000',
     attribution: 'Source: Test office',
     sources: [],
-    contents: [],
+    contentsPath: 'places/XX/contents.json',
     disclaimer: 'Test data.',
     peers: { count: spec.peerIds.size },
     neighbours: [],

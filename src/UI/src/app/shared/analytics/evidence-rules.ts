@@ -140,6 +140,8 @@ export interface GradeView {
   readonly rho: number | null;
   readonly status: (id: EvidenceCheckId) => EvidenceStatus;
   readonly controls: readonly EvidenceCheck[];
+  /** The earlier check has values to compare with that could not be read. */
+  readonly earlierNotLoaded: boolean;
 }
 
 const controlWith = (v: GradeView, verdicts: readonly string[]) =>
@@ -200,6 +202,12 @@ export const GRADE_RULES: readonly GradeRule[] = [
     reason: 'no-control',
     applies: (v) => !v.controls.some((c) => c.status === 'pass'),
   },
+  // Never "holds everything" while a check that could be made was not: its values did not load.
+  {
+    grade: 'partly',
+    reason: 'earlier-not-loaded',
+    applies: (v) => v.earlierNotLoaded,
+  },
   { grade: 'robust', reason: 'all-hold', applies: () => true },
 ];
 
@@ -214,6 +222,7 @@ export function gradeEvidence(
     rho,
     status: (id) => checks.find((c) => c.id === id)?.status ?? 'na',
     controls: checks.filter((c) => c.id === 'control'),
+    earlierNotLoaded: checks.some((c) => c.id === 'earlier' && c.values['reason'] === 'not-loaded'),
   };
   const rule = GRADE_RULES.find((r) => r.applies(view))!;
   const control = rule.control?.(view);

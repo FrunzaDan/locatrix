@@ -81,6 +81,13 @@ describe('observation parts', () => {
     expect(() =>
       joinParts(manifest, manifest.parts, [part([['revenue', 'RO_1017', '2023', 1]])]),
     ).toThrowError(/1 of 2/);
+    // A flag where the manifest's columns have none.
+    const flagged: ObservationsYearPart = {
+      ...part([]),
+      columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+      rows: [['revenue', 'RO_1017', '2023', 1, 'p']],
+    };
+    expect(() => joinParts(manifest, manifest.parts.slice(0, 1), [flagged])).toThrowError(/2023/);
   });
 
   it('joins only the years asked for, and reads periods per level from the coverage', () => {

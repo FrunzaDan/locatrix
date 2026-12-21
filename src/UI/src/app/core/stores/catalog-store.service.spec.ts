@@ -198,7 +198,7 @@ describe('CatalogStore: the catalog waits for its content (ADR-0065)', () => {
     const store = TestBed.inject(CatalogStore);
     TestBed.tick();
     await Promise.resolve();
-    expect(store.catalog()?.schemaVersion).toBe(3);
+    expect(store.catalog()?.schemaVersion).toBe(5);
     expect(store.featured()?.kpis.map((k) => k.label)).toEqual(['Population']);
   });
 });

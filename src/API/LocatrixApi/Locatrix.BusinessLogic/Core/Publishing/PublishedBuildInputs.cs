@@ -86,8 +86,8 @@ public static class PublishedBuildInputs
             throw new InvalidDataException($"{FileName} has no steps; fix it, or delete it and every step runs once to write it again.");
         }
 
-        // Version 1 (the contract before ADR-0063) has the same shape; another is never read as this one.
-        ContractVersion.Check(inputs.SchemaVersion, ContractVersion.PreviousOwn, FileName);
+        // The version before has the same shape; another is never read as this one.
+        ContractVersion.Check(inputs.SchemaVersion, FileName);
         return inputs;
     }
 }

@@ -40,6 +40,7 @@ public sealed class OverlayPublisher(IArtifactStore store, IReadOnlyList<SourceI
 
         var draft = output.Overlay;
         OverlayStyleChecks.Validate(draft);
+        CheckFilePeriod(output);
         // Credits as RFC 7946 foreign members (ADR-0025, 2026-12-04 amendment); hashed with the rest of the file.
         var bytes = OverlayGeoJson.Write(output, PublishedCredits.ForOverlay(draft, sources, issues));
         var archive = draft.Tiles is null ? null : output.Archive ?? OverlayTiling.Archive(output);
@@ -58,7 +59,26 @@ public sealed class OverlayPublisher(IArtifactStore store, IReadOnlyList<SourceI
             tiles,
             draft.Licence,
             draft.Time,
-            ByteSize: bytes.LongLength);
+            ByteSize: bytes.LongLength,
+            FilePeriod: output.FilePeriod,
+            FileFeatureCount: tiles is null ? null : output.Features.Count);
+    }
+
+    /// <summary>A period said of the file must be true of every feature written: the web app draws the file for that period.</summary>
+    private static void CheckFilePeriod(OverlayBuildOutput output)
+    {
+        if (output.FilePeriod is not { } period)
+        {
+            return;
+        }
+
+        var time = output.Overlay.Time
+            ?? throw new InvalidDataException($"Overlay {output.Overlay.Id} says its file holds {period}, but it is not shown by period.");
+        var other = output.Features.FirstOrDefault(f => f.Properties.GetValueOrDefault(time.Property) is not string date || !date.StartsWith(period, StringComparison.Ordinal));
+        if (period.Length == 0 || other is not null)
+        {
+            throw new InvalidDataException($"Overlay {output.Overlay.Id} says its file holds {period} only, but feature {other?.Id} is not of it.");
+        }
     }
 
     /// <summary>Writes the tile archive next to the GeoJSON; its size goes to the report, a warning above <see cref="OverlayTiling.WarnBytes"/>.</summary>

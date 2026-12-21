@@ -77,7 +77,7 @@ public sealed class RunMemo<T> : IRunMemo, IDisposable
         {
             if (_key == key && (Volatile.Read(ref _strong) ?? (_weak is { } weak && weak.TryGetTarget(out var alive) ? alive : null)) is { } hit)
             {
-                Replay(_issues, issues);
+                issues.Replay(_issues);
                 return hit;
             }
 
@@ -91,7 +91,7 @@ public sealed class RunMemo<T> : IRunMemo, IDisposable
             }
             finally
             {
-                Replay(log.Issues, issues);
+                issues.Replay(log.Issues);
             }
 
             Loads++;
@@ -119,25 +119,6 @@ public sealed class RunMemo<T> : IRunMemo, IDisposable
     public bool LetGo() => Interlocked.Exchange(ref _strong, null) is not null;
 
     public void Dispose() => _gate.Dispose();
-
-    private static void Replay(IReadOnlyList<BuildIssue> from, IssueLog to)
-    {
-        foreach (var issue in from)
-        {
-            switch (issue.Severity)
-            {
-                case IssueSeverity.Error:
-                    to.Error(issue.Code, issue.Message, issue.Context);
-                    break;
-                case IssueSeverity.Warning:
-                    to.Warning(issue.Code, issue.Message, issue.Context);
-                    break;
-                default:
-                    to.Info(issue.Code, issue.Message, issue.Context);
-                    break;
-            }
-        }
-    }
 
     /// <summary>
     /// Runs after garbage collections (the runtime's own pattern for trimming pools): an unreachable object whose finalizer

@@ -67,6 +67,8 @@ if [[ -z "$DATA_MODE" && ! -f "$CATALOG" && -f "$POINTER" ]] \
   echo "    No published data found: fetching the bundle $(jq -r '.version' "$POINTER") (data-bundle.json)."
   "$ROOT_DIR/tools/data/fetch.sh" "$POINTER"
 fi
+# Local data older or newer than the pinned bundle: said, never replaced.
+"$ROOT_DIR/tools/data/check-version.sh" "$POINTER" "$UI_DIR/public/data"
 if [[ -z "$DATA_MODE" && ! -f "$CATALOG" ]]; then
   echo "    No published data found ($CATALOG), it will be built first."
   DATA_MODE="rebuild"

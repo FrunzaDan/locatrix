@@ -7,7 +7,7 @@ import { SearchIndexArtifact } from '../interfaces/search-index';
  * `search/XX/features.json` when the test catalog names it.
  */
 export const TEST_SEARCH_INDEX: SearchIndexArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261207-00000000',
   countryCode: 'XX',
   layers: [

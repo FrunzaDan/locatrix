@@ -19,14 +19,13 @@ class ThreeRegions extends ModelledDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...['North', 'South', 'East'].map((name, i) => ({
           id: `XX${i + 1}`,
           countryCode,
           name,
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });

@@ -25,7 +25,8 @@ How places are matched, identified and tiled (ADR-0003), and how a country is ad
 - UAT id = `RO_<SIRUTA>` (`SirutaRegister.UatId`), never SIRUTA's `LAU` column; `FormerUatIds` keeps old ids
   (ADR-0023). SIRUTA via CKAN; fails unless 42 counties.
 - Codes: `GeoEntity.codes` = `[{scheme, value}]` in the pack's `CodeSchemes` order (RO: `siruta`, `nuts`, `lau`,
-  `county-code`, `ocha-pcode`); `GeoMatcher.ByCode(scheme, value, level)`.
+  `county-code`, `ocha-pcode`); `GeoMatcher.ByCode(scheme, value, level)`. Published in `geo/<CC>/codes.json`
+  (`CountryInfo.codesPath`), not in `entities.json`; the web app does not read them.
 - Boundaries: one step per level; a failed level keeps its file. `GeometryFixer` repairs (reported),
   `CoverageSimplifier` simplifies. UAT tiles: `BoundaryTiling` (zoom 0–10) + `bounds-lau.json`, republished only when
   code, geography or source files change.

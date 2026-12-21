@@ -52,8 +52,11 @@ public sealed record TransitFeedEntry(
 
 /// <summary>
 /// <c>transit/&lt;CC&gt;/&lt;feed&gt;.json</c> (ADR-0074): one city's scheduled trips from its static GTFS feed, compact:
-/// stops and routes listed once, trips refer to them by index. Every trip runs on the dates of its service; its times
-/// are seconds from midnight of the service date (past 86,400 after midnight). No personal data exists in it.
+/// stops and routes listed once, and since contract version 5 also what trips repeat: their route, headsign and stops
+/// (<paramref name="Patterns"/>) and the time from each stop to the next (<paramref name="Profiles"/>). Trip
+/// <c>[p, f, s, t]</c> runs pattern <c>p</c> on the dates of service <c>s</c>: it is at the pattern's first stop at
+/// <c>t</c> and at each next one the next number of profile <c>f</c> later. Times are seconds from midnight of the
+/// service date (past 86,400 after midnight): the departure, the arrival at the last stop. No personal data exists in it.
 /// </summary>
 /// <param name="Version">See <see cref="TransitIndexArtifact.Version"/>.</param>
 /// <param name="Id">The feed's source registry id.</param>
@@ -65,7 +68,14 @@ public sealed record TransitFeedEntry(
 /// <param name="Routes">The routes trips refer to by index.</param>
 /// <param name="Stops">The stops with a position, referred to by index; stops without one are left out (reported).</param>
 /// <param name="Services">The service calendars trips refer to by index.</param>
-/// <param name="Trips">The trips, each with its stops in order and their times.</param>
+/// <param name="Patterns">What trips share: a route, a headsign and the stops in order.</param>
+/// <param name="Profiles">
+/// The seconds from each stop to the next (never negative): one number fewer than the stops of the patterns it is used with.
+/// </param>
+/// <param name="Trips">
+/// The trips, <c>[pattern, profile, service, start]</c>: indexes into <paramref name="Patterns"/>,
+/// <paramref name="Profiles"/> and <paramref name="Services"/>, and the time at the first stop.
+/// </param>
 /// <param name="Credits">The feed's credits (ADR-0025).</param>
 public sealed record TransitFeedArtifact(
     int SchemaVersion,
@@ -79,7 +89,9 @@ public sealed record TransitFeedArtifact(
     IReadOnlyList<TransitRoute> Routes,
     IReadOnlyList<TransitStop> Stops,
     IReadOnlyList<TransitService> Services,
-    IReadOnlyList<TransitTrip> Trips,
+    IReadOnlyList<TransitPattern> Patterns,
+    IReadOnlyList<int[]> Profiles,
+    IReadOnlyList<int[]> Trips,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
@@ -106,18 +118,11 @@ public sealed record TransitService(
     IReadOnlyList<string> Added,
     IReadOnlyList<string> Removed);
 
-/// <summary>One trip of a route.</summary>
+/// <summary>The route, headsign and stops that trips share.</summary>
 /// <param name="Route">Index into <see cref="TransitFeedArtifact.Routes"/>.</param>
-/// <param name="Service">Index into <see cref="TransitFeedArtifact.Services"/>.</param>
-/// <param name="Headsign">Where it is bound, as the vehicle shows it; null when the feed gives none.</param>
+/// <param name="Headsign">Where the trips are bound, as the vehicle shows it; null when the feed gives none.</param>
 /// <param name="Stops">Indexes into <see cref="TransitFeedArtifact.Stops"/>, in order (at least two).</param>
-/// <param name="Times">
-/// One time per stop, seconds from midnight of the service date: the departure, the arrival at the last stop; never
-/// decreasing.
-/// </param>
-public sealed record TransitTrip(
+public sealed record TransitPattern(
     int Route,
-    int Service,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Headsign,
-    IReadOnlyList<int> Stops,
-    IReadOnlyList<int> Times);
+    IReadOnlyList<int> Stops);

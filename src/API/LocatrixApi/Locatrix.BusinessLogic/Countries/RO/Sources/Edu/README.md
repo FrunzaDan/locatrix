@@ -26,6 +26,17 @@ The education ministry's school network (SIIIR), exam results reduced to totals 
 - Teachers: ages sit below the header (2024-25), above it (2025-26) or as one total (2020-21); 2020-21 national total
   differs by 3 from the county sum (reported). County only.
 
+## Disk cache (`ExamReduction`, ADR-0071)
+
+- One entry per exam file and per school network file under `data/raw/_computed` (`ro-baccalaureate-*`,
+  `ro-national-evaluation-*`, `ro-school-network-codes-*`), so a new year's file is the only one read.
+- Exam entries hold counts and grade sums per school, never a candidate's row or code. Small schools are in them with
+  their true counts: the minimum of 10 and secondary suppression are applied after the cache, in every build. The
+  folder is git-ignored and stays on this machine, beside the source files; never publish or share it.
+- Issues found while reading are stored and reported again. Anything that may change an entry: bump
+  `ExamReduction.AnalysisVersion` and pin the new hash in `ExamReductionTests`.
+
 ## Adding to it
 
-A new exam: an `ExamSpec` in `ExamResultsBuilder.Specs.cs`.
+A new exam: an `ExamSpec` in `ExamResultsBuilder.Specs.cs`; its parser in `ExamFileParser.cs` (hashed into the cache
+key, the specs file is not).

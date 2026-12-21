@@ -10,7 +10,14 @@ import { sameYearsRequest, yearsRequest } from '../../shared/analytics/dataset-o
 import { ExploreTab, parseTab, pickPeriod } from '../../shared/url/explore-url-state';
 import { groupIndicators, IndicatorGroup } from '../../shared/indicators/indicator-groups';
 import { defaultPeriod, KindOf } from '../../core/data/indicator-kind';
-import { defaultMapLevel, mapLevels, overviewLevels } from '../../shared/map/map-levels';
+import {
+  chooseMapLevel,
+  defaultMapKey,
+  defaultMapLevel,
+  idsByLevel,
+  levelsWithValues,
+  mapLevels,
+} from '../../shared/map/map-levels';
 import { valueOf } from '../../core/stores/resource-value';
 import { formatPeriod } from '../../core/i18n/format';
 import { ExploreQuery } from './explore-query.service';
@@ -33,8 +40,6 @@ export class ExploreSelection {
   readonly mapLevels = computed(() => mapLevels(this.boundaryLevels()));
   readonly coarseLevel = computed<GeoLevel | null>(() => this.mapLevels().coarse);
   readonly fineLevel = computed<GeoLevel | null>(() => this.mapLevels().fine);
-  /** Levels an indicator needs to be listed: the coarse one or one above it. */
-  readonly listedLevels = computed(() => overviewLevels(this.mapLevels()));
 
   readonly categories = this.catalog.categoryOptions;
   /** The category the user chose, else the link's (an echo of this page's own write is not taken for the link's). */
@@ -82,19 +87,31 @@ export class ExploreSelection {
     }));
   }
 
-  /** Indicators that can be mapped at the map level, grouped by dataset for the picker. */
+  /** Indicators whose dataset has a level with boundaries, grouped by dataset for the picker. */
   readonly indicatorGroups = computed(() => {
     const options = this.categoryOptionsShown();
-    const levels = this.listedLevels();
+    const levels = this.boundaryLevels();
     return levels.length > 0 ? this.byCategory(groupIndicators(options, levels), options) : [];
   });
+
+  /** The indicators the picker offers, in its order. */
+  readonly mappableKeys = computed(() =>
+    this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),
+  );
+  /** The indicator shown when the link names none that can be mapped. */
+  readonly defaultKey = computed(() =>
+    defaultMapKey(
+      this.mappableKeys(),
+      (key) => this.catalog.indicatorOption(parseIndicatorKey(key))?.dataset.geoLevels,
+      this.mapLevels(),
+    ),
+  );
 
   readonly indicatorKey = linkedSignal<string | null>(() => {
     const link = this.query.link;
     const fromQuery =
       link.dataset() && link.indicator() ? `${link.dataset()}/${link.indicator()}` : null;
-    const available = this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value));
-    return fromQuery && available.includes(fromQuery) ? fromQuery : (available[0] ?? null);
+    return fromQuery && this.mappableKeys().includes(fromQuery) ? fromQuery : this.defaultKey();
   });
 
   readonly option = computed(() =>
@@ -102,35 +119,86 @@ export class ExploreSelection {
   );
   readonly sources = computed(() => this.catalog.sources(this.option()?.dataset.sourceIds ?? []));
 
-  /** Whether the selected dataset has values at the fine level, so it can be mapped by municipality. */
-  readonly fineAvailable = computed(() => {
-    const fine = this.fineLevel();
-    return !!fine && (this.option()?.dataset.geoLevels.includes(fine) ?? false);
+  /** Which periods the indicator has per level; for a dataset published per year, without loading its rows. */
+  readonly outline = rxResource({
+    params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
+  });
+  private readonly idsByLevel = computed(() => idsByLevel(this.geography.entities()));
+  /**
+   * The levels with boundaries where the indicator itself has values, coarse first (its dataset may have more);
+   * undefined until the outline and the places have loaded, empty when one of them failed.
+   */
+  private readonly levelsWithValues = computed<readonly GeoLevel[] | undefined>(
+    () => {
+      if (this.outline.error() || this.geography.resource.error()) {
+        return [];
+      }
+      const outline = valueOf(this.outline);
+      const option = this.option();
+      if (
+        !outline ||
+        !option ||
+        outline.datasetId !== option.dataset.id ||
+        this.idsByLevel().size === 0
+      ) {
+        return undefined;
+      }
+      const levels = this.boundaryLevels().filter((l) => option.dataset.geoLevels.includes(l));
+      return levelsWithValues(outline, option.indicator.id, levels, this.idsByLevel());
+    },
+    { equal: (a, b) => a === b || (!!a && !!b && a.join() === b.join()) },
+  );
+  /** The levels the switch offers: the indicator's own, the dataset's until they are known. */
+  private readonly offeredLevels = computed<readonly GeoLevel[] | undefined>(() => {
+    const own = this.levelsWithValues();
+    return own?.length ? own : this.option()?.dataset.geoLevels;
   });
 
-  /** Level chosen with the switch (or the `level` query param); used only when the dataset has it. */
-  readonly requestedLevel = linkedSignal<GeoLevel | null>(() => {
-    const requested = this.query.link.level();
-    return this.boundaryLevels().find((l) => l === requested) ?? this.coarseLevel();
+  /** Whether the indicator has values at the fine level, so it can be mapped by municipality. */
+  readonly fineAvailable = computed(() => {
+    const fine = this.fineLevel();
+    return !!fine && (this.offeredLevels()?.includes(fine) ?? false);
   });
-  /** The requested level when the dataset has it; else the dataset's default (the coarse level when it has it). */
-  readonly mapLevel = computed<GeoLevel | null>(() => {
-    const requested = this.requestedLevel();
-    const levels = this.option()?.dataset.geoLevels;
-    return requested && (levels ?? [this.coarseLevel()]).includes(requested)
-      ? requested
-      : defaultMapLevel(this.mapLevels(), levels);
+
+  /** The level the link names, then the one chosen with the switch; an echo of this page's own write is neither. */
+  private readonly askedLevel = linkedSignal<string | undefined, string | null>({
+    source: () => this.query.link.level(),
+    computation: (now, previous) =>
+      !previous || this.query.fromOutside('level', previous.source, now)
+        ? (now ?? null)
+        : previous.value,
+  });
+  private readonly levelChoice = computed(() =>
+    chooseMapLevel(
+      this.mapLevels(),
+      this.boundaryLevels().find((l) => l === this.askedLevel()) ?? null,
+      this.option()?.dataset.geoLevels,
+      this.levelsWithValues(),
+    ),
+  );
+  /** The level asked for when the dataset has it; else the default among those where the indicator has values. */
+  readonly mapLevel = computed<GeoLevel | null>(() => this.levelChoice().level);
+  /** False while the indicator's own levels, still loading, may change {@link mapLevel}. */
+  readonly levelSettled = computed(() => this.levelChoice().settled);
+  /** For a level that was asked for and has no values of the indicator: the level to show instead. */
+  readonly levelInstead = computed<GeoLevel | null>(() => {
+    const own = this.levelsWithValues();
+    const level = this.mapLevel();
+    return own?.length && level && !own.includes(level)
+      ? defaultMapLevel(this.mapLevels(), own)
+      : null;
   });
   readonly isFine = computed(() => !!this.fineLevel() && this.mapLevel() === this.fineLevel());
   readonly levelOptions = computed(() => {
-    const levels = this.option()?.dataset.geoLevels;
+    const levels = this.offeredLevels() ?? [this.coarseLevel()];
     return this.boundaryLevels().map((id) => ({
       id,
       label: this.levelName(id),
-      disabled: !(levels ?? [this.coarseLevel()]).includes(id),
+      disabled: !levels.includes(id),
     }));
   });
-  /** Municipality values inside the selected county (county map), when the dataset has them. */
+  /** Municipality values inside the selected county (county map), when the indicator has them. */
   readonly hasUatData = computed(
     () => this.fineAvailable() && this.mapLevel() === this.coarseLevel(),
   );
@@ -141,12 +209,6 @@ export class ExploreSelection {
     return level ? this.geography.atLevel(level) : [];
   });
   readonly placeIds = computed(() => new Set(this.places().map((c) => c.id)));
-
-  /** Which periods the indicator has per level; for a dataset published per year, without loading its rows. */
-  readonly outline = rxResource({
-    params: () => this.option()?.dataset.id,
-    stream: ({ params }) => this.observations.outline(params),
-  });
 
   readonly periods = computed(() => {
     const outline = valueOf(this.outline);
@@ -256,7 +318,7 @@ export class ExploreSelection {
   }
 
   setLevel(level: GeoLevel): void {
-    this.requestedLevel.set(level);
+    this.askedLevel.set(level);
   }
 
   setIndicator(key: string): void {

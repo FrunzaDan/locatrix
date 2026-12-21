@@ -29,7 +29,9 @@ app, `check.sh` checks only changed files. Neither build script runs the pipelin
   - A plain `build` keeps every step whose fingerprint is unchanged and whose published files still have their
     recorded SHA-256 (ADR-0038; the re-hash is logged as "Published files hashed").
   - `--only` rebuilds those ids and the derived datasets that read them; a boundary id (`boundaries-lau`) forces it.
-  - `--changed` probes recorded sources and also runs steps whose code changed; `--refresh` ignores the download cache and recomputes the flood analysis
+  - `--changed` probes the recorded sources of datasets, overlays, `transit` and `timetables`, and also runs steps whose
+    code changed; it downloads only files their server no longer has as cached; `representation` and `logos` are only named
+    as not checked ([pipeline](pipeline.md)); `--refresh` downloads everything again and recomputes the flood analysis
     (~12 min) and climate reduction; `--keep` keeps steps whatever changed (`pack.sh` refuses that report);
     `--dry-run` prints the selection and why. Bad ids, options or spec files exit 2 before anything runs.
   - Floods rebuild together: `--only ro-flood-zones,ro-flood-zone-share`.

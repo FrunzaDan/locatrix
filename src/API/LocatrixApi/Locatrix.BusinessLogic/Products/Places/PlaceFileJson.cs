@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Places;
@@ -20,7 +19,7 @@ public static class PlaceFileJson
     /// <paramref name="versionAt"/> is where <see cref="VersionMember"/> goes.
     /// </summary>
     internal static byte[] Write(
-        GeoEntity place, ArtifactCredits credits, PlacePeers peers, IReadOnlyList<string> neighbours,
+        GeoEntity place, (string Attribution, LicenceRef? Licence, IReadOnlyList<CreditSource> Sources, string Disclaimer) credits, string contentsPath, PlacePeers peers, IReadOnlyList<string> neighbours,
         List<byte[]> datasets, List<string> missing, out int versionAt)
     {
         using var buffer = new MemoryStream();
@@ -39,7 +38,17 @@ public static class PlaceFileJson
 
             writer.Flush();
             versionAt = (int)buffer.Length;
-            PublishedCredits.WriteMembers(writer, credits, Compact);
+            writer.WriteString("attribution", credits.Attribution);
+            if (credits.Licence is { } licence)
+            {
+                writer.WritePropertyName("licence");
+                JsonSerializer.Serialize(writer, licence, Compact);
+            }
+
+            writer.WritePropertyName("sources");
+            JsonSerializer.Serialize(writer, credits.Sources, Compact);
+            writer.WriteString("contentsPath", contentsPath);
+            writer.WriteString("disclaimer", credits.Disclaimer);
             writer.WritePropertyName("peers");
             JsonSerializer.Serialize(writer, peers, Compact);
             writer.WritePropertyName("neighbours");

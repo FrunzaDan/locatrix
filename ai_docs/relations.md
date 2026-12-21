@@ -12,7 +12,8 @@ can set any indicator against every other without loading datasets. Published va
   `Locatrix.Domain/Build/Relations.cs` (`RelationsArtifact`, `RelationIndicator`), schema `relations.schema.json`.
 - Shared with Links: `TestedIndicators.Wanted`, `LatestValues` (`ReadPeriods(skipCoverageGaps: false)`), `LinksStep.Groups`.
 - Pack: `LinkControls`, `LinkFamilies`, `PopulationIndicators`, `RegisterCensus` (RO: `ro-population-uat/population_domicile`
-  ÷ `ro-census-2021-uat/resident_population` at 2021). Output `relations/<CC>/<level>.json`.
+  ÷ `ro-census-2021-uat/resident_population` at 2021). Output `relations/<CC>/<level>.json`, and for one chosen pair
+  (`RelationsContextFiles`, `RelationsContext.cs`) `<level>.context.json` + `<level>/<dataset>.<indicator>.json`.
 
 ## How it works
 
@@ -24,6 +25,11 @@ can set any indicator against every other without loading datasets. Published va
   concept `population.*`; observed source rates (Eurostat GDP per inhabitant, …) are not marked (divisor unpublished).
 - Earlier period: plain years only; the year closest to 5 before (3–10), the more recent of two equally close, with
   ≥ 30 places; else none.
+- Context file (contract v5; RO lau 55 KB gzip, the whole file 1.8 MB): places, parents, population, register ratio, the
+  controls **with** values, every indicator's flags without values, and for an earlier period `earlier {period, path,
+  hash}` → one file per indicator (median 6 KB) with its own credits, in the context's place order. Taken from the whole
+  file's own numbers. `hash` = SHA-256 (8 hex) of the earlier file's content without `generatedAt` and `hash`; the file
+  says it too, so a reader sees a mismatch. Earlier files are written before the context; unnamed ones are deleted.
 - `population`: the pack's first `PopulationIndicators` entry with values at the level (RO: domicile, 2026).
   `registerRatio`: register ÷ census at the census year, 3 decimals; omitted for the level when no place has both.
   `parents`: each place's direct parent where the links have a within-parent level (a parent with ≥ 8 places); omitted

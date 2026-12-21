@@ -1,5 +1,9 @@
+using System.Text;
+using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Products.TimetableStops;
+using Locatrix.DataAccess.Artifacts;
+using Locatrix.DataAccess.Configuration;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Geography;
 
@@ -71,5 +75,39 @@ public sealed class TimetableStopIndexTests
     public void No_stop_gives_no_level()
     {
         Assert.Empty(TimetableStopIndex.Levels([], [null], Entities, new IssueLog()));
+    }
+
+    [Theory]
+    [InlineData(5, "\"patterns\":[{\"route\":0,\"stops\":[0,1]}],\"profiles\":[[60]],\"trips\":[[0,0,0,10]]", 2)]
+    [InlineData(4, "\"trips\":[{\"route\":0,\"service\":0,\"stops\":[0,1],\"times\":[10,70]}]", 2)] // kept from the last build
+    [InlineData(3, "\"trips\":[]", null)]
+    [InlineData(6, "\"trips\":[]", null)]
+    public void A_feeds_stops_are_read_in_this_contract_and_the_one_before_and_any_other_is_reported(int version, string trips, int? stops)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"lx-stops-{Guid.NewGuid():N}");
+        try
+        {
+            var store = new ArtifactFileStore(new ArtifactStoreOptions { Directory = dir });
+            store.Write("transit/RO/f.json", Encoding.UTF8.GetBytes(
+                $"{{\"schemaVersion\":{version},\"stops\":[{{\"name\":\"A\",\"longitude\":27.5,\"latitude\":47.1}},{{\"name\":\"B\",\"longitude\":27.6,\"latitude\":47.2}}],{trips}}}"));
+            using var placing = new LowestLevelPlacing([]);
+            var step = new TimetableStopsStep(store, [], placing, () => []);
+            var issues = new IssueLog();
+
+            Assert.Equal(stops, step.FeedStops("transit/RO/f.json", issues)?.Count);
+
+            if (stops is null)
+            {
+                Assert.Contains($"schema version {version}", Assert.Single(issues.Issues).Message, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Empty(issues.Issues);
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
     }
 }

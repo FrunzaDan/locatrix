@@ -1,5 +1,5 @@
 import { Changelog } from '../../interfaces/changelog';
-import { lastChecks, recentChanges, versionDate } from './whats-new';
+import { recentChanges, versionDate } from './whats-new';
 
 const datasets = [
   { id: 'a', title: 'Alpha', version: '20261101-aaaaaaaa' },
@@ -21,21 +21,10 @@ describe('versionDate', () => {
   });
 });
 
-describe('lastChecks', () => {
-  it('lists only the steps a --changed run checked', () => {
-    const checks = lastChecks({
-      generatedAt: '2026-12-04T10:00:00Z',
-      steps: [step('a', { checkedAt: '2026-12-03T06:00:00Z' }), step('b')],
-    });
-    expect([...checks]).toEqual([['a', '2026-12-03T06:00:00Z']]);
-    expect(lastChecks(undefined).size).toBe(0);
-  });
-});
-
 describe('recentChanges', () => {
   it('shows the changelog newest first, each item once, with its counts', () => {
     const changelog: Changelog = {
-      schemaVersion: 1,
+      schemaVersion: 5,
       entries: [
         entry('2026-12-04', 'b', 'changed', { observationCount: 12, previousObservationCount: 10 }),
         entry('2026-12-03', 'gone', 'removed', { observationCount: 3 }),
@@ -68,33 +57,9 @@ describe('recentChanges', () => {
       ['b', 'dataset', 'current', '2026-12-04'],
       ['o', 'overlay', 'current', '2026-11-20'],
     ]);
-    expect(recentChanges(datasets, [], { schemaVersion: 1, entries: [] }, 1)[0].id).toBe('b');
+    expect(recentChanges(datasets, [], { schemaVersion: 5, entries: [] }, 1)[0].id).toBe('b');
   });
 });
-
-function step(id: string, freshness?: { checkedAt: string }) {
-  return {
-    id,
-    kind: 'dataset',
-    status: 'published',
-    startedAt: '2026-12-04T10:00:00Z',
-    durationMs: 1,
-    rowsRead: 1,
-    rowsPublished: 1,
-    issues: [],
-    ...(freshness
-      ? {
-          freshness: {
-            checkedAt: freshness.checkedAt,
-            changed: 'no' as const,
-            ran: false,
-            reason: 'unchanged',
-            sources: [],
-          },
-        }
-      : {}),
-  };
-}
 
 function entry(
   date: string,

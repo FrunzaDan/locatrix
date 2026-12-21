@@ -132,9 +132,9 @@ class Testland extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
-        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX', codes: [] },
-        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX' },
+        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX' },
         ...PLACES.map((i) => ({
           id: `XX_${i}`,
           countryCode,
@@ -142,7 +142,6 @@ class Testland extends FakeDataSource {
           level: 'lau' as const,
           parentId: i <= 8 ? 'XX1' : 'XX2',
           urban: i <= 3,
-          codes: [],
         })),
       ],
     });

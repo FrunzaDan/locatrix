@@ -10,10 +10,10 @@ import { FakeDataSource, provideFakeData } from '../../../testing/fake-data-sour
 import { placeCatalog } from '../../../testing/place-fixture';
 import { PlaceTwinsComponent } from './place-twins.component';
 
-const NORTH: GeoEntity = { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts3', codes: [] };
+const NORTH: GeoEntity = { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts3' };
 
 const TWINS: TwinsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-12-06T00:00:00Z',
   countryCode: 'XX',
   level: 'nuts3',

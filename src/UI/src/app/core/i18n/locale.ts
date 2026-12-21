@@ -20,6 +20,41 @@ export function formatLocale(): string {
 }
 
 /**
+ * An `Intl` formatter made once per locale and `option` (a number or undefined) and then kept: making one costs tens
+ * of times what using it does, and a page formats thousands of values. Not for a formatter in the reader's own time
+ * zone: it would keep the zone it was made in.
+ */
+export function cachedFormatter<Option extends number | undefined, Formatter>(
+  make: (locale: string, option: Option) => Formatter,
+): (locale: string, option: Option) => Formatter {
+  const byLocale = new Map<string, Map<Option, Formatter>>();
+  return (locale, option) => {
+    let byOption = byLocale.get(locale);
+    if (!byOption) {
+      byOption = new Map();
+      byLocale.set(locale, byOption);
+    }
+    let formatter = byOption.get(option);
+    if (formatter === undefined) {
+      formatter = make(locale, option);
+      byOption.set(option, formatter);
+    }
+    return formatter;
+  };
+}
+
+/** The plural rules of numbers written with `decimals` decimals; undefined: of the number as it is. */
+const pluralRules = cachedFormatter(
+  (locale, decimals: number | undefined) =>
+    new Intl.PluralRules(
+      locale,
+      decimals === undefined
+        ? {}
+        : { minimumFractionDigits: decimals, maximumFractionDigits: decimals },
+    ),
+);
+
+/**
  * The plural category of a number in the build's language ('one', 'few', 'other', …), for texts in code: pick one
  * `$localize` message per category (templates use ICU plurals instead). Romanian: one (1), few (0, 2–19 and
  * 101–119…), other (20 and up: "20 de locuri"). For a number written with `formatNumber(value, decimals)`, use
@@ -43,9 +78,5 @@ export function pluralCategoryIn(
   value: number,
   decimals?: number,
 ): Intl.LDMLPluralRule {
-  const digits =
-    decimals === undefined
-      ? {}
-      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
-  return new Intl.PluralRules(locale, digits).select(value);
+  return pluralRules(locale, decimals).select(value);
 }

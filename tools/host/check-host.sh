@@ -160,12 +160,30 @@ for page in root en ro; do
   if revalidates $page; then report PASS "$label cache" "Cache-Control: $(hdr $page cache-control)"
   else report FAIL "$label cache" "Cache-Control '$(hdr $page cache-control)'; want no-cache"; fi
 done
-# Data files keep their names between builds (catalog.json, datasets/<id>/observations.json: the version lives inside
-# the file, ADR-0009), so they must be revalidated, never cached as immutable. Recommended: no-cache plus an ETag.
+# Most data files keep their address between builds (catalog.json, datasets/<id>/observations.json: the version lives
+# inside the file, ADR-0009), so they must be revalidated, never cached as immutable. Recommended: no-cache plus an ETag.
 if revalidates catalog && ! hdr catalog cache-control | grep -qi immutable; then
   report PASS "data files cache" "catalog.json Cache-Control: $(hdr catalog cache-control) (revalidate; names are not versioned)"
 else
   report FAIL "data files cache" "catalog.json Cache-Control '$(hdr catalog cache-control)'; recommend no-cache (names are not versioned)"
+fi
+# The yearly observations, twins and Gaps parts are asked for with their content hash (?v=<hash>), so they may be kept for
+# a year; the index that names the hashes may not. Checked on the first Gaps part of the catalog's first country.
+fetch catalog_id "${base}data/catalog.json" -H 'Accept-Encoding: identity'
+country="$(grep -o '"countries":\[{"code":"[^"]*"' "$work/catalog_id.b" | head -1 | sed 's/.*"code":"//; s/"//' || true)"
+[ -z "$country" ] || fetch gaps_index "${base}data/gaps/$country/index.json" -H 'Accept-Encoding: identity'
+versioned="$([ -z "$country" ] || grep -o '"path":"[^"]*","hash":"[^"]*"' "$work/gaps_index.b" | head -1 | sed 's/"path":"//; s/","hash":"/?v=/; s/"$//' || true)"
+if [ -z "$versioned" ]; then
+  report SKIP "hashed data files cache" "no Gaps index with hashes found"
+else
+  fetch versioned "${base}data/$versioned"
+  if [ "$(status versioned)" = 200 ] && long_immutable versioned; then
+    report PASS "hashed data files cache" "$versioned Cache-Control: $(hdr versioned cache-control)"
+  else
+    report FAIL "hashed data files cache" "$versioned status $(status versioned), Cache-Control '$(hdr versioned cache-control)'; want max-age >= 31536000 and immutable"
+  fi
+  if revalidates gaps_index; then report PASS "hash index cache" "gaps/$country/index.json Cache-Control: $(hdr gaps_index cache-control)"
+  else report FAIL "hash index cache" "gaps/$country/index.json Cache-Control '$(hdr gaps_index cache-control)'; want no-cache"; fi
 fi
 
 # --- Framing -------------------------------------------------------------------------------------------------------------

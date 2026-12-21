@@ -23,11 +23,11 @@ public static class BoundaryInputs
     /// <summary>
     /// The code the levels are built from: the hash of the shared code (<see cref="StepCode.SharedHash"/>, which holds the
     /// packs' boundary builders and the tiling code; by content and path relative to the solution, so the same sources in
-    /// another folder give the same hash), plus the geometry library's version: a change to that code, to simplification
+    /// another folder give the same hash), plus the geometry library's version and the contract's: a change to that code, to simplification
     /// or to tiling rebuilds every level once.
     /// </summary>
     public static string CodeVersion { get; } =
-        $"{StepCode.SharedHash}|{typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version}";
+        string.Create(CultureInfo.InvariantCulture, $"{StepCode.SharedHash}|{typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version}|contract {ContractVersion.Current}");
 
     /// <summary>SHA-256 of the geography reference as the boundary builders use it: edition, source and every entity.</summary>
     public static string GeographyHash(GeographyReference geography)

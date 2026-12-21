@@ -3,6 +3,8 @@ using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 
 namespace Locatrix.Tests.Products.Links;
 
@@ -15,7 +17,6 @@ public class LatestValuesTests
 {
     private const int Places = 40;
     private const int MinPlaces = 30;
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value", "flag"];
 
     private static string Place(int p) => $"XF_{p:00}";
 
@@ -68,22 +69,17 @@ public class LatestValuesTests
             var y = year.ToString(CultureInfo.InvariantCulture);
             store.Files[$"datasets/{id}/years/{y}.json"] = indicator is null
                 ? "{ not json"u8.ToArray()
-                : JsonSerializer.SerializeToUtf8Bytes(new
-                {
-                    datasetId = id,
-                    year = y,
-                    columns = Columns,
-                    rows = Enumerable.Range(0, Places).Select(p => new object?[] { indicator, Place(p), y, p < 5 ? 0.0 : p, p < 5 ? "unmapped" : null }),
-                });
+                : ObservationFiles.Year(id, y,
+                    Enumerable.Range(0, Places).Select(p => new Observation(indicator, Place(p), y, p < 5 ? 0.0 : p, p < 5 ? "unmapped" : null)));
         }
 
         var coverage = years.Where(y => y.Value is not null)
             .ToDictionary(y => y.Value!, y => new Dictionary<string, string[]> { ["lau"] = [y.Key.ToString(CultureInfo.InvariantCulture)] });
         store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, object>
         {
+            ["schemaVersion"] = ContractVersion.Current,
             ["datasetId"] = id,
             ["version"] = "v1",
-            ["columns"] = Columns,
             ["parts"] = years.Keys.Order().Select(y => y.ToString(CultureInfo.InvariantCulture))
                 .Select(y => new { year = y, path = $"datasets/{id}/years/{y}.json", observationCount = Places, hash = "00000000" }),
             ["coverage"] = coverage,

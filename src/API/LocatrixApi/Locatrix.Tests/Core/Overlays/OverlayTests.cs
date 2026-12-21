@@ -407,7 +407,7 @@ public class OverlayTests
             Site("P2", "national", Box(23.15, 46.05, 23.3, 46.2)),           // a quarter of Aiud, partly outside it
         };
 
-        var areas = ProtectedAreaShareBuilder.Compute(uats, sites);
+        var areas = ProtectedAreaOverlap.Compute(uats, sites);
         var issues = new IssueLog();
         var any = ProtectedAreaShareBuilder.Aggregate("protected_area_share", "2025", areas, a => a.Any, geography, issues)
             .ToDictionary(o => o.GeoId, o => o.Value);

@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceArtifact (place.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -114,6 +114,18 @@ export interface BoundsFile {
   readonly level: GeoLevel;
   /** Place id → its bounding box, rounded outwards. */
   readonly bounds: Readonly<Record<string, Bbox>>;
+}
+
+/**
+ * `build-freshness.json` (contract 5): when `build --changed` last checked each step's sources, from the build report
+ * written with it, so a page that shows only the dates need not load the report. Without the build's time, so a build
+ * that checked nothing leaves it as it is.
+ */
+export interface BuildFreshness {
+  /** The contract's version (ContractVersion.Current). */
+  readonly schemaVersion: SchemaVersion;
+  /** Step id → its StepFreshness.CheckedAt, in the report's order; a step never checked is not listed. */
+  readonly checkedAt: Readonly<Record<string, string>>;
 }
 
 /**
@@ -761,6 +773,11 @@ export interface CountryInfo {
    * optional member, ADR-0070).
    */
   readonly timetableStops?: string;
+  /**
+   * Path of the country's `geo/<CC>/codes.json`: its places' codes in other registers (GeoCodesArtifact); absent in
+   * catalogs of the contract before, whose `entities.json` has them.
+   */
+  readonly codesPath?: string;
 }
 
 export interface CreditContent {
@@ -1073,35 +1090,37 @@ export interface GeoCode {
 }
 
 /**
+ * The codes of a country's places in other registers: `geo/<CC>/codes.json` (contract 5; before, each place of
+ * `entities.json` carried its own).
+ */
+export interface GeoCodesArtifact {
+  /** The contract's version (ContractVersion.Current, ADR-0063). */
+  readonly schemaVersion: SchemaVersion;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** The edition of the national register, as in `entities.json`. */
+  readonly edition: string;
+  /** The address of the register file read. */
+  readonly source: string;
+  /** Every required attribution of the register's sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The file's own licence; null: each source's licence applies. */
+  readonly licence?: LicenceRef;
+  /** Each source of the register once. */
+  readonly sources: readonly CreditSource[];
+  /** What the file holds: one entry of type `geography`, the country's code. */
+  readonly contents: readonly CreditContent[];
+  /** The data disclaimer the web app shows and writes into every download. */
+  readonly disclaimer: string;
+  /** Every place of `entities.json`, in its order; one without codes has an empty list. */
+  readonly places: readonly PlaceCodes[];
+}
+
+/**
  * A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or
  * the country's local register, declared by its pack (ADR-0063).
  */
 export type GeoCodeScheme = string;
-
-/**
- * A geographic entity with a canonical id (see ADR-0003): ISO code for countries, NUTS code for NUTS levels,
- * "<CC>_<national code>" for LAU.
- */
-export interface GeoEntity {
-  readonly id: string;
-  readonly countryCode: string;
-  readonly level: GeoLevel;
-  readonly name: string;
-  readonly parentId?: string;
-  readonly codes: readonly GeoCode[];
-  readonly kind?: string;
-  readonly urban?: boolean;
-  /**
-   * Ids this place was published under before (ADR-0023), so links that name them still open it; null when none. A
-   * former id is never the id of another entity.
-   */
-  readonly formerIds?: readonly string[];
-  /**
-   * Ids of coarser places that wholly contain this one besides ParentId (a county: its NUTS 2 region); null when
-   * none. Set by the country's geography code, so apps never derive it from ids.
-   */
-  readonly memberOf?: readonly string[];
-}
 
 /**
  * Published geography reference artifact (geo/<CC>/entities.json). Its credits come after the ids and before the
@@ -1127,7 +1146,7 @@ export interface GeographyArtifact {
   /** The data disclaimer the web app shows and writes into every download. */
   readonly disclaimer: string;
   /** The places, coarse levels first. */
-  readonly entities: readonly GeoEntity[];
+  readonly entities: readonly GeoPlace[];
 }
 
 export type GeoLevel = 'country' | 'nuts1' | 'nuts2' | 'nuts3' | 'lau' | 'locality';
@@ -1146,6 +1165,24 @@ export interface GeoLevelInfo {
    * through PublishedCatalog.Texts because languages have different categories.
    */
   readonly counts?: Readonly<Record<string, Readonly<Partial<Record<PluralCategory, string>>>>>;
+}
+
+/**
+ * A place as `entities.json` publishes it: a GeoEntity without its codes, which are in the country's `codes.json`
+ * (GeoCodesArtifact, contract 5), because every page loads the places and none shows the codes.
+ */
+export interface GeoPlace {
+  readonly id: string;
+  readonly countryCode: string;
+  readonly level: GeoLevel;
+  readonly name: string;
+  readonly parentId?: string;
+  readonly kind?: string;
+  readonly urban?: boolean;
+  /** As GeoEntity.FormerIds. */
+  readonly formerIds?: readonly string[];
+  /** As GeoEntity.MemberOf. */
+  readonly memberOf?: readonly string[];
 }
 
 /**
@@ -1604,8 +1641,8 @@ export interface MultiPolygonGeometry {
 }
 
 /**
- * The row layout. The fifth column, `flag`, is written only when some value carries a source status flag (ADR-0009,
- * 2026-12-02 amendment).
+ * The columns of the values as rows, the order the app and its downloads use. The fifth, `flag`, is there only when
+ * some value of some year carries a source status flag (ADR-0009, 2026-12-02 amendment).
  */
 export type ObservationColumns =
   | readonly ['indicator', 'geo', 'period', 'value']
@@ -1650,11 +1687,25 @@ export interface ObservationPart {
   readonly hash: Hash;
 }
 
-/**
- * One value, in the order of `columns`: indicator id, place id, period, value and, with a `flag` column, the source's
- * status code or null.
- */
-export type ObservationRow = readonly [string, string, Period, number, (string | null)?];
+/** The values of one indicator in one period. */
+export interface ObservationSeries {
+  /** Index into the file's `indicators`. */
+  readonly indicator: number;
+  /** Index into the file's `periods`. */
+  readonly period: number;
+  /**
+   * Which place each value is of, as the distance in the file's `places` from the place before (the first from 0).
+   * Written when under half the places have a value; without it `values` lines up with all of `places`.
+   */
+  readonly places?: readonly number[];
+  /** The values; null where a place has none (never zero). */
+  readonly values: readonly (number | null)[];
+  /**
+   * Indexes into the file's `flags`: one number when every value of the series has that flag, else a list lined up
+   * with `values`, null for none. Left out when no value has a flag.
+   */
+  readonly flags?: number | readonly (number | null)[];
+}
 
 /** A dataset's observations in one file. */
 export interface ObservationsFile {
@@ -1672,11 +1723,22 @@ export interface ObservationsFile {
   readonly contents: readonly CreditContent[];
   /** The data disclaimer the web app shows under the sources and writes into every download. */
   readonly disclaimer: string;
-  readonly columns: ObservationColumns;
-  readonly rows: readonly ObservationRow[];
+  /** The ids of the indicators with a value in this file, sorted. */
+  readonly indicators: readonly string[];
+  /** The ids of the places with a value in this file, sorted. */
+  readonly places: readonly string[];
+  /** The periods with a value in this file, sorted. */
+  readonly periods: readonly Period[];
+  /**
+   * The source status codes in this file, sorted; left out when no value has one. Their meaning is in the catalog's
+   * `flags`.
+   */
+  readonly flags?: readonly string[];
+  /** One series per indicator and period with a value, by indicator, then period. */
+  readonly series: readonly ObservationSeries[];
 }
 
-/** The observations file of a dataset published per year: no rows, the list of its yearly files instead. */
+/** The observations file of a dataset published per year: no values, the list of its yearly files instead. */
 export interface ObservationsManifest {
   readonly schemaVersion: SchemaVersion;
   /** The dataset's id in the catalog. */
@@ -1705,7 +1767,7 @@ export interface ObservationsManifest {
   readonly earlier: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
 }
 
-/** One year's rows of a dataset published per year; every period starts with `year`. */
+/** One year's values of a dataset published per year; every period starts with `year`. */
 export interface ObservationsYearPart {
   readonly schemaVersion: SchemaVersion;
   /** The dataset's id in the catalog. */
@@ -1721,8 +1783,19 @@ export interface ObservationsYearPart {
   readonly contents: readonly CreditContent[];
   /** The data disclaimer the web app shows under the sources and writes into every download. */
   readonly disclaimer: string;
-  readonly columns: ObservationColumns;
-  readonly rows: readonly ObservationRow[];
+  /** The ids of the indicators with a value in this file, sorted. */
+  readonly indicators: readonly string[];
+  /** The ids of the places with a value in this file, sorted. */
+  readonly places: readonly string[];
+  /** The periods with a value in this file, sorted. */
+  readonly periods: readonly Period[];
+  /**
+   * The source status codes in this file, sorted; left out when no value has one. Their meaning is in the catalog's
+   * `flags`.
+   */
+  readonly flags?: readonly string[];
+  /** One series per indicator and period with a value, by indicator, then period. */
+  readonly series: readonly ObservationSeries[];
 }
 
 /** A published file of a step (relative to the data folder, '/') and its SHA-256 as published. */
@@ -1826,6 +1899,17 @@ export interface OverlayInfo {
    * catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.
    */
   readonly byteSize?: number;
+  /**
+   * For an overlay by period (Time) whose file at Path holds one period only: that period ("2025"), every feature of
+   * it. The web app draws the file while it shows that period and the tiles for any other. Absent when the file is
+   * not one whole period, or not known to be (a catalog written before 2026-12-21).
+   */
+  readonly filePeriod?: string;
+  /**
+   * For an overlay with tiles: how many features the file at Path holds, which can be fewer than FeatureCount (one
+   * period of the layer, or an overview of it). Absent without tiles: the file is then the whole layer.
+   */
+  readonly fileFeatureCount?: number;
 }
 
 export interface OverlayProperty {
@@ -1906,7 +1990,8 @@ export type Period = string;
  * Everything the published datasets say about one place, in one small file: `places/<CC>/<level>/<id>.json`
  * (ADR-0037). Every value is copied from a published observations file; ranks, percentiles and population bands are
  * worked out by the pipeline from those values only. Credits come first, in the shape of the other observation files
- * (ADR-0025 amendment).
+ * (ADR-0025 amendment). The list of the datasets' credits is in one shared file (contract 5, PlaceContents), which
+ * ContentsPath names.
  */
 export interface PlaceArtifact {
   /** The contract's version (ContractVersion.Current, ADR-0063). */
@@ -1925,12 +2010,16 @@ export interface PlaceArtifact {
   readonly version: Version;
   /** Every required attribution of the place's sources, each once, joined with " · ". */
   readonly attribution: string;
-  /** The file's own licence; null: each source's and each dataset's licence applies (see Contents). */
+  /** The file's own licence; null: each source's and each dataset's licence applies (see ContentsPath). */
   readonly licence?: LicenceRef;
   /** Each source of the datasets below once. */
   readonly sources: readonly CreditSource[];
-  /** One entry per dataset below, with its own licence and computed-value notes. */
-  readonly contents: readonly CreditContent[];
+  /**
+   * Path of the country's PlaceContents, relative to the data folder: the credits entry of each dataset below, the
+   * one of the same dataset version. An entry that is not there means the files are of two builds: an error, never a
+   * gap.
+   */
+  readonly contentsPath: string;
   /** The data disclaimer the web app shows and writes into every download. */
   readonly disclaimer: string;
   /** The places this one is ranked among. */
@@ -1943,10 +2032,66 @@ export interface PlaceArtifact {
   readonly missing: readonly string[];
 }
 
+export interface PlaceCodes {
+  /** The place's canonical id. */
+  readonly id: string;
+  /** Its codes, in the pack's order, only the schemes it has a value in. */
+  readonly codes: readonly GeoCode[];
+}
+
+/** A dataset's credits entry (CreditContent) for the places of every level. */
+export interface PlaceContent {
+  /** What the entry describes: `dataset`. */
+  readonly type: CreditContentType;
+  /** The dataset's id in the catalog. */
+  readonly id: string;
+  /** The dataset's version; a place's dataset entry of another version does not go with this entry. */
+  readonly version: Version;
+  /** The dataset's title. */
+  readonly title: string;
+  /** The dataset's own licence; null: each source's licence applies. */
+  readonly licence?: LicenceRef;
+  /** Ids of the dataset's sources. */
+  readonly sources: readonly string[];
+  /** The notes on computed values, in the order of the catalog's indicators; null when none. */
+  readonly computed?: readonly PlaceContentNote[];
+}
+
+export interface PlaceContentNote {
+  /** The indicator the note is about: it goes with a place that has a value of it. */
+  readonly indicator: string;
+  /** The level whose values the note is about; null: every level (a formula). */
+  readonly level?: GeoLevel;
+  /** The note, as in CreditContent.Computed. */
+  readonly note: string;
+}
+
+/**
+ * The credits entries of every dataset in a country's place files, once: `places/<CC>/contents.json` (contract 5;
+ * before, each place file repeated them). A place's own list is the entries of its datasets (same id and
+ * PlaceContent.Version), each with the notes of the indicators the place has at its level.
+ */
+export interface PlaceContents {
+  /** The contract's version (ContractVersion.Current, ADR-0063). */
+  readonly schemaVersion: SchemaVersion;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** Every required attribution of the datasets' sources, each once, joined with " · ". */
+  readonly attribution: string;
+  /** The one own licence of the datasets; null: each source's and each dataset's licence applies. */
+  readonly licence?: LicenceRef;
+  /** Each source of the datasets once. */
+  readonly sources: readonly CreditSource[];
+  /** One entry per dataset with a value for any place, in catalog order. */
+  readonly contents: readonly PlaceContent[];
+  /** The data disclaimer the web app shows and writes into every download. */
+  readonly disclaimer: string;
+}
+
 export interface PlaceDataset {
   /** The dataset's id in the catalog. */
   readonly id: string;
-  /** The dataset's version the values were copied from. */
+  /** The dataset's version the values were copied from; also names its entry in the shared contents. */
   readonly version: Version;
   /**
    * The periods this place has a value in for any of the dataset's indicators, ascending; every indicator's `values`
@@ -1963,6 +2108,11 @@ export interface PlaceFiles {
   readonly path: string;
   /** The levels with a file for every place. */
   readonly levels: readonly GeoLevel[];
+  /**
+   * Path of the shared PlaceContents; absent for place files of the contract before, which hold everything
+   * themselves.
+   */
+  readonly contents?: string;
 }
 
 export interface PlaceIndicator {
@@ -2199,6 +2349,110 @@ export interface RelationsArtifact {
 }
 
 /**
+ * `relations/<CC>/<level>.context.json` (ADR-0090, ADR-0091): the part of a level's relations file
+ * (RelationsArtifact) the evidence of one chosen pair needs, so the correlation tab does not load every indicator's
+ * values: the places with their parents, population and register ratio, the controls with their values, and what is
+ * known of every tested indicator except its values. The values at an indicator's earlier period are in a file of
+ * their own (RelationsEarlierArtifact), read for the two sides of the pair only. Same step and same numbers as the
+ * relations file; nothing here is computed anew.
+ */
+export interface RelationsContextArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** A level id of the country with at least 30 places. */
+  readonly level: GeoLevel;
+  /** Every place of the level, by id: the order of every value list, also of the earlier files. */
+  readonly places: readonly string[];
+  /** The parent id of each place; left out where the relations file has none. */
+  readonly parents?: readonly string[];
+  /** The controls a pattern is tested against (size, wealth, age), with their values. */
+  readonly controls: readonly RelationsContextControl[];
+  /** The population each place's per-inhabitant values divide by; null where unknown. */
+  readonly population: readonly (number | null)[];
+  /** The indicator RelationsContextArtifact.Population comes from. */
+  readonly populationIndicator: LinkSide;
+  /**
+   * Population by domicile ÷ census residents of each place; null where either is missing; left out for the whole
+   * level when the country has no census residents.
+   */
+  readonly registerRatio?: readonly (number | null)[];
+  /** Every indicator of the relations file, without its values. */
+  readonly indicators: readonly RelationsContextIndicator[];
+  /** The sources of the values in this file: the controls, the population and the register ratio (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** A control with its values. */
+export interface RelationsContextControl {
+  /** The control's id (size, wealth, age). */
+  readonly id: string;
+  /** Its indicator and period, also one of RelationsContextArtifact.Indicators. */
+  readonly indicator: LinkSide;
+  /** One value per place in RelationsContextArtifact.Places order; null where none is published. */
+  readonly values: readonly (number | null)[];
+}
+
+/** What the evidence needs to know of an indicator besides its values (see RelationIndicator). */
+export interface RelationsContextIndicator {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  /** The period of its values in the relations file: the earlier check is made for this one only. */
+  readonly period: Period;
+  /** The country's same-measure families it belongs to; null when none. */
+  readonly families?: readonly string[];
+  /** The published indicators it is computed from (`datasetId/indicatorId`); null when none. */
+  readonly inputs?: readonly string[];
+  /** True when the value divides by the population. */
+  readonly perInhabitant: boolean;
+  /** The file of its values at an earlier period; null when it has no earlier period. */
+  readonly earlier?: RelationsEarlierFile;
+}
+
+/**
+ * `relations/<CC>/<level>/<datasetId>.<indicatorId>.json` (ADR-0091): one indicator's values at its earlier period,
+ * for the "held earlier?" check. Named by the level's RelationsContextArtifact.
+ */
+export interface RelationsEarlierArtifact {
+  readonly schemaVersion: SchemaVersion;
+  readonly generatedAt: string;
+  /**
+   * The first 8 hex characters of the SHA-256 of this file's content (without `generatedAt` and with an empty hash)
+   * and the context file's `places`, whose order the values are in.
+   */
+  readonly hash: string;
+  /** The country's ISO code. */
+  readonly countryCode: string;
+  /** The level of the places. */
+  readonly level: GeoLevel;
+  readonly datasetId: string;
+  readonly indicatorId: string;
+  /** The earlier period the values are of. */
+  readonly period: Period;
+  /**
+   * One value per place, in the order of the context file's `places` (every place of the level, by id); null where
+   * none is published.
+   */
+  readonly values: readonly (number | null)[];
+  /** The dataset's sources (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** Where an indicator's values at its earlier period are. */
+export interface RelationsEarlierFile {
+  /** The earlier period (RelationIndicator.EarlierPeriod). */
+  readonly period: Period;
+  /** The file, relative to the data folder. */
+  readonly path: string;
+  /**
+   * The file's own RelationsEarlierArtifact.Hash: a reader appends it to the path so a changed file is fetched anew,
+   * and refuses a file that says another one.
+   */
+  readonly hash: string;
+}
+
+/**
  * `representation/<CC>.json` (ADR-0048): the members of a country's chamber of deputies per legislature and
  * constituency, as the chamber's own site publishes them, with the official counters. Names are the members' official
  * names, nothing else about a person: no birth date or age, address, photo, CV, declaration or sanction, and no
@@ -2294,10 +2548,10 @@ export interface SceneView {
 }
 
 /**
- * The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do
+ * The artifact contract's version (ADR-0063), the same in every published file: 5. Readers refuse a version they do
  * not know.
  */
-export type SchemaVersion = 4;
+export type SchemaVersion = 5;
 
 /**
  * `search/<CC>/features.json` (ADR-0075): the named features of a country's point overlays, so the app can find a
@@ -2675,8 +2929,11 @@ export interface TimetableTrain {
 
 /**
  * `transit/<CC>/<feed>.json` (ADR-0074): one city's scheduled trips from its static GTFS feed, compact: stops and
- * routes listed once, trips refer to them by index. Every trip runs on the dates of its service; its times are
- * seconds from midnight of the service date (past 86,400 after midnight). No personal data exists in it.
+ * routes listed once, and since contract version 5 also what trips repeat: their route, headsign and stops (Patterns)
+ * and the time from each stop to the next (Profiles). Trip `[p, f, s, t]` runs pattern `p` on the dates of service
+ * `s`: it is at the pattern's first stop at `t` and at each next one the next number of profile `f` later. Times are
+ * seconds from midnight of the service date (past 86,400 after midnight): the departure, the arrival at the last
+ * stop. No personal data exists in it.
  */
 export interface TransitFeedArtifact {
   readonly schemaVersion: SchemaVersion;
@@ -2700,8 +2957,18 @@ export interface TransitFeedArtifact {
   readonly stops: readonly TransitStop[];
   /** The service calendars trips refer to by index. */
   readonly services: readonly TransitService[];
-  /** The trips, each with its stops in order and their times. */
-  readonly trips: readonly TransitTrip[];
+  /** What trips share: a route, a headsign and the stops in order. */
+  readonly patterns: readonly TransitPattern[];
+  /**
+   * The seconds from each stop to the next (never negative): one number fewer than the stops of the patterns it is
+   * used with.
+   */
+  readonly profiles: readonly (readonly number[])[];
+  /**
+   * The trips, `[pattern, profile, service, start]`: indexes into Patterns, Profiles and Services, and the time at
+   * the first stop.
+   */
+  readonly trips: readonly (readonly [number, number, number, number])[];
   /** The feed's credits (ADR-0025). */
   readonly credits?: ArtifactCredits;
 }
@@ -2749,6 +3016,16 @@ export interface TransitIndexArtifact {
   readonly credits?: ArtifactCredits;
 }
 
+/** The route, headsign and stops that trips share. */
+export interface TransitPattern {
+  /** Index into TransitFeedArtifact.Routes. */
+  readonly route: number;
+  /** Where the trips are bound, as the vehicle shows it; null when the feed gives none. */
+  readonly headsign?: string;
+  /** Indexes into TransitFeedArtifact.Stops, in order (at least two). */
+  readonly stops: readonly number[];
+}
+
 /** A route (a line) as the feed names it. */
 export interface TransitRoute {
   /** The short name the public knows ("33"), else the long name. */
@@ -2774,23 +3051,6 @@ export interface TransitStop {
   readonly name: string;
   readonly longitude: number;
   readonly latitude: number;
-}
-
-/** One trip of a route. */
-export interface TransitTrip {
-  /** Index into TransitFeedArtifact.Routes. */
-  readonly route: number;
-  /** Index into TransitFeedArtifact.Services. */
-  readonly service: number;
-  /** Where it is bound, as the vehicle shows it; null when the feed gives none. */
-  readonly headsign?: string;
-  /** Indexes into TransitFeedArtifact.Stops, in order (at least two). */
-  readonly stops: readonly number[];
-  /**
-   * One time per stop, seconds from midnight of the service date: the departure, the arrival at the last stop; never
-   * decreasing.
-   */
-  readonly times: readonly number[];
 }
 
 /** A basis indicator and the published period of it the step used (the one nearest the start year). */

@@ -133,6 +133,7 @@ describe('data changes since the last passing run', () => {
       'places',
       'changelog.json',
       'build-report.json',
+      'build-freshness.json',
     ]) {
       assert.equal(stampNow.hashes[covered], undefined, covered);
     }

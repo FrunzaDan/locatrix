@@ -12,7 +12,7 @@ import { TimetableDeparturesComponent } from './timetable-departures.component';
  * region (XX01) the app links to no place; South (XX2) has none.
  */
 const STOPS: TimetableStopsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261214-0123abcd',
   countryCode: 'XX',
   levels: [

@@ -18,7 +18,7 @@ describe('Gaps measures (wave 20b)', () => {
 
   it('reads the size control of the level from the links', () => {
     const links: LinksArtifact = {
-      schemaVersion: 4,
+      schemaVersion: 5,
       generatedAt: '',
       levels: [
         {

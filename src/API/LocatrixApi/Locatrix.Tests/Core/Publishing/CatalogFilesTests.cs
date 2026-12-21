@@ -28,7 +28,7 @@ public class CatalogFilesTests
         Assert.DoesNotContain("\"texts\"", core, StringComparison.Ordinal);
         Assert.DoesNotContain("description\":\"Residents on 1 January.", core, StringComparison.Ordinal);
         Assert.DoesNotContain("\n", core, StringComparison.Ordinal); // compact
-        Assert.Contains("\"schemaVersion\":4", core, StringComparison.Ordinal);
+        Assert.Contains("\"schemaVersion\":5", core, StringComparison.Ordinal);
         Assert.Contains("Județ", Text(files, "catalog-texts/ro.json"), StringComparison.Ordinal); // no \u escapes
 
         var coreTexts = JsonSerializer.Deserialize<CatalogTexts>(Bytes(files, "catalog-texts/ro.json"), Web)!;

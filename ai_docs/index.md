@@ -21,7 +21,7 @@ validate → `ArtifactPublisher` → `StaticDataSource` → signal stores → pa
 
 ## Documented Concepts
 
-Pipeline: [pipeline](pipeline.md) (layers, steps, keep/run) · [modules](modules.md) (module map; which README holds
+Pipeline: [pipeline](pipeline.md) (layers, steps, keep/run) · [pipeline-refresh](pipeline-refresh.md) (what a refresh asks again, caches) · [modules](modules.md) (module map; which README holds
 each source's defects) · [pipeline-specs](pipeline-specs.md) (adding data) · [spec-kinds](spec-kinds.md) (spec
 kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tiles) · [database](database.md)
 (published files, versions, statuses) · [artifact-contract](artifact-contract.md) (records → schemas → TS) ·
@@ -52,7 +52,7 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
   **Overlay** — points/lines/polygons that are not values of a place (ADR-0013).
 - **Stale** — a dataset whose latest build failed; its previous version stays published.
 - **PMTiles** — one-file vector-tile archive read with HTTP Range requests (ADR-0016).
-- **Place file** — `places/<CC>/<level>/<id>.json`: one place's series and ranks (ADR-0037).
+- **Place file** — `places/<CC>/<level>/<id>.json`: one place's series and ranks (ADR-0037); its datasets' credits list is in `places/<CC>/contents.json`.
 - **Key event** — a cited date of the country's history (joining the EU) marked on time charts (ADR-0093).
 - **Module** — a pipeline folder with its module class and README, registered in `PipelineModules.All` (ADR-0059).
 

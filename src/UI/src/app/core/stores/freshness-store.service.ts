@@ -1,12 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { valueOf } from './resource-value';
-import { lastChecks } from './whats-new';
 import { LocatrixDataSource } from '../data/data-source.service';
 
 /**
  * What changed in the published data and when its sources were last checked (ADR-0034 and its 2026-12-04 amendment):
- * the changelog and the build report's `freshness` checks. Each file is fetched only when a view first asks for it.
+ * the changelog and the dates of the build report's `freshness` checks, in their own small file. Each file is fetched only when a view first asks for it.
  */
 @Injectable({ providedIn: 'root' })
 export class FreshnessStore {
@@ -14,16 +13,14 @@ export class FreshnessStore {
   private readonly wantChecks = signal(false);
   private readonly wantChangelog = signal(false);
 
-  private readonly report = rxResource({
+  private readonly checks = rxResource({
     params: () => (this.wantChecks() ? true : undefined),
-    stream: () => this.dataSource.buildReport(),
+    stream: () => this.dataSource.freshness(),
   });
   private readonly changelogResource = rxResource({
     params: () => (this.wantChangelog() ? true : undefined),
     stream: () => this.dataSource.changelog(),
   });
-
-  private readonly checks = computed(() => lastChecks(valueOf(this.report)));
 
   /** The changelog: undefined until {@link loadChangelog}, while it loads, or when it is missing. */
   readonly changelog = computed(() => valueOf(this.changelogResource));
@@ -38,16 +35,16 @@ export class FreshnessStore {
     this.wantChangelog.set(true);
   }
 
-  /** Starts fetching the build report for {@link lastChecked} (once per app). */
+  /** Starts fetching the dates of the checks for {@link lastChecked} (once per app). */
   loadChecks(): void {
     this.wantChecks.set(true);
   }
 
   /**
    * When `build --changed` last checked a step's sources (ISO time); null until {@link loadChecks}, when it never did,
-   * or when the report is unavailable.
+   * or when the dates are unavailable.
    */
   lastChecked(stepId: string): string | null {
-    return this.checks().get(stepId) ?? null;
+    return valueOf(this.checks)?.checkedAt[stepId] ?? null;
   }
 }

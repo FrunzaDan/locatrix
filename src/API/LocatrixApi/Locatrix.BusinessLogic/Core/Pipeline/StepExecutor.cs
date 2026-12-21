@@ -102,7 +102,10 @@ public sealed class StepExecutor(StepContext run)
 
     /// <summary>
     /// The usual flow of a step with its own files (places, checks, links, representation, timetables): kept when its
-    /// fingerprint is unchanged; otherwise run, a throw failing it, and its report entry recorded with its fingerprint.
+    /// fingerprint is unchanged; otherwise run, a throw failing it, and its report entry recorded with its fingerprint
+    /// and its sources. Under <c>--changed</c> only a step whose sources were checked, and not all found unchanged, asks for
+    /// them again: a dependent, or a step that runs for its code alone, reads the cache as in a plain build
+    /// (<see cref="FreshnessPlan.Refreshes"/>).
     /// </summary>
     public async Task KeepOrRunAsync(StepWork work, CancellationToken ct)
     {
@@ -115,7 +118,7 @@ public sealed class StepExecutor(StepContext run)
         }
 
         work.LogRunning(reason);
-        using var requests = work.ReadsSources ? RawRequestLog.Begin(refresh: run.Freshness is not null) : null;
+        using var requests = work.ReadsSources ? RawRequestLog.Begin(refresh: run.Freshness?.Refreshes(work.Id) == true) : null;
         var issues = new IssueLog();
         if (runIssue is not null)
         {
@@ -133,6 +136,11 @@ public sealed class StepExecutor(StepContext run)
         if (runIssue is not null && !result!.Issues.Any(i => i.Code == runIssue.Code))
         {
             result = result with { Issues = [.. result.Issues, runIssue] };
+        }
+
+        if (requests is not null)
+        {
+            result = WithSources(result!, requests.Log, run.Freshness);
         }
 
         run.Steps.Add(WithInputs(result!, work.Parts, requests?.Log, run.BuildTime, () => owned.Hasher.Hash(owned.Paths(), ct)));

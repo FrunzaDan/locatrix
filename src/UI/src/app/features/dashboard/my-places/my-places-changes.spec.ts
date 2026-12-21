@@ -10,7 +10,7 @@ const entry = (over: Partial<ChangelogEntry>): ChangelogEntry => ({
   version: 'v',
   ...over,
 });
-const changelog = (...entries: ChangelogEntry[]): Changelog => ({ schemaVersion: 4, entries });
+const changelog = (...entries: ChangelogEntry[]): Changelog => ({ schemaVersion: 5, entries });
 const datasets = new Map([
   ['a', testDataset({ id: 'a', title: 'A', geoLevels: ['country', 'nuts3'] })],
   ['b', testDataset({ id: 'b', title: 'B', geoLevels: ['lau'] })],

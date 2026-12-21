@@ -154,6 +154,60 @@ public static class GeoCodes
 }
 
 /// <summary>
+/// A place as <c>entities.json</c> publishes it: a <see cref="GeoEntity"/> without its codes, which are in the country's
+/// <c>codes.json</c> (<see cref="GeoCodesArtifact"/>, contract 5), because every page loads the places and none shows the codes.
+/// </summary>
+/// <param name="FormerIds">As <see cref="GeoEntity.FormerIds"/>.</param>
+/// <param name="MemberOf">As <see cref="GeoEntity.MemberOf"/>.</param>
+public sealed record GeoPlace(
+    string Id,
+    string CountryCode,
+    string Level,
+    string Name,
+    string? ParentId,
+    string? Kind,
+    bool? Urban,
+    IReadOnlyList<string>? FormerIds,
+    IReadOnlyList<string>? MemberOf)
+{
+    public static GeoPlace Of(GeoEntity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        return new GeoPlace(entity.Id, entity.CountryCode, entity.Level, entity.Name, entity.ParentId, entity.Kind, entity.Urban, entity.FormerIds, entity.MemberOf);
+    }
+}
+
+/// <summary>
+/// The codes of a country's places in other registers: <c>geo/&lt;CC&gt;/codes.json</c> (contract 5; before, each place of
+/// <c>entities.json</c> carried its own).
+/// </summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>, ADR-0063).</param>
+/// <param name="CountryCode">The country's ISO code.</param>
+/// <param name="Edition">The edition of the national register, as in <c>entities.json</c>.</param>
+/// <param name="Source">The address of the register file read.</param>
+/// <param name="Attribution">Every required attribution of the register's sources, each once, joined with " · ".</param>
+/// <param name="Licence">The file's own licence; null: each source's licence applies.</param>
+/// <param name="Sources">Each source of the register once.</param>
+/// <param name="Contents">What the file holds: one entry of type <c>geography</c>, the country's code.</param>
+/// <param name="Disclaimer">The data disclaimer the web app shows and writes into every download.</param>
+/// <param name="Places">Every place of <c>entities.json</c>, in its order; one without codes has an empty list.</param>
+public sealed record GeoCodesArtifact(
+    int SchemaVersion,
+    string CountryCode,
+    string Edition,
+    string Source,
+    string Attribution,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LicenceRef? Licence,
+    IReadOnlyList<CreditSource> Sources,
+    IReadOnlyList<CreditContent> Contents,
+    string Disclaimer,
+    IReadOnlyList<PlaceCodes> Places);
+
+/// <param name="Id">The place's canonical id.</param>
+/// <param name="Codes">Its codes, in the pack's order, only the schemes it has a value in.</param>
+public sealed record PlaceCodes(string Id, IReadOnlyList<GeoCode> Codes);
+
+/// <summary>
 /// Published geography reference artifact (geo/&lt;CC&gt;/entities.json). Its credits come after the ids and before the
 /// entities, in the shape of the other published files (ADR-0025, 2026-12-04 amendments).
 /// </summary>
@@ -177,4 +231,4 @@ public sealed record GeographyArtifact(
     IReadOnlyList<CreditSource> Sources,
     IReadOnlyList<CreditContent> Contents,
     string Disclaimer,
-    IReadOnlyList<GeoEntity> Entities);
+    IReadOnlyList<GeoPlace> Entities);

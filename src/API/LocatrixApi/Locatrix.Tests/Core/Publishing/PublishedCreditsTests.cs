@@ -90,7 +90,7 @@ public sealed class PublishedCreditsTests : IDisposable
             TestGeography.Create(), null, DateTimeOffset.UnixEpoch)!;
 
         using var doc = Read(entry.ObservationsPath);
-        Assert.Equal(["schemaVersion", "datasetId", "version", "attribution", "sources", "contents", "disclaimer", "columns", "rows"],
+        Assert.Equal(["schemaVersion", "datasetId", "version", "attribution", "sources", "contents", "disclaimer", "indicators", "places", "periods", "series"],
             doc.RootElement.EnumerateObject().Select(p => p.Name));
         Assert.Equal("Source: Eurostat", doc.RootElement.GetProperty("attribution").GetString());
         var source = doc.RootElement.GetProperty("sources")[0];
@@ -133,7 +133,7 @@ public sealed class PublishedCreditsTests : IDisposable
         foreach (var part in manifest.RootElement.GetProperty("parts").EnumerateArray())
         {
             using var file = Read(part.GetProperty("path").GetString()!);
-            Assert.Equal(["schemaVersion", "datasetId", "year", "attribution", "sources", "contents", "disclaimer", "columns", "rows"],
+            Assert.Equal(["schemaVersion", "datasetId", "year", "attribution", "sources", "contents", "disclaimer", "indicators", "places", "periods", "series"],
                 file.RootElement.EnumerateObject().Select(p => p.Name));
             Assert.Equal(manifest.RootElement.GetProperty("contents").GetRawText(), file.RootElement.GetProperty("contents").GetRawText());
         }

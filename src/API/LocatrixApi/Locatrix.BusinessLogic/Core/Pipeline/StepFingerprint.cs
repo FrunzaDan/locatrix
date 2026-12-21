@@ -65,8 +65,11 @@ public sealed record KeepDecision(BuildStepResult? Kept, string Reason)
 /// </summary>
 public static class StepFingerprint
 {
-    /// <summary>Changes when the way fingerprints are computed changes, so every step runs once.</summary>
-    public const string Format = "fingerprint 1";
+    /// <summary>
+    /// Changes when the way fingerprints are computed changes, or the contract (ADR-0063), so every step runs once: files of
+    /// two contracts never stay side by side for longer than a failed step keeps its last ones.
+    /// </summary>
+    public static readonly string Format = string.Create(CultureInfo.InvariantCulture, $"fingerprint 1 contract {ContractVersion.Current}");
 
     private static readonly Lazy<IReadOnlyDictionary<string, string>> SpecHashes = new(() =>
     {
@@ -82,16 +85,36 @@ public static class StepFingerprint
     private static readonly System.Text.Json.JsonSerializerOptions DefinitionJson = new(System.Text.Json.JsonSerializerDefaults.Web);
 
     /// <summary>
-    /// The part a published dataset adds to the fingerprint of a step that reads it: its version and status, and a hash
-    /// of its indicator definitions. The version follows the observations only, so without the definitions a changed
-    /// direction, sensitivity or kind in a spec (the ranks, colours and stand-outs built from it) would keep the
-    /// reading step's old files (2026-12-15: <c>ro-infant-mortality-uat</c> gained lower-is-better, places kept).
+    /// The part a published dataset adds to the fingerprint of a step that reads it: its version and status, a hash of
+    /// its indicator definitions, and one of the other catalog fields a reading step uses that the version does not
+    /// follow. The version follows the credits, the observations and the records only, so without the definitions a
+    /// changed direction, sensitivity or kind in a spec (the ranks, colours and stand-outs built from it) would keep the
+    /// reading step's old files (2026-12-15: <c>ro-infant-mortality-uat</c> gained lower-is-better, places kept). The
+    /// other fields: what each flag code means (its label, series break, coverage gap: the gaps, places, links and
+    /// ratios), the category (links, relations, places) and the licence with its commercial-use status (inherited by a
+    /// ratio). Not the flags' counts, which follow the observations, nor any date: a refresh that brings the same
+    /// content keeps the reading steps.
     /// </summary>
     public static string DatasetPart(DatasetInfo dataset)
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var definitions = System.Text.Json.JsonSerializer.Serialize(dataset.Indicators, DefinitionJson);
-        return $"{dataset.Version} {dataset.Status} {Sha256(definitions)[..16]}";
+        var flags = (dataset.Flags ?? []).Select(f => new { f.Code, f.Label, f.SeriesBreak, f.CoverageGap });
+        var others = System.Text.Json.JsonSerializer.Serialize(new { dataset.Category, dataset.Licence, flags }, DefinitionJson);
+        return $"{dataset.Version} {dataset.Status} {Sha256(definitions)[..16]} {Sha256(others)[..16]}";
+    }
+
+    /// <summary>
+    /// The part a published overlay adds to the fingerprint of a point count (<see cref="IOverlayCountBuilder"/>): its
+    /// version, and what a count reads that the version does not follow: the status (a stale overlay is a warning of the
+    /// count), the year it was read (the last year counted is the one before) and the licence's commercial-use status.
+    /// Only the year of the date, so a refresh that brings the same features keeps the count.
+    /// </summary>
+    public static string OverlayPart(OverlayInfo overlay)
+    {
+        ArgumentNullException.ThrowIfNull(overlay);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"{overlay.Version} {overlay.Status} read {overlay.Provenance.RetrievedAt.UtcDateTime.Year} {overlay.Licence?.CommercialUse ?? "-"}");
     }
 
     /// <summary>The geography part (the same hash as the boundaries', <see cref="BoundaryInputs.GeographyHash"/>).</summary>

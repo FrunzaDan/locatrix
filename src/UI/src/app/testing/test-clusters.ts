@@ -148,7 +148,7 @@ const entry = (
 
 /** The build's file for the regions: most alike first (by z); the turnout's checkerboard is last. */
 export const TEST_CLUSTERS: ClustersArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   countryCode: 'XX',
   level: 'nuts3',
@@ -182,14 +182,13 @@ export class ClustersDataSource extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...CLUSTER_IDS.map((id, i) => ({
           id,
           countryCode,
           name: `Region ${i + 1}`,
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });

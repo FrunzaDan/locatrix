@@ -3,8 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Licence } from '../../interfaces/catalog';
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
-import { OverlayDataSource, TiledOverlayDataSource } from '../../testing/gods-eye-overlay-data';
+import {
+  FiresDataSource,
+  OverlayDataSource,
+  TiledOverlayDataSource,
+} from '../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../testing/gods-eye-page';
+import { GodsEyeOverlays } from './gods-eye-overlays.service';
+import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { OTHER_COLOR } from '../../shared/map/overlay-format';
 import { SEQUENTIAL_ORANGE } from '../../core/theme/palette';
 
@@ -317,6 +323,28 @@ describe("God's Eye overlays", () => {
     expect(file.disclaimer).toContain('is not affiliated with or endorsed by the data publishers');
   });
 
+  it('keeps the map layer of an overlay while another is switched on or changed', async () => {
+    const { map, state, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-stations',
+      new OverlayDataSource(),
+    );
+    const layer = (id: string) =>
+      map()
+        .featureLayers()
+        .find((l) => l.id === id);
+    const stations = layer('xx-stations');
+    expect(stations).toBeDefined();
+    state(GodsEyeOverlays).toggleOverlay('xx-quakes', true);
+    await stable();
+    const quakes = layer('xx-quakes');
+    expect(quakes).toBeDefined();
+    expect(layer('xx-stations')).toBe(stations);
+    state(GodsEyeOverlays).setOverlayMeasure('xx-stations', 'meanTemp');
+    await stable();
+    expect(layer('xx-stations')).not.toBe(stations);
+    expect(layer('xx-quakes')).toBe(quakes);
+  });
+
   it('draws a tiled overlay from its archive and never downloads its GeoJSON file', async () => {
     const source = new TiledOverlayDataSource();
     const { el, map } = await openGodsEye('/gods-eye?overlays=xx-areas', source);
@@ -333,6 +361,108 @@ describe("God's Eye overlays", () => {
     expect(panel(el).textContent).toContain('2025 · 2 areas');
     expect(panel(el).querySelector('[role="alert"]')).toBeNull();
     expect(layer?.solid).toBe(false);
+  });
+
+  describe('a tiled overlay whose file holds its latest year', () => {
+    const TILES = {
+      url: new URL('data/overlays/xx-fires/tiles.pmtiles', document.baseURI).href,
+      layer: 'xx-fires',
+    };
+
+    async function openFires(url: string, source: FiresDataSource) {
+      const page = await openGodsEye(url, source);
+      const layers = () =>
+        page
+          .map()
+          .featureLayers()
+          .filter((l) => l.id === 'xx-fires');
+      const year = async (y: string) => {
+        page.state(GodsEyeOverlays).setOverlayYear('xx-fires', y);
+        await page.stable();
+      };
+      const text = () => panel(page.el).textContent ?? '';
+      return { ...page, layers, year, text };
+    }
+
+    it('draws the file for that year and the tiles for any other, never both', async () => {
+      const source = new FiresDataSource();
+      const { layers, year, text, state, stable } = await openFires(
+        '/gods-eye?overlays=xx-fires',
+        source,
+      );
+      state(GodsEyeViewport).box.set([0, 0, 1, 1]);
+      state(GodsEyeViewport).zoom.set(4);
+      await stable();
+
+      expect(source.requested).toEqual(['xx-fires']);
+      expect(layers().length).toBe(1);
+      expect(layers()[0].data).toHaveProperty('features.length', 2);
+      expect(text()).toContain('2025 · 2 in this year');
+      expect(text()).toContain('2 in view');
+      expect(text()).toContain('2 kB');
+      expect(text()).not.toContain('Zoom in to see this layer'); // only the tiles start at zoom 5
+
+      await year('2024');
+      expect(layers().length).toBe(1);
+      expect(layers()[0].data).toEqual(TILES);
+      expect(layers()[0].filter).toEqual({ property: 'since', prefix: '2024' });
+      expect(text()).toContain('2024 of 2023–2025');
+      expect(text()).toContain('not counted (map tiles)');
+      expect(text()).toContain('tiles, up to 8.0 MB');
+      expect(text()).toContain('Zoom in to see this layer');
+
+      await year('2025');
+      expect(layers().length).toBe(1);
+      expect(layers()[0].data).toHaveProperty('features.length', 2);
+      expect(source.requested).toEqual(['xx-fires']); // kept from the first time
+    });
+
+    it('does not load the file while another year is shown', async () => {
+      const source = new FiresDataSource();
+      const { layers } = await openFires('/gods-eye?overlays=xx-fires&otime=xx-fires:2023', source);
+      expect(source.requested).toEqual([]);
+      expect(layers()[0].data).toEqual(TILES);
+    });
+
+    it('opens the card of a feature of the file, from a link too, and keeps it over another year', async () => {
+      const { el, state, year } = await openFires(
+        '/gods-eye?overlays=xx-fires&feature=xx-fires/s1',
+        new FiresDataSource(),
+      );
+      const heading = () => el.querySelector('lx-overlay-feature-card h2')?.textContent;
+      expect(heading()).toContain('Hilltop');
+      await year('2024');
+      expect(heading()).toContain('Hilltop');
+      state(GodsEyeOverlays).selectFeature({
+        layerId: 'xx-fires',
+        featureId: 'old',
+        properties: { id: 'old', name: 'Fire of 2024', since: '2024-08-01' },
+      });
+      await year('2024');
+      expect(heading()).toContain('Fire of 2024');
+    });
+
+    it('draws the tiles when the file cannot be loaded, and says so only when they fail too', async () => {
+      const { layers, el, map, stable } = await openFires(
+        '/gods-eye?overlays=xx-fires',
+        new FiresDataSource({}, true),
+      );
+      expect(layers()[0].data).toEqual(TILES);
+      expect(panel(el).querySelector('[role="alert"]')).toBeNull();
+      map().featureLayerFailed.emit('xx-fires');
+      await stable();
+      expect(layers()).toEqual([]);
+      expect(panel(el).querySelector('[role="alert"]')?.textContent).toContain(
+        'Fires could not be loaded.',
+      );
+    });
+
+    it('draws only tiles when the catalog does not say what the file holds', async () => {
+      const source = new FiresDataSource({ filePeriod: undefined, fileFeatureCount: undefined });
+      const { layers } = await openFires('/gods-eye?overlays=xx-fires', source);
+      expect(source.requested).toEqual([]);
+      expect(layers()[0].data).toEqual(TILES);
+    });
   });
 
   it('draws a grid of ordered density classes as a solid layer on one neutral hue', async () => {

@@ -167,6 +167,7 @@ export interface CountryInfo {
   readonly geographyEdition: string;
   readonly levels: readonly GeoLevelInfo[];
   readonly entitiesPath: string;
+  readonly codesPath?: string; // Path of `geo/<CC>/codes.json` (the places' codes in other registers), from contract 5.
   /** Level id → relative path of the boundary GeoJSON. */
   readonly boundaries: Readonly<Partial<Record<GeoLevel, string>>>;
   /** Level id → id of the source the boundaries come from (absent in catalogs built before it existed). */
@@ -484,7 +485,10 @@ export interface OverlayInfo {
   readonly properties: readonly OverlayProperty[];
   readonly style: OverlayStyle;
   readonly provenance: Provenance;
-  /** Vector tiles of the features (ADR-0016): when present the map draws them instead of the GeoJSON file. */
+  /**
+   * Vector tiles of the features (ADR-0016): when present the map draws them instead of the GeoJSON file, except while
+   * it shows the file's own period ({@link OverlayInfo.filePeriod}).
+   */
   readonly tiles?: OverlayTiles;
   /** The layer's own licence when a share-alike source requires one (ADR-0018). */
   readonly licence?: Licence;
@@ -493,6 +497,10 @@ export interface OverlayInfo {
   /** The ids it was published under before (ADR-0063: `earthquakes`); links naming one are rewritten to `id`. */
   readonly formerIds?: readonly string[];
   readonly byteSize?: number; // Bytes of `path` as published: what an untiled layer loads when on, nearby or downloaded.
+  /** The one period ("2025") the file at `path` holds, whole, of a layer by period; absent when it is not known to. */
+  readonly filePeriod?: string;
+  /** With tiles: how many features the file at `path` holds, which can be fewer than `featureCount`. */
+  readonly fileFeatureCount?: number;
 }
 
 export interface OverlayProperty {
@@ -560,7 +568,7 @@ export interface OverlayFeature {
 /** An overlay's GeoJSON; published files carry their credits as RFC 7946 foreign members (ADR-0025 amendment). */
 export interface OverlayCollection extends Partial<ArtifactCredits> {
   readonly type: 'FeatureCollection';
-  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
   readonly schemaVersion?: number;
   readonly features: readonly OverlayFeature[];
 }

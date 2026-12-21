@@ -81,6 +81,7 @@ import {
 } from './place-tab-views';
 import { PageTabsService } from '../../core/stores/page-tabs.service';
 import { exportPlaceCsv } from './place-csv-export';
+import { PlaceJsonExportComponent } from './json-export/place-json-export.component';
 import { checkFound, checkSide } from './place-checks-view';
 import { datasetView, PlaceViewContext } from './place-row-view';
 import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.views';
@@ -105,6 +106,7 @@ import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.
     MatButton,
     NgTemplateOutlet,
     PlaceHeaderActionsComponent,
+    PlaceJsonExportComponent,
     DataDisclaimerComponent,
     IconComponent,
     PageHeaderComponent,
@@ -500,15 +502,6 @@ export class PlacePageComponent {
       b: checkSide(this.catalog, c.finding.b, c.b),
       found: c.tests.map(checkFound),
     }));
-  });
-
-  /** The published place file, as it is (it carries its own credits, ADR-0025 amendment). */
-  protected readonly jsonUrl = computed(() => {
-    const folder = this.catalog.country()?.places?.path;
-    const file = this.place();
-    return folder && file
-      ? this.dataSource.artifactUrl(`${folder}/${file.level}/${encodeURIComponent(file.id)}.json`)
-      : null;
   });
 
   /** God's Eye with the place selected, when the map draws its level. */

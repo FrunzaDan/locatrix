@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
-import { map, Observable, of, throwError } from 'rxjs';
+import { map, NEVER, Observable, of, throwError } from 'rxjs';
 import { Catalog } from '../../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../../interfaces/geography';
 import { PlaceArtifact } from '../../interfaces/place';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { FakeDataSource, provideFakeData, testCatalog } from '../../testing/fake-data-source';
-import { placeCatalog } from '../../testing/place-fixture';
+import { placeCatalog, testPlaceFile } from '../../testing/place-fixture';
 import {
   lauEntity,
   LAU_ID,
@@ -342,7 +342,7 @@ describe('PlacePageComponent', () => {
     expect(population.querySelector('lx-sparkline')).toBeNull();
   });
 
-  it('lists the neighbours, the data gaps and the sources, and links the published file', async () => {
+  it('lists the neighbours, the data gaps and the sources', async () => {
     const { el } = await open('XX2');
     const neighbours = el.querySelector('section[aria-labelledby="place-neighbours"]')!;
     expect(neighbours.querySelector('a')?.getAttribute('href')).toBe('/places/XX1');
@@ -354,8 +354,16 @@ describe('PlacePageComponent', () => {
     ]);
     expect(text(el.querySelector('lx-source-attribution'))).toContain('Source: Test office');
     expect(el.querySelector('lx-data-disclaimer')).not.toBeNull();
-    const json = [...el.querySelectorAll('a')].find((a) => text(a).includes('Published file'));
-    expect(json?.getAttribute('href')).toBe('data/places/XX/nuts3/XX2.json');
+  });
+
+  it('offers the JSON download and reads the credits entries only when it is pressed', async () => {
+    const source = new PlaceSource(placeCatalog());
+    const whole = vi.spyOn(source, 'wholePlace').mockReturnValue(NEVER);
+    const { el } = await open('XX1', placeCatalog(), source);
+    const json = [...el.querySelectorAll('button')].find((b) => text(b) === 'JSON')!;
+    expect(whole).not.toHaveBeenCalled();
+    json.click();
+    expect(whole).toHaveBeenCalledWith(testPlaceFile('XX1'));
   });
 
   it('says where the place stands out, better/worse only with a direction', async () => {

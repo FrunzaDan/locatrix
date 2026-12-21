@@ -9,7 +9,8 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// <summary>
 /// Turns the requests a step made (<see cref="RawRequestLog"/>) into the sources' own "last modified" dates (ADR-0034):
 /// what <c>build --changed</c> later compares with the live sources. Requests covered by a source's metadata (a CKAN
-/// package's resource files, a TEMPO matrix's pivot queries) add nothing; requests nothing can date are counted.
+/// package's resource files, a TEMPO matrix's pivot queries) and files that cannot change (<see cref="IsPinned"/>) add
+/// nothing; requests nothing can date are counted.
 /// </summary>
 public static partial class SourceVersions
 {
@@ -50,7 +51,7 @@ public static partial class SourceVersions
         var unprobed = new List<string>();
         foreach (var request in pending)
         {
-            if (coveredUrls.Contains(request.Url) || (request.Body is not null && TempoMatrixOfQuery(request.Body) is { } code && coveredMatrices.Contains(code)))
+            if (coveredUrls.Contains(request.Url) || (request.Body is null && IsPinned(request.Url)) || (request.Body is not null && TempoMatrixOfQuery(request.Body) is { } code && coveredMatrices.Contains(code)))
             {
                 continue;
             }
@@ -71,6 +72,12 @@ public static partial class SourceVersions
             distinctUnprobed.Count,
             distinctUnprobed.Take(MaxExamples).ToList());
     }
+
+    /// <summary>
+    /// Whether a URL names a file of a GitHub repository at one commit (its full 40-digit hash, not a branch or a tag):
+    /// the commit's hash is made from its files, so the URL never serves other bytes and has nothing to check.
+    /// </summary>
+    public static bool IsPinned(string url) => PinnedGitHubUrl().IsMatch(url);
 
     /// <summary>The kind of source a request's answer can date by itself; null for files and queries.</summary>
     public static string? KindOf(string url, string? body)
@@ -219,6 +226,9 @@ public static partial class SourceVersions
             return null;
         }
     }
+
+    [GeneratedRegex(@"^https://(raw\.githubusercontent\.com/[^/?#]+/[^/?#]+|github\.com/[^/?#]+/[^/?#]+/raw)/[0-9a-f]{40}/[^?#]+$")]
+    private static partial Regex PinnedGitHubUrl();
 
     [GeneratedRegex(@"/tempo-ins/matrix/(?<code>[A-Za-z0-9_]+)$")]
     private static partial Regex TempoMatrixUrl();

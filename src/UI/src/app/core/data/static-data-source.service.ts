@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   catchError,
@@ -8,16 +8,18 @@ import {
   of,
   shareReplay,
   switchMap,
+  tap,
   throwError,
 } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config.constants';
-import { BuildReport, BuildStepIssues } from '../../interfaces/build-report';
+import { BuildFreshness, BuildReport, BuildStepIssues } from '../../interfaces/build-report';
 import {
   Catalog,
   CatalogDescriptions,
   CatalogDetails,
   CatalogTexts,
   CatalogTextsPart,
+  CountryInfo,
   IndicatorDescriptions,
   OverlayCollection,
 } from '../../interfaces/catalog';
@@ -37,53 +39,40 @@ import {
   ObservationsYearPart,
 } from '../../interfaces/observations';
 import { ItemsArtifact } from '../../interfaces/items';
-import { PlaceArtifact } from '../../interfaces/place';
+import { PlaceArtifact, WholePlace } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
-import { RelationsArtifact } from '../../interfaces/relations';
+import {
+  RelationsArtifact,
+  RelationsContextArtifact,
+  RelationsEarlierArtifact,
+  RelationsEarlierFile,
+} from '../../interfaces/relations';
 import { StandoutsArtifact } from '../../interfaces/standouts';
 import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
-import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
+import { TransitFeed, TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { ContentExamplesArtifact, CountryContentArtifact } from '../../interfaces/content';
-import { localiseCatalog, localiseDetails, TextTable } from './catalog-text';
+import {
+  CATALOG_FILE,
+  descriptionsFile,
+  DETAILS_FILE,
+  LoadedCatalog,
+  mixedBuilds,
+  textsFile,
+  whenNotPublished,
+} from './catalog-files';
+import { localiseCatalog, localiseDetails } from './catalog-text';
 import { appLanguage, SOURCE_LANGUAGE } from '../i18n/locale';
 import { isManifest, joinParts } from './observation-parts';
+import { PublishedValues, readObservations } from './observation-table';
 import { LocatrixDataSource } from './data-source.service';
-import {
-  ContractRead,
-  currentGeography,
-  DataVersionError,
-  DataVersionState,
-  PREVIOUS_VERSION,
-  PreviousVersion,
-  readContract,
-} from './contract-version';
-
-/** The catalog's files (ADR-0044): the core every page loads, the details on first need, the texts per language. */
-const CATALOG_FILE = 'catalog.json';
-const DETAILS_FILE = 'catalog-details.json';
-const textsFile = (language: string, part: CatalogTextsPart) =>
-  `catalog-texts/${language}${part === 'core' ? '' : `.${part}`}.json`;
-/** A dataset's descriptions (ADR-0044, wave 15 amendment): English, or a language's differing translations. */
-const descriptionsFile = (datasetId: string, language: string | null) =>
-  `catalog-descriptions/${encodeURIComponent(datasetId)}${language ? `.${language}` : ''}.json`;
-
-/** The core catalog in the build's language, with the translation table it was translated with. */
-interface LoadedCatalog {
-  readonly catalog: Catalog;
-  readonly texts: TextTable | undefined;
-}
-
-/** Thrown when the files of the catalog still disagree on their build after one reload. */
-function mixedBuilds(file: string): Error {
-  return new Error(
-    `${file} is from another build than ${CATALOG_FILE}: the published data changed while the page was open. Reload the page.`,
-  );
-}
+import { readTransitFeed } from './transit-feed';
+import { ContractRead, DataVersionError, DataVersionState, readContract } from './contract-version';
+import { readWholePlace } from './place-parts';
 
 /**
  * Reads the static artifacts produced by the .NET pipeline (ADR-0001, ADR-0009). Responses are cached per URL. Every
@@ -153,21 +142,13 @@ export class StaticDataSource extends LocatrixDataSource {
         language === SOURCE_LANGUAGE
           ? of(undefined)
           : this.fetch<CatalogDescriptions>(descriptionsFile(datasetId, language), reload).pipe(
-              catchError((error: unknown) =>
-                error instanceof HttpErrorResponse && error.status === 404
-                  ? of(undefined)
-                  : throwError(() => error),
-              ),
+              whenNotPublished(undefined),
             ),
     }).pipe(
       switchMap(({ english, translated }) => {
-        this.contract(descriptionsFile(datasetId, null), english, PREVIOUS_VERSION.catalog);
+        this.contract(descriptionsFile(datasetId, null), english);
         if (translated) {
-          this.contract(
-            descriptionsFile(datasetId, language),
-            translated,
-            PREVIOUS_VERSION.catalog,
-          );
+          this.contract(descriptionsFile(datasetId, language), translated);
         }
         const other =
           english.generatedAt !== build
@@ -196,9 +177,9 @@ export class StaticDataSource extends LocatrixDataSource {
       texts: this.texts('core', reload),
     }).pipe(
       switchMap(({ catalog, texts }) => {
-        this.contract(CATALOG_FILE, catalog, PREVIOUS_VERSION.catalog);
+        this.contract(CATALOG_FILE, catalog);
         if (texts) {
-          this.contract(textsFile(texts.language, 'core'), texts, PREVIOUS_VERSION.catalog);
+          this.contract(textsFile(texts.language, 'core'), texts);
         }
         if (texts && texts.generatedAt !== catalog.generatedAt) {
           return reload
@@ -219,9 +200,9 @@ export class StaticDataSource extends LocatrixDataSource {
       texts: this.texts('details', reload),
     }).pipe(
       switchMap(({ details, texts }) => {
-        this.contract(DETAILS_FILE, details, PREVIOUS_VERSION.catalog);
+        this.contract(DETAILS_FILE, details);
         if (texts) {
-          this.contract(textsFile(texts.language, 'details'), texts, PREVIOUS_VERSION.catalog);
+          this.contract(textsFile(texts.language, 'details'), texts);
         }
         const build = core.catalog.generatedAt;
         const other =
@@ -247,11 +228,7 @@ export class StaticDataSource extends LocatrixDataSource {
       return of(undefined);
     }
     return this.fetch<CatalogTexts>(textsFile(language, part), reload).pipe(
-      catchError((error: unknown) =>
-        error instanceof HttpErrorResponse && error.status === 404
-          ? of(undefined)
-          : throwError(() => error),
-      ),
+      whenNotPublished(undefined),
     );
   }
 
@@ -275,31 +252,23 @@ export class StaticDataSource extends LocatrixDataSource {
 
   geography(countryCode: string): Observable<GeographyArtifact> {
     return this.country(countryCode).pipe(
-      switchMap((c) =>
-        this.get<GeographyArtifact>(c.entitiesPath, PREVIOUS_VERSION.none, currentGeography),
-      ),
+      switchMap((c) => this.get<GeographyArtifact>(c.entitiesPath)),
     );
   }
 
   boundaries(countryCode: string, level: GeoLevel): Observable<BoundaryCollection> {
-    return this.country(countryCode).pipe(
-      switchMap((c) => {
-        const path = c.boundaries[level];
-        return path
-          ? this.get<BoundaryCollection>(path, PREVIOUS_VERSION.none)
-          : throwError(() => new Error(`No ${level} boundaries published for ${countryCode}`));
-      }),
+    return this.countryFile<BoundaryCollection>(
+      countryCode,
+      (c) => c.boundaries[level],
+      `No ${level} boundaries published`,
     );
   }
 
   boundaryBounds(countryCode: string, level: GeoLevel): Observable<BoundsArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) => {
-        const path = c.boundaryTiles?.[level]?.boundsPath;
-        return path
-          ? this.get<BoundsArtifact>(path, PREVIOUS_VERSION.none)
-          : throwError(() => new Error(`No ${level} bounds published for ${countryCode}`));
-      }),
+    return this.countryFile<BoundsArtifact>(
+      countryCode,
+      (c) => c.boundaryTiles?.[level]?.boundsPath,
+      `No ${level} bounds published`,
     );
   }
 
@@ -322,9 +291,13 @@ export class StaticDataSource extends LocatrixDataSource {
       switchMap((catalog) => {
         const dataset = catalog.datasets.find((d) => d.id === datasetId);
         return dataset
-          ? this.get<ObservationsArtifact | ObservationsManifest>(
-              dataset.observationsPath,
-              PREVIOUS_VERSION.none,
+          ? this.get<
+              ObservationsArtifact | ObservationsManifest,
+              PublishedValues | ObservationsManifest
+            >(dataset.observationsPath, (file) =>
+              isManifest(file)
+                ? file
+                : readObservations<ObservationsArtifact>(dataset.observationsPath, file),
             )
           : throwError(() => new Error(`Unknown dataset ${datasetId}`));
       }),
@@ -339,7 +312,9 @@ export class StaticDataSource extends LocatrixDataSource {
     _manifest: ObservationsManifest,
     part: ObservationPart,
   ): Observable<ObservationsYearPart> {
-    return this.get<ObservationsYearPart>(`${part.path}?v=${part.hash}`, PREVIOUS_VERSION.none);
+    return this.get<ObservationsYearPart, PublishedValues>(`${part.path}?v=${part.hash}`, (file) =>
+      readObservations(part.path, file),
+    );
   }
 
   overlay(overlayId: string): Observable<OverlayCollection> {
@@ -347,22 +322,26 @@ export class StaticDataSource extends LocatrixDataSource {
       switchMap((catalog) => {
         const overlay = catalog.overlays?.find((o) => o.id === overlayId);
         return overlay
-          ? this.get<OverlayCollection>(overlay.path, PREVIOUS_VERSION.none)
+          ? this.get<OverlayCollection>(overlay.path)
           : throwError(() => new Error(`Unknown overlay ${overlayId}`));
       }),
     );
   }
 
   buildReport(): Observable<BuildReport> {
-    return this.get<BuildReport>('build-report.json', PREVIOUS_VERSION.none);
+    return this.get<BuildReport>('build-report.json');
+  }
+
+  freshness(): Observable<BuildFreshness> {
+    return this.get<BuildFreshness>('build-freshness.json');
   }
 
   buildStepIssues(url: string): Observable<BuildStepIssues> {
-    return this.get<BuildStepIssues>(url, PREVIOUS_VERSION.none);
+    return this.get<BuildStepIssues>(url);
   }
 
   changelog(): Observable<Changelog> {
-    return this.get<Changelog>('changelog.json', PREVIOUS_VERSION.own);
+    return this.get<Changelog>('changelog.json');
   }
 
   override items(
@@ -382,61 +361,68 @@ export class StaticDataSource extends LocatrixDataSource {
           return of({ entries: [] });
         }
         return forkJoin(
-          wanted.map((part) =>
-            this.get<ItemsArtifact>(
-              `${items.path}${indicatorId}.${part}.json`,
-              PREVIOUS_VERSION.newKind,
-            ),
-          ),
+          wanted.map((part) => this.get<ItemsArtifact>(`${items.path}${indicatorId}.${part}.json`)),
         ).pipe(map((files) => ({ entries: files.flatMap((f) => f.entries) })));
       }),
     );
   }
 
   override checks(): Observable<ChecksArtifact> {
-    return this.get<ChecksArtifact>('checks.json', PREVIOUS_VERSION.own);
+    return this.get<ChecksArtifact>('checks.json');
   }
 
   override links(): Observable<LinksArtifact> {
-    return this.get<LinksArtifact>('links.json', PREVIOUS_VERSION.own);
+    return this.get<LinksArtifact>('links.json');
   }
 
   override twins(countryCode: string, level: GeoLevel): Observable<TwinsArtifact> {
-    return this.get<TwinsArtifact>(`twins/${countryCode}/${level}.json`, PREVIOUS_VERSION.newKind);
+    return this.get<TwinsArtifact>(`twins/${countryCode}/${level}.json`);
   }
 
   override twinsPart(part: TwinsPart): Observable<TwinsArtifact> {
-    return this.get<TwinsArtifact>(`${part.path}?v=${part.hash}`, PREVIOUS_VERSION.newKind);
+    return this.get<TwinsArtifact>(`${part.path}?v=${part.hash}`);
   }
 
   override clusters(countryCode: string, level: GeoLevel): Observable<ClustersArtifact> {
-    return this.get<ClustersArtifact>(
-      `clusters/${countryCode}/${level}.json`,
-      PREVIOUS_VERSION.newKind,
-    );
+    return this.get<ClustersArtifact>(`clusters/${countryCode}/${level}.json`);
   }
 
   override standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {
-    return this.get<StandoutsArtifact>(
-      `standouts/${countryCode}/${level}.json`,
-      PREVIOUS_VERSION.newKind,
-    );
+    return this.get<StandoutsArtifact>(`standouts/${countryCode}/${level}.json`);
   }
 
   override relations(countryCode: string, level: GeoLevel): Observable<RelationsArtifact> {
-    return this.get<RelationsArtifact>(
-      `relations/${countryCode}/${level}.json`,
-      PREVIOUS_VERSION.newKind,
-    );
+    return this.get<RelationsArtifact>(`relations/${countryCode}/${level}.json`);
+  }
+
+  override relationsContext(
+    countryCode: string,
+    level: GeoLevel,
+  ): Observable<RelationsContextArtifact | null> {
+    return this.get<RelationsContextArtifact>(
+      `relations/${countryCode}/${level}.context.json`,
+    ).pipe(whenNotPublished(null));
+  }
+
+  /** The hash in the query fetches a changed file anew; a file that says another hash is of another build and refused. */
+  override relationsEarlier(file: RelationsEarlierFile): Observable<RelationsEarlierArtifact> {
+    return this.get<RelationsEarlierArtifact>(`${file.path}?v=${file.hash}`, (read) => {
+      if (read.hash !== file.hash) {
+        throw new Error(
+          `${file.path} is of another build than the file that names it: the published data changed while the page was open. Reload the page.`,
+        );
+      }
+      return read;
+    });
   }
 
   override gapsSeriesIndex(countryCode: string): Observable<GapsSeriesIndex> {
-    return this.get<GapsSeriesIndex>(`gaps/${countryCode}/index.json`, PREVIOUS_VERSION.newKind);
+    return this.get<GapsSeriesIndex>(`gaps/${countryCode}/index.json`);
   }
 
   /** The hash in the query keeps a browser cache from mixing two builds' files. */
   override gapsSeries(file: GapsSeriesFile): Observable<GapsSeriesArtifact> {
-    return this.get<GapsSeriesArtifact>(`${file.path}?v=${file.hash}`, PREVIOUS_VERSION.newKind);
+    return this.get<GapsSeriesArtifact>(`${file.path}?v=${file.hash}`);
   }
 
   artifactUrl(relativePath: string): string {
@@ -444,66 +430,56 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   override representation(countryCode: string): Observable<RepresentationArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.representation
-          ? this.get<RepresentationArtifact>(c.representation, PREVIOUS_VERSION.own)
-          : throwError(() => new Error(`No representation published for ${countryCode}`)),
-      ),
+    return this.countryFile<RepresentationArtifact>(
+      countryCode,
+      (c) => c.representation,
+      'No representation published',
     );
   }
 
   override timetable(countryCode: string): Observable<TimetableArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.timetable
-          ? this.get<TimetableArtifact>(c.timetable, PREVIOUS_VERSION.own)
-          : throwError(() => new Error(`No timetable published for ${countryCode}`)),
-      ),
+    return this.countryFile<TimetableArtifact>(
+      countryCode,
+      (c) => c.timetable,
+      'No timetable published',
     );
   }
 
   override timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.timetableStops
-          ? this.get<TimetableStopsArtifact>(c.timetableStops, PREVIOUS_VERSION.newKind)
-          : throwError(() => new Error(`No timetable stops published for ${countryCode}`)),
-      ),
+    return this.countryFile<TimetableStopsArtifact>(
+      countryCode,
+      (c) => c.timetableStops,
+      'No timetable stops published',
     );
   }
 
   override transitIndex(countryCode: string): Observable<TransitIndexArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.transit
-          ? this.get<TransitIndexArtifact>(c.transit, PREVIOUS_VERSION.newKind)
-          : throwError(() => new Error(`No city transit published for ${countryCode}`)),
-      ),
+    return this.countryFile<TransitIndexArtifact>(
+      countryCode,
+      (c) => c.transit,
+      'No city transit published',
     );
   }
 
-  override transitFeed(path: string): Observable<TransitFeedArtifact> {
-    return this.get<TransitFeedArtifact>(path, PREVIOUS_VERSION.newKind);
+  override transitFeed(path: string): Observable<TransitFeed> {
+    return this.get<TransitFeed>(path, (file, read) =>
+      readTransitFeed(file as unknown as TransitFeedArtifact, read),
+    );
   }
 
   override searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.searchIndex
-          ? this.get<SearchIndexArtifact>(c.searchIndex, PREVIOUS_VERSION.newKind)
-          : throwError(() => new Error(`No search index published for ${countryCode}`)),
-      ),
+    return this.countryFile<SearchIndexArtifact>(
+      countryCode,
+      (c) => c.searchIndex,
+      'No search index published',
     );
   }
 
   override content(countryCode: string): Observable<CountryContentArtifact> {
-    return this.country(countryCode).pipe(
-      switchMap((c) =>
-        c.content
-          ? this.get<CountryContentArtifact>(c.content, PREVIOUS_VERSION.newKind)
-          : throwError(() => new Error(`No content published for ${countryCode}`)),
-      ),
+    return this.countryFile<CountryContentArtifact>(
+      countryCode,
+      (c) => c.content,
+      'No content published',
     );
   }
 
@@ -516,7 +492,7 @@ export class StaticDataSource extends LocatrixDataSource {
         // The content names each language's file (ADR-0065): a language without one reads English, with no failed request.
         const path = c.examples?.[language] ?? c.examples?.[SOURCE_LANGUAGE];
         return path
-          ? this.get<ContentExamplesArtifact>(path, PREVIOUS_VERSION.newKind)
+          ? this.get<ContentExamplesArtifact>(path)
           : throwError(() => new Error(`No example questions published for ${countryCode}`));
       }),
     );
@@ -526,12 +502,43 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.country(countryCode).pipe(
       switchMap((c) =>
         c.places?.levels.includes(level)
-          ? this.get<PlaceArtifact>(
-              `${c.places.path}/${level}/${encodeURIComponent(placeId)}.json`,
-              PREVIOUS_VERSION.none,
-            )
+          ? this.get<PlaceArtifact>(`${c.places.path}/${level}/${encodeURIComponent(placeId)}.json`)
           : throwError(() => new Error(`No place files for ${level} in ${countryCode}`)),
       ),
+    );
+  }
+
+  /** The contents are read once per session, on the first call. */
+  override wholePlace(file: PlaceArtifact): Observable<WholePlace> {
+    return readWholePlace(file, {
+      get: (path) => this.get(path),
+      reload: (path) => this.reload(path),
+    });
+  }
+
+  /** A published file past every cache; it replaces the session's. */
+  private reload<T>(file: string): Observable<T> {
+    return this.fetch<T>(file, true).pipe(
+      tap((data) => {
+        this.contract(file, data);
+        this.cache.set(this.artifactUrl(file), of(data));
+      }),
+    );
+  }
+
+  /** A file the country's catalog entry names; an error, with what is missing, when it names none. */
+  private countryFile<T>(
+    countryCode: string,
+    pathOf: (country: CountryInfo) => string | undefined,
+    missing: string,
+  ): Observable<T> {
+    return this.country(countryCode).pipe(
+      switchMap((c) => {
+        const path = pathOf(c);
+        return path
+          ? this.get<T>(path)
+          : throwError(() => new Error(`${missing} for ${countryCode}`));
+      }),
     );
   }
 
@@ -549,11 +556,10 @@ export class StaticDataSource extends LocatrixDataSource {
 
   /**
    * Reads a file's contract version (ADR-0063); a file of another version is reported to the views and refused.
-   * `previous` is what the kind's files carried in the contract before.
    */
-  private contract(file: string, data: unknown, previous: PreviousVersion): ContractRead {
+  private contract(file: string, data: unknown): ContractRead {
     try {
-      return readContract(file, data, previous);
+      return readContract(file, data);
     } catch (error: unknown) {
       if (error instanceof DataVersionError) {
         this.versions.report(error);
@@ -563,21 +569,20 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   /**
-   * A published file, cached per URL, its contract version checked (`previous`: the kind's version before) and, when
-   * given, `upgrade` mapping a file of the contract before to the current shape.
+   * A published file, cached per URL, its contract version checked and, when given, mapped by `read` to what the app
+   * reads (a file of the contract before too: `contract` says which).
    */
-  private get<T>(
+  private get<T, TFile = T>(
     relativePath: string,
-    previous: PreviousVersion,
-    upgrade?: (file: T, read: ContractRead) => T,
+    read?: (file: TFile, contract: ContractRead) => T,
   ): Observable<T> {
     const url = this.artifactUrl(relativePath);
     let cached = this.cache.get(url) as Observable<T> | undefined;
     if (!cached) {
-      cached = this.http.get<T>(url).pipe(
+      cached = this.http.get<TFile>(url).pipe(
         map((file) => {
-          const read = this.contract(relativePath, file, previous);
-          return upgrade ? upgrade(file, read) : file;
+          const contract = this.contract(relativePath, file);
+          return read ? read(file, contract) : (file as unknown as T);
         }),
         // A failed request must not stay cached: evict it so a later subscription retries.
         catchError((error: unknown) => {

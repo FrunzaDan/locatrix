@@ -25,7 +25,8 @@ cd "$root"
 run "${cli[@]}" build --changed
 run "$root/tools/data/pack.sh" --out "$out"
 
-if [[ $dry -eq 1 ]]; then version="<version>"; else version="$(jq -r '.version' "$out/data-bundle.json")"; fi
+if [[ $dry -eq 1 ]]; then version="<version>"; file="locatrix-data-<version>.tar.zst"
+else version="$(jq -r '.version' "$out/data-bundle.json")"; file="$(jq -r '.file' "$out/data-bundle.json")"; fi
 echo
 echo "Upload (not run; set \"url\" in data-bundle.json to the asset's download URL and commit the pointer):"
-echo "  gh release create data-$version $out/locatrix-data-$version.tar.gz $out/data-bundle.json"
+echo "  gh release create data-$version $out/$file $out/data-bundle.json"

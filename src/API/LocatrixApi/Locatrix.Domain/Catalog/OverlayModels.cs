@@ -21,6 +21,16 @@ namespace Locatrix.Domain.Catalog;
 /// overlay is drawn from <see cref="OverlayTiles"/> instead (its own <see cref="OverlayTiles.ByteSize"/>). Measured when
 /// the file is written, or by the catalog's publisher for an entry kept from a catalog without it; absent in older catalogs.
 /// </param>
+/// <param name="FilePeriod">
+/// For an overlay by period (<paramref name="Time"/>) whose file at <paramref name="Path"/> holds one period only: that
+/// period ("2025"), every feature of it. The web app draws the file while it shows that period and the tiles for any
+/// other. Absent when the file is not one whole period, or not known to be (a catalog written before 2026-12-21).
+/// </param>
+/// <param name="FileFeatureCount">
+/// For an overlay with tiles: how many features the file at <paramref name="Path"/> holds, which can be fewer than
+/// <paramref name="FeatureCount"/> (one period of the layer, or an overview of it). Absent without tiles: the file is
+/// then the whole layer.
+/// </param>
 public sealed record OverlayInfo(
     string Id,
     string Title,
@@ -41,7 +51,9 @@ public sealed record OverlayInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Licence? Licence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlayTime? Time = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FormerIds = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ByteSize = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? ByteSize = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? FilePeriod = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? FileFeatureCount = null);
 
 /// <summary>
 /// An overlay shown one period at a time (ADR-0045): <paramref name="Property"/> is one of its <c>date</c> properties;

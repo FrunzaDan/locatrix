@@ -52,9 +52,11 @@ if (args.Length == 0 || args[0] is "-h" or "--help" || args[0] != "build")
                              inputs changed
           --no-dependents    With --only: do not rebuild the derived datasets that read the ids
                              (--with-dependents, the default, does)
-          --changed          Ask every dataset's and overlay's sources for their own "last modified"
-                             (CKAN, Eurostat, INS TEMPO, HTTP Last-Modified) and build only the ones
-                             that changed since their last build, or that cannot be checked; also every
+          --changed          Ask the sources of every dataset, every overlay, the city transit and the rail
+                             timetables for their own "last modified" (CKAN, Eurostat, INS TEMPO, HTTP
+                             Last-Modified) and build only the ones that changed since their last build,
+                             or that cannot be dated; steps whose sources are not asked (representation,
+                             logos) are named with the command that refreshes them; also every
                              step whose code changed since its last build, as a plain build would
                              (--dry-run prints each with its module)
           --changed=strict   The same, but a step whose sources cannot be checked is not built

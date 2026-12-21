@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
@@ -18,6 +19,6 @@ public sealed class SeapModule : IPipelineModule
 
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
-        services.AddSingleton<IDatasetBuilder, SeapContractsBuilder>();
+        services.AddSingleton<IDatasetBuilder>(sp => new SeapContractsBuilder(sp.GetService<IComputeCache>()));
     }
 }

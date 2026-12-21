@@ -13,10 +13,12 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
 
 ## How it works
 
-- Data: `transit/<CC>/index.json` (feeds with bbox, validity, credits) + one file per feed (routes, stops, calendars,
-  trips as stop indexes + times in seconds from the service day's midnight). Blank station times are interpolated by
-  stop order (owner) and reported; implausible trips (< 5 or > 150 km/h), `frequencies.txt` trips and
-  expired feeds left out. Feeds without a stated licence credited "licence not stated".
+- Data: `transit/<CC>/index.json` (feeds with bbox, validity, credits) + one file per feed: routes, stops, calendars,
+  `patterns` (route, headsign, stop indexes), `profiles` (seconds from each stop to the next, one fewer than stops) and
+  `trips` `[pattern, profile, service, start]`, start in seconds from the service day's midnight. Packed by
+  `TransitTrips.cs`, unpacked on load by `core/data/transit-feed.ts` (also reads a kept version 4 file, one list per
+  trip). Blank station times are interpolated by stop order (owner) and reported; implausible trips (< 5 or > 150 km/h),
+  `frequencies.txt` trips and expired feeds left out. Feeds without a stated licence credited "licence not stated".
 - One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause.
 - Transit (`transit=1`): a feed loads when its bbox first meets the view; vehicles on straight lines between stops;
   colours by mode, never the trains' violet or red.

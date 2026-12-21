@@ -74,7 +74,6 @@ const entity = (id: string, level: GeoLevel = 'nuts3', parentId?: string): GeoEn
   countryCode: 'XX',
   level,
   name: `Place ${id}`,
-  codes: [],
   ...(parentId ? { parentId } : {}),
 });
 

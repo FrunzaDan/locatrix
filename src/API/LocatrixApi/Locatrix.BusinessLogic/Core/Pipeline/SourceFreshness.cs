@@ -23,7 +23,37 @@ public sealed record FreshnessPlan(IReadOnlyDictionary<string, StepFreshness> St
     public IReadOnlySet<string> ToRun { get; init; } =
         Steps.Where(s => s.Value.Ran).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
 
+    /// <summary>The steps of <see cref="Steps"/> whose sources were not asked (<see cref="IPipelineStep.NotChecked"/>).</summary>
+    public IReadOnlySet<string> NotChecked { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
     public StepFreshness? For(string stepId) => Steps.GetValueOrDefault(stepId);
+
+    /// <summary>
+    /// Whether a step that runs reads its sources again instead of the raw cache: only when they were checked and not all
+    /// found unchanged. A step that runs for its code alone, a step not checked (one <c>--changed</c> must not send to its
+    /// site) and a dependent run from the cache.
+    /// </summary>
+    public bool Refreshes(string stepId) =>
+        Steps.TryGetValue(stepId, out var step) && step.Changed != FreshnessStates.No && !NotChecked.Contains(stepId);
+
+    /// <summary>
+    /// The plan with the steps that read sources nobody asks (<see cref="IPipelineStep.NotChecked"/>): each unknown and not
+    /// run, its reason saying why and which command reads its sources again.
+    /// </summary>
+    public FreshnessPlan WithNotChecked(IEnumerable<(string Id, string Why)> notChecked, DateTimeOffset checkedAt)
+    {
+        ArgumentNullException.ThrowIfNull(notChecked);
+        var steps = Steps.ToDictionary(StringComparer.Ordinal);
+        var ids = new HashSet<string>(NotChecked, StringComparer.Ordinal);
+        foreach (var (id, why) in notChecked)
+        {
+            ids.Add(id);
+            steps[id] = new StepFreshness(checkedAt, FreshnessStates.Unknown, false,
+                $"Not checked for new data: {why} To read its sources again: build --only {id} --refresh", []);
+        }
+
+        return this with { Steps = steps, NotChecked = ids };
+    }
 
     /// <summary>
     /// The plan with the steps whose code changed (<see cref="CodeChanges"/>) run too: a checked step that its sources
@@ -42,13 +72,13 @@ public sealed record FreshnessPlan(IReadOnlyDictionary<string, StepFreshness> St
             s => s.Key,
             s => codeChanged.TryGetValue(s.Key, out var why) && !s.Value.Ran ? s.Value with { Ran = true, Reason = $"Runs for its code: {why}. Its sources: {s.Value.Reason}" } : s.Value,
             StringComparer.Ordinal);
-        return new FreshnessPlan(steps) { ToRun = Steps.Where(s => s.Value.Ran).Select(s => s.Key).Concat(codeChanged.Keys).ToHashSet(StringComparer.Ordinal) };
+        return this with { Steps = steps, ToRun = Steps.Where(s => s.Value.Ran).Select(s => s.Key).Concat(codeChanged.Keys).ToHashSet(StringComparer.Ordinal) };
     }
 }
 
 /// <summary>
 /// <c>build --changed</c> (ADR-0034): asks each source of a step for its own "last modified" (the same small metadata
-/// request the step made, or a HEAD request for a dated file) and compares it with what the step's last build recorded.
+/// request the step made, or the headers of a dated file) and compares it with what the step's last build recorded.
 /// </summary>
 public sealed class SourceFreshness(IRemoteFiles remote)
 {
@@ -153,7 +183,7 @@ public sealed class SourceFreshness(IRemoteFiles remote)
         try
         {
             result = version.Kind == SourceKinds.Http
-                ? ((await remote.HeadAsync(version.Url, ct)).LastModified, null)
+                ? (await remote.LastModifiedAsync(version.Url, ct), null)
                 : (SourceVersions.MarkerOf(version.Kind, await remote.GetAsync(version.Url, ct)), null);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested && ex is SourceUnavailableException or HttpRequestException or IOException

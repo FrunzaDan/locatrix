@@ -1,5 +1,5 @@
 import { formatPeriod } from '../../core/i18n/format';
-import type { PlaceArtifact } from '../../interfaces/generated/artifacts';
+import type { PlaceArtifact } from '../../interfaces/place';
 import type { HoverTrend } from '../../shared/hover-card/hover-card';
 
 /** How many of the latest periods the hover card's trend shows. */

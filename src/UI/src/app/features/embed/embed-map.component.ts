@@ -24,10 +24,17 @@ import { embedQueryString, pageUrl } from '../../shared/url/embed';
 import { pickPeriod } from '../../shared/url/explore-url-state';
 import { formatPeriod, formatValue } from '../../core/i18n/format';
 import { groupIndicators } from '../../shared/indicators/indicator-groups';
-import { defaultMapLevel, mapLevels, overviewLevels } from '../../shared/map/map-levels';
+import {
+  chooseMapLevel,
+  defaultMapKey,
+  emptyLevelText,
+  idsByLevel,
+  levelsWithValues,
+  mapLevels,
+} from '../../shared/map/map-levels';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { settledFor, valueOf } from '../../core/stores/resource-value';
-import { lowerFirst } from '../../core/i18n/text';
+import { listInWords, lowerFirst } from '../../core/i18n/text';
 import {
   joinNeeds,
   sameNeeds,
@@ -104,7 +111,7 @@ export class EmbedMapComponent {
 
   private readonly mapLevels = computed(() => mapLevels(this.catalog.boundaryLevels()));
   private readonly mappable = computed(() => {
-    const levels = overviewLevels(this.mapLevels());
+    const levels = this.catalog.boundaryLevels();
     return levels.length > 0 ? groupIndicators(this.catalog.indicatorOptions(), levels) : [];
   });
   private readonly mappableKeys = computed(() =>
@@ -116,7 +123,13 @@ export class EmbedMapComponent {
   private readonly indicatorKey = computed(() => {
     const keys = this.mappableKeys();
     const asked = this.asked();
-    return asked && keys.includes(asked) ? asked : (keys[0] ?? null);
+    return asked && keys.includes(asked)
+      ? asked
+      : defaultMapKey(
+          keys,
+          (key) => this.catalog.indicatorOption(parseIndicatorKey(key))?.dataset.geoLevels,
+          this.mapLevels(),
+        );
   });
   protected readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
@@ -125,23 +138,53 @@ export class EmbedMapComponent {
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []),
   );
 
-  /** The asked-for level when the dataset has it, else the dataset's default (as Explore). */
-  protected readonly mapLevel = computed<GeoLevel | null>(() => {
-    const requested = this.catalog.boundaryLevels().find((l) => l === this.level());
-    const levels = this.option()?.dataset.geoLevels;
-    const coarse = this.mapLevels().coarse;
-    return requested && (levels ?? [coarse]).includes(requested)
-      ? requested
-      : defaultMapLevel(this.mapLevels(), levels);
+  private readonly outline = rxResource({
+    params: () => this.option()?.dataset.id,
+    stream: ({ params }) => this.observations.outline(params),
   });
+  private readonly idsByLevel = computed(() => idsByLevel(this.geography.entities()));
+  /** The levels where the indicator itself has values, as Explore's; undefined until known, empty after an error. */
+  private readonly levelsWithValues = computed<readonly GeoLevel[] | undefined>(() => {
+    if (this.outline.error() || this.geography.resource.error()) {
+      return [];
+    }
+    const outline = valueOf(this.outline);
+    const option = this.option();
+    if (
+      !outline ||
+      !option ||
+      outline.datasetId !== option.dataset.id ||
+      this.idsByLevel().size === 0
+    ) {
+      return undefined;
+    }
+    const levels = this.catalog
+      .boundaryLevels()
+      .filter((l) => option.dataset.geoLevels.includes(l));
+    return levelsWithValues(outline, option.indicator.id, levels, this.idsByLevel());
+  });
+  private readonly levelChoice = computed(() =>
+    chooseMapLevel(
+      this.mapLevels(),
+      this.catalog.boundaryLevels().find((l) => l === this.level()) ?? null,
+      this.option()?.dataset.geoLevels,
+      this.levelsWithValues(),
+    ),
+  );
+  /** The asked-for level when the dataset has it, else the default where the indicator has values (as Explore). */
+  protected readonly mapLevel = computed<GeoLevel | null>(() => this.levelChoice().level);
   private readonly places = computed(() => {
     const level = this.mapLevel();
     return level ? this.geography.atLevel(level) : [];
   });
   private readonly placeIds = computed(() => new Set(this.places().map((p) => p.id)));
 
+  /** The level whose boundaries are fetched: none until the map level is settled. */
+  private readonly drawnLevel = computed(() =>
+    this.levelChoice().settled ? this.mapLevel() : null,
+  );
   private readonly tiles = computed<MapTileBoundaries | null>(() => {
-    const level = this.mapLevel();
+    const level = this.drawnLevel();
     const tiles = this.catalog.boundaryTiles(level);
     return level && tiles
       ? {
@@ -152,17 +195,13 @@ export class EmbedMapComponent {
       : null;
   });
   protected readonly boundaries = rxResource({
-    params: () => (this.tiles() ? undefined : (this.mapLevel() ?? undefined)),
+    params: () => (this.tiles() ? undefined : (this.drawnLevel() ?? undefined)),
     stream: ({ params }) => this.geography.boundaries(params),
   });
   protected readonly boundaryCollection = computed<MapBoundaries | undefined>(
     () => this.tiles() ?? valueOf(this.boundaries),
   );
 
-  private readonly outline = rxResource({
-    params: () => this.option()?.dataset.id,
-    stream: ({ params }) => this.observations.outline(params),
-  });
   private readonly periods = computed(() => {
     const outline = valueOf(this.outline);
     const option = this.option();
@@ -365,9 +404,21 @@ export class EmbedMapComponent {
         $localize`:Note under the embedded map; level is the level from the link, shown the level name shown instead@@embed.notice.level:No values by “${level}:level:”; showing ${shown}:shown:.`,
       );
     }
+    const having = this.levelsWithValues();
+    const mapLevel = this.mapLevel();
+    const empty = !!having?.length && !!mapLevel && !having.includes(mapLevel);
+    if (empty) {
+      parts.push(
+        emptyLevelText(
+          name,
+          lowerFirst(this.catalog.levelName(mapLevel)),
+          listInWords(having.map((l) => lowerFirst(this.catalog.levelName(l)))),
+        ),
+      );
+    }
     const period = this.period();
     const shownPeriod = this.selectedPeriod();
-    if (option && period && period !== shownPeriod) {
+    if (option && period && period !== shownPeriod && !empty) {
       const text = formatPeriod(shownPeriod);
       parts.push(
         $localize`:Note under the embedded map; period is the period from the link, shown the period shown instead@@embed.notice.period:No values for “${period}:period:”; showing ${text}:shown:.`,

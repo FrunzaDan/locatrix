@@ -11,7 +11,7 @@ says what the pattern means about people or what causes it.
 - `shared/analytics/evidence.ts`: the types and `weighEvidence(input, options?)`. Parts: `evidence-rules.ts` (every
   threshold with the measurement behind it, the control verdict, `GRADE_RULES`), `evidence-checks.ts`,
   `evidence-stats.ts` (ranks on typed arrays), `evidence-relations.ts` (`evidenceContext`: the inputs from a level's
-  `relations/<CC>/<level>.json`, ADR-0090). Each check: pass, warn, fail, info or n/a, with named values.
+  `relations/<CC>/<level>.context.json`, and for the earlier check one file per side, `earlierFilesOf`; [relations](relations.md)). Each check: pass, warn, fail, info or n/a, with named values.
 - Checks: strength (ρ, 95 % Fisher interval), chance (only after a scan: p × pairs tested ≥ 1 warns), linear (|r − ρ|
   ≥ 0.2), one place (exact ρ without the 20 most influential candidates; shift ≥ 0.1 warns, losing the sign or the
   interval fails), each control (partial ρ on ranks; the links' verdict from |ρ| 0.3, half of |ρ| below; "gets
@@ -25,15 +25,16 @@ says what the pattern means about people or what causes it.
   shared-population null) → fragile (interval includes 0, chance) → explained (a control flips or vanishes it) →
   fragile (one place, flips within most parents, other sign earlier) → partly (a control weakens it, some parents,
   one place or register moves it ≥ 0.1, half its strength from the shared population, mostly one value, no control
-  tested) → robust.
+  tested, or the earlier values exist but did not load) → robust.
 - Sensitive pairs: no place id in any value (the one-place row says "the place that moves it most").
 - `lx-evidence-ladder` (`shared/ui/evidence-ladder/`): grade chip + rule line, one row per check made (icon, label,
   status in words, what it measured), the checks not made folded under "Not tested (k)"; `compact`: the chip only,
   focusable, with every check in its title and a visually hidden text. Neutral tones only (a grade is not better or
   worse). Texts: area `evidence` (`evidence-texts.ts`).
-- 2D tab (`CorrelationReading.evidence`): values as published (r as plotted on log axes), the level's relations file
-  cached per level (missing: controls, shared population and register are n/a, parents from the geography, and a
-  line says so); not for two sources of one thing, a categorical axis or the 3D tab.
+- 2D tab (`CorrelationReading.evidence`): values as published (r as plotted on log axes), the level's relations context
+  file, never the whole one (none published: controls, shared population, register and earlier are n/a, parents from the
+  geography, and a line says so; not loaded, or an earlier file missing or of another build: a line says the checks
+  could not be made); not for two sources of one thing, a categorical axis or the 3D tab.
 
 ## Gotchas
 

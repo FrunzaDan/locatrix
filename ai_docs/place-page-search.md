@@ -9,6 +9,7 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
 
 - Place files (`PlaceStore.place()`, ADR-0037): read by the place page, the God's Eye dossier
   (`shared/analytics/place-file-profile.ts`), Compare and Explore's trend; a dataset loads only where the file can't say.
+  Downloads → JSON reads the datasets' credits entries when pressed and saves the whole place.
 - Place page (`features/place`): tabs in `?tab=` (ADR-0078: Overview, Stands out, each category, Around, Data and
   sources), shared `lx-tab-bar`; a panel is built on first open or print. Breadcrumbs from `GeographyStore` parents.
 - Overview (`features/place/overview/README.md`): map, key values, where it ranks, among all places, what changed

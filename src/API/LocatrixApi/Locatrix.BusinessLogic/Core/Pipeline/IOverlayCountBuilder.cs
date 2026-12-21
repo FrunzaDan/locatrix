@@ -10,7 +10,7 @@ public sealed record PublishedOverlay(OverlayInfo Info, IReadOnlyList<IReadOnlyD
 /// <summary>
 /// A derived dataset computed from a published overlay instead of published datasets (ADR-0045). Its
 /// <see cref="IDerivedDatasetBuilder.InputDatasetIds"/> is the overlay id, so <c>--only &lt;overlay&gt;</c> rebuilds it
-/// (ADR-0034) and its fingerprint holds the overlay's version (ADR-0038); after the overlays, the runner asks the
+/// (ADR-0034) and its fingerprint holds the overlay's <see cref="StepFingerprint.OverlayPart"/> (ADR-0038); after the overlays, the runner asks the
 /// builder to read the published overlay (<see cref="ReadFeatures"/>), then calls
 /// <see cref="Build(PublishedOverlay, GeographyReference, IssueLog)"/>.
 /// </summary>

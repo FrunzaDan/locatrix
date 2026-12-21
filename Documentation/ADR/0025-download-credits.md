@@ -13,3 +13,5 @@
 - **Published files**: every observations file, overlay GeoJSON, boundary GeoJSON and `entities.json` carries the
   same credit members (English; the version hash covers them); a missing source is `credits.source_unknown`.
   `*.pmtiles` metadata carries `attribution`.
+- **Place files** (amended 2026-12-21, ADR-0094): `attribution`, `licence`, `sources` and `disclaimer` are in every
+  place file; the `contents` list is once per country and named by it. The app's JSON download holds the full list.

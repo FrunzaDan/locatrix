@@ -20,8 +20,8 @@ public sealed class EduModule : IPipelineModule
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
         services.AddSingleton<IDatasetBuilder, SchoolNetworkBuilder>();
-        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.NationalEvaluation(sp.GetRequiredService<IRawStore>()));
-        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.Baccalaureate(sp.GetRequiredService<IRawStore>()));
+        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.NationalEvaluation(sp.GetRequiredService<IRawStore>(), sp.GetService<IComputeCache>()));
+        services.AddSingleton<IDatasetBuilder>(sp => ExamResultsBuilder.Baccalaureate(sp.GetRequiredService<IRawStore>(), sp.GetService<IComputeCache>()));
         services.AddSingleton<IDatasetBuilder, TeachersByGradeBuilder>();
     }
 }

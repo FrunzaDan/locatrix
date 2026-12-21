@@ -1,4 +1,3 @@
-import { BuildReport } from '../../interfaces/build-report';
 import { Changelog, ChangelogKinds } from '../../interfaces/changelog';
 
 /**
@@ -40,15 +39,6 @@ export function versionDate(version: string | null | undefined): string | null {
   return date.getUTCMonth() === Number(m) - 1 && date.getUTCDate() === Number(d)
     ? `${y}-${m}-${d}`
     : null;
-}
-
-/** Step id → when `build --changed` last checked its sources (ADR-0034 `freshness.checkedAt`); steps never checked are absent. */
-export function lastChecks(report: BuildReport | null | undefined): ReadonlyMap<string, string> {
-  return new Map(
-    (report?.steps ?? []).flatMap((s) =>
-      s.freshness?.checkedAt ? [[s.id, s.freshness.checkedAt] as const] : [],
-    ),
-  );
 }
 
 /**

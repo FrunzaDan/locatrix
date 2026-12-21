@@ -104,6 +104,8 @@ export function gradeLine(reason: EvidenceGradeReason | undefined, control: stri
       return $localize`:Why a pattern got its grade@@evidence.reason.mostlyOneValue:Most places share one value on a side.`;
     case 'no-control':
       return $localize`:Why a pattern got its grade@@evidence.reason.noControl:It is there, but no control could be tested at this level.`;
+    case 'earlier-not-loaded':
+      return $localize`:Why a pattern got its grade@@evidence.reason.earlierNotLoaded:The checks made hold, but the one at an earlier period could not be made: its values could not be loaded.`;
     case 'all-hold':
       return $localize`:Why a pattern got its grade@@evidence.reason.allHold:It holds under every control tested, inside the larger areas and without its most influential place.`;
     default:
@@ -209,7 +211,9 @@ export function checkText(
       case 'register':
         return $localize`:An evidence check not made@@evidence.na.register:Applies only to a per-inhabitant side where census residents are known.`;
       case 'earlier':
-        return $localize`:An evidence check not made@@evidence.na.earlier:No earlier period of both sides in the data loaded.`;
+        return v['reason'] === 'not-loaded'
+          ? $localize`:An evidence check not made@@evidence.na.earlierNotLoaded:Could not be made: the values of the earlier period could not be loaded.`
+          : $localize`:An evidence check not made@@evidence.na.earlier:No earlier period of both sides in the data loaded.`;
       case 'coverage':
         return $localize`:An evidence check not made@@evidence.na.coverage:The number of places at this level is not known.`;
       default:

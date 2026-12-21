@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Locatrix.Domain.Catalog;
 
@@ -35,12 +36,19 @@ public static class ArtifactVersion
         return Short(sha);
     }
 
-    /// <summary>An overlay's hash: its GeoJSON bytes followed by its tile archive's, when it has one.</summary>
+    /// <summary>
+    /// An overlay's hash: its GeoJSON bytes followed by its tile archive's, when it has one. The contract's number is hashed
+    /// as the one versions were first made with (4): a new contract alone is no new version, so the changelog and "what's
+    /// new" do not say that a layer's data changed.
+    /// </summary>
     public static string OverlayHash(byte[] geoJson, byte[]? archive)
     {
         ArgumentNullException.ThrowIfNull(geoJson);
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        sha.AppendData(geoJson);
+        var head = GeoJsonHead(ContractVersion.Current);
+        var hasHead = geoJson.AsSpan().StartsWith(head);
+        sha.AppendData(hasHead ? GeoJsonHead(4) : []);
+        sha.AppendData(geoJson.AsSpan(hasHead ? head.Length : 0));
         if (archive is not null)
         {
             sha.AppendData(archive);
@@ -48,6 +56,9 @@ public static class ArtifactVersion
 
         return Short(sha);
     }
+
+    private static byte[] GeoJsonHead(int contract) =>
+        Encoding.UTF8.GetBytes(string.Create(CultureInfo.InvariantCulture, $$"""{"type":"FeatureCollection","schemaVersion":{{contract}},"""));
 
     /// <summary>A file's hash, as a manifest lists each yearly part.</summary>
     public static string FileHash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes))[..8];

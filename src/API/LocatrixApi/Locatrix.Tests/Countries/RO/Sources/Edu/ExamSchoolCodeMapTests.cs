@@ -14,7 +14,7 @@ public class ExamSchoolCodeMapTests
         "\"CNP\",\"SEX\",\"SPECIALIZARE\",\"PROFIL\",\"FILIERA\",\"FORMA_DE_INV\",\"MEDIU\",\"SCOALA\",\"CLASA\",\"SUBIECT_ROMANA\",\"SUBIECT_MATERNA\",\"SUBIECT_MODERNA\",\"SUBIEC_EC\",\"SUBIEC_ED\",\"PROMOTIA\",\"NOTE_RECUN_A\",\"NOTE_RECUN_B\",\"NOTE_RECUN_C\",\"NOTE_RECUN_D\",\"NOTE_RECUN_EA\",\"NOTE_RECUN_EB\",\"NOTE_RECUN_EC\",\"NOTE_RECUN_ED\",\"STATUS_A\",\"STATUS_B\",\"STATUS_C\",\"STATUS_D\",\"STATUS_EA\",\"STATUS_EB\",\"STATUS_EC\",\"STATUS_ED\",\"ITA\",\"SCRIS_ITC\",\"SCRIS_PMS\",\"ORAL_PMO\",\"ORAL_IO\",\"NOTA_EA\",\"NOTA_EB\",\"NOTA_EC\",\"NOTA_ED\",\"CONTESTATIE_EA\",\"NOTA_CONTESTATIE_EA\",\"CONTESTATIE_EB\",\"NOTA_CONTESTATIE_EB\",\"CONTESTATIE_EC\",\"NOTA_CONTESTATIE_EC\",\"CONTESTATIE_ED\",\"NOTA_CONTESTATIE_ED\",\"NOTA_COMP_DIGITALE\",\"STATUS_FINAL\",\"MEDIA_FINALA\"";
 
     // Schools 1266 and 1154; C2 and C5 are not in session 1. Grades unquoted with a decimal comma, as published.
-    private static readonly string[] OneToOneRows =
+    internal static readonly string[] OneToOneRows =
     [
         "C1,\"\",\"Științe ale Naturii\",\"Real\",\"Teoretica\",\"Zi\",\"\",1266,\"a XII-a XII SN\",\"Limba română (REAL)\",\"\",\"Limba engleză\",\"Matematică ST-NAT\",\"Chimie anorganică TEO Nivel I/II     \",\"2013-2014\",\"Da\",\"Nu\",\"Da\",\"Da\",\"Da\",\"Nu\",\"Da\",\"Nu\",\"Avansat\",\"Neevaluat\",\"Calificativ\",\"Experimentat\",\"Promovat\",\"Neevaluat\",\"Promovat\",\"Nepromovat\",\"A2\",\"B1\",\"-\",\"A2\",\"A2\",6,05,,5,4,05,\"Nu\",,\"Nu\",,\"Nu\",,\"Da\",4,35,75,\"Nepromovat\",",
         "C2,\"\",\"Filologie\",\"Uman\",\"Teoretica\",\"Zi\",\"\",1266,\"a XII-a XII FI\",\"Limba română (UMAN)\",\"\",\"Limba engleză\",\"Istorie\",\"Geografie\",\"2013-2014\",\"Da\",\"Nu\",\"Da\",\"Da\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Avansat\",\"Neevaluat\",\"Calificativ\",\"Mediu\",\"Absent\",\"Neevaluat\",\"Absent\",\"Absent\",\"A2\",\"A2\",\"-\",\"B1\",\"B1\",-2,,-2,-2,\"Nu\",,\"Nu\",,\"Nu\",,\"Nu\",,45,\"Absent\",",
@@ -24,7 +24,7 @@ public class ExamSchoolCodeMapTests
     ];
 
     // School 1408 (no candidate in session 1), 602 (two SIIIR codes in session 1) and 1340 (shares one of them with 602).
-    private static readonly string[] BrokenRows =
+    internal static readonly string[] BrokenRows =
     [
         "C6,\"\",\"Tehnician în gastronomie\",\"Servicii\",\"Tehnologica\",\"Zi\",\"\",1408,\"a XII-a A\",\"Limba română (REAL)\",\"\",\"Limba engleză\",\"Matematică TEHN\",\"Geografie\",\"2014-2015\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Nu\",\"Avansat\",\"Neevaluat\",\"Calificativ\",\"Incepator\",\"Absent\",\"Neevaluat\",\"Absent\",\"Absent\",\"A1\",\"A1\",\"-\",\"A1\",\"A1\",-2,,-2,-2,\"Nu\",,\"Nu\",,\"Nu\",,\"Nu\",,11,\"Absent\",",
         "C7,\"\",\"Științe ale Naturii\",\"Real\",\"Teoretica\",\"Zi\",\"\",602,\"a XII-a Y\",\"Limba română (REAL)\",\"\",\"Limba engleză\",\"Matematică ST-NAT\",\"Biologie vegetală și animală\",\"2012-2013\",\"Da\",\"Nu\",\"Da\",\"Da\",\"Da\",\"Nu\",\"Nu\",\"Da\",\"Experimentat\",\"Neevaluat\",\"Calificativ\",\"Mediu\",\"Promovat\",\"Neevaluat\",\"Promovat\",\"Promovat\",\"B1\",\"A2\",\"-\",\"A1\",\"A2\",7,1,,5,4,6,35,\"Nu\",,\"Nu\",,\"Nu\",,\"Nu\",,,\"Promovat\",6,28",
@@ -42,7 +42,7 @@ public class ExamSchoolCodeMapTests
         "C8\t5261100781\tNepromovat\t5,18\r\n" +
         "C9\t5261100799\tNepromovat\t\r\n";
 
-    private static T WithFiles<T>(IEnumerable<string> session2Rows, Func<string, string, T> use)
+    internal static T WithFiles<T>(IEnumerable<string> session2Rows, Func<string, string, T> use)
     {
         var dir = Directory.CreateTempSubdirectory("exam-map-");
         try

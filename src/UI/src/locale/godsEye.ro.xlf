@@ -435,6 +435,69 @@
         <target>Despre <ph id="0" equiv="overlay"/></target>
       </segment>
     </unit>
+    <unit id="godsEye.overlay.zoomIn">
+      <notes>
+        <note category="description">A layer switched on that draws nothing at the map&apos;s zoom</note>
+      </notes>
+      <segment>
+        <source>Zoom in to see this layer</source>
+        <target>Măriți harta pentru a vedea acest strat</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.zoomInStatus">
+      <notes>
+        <note category="description">Said by a screen reader when layers switched on draw nothing at the map&apos;s zoom; layers are their titles, separated by commas</note>
+      </notes>
+      <segment>
+        <source>Zoom in to see: <ph id="0" equiv="layers" disp="titles"/></source>
+        <target>Măriți harta pentru a vedea: <ph id="0" equiv="layers"/></target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.partialFile">
+      <notes>
+        <note category="description">Beside the download of a map layer&apos;s file that does not hold every feature of the layer; count is the layer&apos;s number of features</note>
+      </notes>
+      <segment>
+        <source>Only a part or an overview of the layer, not each of its features (<ph id="0" equiv="count" disp="formatNumber(info.featureCount)"/>). The layer&apos;s notes say what the file holds.</source>
+        <target>Doar o parte sau o imagine de ansamblu a stratului, nu fiecare element al lui (<ph id="0" equiv="count"/>). Notele stratului spun ce conține fișierul.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.notes">
+      <notes>
+        <note category="description">Opens the notes on a map layer&apos;s data</note>
+      </notes>
+      <segment>
+        <source>Notes on the data</source>
+        <target>Note despre date</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.notesFailed">
+      <notes>
+        <note category="description">A map layer&apos;s notes failed to load</note>
+      </notes>
+      <segment>
+        <source>The notes could not be loaded.</source>
+        <target>Notele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.notesNone">
+      <notes>
+        <note category="description">A map layer without notes</note>
+      </notes>
+      <segment>
+        <source>This layer has no notes.</source>
+        <target>Acest strat nu are note.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.overlay.notesLoading">
+      <notes>
+        <note category="description">Shown while a map layer&apos;s notes load</note>
+      </notes>
+      <segment>
+        <source>Loading the notes…</source>
+        <target>Se încarcă notele…</target>
+      </segment>
+    </unit>
     <unit id="godsEye.overlay.legend">
       <notes>
         <note category="description">Accessible name of an overlay&apos;s legend list</note>

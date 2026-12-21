@@ -39,6 +39,13 @@ public class CountryPackTests
         var entities = JsonSerializer.Deserialize<GeographyArtifact>(store.Files["geo/XF/entities.json"], Web)!;
         Assert.Equal("XF", entities.CountryCode);
         Assert.Equal(["XF", "XF1", "XF2"], entities.Entities.Select(e => e.Id));
+        // The places' codes are in their own file (contract 5), one entry per place, named by the catalog.
+        Assert.DoesNotContain("\"codes\"", System.Text.Encoding.UTF8.GetString(store.Files["geo/XF/entities.json"]), StringComparison.Ordinal);
+        var codes = JsonSerializer.Deserialize<GeoCodesArtifact>(store.Files["geo/XF/codes.json"], Web)!;
+        Assert.Equal((ContractVersion.Current, "XF", entities.Edition, entities.Attribution), (codes.SchemaVersion, codes.CountryCode, codes.Edition, codes.Attribution));
+        var loaded = await pack.LoadGeographyAsync(raw, new IssueLog(), TestContext.Current.CancellationToken);
+        Assert.Equal(loaded.Entities.Select(e => (e.Id, string.Join(",", e.Codes))), codes.Places.Select(p => (p.Id, string.Join(",", p.Codes))));
+        Assert.Contains(codes.Places, p => p.Codes.Count > 0);
         Assert.Contains("geo/XF/boundaries-nuts3.geojson", store.Files.Keys);
         Assert.Contains("geo/XF/boundaries-nuts3.pmtiles", store.Files.Keys);
         Assert.Contains("geo/XF/bounds-nuts3.json", store.Files.Keys);
@@ -50,6 +57,7 @@ public class CountryPackTests
         Assert.Equal([(GeoLevels.Country, "Country", false), (GeoLevels.Nuts3, "Province", true)],
             country.Levels.Select(l => (l.Id, l.Name, l.HasBoundaries)));
         Assert.Equal("geo/XF/entities.json", country.EntitiesPath);
+        Assert.Equal("geo/XF/codes.json", country.CodesPath);
         Assert.Equal("geo/XF/boundaries-nuts3.geojson", country.Boundaries[GeoLevels.Nuts3]);
         Assert.Equal("xf-survey", country.BoundarySources[GeoLevels.Nuts3]);
         Assert.Equal([0, 0, 2, 1], country.Bbox!);
@@ -181,7 +189,7 @@ public class CountryPackTests
             GeoEntity[] entities =
             [
                 new(code, code, GeoLevels.Country, name, null, RomanianCodes.Of()),
-                new($"{code}1", code, GeoLevels.Nuts3, "North", code, RomanianCodes.Of()),
+                new($"{code}1", code, GeoLevels.Nuts3, "North", code, RomanianCodes.Of(nuts: $"{code}1")),
                 new($"{code}2", code, GeoLevels.Nuts3, "South", code, RomanianCodes.Of()),
             ];
             return Task.FromResult(new GeographyReference(code, $"{name} register 2026", $"test://{code}", entities));

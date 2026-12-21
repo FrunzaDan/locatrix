@@ -26,8 +26,28 @@
         <note category="description">When a level has no relations file</note>
       </notes>
       <segment>
-        <source> The controls, the shared-population and the registered-population checks need the relations file of this level, which this build did not publish. </source>
-        <target>Verificările cu controale, cea a populației comune și cea a populației înregistrate au nevoie de fișierul de relații al acestui nivel, pe care această versiune de date nu l-a publicat.</target>
+        <source> The controls, the shared-population, the registered-population and the earlier-period checks need the relations file of this level, which this build did not publish. </source>
+        <target>Verificările cu controale, cea a populației comune, cea a populației înregistrate și cea a unei perioade anterioare au nevoie de fișierul de relații al acestui nivel, pe care această versiune de date nu l-a publicat.</target>
+      </segment>
+    </unit>
+    <unit id="evidence.reading.relationsNotLoaded">
+      <notes>
+        <note category="description">When a level&apos;s relations file exists but could not be
+            read</note>
+      </notes>
+      <segment>
+        <source> The controls, the shared-population, the registered-population and the earlier-period checks could not be made: the relations file of this level could not be loaded. Reload the page to try again. </source>
+        <target>Verificările cu controale, cea a populației comune, cea a populației înregistrate și cea a unei perioade anterioare nu au putut fi făcute: fișierul de relații al acestui nivel nu a putut fi încărcat. Reîncărcați pagina pentru a încerca din nou.</target>
+      </segment>
+    </unit>
+    <unit id="evidence.reading.earlierNotLoaded">
+      <notes>
+        <note category="description">When the values of an earlier period could not be
+            read</note>
+      </notes>
+      <segment>
+        <source> Whether the pattern held at an earlier period could not be checked: the earlier values could not be loaded. Reload the page to try again. </source>
+        <target>Nu s-a putut verifica dacă tiparul exista și într-o perioadă anterioară: valorile anterioare nu au putut fi încărcate. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="evidence.ladder.notMade">
@@ -307,6 +327,15 @@
       <segment>
         <source>It is there, but no control could be tested at this level.</source>
         <target>Tiparul există, dar niciun control nu a putut fi testat la acest nivel.</target>
+      </segment>
+    </unit>
+    <unit id="evidence.reason.earlierNotLoaded">
+      <notes>
+        <note category="description">Why a pattern got its grade</note>
+      </notes>
+      <segment>
+        <source>The checks made hold, but the one at an earlier period could not be made: its values could not be loaded.</source>
+        <target>Verificările făcute se confirmă, dar cea pentru o perioadă anterioară nu a putut fi făcută: valorile ei nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.allHold">
@@ -604,6 +633,15 @@
       <segment>
         <source>No earlier period of both sides in the data loaded.</source>
         <target>Nicio perioadă anterioară a ambelor laturi în datele încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="evidence.na.earlierNotLoaded">
+      <notes>
+        <note category="description">An evidence check not made</note>
+      </notes>
+      <segment>
+        <source>Could not be made: the values of the earlier period could not be loaded.</source>
+        <target>Nu a putut fi făcută: valorile perioadei anterioare nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="evidence.na.coverage">

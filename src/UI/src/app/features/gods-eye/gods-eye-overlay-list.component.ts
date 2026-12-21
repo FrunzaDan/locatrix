@@ -17,6 +17,7 @@ import { OTHER_COLOR } from '../../shared/map/overlay-format';
 import { themedColor } from '../../core/theme/palette';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.component';
+import { partialFileNote } from './overlays/overlay-file';
 import { OverlayTimeComponent } from './overlays/overlay-time/overlay-time.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
@@ -28,7 +29,8 @@ import { OverlayEntry } from './overlay-entry';
 
 /**
  * The overlay switches of God's Eye's layer panel (ADR-0013): each overlay with its description, and while it is on
- * its period and size, its year (ADR-0045), status, download and licence, its "Colour by" choice and its legend.
+ * its period and size, whether to zoom in for it, its year (ADR-0045), status, download and licence, notes, "Colour by"
+ * choice and legend.
  * Its host takes no box (`display: contents`), so the switches lay out in the panel as its own children.
  */
 @Component({
@@ -52,8 +54,8 @@ import { OverlayEntry } from './overlay-entry';
 })
 export class GodsEyeOverlayListComponent {
   protected readonly overlays = inject(GodsEyeOverlays);
-  private readonly catalog = inject(CatalogStore);
-  private readonly viewport = inject(GodsEyeViewport);
+  protected readonly catalog = inject(CatalogStore);
+  protected readonly viewport = inject(GodsEyeViewport);
 
   /** The switches under their catalog category, in the catalog's order. */
   protected readonly groups = computed(() =>
@@ -68,9 +70,15 @@ export class GodsEyeOverlayListComponent {
   protected readonly categoryIcon = categoryIcon;
   protected readonly geometryIcon = geometryIcon;
   protected readonly otherColor = OTHER_COLOR;
+  protected readonly partialFileNote = partialFileNote;
   /** What a status other than "published" means, next to the overlay's status tag. */
   protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest build failed; the previous version is shown.`;
   protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the build report.`;
+
+  /** An overlay's notes, once its "Notes" were opened (they come with the catalog's details, ADR-0044). */
+  protected notes(info: OverlayInfo): readonly string[] {
+    return this.catalog.overlayDetails(info.id)?.notes ?? [];
+  }
 
   protected ink(color: string | null): string | null {
     return color === null ? null : themedColor(color, this.colorTheme());
@@ -108,11 +116,11 @@ export class GodsEyeOverlayListComponent {
   }
 
   /**
-   * "1.3 MB" beside an overlay's switch: its file, loaded whole when switched on; a tiled layer "tiles, up to 8.5 MB"
-   * (the map reads only the tiles in view). Nothing when the catalog gives no size.
+   * "1.3 MB" beside an overlay's switch: its file, loaded whole when switched on; "tiles, up to 8.5 MB" when the year
+   * shown is drawn from tiles (the map reads only those in view). Nothing when the catalog gives no size.
    */
-  protected loadSize(info: OverlayInfo): string {
-    const load = overlayLoadSize(info);
+  protected loadSize(entry: OverlayEntry): string {
+    const load = overlayLoadSize(entry.info, entry.year);
     const size = load ? byteSizeText(load.bytes, formatLocale()) : '';
     if (!load || !size) {
       return '';

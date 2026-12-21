@@ -60,17 +60,30 @@ public sealed class TempoClientTests : IDisposable
         Assert.Equal(1, raw.Calls);
     }
 
+    [Fact]
+    public async Task Does_not_start_again_after_the_raw_stores_own_attempts()
+    {
+        var raw = new FlakyRawStore(Pop107dMetadata, _directory, 500) { Attempts = 5 };
+        var client = new TempoClient(raw) { RetryDelay = TimeSpan.Zero };
+
+        await Assert.ThrowsAsync<SourceUnavailableException>(() => client.GetMatrixAsync("POP107D", TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, raw.Calls);
+    }
+
     /// <summary>Fails with the given HTTP statuses, in order, then serves <paramref name="json"/>.</summary>
     private sealed class FlakyRawStore(string json, string directory, params int[] failures) : IRawStore
     {
         public int Calls { get; private set; }
+
+        public int Attempts { get; init; } = 1;
 
         public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct)
         {
             Calls++;
             if (Calls <= failures.Length)
             {
-                throw new SourceUnavailableException(url, failures[Calls - 1]);
+                throw new SourceUnavailableException(url, failures[Calls - 1]) { Attempts = Attempts };
             }
 
             var path = Path.Combine(directory, $"{Guid.NewGuid():N}.json");

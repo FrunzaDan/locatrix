@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,9 @@ public sealed class HttpRemoteFiles(HttpClient http, ILogger<HttpRemoteFiles> lo
 {
     private const int Attempts = 5;
 
+    /// <summary>Hosts that refused a HEAD request but answered a GET: asked with a GET from then on.</summary>
+    private readonly ConcurrentDictionary<string, byte> _refusesHead = new(StringComparer.OrdinalIgnoreCase);
+
     public Task<RemoteFileInfo> HeadAsync(string url, CancellationToken ct) => WithRetries(url, async () =>
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, url);
@@ -22,6 +26,38 @@ public sealed class HttpRemoteFiles(HttpClient http, ILogger<HttpRemoteFiles> lo
             ?? throw new InvalidDataException($"No Content-Length for {url}.");
         var ranges = response.Headers.AcceptRanges.Contains("bytes");
         return new RemoteFileInfo(length, response.Headers.ETag?.Tag, ranges, LastModifiedOf(response));
+    }, ct);
+
+    /// <summary>
+    /// A HEAD request, which needs no <c>Content-Length</c> in the answer (data.gov.ro sends none); where the host refuses
+    /// it (prezenta.roaep.ro drops the connection, odp.meteoromania.ro answers 405; both seen 2026-12-21), a GET whose
+    /// body is not read (<see cref="UnreadBodies"/>).
+    /// </summary>
+    public Task<string?> LastModifiedAsync(string url, CancellationToken ct) => WithRetries(url, async () =>
+    {
+        var host = new Uri(url).Host;
+        if (!_refusesHead.ContainsKey(host))
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Head, url);
+                using var head = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+                if (head.StatusCode is not (HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotImplemented))
+                {
+                    Ensure(head, url);
+                    return LastModifiedOf(head);
+                }
+            }
+            catch (HttpRequestException error)
+            {
+                logger.LogDebug("{Url}: {Error} to a HEAD request; asking with a GET", url, error.Message);
+            }
+        }
+
+        using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
+        Ensure(response, url);
+        _refusesHead[host] = 0;
+        return LastModifiedOf(response);
     }, ct);
 
     public Task<byte[]> GetAsync(string url, CancellationToken ct) => WithRetries(url, async () =>
@@ -119,7 +155,8 @@ public static class RemoteFilesDependencyInjection
         {
             http.Timeout = TimeSpan.FromMinutes(5);
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Locatrix-DataPipeline/0.1");
-        }).AddHttpMessageHandler(() => new HttpsUpgradeRedirectHandler());
+        }).UseSocketsHttpHandler((handler, _) => handler.MaxResponseDrainSize = UnreadBodies.MaxDrain)
+            .AddHttpMessageHandler(() => new HttpsUpgradeRedirectHandler());
         return services;
     }
 }

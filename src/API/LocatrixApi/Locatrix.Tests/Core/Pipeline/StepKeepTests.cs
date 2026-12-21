@@ -87,6 +87,28 @@ public partial class StepKeepTests
     }
 
     [Fact]
+    public async Task A_flag_that_becomes_a_coverage_gap_reruns_the_steps_that_read_it_though_the_version_stays()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        people.Flag = "z";
+        await Runner(raw, store, people, ratio).RunAsync(new PipelineOptions(null), ct);
+        var version = Catalog(store).Datasets.Single(d => d.Id == "people").Version;
+
+        // The dataset runs again with the same meaning of its flag: what reads it is kept.
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+        Assert.Equal((2, 1), (people.Builds, ratio.Builds));
+        Assert.NotNull(Report(store).Steps.First(s => s.Id == "places").KeptSince);
+
+        people.FlagIsCoverageGap = true;
+        await Runner(raw, store, people, ratio).RunAsync(PipelineOptions.FromArgs(["build", "--only", "people"]), ct);
+
+        Assert.Equal(version, Catalog(store).Datasets.Single(d => d.Id == "people").Version);
+        Assert.Equal((3, 2), (people.Builds, ratio.Builds));
+        Assert.Null(Report(store).Steps.First(s => s.Id == "places").KeptSince);
+    }
+
+    [Fact]
     public async Task A_changed_or_missing_source_file_runs_the_step()
     {
         var (store, raw, people, ratio) = Setup();
@@ -324,6 +346,9 @@ public partial class StepKeepTests
     private static (MemoryArtifactStore, CachingRawStore, PeopleBuilder, ShareBuilder) Setup() =>
         (new MemoryArtifactStore(), new CachingRawStore(), new PeopleBuilder(), new ShareBuilder());
 
+    private static PublishedCatalog Catalog(MemoryArtifactStore store) =>
+        JsonSerializer.Deserialize<PublishedCatalog>(store.Files["catalog.json"], Web)!;
+
     private static BuildReport Report(MemoryArtifactStore store) =>
         JsonSerializer.Deserialize<BuildReport>(store.Files["build-report.json"], Web)!;
 
@@ -398,7 +423,15 @@ public partial class StepKeepTests
     {
         public int Builds { get; private set; }
 
+        /// <summary>Whether the last build was told to ask the source again rather than read the cache.</summary>
+        public bool Refreshed { get; private set; }
+
         public double Value { get; set; } = 10;
+
+        /// <summary>The status flag of every value, and whether the source calls it a coverage gap.</summary>
+        public string? Flag { get; set; }
+
+        public bool FlagIsCoverageGap { get; set; }
 
         /// <summary>Also asks for a file the source does not deliver (HTTP 503), and goes on without it.</summary>
         public bool FailingRequest { get; set; }
@@ -410,6 +443,7 @@ public partial class StepKeepTests
         public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
         {
             Builds++;
+            Refreshed = RawRequestLog.Current!.Refresh;
             await context.Raw.GetAsync("xf-stats", "https://example.org/people.csv", ct);
             if (FailingRequest)
             {
@@ -417,10 +451,12 @@ public partial class StepKeepTests
                 context.Issues.Warning(IssueCodes.SourceHttpError, "extra.csv: HTTP 503; published without it.");
             }
 
-            var observations = context.Geography.AtLevel(GeoLevels.Nuts3).Select(e => new Observation("people", e.Id, "2025", Value)).ToList();
+            var observations = context.Geography.AtLevel(GeoLevels.Nuts3).Select(e => new Observation("people", e.Id, "2025", Value, Flag)).ToList();
             var draft = new DatasetDraft("people", "People", "Residents.", Categories.Demographics, [], ["eurostat"], "annual", "annual",
                 [new IndicatorDefinition("people", "People", "Residents.", "persons", Aggregation.Sum, 0, [])],
-                ["test://people"], DateTimeOffset.UnixEpoch, null, []);
+                ["test://people"], DateTimeOffset.UnixEpoch, null, [],
+                FlagLabels: Flag is null ? null : new Dictionary<string, string> { [Flag] = "none recorded" },
+                CoverageGapFlags: FlagIsCoverageGap ? [Flag!] : null);
             return new DatasetBuildOutput(draft, observations);
         }
     }

@@ -13,6 +13,7 @@ import {
   testOverlay,
 } from '../../../testing/fake-data-source';
 import { USGS_FEED_SAMPLE } from '../../../testing/live-feed-sample';
+import { FiresDataSource } from '../../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { GodsEyeComponent } from '../gods-eye.component';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
@@ -101,6 +102,19 @@ describe("God's Eye view summary: Events tab", () => {
     await stable();
     expect(panel()?.textContent).toContain('Events shown: 0 of 0');
     expect(panel()?.textContent).toContain('No events in view.');
+  });
+
+  it('lists the features of a tiled layer for the year its file holds, and says the other years are not', async () => {
+    const { panel, state, stable } = await open(
+      '/gods-eye?overlays=xx-fires',
+      new FiresDataSource(),
+    );
+    expect(panel()?.textContent).toContain('Events shown: 2 of 2');
+    expect(panel()?.textContent).not.toContain('not listed');
+    state(GodsEyeOverlays).setOverlayYear('xx-fires', '2024');
+    await stable();
+    expect(panel()?.textContent).toContain('Events shown: 0 of 0');
+    expect(panel()?.textContent).toContain('Fires: not listed (map tiles)');
   });
 
   it('selects an overlay feature on click: its card takes the panel place', async () => {

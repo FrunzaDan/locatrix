@@ -11,7 +11,6 @@ const PLACE: GeoEntity = {
   name: 'North',
   level: 'nuts3',
   parentId: 'XX',
-  codes: [],
 };
 
 function view(indicator: Record<string, unknown> = {}): RowView {

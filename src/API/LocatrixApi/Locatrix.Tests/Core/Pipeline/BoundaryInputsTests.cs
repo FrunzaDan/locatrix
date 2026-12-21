@@ -89,7 +89,7 @@ public class BoundaryInputsTests
         var mvid = typeof(BoundaryInputs).Assembly.ManifestModule.ModuleVersionId.ToString("N");
         Assert.DoesNotContain(mvid, BoundaryInputs.CodeVersion, StringComparison.Ordinal);
         var nts = typeof(NetTopologySuite.Geometries.Geometry).Assembly.GetName().Version!.ToString();
-        Assert.Equal($"{StepCode.SharedHash}|{nts}", BoundaryInputs.CodeVersion);
+        Assert.Equal($"{StepCode.SharedHash}|{nts}|contract {ContractVersion.Current}", BoundaryInputs.CodeVersion);
 
         // The hashed files are named relative to the solution folder, so a checkout elsewhere hashes the same text.
         Assert.All(StepCode.Files, f => Assert.False(Path.IsPathRooted(f.Path) || f.Path.Contains(':', StringComparison.Ordinal), f.Path));

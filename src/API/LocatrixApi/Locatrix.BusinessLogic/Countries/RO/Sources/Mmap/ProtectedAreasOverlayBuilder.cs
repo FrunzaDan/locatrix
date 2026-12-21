@@ -1,10 +1,8 @@
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.Domain.Catalog;
-using NetTopologySuite.Geometries;
-using NetTopologySuite.Geometries.Utilities;
-using NetTopologySuite.Simplify;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 
@@ -12,7 +10,8 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 /// Protected natural areas as a polygon overlay: Natura 2000 sites, national designations (parks, reserves, natural
 /// monuments) and Ramsar/UNESCO sites. Each site is simplified on its own (sites overlap; they are not a coverage).
 /// </summary>
-public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder, IRomaniaSpecific, IRareStep
+/// <param name="cache">Keeps the simplified sites and the tiles between builds (<see cref="ProtectedAreaCut"/>); null: made every time.</param>
+public sealed class ProtectedAreasOverlayBuilder(IComputeCache? cache = null) : IOverlayBuilder, IRomaniaSpecific, IRareStep
 {
     public string OverlayId => "ro-protected-areas";
 
@@ -33,7 +32,7 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder, IRomaniaSpec
         var features = source.Sites
             .OrderByDescending(s => s.Geometry.Area)
             .ThenBy(s => s.Code, StringComparer.Ordinal)
-            .Select(s => new OverlayFeature(s.Code, s.Name, Simplify(s.Geometry), new Dictionary<string, object?>
+            .Select(s => new OverlayFeature(s.Code, s.Name, s.Geometry, new Dictionary<string, object?>
             {
                 ["code"] = s.Code,
                 ["designation"] = s.Designation,
@@ -71,17 +70,13 @@ public sealed class ProtectedAreasOverlayBuilder : IOverlayBuilder, IRomaniaSpec
             Decimals: 4,
             Tiles: new OverlayTileSpec(MinZoom: 0, MaxZoom: MaxTileZoom));
 
-        return new OverlayBuildOutput(draft, features);
-    }
-
-    private Geometry Simplify(Geometry geometry)
-    {
-        var simplified = TopologyPreservingSimplifier.Simplify(geometry, ToleranceDegrees);
-        if (!simplified.IsValid)
+        if (features.Count == 0)
         {
-            simplified = GeometryFixer.Fix(simplified);
+            return new OverlayBuildOutput(draft, features); // the publisher reports it and keeps the previous version
         }
 
-        return simplified is Polygon or MultiPolygon ? simplified : geometry;
+        var cut = ReducedCache.GetOrCompute(cache, OverlayId, ProtectedAreaCut.CacheKey(draft, features, ToleranceDegrees),
+            () => ProtectedAreaCut.Compute(draft, features, ToleranceDegrees), context.Issues);
+        return cut.Output(draft, features);
     }
 }

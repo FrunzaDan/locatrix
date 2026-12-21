@@ -21,7 +21,8 @@ This page lists what the host must do, how to check it, and sample configuration
 | `catalog.json`, JS and CSS are compressed (br or gzip) | Size: `catalog.json` is about 0.8 MB |
 | Hashed JS/CSS: `Cache-Control: public, max-age=31536000, immutable` | The file name changes with the content |
 | `index.html` files: `Cache-Control: no-cache` | They name the hashed files |
-| Data files (`data/**`, the basemap): `Cache-Control: no-cache` (revalidate with the ETag) | Their names are not versioned (the version is inside the file, `ai_docs/database.md`), so a long lifetime would serve stale data. Versioned names would need the app to change |
+| Hashed data files (`data/datasets/<id>/years/*`, `data/twins/<CC>/<level>/*`, `data/gaps/<CC>/<level>/*`, `data/relations/<CC>/<level>/*`): `public, max-age=31536000, immutable` | The app asks for them with `?v=<hash>` (the first 8 characters of the SHA-256 of the file; for relations, of its content without the time and the hash itself), so a changed file has a new address. A host that can read the query should do it only with `?v` (the nginx and Caddy samples do) |
+| Every other data file (`data/**`, the basemap): `Cache-Control: no-cache` (revalidate with the ETag) | Their addresses are not versioned (the version is inside the file, `ai_docs/database.md`), so a long lifetime would serve stale data |
 | `/en/embed/*` and `/ro/embed/*`: `Content-Security-Policy: frame-ancestors *`, no `X-Frame-Options`; every other page: `frame-ancestors 'self'` | Only the embed map may be framed |
 | CORS: none for same-origin data. A basemap on another origin needs `Access-Control-Allow-Origin`, `Access-Control-Allow-Headers: Range` and `Access-Control-Expose-Headers: Content-Range` | The browser reads it with Range |
 
@@ -60,7 +61,7 @@ runs the checker against it; add `--live` to publish the live site (run `firebas
 - **Basemap:** not published; the app falls back to OpenFreeMap.
 - **Spark limits** (checked 2026-12-20): 10 GB storage, counting retained releases, and data transfer that the docs
   give as 10 GB/month but the pricing page as 360 MB/day. Over the transfer limit the site is disabled; over storage,
-  deploys fail. The published folder is about 2.7 GB, so set the console to retain 2 releases.
+  deploys fail. The published folder is about 1.4 GB, so set the console to retain 2 releases.
 - **Checked in the local emulator** (2026-12-20): everything passes except Range, which the emulator ignores.
   **Still open:** Range on `.pmtiles` on a real preview channel. The checker asks for br/gzip with its Range request
   and browsers ask for identity, so if only "not compressed" fails, repeat that request with

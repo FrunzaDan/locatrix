@@ -90,7 +90,7 @@ export const STANDOUT_CONTROLS = [
 ] as const;
 
 export const TEST_STANDOUT_LINKS: LinksArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {
@@ -152,14 +152,13 @@ export class StandoutsData extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...STANDOUT_IDS.map((id, i) => ({
           id,
           countryCode,
           name: regionName(i + 1),
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });
@@ -204,7 +203,7 @@ export class StandoutsData extends FakeDataSource {
  * value in North's place file); South (XX2) none listed. Numbers as the build rounds them.
  */
 export const TEST_STANDOUTS: StandoutsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   countryCode: 'XX',
   level: 'nuts3',

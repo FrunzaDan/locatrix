@@ -35,6 +35,15 @@ describe('overlay size', () => {
       }),
     ).toEqual({ bytes: 8_480_094, upTo: true });
     expect(overlayLoadSize(BASE)).toBeNull();
+    // A tiled overlay costs its file while it shows the year the file holds.
+    const byYear: OverlayInfo = {
+      ...BASE,
+      byteSize: 2_989_723,
+      filePeriod: '2025',
+      tiles: { path: 't.pmtiles', layer: 'l', minZoom: 0, maxZoom: 9, byteSize: 8_480_094 },
+    };
+    expect(overlayLoadSize(byYear, '2025')).toEqual({ bytes: 2_989_723, upTo: false });
+    expect(overlayLoadSize(byYear, '2024')).toEqual({ bytes: 8_480_094, upTo: true });
     expect(
       overlayLoadSize({
         ...BASE,

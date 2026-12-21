@@ -72,7 +72,7 @@ function catalog(): Catalog {
 }
 
 const LINKS: LinksArtifact = {
-  schemaVersion: 1,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {
@@ -111,14 +111,13 @@ class Testland extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...PLACES.map((i) => ({
           id: `XX_${i}`,
           countryCode,
           name: `Parish ${i}`,
           level: 'lau' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });

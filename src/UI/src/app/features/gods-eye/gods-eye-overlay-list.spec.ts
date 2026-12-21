@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { OverlayDataSource, TiledOverlayDataSource } from '../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../testing/gods-eye-page';
+import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 
 // The layer panel's grouped overlay rows with their count in view (wave A, ADR-0073).
@@ -81,5 +82,93 @@ describe("God's Eye overlay list", () => {
   it('shows no count while the map has not reported its view', async () => {
     const { el } = await openGodsEye('/gods-eye?overlays=xx-stations', new OverlayDataSource());
     expect(list(el).querySelector('.overlay-in-view')).toBeNull();
+  });
+
+  /** Testland's tiled areas, drawn from zoom 6 on, whose file holds an overview of its features. */
+  const farTiles = () =>
+    new FakeDataSource({
+      ...testCatalog(),
+      overlays: [
+        testOverlay({
+          id: 'xx-areas',
+          title: 'Protected areas',
+          geometry: 'polygon',
+          featureCount: 71167,
+          byteSize: 3_000_000,
+          fileFeatureCount: 5,
+          tiles: { path: 'a.pmtiles', layer: 'xx-areas', minZoom: 6, maxZoom: 10 },
+        }),
+        testOverlay(),
+      ],
+    });
+
+  it('says to zoom in while a layer has no tiles at the zoom, once for screen readers', async () => {
+    const { el, map, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-areas,xx-stations',
+      farTiles(),
+    );
+    const shown = () => list(el).querySelector('.overlay-zoom')?.textContent?.trim();
+    const status = list(el).querySelector('[role="status"].lx-visually-hidden')!;
+    expect(shown()).toBeUndefined();
+    expect(status.textContent).toBe('');
+
+    map().zoomChanged.emit(4.7);
+    await stable();
+    expect(shown()).toBe('Zoom in to see this layer');
+    expect(list(el).querySelectorAll('.overlay-zoom').length).toBe(1);
+    expect(status.textContent).toBe('Zoom in to see: Protected areas');
+
+    // Another zoom step below the tiles changes nothing in the region, so nothing is said again.
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => changes.push(...records));
+    observer.observe(status, { childList: true, characterData: true, subtree: true });
+    map().zoomChanged.emit(5.99);
+    await stable();
+    expect([...changes, ...observer.takeRecords()]).toEqual([]);
+    observer.disconnect();
+
+    map().zoomChanged.emit(6);
+    await stable();
+    expect(shown()).toBeUndefined();
+    expect(status.textContent).toBe('');
+  });
+
+  it('says it on the map while the layer panel is closed, and in one place only', async () => {
+    const { el, map, stable, state } = await openGodsEye('/gods-eye?overlays=xx-areas', farTiles());
+    map().zoomChanged.emit(4.7);
+    await stable();
+    expect(el.querySelector('.zoom-note')).toBeNull();
+
+    state(GodsEyePanels).setPanelOpen(false);
+    await stable();
+    const note = el.querySelector('.zoom-note')!;
+    expect(note.textContent).toBe('Zoom in to see: Protected areas');
+    expect(note.getAttribute('role')).toBe('status');
+    map().zoomChanged.emit(6);
+    await stable();
+    expect(note.textContent).toBe('');
+    state(GodsEyePanels).setPanelOpen(true); // the browser remembers it
+  });
+
+  it('says at the download that the file is not the whole layer, only where the catalog shows it', async () => {
+    const { el } = await openGodsEye('/gods-eye?overlays=xx-areas,xx-stations', farTiles());
+    const partial = list(el).querySelectorAll('.overlay-download .overlay-partial');
+    expect(partial.length).toBe(1);
+    expect(partial[0].textContent).toContain('not each of its features (71,167)');
+  });
+
+  it("loads and shows a layer's published notes when they are opened", async () => {
+    const source = new OverlayDataSource();
+    const details = vi.spyOn(source, 'catalogDetails');
+    const { el, stable } = await openGodsEye('/gods-eye?overlays=xx-stations,xx-quakes', source);
+    expect(details).not.toHaveBeenCalled();
+    const [stations, quakes] = list(el).querySelectorAll('details.overlay-notes');
+    stations.dispatchEvent(new Event('toggle'));
+    await stable();
+    expect(details).toHaveBeenCalledTimes(1);
+    expect([...stations.querySelectorAll('li')].map((l) => l.textContent)).toEqual([
+      'Computed by the test from daily values.',
+    ]);
+    expect(quakes.textContent).toContain('This layer has no notes.');
   });
 });

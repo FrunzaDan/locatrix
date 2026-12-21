@@ -44,6 +44,8 @@ export class GodsEyeViewport {
 
   /** [west, south, east, north] the camera shows; null until the map has loaded. */
   readonly box = signal<MapBounds | null>(null);
+  /** The camera's zoom; null until the map has loaded. */
+  readonly zoom = signal<number | null>(null);
   /** The mouse position over the map; null when it is elsewhere (and always on touch or keyboard). */
   readonly cursor = signal<MapPosition | null>(null);
 
@@ -53,4 +55,44 @@ export class GodsEyeViewport {
    * from tiles, which the browser cannot count. Layers switched off are absent.
    */
   readonly countsInView = computed(() => layerCountsInView(this.featureLayers(), this.box()));
+
+  /**
+   * The overlays switched on that draw nothing yet because their tiles start at a closer zoom (by id). The same set
+   * object until an overlay enters or leaves it, so zooming alone changes nothing on the page.
+   */
+  readonly needCloserZoom = computed<ReadonlySet<string>>(
+    () => {
+      const zoom = this.zoom();
+      return new Set(
+        this.overlays
+          .overlayEntries()
+          .filter(
+            (e) =>
+              e.active &&
+              e.state !== 'failed' &&
+              zoom !== null &&
+              e.fromTiles &&
+              zoom < (e.info.tiles?.minZoom ?? 0),
+          )
+          .map((e) => e.info.id),
+      );
+    },
+    { equal: (a, b) => a.size === b.size && [...a].every((id) => b.has(id)) },
+  );
+
+  /**
+   * The overlays of {@link needCloserZoom} in words: on the map while the layer panel is closed, else in the panel for
+   * screen readers. It changes only with those overlays, not at each zoom.
+   */
+  readonly zoomInText = computed(() => {
+    const ids = this.needCloserZoom();
+    const titles = this.overlays
+      .overlayEntries()
+      .filter((e) => ids.has(e.info.id))
+      .map((e) => e.info.title)
+      .join(', ');
+    return titles
+      ? $localize`:Said by a screen reader when layers switched on draw nothing at the map's zoom; layers are their titles, separated by commas@@godsEye.overlay.zoomInStatus:Zoom in to see: ${titles}:layers:`
+      : '';
+  });
 }

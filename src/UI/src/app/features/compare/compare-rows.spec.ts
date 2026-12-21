@@ -40,7 +40,7 @@ const CATEGORIES: CategoryInfo[] = [
 ];
 
 const file = (id: string, values: Readonly<Record<string, PlaceLatest>>): PlaceArtifact => ({
-  schemaVersion: 4,
+  schemaVersion: 5,
   id,
   name: id,
   level: 'lau',
@@ -48,7 +48,7 @@ const file = (id: string, values: Readonly<Record<string, PlaceLatest>>): PlaceA
   version: '20260101-00000000',
   attribution: '',
   sources: [],
-  contents: [],
+  contentsPath: 'places/XX/contents.json',
   disclaimer: '',
   peers: { count: 100 },
   neighbours: [],

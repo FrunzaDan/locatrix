@@ -5,7 +5,7 @@
  * are not read); the same vehicles as `ScheduledVehicle`s for the follow card. Scheduled, never live.
  */
 import type { OverlayCollection, OverlayFeature } from '../../../interfaces/catalog';
-import type { TransitFeedArtifact } from '../../../interfaces/transit';
+import type { TransitFeed } from '../../../interfaces/transit';
 import type { MapBounds } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { CATEGORICAL, CATEGORY_OTHER } from '../../../core/theme/palette';
 import type { ScheduledVehicle, ScheduledVehicleStop } from '../timetable/scheduled-vehicle';
@@ -73,18 +73,18 @@ export interface FeedRuns {
 }
 
 /** `feed|trip|service date`: unique among the vehicles of one moment, and the same while the trip runs. */
-export function vehicleId(feed: TransitFeedArtifact, run: RunningTrip): string {
+export function vehicleId(feed: TransitFeed, run: RunningTrip): string {
   return `${feed.id}|${run.trip}|${run.serviceDate}`;
 }
 
 /** "Bus 33". */
-export function vehicleLabel(feed: TransitFeedArtifact, trip: number): string {
+export function vehicleLabel(feed: TransitFeed, trip: number): string {
   const route = feed.routes[feed.trips[trip].route];
   return route ? `${modeName(route.mode)} ${route.name}`.trim() : '';
 }
 
 /** The trip's headsign, else its last stop's name. */
-export function destinationOf(feed: TransitFeedArtifact, trip: number): string {
+export function destinationOf(feed: TransitFeed, trip: number): string {
   const t = feed.trips[trip];
   return t.headsign || (feed.stops[t.stops[t.stops.length - 1]]?.name ?? '');
 }
@@ -130,7 +130,7 @@ export function vehicleSegments(
   if (!box) {
     return empty;
   }
-  const inBox: { feed: TransitFeedArtifact; run: RunningTrip }[] = [];
+  const inBox: { feed: TransitFeed; run: RunningTrip }[] = [];
   for (const { prepared, runs } of feeds) {
     for (const run of runs) {
       if (
@@ -198,7 +198,7 @@ function tripStops(prepared: PreparedFeed, trip: number): readonly ScheduledVehi
       return {
         name: stop?.name ?? '',
         position: stop ? ([stop.longitude, stop.latitude] as const) : null,
-        time: t.times[i],
+        time: t.start + t.offsets[i],
       };
     });
     byTrip.set(trip, stops);

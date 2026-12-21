@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { Evidence, weighEvidence } from '../../analytics/evidence';
-import { evidenceContext } from '../../analytics/evidence-relations';
-import { testRelations } from '../../../testing/test-relations';
+import { relationsEvidence, testRelations } from '../../../testing/test-relations';
 import { EvidenceLadderComponent } from './evidence-ladder.component';
 
 /** The evidence of two indicators of the relations fixture. */
@@ -10,7 +9,7 @@ function fixtureEvidence(xId: string, yId: string, sensitive = false): Evidence 
   const artifact = testRelations();
   const xe = artifact.indicators.find((i) => i.indicatorId === xId)!;
   const ye = artifact.indicators.find((i) => i.indicatorId === yId)!;
-  const context = evidenceContext(artifact, xe, ye);
+  const context = relationsEvidence(artifact, xe, ye);
   const points = artifact.places.flatMap((id, i) => {
     const x = xe.values[i];
     const y = ye.values[i];

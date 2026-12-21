@@ -28,7 +28,7 @@ public sealed class OsmPharmacies(OsmPoiSource source, string countryCode) : IOv
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
-        var snapshot = await source.LoadAsync(context.Raw, context.Geography, ct);
+        var snapshot = await source.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
         var all = snapshot.Where(Matches).ToList();
         context.RowsRead = all.Count;
         var unplaced = snapshot.Unplaced.Where(u => Matches(u.Tags)).ToList();

@@ -49,7 +49,6 @@ const COUNTRY: GeoEntity = {
   countryCode: 'XX',
   name: 'Testland',
   level: 'country',
-  codes: [],
 };
 const dataset = testDataset();
 const own = {

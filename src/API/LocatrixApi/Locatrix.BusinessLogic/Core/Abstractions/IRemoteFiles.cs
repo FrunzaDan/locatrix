@@ -1,7 +1,7 @@
 namespace Locatrix.BusinessLogic.Core.Abstractions;
 
 /// <summary>What a HEAD request says about a remote file.</summary>
-/// <param name="LastModified">The <c>Last-Modified</c> header as sent (null: none); <c>build --changed</c> compares it.</param>
+/// <param name="LastModified">The <c>Last-Modified</c> header as sent (null: none).</param>
 public sealed record RemoteFileInfo(long Length, string? ETag, bool AcceptsRanges, string? LastModified = null);
 
 /// <summary>
@@ -12,6 +12,12 @@ public sealed record RemoteFileInfo(long Length, string? ETag, bool AcceptsRange
 public interface IRemoteFiles
 {
     Task<RemoteFileInfo> HeadAsync(string url, CancellationToken ct);
+
+    /// <summary>
+    /// The file's <c>Last-Modified</c> header as sent, without reading the file (null: the server gives none): what
+    /// <c>build --changed</c> compares. Unlike <see cref="HeadAsync"/> it needs neither a length nor a HEAD request.
+    /// </summary>
+    async Task<string?> LastModifiedAsync(string url, CancellationToken ct) => (await HeadAsync(url, ct)).LastModified;
 
     /// <summary>A whole file; throws <see cref="SourceUnavailableException"/> on an HTTP error status.</summary>
     Task<byte[]> GetAsync(string url, CancellationToken ct);

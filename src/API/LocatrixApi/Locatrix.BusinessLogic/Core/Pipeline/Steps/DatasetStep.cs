@@ -18,6 +18,8 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
 
     public bool Active => true;
 
+    public bool ChecksSources => true;
+
 
     /// <summary>The code hash its fingerprint records: its builder's module.</summary>
 
@@ -58,7 +60,7 @@ public sealed class DatasetStep(IDatasetBuilder builder, SpecChecks specChecks) 
         var buildContext = new BuildContext(context.Raw, geography, issues, context.PackOf(builder));
         var timer = Stopwatch.StartNew();
         context.Logger.LogInformation("Building dataset {DatasetId} ({Reason})", Id, reason);
-        using var requests = RawRequestLog.Begin(refresh: context.Freshness is not null);
+        using var requests = RawRequestLog.Begin(refresh: context.Freshness?.Refreshes(Id) == true);
         var published = await StepExecutor.TryAsync(issues, async () =>
         {
             var output = await builder.BuildAsync(buildContext, ct);

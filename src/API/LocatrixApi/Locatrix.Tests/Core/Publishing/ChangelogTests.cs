@@ -92,7 +92,7 @@ public sealed class ChangelogTests
     public void A_changelog_of_the_contract_before_is_written_again_in_the_current_one_with_its_entries()
     {
         var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
-        var existing = new ChangelogArtifact(ContractVersion.PreviousOwn, PublishedChangelog.Seed(catalog));
+        var existing = new ChangelogArtifact(ContractVersion.Previous, PublishedChangelog.Seed(catalog));
 
         var updated = PublishedChangelog.Update(existing, catalog, catalog);
 
@@ -105,10 +105,10 @@ public sealed class ChangelogTests
     public void A_changelog_of_an_unknown_version_is_refused()
     {
         var catalog = Catalog([Dataset("a", "20261101-aaaaaaaa", 10)], []);
-        var bytes = Encoding.UTF8.GetBytes("""{"schemaVersion":5,"entries":[]}""");
+        var bytes = Encoding.UTF8.GetBytes("""{"schemaVersion":6,"entries":[]}""");
 
         var error = Assert.Throws<InvalidDataException>(() => PublishedChangelog.UpdateFile(bytes, catalog, catalog));
-        Assert.Contains("schema version 5", error.Message, StringComparison.Ordinal);
+        Assert.Contains("schema version 6", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -225,17 +225,21 @@ public sealed class ChangelogTests
         store.Files["overlays/o/features.geojson"] = new byte[1234];
         store.Files["overlays/t/features.geojson"] = new byte[10];
         store.Files["overlays/t/tiles.pmtiles"] = new byte[4321];
+        store.Files["overlays/u/features.geojson"] = """{"type":"FeatureCollection","features":[{},{},{}]}"""u8.ToArray();
         var catalog = Catalog([], [
             Overlay("o", "20261101-aaaaaaaa", 1),
             Overlay("t", "20261101-bbbbbbbb", 1) with { Tiles = new OverlayTiles("overlays/t/tiles.pmtiles", "t", 0, 9) },
             Overlay("m", "20261101-cccccccc", 1) with { ByteSize = 99 },
+            Overlay("u", "20261101-dddddddd", 9) with { ByteSize = 50, Tiles = new OverlayTiles("overlays/u/tiles.pmtiles", "u", 0, 9, 5) },
         ]);
 
         var measured = CatalogPublisher.WithOverlaySizes(catalog, store).Overlays!;
 
-        Assert.Equal([1234L, 10L, 99L], measured.Select(o => o.ByteSize));
+        Assert.Equal([1234L, 10L, 99L, 50L], measured.Select(o => o.ByteSize));
         Assert.Equal(4321L, measured[1].Tiles!.ByteSize);
         Assert.Null(measured[0].Tiles);
+        // A tiled overlay's file is counted; one that cannot be read has no count, and one without tiles needs none.
+        Assert.Equal([null, null, null, 3], measured.Select(o => o.FileFeatureCount));
         var withSizes = Catalog([], [Overlay("o", "20261101-aaaaaaaa", 1) with { ByteSize = 5 }]);
         Assert.Same(withSizes, CatalogPublisher.WithOverlaySizes(withSizes, store));
     }

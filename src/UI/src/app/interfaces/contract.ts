@@ -53,10 +53,10 @@ import type {
   TransitFeedArtifact,
   TransitFeedEntry,
   TransitIndexArtifact,
+  TransitPattern,
   TransitRoute,
   TransitService,
   TransitStop,
-  TransitTrip,
 } from './transit';
 import type { OverlayTiles, OverlayTime } from './overlay-parts';
 import type { SearchIndexArtifact, SearchIndexFeature, SearchIndexLayer } from './search-index';
@@ -125,16 +125,15 @@ import type {
   BoundaryFeature,
   Bounds,
   BoundsArtifact,
-  GeoCode,
   GeoEntity,
   GeographyArtifact,
 } from './geography';
 import type {
   ObservationPart,
-  ObservationRow,
-  ObservationsArtifact,
+  ObservationSeries,
+  ObservationsFile,
   ObservationsManifest,
-  ObservationsYearPart,
+  ObservationsYearFile,
 } from './observations';
 
 /** Every value of `Published` is a value of `App`. */
@@ -182,18 +181,17 @@ export type ContractChecks = [
   Expect<Mirrors<CreditContent, Published.CreditContent>>,
   // geo/<CC>/entities.json, boundaries-<level>.geojson, bounds-<level>.json
   Expect<Mirrors<GeographyArtifact, Published.GeographyArtifact>>,
-  Expect<Mirrors<GeoEntity, Published.GeoEntity>>,
-  Expect<Mirrors<GeoCode, Published.GeoCode>>,
+  Expect<Mirrors<GeoEntity, Published.GeoPlace>>,
   Expect<Mirrors<BoundaryCollection, Published.BoundaryFeatureCollection>>,
   Expect<Mirrors<BoundaryFeature, Published.BoundaryFeature>>,
   Expect<Mirrors<BoundsArtifact, Published.BoundsFile>>,
   Expect<Fits<Published.Bbox, Bounds>>,
   // datasets/<id>/observations.json (one file or a manifest) and years/<yyyy>.json
-  Expect<Mirrors<ObservationsArtifact, Published.ObservationsFile>>,
+  Expect<Mirrors<ObservationsFile, Published.ObservationsFile>>,
   Expect<Mirrors<ObservationsManifest, Published.ObservationsManifest>>,
-  Expect<Mirrors<ObservationsYearPart, Published.ObservationsYearPart>>,
+  Expect<Mirrors<ObservationsYearFile, Published.ObservationsYearPart>>,
   Expect<Mirrors<ObservationPart, Published.ObservationPart>>,
-  Expect<Fits<Published.ObservationRow, ObservationRow>>,
+  Expect<Mirrors<ObservationSeries, Published.ObservationSeries>>,
   // overlays/<id>/features.geojson
   Expect<Mirrors<OverlayCollection, Published.OverlayFeatureCollection>>,
   Expect<Mirrors<OverlayFeature, Published.OverlayFeature>>,
@@ -248,7 +246,7 @@ export type ContractChecks = [
   Expect<Mirrors<TransitRoute, Published.TransitRoute>>,
   Expect<Mirrors<TransitService, Published.TransitService>>,
   Expect<Mirrors<TransitStop, Published.TransitStop>>,
-  Expect<Mirrors<TransitTrip, Published.TransitTrip>>,
+  Expect<Mirrors<TransitPattern, Published.TransitPattern>>,
   // timetable-stops/<CC>.json
   Expect<Mirrors<TimetableStopsArtifact, Published.TimetableStopsArtifact>>,
   Expect<Mirrors<TimetableStopLevel, Published.TimetableStopLevel>>,

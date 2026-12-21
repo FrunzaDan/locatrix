@@ -182,6 +182,6 @@ public sealed class FirmsOverlayBuilder(LowestLevelPlacing placing, string count
         var overview = features.Where(f => ((string)f.Properties["date"]!).StartsWith(lastYearPrefix, StringComparison.Ordinal)).ToList();
         context.Issues.Info("firms.overview", string.Create(CultureInfo.InvariantCulture,
             $"The GeoJSON holds the {overview.Count:N0} detections of {last}; the tiles hold all {features.Count:N0} ({first}–{last})."));
-        return new OverlayBuildOutput(draft, overview, archive, features.Count);
+        return new OverlayBuildOutput(draft, overview, archive, features.Count, lastYearPrefix);
     }
 }

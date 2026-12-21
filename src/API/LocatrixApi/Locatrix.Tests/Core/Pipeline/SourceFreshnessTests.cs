@@ -103,6 +103,39 @@ public sealed class SourceFreshnessTests : IDisposable
         Assert.Null(SourceVersions.From([]));
     }
 
+    [Theory]
+    [InlineData("https://raw.githubusercontent.com/vasile/data.gov.ro-gtfs-exporter/736dfa2ff7129565114425fac219d622d0282118/cfr.webgis.ro/stops.geojson", 0)]
+    [InlineData("https://github.com/vasile/data.gov.ro-gtfs-exporter/raw/736dfa2ff7129565114425fac219d622d0282118/cfr.webgis.ro/stops.geojson", 0)]
+    [InlineData("https://github.com/szjozsef/osm2gtfs/raw/refs/heads/master/output/gtfs/ro-ratbv.zip", 1)] // a branch moves
+    [InlineData("https://raw.githubusercontent.com/a/b/736dfa2/stops.geojson", 1)] // short: could be a branch or a tag
+    [InlineData("https://example.org/a/b/736dfa2ff7129565114425fac219d622d0282118/stops.geojson", 1)]
+    public void A_file_pinned_to_a_commit_cannot_change_so_it_needs_no_date(string url, int unprobed)
+    {
+        var sources = SourceVersions.From([Request(url, "{}")])!;
+
+        Assert.Equal((0, unprobed), (sources.Versions.Count, sources.Unprobed));
+        Assert.Equal(unprobed == 0 ? FreshnessStates.No : FreshnessStates.Unknown,
+            SourceFreshness.Decide(Built(new SourceVersion(SourceKinds.Http, url, url, null)) with { Sources = sources }, [], ChangedMode.UnknownRuns, DateTimeOffset.UnixEpoch).Changed);
+    }
+
+    [Fact]
+    public void A_step_that_runs_for_its_code_alone_reads_the_cache()
+    {
+        static StepFreshness Checked(string changed) => new(DateTimeOffset.UnixEpoch, changed, changed != FreshnessStates.No, "", []);
+        var plan = new FreshnessPlan(new Dictionary<string, StepFreshness>
+        {
+            ["same"] = Checked(FreshnessStates.No),
+            ["newer"] = Checked(FreshnessStates.Yes),
+            ["undated"] = Checked(FreshnessStates.Unknown),
+        }).WithCodeChanges(new Dictionary<string, string> { ["same"] = "code", ["newer"] = "code", ["ratio"] = "code" });
+
+        Assert.Contains("same", plan.ToRun);
+        Assert.False(plan.Refreshes("same")); // its sources were just found unchanged
+        Assert.True(plan.Refreshes("newer"));
+        Assert.True(plan.Refreshes("undated"));
+        Assert.False(plan.Refreshes("ratio")); // not checked: a dependent
+    }
+
     [Fact]
     public void A_step_runs_when_a_source_changed_and_not_when_none_did()
     {

@@ -1,4 +1,4 @@
-import type { PlaceArtifact } from '../../interfaces/generated/artifacts';
+import type { PlaceArtifact } from '../../interfaces/place';
 import { placeTrend } from './explore-hover';
 
 function file(values: readonly (number | null)[]): PlaceArtifact {

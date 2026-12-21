@@ -41,12 +41,14 @@ const STEPS_PER_DIAMETER = 6;
  * trying 0, then up and down in steps of a sixth of a diameter. "Free" is looked up in a grid of cells one diameter
  * wide, so a dot checks only the dots in its 3 × 3 cells: O(n log n) for the sort plus a bounded scan per dot, however
  * dense the middle of the strip is. `clamped` is true when a dot found no free spot inside `maxHalf` and was held at
- * its edge (it may touch others; the strip then reads as density).
+ * its edge (it may touch others; the strip then reads as density). With `stopWhenClamped` the first such dot ends the
+ * pass, for a radius that is only being tried: `y` is then unfinished.
  */
 export function stackDots(
   items: readonly { readonly x: number; readonly index: number }[],
   radius: number,
   maxHalf: number,
+  stopWhenClamped = false,
 ): { readonly y: Float64Array; readonly clamped: boolean } {
   const order = [...items].sort((a, b) => a.x - b.x || a.index - b.index);
   const y = new Float64Array(items.length);
@@ -95,6 +97,9 @@ export function stackDots(
     if (best === undefined) {
       // No room inside the cap: the dot is held at the edge of the strip, on the side with the fewer dots.
       clamped = true;
+      if (stopWhenClamped) {
+        break;
+      }
       best = item.index % 2 === 0 ? -limit : limit;
     }
     y[item.index] = best;
@@ -125,8 +130,9 @@ export function swarm(
   const xs = entries.map((e, index) => ({ x: layout.x(e.value) * width, index }));
   let radius = options.radius;
   for (;;) {
-    const { y, clamped } = stackDots(xs, radius, options.maxHalf);
-    if (!clamped || radius <= options.minRadius) {
+    const last = radius <= options.minRadius;
+    const { y, clamped } = stackDots(xs, radius, options.maxHalf, !last);
+    if (!clamped || last) {
       const dots = entries.map((e, i) => ({ ...e, x: xs[i].x, y: y[i] }));
       const half = dots.reduce((m, d) => Math.max(m, Math.abs(d.y)), 0) + radius;
       return { dots, radius, half, crowded: clamped };

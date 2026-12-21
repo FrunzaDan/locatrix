@@ -216,6 +216,8 @@ export class ExploreComponent {
 
   // ── Words: subtitle, labels, level names in a sentence ──
   protected readonly levelHint = this.words.levelHint;
+  protected readonly levelInstead = this.selection.levelInstead;
+  protected readonly levelInsteadLabel = this.words.levelInsteadLabel;
   protected readonly periodLabel = this.words.periodLabel;
   protected readonly rankOrder = this.words.rankOrder;
   protected readonly tableNote = this.words.tableNote.bind(this.words);

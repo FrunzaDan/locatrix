@@ -76,3 +76,53 @@ export class TiledOverlayDataSource extends FakeDataSource {
     return super.overlay(overlayId);
   }
 }
+
+/**
+ * Testland with fires by year (2023–2025) drawn from vector tiles, whose GeoJSON holds the latest year only
+ * (`filePeriod`): two of its nine fires. Counts every GeoJSON request; `failing` refuses them.
+ */
+export class FiresDataSource extends FakeDataSource {
+  readonly requested: string[] = [];
+
+  constructor(
+    overrides: Partial<OverlayInfo> = {},
+    private readonly failing = false,
+  ) {
+    super({
+      ...testCatalog(),
+      overlays: [
+        testOverlay({
+          id: 'xx-fires',
+          title: 'Fires',
+          period: '2023–2025',
+          featureCount: 9,
+          byteSize: 2_000,
+          time: { property: 'since', resolution: 'year' },
+          tiles: {
+            path: 'overlays/xx-fires/tiles.pmtiles',
+            layer: 'xx-fires',
+            minZoom: 5,
+            maxZoom: 6,
+            byteSize: 8_000_000,
+          },
+          filePeriod: '2025',
+          fileFeatureCount: 2,
+          ...overrides,
+        }),
+      ],
+    });
+  }
+
+  override overlay(overlayId: string): Observable<OverlayCollection> {
+    this.requested.push(overlayId);
+    return this.failing
+      ? throwError(() => new Error('offline'))
+      : of({
+          type: 'FeatureCollection',
+          features: TEST_OVERLAY_FEATURES.features.map((f) => ({
+            ...f,
+            properties: { ...f.properties, since: '2025-07-01' },
+          })),
+        });
+  }
+}

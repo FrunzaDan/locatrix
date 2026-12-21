@@ -8,16 +8,28 @@ the God's Eye dossier and compare ([place-page-search](place-page-search.md)).
 ## Key files / paths
 
 - `Products/Places/`: `PlaceFilesBuilder` (step `places`, a dependent of every dataset and boundary level),
-  `PublishedValues`, `RankTable`/`PopulationBands`, `PlaceNeighbours`, `PlaceCredits`, `PlaceFileJson`; records in
-  `PlaceFilesModels.cs`. Population indicators: `ICountryPack.PopulationIndicators`.
+  `PublishedValues`, `RankTable`/`PopulationBands`, `PlaceNeighbours`, `PlaceCredits`, `PlaceFileJson`,
+  `PlaceSharedFiles`; records in `Domain/Places/PlaceModels.cs`. Population indicators:
+  `ICountryPack.PopulationIndicators`. Web: `core/data/place-parts.ts`.
 - `PlaceRankPolicy.IsRanked`: sensitive or categorical indicators (and band bounds) get no rank, percentile or band rank.
 
 ## How it works
 
 - File: credits, peers (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` and per
-  indicator `values`/`flags?`/`latest` (rank 1 = best or highest, gaps left out, ties share the rank, `tied` = other peers with the value,
-  percentile = share strictly worse (ADR-0037 amendment), band rank,
-  country value, peers' mean), `missing`. A modelled indicator's `latest` is the period holding the build year.
+  indicator `values`/`flags?`/`latest` (rank 1 = best or highest, gaps left out, ties share the rank, `tied` = other
+  peers with the value, percentile = share strictly worse (ADR-0037 amendment), band rank, country value,
+  peers' mean), `contentsPath`, `missing`. A modelled indicator's `latest` is the period holding the build year.
+- Shared contents (contract 5): `places/<CC>/contents.json` has every dataset's credits entry once (computed notes with
+  their indicator and level); a place file names it in `contentsPath`. Sources, attribution, licence, disclaimer and all
+  figures stay in every place file.
+- The link is per dataset, not per file: an entry goes with the contents entry of its `version`, so one changed dataset
+  rewrites only the files that hold it.
+- Write order: contents with new and old entries, place files, contents with only the new, state. A build that stops
+  half-way leaves every place file with its entries.
+- Web: opening a place reads only its file; the type of a place as read has no `contents`. The JSON button
+  (`place-json-export`) calls `wholePlace()`: contents once per session, past the caches once when the version is not
+  there, then an error the user sees; the download has the shape of a contract 4 file. A contract 4 file is read and
+  downloaded as it is; the pipeline rewrites them all.
 - Incremental (ADR-0037 amendment): `places/<CC>/.state.json` records what files were written from; only datasets
   rebuilt or whose key (version, direction, decimals, gap flags) changed are recomputed, the rest copied as bytes.
 - Full rebuild: `--only places` (~40–75 s; incremental ~3 s), no/unreadable state, a changed format, geography or

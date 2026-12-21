@@ -12,6 +12,8 @@ using Locatrix.Cli.Schema;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Schema;
 
 namespace Locatrix.Tests.Products.Clusters;
@@ -26,7 +28,6 @@ public class ClustersStepTests
 {
     private const int Side = 6;
     private const int Places = (Side * Side) + 1;
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 11, 0, 0, 0, TimeSpan.Zero);
 
@@ -203,13 +204,8 @@ public class ClustersStepTests
         MemoryStore store, string id, IReadOnlyList<IndicatorDefinition> indicators, IEnumerable<(string Indicator, int Place, string Period, double? Value)> rows)
     {
         var path = $"datasets/{id}/observations.json";
-        store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            datasetId = id,
-            version = "v1",
-            columns = Columns,
-            rows = rows.Where(r => r.Value is not null).Select(r => new object[] { r.Indicator, Id(r.Place), r.Period, r.Value!.Value }),
-        });
+        store.Files[path] = ObservationFiles.Whole(id, "v1",
+            rows.Where(r => r.Value is not null).Select(r => new Observation(r.Indicator, Id(r.Place), r.Period, r.Value!.Value)));
         return new DatasetInfo(id, id, "", id, [], ["eurostat"], "XF", [GeoLevels.Lau], TemporalResolution.Annual, "yearly", ["2019", "2020"], indicators, 0, 0,
             DatasetStatus.Published, "v1", path, new Provenance([], DateTimeOffset.UnixEpoch, null, "e", []));
     }

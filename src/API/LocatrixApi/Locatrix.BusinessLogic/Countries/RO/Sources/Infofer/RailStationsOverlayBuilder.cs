@@ -110,7 +110,7 @@ public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPo
         var network = await RailStations.LoadAsync(context.Raw, context.Issues, ct);
         if (network.Suspect is { Count: > 0 } suspect)
         {
-            var snapshot = await osm.LoadAsync(context.Raw, context.Geography, ct);
+            var snapshot = await osm.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
             var stations = snapshot.Pois
                 .Select(p => p.Poi)
                 .Where(p => p.Tags.TryGetValue("railway", out var r) && r is "station" or "halt" && p.Tags.ContainsKey("name"))

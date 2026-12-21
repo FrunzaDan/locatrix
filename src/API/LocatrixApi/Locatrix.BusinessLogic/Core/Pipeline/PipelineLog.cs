@@ -10,7 +10,7 @@ public static class PipelineLog
     private const int SlowestSteps = 15;
 
     /// <summary>
-    /// The <c>--changed</c> check of each source, the steps it selects for their code (<paramref name="codeChanged"/>, with the
+    /// The <c>--changed</c> check of each source, the steps not checked with the reason and the command that refreshes them, the steps it selects for their code (<paramref name="codeChanged"/>, with the
     /// reason), the requested steps, and the dependents added or left out.
     /// </summary>
     public static void Selection(
@@ -21,6 +21,12 @@ public static class PipelineLog
         ArgumentNullException.ThrowIfNull(selection);
         foreach (var (id, f) in freshness?.Steps ?? new Dictionary<string, StepFreshness>())
         {
+            if (freshness!.NotChecked.Contains(id))
+            {
+                logger.LogInformation("{Id,-34} not checked     {Run,-4} {Reason}", id, f.Ran ? "run" : "skip", f.Reason);
+                continue;
+            }
+
             logger.LogInformation("{Id,-34} changed {Changed,-7} {Run,-4} {Reason}", id, f.Changed, f.Ran ? "run" : "skip", f.Reason);
             foreach (var c in f.Sources)
             {

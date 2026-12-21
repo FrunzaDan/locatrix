@@ -199,6 +199,55 @@ public class StepFingerprintTests
         Assert.Equal(plain, reworded); // the description is not published in the catalog entry (ADR-0044) and changes no rank
         Assert.Equal(plain, StepFingerprint.DatasetPart(dataset));
     }
+
+    [Fact]
+    public void A_dataset_part_follows_what_its_flags_mean_its_category_and_licence_but_no_count_or_date()
+    {
+        var flag = new ObservationFlag("z", "none recorded", 12);
+        var licence = new Licence("odbl", "ODbL", "https://example.org/odbl", CommercialUse.Unconfirmed);
+        var dataset = new DatasetInfo("ro-x", "X", "", "health", [], ["ins"], "RO", ["lau"], "annual", "yearly", ["2024"], [],
+            1, 1, DatasetStatus.Published, "20261204-682f669c", "datasets/ro-x/observations.json",
+            new Provenance([], DateTimeOffset.UnixEpoch, null, "e", []), [flag], licence);
+        var plain = StepFingerprint.DatasetPart(dataset);
+
+        string[] changed =
+        [
+            StepFingerprint.DatasetPart(dataset with { Flags = [flag with { CoverageGap = true }] }),
+            StepFingerprint.DatasetPart(dataset with { Flags = [flag with { SeriesBreak = true }] }),
+            StepFingerprint.DatasetPart(dataset with { Flags = [flag with { Label = "not available" }] }),
+            StepFingerprint.DatasetPart(dataset with { Flags = null }),
+            StepFingerprint.DatasetPart(dataset with { Category = "society" }),
+            StepFingerprint.DatasetPart(dataset with { Licence = licence with { CommercialUse = CommercialUse.Allowed } }),
+        ];
+
+        Assert.DoesNotContain(plain, changed);
+        Assert.Equal(changed.Length, changed.Distinct(StringComparer.Ordinal).Count());
+        // What changes with every refresh, or follows the observations (and so the version), adds nothing of its own.
+        Assert.Equal(plain, StepFingerprint.DatasetPart(dataset with
+        {
+            Flags = [flag with { Count = 13 }],
+            ObservationCount = 2,
+            Provenance = new Provenance(["https://example.org/new.csv"], DateTimeOffset.UnixEpoch.AddDays(400), "2027-01-01", "e", ["note"]),
+        }));
+        Assert.Equal(StepFingerprint.DatasetPart(dataset with { Flags = null }), StepFingerprint.DatasetPart(dataset with { Flags = [] }));
+    }
+
+    [Fact]
+    public void An_overlay_part_follows_its_version_status_and_the_year_it_was_read()
+    {
+        // A point count's last year is the one before the overlay was read (PointCountBuilder): the same points read again
+        // in a new year add a year of counts though the overlay keeps its version.
+        var read = new DateTimeOffset(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
+        var overlay = new OverlayInfo("fires", "Fires", "", "environment", "RO", OverlayGeometry.Point, ["src"], "2023–2025", 3, DatasetStatus.Published,
+            "20261204-682f669c", "overlays/fires/features.geojson", [], new OverlayStyle(), new Provenance([], read, null, "e", []));
+        var plain = StepFingerprint.OverlayPart(overlay);
+
+        Assert.StartsWith("20261204-682f669c published ", plain, StringComparison.Ordinal);
+        Assert.Equal(plain, StepFingerprint.OverlayPart(overlay with { Provenance = overlay.Provenance with { RetrievedAt = read.AddDays(20) } }));
+        Assert.NotEqual(plain, StepFingerprint.OverlayPart(overlay with { Provenance = overlay.Provenance with { RetrievedAt = read.AddDays(40) } }));
+        Assert.NotEqual(plain, StepFingerprint.OverlayPart(overlay with { Status = DatasetStatus.Stale }));
+    }
+
     private sealed class Cache(IReadOnlyList<RawRequest> cached) : IRawStore
     {
         public Task<RawFile> GetAsync(string sourceId, string url, CancellationToken ct) => throw new NotSupportedException();

@@ -7,13 +7,16 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 
 /// <summary>
 /// <c>build-report.json</c>, its sidecar <c>build-inputs.json</c> (<see cref="PublishedBuildInputs"/>, ADR-0038,
-/// 2026-12-04 amendment) and the issue files of steps with many issues (<see cref="PublishedBuildIssues"/>, 2026-12-14
+/// 2026-12-04 amendment), <c>build-freshness.json</c> (when each step's sources were last checked) and the issue files of steps with many issues (<see cref="PublishedBuildIssues"/>, 2026-12-14
 /// amendment): the report without the steps' source file lists and long issue lists, and those next to it.
 /// </summary>
 public sealed class BuildReportFiles(IArtifactStore store)
 {
     /// <summary>The report's file name.</summary>
     public const string FileName = "build-report.json";
+
+    /// <summary>The file with the dates of the report's freshness checks (<see cref="BuildFreshness"/>).</summary>
+    public const string FreshnessFileName = "build-freshness.json";
 
     /// <summary>
     /// The previous build report with each step's source files put back from the sidecar and its issues from its issue
@@ -28,8 +31,7 @@ public sealed class BuildReportFiles(IArtifactStore store)
             return null;
         }
 
-        // A missing member deserialises as 0: a report written before the contract had versions.
-        ContractVersion.Check(report.SchemaVersion == 0 ? null : report.SchemaVersion, previous: null, FileName);
+        ContractVersion.Check(report.SchemaVersion, FileName);
         var merged = PublishedBuildInputs.Merge(report with { SchemaVersion = ContractVersion.Current },
             PublishedBuildInputs.Parse(store.Read(PublishedBuildInputs.FileName)));
         return PublishedBuildIssues.Merge(merged, store.Read);
@@ -50,6 +52,17 @@ public sealed class BuildReportFiles(IArtifactStore store)
         }
 
         store.Write(FileName, JsonSerializer.SerializeToUtf8Bytes(published, PublishedJson.Indented));
+        var checkedAt = new Dictionary<string, DateTimeOffset>(StringComparer.Ordinal);
+        foreach (var step in published.Steps)
+        {
+            if (step.Freshness is { } freshness)
+            {
+                checkedAt[step.Id] = freshness.CheckedAt;
+            }
+        }
+
+        store.Write(FreshnessFileName, JsonSerializer.SerializeToUtf8Bytes(
+            new BuildFreshness(ContractVersion.Current, checkedAt), PublishedJson.Compact));
         var named = published.Steps.Select(s => s.IssuesFile).OfType<string>().ToHashSet(StringComparer.Ordinal);
         foreach (var stale in store.List(PublishedBuildIssues.Folder).Where(p => !named.Contains(p)))
         {

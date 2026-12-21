@@ -63,9 +63,37 @@
       </p>
       @if (ev.noRelations) {
         <p class="lx-muted" i18n="When a level has no relations file@@evidence.reading.noRelations">
-          The controls, the shared-population and the registered-population checks need the
-          relations file of this level, which this build did not publish.
+          The controls, the shared-population, the registered-population and the earlier-period
+          checks need the relations file of this level, which this build did not publish.
         </p>
+      }
+      @if (ev.relationsNotLoaded) {
+        <p
+          class="evidence-problem"
+          role="status"
+          i18n="
+            When a level's relations file exists but could not be
+            read@@evidence.reading.relationsNotLoaded"
+        >
+          The controls, the shared-population, the registered-population and the earlier-period
+          checks could not be made: the relations file of this level could not be loaded. Reload the
+          page to try again.
+        </p>
+      }
+      @if (ev.earlierNotLoaded) {
+        <p
+          class="evidence-problem"
+          role="status"
+          i18n="
+            When the values of an earlier period could not be
+            read@@evidence.reading.earlierNotLoaded"
+        >
+          Whether the pattern held at an earlier period could not be checked: the earlier values
+          could not be loaded. Reload the page to try again.
+        </p>
+      }
+      @if (ev.versionProblem) {
+        <p class="evidence-problem">{{ ev.versionProblem }}</p>
       }
       <lx-evidence-ladder
         [evidence]="ev.evidence"

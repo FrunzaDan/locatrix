@@ -27,6 +27,13 @@ public sealed class IssueLog
 
     public void Error(string code, string message, string? context = null) =>
         _issues.Add(new BuildIssue(IssueSeverity.Error, code, message, context));
+
+    /// <summary>Adds issues found earlier (while a result now read from a cache was made), as they were found.</summary>
+    public void Replay(IEnumerable<BuildIssue> found)
+    {
+        ArgumentNullException.ThrowIfNull(found);
+        _issues.AddRange(found);
+    }
 }
 
 /// <summary>Everything a dataset builder needs. Builders never write files themselves.</summary>

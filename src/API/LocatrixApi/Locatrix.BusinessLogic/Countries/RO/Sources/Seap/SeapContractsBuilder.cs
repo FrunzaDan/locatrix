@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -18,8 +17,9 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Seap;
 /// contracts, of the town hall, of the institutions it funds and both together; county councils (with the institutions
 /// they fund) as a county indicator. Direct purchases (separate files) are not included. A year is published once the
 /// four quarterly files of its package are read; contracts dated earlier than the first package's year are reported.
+/// The files are counted and placed once and the sums kept in the disk cache (<see cref="SeapContractReduction"/>).
 /// </summary>
-public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
+public sealed class SeapContractsBuilder(IComputeCache? cache = null) : IDatasetBuilder, IRomaniaSpecific
 {
     public const int FirstYear = 2022;
 
@@ -89,13 +89,12 @@ public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
         ArgumentNullException.ThrowIfNull(context);
         var localities = await UatLocalities.LoadAsync(context.Raw, context.Geography, ct);
         var directory = await MfPublicEntities.LoadAsync(context, localities, ct);
-        var totals = new SeapContractTotals(directory);
         var ckan = new CkanClient(context.Raw, "data-gov-ro", "https://data.gov.ro");
         var urls = new List<string> { directory.Url };
         var retrieved = directory.File?.RetrievedAt ?? DateTimeOffset.MinValue;
         var complete = new List<int>();
         string? updated = null;
-        var fileIndex = 0;
+        var inputs = new List<SeapContractFile>();
         for (var year = FirstYear; year <= DateTime.UtcNow.Year; year++)
         {
             CkanPackage package;
@@ -114,15 +113,10 @@ public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
             var files = SeapContractsReader.ContractFiles(package);
             foreach (var (quarter, resource) in files)
             {
-                var clock = Stopwatch.StartNew();
                 var file = await context.Raw.GetAsync(SourceRegistry.SeapContracts.Id, resource.Url, ct);
                 urls.Add(resource.Url);
                 retrieved = file.RetrievedAt > retrieved ? file.RetrievedAt : retrieved;
-                var rows = ReadFile(file, out var order, context.Issues, $"{year} T{quarter}");
-                totals.AddFile(fileIndex++, rows, order);
-                context.RowsRead += rows.Count;
-                context.Issues.Info("seap.file", string.Create(CultureInfo.InvariantCulture,
-                    $"{year} T{quarter}: {rows.Count:N0} contract rows ({SeapContractsReader.Sniff(file.Path)}, {new FileInfo(file.Path).Length / 1e6:0.0} MB, read in {clock.Elapsed.TotalSeconds:0.0} s)."), resource.Url);
+                inputs.Add(new SeapContractFile($"{year} T{quarter}", file));
             }
 
             var quarters = files.Select(f => f.Quarter).ToHashSet();
@@ -136,6 +130,9 @@ public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
                     $"achizitii-publice-{year} has contracts files for quarters {string.Join(", ", quarters.Order())} only; the year {year} is published once all four are out.", year.ToString(CultureInfo.InvariantCulture));
             }
         }
+
+        var totals = SeapContractReduction.Load(cache, DatasetId, inputs, directory, context.Issues);
+        context.RowsRead += totals.Rows;
 
         // A year is published only when its own package and every earlier one are complete (late notices land in later files).
         var years = complete.Where(y => y >= FirstYear).ToList();
@@ -157,45 +154,6 @@ public sealed class SeapContractsBuilder : IDatasetBuilder, IRomaniaSpecific
                 "Money, neither better nor worse; per inhabitant from the browser view (small communes vary a lot from year to year).",
             ]);
         return new DatasetBuildOutput(draft, observations);
-    }
-
-    /// <summary>
-    /// Reads every contract row of a file (all sheets; header rows found by name, repeated ones skipped) and the order of
-    /// its slash dates. A file without a recognisable header fails the step (its layout changed).
-    /// </summary>
-    public static List<SeapContractRow> ReadFile(RawFile file, out SeapContractsReader.SlashOrder order, IssueLog issues, string label)
-    {
-        ArgumentNullException.ThrowIfNull(file);
-        ArgumentNullException.ThrowIfNull(issues);
-        var rows = new List<SeapContractRow>();
-        SeapColumns? cols = null;
-        foreach (var cells in SeapContractsReader.StreamRows(file.Path))
-        {
-            if (SeapContractsReader.FindColumns(cells) is { } header)
-            {
-                cols = header;
-                continue;
-            }
-
-            if (cols is not null && SeapContractsReader.ReadRow(cols, cells) is { } row && row.Cui.Length > 0)
-            {
-                rows.Add(row);
-            }
-        }
-
-        if (cols is null)
-        {
-            throw new InvalidDataException($"SEAP contracts {label}: no header row naming the authority's CUI, the award notice, the contract number, date and value; the layout changed.");
-        }
-
-        var found = SeapContractsReader.OrderOf(rows.Select(r => r.DateText));
-        if (found is null)
-        {
-            issues.Warning(IssueCodes.ValueInvalid, $"SEAP contracts {label}: some dates read day first and others month first; read month first.", file.Url);
-        }
-
-        order = found ?? SeapContractsReader.SlashOrder.MonthFirst;
-        return rows;
     }
 
     private static IndicatorDefinition Money(string id, string name, string description, IReadOnlyList<string>? derived = null) =>

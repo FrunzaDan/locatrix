@@ -47,7 +47,7 @@ public sealed class OsmCountBuilder(OsmPoiSource source, OsmCountSpec spec) : ID
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
-        var snapshot = await source.LoadAsync(context.Raw, context.Geography, ct);
+        var snapshot = await source.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
         var period = snapshot.Header.ReplicationTimestamp!.Value.Year.ToString(CultureInfo.InvariantCulture);
         var observations = new List<Observation>();
         var items = new List<ItemEntry>();

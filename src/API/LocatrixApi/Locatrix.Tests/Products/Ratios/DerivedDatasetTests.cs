@@ -204,10 +204,11 @@ public class DerivedDatasetTests
     [Fact]
     public void Reads_published_observations_and_rejects_another_column_layout()
     {
-        using var doc = JsonDocument.Parse("""{"columns":["indicator","geo","period","value"],"rows":[["population","RO","2024",19.5]]}""");
-        Assert.Equal(new Observation("population", "RO", "2024", 19.5), Assert.Single(ArtifactPublisher.ParseObservations(doc.RootElement)));
+        var read = new List<Observation>();
+        ObservationDecoder.ReadObservations("""{"schemaVersion":4,"columns":["indicator","geo","period","value"],"rows":[["population","RO","2024",19.5]]}"""u8.ToArray(), "x.json", read);
+        Assert.Equal(new Observation("population", "RO", "2024", 19.5), Assert.Single(read));
 
-        using var other = JsonDocument.Parse("""{"columns":["geo","indicator","period","value"],"rows":[]}""");
-        Assert.Throws<InvalidDataException>(() => ArtifactPublisher.ParseObservations(other.RootElement));
+        Assert.Throws<InvalidDataException>(() => ObservationDecoder.ReadObservations(
+            """{"schemaVersion":4,"columns":["geo","indicator","period","value"],"rows":[]}"""u8.ToArray(), "x.json", read));
     }
 }

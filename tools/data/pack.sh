@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Pack src/UI/public/data into locatrix-data-<version>.tar.gz plus a pointer data-bundle.json (ADR-0039).
+# Pack src/UI/public/data into locatrix-data-<version>.tar.zst plus a pointer data-bundle.json (ADR-0039).
 # Usage: tools/data/pack.sh [--out <dir>] [--source <data dir>]
 # The archive is reproducible: entries sorted by name, uid/gid 0 and no owner names, every mtime fixed to the
-# report's generatedAt, no macOS resource forks, gzip header without a name or time.
+# report's generatedAt, no macOS resource forks; the same zstd release gives the same bytes. The 128 MB window
+# (--long=27) finds the values a place file repeats from its dataset files: about a third smaller than gzip -9.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -20,6 +21,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+command -v zstd >/dev/null 2>&1 || { echo "pack.sh: needs zstd (brew install zstd)" >&2; exit 1; }
 [[ -f "$source_dir/build-report.json" && -f "$source_dir/catalog.json" ]] || {
   echo "pack.sh: $source_dir has no build-report.json / catalog.json" >&2; exit 1; }
 mkdir -p "$out"
@@ -47,7 +49,7 @@ epoch_src="${generated_at%%.*}"; epoch_src="${epoch_src%%+*}"; epoch_src="${epoc
 version="$(echo "$epoch_src" | tr ':' '-')Z"
 mtime="$(echo "$epoch_src" | sed 's/T/ /')"
 
-archive_name="locatrix-data-$version.tar.gz"
+archive_name="locatrix-data-$version.tar.zst"
 archive="$out/$archive_name"
 work="$(mktemp -d "$out/.pack.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -64,7 +66,7 @@ fi
 epoch="$(TZ=UTC date -j -f '%Y-%m-%d %H:%M:%S' "$mtime" +%s)"
 { echo '#mtree'; echo "/set type=file uid=0 gid=0 mode=644 time=$epoch.0"; sed 's|^|./|' "$work/list.txt"; } > "$work/spec.mtree"
 (cd "$source_dir" && COPYFILE_DISABLE=1 tar --format ustar --uname '' --gname '' -cf - "@$work/spec.mtree") \
-  | gzip -9 -n > "$work/$archive_name"
+  | zstd -10 --long=27 -T4 --quiet -o "$work/$archive_name"
 
 mv "$work/$archive_name" "$archive"
 sha="$(shasum -a 256 "$archive" | awk '{print $1}')"

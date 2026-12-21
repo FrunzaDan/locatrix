@@ -8,7 +8,7 @@
  * a trip running after midnight. The clock can tick every frame, so a feed is prepared once when it loads (each trip's
  * span, and an index of the trips under way in each quarter of an hour); a tick only looks up the quarter it is in.
  */
-import type { TransitFeedArtifact, TransitService } from '../../../interfaces/transit';
+import type { TransitFeed, TransitService } from '../../../interfaces/transit';
 import { addDays, DAY_SECONDS, weekdayIndex } from '../timetable/timetable-clock';
 
 /** The width of a slot of the index of trips under way, in seconds. */
@@ -16,7 +16,7 @@ export const SLOT_SECONDS = 900;
 
 /** A feed made ready for ticks: its trips' spans and the trips under way in each slot. */
 export interface PreparedFeed {
-  readonly feed: TransitFeedArtifact;
+  readonly feed: TransitFeed;
   /** First and last scheduled time of each trip (a trip with fewer than two stops never runs: start > end). */
   readonly starts: Float64Array;
   readonly ends: Float64Array;
@@ -40,20 +40,20 @@ export function serviceRuns(service: TransitService, date: string): boolean {
 }
 
 /** Indexes a feed's trips by the slots of time they are under way in (once, when the feed loads). */
-export function prepareFeed(feed: TransitFeedArtifact): PreparedFeed {
+export function prepareFeed(feed: TransitFeed): PreparedFeed {
   const n = feed.trips.length;
   const starts = new Float64Array(n);
   const ends = new Float64Array(n);
   let lastSlot = -1;
   for (let i = 0; i < n; i++) {
-    const times = feed.trips[i].times;
-    if (times.length < 2) {
+    const { start, offsets } = feed.trips[i];
+    if (offsets.length < 2) {
       starts[i] = 1;
       ends[i] = 0;
       continue;
     }
-    starts[i] = times[0];
-    ends[i] = times[times.length - 1];
+    starts[i] = start;
+    ends[i] = start + offsets[offsets.length - 1];
     lastSlot = Math.max(lastSlot, Math.floor(ends[i] / SLOT_SECONDS));
   }
   const slots = lastSlot + 1;
@@ -163,13 +163,13 @@ function collect(
  * next one, on the straight line, at the share of the scheduled time spent. Null outside its span.
  */
 export function tripPosition(
-  feed: TransitFeedArtifact,
+  feed: TransitFeed,
   trip: number,
   time: number,
 ): Pick<RunningTrip, 'from' | 'to' | 'fraction' | 'longitude' | 'latitude'> | null {
-  const { times, stops } = feed.trips[trip];
-  const last = times.length - 1;
-  if (last < 1 || time < times[0] || time > times[last]) {
+  const { start, offsets, stops } = feed.trips[trip];
+  const last = offsets.length - 1;
+  if (last < 1 || time < start || time > start + offsets[last]) {
     return null;
   }
   // The last stop whose time is not after `time`.
@@ -177,7 +177,7 @@ export function tripPosition(
   let hi = last;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (times[mid] <= time) {
+    if (start + offsets[mid] <= time) {
       lo = mid;
     } else {
       hi = mid - 1;
@@ -187,14 +187,15 @@ export function tripPosition(
   if (!a) {
     return null;
   }
-  if (times[lo] === time || lo === last) {
+  const left = start + offsets[lo];
+  if (left === time || lo === last) {
     return { from: lo, to: lo, fraction: 0, longitude: a.longitude, latitude: a.latitude };
   }
   const b = feed.stops[stops[lo + 1]];
   if (!b) {
     return null;
   }
-  const fraction = (time - times[lo]) / (times[lo + 1] - times[lo]);
+  const fraction = (time - left) / (start + offsets[lo + 1] - left);
   return {
     from: lo,
     to: lo + 1,

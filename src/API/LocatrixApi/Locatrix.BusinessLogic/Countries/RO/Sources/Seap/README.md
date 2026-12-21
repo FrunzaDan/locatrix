@@ -22,6 +22,17 @@ contracted (ADR-0046). Authorities are placed by CUI through the finance ministr
   placed).
 - MF's list is today's: placement uses today's seats for every year.
 
+## Disk cache (`SeapContractReduction`, ADR-0071)
+
+- One entry for all files (`data/raw/_computed/ro-seap-contracts`): sums per place and year, no contract, except the
+  build report's lines for contracts of 5 bn lei or more. Not one entry per file: a contract is counted once across
+  files, which needs every contract's identity. So a new quarterly file reads all files again.
+- The key holds the place of every authority of the MF list: matching runs in every build, and a new
+  monthly list with any change of place reads the files again. Sums per authority would avoid that, but 2022 values have bani and a sum
+  of doubles depends on the order, so published digits would change.
+- Anything that may change the sums or issues: bump `SeapContractReduction.AnalysisVersion` and pin the new hash in
+  `SeapContractReductionTests`.
+
 ## Adding to it
 
 A new header layout: a case in `SeapContractsReader`.

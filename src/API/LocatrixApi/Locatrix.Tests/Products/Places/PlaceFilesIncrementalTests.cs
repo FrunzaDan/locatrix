@@ -140,7 +140,7 @@ public class PlaceFilesIncrementalTests
         var world = PlaceWorld.Create();
         world.Build(Day1);
         var factory = new GeometryFactory();
-        world.Store.Files["geo/XX/boundaries-nuts3.geojson"] = BoundaryGeoJson.Write(
+        world.Store.Files["geo/XX/boundaries-nuts3.geojson"] = PlaceWorld.Boundaries(
             [(world.Geography.Matcher.ById("XX1")!, factory.ToGeometry(new Envelope(0, 1, 0, 1))),
              (world.Geography.Matcher.ById("XX2")!, factory.ToGeometry(new Envelope(3, 4, 0, 1)))]);
         world.Publish(PlaceWorld.Waits(bump: 10));
@@ -225,7 +225,6 @@ public class PlaceFilesIncrementalTests
         var file = PreviousPlaceFile.Read(bytes, new HashSet<string> { "xx-pharmacies" })!;
 
         var entry = Assert.Single(file.Entries).Value;
-        Assert.Equal(["per_10k"], entry.IndicatorIds);
         Assert.Equal(world.Datasets.Single(d => d.Id == "xx-pharmacies").Version, entry.Version);
         var text = System.Text.Encoding.UTF8.GetString(bytes);
         Assert.Contains(System.Text.Encoding.UTF8.GetString(entry.Bytes), text, StringComparison.Ordinal);

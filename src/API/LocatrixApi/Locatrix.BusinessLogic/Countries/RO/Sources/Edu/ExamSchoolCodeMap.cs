@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 
@@ -17,23 +18,28 @@ public sealed record ExamSchoolCodeMap(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Links)
 {
     /// <summary>Numbers none of whose candidates is in the linked file.</summary>
+    [JsonIgnore]
     public IReadOnlyList<string> Unlinked =>
         [.. Candidates.Keys.Where(k => !Links.ContainsKey(k)).OrderByDescending(k => Candidates[k]).ThenBy(k => k, StringComparer.Ordinal)];
 
     /// <summary>Numbers whose candidates have more than one SIIIR code in the linked file.</summary>
+    [JsonIgnore]
     public IReadOnlyList<string> Ambiguous =>
         [.. Links.Where(l => l.Value.Count > 1).Select(l => l.Key).Order(StringComparer.Ordinal)];
 
     /// <summary>SIIIR codes reached from more than one number, with those numbers.</summary>
+    [JsonIgnore]
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Shared =>
         Links.SelectMany(l => l.Value.Keys.Select(siiir => (Siiir: siiir, Number: l.Key)))
             .GroupBy(p => p.Siiir, StringComparer.Ordinal)
             .Where(g => g.Count() > 1)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(p => p.Number).Order(StringComparer.Ordinal)], StringComparer.Ordinal);
 
+    [JsonIgnore]
     public bool IsOneToOne => Candidates.Count > 0 && Unlinked.Count == 0 && Ambiguous.Count == 0 && Shared.Count == 0;
 
     /// <summary>Internal number → SIIIR code for the numbers that map one-to-one (all of them when <see cref="IsOneToOne"/>).</summary>
+    [JsonIgnore]
     public IReadOnlyDictionary<string, string> OneToOne
     {
         get

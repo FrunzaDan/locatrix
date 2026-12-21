@@ -2,7 +2,7 @@ import { Provider } from '@angular/core';
 import { map, Observable, of, throwError } from 'rxjs';
 import { AppConfig, APP_CONFIG } from '../core/config/app-config.constants';
 import { LocatrixDataSource } from '../core/data/data-source.service';
-import { BuildReport, BuildStepIssues } from '../interfaces/build-report';
+import { BuildFreshness, BuildReport, BuildStepIssues } from '../interfaces/build-report';
 import {
   Catalog,
   CatalogDetails,
@@ -23,16 +23,17 @@ import {
   GeographyArtifact,
 } from '../interfaces/geography';
 import { ObservationsArtifact } from '../interfaces/observations';
-import { PlaceArtifact } from '../interfaces/place';
+import { PlaceArtifact, WholePlace } from '../interfaces/place';
 import { RepresentationArtifact } from '../interfaces/representation';
 import { TEST_REPRESENTATION } from './test-representation';
 import { TimetableArtifact } from '../interfaces/timetable';
 import { TEST_TIMETABLE } from './test-timetable';
-import { TransitFeedArtifact, TransitIndexArtifact } from '../interfaces/transit';
+import { TransitFeed, TransitIndexArtifact } from '../interfaces/transit';
 import { TEST_TRANSIT_FEED, TEST_TRANSIT_INDEX } from './test-transit';
 import { SearchIndexArtifact } from '../interfaces/search-index';
 import { TEST_SEARCH_INDEX } from './test-search-index';
-import { testPlaceFile } from './place-fixture';
+import { testPlaceContents, testPlaceFile } from './place-fixture';
+import { wholePlace } from '../core/data/place-parts';
 
 /** Test-only configuration for a fictional country, so tests never depend on the published Romanian data. */
 export const TEST_CONFIG: AppConfig = {
@@ -44,7 +45,7 @@ export const TEST_CONFIG: AppConfig = {
 
 /** Test-only content of the fictional country (`content/XX.json`, ADR-0063), English texts only. */
 export const TEST_CONTENT: CountryContentArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20260101-abcdef12',
   countryCode: 'XX',
   levelPlurals: { nuts3: { en: 'Regions' } },
@@ -74,7 +75,7 @@ export const TEST_CONTENT: CountryContentArtifact = {
 
 /** Test-only example questions of the fictional country in English (`content/XX.examples.en.json`, ADR-0065). */
 export const TEST_EXAMPLES: ContentExamplesArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20260101-abcdef12',
   countryCode: 'XX',
   language: 'en',
@@ -176,7 +177,7 @@ export function contract3Catalog(
 ): Catalog {
   return {
     ...catalog,
-    schemaVersion: 3,
+    schemaVersion: 5,
     // No content file: `content` absent.
     countries: catalog.countries.map((country) => ({ ...country, content: undefined, featured })),
   };
@@ -184,7 +185,7 @@ export function contract3Catalog(
 
 export function testCatalog(datasets: DatasetInfo[] = [testDataset()]): Catalog {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     generatedAt: '2026-01-01T00:00:00Z',
     countries: [
       {
@@ -333,7 +334,7 @@ export const TEST_OVERLAY_FEATURES: OverlayCollection = {
 
 /** A small changelog of the test catalog: the dataset got a new version, the overlay was added (seeded). */
 export const TEST_CHANGELOG: Changelog = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   entries: [
     {
       date: '2026-01-01',
@@ -401,9 +402,9 @@ export class FakeDataSource extends LocatrixDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
-        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX', codes: [] },
-        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX' },
+        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX' },
       ],
     });
   }
@@ -437,6 +438,10 @@ export class FakeDataSource extends LocatrixDataSource {
       : throwError(() => new Error(`No place file ${countryCode}/${level}/${placeId}`));
   }
 
+  override wholePlace(file: PlaceArtifact): Observable<WholePlace> {
+    return of(wholePlace(file, testPlaceContents()));
+  }
+
   overlay(overlayId: string): Observable<OverlayCollection> {
     return this.catalogValue?.overlays?.some((o) => o.id === overlayId)
       ? of(TEST_OVERLAY_FEATURES)
@@ -454,6 +459,13 @@ export class FakeDataSource extends LocatrixDataSource {
     return of(this.reportValue);
   }
 
+  /** When the steps' sources were last checked: never, unless a test sets it. */
+  freshnessValue: BuildFreshness = { schemaVersion: 5, checkedAt: {} };
+
+  freshness(): Observable<BuildFreshness> {
+    return of(this.freshnessValue);
+  }
+
   buildStepIssues(url: string): Observable<BuildStepIssues> {
     this.stepIssuesAsked.push(url);
     const file = this.stepIssuesValue[url];
@@ -465,7 +477,7 @@ export class FakeDataSource extends LocatrixDataSource {
   }
 
   override checks(): Observable<ChecksArtifact> {
-    return of({ schemaVersion: 4, generatedAt: '2026-01-01T00:00:00Z', findings: [] });
+    return of({ schemaVersion: 5, generatedAt: '2026-01-01T00:00:00Z', findings: [] });
   }
 
   override representation(countryCode: string): Observable<RepresentationArtifact> {
@@ -486,7 +498,7 @@ export class FakeDataSource extends LocatrixDataSource {
       : throwError(() => new Error(`No city transit for ${countryCode}`));
   }
 
-  override transitFeed(path: string): Observable<TransitFeedArtifact> {
+  override transitFeed(path: string): Observable<TransitFeed> {
     return path === TEST_TRANSIT_INDEX.feeds[0].path
       ? of(TEST_TRANSIT_FEED)
       : throwError(() => new Error(`No city transit file ${path}`));

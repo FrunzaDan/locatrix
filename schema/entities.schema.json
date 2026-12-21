@@ -93,32 +93,18 @@
       ],
       "additionalProperties": false
     },
-    "GeoCode": {
-      "description": "One code of a place in a named scheme (ADR-0063): `{\"scheme\": \"nuts\", \"value\": \"RO121\"}`. A place's codes are listed in the order its country pack declares the schemes (`ICountryPack.CodeSchemes`), only the schemes it has a value in, each once.",
-      "type": "object",
-      "properties": {
-        "scheme": {
-          "description": "The code's scheme: the country's own local register (declared by its pack) or a shared one of GeoCodeSchemes.",
-          "$ref": "#/$defs/GeoCodeScheme"
-        },
-        "value": {
-          "description": "The code, as the register writes it.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "scheme",
-        "value"
-      ],
-      "additionalProperties": false
+    "GeoLevel": {
+      "enum": [
+        "country",
+        "nuts1",
+        "nuts2",
+        "nuts3",
+        "lau",
+        "locality"
+      ]
     },
-    "GeoCodeScheme": {
-      "description": "A code scheme id, lower case words joined by hyphens: a shared one (`nuts`, `lau`, `county-code`, `ocha-pcode`) or the country's local register, declared by its pack (ADR-0063).",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
-    },
-    "GeoEntity": {
-      "description": "A geographic entity with a canonical id (see ADR-0003): ISO code for countries, NUTS code for NUTS levels, \"<CC>_<national code>\" for LAU.",
+    "GeoPlace": {
+      "description": "A place as `entities.json` publishes it: a GeoEntity without its codes, which are in the country's `codes.json` (GeoCodesArtifact, contract 5), because every page loads the places and none shows the codes.",
       "type": "object",
       "properties": {
         "id": {
@@ -136,12 +122,6 @@
         "parentId": {
           "type": "string"
         },
-        "codes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/GeoCode"
-          }
-        },
         "kind": {
           "type": "string"
         },
@@ -149,14 +129,14 @@
           "type": "boolean"
         },
         "formerIds": {
-          "description": "Ids this place was published under before (ADR-0023), so links that name them still open it; null when none. A former id is never the id of another entity.",
+          "description": "As GeoEntity.FormerIds.",
           "type": "array",
           "items": {
             "type": "string"
           }
         },
         "memberOf": {
-          "description": "Ids of coarser places that wholly contain this one besides ParentId (a county: its NUTS 2 region); null when none. Set by the country's geography code, so apps never derive it from ids.",
+          "description": "As GeoEntity.MemberOf.",
           "type": "array",
           "items": {
             "type": "string"
@@ -167,20 +147,9 @@
         "id",
         "countryCode",
         "level",
-        "name",
-        "codes"
+        "name"
       ],
       "additionalProperties": false
-    },
-    "GeoLevel": {
-      "enum": [
-        "country",
-        "nuts1",
-        "nuts2",
-        "nuts3",
-        "lau",
-        "locality"
-      ]
     },
     "GeographyArtifact": {
       "description": "Published geography reference artifact (geo/<CC>/entities.json). Its credits come after the ids and before the entities, in the shape of the other published files (ADR-0025, 2026-12-04 amendments).",
@@ -232,7 +201,7 @@
           "description": "The places, coarse levels first.",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/GeoEntity"
+            "$ref": "#/$defs/GeoPlace"
           }
         }
       },
@@ -296,9 +265,9 @@
       "additionalProperties": false
     },
     "SchemaVersion": {
-      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 5. Readers refuse a version they do not know.",
       "type": "integer",
-      "const": 4
+      "const": 5
     }
   }
 }

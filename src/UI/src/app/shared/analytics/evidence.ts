@@ -77,7 +77,8 @@ export type EvidenceCheckId =
  * - `definition`: `reason` (`same-dataset`, `same-family`, `shared-input`).
  * - `register`: `ratio` (the threshold), `count`, `rho`, `rhoWithout`, `shift`.
  * - `earlier`: `period` (one, or "x/y" when the sides' periods differ), `rho` (earlier), `n`, `rhoNow`, `verdict`
- *   (`held`, `weaker`, `stronger`, `flipped`), `periods` (how many earlier periods were compared).
+ *   (`held`, `weaker`, `stronger`, `flipped`), `periods` (how many earlier periods were compared); `na` with `reason`
+ *   `not-loaded` when the values exist but could not be read.
  * - `coverage`: `n`, `levelPlaces`, `share`, `presentPopulation`, `missingPopulation` (median populations).
  * - `zeros`: `zerosX`, `zerosY`, `oneValueX`, `oneValueY` (shares 0–1).
  */
@@ -99,7 +100,8 @@ export interface EvidenceCheck {
  * - `explained`: it vanishes or flips under a control (`gradeControl` names which).
  * - `partly`: it survives, but weakens under a control, holds in too few parents, moves without its most influential
  *   place or without the places whose register population is far above the residents, is partly a shared
- *   denominator, rests on a side that mostly holds one value, or no control could be tested.
+ *   denominator, rests on a side that mostly holds one value, no control could be tested, or the values of an earlier
+ *   period exist but could not be read.
  * - `robust`: the interval excludes 0, it holds every applicable control (at least one), within most parents and
  *   without its most influential place, and is not true by definition or a shared-denominator effect.
  */
@@ -126,6 +128,7 @@ export type EvidenceGradeReason =
   | 'denominator-part'
   | 'mostly-one-value'
   | 'no-control'
+  | 'earlier-not-loaded'
   | 'all-hold';
 
 /** One place of the pattern. */
@@ -166,6 +169,8 @@ export interface EvidenceInput {
     readonly rho: number;
     readonly n: number;
   }[];
+  /** The pair has values at earlier periods, but they could not be read: the `earlier` check is `na` and says so. */
+  readonly earlierNotLoaded?: boolean;
   /** Either side is sensitive: the checks name no place (ADR-0048). */
   readonly sensitive?: boolean;
   /** The axes are drawn on a log scale: r (and the `linear` check) is computed on log10 of the values, as plotted. */
@@ -249,7 +254,7 @@ export function weighEvidence(input: EvidenceInput, options: EvidenceOptions = {
     ),
     skip.has('definition') ? check('definition', 'na') : definitionCheck(input.definition),
     run('register', () => registerCheck(points, rho!, input.perInhabitant)),
-    run('earlier', () => earlierCheck(rho!, input.earlier)),
+    run('earlier', () => earlierCheck(rho!, input.earlier, input.earlierNotLoaded)),
     skip.has('coverage') ? check('coverage', 'na') : coverageCheck(input, points),
     skip.has('zeros') ? check('zeros', 'na') : zerosCheck(points),
   ];

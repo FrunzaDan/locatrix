@@ -11,6 +11,8 @@ using Locatrix.Cli.Schema;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Products.Links;
 using Locatrix.Tests.Schema;
 
@@ -23,11 +25,10 @@ namespace Locatrix.Tests.Products.GapsSeries;
 /// an unreadable one is a warning; the index names each file's dataset version and hash; an unchanged rerun rewrites
 /// nothing; the files match their schemas.
 /// </summary>
-public class GapsSeriesStepTests
+public partial class GapsSeriesStepTests
 {
     private const int Uats = 12;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-    private static readonly string[] OneFileColumns = ["indicator", "geo", "period", "value"];
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 14, 0, 0, 0, TimeSpan.Zero);
 
     private static string Uat(int p) => $"XF_{p:00}";
@@ -181,14 +182,7 @@ public class GapsSeriesStepTests
         }, new() { ["rate"] = new() { [GeoLevels.Lau] = ["2023", "2024", "2025"] } }) with
         { Flags = flags };
         var oneFile = IndicatorPairsTests.Dataset("onefile", Indicator("rate")) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF" };
-        store.Files[oneFile.ObservationsPath] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            schemaVersion = 4,
-            datasetId = "onefile",
-            version = "v1",
-            columns = OneFileColumns,
-            rows = all.Select(p => new object[] { "rate", Uat(p), "2024", p * 1.0 }),
-        });
+        store.Files[oneFile.ObservationsPath] = ObservationFiles.Whole("onefile", "v1", all.Select(p => new Observation("rate", Uat(p), "2024", p)));
         var broken = IndicatorPairsTests.Dataset("broken", Indicator("rate")) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF" };
         return (store, step, [yearly, oneFile, broken]);
     }
@@ -202,12 +196,13 @@ public class GapsSeriesStepTests
         string[] columns = ["indicator", "geo", "period", "value", "flag"];
         foreach (var (year, rows) in years)
         {
-            store.Files[$"datasets/{id}/years/{year}.json"] = JsonSerializer.SerializeToUtf8Bytes(new { schemaVersion = 4, datasetId = id, year, columns, rows });
+            store.Files[$"datasets/{id}/years/{year}.json"] = ObservationFiles.Year(id, year,
+                rows.Select(r => new Observation((string)r[0], (string)r[1], (string)r[2], (double)r[3], r.Length > 4 ? (string?)r[4] : null)));
         }
 
         store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new
         {
-            schemaVersion = 4,
+            schemaVersion = 5,
             datasetId = id,
             version = "20261214-0a1b2c3d",
             columns,
@@ -267,12 +262,27 @@ public class GapsSeriesStepTests
 
         public List<string> Writes { get; } = [];
 
+        /// <summary>Every file read, from any thread.</summary>
+        public System.Collections.Concurrent.ConcurrentQueue<string> Reads { get; } = [];
+
+        /// <summary>A write of this path throws, as a run killed there.</summary>
+        public string? KilledAt { get; set; }
+
         public bool Exists(string relativePath) => Files.ContainsKey(relativePath);
 
-        public byte[]? Read(string relativePath) => Files.GetValueOrDefault(relativePath);
+        public byte[]? Read(string relativePath)
+        {
+            Reads.Enqueue(relativePath);
+            return Files.GetValueOrDefault(relativePath);
+        }
 
         public void Write(string relativePath, byte[] bytes)
         {
+            if (relativePath == KilledAt)
+            {
+                throw new IOException("killed");
+            }
+
             Files[relativePath] = bytes;
             Writes.Add(relativePath);
         }

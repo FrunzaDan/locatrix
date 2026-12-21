@@ -25,7 +25,7 @@ const STEP: BuildStepResult = {
 };
 const REPORT: BuildReport = { generatedAt: BUILT, steps: [STEP] };
 const FILE: BuildStepIssues = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   id: 'xx-big',
   generatedAt: BUILT,
   issues: [

@@ -9,39 +9,28 @@ namespace Locatrix.Domain.Catalog;
 public static class ContractVersion
 {
     /// <summary>
-    /// 4 since ADR-0063: <c>schemaVersion</c> on every file, place codes as <c>codes: [{scheme, value}]</c>. 3 was the
-    /// catalog's version before (ADR-0044 amendment); the other kinds had none (observations, places, entities,
-    /// boundaries, overlays, the build report) or their own 1 (checks, links, changelog, representation, timetables,
-    /// build inputs).
+    /// 5 since 2026-12-21: observations as one series per indicator and period instead of rows, transit trips as patterns
+    /// and profiles, the parts place files share in files of their own. 4 was the first with <c>schemaVersion</c> on
+    /// every file (ADR-0063).
     /// </summary>
-    public const int Current = 4;
+    public const int Current = 5;
 
-    /// <summary>The version the catalog's files (core, details, texts, descriptions) carried before, still read for one release.</summary>
-    public const int Previous = 3;
+    /// <summary>The version before, still read for one release: a dataset or feed kept from the last build can be of it.</summary>
+    public const int Previous = 4;
 
-    /// <summary>
-    /// The version the kinds with a number of their own carried before (checks, links, changelog, representation,
-    /// timetables, build inputs), still read for one release. The other kinds had none.
-    /// </summary>
-    public const int PreviousOwn = 1;
-
-    /// <summary>
-    /// Whether a reader of this release reads a file that says <paramref name="found"/> (null: no <c>schemaVersion</c>):
-    /// the current version, or the one the kind's files had before (<paramref name="previous"/>, null when they had none).
-    /// </summary>
-    public static bool IsReadable(int? found, int? previous) => found == Current || found == previous;
+    /// <summary>Whether a reader of this release reads a file that says <paramref name="found"/> (null: no <c>schemaVersion</c>).</summary>
+    public static bool IsReadable(int? found) => found is Current or Previous;
 
     /// <summary>
     /// Throws <see cref="InvalidDataException"/> naming <paramref name="file"/> when <see cref="IsReadable"/> is false: a
     /// file of another contract is never read as this one.
     /// </summary>
-    public static void Check(int? found, int? previous, string file)
+    public static void Check(int? found, string file)
     {
-        if (!IsReadable(found, previous))
+        if (!IsReadable(found))
         {
             var said = found is { } v ? $"schema version {v}" : "no schema version";
-            throw new InvalidDataException(
-                $"{file} has {said}; this build reads version {Current}{(previous is { } p ? $" and {p}" : " and files without one")} (ADR-0063).");
+            throw new InvalidDataException($"{file} has {said}; this build reads versions {Previous} and {Current} (ADR-0063).");
         }
     }
 }

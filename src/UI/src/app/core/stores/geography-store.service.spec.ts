@@ -7,7 +7,7 @@ import { GeographyArtifact } from '../../interfaces/geography';
 /** A country of one region holding two counties (linked through memberOf) and a place in each county. */
 class RegionData extends FakeDataSource {
   override geography(countryCode: string): Observable<GeographyArtifact> {
-    const base = { countryCode, codes: [] };
+    const base = { countryCode };
     return of({
       countryCode,
       edition: 'test',

@@ -54,8 +54,8 @@ public static class PublishedChangelog
                 throw new InvalidDataException($"{FileName} has no entries; fix it, or delete it to seed it again from the versions' dates.");
             }
 
-            // Version 1 (the contract before ADR-0063) has the same shape and is rewritten as the current one.
-            ContractVersion.Check(log.SchemaVersion, ContractVersion.PreviousOwn, FileName);
+            // The version before has the same shape and is rewritten as the current one.
+            ContractVersion.Check(log.SchemaVersion, FileName);
         }
 
         var updated = Update(log, previous, current, retired);

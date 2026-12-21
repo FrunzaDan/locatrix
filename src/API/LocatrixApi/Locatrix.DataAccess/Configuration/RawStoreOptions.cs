@@ -22,4 +22,13 @@ public sealed class RawStoreOptions
     /// from the start when the server ignores ranges (ADR-0049). The partial file stays for the next run after the last.
     /// </summary>
     public int DownloadAttempts { get; set; } = 3;
+
+    /// <summary>Attempts per GET when the server answers 408, 429 or 5xx or the connection fails (a post is sent once).</summary>
+    public int RequestAttempts { get; set; } = 5;
+
+    /// <summary>Wait before the second attempt of a request, doubled before each later one; a <c>Retry-After</c> replaces it.</summary>
+    public TimeSpan RetryDelay { get; set; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>A server whose <c>Retry-After</c> asks for longer than this is not asked again: the request fails.</summary>
+    public TimeSpan MaxRetryWait { get; set; } = TimeSpan.FromMinutes(2);
 }

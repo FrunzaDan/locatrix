@@ -23,7 +23,8 @@ public sealed record TransitFeedSource(string CountryCode, GtfsFeedSpec Feed);
 /// and <c>transit/&lt;CC&gt;/index.json</c>, which the catalog's country entry names (<see cref="CountryInfo.Transit"/>).
 /// No country is named here: the feeds and their countries come from the spec files. A feed whose calendar ended before
 /// the build date is left out with a warning (<c>gtfs.expired</c>), as the counts leave it out; a feed that cannot be
-/// read is an error and its previous file and index entry are kept. Unchanged content keeps its version; files the index
+/// read is an error and its previous file and index entry are kept (as they are: a file of the contract before is read
+/// by the web app and the stop index for one release, ADR-0063). Unchanged content keeps its version; files the index
 /// no longer lists are deleted. Each file's size is reported raw and gzipped; above <see cref="SplitGzipBytes"/> gzipped
 /// it is a warning.
 /// </summary>
@@ -55,6 +56,9 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
 
     /// <summary>Whether any feed is declared.</summary>
     public bool Active => feeds.Count > 0;
+
+    /// <summary>Checked by <c>build --changed</c>: the feeds' <c>Last-Modified</c>, as for the dataset that counts them.</summary>
+    public bool ChecksSources => true;
 
     /// <summary>Its own step, not a dependent of any dataset.</summary>
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
@@ -194,9 +198,11 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
     {
         ArgumentNullException.ThrowIfNull(feed);
         ArgumentNullException.ThrowIfNull(transit);
+        var packed = TransitTrips.Pack(transit.Trips);
         return new TransitFeedArtifact(
             TransitFeedArtifact.CurrentSchemaVersion, "", feed.Source.Id, name, feed.Source.Id, transit.TimeZone,
-            Iso(transit.From), Iso(transit.To), transit.Routes, transit.Stops, transit.Services, transit.Trips, Credits([feed.Source]));
+            Iso(transit.From), Iso(transit.To), transit.Routes, transit.Stops, transit.Services,
+            packed.Patterns, packed.Profiles, packed.Trips, Credits([feed.Source]));
     }
 
     /// <summary>A feed's entry in the index: its file, the extent of its stops, its calendar and counts, and its modes.</summary>
@@ -207,7 +213,7 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
         double[] bbox = artifact.Stops.Count == 0
             ? [0, 0, 0, 0]
             : [artifact.Stops.Min(s => s.Longitude), artifact.Stops.Min(s => s.Latitude), artifact.Stops.Max(s => s.Longitude), artifact.Stops.Max(s => s.Latitude)];
-        var modes = artifact.Trips.Select(t => artifact.Routes[t.Route].Mode).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var modes = artifact.Patterns.Select(p => artifact.Routes[p.Route].Mode).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         return new TransitFeedEntry(feed.Source.Id, name, feed.Source.Id, path, bbox, artifact.ValidFrom, artifact.ValidTo, artifact.Stops.Count, artifact.Trips.Count, modes);
     }
 

@@ -10,7 +10,8 @@ const RIVERS = 'ro-rivers';
 const card = (page: Page) => page.getByRole('complementary', { name: 'Map feature details' });
 const panel = (page: Page) => page.locator('.layers');
 
-test('a click on a point of a tiled layer opens its card with the source', async ({ page }) => {
+/** A click on one lonely fire of the latest year, which the file holds, opens its card; `tiles`: the file is refused. */
+async function pickFire(page: Page, tiles: boolean): Promise<void> {
   const fires = published.overlay(FIRES);
   expect(fires.tiles).toBeDefined();
   // The GeoJSON holds the latest year, the year the map shows by default; one point far from the others.
@@ -24,11 +25,14 @@ test('a click on a point of a tiled layer opens its card with the source', async
       }).length === 1,
   )!;
   const [x, y] = lonely.geometry.coordinates as unknown as [number, number];
-  const geojson: string[] = [];
+  const archive: string[] = [];
   page.on(
     'request',
-    (r) => r.url().endsWith(`/overlays/${FIRES}/features.geojson`) && geojson.push(r.url()),
+    (r) => r.url().endsWith(`/overlays/${FIRES}/tiles.pmtiles`) && archive.push(r.url()),
   );
+  if (tiles) {
+    await page.route(`**/overlays/${FIRES}/features.geojson`, (route) => route.abort());
+  }
 
   await page.goto(`gods-eye?layer=none&overlays=${FIRES}&view=${x},${y},10`);
   await mapReady(page);
@@ -46,9 +50,21 @@ test('a click on a point of a tiled layer opens its card with the source', async
   await expect(card(page)).toContainText(String(lonely.properties['municipality']));
   await expect(card(page)).toContainText(published.attribution(fires.sourceIds[0]));
   await expect.poll(() => param(page, 'feature')).toBe(`${FIRES}/${lonely.id}`);
-  // The card is built from the tile's properties: the layer's GeoJSON is never downloaded.
-  expect(geojson).toEqual([]);
+  expect(archive.length > 0).toBe(tiles);
   await audit(page);
+}
+
+test('a click on a point of a tiled layer opens its card with the source, from the file of its latest year', async ({
+  page,
+}) => {
+  await pickFire(page, false);
+});
+
+test("a click on a point drawn from tiles opens its card from the tile's properties", async ({
+  page,
+}) => {
+  // Without its file the latest year is drawn from the tiles, as every other year is.
+  await pickFire(page, true);
 });
 
 test('a feature= link to a tiled line opens its card once its tile is drawn', async ({ page }) => {
@@ -91,6 +107,8 @@ test('an otime= year the overlay does not cover is said, and the latest is shown
   await expect(
     page.getByText('“nothing:2020” is not an overlay shown one year at a time'),
   ).toBeVisible();
-  await expect(panel(page)).toContainText(`${last} of ${fires.period}`);
+  // The latest year is drawn from its file, so its features are counted.
+  const inLast = formatted(published.features(FIRES).length, 0);
+  await expect(panel(page)).toContainText(`${last} · ${inLast} in this year`);
   await audit(page);
 });

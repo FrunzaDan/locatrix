@@ -1,10 +1,12 @@
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import {
+  FiresDataSource,
   OneFeatureDataSource,
   OverlayDataSource,
   TiledOverlayDataSource,
 } from '../../testing/gods-eye-overlay-data';
+import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { openGodsEye } from '../../testing/gods-eye-page';
 
 // God's Eye table view (GodsEyeTable) and keyboard use.
@@ -145,6 +147,20 @@ describe("God's Eye keyboard and table view", () => {
     expect(table.textContent).toContain('drawn from map tiles');
     expect(table.querySelector('a[download="xx-areas.geojson"]')).not.toBeNull();
     expect(table.querySelector('lx-feature-table')).toBeNull();
+  });
+
+  it('lists the features of a tiled overlay for the year its file holds, and offers the download for another', async () => {
+    const { el, state, stable } = await openGodsEye(
+      '/gods-eye?overlays=xx-fires&table=1',
+      new FiresDataSource(),
+    );
+    expect(tablePanel(el)!.querySelector('lx-feature-table')?.textContent).toContain('Hilltop');
+    expect(tablePanel(el)!.textContent).not.toContain('drawn from map tiles');
+    state(GodsEyeOverlays).setOverlayYear('xx-fires', '2024');
+    await stable();
+    expect(tablePanel(el)!.querySelector('lx-feature-table')).toBeNull();
+    expect(tablePanel(el)!.textContent).toContain('drawn from map tiles');
+    expect(tablePanel(el)!.textContent).toContain('Only a part or an overview of the layer');
   });
 
   it('gives the map the place names and the indicator direction, and selects a place asked for from the keyboard', async () => {

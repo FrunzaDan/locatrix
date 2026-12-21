@@ -54,9 +54,9 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
             ex => context.Logger.LogError(ex, "Place files of {Country} failed.", pack.Code),
             (issues, token) => Task.FromResult(Run(context, boundaries, issues, token)))
         {
-            // Every place file, not only the country one listed above (ADR-0038, 2026-12-14 amendment): as published now.
+            // Every place file and the file they share, not only the country one listed above (ADR-0038, 2026-12-14 amendment): as published now.
             AllFiles = () => context.PlaceFiles[pack.Code] is { } files
-                ? [.. files.Levels.SelectMany(level => context.Publisher.ListArtifacts($"{files.Path}/{level}"))]
+                ? [.. files.Levels.SelectMany(level => context.Publisher.ListArtifacts($"{files.Path}/{level}")), .. files.Contents is null ? [] : new[] { files.Contents }]
                 : [],
         }, ct);
     }
@@ -75,7 +75,7 @@ public sealed class PlacesStep(ICountryPack pack, IPlaceFilesWriter placeFiles, 
             var count = result.Written + result.Unchanged;
             issues.Info("places.files",
                 $"{count} place files: {result.Written} written, {result.Unchanged} unchanged, {result.Removed} removed; " +
-                $"{result.TotalBytes / (1024.0 * 1024.0):0.0} MB in all, the largest {result.Largest.Path} ({result.Largest.Bytes / 1024} KB).");
+                $"{result.TotalBytes / (1024.0 * 1024.0):0.0} MB in all with the shared contents, the largest {result.Largest.Path} ({result.Largest.Bytes / 1024} KB).");
             if (result.TotalBytes > placeFiles.WarnBytes)
             {
                 issues.Warning("places.size",

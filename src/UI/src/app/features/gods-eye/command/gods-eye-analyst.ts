@@ -22,7 +22,7 @@ import {
   sensitivityNote,
   traitFormat,
 } from '../../../shared/indicators/indicator-traits';
-import { overlayYears, YearFilter, yearFilter } from '../../../shared/map/overlay-time';
+import { drawsFile, overlayYears, YearFilter, yearFilter } from '../../../shared/map/overlay-time';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
@@ -172,7 +172,7 @@ export class GodsEyeAnalyst {
 
   /**
    * A point layer's GeoJSON (the loaded file, or one fetch, switching the layer on), its year filter, and why it
-   * cannot be read (a tiled layer, lines or areas, a year it lacks).
+   * cannot be read (a layer or a year only its tiles hold, lines or areas, a year it lacks).
    */
   private layerData(
     id: string,
@@ -194,22 +194,22 @@ export class GodsEyeAnalyst {
     if (info.geometry !== 'point') {
       return layerNotCounted(info, 'notPoints', sources);
     }
-    if (info.tiles) {
-      return layerNotCounted(info, 'tiles', sources);
-    }
     const years = overlayYears(info);
     if (year && years.length > 0 && !years.includes(year)) {
       return noPeriod(info.title, year, years, sources);
     }
     const shownYear = year && years.includes(year) ? year : entry.year;
+    if (!drawsFile(info, shownYear)) {
+      return layerNotCounted(info, 'tiles', sources);
+    }
     const switchedOn = !entry.active;
     if (switchedOn) {
       this.overlays.toggleOverlay(id, true);
     }
-    const state = entry.state;
+    const loaded = this.overlays.loadedFile(id);
     return {
       info,
-      file: typeof state === 'object' ? of(state) : this.dataSource.overlay(id),
+      file: loaded ? of(loaded) : this.dataSource.overlay(id),
       filter: yearFilter(info, shownYear),
       switchedOn,
     };

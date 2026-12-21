@@ -226,13 +226,13 @@ public sealed class TimetableStopsStep(
         var places = new List<string?>();
         foreach (var entry in index.Feeds)
         {
-            if (Parse<TransitFeedArtifact>(entry.Path, issues) is not { } feed)
+            if (FeedStops(entry.Path, issues) is not { } stops)
             {
                 continue;
             }
 
             var outside = 0;
-            foreach (var stop in feed.Stops)
+            foreach (var stop in stops)
             {
                 var place = locator.Find(factory.CreatePoint(new Coordinate(stop.Longitude, stop.Latitude)))?.Id;
                 outside += place is null ? 1 : 0;
@@ -242,12 +242,37 @@ public sealed class TimetableStopsStep(
             if (outside > 0)
             {
                 issues.Info(TimetableStopIndex.UnplacedCode, string.Create(CultureInfo.InvariantCulture,
-                    $"{entry.Id}: {outside} of {feed.Stops.Count} stops lie outside every lowest-level polygon (abroad or at sea); not counted."), entry.Path);
+                    $"{entry.Id}: {outside} of {stops.Count} stops lie outside every lowest-level polygon (abroad or at sea); not counted."), entry.Path);
             }
         }
 
         return places;
     }
+
+    /// <summary>
+    /// The stops of a feed's file: alike in this contract and the one before (whose trips are written otherwise), so a feed
+    /// kept from the last build still counts. Null, reported, when the file is missing, unreadable or of another contract.
+    /// </summary>
+    public IReadOnlyList<TransitStop>? FeedStops(string path, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(issues);
+        if (Parse<StopsOfFeed>(path, issues) is not { } feed)
+        {
+            return null;
+        }
+
+        if (feed.Stops is null || !ContractVersion.IsReadable(feed.SchemaVersion))
+        {
+            var version = feed.SchemaVersion?.ToString(CultureInfo.InvariantCulture) ?? "none";
+            issues.Warning(IssueCodes.SourceSchemaChanged,
+                $"{path} has schema version {version}; this build reads versions {ContractVersion.Previous} and {ContractVersion.Current} (ADR-0063): not counted.", path);
+            return null;
+        }
+
+        return feed.Stops;
+    }
+
+    private sealed record StopsOfFeed(int? SchemaVersion, IReadOnlyList<TransitStop>? Stops);
 
     private void Write(TimetableStopsArtifact artifact, DateTimeOffset buildTime, IssueLog issues)
     {

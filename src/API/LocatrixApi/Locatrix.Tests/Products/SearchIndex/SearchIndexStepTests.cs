@@ -93,7 +93,7 @@ public sealed class SearchIndexStepTests
         Assert.Equal(DatasetStatus.Partial, result.Status);
         Assert.Equal((4, 3), (result.RowsRead, result.RowsPublished));
         Assert.Matches("^20261207-[0-9a-f]{8}$", index.Version);
-        Assert.Equal(("RO", 4), (index.CountryCode, index.SchemaVersion));
+        Assert.Equal(("RO", SearchIndexArtifact.CurrentSchemaVersion), (index.CountryCode, index.SchemaVersion));
         Assert.Equal(["ro-dams", "ro-schools"], index.Layers.Select(l => l.OverlayId));
         Assert.Equal(["Deagu", "Rediu"], index.Layers[0].Features.Select(f => f.Name));
         Assert.Equal("20261206-abcdef12", index.Layers[0].OverlayVersion);
@@ -191,7 +191,7 @@ public sealed class SearchIndexStepTests
         store.Files[$"overlays/{id}/features.geojson"] = Geojson(features);
 
     private static byte[] Geojson(params string[] features) =>
-        Encoding.UTF8.GetBytes($$"""{"type":"FeatureCollection","schemaVersion":4,"features":[{{string.Join(",", features)}}]}""");
+        Encoding.UTF8.GetBytes($$"""{"type":"FeatureCollection","schemaVersion":5,"features":[{{string.Join(",", features)}}]}""");
 
     private static string Feature(string id, string name, double lon, double lat, string? uat) =>
         JsonSerializer.Serialize(new

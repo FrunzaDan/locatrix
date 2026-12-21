@@ -73,16 +73,15 @@ class PaletteDataSource extends FakeDataSource {
       name,
       level: 'lau',
       parentId,
-      codes: [],
     });
     return of({
       countryCode,
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
-        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX', codes: [] },
-        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX' },
+        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX' },
         lau('XX_11', 'Florești', 'XX1'),
         lau('XX_21', 'Florești', 'XX2'),
         lau('XX_12', 'Northfield', 'XX1'),

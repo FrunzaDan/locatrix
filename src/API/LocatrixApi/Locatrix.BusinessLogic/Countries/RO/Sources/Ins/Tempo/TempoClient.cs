@@ -48,7 +48,8 @@ public sealed class TempoClient(IRawStore raw)
 
     /// <summary>
     /// Attempts per request when TEMPO answers HTTP 5xx (a transient 500 was seen in ~30 queries, 2026-12-03). A timeout
-    /// or an empty answer is not retried: the pivot can hang for hours, and the step fails as before.
+    /// or an empty answer is not retried: the pivot can hang for hours, and the step fails as before. Nor is a request the
+    /// raw store already tried several times (<see cref="SourceUnavailableException.Attempts"/>: a GET, not a pivot).
     /// </summary>
     public const int Attempts = 3;
 
@@ -101,7 +102,7 @@ public sealed class TempoClient(IRawStore raw)
             {
                 return await fetch();
             }
-            catch (SourceUnavailableException e) when (e.StatusCode >= 500 && attempt < Attempts)
+            catch (SourceUnavailableException e) when (e is { StatusCode: >= 500, Attempts: 1 } && attempt < Attempts)
             {
                 await Task.Delay(RetryDelay * Math.Pow(2, attempt - 1), ct);
             }

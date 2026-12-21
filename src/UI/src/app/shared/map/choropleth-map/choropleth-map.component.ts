@@ -29,7 +29,7 @@ import { IconComponent } from '../../ui/icon/icon.component';
 import { MapLegendComponent } from '../map-legend/map-legend.component';
 import { BoundaryOverlay } from './boundary-overlay';
 import { FeatureLayers } from './feature-layers';
-import { currentBounds, currentView, fitBox, flyToView } from './map-camera';
+import { currentView, fitBox, flyToView, reportShown } from './map-camera';
 import { mapImage, pulseRing } from './map-export';
 import { MapKeyboard } from './map-keyboard';
 import { PARENT_NAME } from '../../hover-card/parent-name';
@@ -171,6 +171,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly viewChanged = output<MapView>();
   /** What the camera shows, once the map has loaded and after every camera move (wave A, God's Eye's counts in view). */
   readonly boundsChanged = output<MapBounds>();
+  /** The zoom (not rounded), at the same moments as `boundsChanged`: which tiled layers have tiles to draw. */
+  readonly zoomChanged = output<number>();
   /**
    * The mouse position on the map, at most once per frame; null when the pointer leaves the map (wave A, God's Eye's
    * status strip). Mouse only: touch and keyboard never report one.
@@ -346,11 +348,8 @@ export class ChoroplethMapComponent implements ImageTarget {
         this.resetControl()?.nativeElement,
         this.keysControl()?.nativeElement,
       ]);
-      map.on('moveend', () => {
-        this.viewChanged.emit(currentView(map));
-        this.boundsChanged.emit(currentBounds(map));
-      });
-      map.once('load', () => this.boundsChanged.emit(currentBounds(map)));
+      map.on('moveend', () => this.viewChanged.emit(currentView(map)));
+      reportShown(map, this.boundsChanged, this.zoomChanged);
       reportPointer(map, (position) => this.pointerMoved.emit(position));
       // A still cannot follow the camera: a move ends the cross-fade at once.
       map.on('movestart', () => this.places.endFade());

@@ -41,4 +41,4 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
   pairs; a place lacking A or B has none, B = 0 none for over/share (said under the axis, CSV and image notes); % change
   and log work on the combined values; lag off.
 - "How sure is this pattern?" (2D, under the reading): `lx-evidence-ladder` from `CorrelationReading.evidence`, with the
-  level's relations file (cached); not for the identity line, categorical axes or 3D. See [evidence](evidence.md).
+  level's relations context file and the two sides' earlier files (cached); not for the identity line, categorical axes or 3D. See [evidence](evidence.md).

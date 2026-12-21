@@ -46,7 +46,6 @@ const north: GeoEntity = {
   level: 'nuts3',
   name: 'North',
   parentId: 'XX',
-  codes: [],
 };
 
 function row(indicatorId: string, latest: PlaceLatest | undefined): PlaceIndicatorRow {

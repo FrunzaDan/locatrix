@@ -130,10 +130,14 @@ describe('event feed building', () => {
       tiles: { path: 'p', layer: 'l', minZoom: 0, maxZoom: 8 },
     };
     expect(
-      tiledDated([{ info }, { info: tiled }, { info: { ...tiled, time: undefined } }]).map(
-        (i) => i.id,
-      ),
+      tiledDated([
+        { info, fromTiles: false },
+        { info: tiled, fromTiles: true },
+        { info: { ...tiled, time: undefined }, fromTiles: true },
+      ]).map((i) => i.id),
     ).toEqual(['xx-fires']);
+    // Drawn from its file (the year the file holds): listed, so not said here.
+    expect(tiledDated([{ info: tiled, fromTiles: false }])).toEqual([]);
   });
 
   it('orders newest first, ties by layer then id', () => {

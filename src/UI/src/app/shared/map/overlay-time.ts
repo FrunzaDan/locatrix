@@ -3,9 +3,17 @@ import { OverlayFeature, OverlayInfo } from '../../interfaces/catalog';
 /**
  * Overlays shown one year at a time (ADR-0045): an overlay with `time` has a date property; the map draws the features
  * of one year (the latest by default), chosen in the layer panel and kept in the URL as `otime=<overlay>:<year>,…`.
- * The years are those of the overlay's `period` ("2001–2025"), so a tiled layer, whose features are never downloaded,
+ * The years are those of the overlay's `period` ("2001–2025"), so a tiled layer, whose features are not all downloaded,
  * knows them too.
  */
+
+/**
+ * Whether the map draws the overlay from its GeoJSON file while it shows `year` (null: no years): always without tiles;
+ * with tiles only for the one period the file holds whole (`filePeriod`), every other one coming from the tiles.
+ */
+export function drawsFile(info: OverlayInfo, year: string | null): boolean {
+  return !info.tiles || (info.filePeriod !== undefined && info.filePeriod === year);
+}
 
 /** The years an overlay with `time` covers, latest first; none when it has no `time` or its period is not years. */
 export function overlayYears(info: OverlayInfo): string[] {

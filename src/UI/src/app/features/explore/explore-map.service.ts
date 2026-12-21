@@ -1,4 +1,13 @@
-import { computed, effect, inject, Injectable, signal, Signal, untracked } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  linkedSignal,
+  signal,
+  Signal,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
@@ -33,11 +42,23 @@ export class ExploreMap {
     this.map = map;
   }
 
+  /**
+   * The level whose boundaries are drawn: the map level, once it is settled. Until then the map keeps what it has at
+   * that level or waits, so an indicator's opening never fetches or flashes boundaries it will not use.
+   */
+  private readonly drawnLevel = linkedSignal<
+    { readonly level: GeoLevel | null; readonly settled: boolean },
+    GeoLevel | null
+  >({
+    source: () => ({ level: this.selection.mapLevel(), settled: this.selection.levelSettled() }),
+    computation: (now, previous) =>
+      now.settled || previous?.value === now.level ? now.level : null,
+  });
   /** Levels whose tiles could not be read: drawn from their GeoJSON instead. */
   private readonly failedTiles = signal<readonly GeoLevel[]>([]);
   /** The map level as vector tiles (ADR-0016 amendment), when the catalog publishes them. */
   readonly tiles = computed<MapTileBoundaries | null>(() => {
-    const level = this.selection.mapLevel();
+    const level = this.drawnLevel();
     const tiles = this.catalog.boundaryTiles(level);
     if (!level || !tiles || this.failedTiles().includes(level)) {
       return null;
@@ -50,7 +71,7 @@ export class ExploreMap {
   });
   /** The map level's GeoJSON, unless it is drawn from tiles. */
   readonly boundaries = rxResource({
-    params: () => (this.tiles() ? undefined : (this.selection.mapLevel() ?? undefined)),
+    params: () => (this.tiles() ? undefined : (this.drawnLevel() ?? undefined)),
     stream: ({ params }) => this.geography.boundaries(params),
   });
   /** County borders drawn over the municipality fill. */

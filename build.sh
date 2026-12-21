@@ -66,6 +66,8 @@ if [[ ! -f "$UI_DIR/public/data/catalog.json" && -f "$POINTER" ]] \
   echo "    No published data: fetching the bundle $(jq -r '.version' "$POINTER")."
   "$ROOT_DIR/tools/data/fetch.sh" "$POINTER"
 fi
+# Local data older or newer than the pinned bundle: said, never replaced.
+"$ROOT_DIR/tools/data/check-version.sh" "$POINTER" "$UI_DIR/public/data"
 if [[ -d "$UI_DIR/public/data/places" ]]; then
   echo "    Present (rebuild with: build --only places)."
 elif [[ ! -f "$UI_DIR/public/data/catalog.json" ]]; then

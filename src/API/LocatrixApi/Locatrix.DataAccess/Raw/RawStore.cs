@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -22,15 +23,24 @@ namespace Locatrix.DataAccess.Raw;
 /// file whose size differs from the length its metadata recorded counts as missing. Every request is added to the open <see cref="RawRequestLog"/>, so the pipeline knows which sources a step
 /// read (ADR-0034).
 /// </summary>
+/// <remarks>
+/// A step <c>build --changed</c> runs asks for each GET it has cached with the copy's validators, and downloads the file
+/// only when the server's answer does not say it is the same one (<see cref="CachedCopy"/>); <c>--refresh</c> downloads
+/// unconditionally. A GET answered 408, 429 or 5xx, or not at all, is asked again (<see cref="SendAsync"/>).
+/// </remarks>
 public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<RawStore> logger) : IRawStore, IDisposable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     /// <summary>
-    /// Cache files downloaded by this process. A refresh (<c>--refresh</c>, or a step <c>build --changed</c> runs) fetches a
-    /// request once per run, however many steps ask for it (both flood artifacts read the same 966 MB file).
+    /// Cache files downloaded, or found unchanged at their source, by this process. A refresh (<c>--refresh</c>, or a step
+    /// <c>build --changed</c> runs) asks for a request once per run, however many steps read it (both flood artifacts read
+    /// the same 966 MB file).
     /// </summary>
     private static readonly ConcurrentDictionary<string, byte> DownloadedThisRun = new(StringComparer.Ordinal);
+
+    /// <summary>Hosts whose last GET failed after every attempt: asked once per request, without waiting, until one answers.</summary>
+    private readonly ConcurrentDictionary<string, byte> _failingHosts = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -51,7 +61,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     }
 
     public async Task<RawFile?> TryGetCachedAsync(string sourceId, string url, string? jsonBody, CancellationToken ct) =>
-        options.Refresh ? null : Remembered(await ReadCachedAsync(PathsOf(sourceId, url, jsonBody), url, ct));
+        options.Refresh ? null : Remembered((await ReadCachedAsync(PathsOf(sourceId, url, jsonBody), url, ct))?.File);
 
     private static RawFile? Remembered(RawFile? file)
     {
@@ -74,7 +84,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     /// A zero-byte cached file is never a real answer (older builds cached empty HTTP 200s), and a file whose size is not the
     /// length its metadata recorded was changed or cut on disk: both count as missing.
     /// </summary>
-    private static async Task<RawFile?> ReadCachedAsync((string Dir, string Data, string Meta) paths, string url, CancellationToken ct)
+    private static async Task<CachedCopy?> ReadCachedAsync((string Dir, string Data, string Meta) paths, string url, CancellationToken ct)
     {
         if (!File.Exists(paths.Data) || !File.Exists(paths.Meta) || new FileInfo(paths.Data).Length is var size && size == 0)
         {
@@ -82,7 +92,9 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         }
 
         var meta = JsonSerializer.Deserialize<RawMeta>(await File.ReadAllTextAsync(paths.Meta, ct), JsonOptions);
-        return meta is null || (meta.Length > 0 && meta.Length != size) ? null : new RawFile(url, paths.Data, meta.Sha256, meta.RetrievedAt, FromCache: true) { LastModified = meta.LastModified };
+        return meta is null || (meta.Length > 0 && meta.Length != size)
+            ? null
+            : new CachedCopy(new RawFile(url, paths.Data, meta.Sha256, meta.RetrievedAt, FromCache: true) { LastModified = meta.LastModified }, meta, size);
     }
 
     /// <param name="body">The request's cache key besides the URL: the JSON body, a form's <see cref="RawForm.Key"/>, or null for a GET.</param>
@@ -112,47 +124,39 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         var refresh = (options.Refresh || RawRequestLog.Current?.Refresh == true) && !DownloadedThisRun.ContainsKey(paths.Data);
         if (!refresh && await ReadCachedAsync(paths, url, ct) is { } cached)
         {
-            return cached;
+            return cached.File;
         }
 
         await _gate.WaitAsync(ct);
         try
         {
             Directory.CreateDirectory(paths.Dir);
+            // Under --changed, the copy the server is asked about. --refresh is the way to force a download; a post is always sent.
+            var known = refresh && !options.Refresh && content is null ? await ReadCachedAsync(paths, url, ct) : null;
+            var conditional = known is not null;
             var part = new PartialDownload(paths.Data, Resumable: content is null);
             for (var attempt = 1; ; attempt++)
             {
-                await Task.Delay(options.RequestDelay, ct);
                 var from = part.Length;
-                logger.LogInformation("GET {Url}{Body}{From}", url, content is null ? "" : " (POST)", from > 0 ? $" (resuming at {from:N0} bytes)" : "");
-
-                using var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, url);
-                if (content is not null)
+                using var response = await SendAsync(url, () => Request(url, content, part, from, conditional && from == 0 ? known : null), retry: content is null, ct);
+                if (response.StatusCode == HttpStatusCode.NotModified && conditional && from == 0)
                 {
-                    request.Content = content();
-                }
-
-                if (from > 0)
-                {
-                    request.Headers.Range = new RangeHeaderValue(from, null);
-                    if (part.Validator() is { } validator)
+                    if (known!.IsConfirmedBy(response))
                     {
-                        request.Headers.IfRange = validator;
+                        return await KeepAsync(known, response, paths, ct);
                     }
+
+                    // "Not modified since" that does not name our version: the headers of a full answer decide.
+                    conditional = false;
+                    continue;
                 }
 
-                HttpResponseMessage response;
-                try
+                if (response.StatusCode == HttpStatusCode.OK && known?.IsStillServedBy(response) == true)
                 {
-                    response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    // HttpClient reports its own timeout as a cancellation; it is the source's failure, not the user's.
-                    throw new SourceUnavailableException(url, 0, $"No answer within {http.Timeout.TotalMinutes:0.#} min");
+                    part.Delete(); // left by an earlier download of a version the server no longer has
+                    return await KeepAsync(known, response, paths, ct);
                 }
 
-                using var _ = response;
                 if (response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable && from > 0 && attempt < options.DownloadAttempts)
                 {
                     // The partial file is not a prefix of what the server has now: start again.
@@ -215,8 +219,7 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
                 {
                     LastModified = HttpRemoteFiles.LastModifiedOf(response) ?? part.LastModified,
                 };
-                var metaJson = JsonSerializer.Serialize(new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, length, raw.LastModified), JsonOptions);
-                await File.WriteAllTextAsync(paths.Meta, metaJson, ct);
+                await WriteMetaAsync(paths.Meta, new RawMeta(url, body, raw.Sha256, raw.RetrievedAt, length, raw.LastModified, CachedCopy.StrongETag(response)), ct);
                 DownloadedThisRun[paths.Data] = 0;
                 return raw;
             }
@@ -225,6 +228,136 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
         {
             _gate.Release();
         }
+    }
+
+    private static HttpRequestMessage Request(string url, Func<HttpContent>? content, PartialDownload part, long from, CachedCopy? known)
+    {
+        var request = new HttpRequestMessage(content is null ? HttpMethod.Get : HttpMethod.Post, url) { Content = content?.Invoke() };
+        if (from > 0)
+        {
+            request.Headers.Range = new RangeHeaderValue(from, null);
+            if (part.Validator() is { } validator)
+            {
+                request.Headers.IfRange = validator;
+            }
+        }
+
+        known?.AddValidators(request.Headers);
+        return request;
+    }
+
+    /// <summary>
+    /// Sends a request and returns once the headers are in. With <paramref name="retry"/> (GETs), an answer of 408, 429 or
+    /// 5xx and a failed connection are tried again after a growing wait, or after the server's <c>Retry-After</c>; a server
+    /// that asks for longer than <see cref="RawStoreOptions.MaxRetryWait"/> is left alone and the request fails. A host
+    /// that failed every attempt gets one attempt per request until it answers, so a dead host costs its waits once.
+    /// Never tried again here: a post (TEMPO's client retries its own; senat.ro refuses a stale form with an error), a
+    /// timeout (it already waited minutes; TEMPO can hang for hours), a refused certificate.
+    /// </summary>
+    private async Task<HttpResponseMessage> SendAsync(string url, Func<HttpRequestMessage> build, bool retry, CancellationToken ct)
+    {
+        var host = new Uri(url).Host;
+        var attempts = retry && !_failingHosts.ContainsKey(host) ? options.RequestAttempts : 1;
+        for (var attempt = 1; ; attempt++)
+        {
+            await Task.Delay(options.RequestDelay, ct);
+            using var request = build();
+            var from = request.Headers.Range?.Ranges.FirstOrDefault()?.From;
+            logger.LogInformation("GET {Url}{Body}{From}", url, request.Content is null ? "" : " (POST)", from > 0 ? $" (resuming at {from:N0} bytes)" : "");
+
+            var wait = options.RetryDelay * Math.Pow(2, attempt - 1);
+            string problem;
+            try
+            {
+                var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+                var status = (int)response.StatusCode;
+                if (status is not (408 or 429 or >= 500))
+                {
+                    _failingHosts.TryRemove(host, out _);
+                    return response;
+                }
+
+                wait = RetryAfter(response) ?? wait;
+                response.Dispose();
+                if (attempt >= attempts || wait > options.MaxRetryWait)
+                {
+                    MarkFailing(host, retry);
+                    throw new SourceUnavailableException(url, status) { Attempts = attempt };
+                }
+
+                problem = $"HTTP {status}";
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                // HttpClient reports its own timeout as a cancellation; it is the source's failure, not the user's.
+                throw new SourceUnavailableException(url, 0, $"No answer within {http.Timeout.TotalMinutes:0.#} min");
+            }
+            catch (HttpRequestException ex)
+            {
+                if (attempt >= attempts || ex.InnerException is AuthenticationException)
+                {
+                    MarkFailing(host, retry);
+                    throw;
+                }
+
+                problem = ex.Message;
+            }
+
+            logger.LogWarning("{Url}: {Problem}; attempt {Next} of {Max} in {Wait:0.#} s", url, problem, attempt + 1, attempts, wait.TotalSeconds);
+            try
+            {
+                await Task.Delay(wait, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                // A caller with a time limit of its own (the logos: 30 s an address) gave up while waiting: the host failed all the same.
+                MarkFailing(host, retry);
+                throw;
+            }
+        }
+    }
+
+    private void MarkFailing(string host, bool retried)
+    {
+        if (retried)
+        {
+            _failingHosts[host] = 0;
+        }
+    }
+
+    /// <summary>How long the server asks to wait: seconds, or until a date (a past one: no wait); null when it does not say.</summary>
+    private static TimeSpan? RetryAfter(HttpResponseMessage response) => response.Headers.RetryAfter switch
+    {
+        { Delta: { } delta } => delta,
+        { Date: { } date } => date > DateTimeOffset.UtcNow ? date - DateTimeOffset.UtcNow : TimeSpan.Zero,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The cached file, still the server's: nothing is downloaded, its SHA-256 and retrieval time stay, and the validators
+    /// the answer brought are recorded (a file cached before dates were kept gets its date here). An answer whose body was
+    /// about to come is dropped unread by its disposal (<see cref="UnreadBodies"/>).
+    /// </summary>
+    private async Task<RawFile> KeepAsync(CachedCopy known, HttpResponseMessage response, (string Dir, string Data, string Meta) paths, CancellationToken ct)
+    {
+        var meta = known.Learned(response);
+        if (meta != known.Meta)
+        {
+            await WriteMetaAsync(paths.Meta, meta, ct);
+        }
+
+        logger.LogInformation("{Url}: unchanged at the source (HTTP {Status}{Dated}); kept the file of {RetrievedAt:yyyy-MM-dd}, {Length:N0} bytes not downloaded",
+            meta.Url, (int)response.StatusCode, meta.LastModified is { } date ? $", dated {date}" : "", meta.RetrievedAt, known.Length);
+        DownloadedThisRun[paths.Data] = 0;
+        return known.File with { LastModified = meta.LastModified };
+    }
+
+    /// <summary>Writes the metadata whole or not at all: a kept file's is rewritten, and half of one would lose the file.</summary>
+    private static async Task WriteMetaAsync(string path, RawMeta meta, CancellationToken ct)
+    {
+        var temporary = path + ".part";
+        await File.WriteAllTextAsync(temporary, JsonSerializer.Serialize(meta, JsonOptions), ct);
+        File.Move(temporary, path, overwrite: true);
     }
 
     public void Dispose() => _gate.Dispose();
@@ -312,8 +445,6 @@ public sealed class RawStore(HttpClient http, RawStoreOptions options, ILogger<R
     }
 
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
-
-    private sealed record RawMeta(string Url, string? Body, string Sha256, DateTimeOffset RetrievedAt, long Length, string? LastModified = null);
 
     /// <summary>What a partial file was downloaded from: the server's validators, sent as <c>If-Range</c> when resuming.</summary>
     private sealed record PartMeta(string? ETag, string? LastModified);

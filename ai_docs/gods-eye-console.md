@@ -13,9 +13,13 @@ status strip, the command box and page keys, nearby from a point. Page: [gods-ey
 
 ## How it works
 
-- Counts are computed in the browser on each camera move, by bounding box: say "in or crossing the view". A tiled
-  layer says "not counted (map tiles)", never 0. No `aria-live` on counts.
+- Counts are computed in the browser on each camera move, by bounding box: say "in or crossing the view". A layer
+  drawn from tiles says "not counted (map tiles)", never 0. No `aria-live` on counts.
 - `MapControlsClearanceDirective` measures the top-right controls so the summary, dossier and timeline clear them.
+- An overlay drawn from tiles, below their `minZoom`, draws nothing: its open panel says "Zoom in to see this layer"
+  (`viewport.needCloserZoom`, from the map's `zoomChanged`); one hidden status region says it when the set changes.
+- Its open panel has "Notes on the data" (catalog details, loaded when opened). A download is called partial
+  (`overlays/overlay-file.ts`) when the file's own `fileFeatureCount` is below the overlay's `featureCount`.
 - View summary (wide screens, nothing selected): places of the filled level in view, highest and lowest 3 (ranked
   only), drawn layers "N of M", live events; folds to "In view".
 - Layer rows grouped by catalog category; status strip: pointer, zoom, readout, live feeds' last answer, data date.

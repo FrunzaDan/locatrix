@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Cli.Schema;
 
 namespace Locatrix.Tests.Schema;
@@ -28,6 +29,7 @@ public partial class PublishedArtifactTests
         _ when CatalogTextsPath().IsMatch(relative) => ArtifactSchemas.CatalogTextsFile,
         _ when CatalogDescriptionsPath().IsMatch(relative) => ArtifactSchemas.CatalogDescriptionsFile,
         "build-report.json" => ArtifactSchemas.BuildReportFile,
+        "build-freshness.json" => ArtifactSchemas.BuildFreshnessFile,
         "build-inputs.json" => ArtifactSchemas.BuildInputsFile,
         _ when relative.StartsWith("build-report/", StringComparison.Ordinal) => ArtifactSchemas.BuildStepIssuesFile,
         "changelog.json" => ArtifactSchemas.Changelog,
@@ -36,6 +38,8 @@ public partial class PublishedArtifactTests
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
         _ when relative.StartsWith("clusters/", StringComparison.Ordinal) => ArtifactSchemas.ClustersFile,
         _ when relative.StartsWith("standouts/", StringComparison.Ordinal) => ArtifactSchemas.StandoutsFile,
+        _ when RelationsEarlierPath().IsMatch(relative) => ArtifactSchemas.RelationsEarlierSchemaFile,
+        _ when relative.StartsWith("relations/", StringComparison.Ordinal) && relative.EndsWith(".context.json", StringComparison.Ordinal) => ArtifactSchemas.RelationsContextFile,
         _ when relative.StartsWith("relations/", StringComparison.Ordinal) => ArtifactSchemas.RelationsFile,
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesIndexFile,
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesSchemaFile,
@@ -51,6 +55,7 @@ public partial class PublishedArtifactTests
         // Publishers' images (ADR-0085): not JSON; LogoImage checked each before it was published.
         _ when relative.StartsWith("logos/", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
+        _ when CodesPath().IsMatch(relative) => ArtifactSchemas.GeoCodesFile,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
         _ when BoundariesPath().IsMatch(relative) => ArtifactSchemas.Boundaries,
         _ when ObservationsPath().IsMatch(relative) =>
@@ -59,6 +64,7 @@ public partial class PublishedArtifactTests
         _ when ItemsPath().IsMatch(relative) => ArtifactSchemas.ItemsFile,
         _ when OverlayPath().IsMatch(relative) => ArtifactSchemas.OverlayFeatures,
         _ when PlacePath().IsMatch(relative) => ArtifactSchemas.Place,
+        _ when PlaceContentsPath().IsMatch(relative) => ArtifactSchemas.PlaceContentsFile,
         _ => throw new InvalidDataException($"{relative}: no artifact schema covers this file; add one to ArtifactSchemas (ADR-0033)."),
     };
 
@@ -100,7 +106,8 @@ public partial class PublishedArtifactTests
             new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, dataset =>
             {
                 var id = dataset.GetProperty("id").GetString()!;
-                using var file = Read(dataset.GetProperty("observationsPath").GetString()!);
+                var observationsPath = dataset.GetProperty("observationsPath").GetString()!;
+                using var file = Read(observationsPath);
                 var root = file.RootElement;
                 if (root.GetProperty("datasetId").GetString() != id || root.GetProperty("version").GetString() != dataset.GetProperty("version").GetString())
                 {
@@ -109,15 +116,17 @@ public partial class PublishedArtifactTests
 
                 if (!root.TryGetProperty("parts", out var parts))
                 {
-                    if (root.GetProperty("rows").GetArrayLength() != dataset.GetProperty("observationCount").GetInt32())
+                    if (Count(File.ReadAllBytes(Path.Combine(RepoPaths.PublishedData, observationsPath)), observationsPath).Values != dataset.GetProperty("observationCount").GetInt32())
                     {
-                        errors.Add($"{id}: the row count differs from the catalog's observationCount");
+                        errors.Add($"{id}: the number of values differs from the catalog's observationCount");
                     }
 
                     return;
                 }
 
                 var total = 0;
+                var flagColumn = root.GetProperty("columns").GetArrayLength() == 5;
+                var anyFlag = false;
                 foreach (var part in parts.EnumerateArray())
                 {
                     var path = part.GetProperty("path").GetString()!;
@@ -126,21 +135,27 @@ public partial class PublishedArtifactTests
                     using var yearly = JsonDocument.Parse(bytes);
                     var count = part.GetProperty("observationCount").GetInt32();
                     total += count;
+                    var (values, flagged, periods) = Count(bytes, path);
+                    anyFlag |= flagged;
                     if (path != $"datasets/{id}/years/{year}.json"
                         || yearly.RootElement.GetProperty("datasetId").GetString() != id
                         || yearly.RootElement.GetProperty("year").GetString() != year
-                        || yearly.RootElement.GetProperty("columns").GetRawText() != root.GetProperty("columns").GetRawText()
-                        || yearly.RootElement.GetProperty("rows").GetArrayLength() != count
+                        || values != count
                         || Convert.ToHexStringLower(SHA256.HashData(bytes))[..8] != part.GetProperty("hash").GetString()
-                        || yearly.RootElement.GetProperty("rows").EnumerateArray().Any(r => !r[2].GetString()!.StartsWith(year, StringComparison.Ordinal)))
+                        || periods.Any(p => !p.StartsWith(year, StringComparison.Ordinal)))
                     {
-                        errors.Add($"{id}: {path} does not match its manifest entry (path, dataset, year, columns, row count, hash or periods)");
+                        errors.Add($"{id}: {path} does not match its manifest entry (path, dataset, year, number of values, hash or periods)");
                     }
+                }
+
+                if (flagColumn != anyFlag)
+                {
+                    errors.Add($"{id}: the manifest's columns {(flagColumn ? "name" : "lack")} the flag column, the yearly files {(anyFlag ? "have" : "have no")} flags");
                 }
 
                 if (total != dataset.GetProperty("observationCount").GetInt32())
                 {
-                    errors.Add($"{id}: the parts hold {total} rows, the catalog says {dataset.GetProperty("observationCount").GetInt32()}");
+                    errors.Add($"{id}: the parts hold {total} values, the catalog says {dataset.GetProperty("observationCount").GetInt32()}");
                 }
             });
 
@@ -159,6 +174,22 @@ public partial class PublishedArtifactTests
                 .ToDictionary(p => p.GetProperty("id").GetString()!, p => p.GetProperty("kind").GetString()!, StringComparer.Ordinal);
             using var file = Read(overlay.GetProperty("path").GetString()!);
             var geometry = overlay.GetProperty("geometry").GetString();
+            var held = file.RootElement.GetProperty("features");
+            if (overlay.TryGetProperty("fileFeatureCount", out var count) && count.GetInt32() != held.GetArrayLength())
+            {
+                errors.Add($"{id}: the file holds {held.GetArrayLength()} features, the catalog says {count.GetInt32()}");
+            }
+
+            if (overlay.TryGetProperty("filePeriod", out var period))
+            {
+                var date = overlay.GetProperty("time").GetProperty("property").GetString()!;
+                var others = held.EnumerateArray().Count(f => !f.GetProperty("properties").GetProperty(date).GetString()!.StartsWith(period.GetString()!, StringComparison.Ordinal));
+                if (others > 0)
+                {
+                    errors.Add($"{id}: {others} features of the file are not of {period.GetString()}, the period the catalog gives it");
+                }
+            }
+
             foreach (var feature in file.RootElement.GetProperty("features").EnumerateArray())
             {
                 var featureId = feature.GetProperty("id").GetString();
@@ -212,12 +243,31 @@ public partial class PublishedArtifactTests
         Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.json"));
         Assert.Equal(ArtifactSchemas.CatalogDescriptionsFile, SchemaFor("catalog-descriptions/ro-population.ro.json"));
         Assert.Equal(ArtifactSchemas.Place, SchemaFor("places/RO/lau/RO_1017.json"));
+        Assert.Equal(ArtifactSchemas.PlaceContentsFile, SchemaFor("places/RO/contents.json"));
+        Assert.Equal(ArtifactSchemas.GeoCodesFile, SchemaFor("geo/RO/codes.json"));
+        Assert.Equal(ArtifactSchemas.BuildFreshnessFile, SchemaFor("build-freshness.json"));
         Assert.Equal(ArtifactSchemas.ContentFile, SchemaFor("content/RO.json"));
         Assert.Equal(ArtifactSchemas.ContentExamplesFile, SchemaFor("content/RO.examples.ro.json"));
         Assert.Equal(ArtifactSchemas.SearchIndexFile, SchemaFor("search/RO/features.json"));
+        Assert.Equal(ArtifactSchemas.RelationsFile, SchemaFor("relations/RO/lau.json"));
+        Assert.Equal(ArtifactSchemas.RelationsContextFile, SchemaFor("relations/RO/lau.context.json"));
+        Assert.Equal(ArtifactSchemas.RelationsEarlierSchemaFile, SchemaFor("relations/RO/lau/ro-x.per_capita.json"));
         // The one-file examples of the contract before ADR-0065 are no longer published.
         Assert.Throws<InvalidDataException>(() => SchemaFor("content/RO.examples.json"));
         Assert.Throws<InvalidDataException>(() => SchemaFor("datasets/ro-x/extra.json"));
+    }
+
+    /// <summary>What a file with values holds, read as the pipeline reads it (indexes, lengths and order are checked there).</summary>
+    private static (int Values, bool Flagged, IReadOnlySet<string> Periods) Count(byte[] bytes, string path)
+    {
+        var (values, flagged, periods) = (0, false, new HashSet<string>(StringComparer.Ordinal));
+        ObservationDecoder.Read(bytes, path, null, block =>
+        {
+            values += block.Count;
+            flagged = flagged || Enumerable.Range(0, block.Count).Any(i => block.Flag(i) is not null);
+            periods.Add(block.Period);
+        });
+        return (values, flagged, periods);
     }
 
     private static List<string> PublishedFiles() =>
@@ -243,6 +293,12 @@ public partial class PublishedArtifactTests
     [GeneratedRegex(@"^geo/[A-Z]{2}/entities\.json$")]
     private static partial Regex EntitiesPath();
 
+    [GeneratedRegex(@"^geo/[A-Z]{2}/codes\.json$")]
+    private static partial Regex CodesPath();
+
+    [GeneratedRegex(@"^places/[A-Z]{2}/contents\.json$")]
+    private static partial Regex PlaceContentsPath();
+
     [GeneratedRegex(@"^geo/[A-Z]{2}/bounds-[a-z0-9]+\.json$")]
     private static partial Regex BoundsPath();
 
@@ -257,6 +313,9 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^datasets/[a-z0-9-]+/items/[a-z0-9_]+\.[A-Za-z0-9_]+\.json$")]
     private static partial Regex ItemsPath();
+
+    [GeneratedRegex(@"^relations/[A-Z]{2}/[a-z0-9]+/[a-z0-9-]+\.[A-Za-z0-9_]+\.json$")]
+    private static partial Regex RelationsEarlierPath();
 
     [GeneratedRegex(@"^overlays/[a-z0-9-]+/features\.geojson$")]
     private static partial Regex OverlayPath();

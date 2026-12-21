@@ -17,7 +17,12 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { credits, downloadCredits, overlayCredit } from '../../core/data/download-credits';
 import { downloadText } from '../../shared/export/export';
 import { drawOrder, pickedCardFeature } from '../../shared/map/line-layer';
-import { parseOverlayTimes } from '../../shared/map/overlay-time';
+import {
+  drawsFile,
+  overlayYear,
+  overlayYears,
+  parseOverlayTimes,
+} from '../../shared/map/overlay-time';
 import {
   MapFeatureLayer,
   MapFeaturePick,
@@ -25,11 +30,18 @@ import {
 } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { GodsEyeLink } from './gods-eye-link.service';
 import { parseFeatureRef, parseMeasureRefs } from './map-url-state';
-import { OverlayEntry, overlayEntry, overlayFeatureLayer, OverlayState } from './overlay-entry';
+import {
+  keptById,
+  OverlayEntry,
+  overlayEntry,
+  overlayFeatureLayer,
+  OverlayState,
+} from './overlay-entry';
 
 /**
  * The map overlays of God's Eye (stations, events, areas; ADR-0013): which are on (`overlays=`), their files (fetched
- * the first time one is switched on; a tiled one is read tile by tile, ADR-0016), the measure each is coloured by
+ * the first time one is switched on; a tiled one is read tile by tile, ADR-0016, except while it shows the one year its
+ * file holds), the measure each is coloured by
  * (`measures=`), the year shown of an overlay by year (`otime=`, ADR-0045), the layers drawn, the selected feature
  * (`feature=`) and its card, and the whole layer's download.
  */
@@ -57,8 +69,10 @@ export class GodsEyeOverlays {
       (previous, known) => previous.filter((id) => known.has(id)),
     ),
   });
-  /** Overlay files by id, fetched the first time an overlay is switched on. */
+  /** Overlay files by id, fetched the first time an overlay is drawn from its file, and kept. */
   private readonly overlayFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
+  /** Overlays whose tiles could not be read. */
+  private readonly failedTiles = signal<ReadonlySet<string>>(new Set());
   /** Overlay id → numeric property it is coloured by (only declared measures). */
   readonly overlayMeasures = linkedSignal({
     source: () => ({
@@ -89,43 +103,53 @@ export class GodsEyeOverlays {
     >(({ otime }) => parseOverlayTimes(otime)),
   });
 
+  private readonly keptEntry = keptById<OverlayEntry>();
+  private readonly keptLayer = keptById<MapFeatureLayer>();
+  /** Every overlay as the panel shows it; an entry stays the same object until something of its own changes. */
   readonly overlayEntries = computed<OverlayEntry[]>(() => {
     const all = this.catalog.overlays();
     const active = this.activeOverlayIds();
     const files = this.overlayFiles();
+    const failed = this.failedTiles();
     const chosen = this.overlayMeasures();
     const times = this.overlayTimes();
-    return all.map((info) =>
-      overlayEntry(info, {
-        all,
-        active,
-        state: files.get(info.id),
-        measureId: chosen.get(info.id),
-        yearAsked: times.get(info.id),
-      }),
-    );
+    return all.map((info) => {
+      const on = active.includes(info.id);
+      const file = files.get(info.id);
+      const tilesFailed = failed.has(info.id);
+      const measureId = chosen.get(info.id);
+      const yearAsked = times.get(info.id);
+      return this.keptEntry(info.id, [info, all, on, file, tilesFailed, measureId, yearAsked], () =>
+        overlayEntry(info, { all, active: on, file, tilesFailed, measureId, yearAsked }),
+      );
+    });
   });
 
   /**
    * Active overlays drawn on the map: areas first, then points, each group in catalog order. A tiled overlay is drawn
-   * from its PMTiles archive (ADR-0016) and its GeoJSON file is never downloaded.
+   * from its PMTiles archive (ADR-0016), or from its GeoJSON file for the one year the file holds: one map layer under
+   * one id, so never both.
    */
   readonly overlayLayers = computed<MapFeatureLayer[]>(() =>
     this.overlayEntries()
       .filter(
-        (e) => e.active && e.state !== 'failed' && (e.info.tiles || typeof e.state === 'object'),
+        (e) => e.active && e.state !== 'failed' && (e.fromTiles || typeof e.state === 'object'),
       )
       .sort((a, b) => drawOrder(a.info.geometry) - drawOrder(b.info.geometry))
       .map((e) =>
-        overlayFeatureLayer(
-          e,
-          e.info.tiles
-            ? {
-                url: new URL(this.dataSource.artifactUrl(e.info.tiles.path), document.baseURI).href,
-                layer: e.info.tiles.layer,
-              }
-            : (e.state as OverlayCollection),
-          (ids) => this.catalog.sources(ids),
+        // An entry is new with the catalog, so its sources need no input of their own.
+        this.keptLayer(e.info.id, [e], () =>
+          overlayFeatureLayer(
+            e,
+            e.fromTiles && e.info.tiles
+              ? {
+                  url: new URL(this.dataSource.artifactUrl(e.info.tiles.path), document.baseURI)
+                    .href,
+                  layer: e.info.tiles.layer,
+                }
+              : (e.state as OverlayCollection),
+            (ids) => this.catalog.sources(ids),
+          ),
         ),
       ),
   );
@@ -152,14 +176,13 @@ export class GodsEyeOverlays {
   readonly selectedFeatureCard = computed(() => {
     const ref = this.selectedFeature();
     const entry = this.overlayEntries().find((e) => e.info.id === ref?.layerId);
-    const file = entry?.state;
     const picked = this.pickedFeature();
+    // The file when it is loaded (also while another year is drawn from tiles), else what the map drew.
     const feature =
-      typeof file === 'object'
-        ? file.features.find((f) => f.id === ref?.featureId)
-        : picked && picked.layerId === ref?.layerId && picked.featureId === ref.featureId
-          ? pickedCardFeature(picked)
-          : undefined;
+      (ref ? this.loadedFile(ref.layerId)?.features.find((f) => f.id === ref.featureId) : null) ??
+      (picked && picked.layerId === ref?.layerId && picked.featureId === ref.featureId
+        ? pickedCardFeature(picked)
+        : undefined);
     return ref && entry && feature
       ? {
           overlay: entry.info,
@@ -174,6 +197,12 @@ export class GodsEyeOverlays {
 
   /** Overlay whose download failed (its link shows why). */
   readonly overlayDownloadFailed = signal<string | null>(null);
+
+  /** An overlay's file if it was loaded, whatever the layer is drawn from now; null otherwise. */
+  loadedFile(id: string): OverlayCollection | null {
+    const file = this.overlayFiles().get(id);
+    return typeof file === 'object' ? file : null;
+  }
 
   /** Selects a feature picked on the map or chosen in the table (a pick keeps the properties it was drawn with). */
   selectFeature(ref: MapFeatureRef | MapFeaturePick): void {
@@ -225,9 +254,11 @@ export class GodsEyeOverlays {
     });
   }
 
-  /** A tiled overlay whose tiles could not be read: shown as failed in the panel, like a failed file. */
+  /** An overlay whose tiles (or drawn file) the map could not read: shown as failed in the panel, like a failed file. */
   onFeatureLayerFailed(id: string): void {
-    if (this.overlayFiles().get(id) !== 'failed') {
+    if (this.overlayEntries().find((e) => e.info.id === id)?.fromTiles) {
+      this.failedTiles.update((ids) => (ids.has(id) ? ids : new Set(ids).add(id)));
+    } else if (this.overlayFiles().get(id) !== 'failed') {
       this.setOverlayFile(id, 'failed');
     }
   }
@@ -240,17 +271,18 @@ export class GodsEyeOverlays {
   }
 
   /**
-   * Fetches each overlay file the first time it is switched on (run in an effect); a failure is shown in the panel.
-   * Tiled overlays are read tile by tile by the map instead.
+   * Fetches each overlay file the first time the layer is drawn from it (run in an effect); a failure is shown in the
+   * panel, or the tiles are drawn. Tiled overlays are read tile by tile by the map instead, except for their file's year.
    */
   fetchActiveFiles(): void {
-    const tiled = new Set(
+    const times = this.overlayTimes();
+    const drawn = new Set(
       this.catalog
         .overlays()
-        .filter((o) => o.tiles)
+        .filter((o) => drawsFile(o, overlayYear(overlayYears(o), times.get(o.id))))
         .map((o) => o.id),
     );
-    const ids = this.activeOverlayIds().filter((id) => !tiled.has(id));
+    const ids = this.activeOverlayIds().filter((id) => drawn.has(id));
     const files = untracked(this.overlayFiles);
     for (const id of ids.filter((i) => !files.has(i))) {
       this.setOverlayFile(id, 'loading');
@@ -264,13 +296,16 @@ export class GodsEyeOverlays {
     }
   }
 
-  /** The overlay's published GeoJSON, offered as a download (the whole layer; ODbL 4.6 for OSM layers, ADR-0018). */
+  /**
+   * The overlay's published GeoJSON, offered as a download (ODbL 4.6 for OSM layers, ADR-0018): the whole layer, or only
+   * a part or an overview of a tiled one ({@link partialFileNote}).
+   */
   overlayDownloadUrl(info: OverlayInfo): string {
     return this.dataSource.artifactUrl(info.path);
   }
 
   /**
-   * Downloads the whole layer with its sources, licences and disclaimer as top-level members (RFC 7946 foreign
+   * Downloads that file with its sources, licences and disclaimer as top-level members (RFC 7946 foreign
    * members): the file's own (ADR-0025, 2026-12-04 amendment) or the app's in the page's language (`downloadCredits`).
    * The link's own URL (the published file, with its English credits) stays for "save link as".
    */

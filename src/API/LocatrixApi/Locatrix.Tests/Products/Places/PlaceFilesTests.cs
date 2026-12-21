@@ -255,10 +255,11 @@ public class PlaceFilesTests
         var text = System.Text.Encoding.UTF8.GetString(world.Store.Files["places/XX/lau/XX_2.json"]);
         using var document = JsonDocument.Parse(text);
         var root = document.RootElement;
-        Assert.Equal(["schemaVersion", "id", "name", "level", "countryCode", "parentId", "version", "attribution", "licence", "sources", "contents", "disclaimer", "peers", "neighbours", "datasets", "missing"],
+        Assert.Equal(["schemaVersion", "id", "name", "level", "countryCode", "parentId", "version", "attribution", "licence", "sources", "contentsPath", "disclaimer", "peers", "neighbours", "datasets", "missing"],
             root.EnumerateObject().Select(p => p.Name));
         // Catalog order (category, then id), whatever order the run lists the datasets in.
-        Assert.Equal(["xx-pharmacies", "xx-population", "xx-waits"], root.GetProperty("contents").EnumerateArray().Select(c => c.GetProperty("id").GetString()));
+        Assert.Equal(["xx-pharmacies", "xx-population", "xx-waits"], world.Place("lau", "XX_2").Contents.Select(c => c.Id));
+        Assert.Equal("places/XX/contents.json", root.GetProperty("contentsPath").GetString());
         Assert.Equal("ODbL-1.0", root.GetProperty("licence").GetProperty("id").GetString()); // the one own licence of its datasets
         Assert.Equal(PublishedCredits.Disclaimer, root.GetProperty("disclaimer").GetString());
         Assert.DoesNotContain("\"rank\":null", text, StringComparison.Ordinal);

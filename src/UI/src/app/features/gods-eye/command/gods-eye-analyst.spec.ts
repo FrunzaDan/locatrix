@@ -3,9 +3,10 @@ import { Observable, of } from 'rxjs';
 import { OverlayCollection } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { ObservationsArtifact } from '../../../interfaces/observations';
+import { FakeDataSource } from '../../../testing/fake-data-source';
 import { fakeTimeoutsOnly, realTimers } from '../../../testing/fake-timeouts';
 import { openGodsEye } from '../../../testing/gods-eye-page';
-import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
+import { FiresDataSource, OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
@@ -77,7 +78,7 @@ class AnalystDataSource extends OverlayDataSource {
   }
 }
 
-async function open(data = new AnalystDataSource()) {
+async function open<T extends FakeDataSource>(data: T) {
   const page = await openGodsEye('/gods-eye?layer=xx-population/population', data);
   const input = () => page.el.querySelector<HTMLInputElement>('lx-gods-eye-command input');
   const lines = () =>
@@ -123,7 +124,7 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('counts a layer’s points inside a county’s polygon, loading the layer and saying so once', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     const offered = await box.ask('count weather stations in north');
     expect(offered[0]).toBe('Count Weather stations in North');
     // The box stays open with the answer card under the list.
@@ -154,8 +155,21 @@ describe("God's Eye command box: analyst questions", () => {
     );
   });
 
+  it('counts a tiled layer in the year its file holds, whatever year is drawn, and no other', async () => {
+    const box = await open(new FiresDataSource());
+    box.state(GodsEyeViewport).box.set([0, 0, 1, 1]);
+    await box.ask('count fires in view 2025');
+    expect(box.sentence()).toBe('2 points of Fires in view.');
+    box.state(GodsEyeOverlays).setOverlayYear('xx-fires', '2024');
+    await box.stable();
+    await box.ask('count fires in view 2025');
+    expect(box.sentence()).toBe('2 points of Fires in view.');
+    await box.ask('count fires in view 2024');
+    expect(box.sentence()).toContain('not counted (map tiles)');
+  });
+
   it('counts in view from the box the map reports, and says when it has none yet', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.ask('count weather stations in view');
     expect(box.sentence()).toBe('The map has not reported its view yet; try again in a moment.');
     expect(box.rows()).toEqual([]);
@@ -166,7 +180,7 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('lists the top places by an indicator and shows the first on the map', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     const offered = await box.ask('top 2 regions by population 2023');
     expect(offered[0]).toBe('Top 2 regions by Population, 2023');
     expect(box.sentence()).toBe(
@@ -188,7 +202,7 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('gives a published value without its first word, and says a missing year', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.ask('population of south 2022');
     expect(box.sentence()).toBe('Population of South, 2022: 200 people.');
     expect(box.card()!.textContent).not.toContain('Computed in the browser');
@@ -199,14 +213,14 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('compares two places, the difference computed in the browser', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.ask('compare north and south by population');
     expect(box.sentence()).toBe('Population, 2024: North 102 people, South 202 people.');
     expect(box.rows().at(-1)).toEqual(['Difference', '-100 people', 'North − South']);
   });
 
   it('finds the nearest point to a place’s centroid and selects it on the map', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.ask('nearest weather station to south');
     // South's centroid (0.8° E, 0.5° N) to Valley (0.7° E, 0.3° N): about 24.9 km.
     expect(box.sentence()).toBe(
@@ -224,7 +238,7 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('says why a question cannot be answered, with the closest names', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.key(document.body, { key: 'k', ctrlKey: true });
     box.input()!.value = 'top 5 by populashun qq';
     box.input()!.dispatchEvent(new Event('input'));
@@ -236,7 +250,7 @@ describe("God's Eye command box: analyst questions", () => {
   });
 
   it('runs the area and watch-list commands through their services', async () => {
-    const box = await open();
+    const box = await open(new AnalystDataSource());
     await box.ask('draw circle');
     expect(box.state(GodsEyeArea).tool()).toBe('circle');
     await box.ask('measure');

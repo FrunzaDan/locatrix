@@ -15,9 +15,14 @@ import {
   rhoPValue,
   weighEvidence,
 } from './evidence';
-import { evidenceContext } from './evidence-relations';
+import { earlierFilesOf, evidenceContext } from './evidence-relations';
 import { ranks, spearman } from './stats';
-import { RELATION_PLACES, testRelations } from '../../testing/test-relations';
+import {
+  RELATION_PLACES,
+  relationsEvidence,
+  splitRelations,
+  testRelations,
+} from '../../testing/test-relations';
 
 /** A deterministic generator in [0, 1) (linear congruential), for hand-made cases. */
 function generator(seed: number): () => number {
@@ -36,7 +41,7 @@ function fixturePair(xId: string, yId: string, extra: { sensitive?: boolean } = 
   const artifact = testRelations();
   const xe = artifact.indicators.find((i) => i.indicatorId === xId)!;
   const ye = artifact.indicators.find((i) => i.indicatorId === yId)!;
-  const context = evidenceContext(artifact, xe, ye);
+  const context = relationsEvidence(artifact, xe, ye);
   const points = artifact.places.flatMap((id, i) => {
     const x = xe.values[i];
     const y = ye.values[i];
@@ -123,7 +128,7 @@ describe('evidence: the checks on the relations fixture', () => {
     const artifact = testRelations();
     const doctors = artifact.indicators.find((i) => i.indicatorId === 'doctors')!;
     const twin = { ...doctors, indicatorId: 'doctors2', datasetId: 'xx-doctors2' };
-    const context = evidenceContext(
+    const context = relationsEvidence(
       { ...artifact, indicators: [...artifact.indicators, twin] },
       doctors,
       twin,
@@ -132,6 +137,38 @@ describe('evidence: the checks on the relations fixture', () => {
       expect.objectContaining({ period: '2019', n: RELATION_PLACES - 1 }),
     );
     expect(context.earlier![0].rho).toBeCloseTo(1, 6);
+  });
+
+  it('says so when the earlier values exist but were not read, and never grades the pattern robust', () => {
+    const artifact = testRelations();
+    const doctors = artifact.indicators.find((i) => i.indicatorId === 'doctors')!;
+    const twin = { ...doctors, indicatorId: 'doctors2', datasetId: 'xx-doctors2' };
+    const { context } = splitRelations({ ...artifact, indicators: [...artifact.indicators, twin] });
+    const check = (earlier: Parameters<typeof evidenceContext>[3]) =>
+      find(
+        weighEvidence({
+          ...evidenceContext(context, doctors, twin, earlier),
+          points: artifact.places.map((id, i) => ({ id, x: i, y: i + (i % 3) })),
+        }),
+        'earlier',
+      );
+    expect(earlierFilesOf(context, doctors, twin)).not.toBeNull();
+    expect(check(null)).toEqual(
+      expect.objectContaining({ status: 'na', values: { reason: 'not-loaded' } }),
+    );
+    // Values of another list of places are not set beside each other.
+    expect(check({ x: [1, 2, 3], y: doctors.earlierValues! }).values).toEqual({
+      reason: 'not-loaded',
+    });
+    expect(check({ x: doctors.earlierValues!, y: doctors.earlierValues! }).status).not.toBe('na');
+    // Nothing to read: another period than the file's, or a computed side. The check is then simply not made.
+    for (const x of [
+      { ...doctors, period: '2022' },
+      { ...doctors, computed: true },
+    ]) {
+      expect(earlierFilesOf(context, x, twin)).toBeNull();
+      expect(evidenceContext(context, x, twin, null).earlierNotLoaded).toBeUndefined();
+    }
   });
 
   it('counts the coverage and the mostly-zero side', () => {
@@ -385,6 +422,13 @@ describe('evidence: the grade rules', () => {
     ],
     ['mostly one value', 100, [strong, held, c('zeros', 'warn')], 'partly', 'mostly-one-value'],
     ['no control', 100, [strong, c('control', 'na', {}, 'size')], 'partly', 'no-control'],
+    [
+      'earlier values not loaded',
+      100,
+      [strong, held, c('earlier', 'na', { reason: 'not-loaded' })],
+      'partly',
+      'earlier-not-loaded',
+    ],
     [
       'all hold',
       100,

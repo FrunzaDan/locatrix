@@ -15,7 +15,13 @@ import {
   overlayValueText,
   pointRadius,
 } from '../../shared/map/overlay-format';
-import { inYear, overlayYear, overlayYears, yearFilter } from '../../shared/map/overlay-time';
+import {
+  drawsFile,
+  inYear,
+  overlayYear,
+  overlayYears,
+  yearFilter,
+} from '../../shared/map/overlay-time';
 import { SEQUENTIAL_ORANGE } from '../../core/theme/palette';
 import { lowerFirst } from '../../core/i18n/text';
 import { BAND_STYLE, bandOf, bandRangeText } from './overlays/value-bands';
@@ -34,7 +40,10 @@ export type OverlayState = OverlayCollection | 'loading' | 'failed';
 export interface OverlayEntry {
   readonly info: OverlayInfo;
   readonly active: boolean;
+  /** The file the layer is drawn from; from tiles only `failed` (they could not be read) or undefined. */
   readonly state: OverlayState | undefined;
+  /** Drawn from vector tiles, whose features the app does not have: not counted, listed or searched. */
+  readonly fromTiles: boolean;
   readonly color: string | null;
   readonly categories: readonly OverlayLegendEntry[];
   /** Sample sizes for overlays sized by a value. */
@@ -69,19 +78,41 @@ export interface MeasureBand {
 /** What an overlay entry is built from besides the overlay: the page's choices and the files loaded. */
 export interface OverlayChoices {
   readonly all: readonly OverlayInfo[];
-  readonly active: readonly string[];
-  readonly state: OverlayState | undefined;
+  readonly active: boolean;
+  /** The overlay's GeoJSON, once it was wanted. */
+  readonly file: OverlayState | undefined;
+  /** Its tiles could not be read. */
+  readonly tilesFailed: boolean;
   /** The measure chosen for this overlay (`measures=`), if any. */
   readonly measureId: string | undefined;
   /** The year asked for (`otime=`), if any. */
   readonly yearAsked: string | undefined;
 }
 
+/**
+ * Builds a value per overlay id and gives the same one again while its inputs are the same (by identity), so switching
+ * one overlay leaves the others' entries and map layers as they were.
+ */
+export function keptById<T>(): (id: string, inputs: readonly unknown[], build: () => T) => T {
+  const kept = new Map<string, { readonly inputs: readonly unknown[]; readonly value: T }>();
+  return (id, inputs, build) => {
+    const last = kept.get(id);
+    if (last && inputs.every((input, i) => input === last.inputs[i])) {
+      return last.value;
+    }
+    const value = build();
+    kept.set(id, { inputs, value });
+    return value;
+  };
+}
+
 /** An overlay as the layer panel shows it: its colours, sizes, measure classes and year. */
 export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): OverlayEntry {
-  const { state } = choices;
   const years = overlayYears(info);
   const year = overlayYear(years, choices.yearAsked);
+  // A tiled layer whose file could not be loaded is drawn from its tiles, which hold every period.
+  const fromTiles = !drawsFile(info, year) || (!!info.tiles && choices.file === 'failed');
+  const state = fromTiles ? (choices.tilesFailed ? 'failed' : undefined) : choices.file;
   const filter = yearFilter(info, year);
   const measures = (info.style.measures ?? [])
     .map((id) => info.properties.find((p) => p.id === id))
@@ -109,8 +140,9 @@ export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): Overla
       : [];
   return {
     info,
-    active: choices.active.includes(info.id),
+    active: choices.active,
     state,
+    fromTiles,
     color: colors.single,
     categories: colors.categories,
     sizes,

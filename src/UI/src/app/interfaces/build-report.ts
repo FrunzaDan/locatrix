@@ -3,6 +3,7 @@
  * Schemas in `contract.ts` (ADR-0033).
  */
 import type {
+  BuildFreshness,
   BuildRun,
   IssueSeverity,
   StepFreshness,
@@ -10,7 +11,7 @@ import type {
   StepSources,
 } from './generated/artifacts';
 
-export type { BuildRun, IssueSeverity, StepFreshness, StepInputs, StepSources };
+export type { BuildFreshness, BuildRun, IssueSeverity, StepFreshness, StepInputs, StepSources };
 
 export interface BuildIssue {
   readonly severity: IssueSeverity;
@@ -62,7 +63,7 @@ export interface BuildStepIssues {
 }
 
 export interface BuildReport {
-  /** The contract's version (ADR-0063): 4; absent in files of contract 3, which the data source still reads. */
+  /** The contract's version (ADR-0063): 5, or 4 in files the data source still reads. */
   readonly schemaVersion?: number;
   readonly generatedAt: string;
   readonly steps: readonly BuildStepResult[];

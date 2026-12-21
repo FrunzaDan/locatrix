@@ -1,4 +1,5 @@
 <!-- The overlay switches of the layer panel, each with its details and legend while it is on (ADR-0013). -->
+<p class="lx-visually-hidden" role="status">{{ viewport.zoomInText() }}</p>
 @for (g of groups(); track g.id) {
   <section class="overlay-group" [attr.aria-labelledby]="'overlay-group-' + g.id">
     <h3 class="overlay-group-head" [id]="'overlay-group-' + g.id">
@@ -25,7 +26,7 @@
                 [name]="geometryIcon(o.info.geometry)"
                 [size]="14"
               />
-              @if (loadSize(o.info); as size) {
+              @if (loadSize(o); as size) {
                 <!-- What switching it on downloads, from the catalog (a tiled layer: at most its tiles). -->
                 <span class="overlay-size lx-muted">{{ size }}</span>
               }
@@ -58,6 +59,17 @@
                 <lx-status-tag [status]="o.info.status" />
               }
             </div>
+            @if (viewport.needCloserZoom().has(o.info.id)) {
+              <!-- Its tiles start closer in: said here for the eye, by the status above for screen readers. -->
+              <p class="overlay-zoom">
+                <lx-icon name="info" [size]="16" />
+                <ng-container
+                  i18n="
+                    A layer switched on that draws nothing at the map's zoom@@godsEye.overlay.zoomIn"
+                  >Zoom in to see this layer</ng-container
+                >
+              </p>
+            }
             @if (o.year; as year) {
               <!-- An overlay by year (ADR-0045): one year on the map, chosen here or played. -->
               <lx-overlay-time
@@ -101,7 +113,44 @@
                   >The data could not be downloaded.</span
                 >
               }
+              @if (partialFileNote(o.info); as partial) {
+                <p class="overlay-note overlay-partial">{{ partial }}</p>
+              }
             </div>
+            <!-- What the publisher and the pipeline say of the layer: read from the catalog's details when opened. -->
+            <details class="lx-details overlay-notes" (toggle)="catalog.loadDetails()">
+              <summary>
+                <ng-container i18n="Opens the notes on a map layer's data@@godsEye.overlay.notes"
+                  >Notes on the data</ng-container
+                >
+                <lx-icon name="expand_more" class="lx-chevron" [size]="16" />
+              </summary>
+              @if (notes(o.info).length > 0) {
+                <ul class="lx-muted">
+                  @for (note of notes(o.info); track $index) {
+                    <li>{{ note }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="overlay-note lx-muted" role="status">
+                  @if (catalog.detailsResource.error()) {
+                    <ng-container
+                      i18n="A map layer's notes failed to load@@godsEye.overlay.notesFailed"
+                      >The notes could not be loaded.</ng-container
+                    >
+                  } @else if (catalog.detailsResource.hasValue()) {
+                    <ng-container i18n="A map layer without notes@@godsEye.overlay.notesNone"
+                      >This layer has no notes.</ng-container
+                    >
+                  } @else {
+                    <ng-container
+                      i18n="Shown while a map layer's notes load@@godsEye.overlay.notesLoading"
+                      >Loading the notes…</ng-container
+                    >
+                  }
+                </p>
+              }
+            </details>
             @if (o.state === 'loading') {
               <lx-view-state kind="loading" [message]="loadingOverlay(o.info.title)" />
             } @else if (o.state === 'failed') {

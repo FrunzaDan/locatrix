@@ -28,6 +28,8 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
   (`localStorage`, ≤ 20, Explore/Analytics/Find; `/dashboard?views=<base64url>` shares them).
 - Category tiles, biggest movers (featured indicators, latest vs previous; better/worse only with a direction),
   newest datasets, recently changed, rankings, freshness, "Data checks" tile. KPIs and movers skip modelled indicators.
+- Tiles load only the years they show (`dashboard-periods.ts`): each one's latest period and the one `lag` periods
+  back, counted in the periods of every level from the outline, never in the loaded index (it lacks years between).
 
 ## Dataset page (ADR-0079)
 

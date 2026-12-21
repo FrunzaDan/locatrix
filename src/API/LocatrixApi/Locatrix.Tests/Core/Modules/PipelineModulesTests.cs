@@ -55,6 +55,23 @@ public class PipelineModulesTests
     }
 
     [Fact]
+    public void Changed_checks_the_dated_steps_and_names_the_others_that_read_sources()
+    {
+        using var provider = ModuleBoundaryTests.Provider(out var directory);
+        try
+        {
+            var steps = provider.GetServices<IPipelineStep>().OrderBy(s => s.Id, StringComparer.Ordinal).ToList();
+
+            Assert.Equal(["timetables", "transit"], steps.Where(s => s.ChecksSources).Select(s => s.Id));
+            Assert.Equal(["logos", "representation"], steps.Where(s => s.NotChecked is not null).Select(s => s.Id));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void Every_overlay_id_is_its_countrys_and_the_renamed_ones_keep_their_former_ids()
     {
         using var provider = ModuleBoundaryTests.Provider(out var directory);

@@ -26,7 +26,8 @@ namespace Locatrix.BusinessLogic.Products.Relations;
 /// at the latest period with enough places (<see cref="LatestValues"/>, coverage gaps kept as in Links found), rounded to
 /// each indicator's decimals, one row per indicator over one list of places; with each one's families, ratio inputs,
 /// per-inhabitant flag and an earlier period (<see cref="RelationRules"/>), and per place its parent, population and
-/// register ÷ census ratio. Written to <c>relations/&lt;CC&gt;/&lt;level&gt;.json</c>. One report step,
+/// register ÷ census ratio. Written to <c>relations/&lt;CC&gt;/&lt;level&gt;.json</c>; the part the evidence of one pair needs
+/// also to a small context file with one file per earlier period (<see cref="RelationsContextFiles"/>). One report step,
 /// <c>relations</c>: a dependent of every dataset (ADR-0034), kept when the datasets' versions, the geography, the pack's
 /// rules and the code are unchanged (ADR-0038). An unreadable dataset is a warning; every indicator left out is counted.
 /// </summary>
@@ -47,7 +48,7 @@ public sealed class RelationsStep : IPipelineStep
     /// <summary>The fewest places a level, an indicator's period and an earlier period need (as the links step).</summary>
     public const int MinPlaces = 30;
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private readonly IArtifactStore _store;
     private readonly ArtifactPublisher _publisher;
@@ -84,12 +85,16 @@ public sealed class RelationsStep : IPipelineStep
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) =>
         steps.Where(s => s.Phase is PipelinePhase.Datasets or PipelinePhase.Derived).Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>The files the step writes: one per country and level with at least <see cref="MinPlaces"/> places.</summary>
+    /// <summary>
+    /// The files the step writes: per country and level with at least <see cref="MinPlaces"/> places the relations file and
+    /// its context file, then the earlier files each published context names (a kept step must still find every one, ADR-0038).
+    /// </summary>
     public IReadOnlyList<string> Files(IReadOnlyDictionary<string, GeographyReference> geographies)
     {
         ArgumentNullException.ThrowIfNull(geographies);
-        return [.. _countries.Where(c => geographies.ContainsKey(c.Code))
-            .SelectMany(c => Levels(c, geographies[c.Code]).Select(l => FileOf(c.Code, l)))];
+        var levels = _countries.Where(c => geographies.ContainsKey(c.Code)).SelectMany(c => Levels(c, geographies[c.Code]).Select(l => (c.Code, Level: l))).ToList();
+        var contexts = levels.Select(l => RelationsContextFiles.ContextOf(l.Code, l.Level)).ToList();
+        return [.. levels.Select(l => FileOf(l.Code, l.Level)), .. contexts, .. contexts.SelectMany(PublishedEarlier)];
     }
 
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -432,7 +437,8 @@ public sealed class RelationsStep : IPipelineStep
             RelationsArtifact.CurrentSchemaVersion, buildTime, pack.Code, level,
             [.. places.Select(p => p.Id)], parents, controls, population, populationSide, registerRatio, indicators,
             Credits(used, level, pack.Code, issues));
-        var bytes = Write(FileOf(pack.Code, level), artifact);
+        var bytes = Write(FileOf(pack.Code, level), artifact, (a, time) => a with { GeneratedAt = time });
+        var (contextBytes, earlierFiles) = WriteContext(artifact, published, issues);
         issues.Info(LevelCode, string.Create(CultureInfo.InvariantCulture,
             $"{context}: {indicators.Count} indicators over {places.Count} places ({sensitive} sensitive, {perInhabitant} per inhabitant, {withInputs} with ratio inputs, " +
             $"{withFamilies} in a same-measure family, {withEarlier} with an earlier period {RelationRules.MinEarlier}–{RelationRules.MaxEarlier} years before); " +
@@ -440,12 +446,15 @@ public sealed class RelationsStep : IPipelineStep
             $"controls {(controls.Count == 0 ? "none" : string.Join(", ", controls.Select(c => $"{c.Id} ({c.Indicator.DatasetId}/{c.Indicator.IndicatorId} {c.Indicator.Period})")))}; " +
             $"population {populationSide.DatasetId}/{populationSide.IndicatorId} {populationSide.Period} ({population.Count(p => p is not null)} places); " +
             $"register ratio {(registerRatio is null ? "none" : $"{registerRatio.Count(r => r is not null)} places")}; parents {groupLevel ?? "none"}; " +
-            $"{bytes:N0} bytes; {timer.Elapsed.TotalSeconds:0.00} s."), context);
+            $"{bytes:N0} bytes, context {contextBytes:N0} bytes, {earlierFiles} earlier files; {timer.Elapsed.TotalSeconds:0.00} s."), context);
         return artifact;
     }
 
-    /// <summary>The credits of every dataset whose values the file holds (ADR-0025), with the note on values the pipeline computed at this level.</summary>
-    private ArtifactCredits Credits(IEnumerable<DatasetInfo> used, string level, string countryCode, IssueLog issues)
+    /// <summary>
+    /// The credits of the datasets given: those whose values a file holds (ADR-0025), with the note on values the pipeline
+    /// computed at this level. Without <paramref name="issues"/> an unknown source is not reported again.
+    /// </summary>
+    private ArtifactCredits Credits(IEnumerable<DatasetInfo> used, string level, string countryCode, IssueLog? issues)
     {
         var registry = ArtifactPublisher.Sources;
         var levelNames = _publisher.LevelNames(countryCode);
@@ -456,7 +465,7 @@ public sealed class RelationsStep : IPipelineStep
                 .Select(i => PublishedCredits.ComputedNote(i, levelNames)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
             foreach (var unknown in dataset.SourceIds.Where(id => registry.All(s => s.Id != id)))
             {
-                issues.Warning(IssueCodes.CreditsSourceUnknown, $"{dataset.Id} names the source '{unknown}', which is not in the source registry: the relations files' credits cannot list it.");
+                issues?.Warning(IssueCodes.CreditsSourceUnknown, $"{dataset.Id} names the source '{unknown}', which is not in the source registry: the relations files' credits cannot list it.");
             }
 
             var licence = dataset.Licence is { } l ? new LicenceRef(l.Id, l.Name, l.Url) : null;
@@ -474,18 +483,67 @@ public sealed class RelationsStep : IPipelineStep
     }
 
     /// <summary>
+    /// Writes the level's context file and its earlier files (<see cref="RelationsContextFiles"/>), the earlier files first,
+    /// so a context never names a file that is not there yet; an earlier file no longer named is deleted.
+    /// </summary>
+    private (long ContextBytes, int EarlierFiles) WriteContext(RelationsArtifact artifact, List<DatasetInfo> published, IssueLog issues)
+    {
+        var held = artifact.Controls.Select(c => c.Indicator.DatasetId).Append(artifact.PopulationIndicator.DatasetId).ToHashSet(StringComparer.Ordinal);
+        if (artifact.RegisterRatio is not null && _countries.First(c => c.Code == artifact.CountryCode).RegisterCensus is { } pair)
+        {
+            held.UnionWith([pair.Register.DatasetId, pair.Census.DatasetId]);
+        }
+
+        // An unknown source is reported by the relations file's own credits, which cover the same datasets.
+        ArtifactCredits CreditsOf(Func<string, bool> wanted) =>
+            Credits(published.Where(d => wanted(d.Id)), artifact.Level, artifact.CountryCode, issues: null);
+        var (context, earlier) = RelationsContextFiles.Of(artifact, CreditsOf(held.Contains), id => CreditsOf(d => d == id));
+        foreach (var (path, file) in earlier)
+        {
+            Write(path, file, (a, time) => a with { GeneratedAt = time });
+        }
+
+        var bytes = Write(RelationsContextFiles.ContextOf(artifact.CountryCode, artifact.Level), context, (a, time) => a with { GeneratedAt = time });
+        foreach (var stale in _store.List(RelationsContextFiles.EarlierFolderOf(artifact.CountryCode, artifact.Level))
+            .Where(f => f.EndsWith(".json", StringComparison.Ordinal) && !earlier.ContainsKey(f)))
+        {
+            _store.Delete(stale);
+        }
+
+        return (bytes, earlier.Count);
+    }
+
+    /// <summary>The earlier files a published context names (none for a missing or unreadable one).</summary>
+    private IEnumerable<string> PublishedEarlier(string contextPath)
+    {
+        if (_store.Read(contextPath) is not { } bytes)
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<RelationsContextArtifact>(bytes, Json)?.Indicators.Select(i => i.Earlier?.Path).OfType<string>() ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>
     /// Writes a file, unless it holds the same apart from <c>generatedAt</c> (no churn on an unchanged rerun); returns its
     /// size in bytes.
     /// </summary>
-    private long Write(string path, RelationsArtifact artifact)
+    private long Write<T>(string path, T artifact, Func<T, DateTimeOffset, T> at)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(artifact, Json);
         if (_store.Read(path) is { } stored)
         {
             try
             {
-                if (JsonSerializer.Deserialize<RelationsArtifact>(stored, Json) is { } previous
-                    && JsonSerializer.SerializeToUtf8Bytes(artifact with { GeneratedAt = previous.GeneratedAt }, Json).AsSpan().SequenceEqual(stored))
+                if (JsonSerializer.Deserialize<WrittenAt>(stored, Json) is { } previous
+                    && JsonSerializer.SerializeToUtf8Bytes(at(artifact, previous.GeneratedAt), Json).AsSpan().SequenceEqual(stored))
                 {
                     return stored.Length;
                 }
@@ -499,4 +557,6 @@ public sealed class RelationsStep : IPipelineStep
         _store.Write(path, bytes);
         return bytes.Length;
     }
+
+    private sealed record WrittenAt(DateTimeOffset GeneratedAt);
 }

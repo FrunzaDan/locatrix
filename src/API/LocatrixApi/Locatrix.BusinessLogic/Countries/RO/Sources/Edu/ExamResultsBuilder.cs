@@ -20,9 +20,10 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 /// exam's school year → the SIRUTA locality → its UAT; a school in no UAT counts in the county its SIIIR code starts
 /// with, when every network confirms that rule. Only aggregates are published; a value computed from fewer than
 /// <see cref="MinCandidates"/> candidates is withheld and counted in the build report (ADR-0020). County and national
-/// values count every candidate, those of withheld UATs included.
+/// values count every candidate, those of withheld UATs included. Each file is reduced once to counts per school, kept in
+/// the disk cache (<see cref="ExamReduction"/>).
 /// </summary>
-public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : IDatasetBuilder, IRomaniaSpecific
+public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, IComputeCache? cache = null) : IDatasetBuilder, IRomaniaSpecific
 {
     /// <summary>The smallest group of candidates a published value may come from (owner decision 2026-12-03, ADR-0020).</summary>
     public const int MinCandidates = 10;
@@ -40,7 +41,8 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
     {
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
-        var (schools, networkLicences) = await LoadSchoolNetworksAsync(ckan, context, ct);
+        var reduction = new ExamReduction(cache, context.Issues);
+        var (schools, networkLicences) = await LoadSchoolNetworksAsync(ckan, reduction, context, ct);
         var prefix = schools.CheckCountyPrefix(context.Geography);
         if (prefix.Holds)
         {
@@ -61,7 +63,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
         var licences = new HashSet<string>(networkLicences, StringComparer.Ordinal);
         var retrievedAt = DateTimeOffset.MinValue;
         string? sourceUpdatedAt = null;
-        var filesRead = new Dictionary<(string Part, int Year), string>();
+        var filesRead = new Dictionary<(string Part, int Year), RawFile>();
         foreach (var part in spec.Parts)
         {
             var editions = Discover(part, packages, context.Issues);
@@ -84,20 +86,22 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
                 var schoolYear = SchoolDirectory.SchoolYearOfExam(year);
                 ExamFile? exam = null;
                 Edition? edition = null;
-                foreach (var candidate in candidates)
+                foreach (var (index, candidate) in candidates.Index())
                 {
                     var file = await context.Raw.GetAsync("data-gov-ro", candidate.Resource.Url, ct);
-                    exam = ExamTables.Read(file.Path).Select(rows => part.Parse(rows, context.Issues, label)).FirstOrDefault(e => e is not null);
+                    var area = ExamReduction.Area(DatasetId, part.Name, year.ToString(CultureInfo.InvariantCulture))
+                        + (index == 0 ? "" : $"-{index + 1}");
+                    exam = reduction.Exam(area, file, part, label);
                     var linkedLayout = false;
                     if (exam is null && part.LinkedPart is { } linkedPart)
                     {
-                        (exam, linkedLayout) = ParseThroughLinkedPart(file.Path, filesRead.GetValueOrDefault((linkedPart, year)), linkedPart, label, context.Issues, notes);
+                        (exam, linkedLayout) = ParseThroughLinkedPart(reduction, $"{area}-linked", file, filesRead.GetValueOrDefault((linkedPart, year)), linkedPart, label, context.Issues, notes);
                     }
 
                     if (exam is not null)
                     {
                         edition = candidate;
-                        filesRead[(part.Name, year)] = file.Path;
+                        filesRead[(part.Name, year)] = file;
                         retrievedAt = file.RetrievedAt > retrievedAt ? file.RetrievedAt : retrievedAt;
                         break;
                     }
@@ -166,6 +170,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
             notes.Add($"{part.Name}, years read (licence; school network used; share of candidates placed in a UAT / only in a county): {string.Join(", ", years)}.");
         }
 
+        reduction.ReportCache();
         if (indicators.Count == 0)
         {
             throw new InvalidDataException($"{spec.Exam}: no year could be read.");
@@ -307,38 +312,33 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
         static int Count(ExamTally tally, ExamBase b) => b == ExamBase.Enrolled ? tally.Enrolled : tally.Present;
     }
 
-
     /// <summary>
     /// A file whose schools are internal numbers (<see cref="ExamFileParser.BaccalaureateInternalSchoolLayout"/>), read
-    /// through <paramref name="linkedPath"/>, the file of <paramref name="linkedPart"/> for the same year: published only
+    /// through <paramref name="linked"/>, the file of <paramref name="linkedPart"/> for the same year: published only
     /// when every number maps one-to-one to a SIIIR code (<see cref="ExamSchoolCodeMap"/>). The outcome is reported either
     /// way (info <c>exam.school_code_map</c>), and a year left out is also stated in the dataset notes. Returns whether
     /// the file has that layout.
     /// </summary>
     private static (ExamFile? Exam, bool InternalNumbers) ParseThroughLinkedPart(
-        string path, string? linkedPath, string linkedPart, string label, IssueLog issues, List<string> notes)
+        ExamReduction reduction, string area, RawFile file, RawFile? linked, string linkedPart, string label, IssueLog issues, List<string> notes)
     {
-        foreach (var table in ExamTables.Read(path))
+        var stored = reduction.LinkedExam(area, file, linked, label);
+        if (stored.Map is not { } map)
         {
-            if (ExamSchoolCodeMap.Link(table, linkedPath is null ? [] : ExamTables.Read(linkedPath)) is not { } map)
-            {
-                continue;
-            }
-
-            var how = $"its file gives each school as the exam application's internal number (SCOALA), not the SIIIR code; the numbers were linked to SIIIR codes through the candidate codes it shares with the {linkedPart} file of the same year{(linkedPath is null ? " (not read: none could be read)" : "")}";
-            if (!map.IsOneToOne)
-            {
-                issues.Info("exam.school_code_map", $"{label}: not published: {how}, and the link is not one-to-one: {map.Describe()}.");
-                notes.Add($"{label} is not published: {how}, and not every number maps to exactly one SIIIR code ({map.Describe(examples: 0)}; details in the build report).");
-                return (null, true);
-            }
-
-            issues.Info("exam.school_code_map", $"{label}: {how}; every number maps one-to-one: {map.Describe()}.");
-            var schools = map.OneToOne;
-            return (ExamTables.Read(path).Select(rows => ExamFileParser.ParseBaccalaureate(rows, issues, label, schools)).FirstOrDefault(e => e is not null), true);
+            return (null, false);
         }
 
-        return (null, false);
+        var how = $"its file gives each school as the exam application's internal number (SCOALA), not the SIIIR code; the numbers were linked to SIIIR codes through the candidate codes it shares with the {linkedPart} file of the same year{(linked is null ? " (not read: none could be read)" : "")}";
+        if (!map.IsOneToOne)
+        {
+            issues.Info("exam.school_code_map", $"{label}: not published: {how}, and the link is not one-to-one: {map.Describe()}.");
+            notes.Add($"{label} is not published: {how}, and not every number maps to exactly one SIIIR code ({map.Describe(examples: 0)}; details in the build report).");
+            return (null, true);
+        }
+
+        issues.Info("exam.school_code_map", $"{label}: {how}; every number maps one-to-one: {map.Describe()}.");
+        issues.Replay(stored.Issues);
+        return (stored.Exam, true);
     }
 
     private static string LicenceName(string ckanLicence) => ckanLicence == SourceRegistry.CkanOglRou10 ? "OGL-ROU-1.0" : "CC BY 4.0";
@@ -384,7 +384,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
     /// reported and not used. Returns the licences of the networks used.
     /// </summary>
     private static async Task<(SchoolDirectory Schools, IReadOnlyCollection<string> Licences)> LoadSchoolNetworksAsync(
-        CkanClient ckan, BuildContext context, CancellationToken ct)
+        CkanClient ckan, ExamReduction reduction, BuildContext context, CancellationToken ct)
     {
         var packages = await ckan.PackageSearchAsync("retea scolara", $"organization:{Organization}", rows: 50, ct);
         var byYear = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
@@ -407,15 +407,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
             }
 
             var file = await context.Raw.GetAsync("data-gov-ro", resource.Url, ct);
-            var codes = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var table in ExamTables.Read(file.Path))
-            {
-                foreach (var (code, siruta) in SchoolDirectory.ReadCodes(table, context.Issues, year))
-                {
-                    codes.TryAdd(code, siruta);
-                }
-            }
-
+            var codes = reduction.SchoolCodes(package.Name, file, year);
             if (codes.Count == 0)
             {
                 namesOnly.Add($"{package.Name} ({year})");
@@ -441,5 +433,4 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec) : I
             $"School networks used to place schools: {string.Join(", ", byYear.Select(y => $"{y.Key} ({y.Value.Count} units)").Order(StringComparer.Ordinal))}.");
         return (new SchoolDirectory(byYear.ToDictionary(y => y.Key, y => (IReadOnlyDictionary<string, string>)y.Value, StringComparer.Ordinal)), licences);
     }
-
 }

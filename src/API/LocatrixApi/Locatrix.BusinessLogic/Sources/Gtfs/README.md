@@ -2,7 +2,8 @@
 
 `GtfsStaticBuilder` counts stops, routes and weekday departures per UAT (kind `gtfs-static`). The `transit` step
 (`TransitStep`, `--only transit`, ADR-0074) publishes each feed's scheduled trips for God's Eye:
-`transit/<CC>/<feed>.json` and `transit/<CC>/index.json`. A feed that cannot be read is an error and keeps its
+`transit/<CC>/<feed>.json` and `transit/<CC>/index.json`. `TransitTrips` packs the trips: stops shared as `patterns`,
+times as `profiles`, a trip is `[pattern, profile, service, start]`, in the order the feed was read. A feed that cannot be read is an error and keeps its
 previous file.
 
 A call without a time is interpolated by stop order (`transit.interpolated`, `transit.interpolated-unmarked`). Left

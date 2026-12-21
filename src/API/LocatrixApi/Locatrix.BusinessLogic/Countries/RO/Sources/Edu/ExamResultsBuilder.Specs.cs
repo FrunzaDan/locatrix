@@ -12,10 +12,10 @@ public sealed partial class ExamResultsBuilder
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 
     /// <summary>Evaluarea Națională (end of grade 8): enrolment, attendance, mean final average, share with at least 5.</summary>
-    public static ExamResultsBuilder NationalEvaluation(IRawStore raw) => new(raw, NationalEvaluationSpec);
+    public static ExamResultsBuilder NationalEvaluation(IRawStore raw, IComputeCache? cache = null) => new(raw, NationalEvaluationSpec, cache);
 
     /// <summary>Bacalaureat, sessions 1 (June–July) and 2 (August): enrolment, attendance, candidates passed and the pass rate.</summary>
-    public static ExamResultsBuilder Baccalaureate(IRawStore raw) => new(raw, BaccalaureateSpec);
+    public static ExamResultsBuilder Baccalaureate(IRawStore raw, IComputeCache? cache = null) => new(raw, BaccalaureateSpec, cache);
 
     public static ExamSpec NationalEvaluationSpec { get; } = new(
         "ro-national-evaluation",

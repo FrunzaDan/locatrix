@@ -22,7 +22,6 @@ const NORTH: GeoEntity = {
   name: 'North',
   level: 'nuts3',
   parentId: 'XX',
-  codes: [],
 };
 const SOUTH: GeoEntity = { ...NORTH, id: 'XX2', name: 'South' };
 
@@ -151,7 +150,6 @@ describe('VersusPanelComponent', () => {
       countryCode: 'XX',
       name: 'Testland',
       level: 'country',
-      codes: [],
     };
     const { el, fixture } = await render({ kind: 'level', other: country });
     expect(text(el.querySelector('[data-testid="versus-refused"]'))).toContain(

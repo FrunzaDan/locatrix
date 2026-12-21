@@ -179,9 +179,9 @@
       "additionalProperties": false
     },
     "SchemaVersion": {
-      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 5. Readers refuse a version they do not know.",
       "type": "integer",
-      "const": 4
+      "const": 5
     },
     "SearchIndexArtifact": {
       "description": "`search/<CC>/features.json` (ADR-0075): the named features of a country's point overlays, so the app can find a station, a dam or a monument by name without loading its layer. Only what the overlays already publish: each feature's id, name and position as its layer gives them. A layer whose names may be private persons' names is left out (the country pack says which), so is a layer without distinctive names.",

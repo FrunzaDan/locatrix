@@ -65,7 +65,7 @@ function catalog(): Catalog {
 }
 
 const LINKS: LinksArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {

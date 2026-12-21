@@ -1,5 +1,5 @@
-using System.Collections.Concurrent;
 using System.Globalization;
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Sources;
@@ -7,11 +7,6 @@ using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
-using NetTopologySuite.Geometries;
-using NetTopologySuite.Index.Strtree;
-using NetTopologySuite.Operation.Overlay;
-using NetTopologySuite.Operation.OverlayNG;
-using NetTopologySuite.Operation.Union;
 
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 
@@ -20,7 +15,8 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mmap;
 /// overlaying the ministry's protected-area polygons on ANCPI's UAT polygons (both full resolution). Overlapping
 /// sites are merged first, so an area is counted once. County and national values divide summed areas.
 /// </summary>
-public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, IRomaniaSpecific, IRareStep
+/// <param name="cache">Keeps the measured areas between builds (<see cref="ProtectedAreaOverlap"/>); null: measured every time.</param>
+public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats, IComputeCache? cache = null) : IDatasetBuilder, IRomaniaSpecific, IRareStep
 {
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 
@@ -57,9 +53,11 @@ public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatase
         context.Issues.Info("geo.boundaries", $"{polygons.Count} UAT polygons at full resolution (their own problems are reported under boundaries-lau).", UatBoundaryBuilder.ServiceUrl);
 
         var period = PeriodOf(source.SourceUpdatedAt) ?? throw new InvalidDataException("The protected-area layer carries no date.");
-        var shares = Compute(polygons, source.Sites);
+        var areas = ReducedCache.GetOrCompute(cache, DatasetId, ProtectedAreaOverlap.CacheKey(polygons, source.Sites, context.Geography),
+            () => new MeasuredAreas(ProtectedAreaOverlap.Compute(polygons, source.Sites)), context.Issues);
+        var shares = areas.ByUat;
         var observations = new List<Observation>();
-        foreach (var (indicator, filter) in new[] { (AnyShare, (Func<ProtectedSite, bool>?)null), (Natura2000Share, IsNatura2000) })
+        foreach (var (indicator, filter) in new[] { (AnyShare, (Func<ProtectedSite, bool>?)null), (Natura2000Share, ProtectedAreaOverlap.IsNatura2000) })
         {
             observations.AddRange(Aggregate(indicator.Id, period, shares, filter is null ? s => s.Any : s => s.Natura2000, context.Geography, context.Issues));
         }
@@ -88,50 +86,8 @@ public sealed class ProtectedAreaShareBuilder(UatBoundaryBuilder uats) : IDatase
         return new DatasetBuildOutput(draft, observations);
     }
 
-    /// <summary>Areas of one UAT in "latitude-corrected square degrees" (proportional to km²).</summary>
-    public sealed record UatAreas(double Total, double Any, double Natura2000);
-
-    private static bool IsNatura2000(ProtectedSite s) => s.Group.StartsWith("natura2000", StringComparison.Ordinal);
-
-    public static Dictionary<string, UatAreas> Compute(IReadOnlyDictionary<string, Geometry> uats, IReadOnlyList<ProtectedSite> sites)
-    {
-        var tree = new STRtree<ProtectedSite>();
-        foreach (var site in sites)
-        {
-            tree.Insert(site.Geometry.EnvelopeInternal, site);
-        }
-
-        tree.Build();
-        var result = new ConcurrentDictionary<string, UatAreas>(StringComparer.Ordinal);
-        Parallel.ForEach(uats, pair =>
-        {
-            var (id, uat) = pair;
-            var weight = Math.Cos(uat.EnvelopeInternal.Centre.Y * Math.PI / 180);
-            var candidates = tree.Query(uat.EnvelopeInternal);
-            var pieces = candidates
-                .Select(s => (Site: s, Piece: OverlayNGRobust.Overlay(uat, s.Geometry, SpatialFunction.Intersection)))
-                .Where(p => !p.Piece.IsEmpty && p.Piece.Area > 0)
-                .ToList();
-
-            double UnionArea(IEnumerable<Geometry> parts)
-            {
-                var list = parts.ToList();
-                return list.Count switch
-                {
-                    0 => 0,
-                    1 => list[0].Area,
-                    _ => UnaryUnionOp.Union(list).Area,
-                };
-            }
-
-            result[id] = new UatAreas(
-                uat.Area * weight,
-                Math.Min(uat.Area, UnionArea(pieces.Select(p => p.Piece))) * weight,
-                Math.Min(uat.Area, UnionArea(pieces.Where(p => IsNatura2000(p.Site)).Select(p => p.Piece))) * weight);
-        });
-
-        return new Dictionary<string, UatAreas>(result, StringComparer.Ordinal);
-    }
+    /// <summary>The cache entry: the areas by UAT id.</summary>
+    private sealed record MeasuredAreas(IReadOnlyDictionary<string, UatAreas> ByUat);
 
     /// <summary>
     /// UAT shares, and county/national shares as ratios of summed areas. A county gets a value only when every one of

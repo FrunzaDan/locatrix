@@ -135,7 +135,7 @@ const POPULATION: DatasetInfo = testDataset({
 });
 
 const LINKS: LinksArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {
@@ -166,14 +166,13 @@ class Testland extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...IDS.map((id, i) => ({
           id,
           countryCode,
           name: `Region ${i + 1}`,
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });
@@ -344,7 +343,7 @@ class PerYearGdp extends Testland {
       return throwError(() => new Error('404'));
     }
     return of({
-      schemaVersion: 4,
+      schemaVersion: 5,
       generatedAt: '2026-12-14T00:00:00Z',
       countryCode,
       minPlaces: 5,
@@ -363,7 +362,7 @@ class PerYearGdp extends Testland {
     ] as const;
     const weighted = this.weighting === 'file' || this.weighting === 'stale';
     return of({
-      schemaVersion: 4,
+      schemaVersion: 5,
       countryCode: 'XX',
       level: 'nuts3',
       datasetId: 'xx-gdp',

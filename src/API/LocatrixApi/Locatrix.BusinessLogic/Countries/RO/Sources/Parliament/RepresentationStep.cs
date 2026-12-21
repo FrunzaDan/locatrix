@@ -35,6 +35,14 @@ public sealed class RepresentationStep(IArtifactStore store, IEnumerable<IRepres
     /// <summary>Whether any country has a source.</summary>
     public bool Active => _sources.Count > 0;
 
+    /// <summary>
+    /// Not checked by <c>build --changed</c>: none of the 1,169 cached answers of the two sites carries a date
+    /// (2026-12-21), the lists of members would not show a changed group or counter, and a refresh asks for every page.
+    /// </summary>
+    public string? NotChecked =>
+        "cdep.ro and senat.ro date none of their pages, so only reading every page again (over 1,100, closed legislatures included) would tell, " +
+        "and cdep.ro asks for a captcha after a few hundred.";
+
     /// <summary>Its own step, not a dependent of any dataset.</summary>
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 

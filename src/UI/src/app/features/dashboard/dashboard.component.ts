@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { FreshnessStore } from '../../core/stores/freshness-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
-import { headline, laggedPeriod, rankAt, rankChange } from '../../shared/analytics/insights';
+import { headline, rankAt, rankChange } from '../../shared/analytics/insights';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { BarListComponent, BarListItem } from './bar-list/bar-list.component';
@@ -39,6 +39,15 @@ import { defaultMapLevel, mapLevels } from '../../shared/map/map-levels';
 import { PERCENT_CHANGE_FORMULA } from '../../shared/analytics/computed-values';
 import { categoryTiles } from './dashboard-categories';
 import { newestDatasets } from './dashboard-newest';
+import {
+  loadedLag,
+  periodBefore,
+  periodsAtAnyLevel,
+  TileData,
+  tilePeriods,
+  TileSpec,
+  tileSpecs,
+} from './dashboard-periods';
 import {
   biggestMovers,
   moverPeriods,
@@ -122,32 +131,64 @@ export class DashboardComponent {
   /** Numbers in the template follow the build's locale (utils/format.ts). */
   protected readonly formatNumber = formatNumber;
 
-  private readonly featuredDatasetIds = computed(() =>
-    [
-      ...new Set(
-        [...this.featured().kpis, ...this.featured().rankings].map((s) => s.ref.datasetId),
-      ),
-    ].filter((id) => !!this.catalog.dataset(id)),
+  /** What the key figures and rankings read, by featured dataset: which levels' latest periods, compared how far back. */
+  private readonly tileSpecs = computed(() =>
+    tileSpecs(
+      this.featured(),
+      // The catalog lists its levels coarse first: the country itself.
+      this.catalog.country()?.levels[0]?.id ?? null,
+      (id) => this.rankedLevel(id),
+      (id) => !!this.catalog.dataset(id),
+    ),
   );
 
-  /** Observation indexes of featured datasets; a dataset that fails to load maps to null (shown as missing). */
+  /**
+   * Observations of the featured datasets, of a dataset published per year only the years its tiles show; a dataset
+   * that fails to load maps to null (shown as missing).
+   */
   private readonly indexes = rxResource({
-    params: () => (this.featuredDatasetIds().length > 0 ? this.featuredDatasetIds() : undefined),
-    stream: ({ params: ids }) =>
-      forkJoin(ids.map((id) => this.observations.index(id).pipe(catchError(() => of(null))))).pipe(
-        map((list) => new Map<string, ObservationIndex | null>(ids.map((id, i) => [id, list[i]]))),
-      ),
+    params: () => (this.tileSpecs().size > 0 ? this.tileSpecs() : undefined),
+    stream: ({ params }) => {
+      const datasets = [...params];
+      return forkJoin(
+        datasets.map(([id, specs]) => this.tileData(id, specs).pipe(catchError(() => of(null)))),
+      ).pipe(
+        map((list) => new Map<string, TileData | null>(datasets.map(([id], i) => [id, list[i]]))),
+      );
+    },
   });
+
+  private tileData(datasetId: string, specs: readonly TileSpec[]): Observable<TileData> {
+    const levels = this.catalog.dataset(datasetId)?.geoLevels ?? [];
+    return this.observations.outline(datasetId).pipe(
+      switchMap((outline) =>
+        this.observations.years(datasetId, tilePeriods(outline, specs, levels)).pipe(
+          map((index) => ({
+            index,
+            periods: (indicatorId: string) =>
+              outline.perYear
+                ? periodsAtAnyLevel(outline, indicatorId, levels)
+                : index.periods(indicatorId),
+          })),
+        ),
+      ),
+    );
+  }
 
   protected readonly loadingData = this.indexes.isLoading;
 
   /**
-   * Places a ranking compares: those of the level its dataset is mapped at by default, the counties for a county
-   * dataset even where the catalog also has coarser levels (ADR-0035).
+   * The level a ranking compares: the one its dataset is mapped at by default, the counties for a county dataset even
+   * where the catalog also has coarser levels (ADR-0035).
    */
-  private rankedIds(datasetId: string): ReadonlySet<string> {
+  private rankedLevel(datasetId: string): GeoLevel | null {
     const levels = mapLevels(this.catalog.boundaryLevels());
-    const level = defaultMapLevel(levels, this.catalog.dataset(datasetId)?.geoLevels);
+    return defaultMapLevel(levels, this.catalog.dataset(datasetId)?.geoLevels);
+  }
+
+  /** The places of {@link rankedLevel}. */
+  private rankedIds(datasetId: string): ReadonlySet<string> {
+    const level = this.rankedLevel(datasetId);
     return new Set(level ? this.geography.atLevel(level).map((e) => e.id) : []);
   }
 
@@ -187,10 +228,18 @@ export class DashboardComponent {
     }
     return this.featured().kpis.flatMap((spec) => {
       const option = this.catalog.indicatorOption(spec.ref);
-      const index = indexes.get(spec.ref.datasetId);
+      const data = indexes.get(spec.ref.datasetId);
+      const index = data?.index;
+      const { indicatorId } = spec.ref;
       const h =
-        option && index
-          ? headline(index, spec.ref.indicatorId, countryId, spec.lag, option.indicator.unit)
+        option && data
+          ? headline(
+              data.index,
+              indicatorId,
+              countryId,
+              loadedLag(data, indicatorId, countryId, spec.lag),
+              option.indicator.unit,
+            )
           : undefined;
       if (!option || !h || !showsMovers(option.indicator)) {
         return [];
@@ -255,7 +304,8 @@ export class DashboardComponent {
     return this.featured().rankings.flatMap((spec) => {
       const places = this.rankedIds(spec.ref.datasetId);
       const option = this.catalog.indicatorOption(spec.ref);
-      const index = indexes.get(spec.ref.datasetId);
+      const data = indexes.get(spec.ref.datasetId);
+      const index = data?.index;
       const period = index?.latestPeriod(spec.ref.indicatorId, places);
       // No "highest" list of sensitive or categorical values (ADR-0048).
       if (!option || !index || !period || !isRanked(option.indicator)) {
@@ -306,7 +356,7 @@ export class DashboardComponent {
           },
         ];
       }
-      const from = laggedPeriod(index, spec.ref.indicatorId, period, spec.lag ?? 1);
+      const from = periodBefore(data.periods(spec.ref.indicatorId), period, spec.lag ?? 1);
       if (!from) {
         return [];
       }

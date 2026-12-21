@@ -99,7 +99,7 @@ export class GodsEyeAreaReportComponent {
       .filter((e) => e.active)
       .map((e) => {
         const state = e.state;
-        const status: 'counted' | 'tiled' | 'failed' | 'loading' = e.info.tiles
+        const status: 'counted' | 'tiled' | 'failed' | 'loading' = e.fromTiles
           ? 'tiled'
           : state === 'failed'
             ? 'failed'
@@ -113,7 +113,7 @@ export class GodsEyeAreaReportComponent {
           points: e.info.geometry === 'point',
           status,
           count:
-            typeof state === 'object' && !e.info.tiles
+            typeof state === 'object'
               ? featuresInShape(state, shape, yearFilter(e.info, e.year))
               : null,
           sources: this.catalog.sources(e.info.sourceIds),

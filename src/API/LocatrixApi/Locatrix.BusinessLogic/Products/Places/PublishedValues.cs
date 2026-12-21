@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Catalog;
+using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
@@ -48,9 +48,9 @@ public sealed class PublishedValues
     public IReadOnlyDictionary<string, int> UnknownPlaces { get; private set; } = new Dictionary<string, int>();
 
     /// <summary>
-    /// Reads a dataset's published observations (rows <c>[indicator, geo, period, value(, flag)]</c>) from the file the
-    /// catalog entry names, or from every part its manifest lists (ADR-0009, 2026-12-03 amendment). A missing file or an
-    /// unexpected column layout throws.
+    /// Reads a dataset's published observations (<see cref="ObservationDecoder"/>) from the file the catalog entry names, or
+    /// from every part its manifest lists (ADR-0009, 2026-12-03 amendment), each file's sorted by indicator, place and
+    /// period. A missing file or an unexpected layout throws.
     /// </summary>
     /// <param name="places">The country's place ids → their index.</param>
     public static PublishedValues Read(IArtifactStore store, DatasetInfo dataset, IReadOnlyDictionary<string, int> places)
@@ -65,72 +65,46 @@ public sealed class PublishedValues
         var unknownIndicators = new Dictionary<string, int>(StringComparer.Ordinal);
         var unknownPlaces = new Dictionary<string, int>(StringComparer.Ordinal);
 
-        void ReadRows(JsonElement root, string path)
+        void Add(Observation o)
         {
-            var columns = root.GetProperty("columns").EnumerateArray().Select(c => c.GetString()).ToList();
-            if (!columns.SequenceEqual(Columns) && !columns.SequenceEqual(FlaggedColumns))
+            if (!indicators.TryGetValue(o.IndicatorId, out var indicator))
             {
-                throw new InvalidDataException($"{path}: unexpected observation columns {string.Join(", ", columns)}.");
+                unknownIndicators[o.IndicatorId] = unknownIndicators.GetValueOrDefault(o.IndicatorId) + 1;
+                return;
             }
 
-            foreach (var row in root.GetProperty("rows").EnumerateArray())
+            if (!places.TryGetValue(o.GeoId, out var place))
             {
-                var indicatorId = row[0].GetString()!;
-                var placeId = row[1].GetString()!;
-                if (!indicators.TryGetValue(indicatorId, out var indicator))
-                {
-                    unknownIndicators[indicatorId] = unknownIndicators.GetValueOrDefault(indicatorId) + 1;
-                    continue;
-                }
-
-                if (!places.TryGetValue(placeId, out var place))
-                {
-                    unknownPlaces[placeId] = unknownPlaces.GetValueOrDefault(placeId) + 1;
-                    continue;
-                }
-
-                var periodText = row[2].GetString()!;
-                if (!periods.TryGetValue(periodText, out var period))
-                {
-                    periods[periodText] = period = periods.Count;
-                }
-
-                var flag = 0;
-                if (row.GetArrayLength() > 4 && row[4].ValueKind == JsonValueKind.String)
-                {
-                    var code = row[4].GetString()!;
-                    if (!flags.TryGetValue(code, out flag))
-                    {
-                        flags[code] = flag = flags.Count + 1;
-                    }
-                }
-
-                result._indicator.Add(indicator);
-                result._place.Add(place);
-                result._period.Add(period);
-                result._value.Add(row[3].GetDouble());
-                result._flag.Add(flag);
+                unknownPlaces[o.GeoId] = unknownPlaces.GetValueOrDefault(o.GeoId) + 1;
+                return;
             }
+
+            if (!periods.TryGetValue(o.Period, out var period))
+            {
+                periods[o.Period] = period = periods.Count;
+            }
+
+            var flag = 0;
+            if (o.Flag is { } code && !flags.TryGetValue(code, out flag))
+            {
+                flags[code] = flag = flags.Count + 1;
+            }
+
+            result._indicator.Add(indicator);
+            result._place.Add(place);
+            result._period.Add(period);
+            result._value.Add(o.Value);
+            result._flag.Add(flag);
         }
 
-        var path = dataset.ObservationsPath;
-        using (var document = JsonDocument.Parse(Required(store, path)))
+        var ofFile = new List<Observation>();
+        ObservationsReader.ReadFiles(store, dataset.ObservationsPath, (bytes, path) =>
         {
-            PublishedFileVersion.Check(document.RootElement, path);
-            if (document.RootElement.TryGetProperty("parts", out var parts))
-            {
-                foreach (var partPath in parts.EnumerateArray().Select(p => p.GetProperty("path").GetString()!).ToList())
-                {
-                    using var part = JsonDocument.Parse(Required(store, partPath));
-                    PublishedFileVersion.Check(part.RootElement, partPath);
-                    ReadRows(part.RootElement, partPath);
-                }
-            }
-            else
-            {
-                ReadRows(document.RootElement, path);
-            }
-        }
+            ofFile.Clear();
+            var read = ObservationDecoder.ReadObservations(bytes, path, ofFile);
+            ofFile.ForEach(Add);
+            return read;
+        });
 
         // Periods ascending (ordinal), and the rows' period indexes renumbered to match.
         var ordered = periods.Keys.Order(StringComparer.Ordinal).ToList();
@@ -151,10 +125,4 @@ public sealed class PublishedValues
         result.UnknownPlaces = unknownPlaces;
         return result;
     }
-
-    private static byte[] Required(IArtifactStore store, string path) =>
-        store.Read(path) ?? throw new FileNotFoundException($"Published observations not found: {path}");
-
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
-    private static readonly string[] FlaggedColumns = [.. Columns, "flag"];
 }

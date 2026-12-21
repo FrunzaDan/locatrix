@@ -16,7 +16,7 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
   `Specs/`, `Text/`, `Tiles/` (own MVT/PMTiles writer, ADR-0016).
 - `Core/Publishing/ArtifactPublisher`: the facade steps call; one concern per class behind it (`DatasetPublisher`,
   `OverlayPublisher`, `CatalogPublisher`, `PublishedCredits`, `PublishedChangelog`, `KeptDatasetCheck`, …).
-- `Locatrix.DataAccess/`: `Raw/RawStore` (streams to disk, `RawRequestLog`), `Remote/HttpRemoteFiles`,
+- `Locatrix.DataAccess/`: `Raw/RawStore` (streams to disk, `RawRequestLog`; `CachedCopy`), `Remote/HttpRemoteFiles`,
   `Artifacts/ArtifactFileStore` (temp file + move: never half a file). `Locatrix.Cli/Program.cs`: arguments, DI, run.
 
 ## How it works
@@ -29,14 +29,15 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
 - A throw fails only that step (`build.failed`; a dataset stays stale); the run still writes report and catalog.
   Non-finite values are dropped (`observation.non-finite`); no rows is `build.empty`.
 - Kept steps (ADR-0038): `StepFingerprint` = code hash + geography + spec hash + input datasets
-  (`DatasetPart`: version, status and a hash of the indicator definitions, so a changed direction reruns the products)
-  + source file SHAs. Code hashes are compiled in (`CodeHashes.g.cs`, ignoring blank lines and whole-line `//` comments, ADR-0071).
-  A kept dataset's `observations.json` must still parse with the catalog's id and version. Every file a step published
-  (yearly and records files, overlay tiles, every place file) is recorded with its SHA-256 in `build-inputs.json`
-  (`outputs`); a kept step re-hashes them (`PartHasher`) and runs when one is missing or changed (a changed one is
-  deleted first; info `build.part-changed`).
+  (`DatasetPart`, derived steps too: version, status, indicator definitions, flag meanings, category, licence, so a
+  changed direction or a flag that becomes a coverage gap reruns the readers; no counts or dates. A point count uses
+  `OverlayPart`: version, status, year read, commercial use) + source file SHAs. Code hashes are compiled in (`CodeHashes.g.cs`, ignoring blank lines and whole-line `//` comments, ADR-0071).
+  A kept dataset's `observations.json` must still parse with the catalog's id and version. Every published file is
+  recorded with its SHA-256 in `build-inputs.json` (`outputs`); a kept step re-hashes them (`PartHasher`) and runs when
+  one is missing or changed (a changed one is deleted first; info `build.part-changed`).
   Boundary levels too (`BoundaryInputs`): GeoJSON, tiles and bounds; place files and clusters record a level's
-  published version, so a level rebuilt into the same bytes keeps them. `logos` records its fingerprint even when a
+  published version, so a level rebuilt into the same bytes keeps them. `gaps-series` works per dataset too
+  (`gaps/<CC>/.state.json`; report `gaps-series.mode`). `logos` records its fingerprint even when a
   fetch failed (the failed URL is no recorded source; retried by `--refresh` or a changed input).
 - Selection (ADR-0034): `StepSelection` adds dependents from `InputDatasetIds`; `SourceFreshness` drives `--changed`,
   plus `CodeChanges` (a step whose recorded code hash is not `IPipelineStep.CodeHash`, reason printed with its module);
@@ -44,17 +45,11 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
 - Validity: `IValidityChecked` builders (IGSU floods) get `source.expiring` (60 days before) / `source.expired` on every
   build, kept steps too. `OverlaySkippedException` publishes an empty overlay with an info issue.
 - Large `.xls`: `BiffValidator.Validate(path)` checks a file from disk (sector by sector, ~4 MB) before it is
-  streamed (SEAP). Vector tiles: a polygon under ~1 px (`VectorTiler.DotUnits`) is written as one point feature.
-- Compute caches (ADR-0071): `data/raw/_computed/<area>/<key>.bin`, keyed by `StepCode.AnalysisHash` (hand-bumped
-  `AnalysisVersion` + own files + package versions) + inputs; golden tests pin results; `--refresh` clears them.
-- `RunMemo<T>` parses the full-resolution UAT polygons once per run (the point locator too, `LowestLevelPlacing`) and
-  lets go under memory pressure and after the derived datasets (`RunMemo.LetGoAll`; a later reader loads them again).
-  The UAT polygons and protected areas are kept packed (`PackedGeometry`: one `double[]` a ring, 16 bytes a point, not
-  40; UAT: 70 MB); results are the same doubles.
+  streamed (SEAP). Tiles: a polygon under ~1 px (`VectorTiler.DotUnits`) is written as one point feature.
 - The report (`BuildReportFiles`) moves a step's issues to `build-report/<id>.json` above 10 (`PublishedBuildIssues`);
   reading puts them back; an unreadable list is warned `build.issues-unreadable` and its step runs again.
 
 ## See also
 
-Adding data: [pipeline-specs](pipeline-specs.md), [spec-kinds](spec-kinds.md). Place files: [place-files](place-files.md).
+What is asked again and what is cached: [pipeline-refresh](pipeline-refresh.md). Adding data: [pipeline-specs](pipeline-specs.md), [spec-kinds](spec-kinds.md). Place files: [place-files](place-files.md).
 Matching and tiles: [geography](geography.md). Published files: [database](database.md).

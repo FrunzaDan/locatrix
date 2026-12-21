@@ -43,6 +43,9 @@ public sealed class TimetablesStep(IArtifactStore store, IEnumerable<ITimetableS
     /// <summary>Whether any country has a source.</summary>
     public bool Active => _sources.Count > 0;
 
+    /// <summary>Checked by <c>build --changed</c>: the data.gov.ro packages' dates, as for the station overlay and dataset.</summary>
+    public bool ChecksSources => true;
+
     /// <summary>Its own step, not a dependent of any dataset.</summary>
     public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => null;
 

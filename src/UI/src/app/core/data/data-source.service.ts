@@ -1,5 +1,5 @@
-import { Observable, throwError } from 'rxjs';
-import { BuildReport, BuildStepIssues } from '../../interfaces/build-report';
+import { Observable, of, throwError } from 'rxjs';
+import { BuildFreshness, BuildReport, BuildStepIssues } from '../../interfaces/build-report';
 import {
   Catalog,
   CatalogDetails,
@@ -23,15 +23,20 @@ import {
   ObservationsYearPart,
 } from '../../interfaces/observations';
 import { ItemsArtifact } from '../../interfaces/items';
-import { PlaceArtifact } from '../../interfaces/place';
+import { PlaceArtifact, WholePlace } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
-import { TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
+import { TransitFeed, TransitIndexArtifact } from '../../interfaces/transit';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
-import { RelationsArtifact } from '../../interfaces/relations';
+import {
+  RelationsArtifact,
+  RelationsContextArtifact,
+  RelationsEarlierArtifact,
+  RelationsEarlierFile,
+} from '../../interfaces/relations';
 import { StandoutsArtifact } from '../../interfaces/standouts';
 import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
 
@@ -81,6 +86,13 @@ export abstract class LocatrixDataSource {
     return throwError(() => new Error(`${countryCode}: no place file for ${level} ${placeId}`));
   }
   /**
+   * The place with the credits entries of its datasets, for its JSON download only: they are in another file, read on the
+   * first call. An error when they cannot be read or are of another build, never a place without them.
+   */
+  wholePlace(file: PlaceArtifact): Observable<WholePlace> {
+    return throwError(() => new Error(`No contents for the place file of ${file.id}`));
+  }
+  /**
    * The records of one indicator behind a dataset's counts (ADR-0083), read from the files of the given parts only
    * (`DatasetItems.parts`, chosen with `itemParts`) and joined; no entries when none of the parts has a file, an
    * error where the dataset publishes no records.
@@ -96,6 +108,8 @@ export abstract class LocatrixDataSource {
   }
   abstract overlay(overlayId: string): Observable<OverlayCollection>;
   abstract buildReport(): Observable<BuildReport>;
+  /** When each build step's sources were last checked (`build-freshness.json`): the report's dates, without the report. */
+  abstract freshness(): Observable<BuildFreshness>;
   /** The issues of one step of the build report kept in their own file (`issuesFile`, with the build's query). */
   abstract buildStepIssues(url: string): Observable<BuildStepIssues>;
   /** What changed in the published data, newest first (ADR-0034 amendment); an error where none is published. */
@@ -148,6 +162,21 @@ export abstract class LocatrixDataSource {
     return throwError(() => new Error(`${countryCode}: no relations published for ${level}`));
   }
   /**
+   * What the evidence of one pair needs of a level's relations (`relations/<CC>/<level>.context.json`, ADR-0091); null
+   * where none is published, an error where it could not be read.
+   */
+  relationsContext(
+    countryCode: string,
+    level: GeoLevel,
+  ): Observable<RelationsContextArtifact | null>;
+  relationsContext(): Observable<RelationsContextArtifact | null> {
+    return of(null);
+  }
+  /** One indicator's values at its earlier period, as the context names the file; an error where it is missing or another. */
+  relationsEarlier(file: RelationsEarlierFile): Observable<RelationsEarlierArtifact> {
+    return throwError(() => new Error(`${file.path}: no earlier values published`));
+  }
+  /**
    * Which datasets have their Gaps measures over time published (`gaps/<CC>/index.json`, wave F3); an error where none
    * is published (the Gaps tab then reads every yearly file).
    */
@@ -171,7 +200,7 @@ export abstract class LocatrixDataSource {
     return throwError(() => new Error(`${countryCode}: no city transit published`));
   }
   /** One city's scheduled trips, by the `path` its index entry gives (ADR-0074). */
-  transitFeed(path: string): Observable<TransitFeedArtifact> {
+  transitFeed(path: string): Observable<TransitFeed> {
     return throwError(() => new Error(`${path}: no city transit published`));
   }
   /** The named features of the country's point overlays (`search/<CC>/features.json`, ADR-0075); an error where none is published. */

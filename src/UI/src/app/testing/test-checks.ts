@@ -9,7 +9,7 @@ import { FakeDataSource, testCatalog, testDataset } from './fake-data-source';
  * against a second source with an added indicator, and a translation of its title.
  */
 export const TEST_CHECKS: ChecksArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   findings: [
     {

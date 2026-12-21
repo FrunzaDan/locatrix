@@ -77,6 +77,15 @@ public sealed record IssueCount(string Severity, string Code, int Count);
 /// <param name="GeneratedAt">The report's <see cref="BuildReport.GeneratedAt"/>: the file belongs to that report.</param>
 public sealed record BuildStepIssues(int SchemaVersion, string Id, DateTimeOffset GeneratedAt, IReadOnlyList<BuildIssue> Issues);
 
+/// <summary>
+/// <c>build-freshness.json</c> (contract 5): when <c>build --changed</c> last checked each step's sources, from the build
+/// report written with it, so a page that shows only the dates need not load the report. Without the build's time, so a
+/// build that checked nothing leaves it as it is.
+/// </summary>
+/// <param name="SchemaVersion">The contract's version (<see cref="ContractVersion.Current"/>).</param>
+/// <param name="CheckedAt">Step id → its <see cref="StepFreshness.CheckedAt"/>, in the report's order; a step never checked is not listed.</param>
+public sealed record BuildFreshness(int SchemaVersion, IReadOnlyDictionary<string, DateTimeOffset> CheckedAt);
+
 /// <param name="Mode"><see cref="BuildModes"/>: everything, <c>--only</c>, or <c>--changed</c> (with its rule for unknown sources).</param>
 /// <param name="Requested">The ids asked for (<c>--only</c>) or found changed (<c>--changed</c>); null when everything was built.</param>
 /// <param name="Dependents">Derived datasets rebuilt because they read a rebuilt dataset (directly or through another one).</param>

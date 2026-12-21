@@ -10,7 +10,7 @@ import {
 } from './twins';
 
 const ARTIFACT: TwinsArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-12-06T00:00:00Z',
   countryCode: 'XX',
   level: 'nuts3',

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { BuildReport } from '../../../interfaces/build-report';
+import { BuildFreshness, BuildReport } from '../../../interfaces/build-report';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import {
   FakeDataSource,
@@ -171,29 +171,12 @@ describe('DatasetListComponent', () => {
 
   it('says when each dataset last changed, and when it was last checked only if it was', async () => {
     class Checked extends FakeDataSource {
+      override freshness(): Observable<BuildFreshness> {
+        return of({ schemaVersion: 5, checkedAt: { 'xx-jobs': '2026-12-03T12:00:00Z' } });
+      }
+      // The dates come from their own small file: the whole report is never downloaded for them.
       override buildReport(): Observable<BuildReport> {
-        return of({
-          generatedAt: '2026-12-04T10:00:00Z',
-          steps: [
-            {
-              id: 'xx-jobs',
-              kind: 'dataset',
-              status: 'published',
-              startedAt: '2026-12-04T10:00:00Z',
-              durationMs: 1,
-              rowsRead: 1,
-              rowsPublished: 1,
-              issues: [],
-              freshness: {
-                checkedAt: '2026-12-03T12:00:00Z',
-                changed: 'no',
-                ran: false,
-                reason: 'No source changed.',
-                sources: [],
-              },
-            },
-          ],
-        });
+        throw new Error('The build report was asked for.');
       }
     }
     const fixture = await render((catalog) => new Checked(catalog));

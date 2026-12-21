@@ -1,6 +1,12 @@
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, published, test } from './fixtures';
+import { expect, mapReady, published, test, withRows } from './fixtures';
+import { readObservations } from '../src/app/core/data/observation-table';
+import type {
+  ObservationRow,
+  ObservationsArtifact,
+  ObservationsFile,
+} from '../src/app/interfaces/observations';
 
 // Indicator traits in the app (ADR-0048 sensitive data, category values and full bars; ADR-0041 model band). The
 // published data has no indicator with these fields yet (wave 15 publishes them), so this spec marks three published
@@ -17,7 +23,6 @@ const PARTIES = [
 ];
 const BAND_LABEL = '10th–90th percentile of the models (fixture)';
 
-type Row = [string, string, string, number, (string | null)?];
 interface Indicator {
   id: string;
   name: string;
@@ -66,22 +71,24 @@ async function withTraits(page: Page): Promise<void> {
   });
   await page.route(`**/data/datasets/${CATEGORICAL}/observations.json`, async (route) => {
     const response = await route.fetch();
-    const body = (await response.json()) as { rows: Row[] };
+    const body = (await response.json()) as ObservationsFile;
+    const { rows } = readObservations<ObservationsArtifact>(CATEGORICAL, body);
     // Each place's code from its position, so the three categories all show (fixture values, not published ones).
-    const geos = [...new Set(body.rows.map((r) => r[1]))].sort();
-    body.rows = body.rows.map((r) => [r[0], r[1], r[2], (geos.indexOf(r[1]) % 3) + 1]);
-    await route.fulfill({ response, json: body });
+    const geos = [...new Set(rows.map((r) => r[1]))].sort();
+    const coded = rows.map((r): ObservationRow => [r[0], r[1], r[2], (geos.indexOf(r[1]) % 3) + 1]);
+    await route.fulfill({ response, json: withRows(body, coded) });
   });
   await page.route(`**/data/datasets/${BANDED}/observations.json`, async (route) => {
     const response = await route.fetch();
-    const body = (await response.json()) as { rows: Row[] };
-    const rates = body.rows.filter((r) => r[0] === 'total_fertility_rate');
-    body.rows = [
-      ...body.rows,
-      ...rates.map((r): Row => ['tfr_low', r[1], r[2], Math.round(r[3] * 80) / 100]),
-      ...rates.map((r): Row => ['tfr_high', r[1], r[2], Math.round(r[3] * 120) / 100]),
+    const body = (await response.json()) as ObservationsFile;
+    const { rows } = readObservations<ObservationsArtifact>(BANDED, body);
+    const rates = rows.filter((r) => r[0] === 'total_fertility_rate');
+    const banded = [
+      ...rows,
+      ...rates.map((r): ObservationRow => ['tfr_low', r[1], r[2], Math.round(r[3] * 80) / 100]),
+      ...rates.map((r): ObservationRow => ['tfr_high', r[1], r[2], Math.round(r[3] * 120) / 100]),
     ];
-    await route.fulfill({ response, json: body });
+    await route.fulfill({ response, json: withRows(body, banded) });
   });
 }
 

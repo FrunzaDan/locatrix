@@ -26,6 +26,10 @@ namespace Locatrix.BusinessLogic.Products.Places;
 /// bands' input, a missing state or files that are not the ones it describes rebuild everything. Credits, the missing
 /// datasets and the header are always worked out again from the catalog, so the output equals a full run byte for byte.
 /// </para>
+/// <para>
+/// The credits entries of the datasets are in one shared file (<see cref="PlaceSharedFiles"/>, contract 5), written so that
+/// every place file goes with it at any moment of the run.
+/// </para>
 /// </summary>
 public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
 {
@@ -140,7 +144,6 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
         // Per place: its datasets' entries (serialized as they come, in catalog order) and their credits.
         var entriesTime = timer.Elapsed;
         var entries = places.Select(_ => new List<byte[]>()).ToArray();
-        var contents = places.Select(_ => new List<CreditContent>()).ToArray();
         var withValues = places.Select(_ => new HashSet<string>(StringComparer.Ordinal)).ToArray();
         var datasetStates = new List<PlaceFilesState.DatasetState>();
         var recomputed = new List<string>();
@@ -148,7 +151,6 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
         foreach (var dataset in datasets)
         {
             ct.ThrowIfCancellationRequested();
-            var contentCache = new Dictionary<string, CreditContent>(StringComparer.Ordinal);
             if (previous?.Copy.Contains(dataset.Id) == true)
             {
                 var kept = previous.State.Datasets.First(d => d.Id == dataset.Id);
@@ -159,7 +161,6 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
                     {
                         entries[i].Add(entry.Bytes);
                         withValues[i].Add(dataset.Id);
-                        contents[i].Add(PlaceDatasetEntries.ContentOf(dataset, levelOf[i], entry.IndicatorIds, contentCache, input, issues));
                     }
                 }
 
@@ -193,8 +194,14 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
 
             Repeat(issues, readIssues.Issues);
             datasetStates.Add(new PlaceFilesState.DatasetState(dataset.Id, keys[dataset.Id], readIssues.Issues));
-            PlaceDatasetEntries.Add(dataset, values, places, levelOf, country, bands, entries, contents, withValues, contentCache, input, issues);
+            PlaceDatasetEntries.Add(dataset, values, places, levelOf, country, bands, entries, withValues, input.BuildTime.Year);
         }
+
+        // The credits entry of every dataset with a value for a place, once for all places.
+        var contents = datasets.Where(d => withValues.Any(own => own.Contains(d.Id)))
+            .ToDictionary(d => d.Id, d => PlaceCredits.Entry(d, input.Sources, input.LevelNames, issues), StringComparer.Ordinal);
+        var sharedFiles = new PlaceSharedFiles(store, cc, [.. datasets.Where(d => contents.ContainsKey(d.Id)).Select(d => contents[d.Id])], registry);
+        sharedFiles.WriteBoth();
 
         // The files, in the geography's order, composed in parallel a chunk at a time and written in order. Their content
         // is hashed without the version; an unchanged one keeps it (and its bytes are not even put together).
@@ -214,9 +221,9 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
             {
                 var place = places[i];
                 var missing = datasets.Where(d => d.GeoLevels.Contains(place.Level) && !withValues[i].Contains(d.Id)).Select(d => d.Id).ToList();
-                var credits = PlaceCredits.Of(contents[i], registry);
+                var credits = PlaceCredits.Of([.. datasets.Where(d => withValues[i].Contains(d.Id)).Select(d => contents[d.Id])], registry);
                 var peers = new PlacePeers(peersAt[place.Level], bands.Band(i));
-                var content = PlaceFileJson.Write(place, credits, peers, neighbours[i], entries[i], missing, out var versionAt);
+                var content = PlaceFileJson.Write(place, credits, PlaceSharedFiles.ContentsPathOf(cc), peers, neighbours[i], entries[i], missing, out var versionAt);
                 var hash = Convert.ToHexStringLower(SHA256.HashData(content))[..8];
                 var previousVersion = previous is not null ? previous.Files[i].Version : store.Read(paths[i]) is { } old ? PlaceFileJson.VersionOf(old) : null;
                 composed[i - from] = (content, versionAt, hash, previousVersion);
@@ -263,6 +270,17 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
             }
         }
 
+        // So is a file next to the shared one that this layout does not have.
+        foreach (var path in store.List(FolderOf(cc)).Where(p =>
+            p.LastIndexOf('/') == FolderOf(cc).Length && p.EndsWith(".json", StringComparison.Ordinal) && p != PlaceSharedFiles.ContentsPathOf(cc) && p != PlaceFilesState.PathOf(cc)))
+        {
+            store.Delete(path);
+        }
+
+        // Every place file is written: the credits entries only the files before went with go.
+        sharedFiles.WriteFinal();
+        total += sharedFiles.TotalBytes;
+
         // The state, last: files written but no new state are found out by its files' hash next time.
         var state = new PlaceFilesState(format, geographyHash, boundaryHashes, bandsHash, PlaceFilesState.FilesOf(versions),
             neighbourIssues.Issues, bandIssues.Issues, datasetStates).ToBytes();
@@ -275,7 +293,7 @@ public sealed class PlaceFilesBuilder(IArtifactStore store) : IPlaceFilesWriter
         var dropped = previous?.State.Datasets.Count(d => !keys.ContainsKey(d.Id)) ?? 0;
         var mode = new PlaceFilesMode(previous is not null, previous is null ? fullReason : "", recomputed, datasets.Count - recomputed.Count, dropped);
         issues.Info("places.mode", Describe(mode, neighboursCopied, previous is null ? 0 : places.Count, readTimer.Elapsed, entriesTime, writeTime, timer.Elapsed));
-        return new PlaceFilesResult(new PlaceFiles(FolderOf(cc), levels), written, unchanged, removed, total, valuesRead, largest, mode);
+        return new PlaceFilesResult(new PlaceFiles(FolderOf(cc), levels, PlaceSharedFiles.ContentsPathOf(cc)), written, unchanged, removed, total, valuesRead, largest, mode);
     }
 
     /// <summary>The build report's line on how the files were made.</summary>

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -9,26 +10,28 @@ namespace Locatrix.BusinessLogic.Products.GapsSeries;
 /// <summary>
 /// The populations a country's rates are weighted by (<see cref="GapsWeights"/>): each population dataset read once, its
 /// values by place index with coverage gaps left out (ADR-0027, as the web app's <c>splitCoverageGaps</c>). A population
-/// published as one file, or one that cannot be read, weights nothing (reported once): the web app then finds no weighted
-/// measures for those periods and reads every year itself.
+/// published as one file, or one that cannot be read, weights nothing (reported to every dataset that asks for it): the web
+/// app then finds no weighted measures for those periods and reads every year itself. Safe to use from several threads.
 /// </summary>
 public sealed class GapsPopulations(
     IArtifactStore store, IReadOnlyList<DatasetInfo> datasets, Func<string, (string Level, int Index)?> placeOf,
-    IReadOnlyDictionary<string, int> placeCounts, IssueLog issues)
+    IReadOnlyDictionary<string, int> placeCounts)
 {
     /// <summary>Info: a population that weights nothing (published as one file, or unreadable).</summary>
     public const string UnusedCode = "gaps-series.population-unused";
 
-    private readonly Dictionary<string, GapsSeriesRead?> _reads = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, Lazy<(GapsSeriesRead? Read, BuildIssue? Problem)>> _reads = new(StringComparer.Ordinal);
 
     /// <summary>
     /// For a rate's periods at a level: period → the population's index in <paramref name="used"/> (added on first use), its
     /// period and its values by place index; null when no period has a population of its year.
     /// </summary>
+    /// <param name="problems">Gets the issue of each population asked for that weights nothing, once.</param>
     public Func<string, (int Population, string Period, IReadOnlyList<double> Weights)?>? WeightsOf(
-        string countryCode, string level, IReadOnlyList<string> periods, List<GapsPopulation> used)
+        string countryCode, string level, IReadOnlyList<string> periods, List<GapsPopulation> used, List<BuildIssue> problems)
     {
         ArgumentNullException.ThrowIfNull(used);
+        ArgumentNullException.ThrowIfNull(problems);
         var sources = GapsWeights.Sources(datasets, countryCode, level, periods);
         if (sources.Count == 0)
         {
@@ -37,7 +40,7 @@ public sealed class GapsPopulations(
 
         return period =>
         {
-            if (!sources.TryGetValue(period, out var source) || Weights(source, level) is not { } weights)
+            if (!sources.TryGetValue(period, out var source) || Weights(source, level, problems) is not { } weights)
             {
                 return null;
             }
@@ -54,10 +57,16 @@ public sealed class GapsPopulations(
         };
     }
 
-    private double[]? Weights(GapsWeightSource source, string level)
+    private double[]? Weights(GapsWeightSource source, string level, List<BuildIssue> problems)
     {
         var dataset = source.Population.Dataset;
-        if (Read(dataset) is not { } read || !read.Values.TryGetValue((source.Population.Indicator.Id, level, source.Period), out var at))
+        var (read, problem) = _reads.GetOrAdd(dataset.Id, _ => new(() => Read(dataset))).Value;
+        if (problem is not null && !problems.Contains(problem))
+        {
+            problems.Add(problem);
+        }
+
+        if (read is null || !read.Values.TryGetValue((source.Population.Indicator.Id, level, source.Period), out var at))
         {
             return null;
         }
@@ -75,29 +84,19 @@ public sealed class GapsPopulations(
         return weights;
     }
 
-    private GapsSeriesRead? Read(DatasetInfo dataset)
+    private (GapsSeriesRead? Read, BuildIssue? Problem) Read(DatasetInfo dataset)
     {
-        if (_reads.TryGetValue(dataset.Id, out var known))
-        {
-            return known;
-        }
-
-        GapsSeriesRead? read = null;
         try
         {
             var concepts = dataset.Indicators.Where(i => i.Concept is { } c && GapsWeights.PopulationConcepts.Contains(c)).Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
-            read = GapsSeriesReader.Read(store, dataset.ObservationsPath, concepts, placeOf, placeCounts);
-            if (read is null)
-            {
-                issues.Info(UnusedCode, $"{dataset.Id} is published as one file: it weights no rate in the Gaps series (the web app weights those periods itself).", dataset.Id);
-            }
+            var read = GapsSeriesReader.Read(store, dataset.ObservationsPath, concepts, placeOf, placeCounts);
+            return (read, read is not null ? null : new BuildIssue(IssueSeverity.Info, UnusedCode,
+                $"{dataset.Id} is published as one file: it weights no rate in the Gaps series (the web app weights those periods itself).", dataset.Id));
         }
         catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
         {
-            issues.Warning(UnusedCode, $"{dataset.Id} could not be read ({ex.Message}): it weights no rate in the Gaps series (the web app weights those periods itself).", dataset.Id);
+            return (null, new BuildIssue(IssueSeverity.Warning, UnusedCode,
+                $"{dataset.Id} could not be read ({ex.Message}): it weights no rate in the Gaps series (the web app weights those periods itself).", dataset.Id));
         }
-
-        _reads[dataset.Id] = read;
-        return read;
     }
 }

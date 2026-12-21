@@ -12,6 +12,7 @@ import {
 } from '../../../interfaces/observations';
 import { CorrelationTemplateAxis } from '../../../core/config/country-content.constants';
 import { isManifest, yearOf } from '../../../core/data/observation-parts';
+import { PublishedValues, readObservations } from '../../../core/data/observation-table';
 import { availableTemplates } from './correlation-templates';
 
 // Every published correlation example (content/<CC>.examples.<language>.json, ADR-0063, ADR-0065) against the
@@ -33,12 +34,19 @@ describe.runIf(published)('published correlation examples', () => {
     const dataset = catalog.datasets.find((d) => d.id === datasetId)!;
     const key = `${datasetId} ${year}`;
     if (!rowsCache.has(key)) {
-      const file = read<ObservationsArtifact | ObservationsManifest>(dataset.observationsPath);
+      const path = dataset.observationsPath;
+      const file = read<PublishedValues | ObservationsManifest>(path);
       if (isManifest(file)) {
         const part = file.parts.find((p) => p.year === year);
-        rowsCache.set(key, part ? read<ObservationsYearPart>(part.path).rows : []);
+        rowsCache.set(
+          key,
+          part
+            ? readObservations<ObservationsYearPart>(part.path, read<PublishedValues>(part.path))
+                .rows
+            : [],
+        );
       } else {
-        rowsCache.set(key, file.rows);
+        rowsCache.set(key, readObservations<ObservationsArtifact>(path, file).rows);
       }
     }
     return rowsCache.get(key)!;

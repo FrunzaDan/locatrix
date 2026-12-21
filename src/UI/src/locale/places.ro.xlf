@@ -494,6 +494,33 @@
         <target>Acest set de date este publicat doar la nivel de <ph id="0" equiv="level"/>.</target>
       </segment>
     </unit>
+    <unit id="places.explore.levelHintIndicator">
+      <notes>
+        <note category="description">Under the level switch when the indicator has no values at some of its dataset&apos;s levels; level is one or more level names in lower case, e.g. development region</note>
+      </notes>
+      <segment>
+        <source>This indicator has values by <ph id="0" equiv="level" disp="level"/> only.</source>
+        <target>Acest indicator are valori doar la nivel de <ph id="0" equiv="level"/>.</target>
+      </segment>
+    </unit>
+    <unit id="places.explore.showByLevel">
+      <notes>
+        <note category="description">Button that maps an indicator by a level where it has values; level is a level name in lower case, e.g. development region</note>
+      </notes>
+      <segment>
+        <source>Show by <ph id="0" equiv="level" disp="level"/></source>
+        <target>Afișați la nivel de <ph id="0" equiv="level"/></target>
+      </segment>
+    </unit>
+    <unit id="places.explore.emptyLevel">
+      <notes>
+        <note category="description">Explore and the embedded map, when the level asked for is empty; level and having are level names in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values by <ph id="1" equiv="level" disp="level"/>; it has values by <ph id="2" equiv="having" disp="having"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/>; are valori la nivel de <ph id="2" equiv="having"/>.</target>
+      </segment>
+    </unit>
     <unit id="places.explore.noticeBadPeriod">
       <notes>
         <note category="description">Link notice; the indicator has no values for the period from the link; shown is the period shown instead, e.g. 2024</note>
@@ -598,7 +625,7 @@
         <note category="description">Link notice; level is the level from the link, shown is the level name shown instead, e.g. County</note>
       </notes>
       <segment>
-        <source>“<ph id="0" equiv="level" disp="level"/>” is not a map level; showing <ph id="1" equiv="shown" disp="coarseName"/>.</source>
+        <source>“<ph id="0" equiv="level" disp="level"/>” is not a map level; showing <ph id="1" equiv="shown" disp="shownLevel"/>.</source>
         <target>„<ph id="0" equiv="level"/>” nu este un nivel al hărții; se afișează nivelul „<ph id="1" equiv="shown"/>”.</target>
       </segment>
     </unit>
@@ -607,7 +634,7 @@
         <note category="description">Link notice; level is the fine level in lower case, shown the level name shown instead, e.g. County</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="indicator" disp="name"/> has no values by <ph id="1" equiv="level" disp="fineName"/>; showing <ph id="2" equiv="shown" disp="coarseName"/>.</source>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values by <ph id="1" equiv="level" disp="fineName"/>; showing <ph id="2" equiv="shown" disp="shownLevel"/>.</source>
         <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/>; se afișează nivelul „<ph id="2" equiv="shown"/>”.</target>
       </segment>
     </unit>

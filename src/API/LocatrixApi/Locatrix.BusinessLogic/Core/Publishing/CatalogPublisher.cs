@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.Domain.Catalog;
@@ -59,13 +60,14 @@ public sealed class CatalogPublisher(IArtifactStore store)
     /// <summary>
     /// The catalog with every overlay's byte sizes (<see cref="OverlayInfo.ByteSize"/>, <see cref="OverlayTiles.ByteSize"/>):
     /// an entry the overlay's publisher measured keeps its sizes; one kept from a catalog written without them (or a size
-    /// that is missing) is measured from the file as stored. A file that is not there leaves its size absent.
+    /// that is missing) is measured from the file as stored; so is how many features the file of a tiled overlay holds
+    /// (<see cref="OverlayInfo.FileFeatureCount"/>). A file that is not there leaves them absent.
     /// </summary>
     public static PublishedCatalog WithOverlaySizes(PublishedCatalog catalog, IArtifactStore store)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(store);
-        if (catalog.Overlays is not { } overlays || overlays.All(o => o.ByteSize is not null && o.Tiles is not { ByteSize: null }))
+        if (catalog.Overlays is not { } overlays || overlays.All(o => o.ByteSize is not null && o.Tiles is not { ByteSize: null } && (o.Tiles is null || o.FileFeatureCount is not null)))
         {
             return catalog;
         }
@@ -77,7 +79,28 @@ public sealed class CatalogPublisher(IArtifactStore store)
             {
                 ByteSize = o.ByteSize ?? Size(o.Path),
                 Tiles = o.Tiles is { ByteSize: null } tiles ? tiles with { ByteSize = Size(tiles.Path) } : o.Tiles,
+                FileFeatureCount = o.Tiles is null ? null : o.FileFeatureCount ?? FeaturesIn(store.Read(o.Path)),
             })],
         };
+    }
+
+    /// <summary>How many features a stored GeoJSON holds; null when there is none or it cannot be read.</summary>
+    private static int? FeaturesIn(byte[]? geoJson)
+    {
+        if (geoJson is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(geoJson);
+            return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("features", out var features)
+                && features.ValueKind == JsonValueKind.Array ? features.GetArrayLength() : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }

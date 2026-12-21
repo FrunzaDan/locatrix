@@ -11,6 +11,8 @@ using Locatrix.Cli.Schema;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Products.Links;
 using Locatrix.Tests.Schema;
 
@@ -28,7 +30,6 @@ public class StandoutsStepTests
     private const int Uats = 40;
     private const int Odd = 35;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 11, 0, 0, 0, TimeSpan.Zero);
     private static readonly string LauFile = StandoutsStep.FileOf("XF", GeoLevels.Lau);
 
@@ -192,13 +193,7 @@ public class StandoutsStepTests
     private static DatasetInfo Publish(MemoryStore store, string id, IndicatorDefinition[] indicators, IEnumerable<(string Indicator, int Place, string Period, double Value)> rows)
     {
         var path = $"datasets/{id}/observations.json";
-        store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            datasetId = id,
-            version = "v1",
-            columns = Columns,
-            rows = rows.Select(r => new object[] { r.Indicator, Uat(r.Place), r.Period, r.Value }),
-        });
+        store.Files[path] = ObservationFiles.Whole(id, "v1", rows.Select(r => new Observation(r.Indicator, Uat(r.Place), r.Period, r.Value)));
         return IndicatorPairsTests.Dataset(id, indicators) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
     }
 

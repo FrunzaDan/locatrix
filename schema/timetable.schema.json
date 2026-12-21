@@ -184,9 +184,9 @@
       "additionalProperties": false
     },
     "SchemaVersion": {
-      "description": "The artifact contract's version (ADR-0063), the same in every published file: 4. Readers refuse a version they do not know.",
+      "description": "The artifact contract's version (ADR-0063), the same in every published file: 5. Readers refuse a version they do not know.",
       "type": "integer",
-      "const": 4
+      "const": 5
     },
     "TimetableArtifact": {
       "description": "`timetables/<CC>.json` (ADR-0051): a country's scheduled passenger trains as the operators' published timetables give them: the stations with the position the `ro-rail-stations` overlay uses, and per train its operator, number, category, calendar and ordered passenger stops with their times. What the timetable plans, never where a train is: no delay, no live position. No personal data exists in it.",

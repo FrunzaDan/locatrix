@@ -3,14 +3,14 @@ import { ancestorAt, groupByAncestor, parentLevelOf } from './place-groups';
 
 describe('place groups (wave 19)', () => {
   const entities: GeoEntity[] = [
-    { id: 'XX', countryCode: 'XX', name: 'Testland', level: 'country', codes: [] },
-    { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts2', parentId: 'XX', codes: [] },
-    { id: 'XX11', countryCode: 'XX', name: 'Hills', level: 'nuts3', parentId: 'XX1', codes: [] },
-    { id: 'XX12', countryCode: 'XX', name: 'Lakes', level: 'nuts3', parentId: 'XX1', codes: [] },
-    { id: 'XX_1', countryCode: 'XX', name: 'A', level: 'lau', parentId: 'XX11', codes: [] },
-    { id: 'XX_2', countryCode: 'XX', name: 'B', level: 'lau', parentId: 'XX11', codes: [] },
-    { id: 'XX_3', countryCode: 'XX', name: 'C', level: 'lau', parentId: 'XX12', codes: [] },
-    { id: 'XX_4', countryCode: 'XX', name: 'D', level: 'lau', codes: [] },
+    { id: 'XX', countryCode: 'XX', name: 'Testland', level: 'country' },
+    { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts2', parentId: 'XX' },
+    { id: 'XX11', countryCode: 'XX', name: 'Hills', level: 'nuts3', parentId: 'XX1' },
+    { id: 'XX12', countryCode: 'XX', name: 'Lakes', level: 'nuts3', parentId: 'XX1' },
+    { id: 'XX_1', countryCode: 'XX', name: 'A', level: 'lau', parentId: 'XX11' },
+    { id: 'XX_2', countryCode: 'XX', name: 'B', level: 'lau', parentId: 'XX11' },
+    { id: 'XX_3', countryCode: 'XX', name: 'C', level: 'lau', parentId: 'XX12' },
+    { id: 'XX_4', countryCode: 'XX', name: 'D', level: 'lau' },
   ];
   const byId = new Map(entities.map((e) => [e.id, e]));
   const entity = (id: string) => byId.get(id);

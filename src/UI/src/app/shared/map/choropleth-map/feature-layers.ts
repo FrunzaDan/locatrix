@@ -100,45 +100,94 @@ export class FeatureLayers {
   /** Adds, removes or replaces the feature layers whose input changed; restyles the selection. */
   sync(map: MapLibreMap): void {
     const layers = this.inputs.featureLayers();
-    const changed =
-      this.stale ||
-      layers.length !== this.uploaded.length ||
-      layers.some((l, i) => l !== this.uploaded[i]);
-    // A layer whose features alone changed (scheduled trains moving, ADR-0051) gets its new data, not a rebuild.
-    if (changed && !this.stale && onlyFeaturesChanged(this.uploaded, layers)) {
-      layers.forEach((l, i) => {
-        if (l !== this.uploaded[i]) {
-          (map.getSource(FEATURE_LAYER_PREFIX + l.id) as GeoJSONSource | undefined)?.setData(
-            l.data as unknown as Parameters<GeoJSONSource['setData']>[0],
-          );
-        }
-      });
-      this.uploaded = layers;
-    } else if (changed) {
-      // Remove the previous layers and any left on the map under the new ids (e.g. after the fill was re-added).
-      for (const old of [...this.uploaded, ...layers]) {
-        for (const id of layerIds(old)) {
-          if (map.getLayer(id)) {
-            map.removeLayer(id);
-          }
-        }
-        if (map.getSource(FEATURE_LAYER_PREFIX + old.id)) {
-          map.removeSource(FEATURE_LAYER_PREFIX + old.id);
-        }
+    if (this.stale) {
+      // The previous layers and any left on the map under the new ids (e.g. after the fill was re-added).
+      for (const layer of [...this.uploaded, ...layers]) {
+        this.remove(map, layer);
       }
-      const firstSymbol = firstSymbolLayer(map);
-      // Polygons and lines below the place labels, points above them; all keep the input order.
-      for (const layer of layers) {
-        this.add(map, layer, layer.kind === 'point' ? undefined : firstSymbol);
-      }
-      this.uploaded = layers;
+      this.uploaded = [];
       this.stale = false;
+    }
+    if (layers.length !== this.uploaded.length || layers.some((l, i) => l !== this.uploaded[i])) {
+      this.update(map, layers);
+      this.uploaded = layers;
     }
     const selected = this.inputs.selectedFeature();
     for (const layer of layers) {
       const id = selected?.layerId === layer.id ? selected.featureId : '';
       const [, , highlight] = layerIds(layer);
       map.setFilter(highlight, ['==', ['get', 'id'], id]);
+    }
+  }
+
+  /**
+   * Brings the map from the layers drawn to `layers`, layer by layer: one drawn alike stays, with new features
+   * (vehicles moving, ADR-0051) or another year's filter set in place; only the others are removed, added or replaced.
+   */
+  private update(map: MapLibreMap, layers: readonly MapFeatureLayer[]): void {
+    const drawn = new Map(this.uploaded.map((l) => [l.id, l]));
+    const kept = new Set<string>();
+    for (const layer of layers) {
+      const old = drawn.get(layer.id);
+      if (old && drawnAlike(old, layer)) {
+        kept.add(layer.id);
+        this.refresh(map, old, layer);
+      }
+    }
+    // A layer to add is removed first too: one left on the map under its id would make adding it fail.
+    for (const layer of [...this.uploaded, ...layers]) {
+      if (!kept.has(layer.id)) {
+        this.remove(map, layer);
+      }
+    }
+    // Polygons and lines below the place labels, points above them; all keep the input order. Each group is walked from
+    // its top down, so a layer always has the one above it to go under.
+    for (const points of [true, false]) {
+      const group = (l: MapFeatureLayer) => (l.kind === 'point') === points;
+      const next = layers.filter(group);
+      const stay = (list: readonly MapFeatureLayer[]) =>
+        list.filter((l) => group(l) && kept.has(l.id)).map((l) => l.id);
+      const reordered = !sameValue(stay(this.uploaded), stay(next));
+      if (!reordered && next.every((l) => kept.has(l.id))) {
+        continue;
+      }
+      let above = points ? undefined : firstSymbolLayer(map);
+      for (const layer of next.reverse()) {
+        if (!kept.has(layer.id)) {
+          this.add(map, layer, above);
+        } else if (reordered) {
+          for (const id of layerIds(layer).filter((i) => map.getLayer(i))) {
+            map.moveLayer(id, above);
+          }
+        }
+        above = layerIds(layer)[0];
+      }
+    }
+  }
+
+  /** Gives a layer that stays its new features and filter, if they changed. */
+  private refresh(map: MapLibreMap, old: MapFeatureLayer, layer: MapFeatureLayer): void {
+    if (!tileSource(layer) && layer.data !== old.data) {
+      (map.getSource(FEATURE_LAYER_PREFIX + layer.id) as GeoJSONSource | undefined)?.setData(
+        layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
+      );
+    }
+    if (!sameValue(old.filter, layer.filter)) {
+      const [main, outline] = layerIds(layer);
+      for (const id of [main, outline].filter((i) => map.getLayer(i))) {
+        map.setFilter(id, shownFilter(layer) ?? null);
+      }
+    }
+  }
+
+  private remove(map: MapLibreMap, layer: MapFeatureLayer): void {
+    for (const id of layerIds(layer)) {
+      if (map.getLayer(id)) {
+        map.removeLayer(id);
+      }
+    }
+    if (map.getSource(FEATURE_LAYER_PREFIX + layer.id)) {
+      map.removeSource(FEATURE_LAYER_PREFIX + layer.id);
     }
   }
 
@@ -263,6 +312,7 @@ export class FeatureLayers {
           id: main,
           type: 'line',
           ...from,
+          ...only,
           layout: lineLayout(layer),
           paint: {
             'line-color': color,
@@ -338,33 +388,31 @@ export class FeatureLayers {
   }
 }
 
-/**
- * Whether the map can keep its feature layers and only give some of them new data: the same layers in the same
- * order, each unchanged or with only its features changed. A layer switched off or added always rebuilds (an empty
- * or shorter list must not pass, or the removed layers stay drawn).
- */
-export function onlyFeaturesChanged(
-  previous: readonly MapFeatureLayer[],
-  next: readonly MapFeatureLayer[],
-): boolean {
-  return (
-    previous.length === next.length &&
-    next.every((l, i) => l === previous[i] || onlyDataChanged(previous[i], l))
-  );
-}
+/** What a layer can change without being drawn again: set in place (data, filter) or never drawn (tooltip, card). */
+const SET_IN_PLACE: ReadonlySet<string> = new Set<keyof MapFeatureLayer>([
+  'data',
+  'filter',
+  'describe',
+  'noCard',
+]);
 
 /**
- * Whether `next` differs from `previous` in its GeoJSON features only (same id, kind, style and functions), so the
- * map can set the source's data instead of rebuilding its layers.
+ * Whether the map can keep a layer for its new input: the same archive or GeoJSON both times, and the same kind,
+ * colours, sizes and credits by value (a page may build equal ones anew).
  */
-function onlyDataChanged(previous: MapFeatureLayer | undefined, next: MapFeatureLayer): boolean {
-  if (!previous || 'url' in previous.data || 'url' in next.data) {
+function drawnAlike(previous: MapFeatureLayer, next: MapFeatureLayer): boolean {
+  if (!sameValue(tileSource(previous), tileSource(next))) {
     return false;
   }
   const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<
     keyof MapFeatureLayer
   >;
-  return [...keys].every((k) => k === 'data' || previous[k] === next[k]);
+  return [...keys].every((k) => SET_IN_PLACE.has(k) || sameValue(previous[k], next[k]));
+}
+
+/** Whether two small plain values (options, never features) are equal. */
+function sameValue(a: unknown, b: unknown): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
 /** [main, outline, highlight] MapLibre layer ids of a feature layer. */

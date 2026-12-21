@@ -25,7 +25,7 @@ function placesCatalog(): Catalog {
 
 function placeFile(id: string, latest: Partial<PlaceLatest> = {}): PlaceArtifact {
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     id,
     name: id === 'XX2' ? 'South' : 'North',
     level: 'nuts3',
@@ -34,7 +34,7 @@ function placeFile(id: string, latest: Partial<PlaceLatest> = {}): PlaceArtifact
     version: '20261204-00000000',
     attribution: 'Test source',
     sources: [],
-    contents: [],
+    contentsPath: 'places/XX/contents.json',
     disclaimer: 'Test disclaimer',
     peers: {
       count: 2,

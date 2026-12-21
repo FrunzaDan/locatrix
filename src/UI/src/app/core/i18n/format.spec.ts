@@ -1,4 +1,15 @@
-import { formatDelta, formatPeriod, formatRank, formatUtcDate, formatValue } from './format';
+import {
+  formatAxisNumber,
+  formatCompact,
+  formatDelta,
+  formatNumber,
+  formatPercent,
+  formatPeriod,
+  formatRank,
+  formatUtcDate,
+  formatValue,
+} from './format';
+import { pluralCategoryIn } from './locale';
 import { registerUnitForms } from './unit-forms';
 
 describe('formatUtcDate', () => {
@@ -104,5 +115,97 @@ describe('format', () => {
     expect(formatDelta(-0.03, '%')).toBe('0.0 %');
     expect(formatDelta(0.04, 'pp')).toBe('0.0 pp');
     expect(formatDelta(-0.04, '%', 0)).toBe('0 %');
+  });
+});
+
+/** The formatters are kept per locale and options; what they write is what one made for the call writes. */
+describe('kept Intl formatters', () => {
+  const numbers = [
+    0,
+    -0,
+    1,
+    -1.5,
+    0.05,
+    2.675,
+    999.995,
+    1234.5678,
+    19040000,
+    -3181,
+    1e21,
+    Infinity,
+  ];
+  const months = ['2026-01', '2026-06', '1999-12', '2024-02', '2026-13'];
+  const stamps = ['2008-01-01', '1977-03-04T19:21:54Z', '2024-12-31T23:30:00-02:00'];
+
+  afterEach(() => {
+    $localize.locale = undefined;
+  });
+
+  it.each([
+    ['en', 'en-GB'],
+    ['ro', 'ro'],
+  ])('write the same as new ones in %s', (language, locale) => {
+    $localize.locale = language;
+    for (const value of numbers) {
+      expect(formatAxisNumber(value)).toBe(
+        new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(value),
+      );
+      for (const digits of [0, 1, 2, 3]) {
+        const fixed = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+        expect(formatNumber(value, digits)).toBe(value.toLocaleString(locale, fixed));
+        expect(formatPercent(value, digits)).toBe(
+          new Intl.NumberFormat(locale, { style: 'percent', ...fixed }).format(value),
+        );
+        expect(formatCompact(value, digits)).toBe(
+          new Intl.NumberFormat(locale, {
+            notation: 'compact',
+            maximumFractionDigits: digits,
+          }).format(value),
+        );
+        expect(pluralCategoryIn(locale, value, digits)).toBe(
+          new Intl.PluralRules(locale, fixed).select(value),
+        );
+      }
+      expect(pluralCategoryIn(locale, value)).toBe(new Intl.PluralRules(locale).select(value));
+    }
+    for (const month of months) {
+      const [y, m] = month.split('-').map(Number);
+      expect(formatPeriod(month)).toBe(
+        new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, {
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }),
+      );
+    }
+    for (const stamp of stamps) {
+      const date = new Date(stamp);
+      const day = date.toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      });
+      const time = date.toLocaleTimeString(locale, {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'UTC',
+      });
+      expect(formatUtcDate(stamp)).toBe(stamp.includes('T') ? `${day}, ${time} UTC` : day);
+    }
+  });
+
+  it('are made once per locale and options, and follow a change of language', () => {
+    formatNumber(1.5, 7);
+    const made = vi.spyOn(Intl, 'NumberFormat');
+    expect(formatNumber(1234.5, 7)).toBe('1,234.5000000');
+    expect(made).not.toHaveBeenCalled();
+    $localize.locale = 'ro';
+    expect(formatNumber(1234.5, 7)).toBe('1.234,5000000');
+    expect(formatNumber(2.5, 7)).toBe('2,5000000');
+    expect(made).toHaveBeenCalledTimes(1);
+    $localize.locale = undefined;
+    expect(formatNumber(1234.5, 7)).toBe('1,234.5000000');
+    made.mockRestore();
   });
 });

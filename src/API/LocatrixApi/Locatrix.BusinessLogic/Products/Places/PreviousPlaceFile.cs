@@ -4,8 +4,8 @@ using Locatrix.Domain.Places;
 
 namespace Locatrix.BusinessLogic.Products.Places;
 
-/// <summary>One dataset's entry in a published place file: its version, its exact bytes and its indicators' ids.</summary>
-public sealed record PreviousEntry(string Version, byte[] Bytes, IReadOnlyList<string> IndicatorIds);
+/// <summary>One dataset's entry in a published place file: its version and its exact bytes.</summary>
+public sealed record PreviousEntry(string Version, byte[] Bytes);
 
 /// <summary>
 /// What an incremental run takes from a published place file (ADR-0037, incremental amendment): its version, population
@@ -101,7 +101,6 @@ public sealed record PreviousPlaceFile(string Version, PopulationBand? Band, IRe
         {
             var start = (int)reader.TokenStartIndex;
             string? id = null, version = null;
-            var indicators = new List<string>();
             while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
             {
                 if (reader.ValueTextEquals("id"u8))
@@ -113,26 +112,6 @@ public sealed record PreviousPlaceFile(string Version, PopulationBand? Band, IRe
                 {
                     reader.Read();
                     version = reader.GetString();
-                }
-                else if (reader.ValueTextEquals("indicators"u8))
-                {
-                    reader.Read();
-                    while (reader.Read() && reader.TokenType == JsonTokenType.StartObject)
-                    {
-                        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
-                        {
-                            var isId = reader.ValueTextEquals("id"u8);
-                            reader.Read();
-                            if (isId)
-                            {
-                                indicators.Add(reader.GetString()!);
-                            }
-                            else
-                            {
-                                reader.Skip();
-                            }
-                        }
-                    }
                 }
                 else
                 {
@@ -148,7 +127,7 @@ public sealed record PreviousPlaceFile(string Version, PopulationBand? Band, IRe
 
             if (keep.Contains(id))
             {
-                entries[id] = new PreviousEntry(version, file[start..(int)reader.BytesConsumed], indicators);
+                entries[id] = new PreviousEntry(version, file[start..(int)reader.BytesConsumed]);
             }
         }
 

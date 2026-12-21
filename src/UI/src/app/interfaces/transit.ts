@@ -35,7 +35,10 @@ export interface TransitFeedEntry {
   readonly modes: readonly string[];
 }
 
-/** One city's scheduled trips: stops and routes once, trips refer to them by index. */
+/**
+ * One city's scheduled trips as published (contract version 5): stops, routes and what trips share once, all referred to
+ * by index. The app reads it as a {@link TransitFeed} (`core/data/transit-feed.ts`).
+ */
 export interface TransitFeedArtifact {
   readonly schemaVersion: number;
   readonly version: string;
@@ -48,8 +51,39 @@ export interface TransitFeedArtifact {
   readonly routes: readonly TransitRoute[];
   readonly stops: readonly TransitStop[];
   readonly services: readonly TransitService[];
-  readonly trips: readonly TransitTrip[];
+  readonly patterns: readonly TransitPattern[];
+  /** The seconds from each stop to the next: one number fewer than the stops of the patterns it is used with. */
+  readonly profiles: readonly (readonly number[])[];
+  /** `[pattern, profile, service, start]`: three indexes and the time at the first stop. */
+  readonly trips: readonly (readonly [number, number, number, number])[];
   readonly credits?: ArtifactCredits;
+}
+
+/** What trips share: their route, headsign and stops. */
+export interface TransitPattern {
+  /** Index into `routes`. */
+  readonly route: number;
+  readonly headsign?: string;
+  /** Indexes into `stops`, in order. */
+  readonly stops: readonly number[];
+}
+
+type FeedHead = Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips'>;
+
+/** The same file in the contract before (version 4): each trip with its own stops and times. */
+export interface PreviousTransitFeedArtifact extends FeedHead {
+  readonly trips: readonly {
+    readonly route: number;
+    readonly service: number;
+    readonly headsign?: string;
+    readonly stops: readonly number[];
+    readonly times: readonly number[];
+  }[];
+}
+
+/** One city's scheduled trips as the app uses them, read from a file of either contract. */
+export interface TransitFeed extends FeedHead {
+  readonly trips: readonly TransitTrip[];
 }
 
 export interface TransitRoute {
@@ -74,6 +108,7 @@ export interface TransitService {
   readonly removed: readonly string[];
 }
 
+/** One trip of the app's {@link TransitFeed}. Trips that share their stops or their times share the arrays. */
 export interface TransitTrip {
   /** Index into `routes`. */
   readonly route: number;
@@ -82,6 +117,8 @@ export interface TransitTrip {
   readonly headsign?: string;
   /** Indexes into `stops`, in order. */
   readonly stops: readonly number[];
-  /** One time per stop, seconds from midnight of the service date (departure; arrival at the last stop). */
-  readonly times: readonly number[];
+  /** The time at the first stop, seconds from midnight of the service date. */
+  readonly start: number;
+  /** One per stop: seconds after `start` (0 at the first; the departure, at the last stop the arrival). */
+  readonly offsets: readonly number[];
 }

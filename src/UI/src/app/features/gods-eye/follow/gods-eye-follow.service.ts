@@ -32,6 +32,8 @@ const REMEMBERED = 8;
 /** Said in the trail's tooltip. */
 const TRAIL_TEXT = $localize`:Map tooltip of the dashed line through the stops a followed vehicle has passed@@follow.trail.describe:Stops passed, joined by straight lines, not the route`;
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled vehicle's trail@@follow.trail.notLive:Scheduled by the timetable, not live`;
+/** One function for every clock tick, so the trail's layer stays the same. */
+const describeTrail = (): readonly string[] => [TRAIL_TEXT, NOT_LIVE];
 
 /**
  * Wave B (ADR-0074), agent B5: a scheduled train or city vehicle picked on God's Eye, its card, and the camera that
@@ -121,7 +123,7 @@ export class GodsEyeFollow {
         kind: 'line',
         data,
         color: own?.color ?? CATEGORICAL[6],
-        describe: () => [TRAIL_TEXT, NOT_LIVE],
+        describe: describeTrail,
         dashed: true,
         noCard: true,
       },

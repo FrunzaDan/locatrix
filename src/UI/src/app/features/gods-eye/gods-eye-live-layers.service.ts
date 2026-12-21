@@ -135,37 +135,36 @@ export class GodsEyeLiveLayers {
           })),
         },
         color: MAP_INK.line,
-        sizeBy: { property: v.adapter.size.value, domain: v.adapter.size.domain },
         opacityBy: 'opacity',
         outlined: true,
-        describe: this.describeLive(v.adapter),
+        ...this.drawingOf(v.adapter),
       };
       return [layer];
     }),
   );
-  /** Feed kind → its points' tooltip function. */
-  private readonly describers = new Map<
-    string,
-    (p: Readonly<Record<string, unknown>>) => readonly string[]
-  >();
+  /** Feed kind → its points' size and tooltip function. */
+  private readonly drawings = new Map<string, Pick<MapFeatureLayer, 'sizeBy' | 'describe'>>();
   /**
-   * A live point's tooltip: what the event is (its adapter's words), time, layer. One function per feed kind for every
-   * answer, so the map can replace the points without rebuilding the layer.
+   * How a live point is sized and its tooltip: what the event is (its adapter's words), time, layer. One object per feed
+   * kind for every answer, so the map can replace the points without rebuilding the layer.
    */
-  private describeLive(adapter: LiveFeedAdapter) {
-    let describe = this.describers.get(adapter.feed);
-    if (!describe) {
-      describe = (p) => {
-        const time = typeof p['time'] === 'number' ? p['time'] : null;
-        return [
-          adapter.what(p),
-          ...(time === null ? [] : [clockText(time)]),
-          String(p['layer'] ?? ''),
-        ];
+  private drawingOf(adapter: LiveFeedAdapter): Pick<MapFeatureLayer, 'sizeBy' | 'describe'> {
+    let drawing = this.drawings.get(adapter.feed);
+    if (!drawing) {
+      drawing = {
+        sizeBy: { property: adapter.size.value, domain: adapter.size.domain },
+        describe: (p) => {
+          const time = typeof p['time'] === 'number' ? p['time'] : null;
+          return [
+            adapter.what(p),
+            ...(time === null ? [] : [clockText(time)]),
+            String(p['layer'] ?? ''),
+          ];
+        },
       };
-      this.describers.set(adapter.feed, describe);
+      this.drawings.set(adapter.feed, drawing);
     }
-    return describe;
+    return drawing;
   }
   /** Live features as rows of the table view, with their adapter's columns, row noun and count. */
   readonly liveTables = computed(() =>

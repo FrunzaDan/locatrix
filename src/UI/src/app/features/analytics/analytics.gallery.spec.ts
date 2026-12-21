@@ -51,14 +51,13 @@ class GalleryDataSource extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
         ...REGIONS.map((id, i) => ({
           id,
           countryCode,
           name: `Region ${i + 1}`,
           level: 'nuts3' as const,
           parentId: 'XX',
-          codes: [],
         })),
       ],
     });

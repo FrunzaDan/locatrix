@@ -87,6 +87,7 @@ import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeAreaReportComponent } from './area/gods-eye-area-report.component';
 import { GodsEyeAreaToolsComponent } from './area/gods-eye-area-tools.component';
+import { partialFileNote } from './overlays/overlay-file';
 import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
@@ -194,6 +195,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
   styleUrl: './gods-eye.component.scss',
 })
 export class GodsEyeComponent {
+  protected readonly partialFileNote = partialFileNote;
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
   readonly period = input<string>();

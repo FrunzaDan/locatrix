@@ -110,6 +110,29 @@ public class BuildIssuesTests
         Assert.Equal(3, new BuildReportFiles(store).Read()!.Steps[0].Issues.Count);
     }
 
+    [Fact]
+    public void The_dates_of_the_source_checks_are_also_in_a_small_file_with_only_the_steps_that_were_checked()
+    {
+        var store = new MemoryArtifactStore();
+        var later = Built.AddDays(2);
+        BuildStepResult Checked(BuildStepResult step, DateTimeOffset at) =>
+            step with { Freshness = new StepFreshness(at, FreshnessStates.No, false, "unchanged", []) };
+        var report = Report();
+        report = report with { Steps = [Checked(report.Steps[0], Built), report.Steps[1], Checked(report.Steps[2], later)] };
+
+        new BuildReportFiles(store).Write(report);
+
+        var file = JsonSerializer.Deserialize<BuildFreshness>(store.Files["build-freshness.json"], Web)!;
+        Assert.Equal(ContractVersion.Current, file.SchemaVersion);
+        Assert.Equal([("xx-many", Built), ("xx-none", later)], file.CheckedAt.Select(c => (c.Key, c.Value)));
+
+        // The full report keeps what each check found; a build that checks nothing leaves the small file as it is.
+        Assert.Equal(later, new BuildReportFiles(store).Read()!.Steps[2].Freshness!.CheckedAt);
+        var bytes = store.Files["build-freshness.json"];
+        new BuildReportFiles(store).Write(report with { GeneratedAt = later });
+        Assert.Equal(bytes, store.Files["build-freshness.json"]);
+    }
+
     [Theory]
     [InlineData("missing")]
     [InlineData("other build")]

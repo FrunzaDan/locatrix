@@ -7,6 +7,7 @@ import { formatPeriod } from '../../core/i18n/format';
 import { rankOrder } from '../../shared/analytics/insights';
 import { kindLabel, withKindLabel } from '../../core/data/indicator-kind';
 import { listInWords, lowerFirst } from '../../core/i18n/text';
+import { emptyLevelText } from '../../shared/map/map-levels';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 
@@ -27,8 +28,24 @@ export class ExploreWords {
     const level = listInWords(
       options.filter((l) => !l.disabled).map((l) => lowerFirst(this.selection.levelName(l.id))),
     );
-    return options.some((l) => l.disabled) && level
-      ? $localize`:Under the level switch when the finer level is greyed out; level is the coarse level in lower case, e.g. county@@places.explore.levelHint:This dataset is published by ${level}:level: only.`
+    if (!level || !options.some((l) => l.disabled)) {
+      return null;
+    }
+    const option = this.selection.option();
+    if (option && this.selection.levelInstead()) {
+      return emptyLevelText(option.indicator.name, this.levelNoun(), level);
+    }
+    // The indicator may have fewer levels than its dataset.
+    return options.some((l) => l.disabled && option?.dataset.geoLevels.includes(l.id))
+      ? $localize`:Under the level switch when the indicator has no values at some of its dataset's levels; level is one or more level names in lower case, e.g. development region@@places.explore.levelHintIndicator:This indicator has values by ${level}:level: only.`
+      : $localize`:Under the level switch when the finer level is greyed out; level is the coarse level in lower case, e.g. county@@places.explore.levelHint:This dataset is published by ${level}:level: only.`;
+  });
+  /** The button under {@link levelHint} that leaves an empty level; null when the level shown has values. */
+  readonly levelInsteadLabel = computed(() => {
+    const instead = this.selection.levelInstead();
+    const level = lowerFirst(this.selection.levelName(instead));
+    return instead
+      ? $localize`:Button that maps an indicator by a level where it has values; level is a level name in lower case, e.g. development region@@places.explore.showByLevel:Show by ${level}:level:`
       : null;
   });
 

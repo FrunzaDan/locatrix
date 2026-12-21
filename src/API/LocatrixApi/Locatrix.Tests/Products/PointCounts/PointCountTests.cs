@@ -257,7 +257,7 @@ public class PointCountTests
     public void The_reader_takes_the_properties_of_a_geojson_overlay()
     {
         var json = """
-            {"type":"FeatureCollection","features":[
+            {"type":"FeatureCollection","schemaVersion":5,"features":[
               {"type":"Feature","id":"q1","properties":{"id":"q1","name":"M 4.1","magnitude":4.1,"time":"2023-02-06T10:00:00Z","uat":"RO_1"},"geometry":{"type":"Point","coordinates":[25,45]}},
               {"type":"Feature","id":"q2","properties":{"id":"q2","name":"M 2.6","magnitude":2.6,"time":"2023-02-07T10:00:00Z","uat":null},"geometry":{"type":"Point","coordinates":[30,44]}}]}
             """u8.ToArray();

@@ -277,7 +277,7 @@ public class ContentStepTests
     }
 
     /// <summary>
-    /// ADR-0070: <c>gaps</c> is an additive optional member of contract v4. A country with a Gaps file publishes it in every
+    /// ADR-0070: <c>gaps</c> is an additive optional member. A country with a Gaps file publishes it in every
     /// language's examples file (texts plain, members left out keep the tab's defaults); a country without one publishes
     /// the examples file without the member, as before, with the same <c>schemaVersion</c>.
     /// </summary>
@@ -301,7 +301,7 @@ public class ContentStepTests
         Assert.Equal(JsonValueKind.String, published.GetProperty("title").ValueKind);
         using var old = JsonDocument.Parse(without.Files["content/XF.examples.en.json"]);
         Assert.False(old.RootElement.TryGetProperty("gaps", out _));
-        Assert.Equal(4, old.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(ContentExamplesArtifact.CurrentSchemaVersion, old.RootElement.GetProperty("schemaVersion").GetInt32());
     }
 
     [Theory]

@@ -12,6 +12,8 @@ using Locatrix.Cli.Schema;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
+using Locatrix.Domain.Observations;
+using Locatrix.Tests.Common;
 using Locatrix.Tests.Products.Links;
 using Locatrix.Tests.Schema;
 
@@ -27,9 +29,9 @@ public class RelationsStepTests
 {
     private const int Uats = 40;
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
-    private static readonly string[] Columns = ["indicator", "geo", "period", "value"];
     private static readonly DateTimeOffset BuildTime = new(2026, 12, 17, 0, 0, 0, TimeSpan.Zero);
     private static readonly string LauFile = RelationsStep.FileOf("XF", GeoLevels.Lau);
+    private static readonly string ContextFile = RelationsContextFiles.ContextOf("XF", GeoLevels.Lau);
     private static readonly List<int> All = [.. Enumerable.Range(0, Uats)];
 
     private static string Uat(int p) => $"XF_{p:00}";
@@ -44,8 +46,10 @@ public class RelationsStepTests
         var file = JsonSerializer.Deserialize<RelationsArtifact>(store.Files[LauFile], Web)!;
         Assert.Equal(("XF", GeoLevels.Lau), (file.CountryCode, file.Level));
         Assert.Equal(All.Select(Uat), file.Places);
-        Assert.Equal([LauFile], step.Files(Geographies()));
-        Assert.Equal([LauFile], store.Files.Keys.Where(k => k.StartsWith("relations/", StringComparison.Ordinal)));
+        // The relations file, its context and one file per indicator with an earlier period, all of them looked for by a kept step.
+        Assert.Equal([LauFile, ContextFile, "relations/XF/lau/rates.other.json", "relations/XF/lau/rates.rate.json"], step.Files(Geographies()));
+        Assert.Equal(step.Files(Geographies()).Order(StringComparer.Ordinal),
+            store.Files.Keys.Where(k => k.StartsWith("relations/", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
 
         // By dataset, then indicator: not the total, not the failed dataset, not the unreadable one; the sensitive turnout
         // and the three controls in.
@@ -115,14 +119,82 @@ public class RelationsStepTests
     {
         var (store, step, datasets) = Setup();
         step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
-        var bytes = store.Files[LauFile];
+        var written = store.Files.ToDictionary(StringComparer.Ordinal);
 
         step.Run(Geographies(), datasets, BuildTime.AddDays(1), TestContext.Current.CancellationToken);
 
-        Assert.Same(bytes, store.Files[LauFile]);
+        Assert.All(step.Files(Geographies()), path => Assert.Same(written[path], store.Files[path]));
         var parts = step.Fingerprint(new Dictionary<string, string> { ["XF"] = "geo" }, datasets);
         Assert.Equal(StepCode.HashOf(typeof(RelationsStep)), parts.Code);
         Assert.Equal(datasets.Select(d => d.Id).Order(StringComparer.Ordinal), parts.Datasets!.Keys.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void The_context_and_earlier_files_hold_the_relations_files_own_numbers()
+    {
+        var (store, step, datasets) = Setup();
+
+        step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var file = JsonSerializer.Deserialize<RelationsArtifact>(store.Files[LauFile], Web)!;
+        var context = JsonSerializer.Deserialize<RelationsContextArtifact>(store.Files[ContextFile], Web)!;
+        Assert.Equal((file.SchemaVersion, file.CountryCode, file.Level), (context.SchemaVersion, context.CountryCode, context.Level));
+        Assert.Equal(file.Places, context.Places);
+        Assert.Equal(file.Parents!, context.Parents!);
+        Assert.Equal(file.Population, context.Population);
+        Assert.Equal(file.PopulationIndicator, context.PopulationIndicator);
+        Assert.Equal(file.RegisterRatio!, context.RegisterRatio!);
+        Assert.Equal(file.Controls, context.Controls.Select(c => new LinkControl(c.Id, c.Indicator)));
+        Assert.All(context.Controls, c => Assert.Equal(file.Indicators.Single(i => i.IndicatorId == c.Indicator.IndicatorId).Values, c.Values));
+        // A missing control value stays missing, in place order.
+        Assert.Null(context.Controls.Single(c => c.Id == "size").Values[7]);
+
+        Assert.Equal(file.Indicators.Count, context.Indicators.Count);
+        foreach (var (whole, small) in file.Indicators.Zip(context.Indicators))
+        {
+            Assert.Equal((whole.DatasetId, whole.IndicatorId, whole.Period, whole.PerInhabitant), (small.DatasetId, small.IndicatorId, small.Period, small.PerInhabitant));
+            Assert.Equal(whole.Families, small.Families);
+            Assert.Equal(whole.Inputs, small.Inputs);
+            Assert.Equal(whole.EarlierPeriod, small.Earlier?.Period);
+            if (small.Earlier is { } pointer)
+            {
+                var earlier = JsonSerializer.Deserialize<RelationsEarlierArtifact>(store.Files[pointer.Path], Web)!;
+                Assert.Equal((whole.DatasetId, whole.IndicatorId, whole.EarlierPeriod), (earlier.DatasetId, earlier.IndicatorId, earlier.Period));
+                Assert.Equal(whole.EarlierValues!, earlier.Values);
+                Assert.Equal((pointer.Hash, pointer.Hash), (earlier.Hash, RelationsContextFiles.HashOf(earlier, context.Places)));
+                Assert.Equal([whole.DatasetId], earlier.Credits!.Contents.Select(c => c.Id));
+            }
+        }
+
+        // Credits: the datasets whose values each file holds (controls, population and its census), not every tested one.
+        Assert.Equal(["ageing", "census", "density", "population", "wealth"], context.Credits!.Contents.Select(c => c.Id));
+        Assert.Equal(file.Credits!.Disclaimer, context.Credits.Disclaimer);
+
+        var schemas = ArtifactSchemas.Build();
+        foreach (var path in step.Files(Geographies()))
+        {
+            using var schema = JsonDocument.Parse(schemas.Single(s => s.FileName == PublishedArtifactTests.SchemaFor(path)).Text);
+            using var instance = JsonDocument.Parse(store.Files[path]);
+            Assert.Empty(new JsonSchemaValidator(schema.RootElement).Validate(instance.RootElement));
+        }
+    }
+
+    [Fact]
+    public void An_earlier_files_hash_follows_its_content_and_the_place_order_not_the_time_and_a_file_no_longer_named_goes()
+    {
+        var (store, step, datasets) = Setup();
+        const string Stale = "relations/XF/lau/gone.rate.json";
+        store.Files[Stale] = [];
+        step.Run(Geographies(), datasets, BuildTime, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(Stale, store.Files.Keys);
+        var before = JsonSerializer.Deserialize<RelationsEarlierArtifact>(store.Files["relations/XF/lau/rates.rate.json"], Web)!;
+        IReadOnlyList<string> places = [.. All.Select(Uat)];
+
+        Assert.Equal(before.Hash, RelationsContextFiles.HashOf(before with { GeneratedAt = BuildTime.AddDays(3) }, places));
+        Assert.NotEqual(before.Hash, RelationsContextFiles.HashOf(before with { Values = [null, .. before.Values.Skip(1)] }, places));
+        Assert.NotEqual(before.Hash, RelationsContextFiles.HashOf(before with { Period = "2017" }, places));
+        // The same values for another list of places are another file: they name no place themselves.
+        Assert.NotEqual(before.Hash, RelationsContextFiles.HashOf(before, [.. places.Reverse()]));
     }
 
     [Fact]
@@ -220,13 +292,7 @@ public class RelationsStepTests
     private static DatasetInfo Publish(MemoryStore store, string id, IndicatorDefinition[] indicators, IEnumerable<(string Indicator, int Place, string Period, double Value)> rows)
     {
         var path = $"datasets/{id}/observations.json";
-        store.Files[path] = JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            datasetId = id,
-            version = "v1",
-            columns = Columns,
-            rows = rows.Select(r => new object[] { r.Indicator, Uat(r.Place), r.Period, r.Value }),
-        });
+        store.Files[path] = ObservationFiles.Whole(id, "v1", rows.Select(r => new Observation(r.Indicator, Uat(r.Place), r.Period, r.Value)));
         return IndicatorPairsTests.Dataset(id, indicators) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
     }
 
@@ -291,7 +357,8 @@ public class RelationsStepTests
 
         public void Write(string relativePath, byte[] bytes) => Files[relativePath] = bytes;
 
-        public IReadOnlyList<string> List(string relativeDirectory) => [];
+        public IReadOnlyList<string> List(string relativeDirectory) =>
+            [.. Files.Keys.Where(k => k.StartsWith($"{relativeDirectory}/", StringComparison.Ordinal) && !k[(relativeDirectory.Length + 1)..].Contains('/', StringComparison.Ordinal))];
 
         public void Delete(string relativePath) => Files.Remove(relativePath);
     }

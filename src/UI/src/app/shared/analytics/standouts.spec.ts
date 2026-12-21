@@ -154,7 +154,7 @@ describe('standouts (ADR-0087)', () => {
 
   it('reads the level’s controls from the links and a place’s stand-outs from the file', () => {
     const links = {
-      schemaVersion: 4,
+      schemaVersion: 5,
       generatedAt: '',
       levels: [
         {

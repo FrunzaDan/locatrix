@@ -256,8 +256,8 @@ public static class CountryPacks
     }
 
     /// <summary>
-    /// The usual catalog entry: the pack's code, name and levels, the geography edition, <c>geo/&lt;CC&gt;/entities.json</c>,
-    /// the boundaries published (the headline indicators are in the pack's content, ADR-0065).
+    /// The usual catalog entry: the pack's code, name and levels, the geography edition, <c>geo/&lt;CC&gt;/entities.json</c>
+    /// and <c>codes.json</c>, the boundaries published (the headline indicators are in the pack's content, ADR-0065).
     /// </summary>
     public static CountryInfo StandardCountryInfo(ICountryPack pack, GeographyReference geography, CountryBoundaries boundaries)
     {
@@ -268,7 +268,8 @@ public static class CountryPacks
             geography.CountryCode, pack.Name, geography.Edition,
             pack.Levels(boundaries.Files),
             $"geo/{geography.CountryCode}/entities.json", boundaries.Files, boundaries.Sources, boundaries.Bbox,
-            boundaries.Tiles is { Count: > 0 } ? boundaries.Tiles : null);
+            boundaries.Tiles is { Count: > 0 } ? boundaries.Tiles : null,
+            CodesPath: Publishing.GeographyPublisher.CodesPathOf(geography.CountryCode));
     }
 
     /// <summary>The pack registered for <paramref name="countryCode"/>; throws when there is none.</summary>

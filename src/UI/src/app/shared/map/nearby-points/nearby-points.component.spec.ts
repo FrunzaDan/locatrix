@@ -237,7 +237,6 @@ describe('PlaceNearbyComponent', () => {
     countryCode: 'XX',
     name: 'North',
     level: 'nuts3',
-    codes: [],
   };
 
   const tick = (el: HTMLElement, id = 'xx-stations'): void => {
@@ -290,7 +289,6 @@ describe('PlaceNearbyComponent', () => {
       countryCode: 'XX',
       name: 'Testland',
       level: 'country',
-      codes: [],
     });
     expect(el.querySelector('section')).toBeNull();
   });

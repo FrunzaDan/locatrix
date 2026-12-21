@@ -35,12 +35,13 @@ public sealed record OsmPoiSnapshot(
 
 /// <summary>
 /// Reads Geofabrik's daily extract of OpenStreetMap for the country (<see cref="ICountryPack.OsmExtractUrl"/>; Romania's
-/// today) once per build (three passes, about 25 s) for every OSM-based artifact (ADR-0018), and finds each point's UAT in
+/// today) once per extract and set of filters (three passes, about 15 s; kept on disk, <see cref="OsmStoredExtract"/>) for every OSM-based artifact (ADR-0018), and finds each point's UAT in
 /// the country's full-resolution polygons (<see cref="ICountryPack.LowestLevelPolygons"/>). The extract carries no user
 /// names or ids (Geofabrik's public files leave them out); only the tags the builders publish leave this class.
 /// </summary>
 /// <param name="packs">The country packs: the geography's code picks the extract and the polygons.</param>
-public sealed class OsmPoiSource(IEnumerable<ICountryPack> packs) : IDisposable
+/// <param name="cache">Keeps the elements found between builds; null: the extract is read every time.</param>
+public sealed class OsmPoiSource(IEnumerable<ICountryPack> packs, IComputeCache? cache = null) : IDisposable
 {
     public const string RawSource = "geofabrik";
 
@@ -53,18 +54,21 @@ public sealed class OsmPoiSource(IEnumerable<ICountryPack> packs) : IDisposable
     private static readonly Lazy<OsmTagFilter[]> SpecFilters = new(() =>
         [.. DatasetSpecs.Embedded.Of<OsmCountSpec>().SelectMany(s => s.Indicators).Select(i => i.Filter)]);
 
+    /// <summary>The filters elements are taken by, besides the pharmacies' and stops' own; they are in the cache key.</summary>
+    public IReadOnlyList<OsmTagFilter> Filters { get; init; } = SpecFilters.Value;
+
     /// <summary>
     /// Everything any OSM artifact reads: pharmacies, public-transport stops, platforms and stations, and the elements
     /// of every <c>osm-count</c> spec (hospitals, schools, fuel stations…).
     /// </summary>
-    public static bool Wanted(OsmTags tags)
+    private bool Wanted(OsmTags tags)
     {
         if (OsmPharmacies.Matches(tags) || OsmTransportStops.Matches(tags))
         {
             return true;
         }
 
-        foreach (var filter in SpecFilters.Value)
+        foreach (var filter in Filters)
         {
             if (filter.Matches(tags))
             {
@@ -75,7 +79,8 @@ public sealed class OsmPoiSource(IEnumerable<ICountryPack> packs) : IDisposable
         return false;
     }
 
-    public async Task<OsmPoiSnapshot> LoadAsync(IRawStore raw, GeographyReference geography, CancellationToken ct)
+    /// <summary>The snapshot for this run; whether the extract was read or came from the disk cache goes to <paramref name="issues"/>.</summary>
+    public async Task<OsmPoiSnapshot> LoadAsync(IRawStore raw, GeographyReference geography, IssueLog issues, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(raw);
         ArgumentNullException.ThrowIfNull(geography);
@@ -94,7 +99,8 @@ public sealed class OsmPoiSource(IEnumerable<ICountryPack> packs) : IDisposable
             }
 
             var mark = RawRequestLog.Current?.Count ?? 0;
-            var result = OsmPoiExtract.Extract(() => new BufferedStream(File.OpenRead(file.Path), 1 << 20), Wanted);
+            var result = ReducedCache.GetOrCompute(cache, OsmStoredExtract.CacheArea(geography.CountryCode), OsmStoredExtract.CacheKey(file.Sha256, Filters),
+                () => OsmStoredExtract.Of(OsmPoiExtract.Extract(() => new BufferedStream(File.OpenRead(file.Path), 1 << 20), Wanted)), issues).ToResult();
             var uatIssues = new IssueLog();
             var polygons = await CountryPacks.LowestLevelPolygonsOf(country).LoadAsync(geography, uatIssues, ct);
             if (uatIssues.HasErrors)

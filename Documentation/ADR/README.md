@@ -14,7 +14,7 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0006 | MapLibre GL JS for maps (basemap: ADR-0019) | Accepted |
 | 0007 | Apache ECharts, tree-shaken; option objects built in small typed factory functions | Accepted |
 | 0008 | Angular Signals + RxJS, no NgRx (`@ngrx/signals` first candidate if M2 needs shared mutable state) | Accepted |
-| 0009 | Versioned artifact contract: version = date + content hash; source flags in the source's words; files over 1 MiB split per year behind a hash-checked manifest | Accepted |
+| 0009 | Versioned artifact contract: version = date + content hash; source flags in the source's words; one series per indicator and period, files over 96 KiB split per year behind a hash-checked manifest (contract 5, ADR-0094) | Accepted |
 | 0010 | Angular Material + CDK; never PrimeNG (PrimeUI licence key / commercial terms) | Accepted |
 | 0011 | UAT boundaries from the ANCPI feature service: repaired, merged, simplified as one coverage; >1 % missing fails the step | Accepted |
 | [0012](0012-derived-datasets.md) | Derived datasets (ratios) from published datasets | Accepted |
@@ -39,12 +39,12 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0031 | Datasets of a known kind as JSON spec files, checked at start-up | Accepted |
 | 0032 | Country packs (`ICountryPack`); generic code names no country | Accepted |
 | 0033 | JSON Schemas generated from Locatrix.Domain, every file validated | Accepted |
-| 0034 | Dependents, `build --changed`, streaming raw store, changelog | Accepted |
+| 0034 | Dependents, `build --changed`, streaming raw store, changelog; the dates of the checks in `build-freshness.json` too (ADR-0094); since 2026-12-21 a step `--changed` runs downloads a file only when the server no longer has the cached one, and a step that runs for its code alone reads the cache | Accepted |
 | 0035 | Development regions (NUTS 2) dissolved from counties; region values from Eurostat, never summed from counties | Accepted |
 | 0036 | `osm-count` spec kind, facility layers; distance to care is straight-line, never called travel time | Accepted |
-| 0037 | One place file per place with series and ranks | Accepted |
+| 0037 | One place file per place with series and ranks; the datasets' credits list is shared per country (ADR-0094) | Accepted |
 | 0038 | Step fingerprints (code, inputs, sources, published files' SHA-256) keep unchanged steps; flood analysis cached | Accepted |
-| 0039 | Data bundle outside git (release asset + pointer) | Accepted |
+| 0039 | Data bundle outside git (release asset + pointer); since 2026-12-21 packed with zstd (`.tar.zst`), older `.tar.gz` pointers still read | Accepted |
 | 0040 | Dark mode via `color-scheme` and themed palette | Accepted |
 | 0041 | Indicator kind observed or modelled (scenario required); modelled never ranked against observed; a model band is never a confidence interval | Accepted |
 | 0042 | Two-source checks: disagreements reported as source problems, never values or ranks | Accepted |
@@ -68,17 +68,17 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0060 | Spec-kind registry (an unknown kind is an error); sources as `<id>.source.json` data files | Accepted |
 | [0061](0061-generic-table-and-points-kinds.md) | Generic `table` and `points` spec kinds | Accepted |
 | [0062](0062-web-feature-folders-and-boundaries.md) | Web feature folders and import boundaries (ESLint) | Accepted |
-| [0063](0063-artifact-contract-v4.md) | Artifact contract v4: codes, versions, `<cc>-` ids, country content as data; additive optional members need no bump | Accepted |
+| [0063](0063-artifact-contract-v4.md) | Artifact contract v4: codes, versions, `<cc>-` ids, country content as data; additive optional members need no bump; the current contract is 5 (ADR-0094) | Accepted |
 | 0064 | Place files stay whole, one data bundle; revisit at >1 GB compressed bundle, >5 min `places` step, place file >1 MB / 150 KB gzip, or a second country (split by country first) | Accepted |
 | 0065 | Contract v4 amended before release: examples per language, no catalog `featured` (folded into 0063) | Accepted |
 | 0066 | Twins: places that started alike | Accepted |
 | 0068 | ANM climate grids (NetCDF-4) via PureHDF, per UAT | Accepted |
 | [0069](0069-corine-land-cover-per-uat.md) | CORINE Land Cover shares per UAT | Proposed |
 | 0070 | Additive optional members within a contract version: absent = none, no version bump (folded into 0063) | Accepted |
-| 0071 | Build speed: compute caches keyed by a hand-bumped `AnalysisVersion` + own code + inputs (golden tests pin them), `--keep`, comment-insensitive code hashes | Accepted |
+| 0071 | Build speed: compute caches keyed by a hand-bumped `AnalysisVersion` + own code + inputs (golden tests pin them), `--keep`, comment-insensitive code hashes; since 2026-12-21 `gaps-series` reuses its files per dataset (`GapsSeriesState`), and SEAP, the exams, the protected areas and the OSM extract are cached | Accepted |
 | 0072 | Tiered e2e gate: smoke + affected, full before release | Accepted |
 | 0073 | God's Eye as a console | Accepted |
-| 0074 | God's Eye time: one clock, event feed, all 28 city GTFS feeds drawn as scheduled (licence not stated, dropped if a publisher objects), following a vehicle; never live | Accepted |
+| 0074 | God's Eye time: one clock, event feed, all 28 city GTFS feeds drawn as scheduled (licence not stated, dropped if a publisher objects), following a vehicle; never live; feeds as patterns, profiles and trips (ADR-0094) | Accepted |
 | 0075 | God's Eye area report, measure, pins, fixed-grammar questions, feature search index (layers that may carry person names left out) | Accepted |
 | 0076 | CESTRIN road lines measured per place; SITUR registers counted per place, never a unit's name, contacts or ids | Accepted |
 | 0077 | Business registers (ONRC, MF, ANAF) counted per place; never names, CUIs, addresses, phones or per-firm rows | Accepted |
@@ -95,6 +95,7 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0088 | Links tested on changes | Accepted |
 | 0089 | Rates for public money, harm and the mayor's continuity; civic × money allowed, justice × civic/identity stay forbidden | Accepted |
 | 0090 | Relations: any indicator against every other, and several at once; age is a third link control | Accepted |
-| 0091 | The evidence ladder: how sure is a pattern? | Accepted |
+| 0091 | The evidence ladder: how sure is a pattern? The 2D reading uses the level's context file; never "robust" while earlier values failed to load (ADR-0094) | Accepted |
 | 0092 | Computed axes: a difference, a ratio or a share of two indicators | Accepted |
 | [0093](0093-key-events-on-time-charts.md) | Key events on time charts: cited dates from country content, a dotted line and an icon at their period | Accepted |
+| [0094](0094-artifact-contract-v5.md) | Artifact contract v5: smaller files, the same values | Accepted |

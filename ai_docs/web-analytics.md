@@ -8,6 +8,10 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
 
 - Explore URL (`shared/url/explore-url-state.ts`): `dataset`, `indicator`, `level`, `period`, `place`, `category`,
   `tab`; rewritten in place once `ready()`.
+- Explore's and the embedded map's level (`shared/map/map-levels.ts`, `chooseMapLevel`): the link's or the switch's
+  stays, even where the indicator is empty (said under the filters, with a button to a level that has values);
+  otherwise the default among the levels where the **indicator** has values (its dataset may have more), read from
+  the outline. Until that has loaded no boundaries are fetched. The picker lists municipality-only datasets too.
 - Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|gaps|clusters|standouts|relations`.
   Each panel parses its own keys and reports `{state, notices, query}`; the page owns the URL (`replaceUrl`).
   Correlation `x/xperiod/y/yperiod/level` (+ `z` on 3D), `xfrom`, `logx`, `lag`, `size`, matrix `cview=matrix…`

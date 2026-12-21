@@ -29,10 +29,11 @@ Always: steps 1, 4, 7–9 below. A bad spec file stops the build at start-up (ex
 5. Ratios (ADR-0012): `plus` sums lines, `snapshotDenominator`, `excludePlaces`, `carriedFlags`; signed sums
    `{"sum": [{input}, {input, "sign": -1}]}` (2–4 terms); `allowNegative`; `fromYear`/`toYear`. A rate with a
    defensibly better side gets `direction` (ADR-0015); counts never. A ratio name must not contain ": ".
-6. Overlays (ADR-0013): a `points` spec, else `IOverlayBuilder` with every property and the style declared. Ids
-   `<cc>-…` (ADR-0063, `StepIdRules`); a rename adds the old id to the pack's `FormerIds`. Large layers:
-   `OverlayDraft.Tiles` → PMTiles; too large for memory (IGSU, ADR-0017): `OverlayBuildOutput.Archive`. Lines
-   (ADR-0045): `OverlayGeometry.Line`. By year: `OverlayDraft.Time`. Big files: `ReducedCache.GetOrCompute` (ADR-0049).
+6. Overlays (ADR-0013): a `points` spec, else `IOverlayBuilder` with every property and the style declared. Ids `<cc>-…`
+   (ADR-0063, `StepIdRules`); a rename adds the old id to the pack's `FormerIds`. Large layers: `OverlayDraft.Tiles` →
+   PMTiles; too large for memory (IGSU, ADR-0017): `OverlayBuildOutput.Archive`. Lines (ADR-0045):
+   `OverlayGeometry.Line`. By year: `OverlayDraft.Time`; a GeoJSON that holds one period only names it in
+   `OverlayBuildOutput.FilePeriod` (checked at publish). Big files: `ReducedCache.GetOrCompute` (ADR-0049).
 7. Romanian for every new text (ADR-0029): inline in the spec file, else `Core/Localisation/ro/*.json` (patterns for
    generated notes); otherwise `text.untranslated` and `CatalogLocaliserTests` fails.
 8. Declared checks (ADR-0055): a `checks` block; never loosen a failing one.

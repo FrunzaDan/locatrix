@@ -27,6 +27,7 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
 
         string? id = null;
         string? version = null;
+        var versioned = false;
         var parts = new List<string>();
         try
         {
@@ -50,6 +51,7 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
                         break;
                     case PublishedFileVersion.Member:
                         PublishedFileVersion.Check(ref reader, path);
+                        versioned = true;
                         break;
                     case "parts" when reader.TokenType == JsonTokenType.StartArray:
                         ReadPartPaths(ref reader, parts);
@@ -58,6 +60,11 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
                         reader.Skip();
                         break;
                 }
+            }
+
+            if (!versioned)
+            {
+                ContractVersion.Check(null, path);
             }
 
             // Whole: the object closed and nothing follows it (a cut file fails above or here).
@@ -146,6 +153,7 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
 
         string? id = null;
         string? version = null;
+        var versioned = false;
         try
         {
             var reader = new Utf8JsonReader(bytes, isFinalBlock: true, state: default);
@@ -168,11 +176,17 @@ public sealed class KeptDatasetCheck(IArtifactStore store)
                         break;
                     case PublishedFileVersion.Member:
                         PublishedFileVersion.Check(ref reader, path);
+                        versioned = true;
                         break;
                     default:
                         reader.Skip();
                         break;
                 }
+            }
+
+            if (!versioned)
+            {
+                ContractVersion.Check(null, path);
             }
 
             if (reader.TokenType != JsonTokenType.EndObject || reader.Read())

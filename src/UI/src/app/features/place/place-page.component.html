@@ -464,14 +464,7 @@
               <lx-icon name="download" matButtonIcon />
               CSV
             </button>
-            @if (jsonUrl(); as url) {
-              <a matButton="outlined" [href]="url" download>
-                <lx-icon name="download" matButtonIcon />
-                <ng-container i18n="Link to the published place file@@placePage.page.json"
-                  >Published file (JSON)</ng-container
-                >
-              </a>
-            }
+            <lx-place-json-export [file]="file" />
           </div>
           <p class="lx-muted small version">
             <ng-container i18n="The place file's version id@@placePage.page.version"

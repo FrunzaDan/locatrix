@@ -80,7 +80,6 @@ const NORTH: GeoEntity = {
   name: 'North',
   level: 'nuts3',
   parentId: 'XX',
-  codes: [],
 };
 const POPULATION = { datasetId: 'xx-population', indicatorId: 'population' };
 
@@ -215,7 +214,6 @@ describe('PlaceOverviewMapComponent', () => {
       countryCode: 'XX',
       name: 'Testland',
       level: 'country',
-      codes: [],
     };
     const { el, hasMap } = await render({ place: country });
     expect(hasMap()).toBe(false);

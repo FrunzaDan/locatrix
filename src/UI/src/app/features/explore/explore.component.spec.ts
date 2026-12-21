@@ -148,11 +148,11 @@ class TiledMunicipalities extends FakeDataSource {
       edition: 'test',
       source: 'test',
       entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country', codes: [] },
-        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX', codes: [] },
-        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX', codes: [] },
-        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1', codes: [] },
-        { id: 'XX_21', countryCode, name: 'Gamma', level: 'lau', parentId: 'XX2', codes: [] },
+        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
+        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX' },
+        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX' },
+        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1' },
+        { id: 'XX_21', countryCode, name: 'Gamma', level: 'lau', parentId: 'XX2' },
       ],
     });
   }

@@ -96,7 +96,7 @@ const change = (spearmanRho: number, n: number): LinkChange => ({
  * the last two have no change test.
  */
 export const TEST_LINKS: LinksArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: '2026-01-01T00:00:00Z',
   levels: [
     {

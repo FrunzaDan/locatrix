@@ -22,6 +22,7 @@ caught up. Ask and point (ADR-0048 amendment): numbers and chips only, never a v
   per-period weighted measures are used when their population (dataset version, indicator, period) is the view's own
   choice. Every year is loaded when there is no file for the dataset version, it fails, its periods differ, or its
   weighting differs (guarded by a panel spec).
+  The step reads again only the datasets whose inputs changed (`gaps/<CC>/.state.json`; `Products/GapsSeries/README.md`).
   Golden vectors shared by C# and TS: `Locatrix.Tests/Fixtures/analytics/gaps-fixture.json`.
 - Per period: n, mean, SD, CV, Gini, bottom and top fifth, top ÷ bottom, top − bottom. Gini/CV/ratio need a ratio
   basis (`total` or `rate`); otherwise SD and the gap, with the reason said; not where a value is negative.

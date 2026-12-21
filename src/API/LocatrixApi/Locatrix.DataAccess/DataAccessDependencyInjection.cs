@@ -17,7 +17,8 @@ public static class DataAccessDependencyInjection
         {
             http.Timeout = TimeSpan.FromMinutes(5);
             http.DefaultRequestHeaders.UserAgent.ParseAdd("Locatrix-DataPipeline/0.1");
-        }).AddHttpMessageHandler(() => new Remote.HttpsUpgradeRedirectHandler());
+        }).UseSocketsHttpHandler((handler, _) => handler.MaxResponseDrainSize = Remote.UnreadBodies.MaxDrain)
+            .AddHttpMessageHandler(() => new Remote.HttpsUpgradeRedirectHandler());
         services.AddSingleton<IArtifactStore, ArtifactFileStore>();
         services.AddSingleton<IComputeCache, DiskComputeCache>();
         return services;

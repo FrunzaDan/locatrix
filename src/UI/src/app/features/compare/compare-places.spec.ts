@@ -6,7 +6,6 @@ const place = (id: string, level: GeoLevel = 'lau', name = id): GeoEntity => ({
   countryCode: 'XX',
   level,
   name,
-  codes: [],
 });
 
 const PLACES = new Map<string, GeoEntity>([

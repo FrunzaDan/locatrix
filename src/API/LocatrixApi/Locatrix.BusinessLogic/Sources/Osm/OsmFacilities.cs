@@ -73,7 +73,7 @@ public sealed class OsmFacilities(OsmPoiSource source, OsmFacilityLayer layer, s
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
-        var snapshot = await source.LoadAsync(context.Raw, context.Geography, ct);
+        var snapshot = await source.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
         var points = new List<(LocatedPoi Poi, OsmFacilityKind Kind)>();
         context.RowsRead = 0;
         foreach (var kind in layer.Kinds)

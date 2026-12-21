@@ -8,7 +8,8 @@ namespace Locatrix.BusinessLogic.Core.Pipeline.Steps;
 /// <summary>
 /// A derived dataset (ratios, ADR-0012; point counts, ADR-0045), computed from what is published now: this build's
 /// version of each input, else the previous one; a point count reads a published overlay instead. A dependent of its
-/// inputs (ADR-0034), kept when their versions, its code, spec and geography are unchanged (ADR-0038).
+/// inputs (ADR-0034), kept when what it reads of them (<see cref="StepFingerprint.DatasetPart"/>,
+/// <see cref="StepFingerprint.OverlayPart"/>), its code, spec and geography are unchanged (ADR-0038).
 /// </summary>
 public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specChecks) : IPipelineStep
 {
@@ -38,8 +39,7 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
         {
             Spec = StepFingerprint.SpecHash(Id),
             Datasets = builder.InputDatasetIds.Distinct(StringComparer.Ordinal).ToDictionary(
-                id => id, id => (builder is IOverlayCountBuilder ? context.CurrentOverlay(id)?.Version : context.CurrentDataset(id)?.Version) ?? "-",
-                StringComparer.Ordinal),
+                id => id, id => InputPart(context, id), StringComparer.Ordinal),
         };
         var previousEntry = context.PreviousDataset(Id);
         var (kept, reason, runIssue) = await context.Executor.KeepAsync(Id, parts, previousEntry is null ? [] : [previousEntry.ObservationsPath], ct,
@@ -78,6 +78,12 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
         context.Steps[^1] = StepExecutor.WithInputs(context.Steps[^1], parts, null, context.BuildTime,
             () => publishedParts.Hasher.Hash(publishedParts.Paths(), ct));
     }
+
+    /// <summary>What an input adds to the fingerprint: a point count's input is an overlay, any other's a dataset; "-" when not published.</summary>
+    private string InputPart(StepContext context, string id) =>
+        builder is IOverlayCountBuilder
+            ? context.CurrentOverlay(id) is { } overlay ? StepFingerprint.OverlayPart(overlay) : "-"
+            : context.CurrentDataset(id) is { } dataset ? StepFingerprint.DatasetPart(dataset) : "-";
 
     /// <summary>The builder's output from the published overlay it counts, or from its published input datasets.</summary>
     private DatasetBuildOutput Build(StepContext context, GeographyReference geography, IssueLog issues, ref int rowsRead)

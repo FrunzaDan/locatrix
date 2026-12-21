@@ -197,10 +197,10 @@ export class GodsEyeTable {
             const filter = yearFilter(e.info, e.year);
             return {
               info: e.info,
-              tiled: !!e.info.tiles,
+              tiled: e.fromTiles,
               columns: shown.map((p) => p.name),
               rows:
-                typeof e.state === 'object' && !e.info.tiles
+                typeof e.state === 'object'
                   ? e.state.features
                       .filter((f) => inYear(f, filter))
                       .map((f) => ({

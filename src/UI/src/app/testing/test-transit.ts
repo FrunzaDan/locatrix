@@ -1,5 +1,6 @@
 import { Catalog } from '../interfaces/catalog';
-import { TransitFeedArtifact, TransitIndexArtifact } from '../interfaces/transit';
+import { TransitFeed, TransitFeedArtifact, TransitIndexArtifact } from '../interfaces/transit';
+import { readTransitFeed } from '../core/data/transit-feed';
 import { testCatalog } from './fake-data-source';
 
 /**
@@ -7,8 +8,8 @@ import { testCatalog } from './fake-data-source';
  * Route 1 (bus) runs every day 08:00 Market (0.1, 0.5) → 08:10 Station (0.3, 0.5) → 08:20 Park (0.3, 0.7); route T2
  * (tram) runs on weekdays 08:05 Park → 08:15 Market, and not on 2027-01-01 (removed date).
  */
-export const TEST_TRANSIT_FEED: TransitFeedArtifact = {
-  schemaVersion: 4,
+export const TEST_TRANSIT_HEAD: Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips'> = {
+  schemaVersion: 5,
   version: '20261207-00000000',
   id: 'gtfs-xx-northtown',
   name: 'Northtown · NT',
@@ -33,14 +34,27 @@ export const TEST_TRANSIT_FEED: TransitFeedArtifact = {
       removed: ['2027-01-01'],
     },
   ],
+};
+
+/** The feed's file: its trips packed as the contract writes them. */
+export const TEST_TRANSIT_FILE: TransitFeedArtifact = {
+  ...TEST_TRANSIT_HEAD,
+  patterns: [
+    { route: 0, headsign: 'Park', stops: [0, 1, 2] },
+    { route: 1, headsign: 'Market', stops: [2, 0] },
+  ],
+  profiles: [[600, 600], [600]],
   trips: [
-    { route: 0, service: 0, headsign: 'Park', stops: [0, 1, 2], times: [28800, 29400, 30000] },
-    { route: 1, service: 1, headsign: 'Market', stops: [2, 0], times: [29100, 29700] },
+    [0, 0, 0, 28800],
+    [1, 1, 1, 29100],
   ],
 };
 
+/** The same feed as the data source gives it. */
+export const TEST_TRANSIT_FEED: TransitFeed = readTransitFeed(TEST_TRANSIT_FILE, 'current');
+
 export const TEST_TRANSIT_INDEX: TransitIndexArtifact = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   version: '20261207-00000000',
   countryCode: 'XX',
   timeZone: 'Europe/Bucharest',

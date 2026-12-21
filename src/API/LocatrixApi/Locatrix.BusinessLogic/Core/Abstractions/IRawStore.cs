@@ -91,7 +91,8 @@ public sealed record RawFailure(string SourceId, string Url, string? Body, int S
 /// <summary>
 /// The requests made while a scope is open (one pipeline step), so the pipeline can record which sources a step read
 /// without the builders knowing (ADR-0034). Flows with the async calls of the step, including singletons it calls.
-/// With <see cref="Refresh"/> the store ignores its cache for the scope's requests (a step <c>build --changed</c> runs).
+/// With <see cref="Refresh"/> the store asks the source again for the scope's requests (a step <c>build --changed</c> runs):
+/// a GET is downloaded only when the source no longer has the cached file, a post always.
 /// </summary>
 public sealed class RawRequestLog
 {
@@ -245,4 +246,7 @@ public sealed class SourceUnavailableException(string url, int statusCode, strin
 {
     public string Url { get; } = url;
     public int StatusCode { get; } = statusCode;
+
+    /// <summary>How often the raw store asked before giving up; above 1, a caller with retries of its own must not start again.</summary>
+    public int Attempts { get; init; } = 1;
 }

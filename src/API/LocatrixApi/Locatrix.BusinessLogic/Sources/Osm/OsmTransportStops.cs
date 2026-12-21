@@ -169,7 +169,7 @@ public sealed class OsmTransportStops(OsmPoiSource source, string countryCode) :
 
     public async Task<OverlayBuildOutput> BuildAsync(OverlayContext context, CancellationToken ct)
     {
-        var snapshot = await source.LoadAsync(context.Raw, context.Geography, ct);
+        var snapshot = await source.LoadAsync(context.Raw, context.Geography, context.Issues, ct);
         var matched = snapshot.Pois.Where(p => MatchesTags(p.Poi.Tags)).ToList();
         context.RowsRead = matched.Count;
         var classified = matched.Select(p => (Poi: p, Class: Classify(p.Poi.Tags, p.Poi.Type))).ToList();

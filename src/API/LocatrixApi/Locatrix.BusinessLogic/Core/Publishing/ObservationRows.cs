@@ -5,14 +5,10 @@ using Locatrix.Domain.Observations;
 
 namespace Locatrix.BusinessLogic.Core.Publishing;
 
-/// <summary>The rows of an observations file and the columns that name them (ADR-0009).</summary>
-/// <param name="Columns">The column names: four, or five with the <c>flag</c> column.</param>
-/// <param name="Rows">One row per observation: [indicator, geo, period, value(, flag)].</param>
-public sealed record ObservationTable(IReadOnlyList<string> Columns, IReadOnlyList<object?[]> Rows);
-
 /// <summary>
-/// The observations a dataset publishes, as rows: only finite values, one per indicator, place and period, sorted, with
-/// the <c>flag</c> column only when a value has a flag (ADR-0009, 2026-12-02 amendment).
+/// The observations a dataset publishes: only finite values, one per indicator, place and period, sorted; and as rows,
+/// with the <c>flag</c> column only when a value has a flag (ADR-0009, 2026-12-02 amendment). The files held these rows
+/// until contract 5 (<see cref="ObservationLayout"/> since); the dataset's version is still their hash.
 /// </summary>
 public static class ObservationRows
 {
@@ -73,19 +69,22 @@ public static class ObservationRows
         return result;
     }
 
-    /// <summary>
-    /// The observations as rows, in their order. The flag column is written only when a value has a flag, so unflagged
-    /// datasets keep their bytes and versions.
-    /// </summary>
-    public static ObservationTable Table(IReadOnlyList<Observation> observations)
+    /// <summary>The columns of the observations' rows: four, or five with the <c>flag</c> column when a value has a flag.</summary>
+    public static IReadOnlyList<string> ColumnsOf(IReadOnlyList<Observation> observations)
     {
         ArgumentNullException.ThrowIfNull(observations);
-        var flagged = observations.Any(o => o.Flag is not null);
-        var rows = observations
-            .Select(o => flagged
-                ? new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value, o.Flag }
-                : new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value })
-            .ToList();
-        return new ObservationTable(flagged ? FlaggedColumns : Columns, rows);
+        return observations.Any(o => o.Flag is not null) ? FlaggedColumns : Columns;
+    }
+
+    /// <summary>
+    /// The observations as rows, in their order: what a dataset's version is hashed from (<see cref="ArtifactVersion.ContentHash"/>),
+    /// so a new file layout is no new version.
+    /// </summary>
+    public static IReadOnlyList<object?[]> Rows(IReadOnlyList<Observation> observations)
+    {
+        var flagged = ColumnsOf(observations).Count > Columns.Length;
+        return [.. observations.Select(o => flagged
+            ? new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value, o.Flag }
+            : new object?[] { o.IndicatorId, o.GeoId, o.Period, o.Value })];
     }
 }

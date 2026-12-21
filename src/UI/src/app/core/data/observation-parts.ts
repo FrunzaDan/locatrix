@@ -6,11 +6,10 @@ import {
   ObservationsYearPart,
 } from '../../interfaces/observations';
 import { fileCredits } from './download-credits';
+import { countOf, tablesOf, withTables } from './observation-table';
 
 /** Whether an observations file is a manifest of yearly parts (ADR-0009, 2026-12-03 amendment). */
-export function isManifest(
-  artifact: ObservationsArtifact | ObservationsManifest,
-): artifact is ObservationsManifest {
+export function isManifest(artifact: object): artifact is ObservationsManifest {
   return 'parts' in artifact && Array.isArray(artifact.parts);
 }
 
@@ -30,8 +29,8 @@ export function partsOf(
 
 /**
  * Joins yearly parts into one artifact: all the manifest's parts, or some of them (`selected`). A file from another
- * dataset, with other columns, or with a different row count than the manifest lists is an error: mixing files of two
- * builds would show wrong numbers. The joined artifact keeps the manifest's credits (ADR-0025 amendment; every part
+ * dataset, with other columns, or with another number of values than the manifest lists is an error: mixing files of two
+ * builds would show wrong numbers. A year without a flag has no flag column where the dataset has one. The joined artifact keeps the manifest's credits (ADR-0025 amendment; every part
  * carries the same ones), or its bare `licence` in older files.
  */
 export function joinParts(
@@ -46,21 +45,20 @@ export function joinParts(
     const expected = selected[i];
     if (
       file.datasetId !== manifest.datasetId ||
-      file.columns.join() !== manifest.columns.join() ||
-      file.rows.length !== expected.observationCount
+      !manifest.columns.join().startsWith(file.columns.join()) ||
+      countOf(file) !== expected.observationCount
     ) {
       throw new Error(
         `${manifest.datasetId}: the file for ${expected.year} does not match its manifest`,
       );
     }
   });
-  return {
+  const head = {
     datasetId: manifest.datasetId,
     version: manifest.version,
     ...(fileCredits(manifest) ?? (manifest.licence ? { licence: manifest.licence } : {})),
-    columns: manifest.columns,
-    rows: files.flatMap((p) => p.rows),
   };
+  return withTables(head, manifest.columns, files.flatMap(tablesOf));
 }
 
 /** Sorted periods of an indicator at a level, as the manifest lists them. */

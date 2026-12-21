@@ -13,8 +13,8 @@ import {
 } from '../../../testing/test-standouts';
 import { PlaceStandoutsComponent } from './place-standouts.component';
 
-const NORTH: GeoEntity = { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts3', codes: [] };
-const SOUTH: GeoEntity = { id: 'XX2', countryCode: 'XX', name: 'South', level: 'nuts3', codes: [] };
+const NORTH: GeoEntity = { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts3' };
+const SOUTH: GeoEntity = { id: 'XX2', countryCode: 'XX', name: 'South', level: 'nuts3' };
 
 async function render(
   place: GeoEntity,

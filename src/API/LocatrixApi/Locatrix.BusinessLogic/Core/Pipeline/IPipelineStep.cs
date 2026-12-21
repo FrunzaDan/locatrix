@@ -37,6 +37,20 @@ public interface IPipelineStep
     /// </summary>
     string? CodeHash => StepCode.HashOf(GetType());
 
+    /// <summary>
+    /// Whether <c>build --changed</c> asks the step's recorded sources for their dates and runs it when one changed
+    /// (<see cref="SourceFreshness"/>): the datasets, the overlays and the steps whose source files carry dates.
+    /// </summary>
+    bool ChecksSources => false;
+
+    /// <summary>
+    /// Why <c>build --changed</c> does not look for new data for a step that reads sources (nothing dates them, and
+    /// reading them again would cost their servers too much), in a sentence. The check reports it with the command that
+    /// refreshes the step (<see cref="FreshnessPlan.WithNotChecked"/>) instead of skipping the step silently. Null for a
+    /// step that is checked or reads only what the build published.
+    /// </summary>
+    string? NotChecked => null;
+
     /// <summary>Keeps or runs the step and records its report entry and published files in <paramref name="context"/>.</summary>
     Task ExecuteAsync(StepContext context, CancellationToken ct);
 }

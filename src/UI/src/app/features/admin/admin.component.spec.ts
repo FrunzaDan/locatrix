@@ -21,7 +21,7 @@ const MANY: BuildIssue[] = [
 
 /** One step with its issues in the report, one with them in their own file. */
 const REPORT: BuildReport = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   generatedAt: BUILT,
   steps: [
     {
@@ -55,7 +55,7 @@ const REPORT: BuildReport = {
 };
 
 const FILE_URL = `build-report/xx-big.json?v=${encodeURIComponent(BUILT)}`;
-const FILE: BuildStepIssues = { schemaVersion: 4, id: 'xx-big', generatedAt: BUILT, issues: MANY };
+const FILE: BuildStepIssues = { schemaVersion: 5, id: 'xx-big', generatedAt: BUILT, issues: MANY };
 
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   for (let i = 0; i < 3; i++) {

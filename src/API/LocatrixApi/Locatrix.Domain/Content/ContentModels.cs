@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Locatrix.Domain.Catalog;
 
 namespace Locatrix.Domain.Content;
 
@@ -48,7 +49,7 @@ public sealed record CountryContentArtifact(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Examples = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentEvent>? Events = null)
 {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>
@@ -93,7 +94,7 @@ public sealed record ContentExamplesArtifact(
     IReadOnlyList<GroupsExample> Groups,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GapsExample>? Gaps = null)
 {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = ContractVersion.Current;
 }
 
 /// <summary>A published indicator of a published dataset.</summary>

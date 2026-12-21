@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Publishing;
 
@@ -22,10 +21,9 @@ public sealed record GapsSeriesRead(
     long BytesRead);
 
 /// <summary>
-/// Reads every row of the wanted indicators of a dataset published per year (ADR-0009, 2026-12-03 amendment) with its
+/// Reads every value of the wanted indicators of a dataset published per year (ADR-0009, 2026-12-03 amendment) with its
 /// flag: the manifest's coverage and every yearly file. A dataset published as one file is not read (null): the web app
-/// loads it whole for any period, so a series file would save nothing. A row repeated for the same place and period keeps
-/// the last, as the web app's index does.
+/// loads it whole for any period, so a series file would save nothing.
 /// </summary>
 public static class GapsSeriesReader
 {
@@ -41,34 +39,23 @@ public static class GapsSeriesReader
         ArgumentNullException.ThrowIfNull(placeOf);
         ArgumentNullException.ThrowIfNull(placeCounts);
         var bytes = store.Read(observationsPath) ?? throw new FileNotFoundException($"Published observations not found: {observationsPath}");
-        using var manifest = JsonDocument.Parse(bytes);
-        var root = manifest.RootElement;
-        PublishedFileVersion.Check(root, observationsPath);
-        if (!root.TryGetProperty("parts", out var parts) || parts.ValueKind != JsonValueKind.Array)
+        var values = new Dictionary<(string, string, string), PeriodValues>();
+        // One file: nothing is wanted of it, so its series are skipped unread.
+        var root = ObservationDecoder.Read(bytes, observationsPath, (_, _) => false, _ => { });
+        if (root.Parts is not { } parts)
         {
             return null;
         }
 
-        var coverage = new Dictionary<(string, string), IReadOnlyList<string>>();
-        if (root.TryGetProperty("coverage", out var byIndicator) && byIndicator.ValueKind == JsonValueKind.Object)
-        {
-            foreach (var indicator in byIndicator.EnumerateObject().Where(i => indicators.Contains(i.Name)))
-            {
-                foreach (var level in indicator.Value.EnumerateObject().Where(l => placeCounts.ContainsKey(l.Name)))
-                {
-                    coverage[(indicator.Name, level.Name)] = [.. level.Value.EnumerateArray().Select(p => p.GetString()!)];
-                }
-            }
-        }
-
-        var values = new Dictionary<(string, string, string), PeriodValues>();
+        var coverage = root.Coverage
+            .Where(c => indicators.Contains(c.Key.Indicator) && placeCounts.ContainsKey(c.Key.Level))
+            .ToDictionary(c => c.Key, c => c.Value);
         var filesRead = 1;
         long bytesRead = bytes.Length;
-        foreach (var part in parts.EnumerateArray())
+        foreach (var (_, path) in parts)
         {
-            var path = part.GetProperty("path").GetString()!;
             var partBytes = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
-            ReadRows(partBytes, path, indicators, placeOf, placeCounts, values);
+            ObservationDecoder.Read(partBytes, path, (indicator, _) => indicators.Contains(indicator), block => Collect(block, placeOf, placeCounts, values));
             filesRead++;
             bytesRead += partBytes.Length;
         }
@@ -76,94 +63,25 @@ public static class GapsSeriesReader
         return new GapsSeriesRead(coverage, values, filesRead, bytesRead);
     }
 
-    private static void ReadRows(
-        byte[] bytes, string file, IReadOnlySet<string> indicators, Func<string, (string Level, int Index)?> placeOf,
-        IReadOnlyDictionary<string, int> placeCounts, Dictionary<(string, string, string), PeriodValues> collected)
-    {
-        var columns = new[] { "indicator", "geo", "period", "value" };
-        var reader = new Utf8JsonReader(bytes, new JsonReaderOptions { MaxDepth = 16 });
-        Expect(reader.Read() && reader.TokenType == JsonTokenType.StartObject, file, "not a JSON object");
-        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
-        {
-            var name = reader.GetString();
-            reader.Read();
-            switch (name)
-            {
-                case "columns" when reader.TokenType == JsonTokenType.StartArray:
-                    var list = new List<string>();
-                    while (reader.Read() && reader.TokenType == JsonTokenType.String)
-                    {
-                        list.Add(reader.GetString()!);
-                    }
-
-                    columns = [.. list];
-                    break;
-                case "rows" when reader.TokenType == JsonTokenType.StartArray:
-                    Rows(ref reader, file, columns, indicators, placeOf, placeCounts, collected);
-                    break;
-                case PublishedFileVersion.Member:
-                    PublishedFileVersion.Check(ref reader, file);
-                    break;
-                default:
-                    reader.Skip();
-                    break;
-            }
-        }
-    }
-
-    private static void Rows(
-        ref Utf8JsonReader reader, string file, string[] columns, IReadOnlySet<string> indicators,
-        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts,
+    private static void Collect(
+        ObservationBlock block, Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts,
         Dictionary<(string, string, string), PeriodValues> collected)
     {
-        var indicatorAt = Array.IndexOf(columns, "indicator");
-        var geoAt = Array.IndexOf(columns, "geo");
-        var periodAt = Array.IndexOf(columns, "period");
-        var valueAt = Array.IndexOf(columns, "value");
-        var flagAt = Array.IndexOf(columns, "flag");
-        Expect(indicatorAt >= 0 && geoAt >= 0 && periodAt >= 0 && valueAt >= 0, file, "columns lack indicator, geo, period or value");
-        var cells = new string?[columns.Length];
-        while (reader.Read() && reader.TokenType == JsonTokenType.StartArray)
+        for (var i = 0; i < block.Count; i++)
         {
-            double? value = null;
-            Array.Clear(cells);
-            var column = 0;
-            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-            {
-                if (column == valueAt)
-                {
-                    value = reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : null;
-                }
-                else if (column < cells.Length)
-                {
-                    cells[column] = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
-                }
-
-                column++;
-            }
-
-            if (value is not { } v || !double.IsFinite(v) || cells[indicatorAt] is not { } indicator || !indicators.Contains(indicator)
-                || cells[geoAt] is not { } geo || placeOf(geo) is not { } place || cells[periodAt] is not { } period)
+            if (placeOf(block.Place(i)) is not { } place)
             {
                 continue;
             }
 
-            var key = (indicator, place.Level, period);
+            var key = (block.Indicator, place.Level, block.Period);
             if (!collected.TryGetValue(key, out var at))
             {
                 collected[key] = at = new PeriodValues(placeCounts[place.Level]);
             }
 
-            at.Values[place.Index] = v;
-            at.Flags[place.Index] = flagAt >= 0 ? cells[flagAt] : null;
-        }
-    }
-
-    private static void Expect(bool condition, string file, string what)
-    {
-        if (!condition)
-        {
-            throw new InvalidDataException($"{file}: published observations unreadable: {what}.");
+            at.Values[place.Index] = block.Value(i);
+            at.Flags[place.Index] = block.Flag(i);
         }
     }
 }

@@ -415,12 +415,16 @@ const earlierOrder: Record<EarlierVerdict, number> = {
   held: 0,
 };
 
-export function earlierCheck(rho: number, earlier: EvidenceInput['earlier']): EvidenceCheck {
+export function earlierCheck(
+  rho: number,
+  earlier: EvidenceInput['earlier'],
+  notLoaded = false,
+): EvidenceCheck {
   const usable = (earlier ?? []).filter(
     (e) => Number.isFinite(e.rho) && e.n >= MIN_EVIDENCE_PLACES,
   );
   if (usable.length === 0) {
-    return check('earlier', 'na');
+    return check('earlier', 'na', notLoaded ? { reason: 'not-loaded' } : {});
   }
   const judged = usable.map((e) => ({ e, verdict: earlierVerdict(rho, e.rho) }));
   const worst = judged.reduce((a, b) =>

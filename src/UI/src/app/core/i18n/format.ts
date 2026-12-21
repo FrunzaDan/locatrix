@@ -2,19 +2,60 @@
  * Number, unit, period and date formatting on screen. Single place to change locale behaviour: every value follows
  * the build's language (`formatLocale()`, ADR-0026). Downloads never use these: files keep machine formats.
  */
-import { formatLocale, writtenPluralCategory } from './locale';
+import { cachedFormatter, formatLocale, writtenPluralCategory } from './locale';
 import { registeredUnitForms, unitForm } from './unit-forms';
 
 const NONE = '–';
+
+const fixedNumbers = cachedFormatter(
+  (locale, decimals: number) =>
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }),
+);
+const compactNumbers = cachedFormatter(
+  (locale, maxDecimals: number) =>
+    new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: maxDecimals }),
+);
+const axisNumbers = cachedFormatter(
+  (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }),
+);
+const percentages = cachedFormatter(
+  (locale, decimals: number) =>
+    new Intl.NumberFormat(locale, {
+      style: 'percent',
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }),
+);
+const ordinals = cachedFormatter((locale) => new Intl.PluralRules(locale, { type: 'ordinal' }));
+const daysAgo = cachedFormatter(
+  (locale) => new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }),
+);
+// Dates in UTC only: `formatDate` and `formatTime` follow the reader's time zone, which can change while a page is open.
+const utcMonths = cachedFormatter(
+  (locale) => new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+);
+const utcDays = cachedFormatter(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+);
+const utcTimes = cachedFormatter(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }),
+);
 
 export function formatNumber(value: number | null | undefined, decimals = 0): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return NONE;
   }
-  return value.toLocaleString(formatLocale(), {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+  return fixedNumbers(formatLocale(), decimals).format(value);
 }
 
 /**
@@ -58,24 +99,17 @@ export function formatCompact(value: number | null | undefined, maxDecimals = 2)
   if (value === null || value === undefined || Number.isNaN(value)) {
     return NONE;
   }
-  return new Intl.NumberFormat(formatLocale(), {
-    notation: 'compact',
-    maximumFractionDigits: maxDecimals,
-  }).format(value);
+  return compactNumbers(formatLocale(), maxDecimals).format(value);
 }
 
 /** A tick of a chart's value axis: as many decimals as the tick has (1,500; 0.25), grouped the build's way. */
 export function formatAxisNumber(value: number): string {
-  return new Intl.NumberFormat(formatLocale(), { maximumFractionDigits: 6 }).format(value);
+  return axisNumbers(formatLocale(), undefined).format(value);
 }
 
 /** A share 0–1 as a percentage: "50%" (ro: "50 %"). */
 export function formatPercent(fraction: number, decimals = 0): string {
-  return new Intl.NumberFormat(formatLocale(), {
-    style: 'percent',
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(fraction);
+  return percentages(formatLocale(), decimals).format(fraction);
 }
 
 /** The word for a catalog unit; other units are the catalog's own text. */
@@ -98,9 +132,8 @@ export function formatPeriod(period: string | null | undefined): string {
   const monthly = /^(\d{4})-(\d{2})$/.exec(period);
   if (monthly) {
     // UTC on both sides, so the month never shifts with the time zone.
-    return new Date(Date.UTC(Number(monthly[1]), Number(monthly[2]) - 1, 1)).toLocaleDateString(
-      formatLocale(),
-      { month: 'short', year: 'numeric', timeZone: 'UTC' },
+    return utcMonths(formatLocale(), undefined).format(
+      Date.UTC(Number(monthly[1]), Number(monthly[2]) - 1, 1),
     );
   }
   const quarterly = /^(\d{4})-Q([1-4])$/.exec(period);
@@ -127,7 +160,7 @@ export function formatDate(iso: string | null | undefined): string {
  * to two weeks, then weeks, months, years.
  */
 export function formatDaysAgo(days: number, locale = formatLocale()): string {
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const format = daysAgo(locale, undefined);
   if (days < 14) {
     return format.format(-days, 'day');
   }
@@ -150,20 +183,11 @@ export function formatUtcDate(text: string): string {
   if (Number.isNaN(date.getTime())) {
     return text;
   }
-  const day = date.toLocaleDateString(formatLocale(), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  const day = utcDays(formatLocale(), undefined).format(date);
   if (!text.includes('T')) {
     return day;
   }
-  const time = date.toLocaleTimeString(formatLocale(), {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'UTC',
-  });
+  const time = utcTimes(formatLocale(), undefined).format(date);
   return `${day}, ${time} UTC`;
 }
 
@@ -224,7 +248,7 @@ export function formatRank(
  */
 export function ordinal(rank: number): string {
   const n = formatNumber(rank);
-  switch (new Intl.PluralRules(formatLocale(), { type: 'ordinal' }).select(rank)) {
+  switch (ordinals(formatLocale(), undefined).select(rank)) {
     case 'one':
       return $localize`:Ordinal number of the plural category "one" (English 1st, 21st; Romanian only 1)@@core.format.ordinalOne:${n}:number:st`;
     case 'two':
