@@ -26,6 +26,16 @@
       "problemMatcher": []
     },
     {
+      // Run from the repo root so global.json selects Microsoft Testing Platform, as the build script does.
+      "label": "dotnet test",
+      "detail": "API tests only",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "--solution", "src/API/LocatrixApi/Locatrix.slnx"],
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "ng serve",
       "type": "npm",
       "script": "start",
