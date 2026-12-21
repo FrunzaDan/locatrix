@@ -114,9 +114,9 @@ export interface ResidualClass {
 }
 
 export interface ResidualScaleOptions {
-  /** Y's direction; undefined when it has none (or it is sensitive or categorical). */
+  /** Y's direction; undefined when it has none (or an axis is identity or civic data, or Y is categorical). */
   readonly direction?: IndicatorDirection;
-  /** Sensitive data (ADR-0048): only `named` places are coloured, by side only. */
+  /** Sensitive data (ADR-0048): only `named` places are coloured, one class per side. */
   readonly sensitive?: boolean;
   /** The places the chart names as far from the line (the reading's ≥ 2 SD outliers): used when `sensitive`. */
   readonly named?: ReadonlySet<string>;
@@ -139,7 +139,9 @@ export function residualScale(
   residuals: Residuals,
   options: ResidualScaleOptions = {},
 ): ResidualScale {
-  const all = options.sensitive ? sensitiveClasses() : bandClasses(options.direction);
+  const all = options.sensitive
+    ? sensitiveClasses(options.direction)
+    : bandClasses(options.direction);
   const classOf = (place: PlaceResidual | undefined): ResidualClass | undefined => {
     if (!place) {
       return undefined;
@@ -170,25 +172,30 @@ function bands(): readonly (readonly [number, number])[] {
   return edges.slice(0, -1).map((from, i) => [from, edges[i + 1]] as const);
 }
 
+/** What each side means: with a direction better/worse (above is better when higher is better), else above/below. */
+function sensesOf(direction: IndicatorDirection | undefined): {
+  readonly above: ResidualSense;
+  readonly below: ResidualSense;
+} {
+  if (!direction) {
+    return { above: 'above', below: 'below' };
+  }
+  return direction === 'higher-is-better'
+    ? { above: 'better', below: 'worse' }
+    : { above: 'worse', below: 'better' };
+}
+
+function armOf(sense: ResidualSense, steps: number): string[] {
+  return sense === 'better' || sense === 'worse'
+    ? ratingArm(sense, steps)
+    : aboveArm(sense === 'above' ? 'higher' : 'lower', steps);
+}
+
 function bandClasses(direction: IndicatorDirection | undefined): ResidualClass[] {
   const steps = bands();
-  // With a direction the sides are better/worse; above is better when higher is better.
-  const aboveSense: ResidualSense = direction
-    ? direction === 'higher-is-better'
-      ? 'better'
-      : 'worse'
-    : 'above';
-  const belowSense: ResidualSense = direction
-    ? direction === 'higher-is-better'
-      ? 'worse'
-      : 'better'
-    : 'below';
-  const arm = (sense: ResidualSense): string[] =>
-    sense === 'better' || sense === 'worse'
-      ? ratingArm(sense, steps.length)
-      : aboveArm(sense === 'above' ? 'higher' : 'lower', steps.length);
-  const aboveColors = arm(aboveSense);
-  const belowColors = arm(belowSense);
+  const { above: aboveSense, below: belowSense } = sensesOf(direction);
+  const aboveColors = armOf(aboveSense, steps.length);
+  const belowColors = armOf(belowSense, steps.length);
   const side = (s: 'above' | 'below', sense: ResidualSense, colors: string[]) =>
     steps.map(([from, to], i) => ({ color: colors[i], side: s, sense, from, to }));
   return [
@@ -204,23 +211,27 @@ function bandClasses(direction: IndicatorDirection | undefined): ResidualClass[]
   ];
 }
 
-/** Sensitive data: named places above (deepest green) and below (deepest ochre), the rest one pale class. */
-function sensitiveClasses(): ResidualClass[] {
+/**
+ * Sensitive data: named places above and below, the rest one pale class. Green above and ochre below without a direction;
+ * for crime and justice red above and green below (ADR-0098).
+ */
+function sensitiveClasses(direction: IndicatorDirection | undefined): ResidualClass[] {
+  const { above, below } = sensesOf(direction);
   const far = RESIDUAL_BANDS[RESIDUAL_BANDS.length - 1];
   return [
     {
-      color: aboveArm('higher', 1)[0],
+      color: armOf(above, 1)[0],
       side: 'above',
-      sense: 'above',
+      sense: above,
       from: far,
       to: Infinity,
       named: true,
     },
     { color: ABOVE_SAME, side: 'unnamed', sense: 'neutral', from: 0, to: Infinity },
     {
-      color: aboveArm('lower', 1)[0],
+      color: armOf(below, 1)[0],
       side: 'below',
-      sense: 'below',
+      sense: below,
       from: far,
       to: Infinity,
       named: true,

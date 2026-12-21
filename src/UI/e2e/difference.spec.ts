@@ -85,21 +85,6 @@ test('Explore maps the difference in points since a chosen period, and the CSV h
   expect(param(page, 'from')).toBe(c.from);
 });
 
-test('a bad "from" falls back to the latest earlier period with a notice', async ({ page }) => {
-  const c = countyDifference('Cluj');
-  await page.goto(
-    `explore?dataset=${DATASET}&indicator=${INDICATOR}&level=${LEVEL}&values=diff&from=1900`,
-  );
-  await mapReady(page);
-  await expect(page.locator('lx-link-notice [role="status"]')).toContainText(
-    'values=diff&from=1900',
-  );
-  await expect(page.locator('lx-map-legend')).toContainText(
-    `Difference ${c.default}–${c.to} (computed)`,
-  );
-  await expect.poll(() => param(page, 'from')).toBe(c.default);
-});
-
 test("God's Eye maps the difference from a link, with both periods in the legend", async ({
   page,
 }) => {

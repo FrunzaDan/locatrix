@@ -53,7 +53,7 @@ import { SwipeBarComponent } from './swipe/swipe-bar.component';
 import { SwipeMapComponent } from './swipe/swipe-map.component';
 import { firstValueFrom } from 'rxjs';
 import { PlaceStore } from '../../core/stores/place-store.service';
-import { isCategorical } from '../../shared/indicators/indicator-traits';
+import { isCategorical, rankDirection } from '../../shared/indicators/indicator-traits';
 import type { HoverTrendOf } from '../../shared/map/choropleth-map/map-spots';
 import { placeTrend } from './explore-hover';
 import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.component';
@@ -223,6 +223,8 @@ export class ExploreComponent {
   protected readonly levelInsteadLabel = this.words.levelInsteadLabel;
   protected readonly periodLabel = this.words.periodLabel;
   protected readonly rankOrder = this.words.rankOrder;
+  /** What the map's ranks follow: none for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => rankDirection(this.valueState.scaleIndicator()));
   protected readonly tableNote = this.words.tableNote.bind(this.words);
   protected readonly kindNote = this.words.kindNote;
   protected readonly legendTitle = this.words.legendTitle;

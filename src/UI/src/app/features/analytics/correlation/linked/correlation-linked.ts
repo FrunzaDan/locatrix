@@ -1,4 +1,4 @@
-import type { LinearFit } from '../../../../shared/analytics/stats';
+import { type LinearFit, median } from '../../../../shared/analytics/stats';
 import type { ReadingPoint } from '../correlation-reading';
 import { residualsFromTrend } from '../correlation-residuals';
 
@@ -55,16 +55,6 @@ export function presetIds(
   return sorted.filter((p) => value(p) >= edge).map((p) => p.id);
 }
 
-/** The middle value (the mean of the two middle ones for an even count); null for none. */
-export function median(values: readonly number[]): number | null {
-  if (values.length === 0) {
-    return null;
-  }
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
 /** The selected places beside all places: how many, and the median of each axis for both. */
 export interface LinkSummary {
   readonly count: number;
@@ -85,8 +75,8 @@ export function linkSummary(
   return {
     count: chosen.length,
     total: points.length,
-    x: { selected: median(chosen.map((p) => p.x))!, all: median(points.map((p) => p.x))! },
-    y: { selected: median(chosen.map((p) => p.y))!, all: median(points.map((p) => p.y))! },
+    x: { selected: median(chosen.map((p) => p.x)), all: median(points.map((p) => p.x)) },
+    y: { selected: median(chosen.map((p) => p.y)), all: median(points.map((p) => p.y)) },
   };
 }
 

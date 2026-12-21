@@ -3,7 +3,7 @@ import { formatPeriod } from '../../../core/i18n/format';
 import { IndicatorRef } from '../../../interfaces/catalog';
 import { GeoEntity } from '../../../interfaces/geography';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
-import { isRanked, isSensitive } from '../../../shared/indicators/indicator-traits';
+import { isRanked, isSensitive, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { search, searchEntry } from '../../../shared/indicators/search';
 import {
   FingerprintDot,
@@ -104,7 +104,7 @@ export function pairFinding(a: RowView | null, b: RowView | null): PairFinding |
   const ra = a.latest.rank;
   const rb = b.latest.rank;
   const better: Side | 'same' | null =
-    a.row.indicator.direction && typeof ra === 'number' && typeof rb === 'number'
+    rankDirection(a.row.indicator) && typeof ra === 'number' && typeof rb === 'number'
       ? ra === rb
         ? 'same'
         : ra < rb

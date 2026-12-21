@@ -32,7 +32,7 @@ import {
   verdictIcon,
   verdictOf,
 } from '../../../shared/colour/color-scale';
-import { isRanked, traitFormat } from '../../../shared/indicators/indicator-traits';
+import { isRanked, traitFormat, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { mapLevels, defaultMapLevel } from '../../../shared/map/map-levels';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -221,6 +221,8 @@ export class DatasetOverviewComponent {
       measured,
     );
   });
+  /** What the map's ranks follow: none for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => rankDirection(this.indicator()));
   protected readonly format = computed(() => {
     const indicator = this.indicator();
     return traitFormat(indicator, (v: number) =>

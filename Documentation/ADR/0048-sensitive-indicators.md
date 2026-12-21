@@ -1,7 +1,7 @@
 # ADR-0048: Sensitive indicators, category values, parts of a whole and elected officials' record
 
 **Status:** Accepted (owner, 2026-12-17); proposed (2026-12-04); the rules follow the owner's decisions (roadmap O12–O14). Amends ADR-0015 (colours)
-and ADR-0037 (place files). Amended by ADR-0096: presidential candidates are named in the vote datasets.
+and ADR-0037 (place files). Amended by ADR-0096: presidential candidates are named in the vote datasets. Amended by ADR-0098: `justice` indicators have a direction and are coloured better or worse.
 
 ## Decision
 - **Owner rule:** sensitive aggregates are shown, never suppressed; no person is named except members of parliament

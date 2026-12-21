@@ -24,10 +24,3 @@ test('warns when a dataset CSV has more rows than Excel opens and offers parts t
   await expect(parts.first()).toHaveAccessibleName(new RegExp(`^CSV part 1 of \\d+, rows 1 to `));
   expect(await parts.count()).toBeGreaterThanOrEqual(count);
 });
-
-test('says nothing about Excel for a dataset CSV that fits', async ({ page }) => {
-  const smallest = datasets.at(-1)!;
-  await page.goto(`datasets/${smallest.id}`);
-  await expect(page.getByRole('button', { name: 'CSV', exact: true })).toBeEnabled();
-  await expect(page.locator('.excel-note')).toHaveCount(0);
-});

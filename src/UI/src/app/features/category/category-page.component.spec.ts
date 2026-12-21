@@ -157,6 +157,7 @@ describe('CategoryPageComponent', () => {
       '/explore?dataset=xx-population&indicator=population&level=nuts3&period=2024',
     );
     expect(cards[0].querySelectorAll('path.place')).toHaveLength(2);
+    expect(cards[0].querySelectorAll('.legend .ramp .swatch').length).toBeGreaterThan(0);
     expect(href('lx-category-key-map ul.list a')).toContain('/places/XX1');
     expect(text()).toContain('By regions, each at its latest period.');
     expect(text()).toContain('Up to six values, one per dataset, with values by regions');

@@ -76,8 +76,6 @@ public class SpecSchemaTests
         { "table", "format", typeof(TableFormatSpecFile) },
         { "table", "geo", typeof(TableGeoSpecFile) },
         { "table", "period", typeof(TablePeriodSpecFile) },
-        { "tabularInput", "", typeof(TabularInputSpecFile) },
-        { "ckanInput", "", typeof(CkanInputSpecFile) },
         { "checks", "", typeof(SpecChecksFile) },
         { "checks", "sumsTo", typeof(SumsToCheckFile) },
         { "checks", "range", typeof(RangeCheckFile) },

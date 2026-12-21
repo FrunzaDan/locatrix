@@ -1,4 +1,4 @@
-import { afterBox, idsInBox, linkSummary, median, presetIds } from './correlation-linked';
+import { afterBox, idsInBox, linkSummary, presetIds } from './correlation-linked';
 
 const POINTS = [
   { id: 'a', name: 'A', x: 1, y: 2 },
@@ -39,14 +39,6 @@ describe('presetIds', () => {
     expect(presetIds(POINTS, 'topY', null)).toEqual(['c', 'e']);
     const tied = [...POINTS, { id: 'g', name: 'G', x: 5, y: 0 }];
     expect(presetIds(tied, 'topX', null).sort()).toEqual(['e', 'f', 'g']);
-  });
-});
-
-describe('median', () => {
-  it('takes the middle value, or the mean of the two middle ones', () => {
-    expect(median([3, 1, 2])).toBe(2);
-    expect(median([4, 1, 3, 2])).toBe(2.5);
-    expect(median([])).toBeNull();
   });
 });
 

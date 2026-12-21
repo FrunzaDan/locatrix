@@ -28,7 +28,8 @@ Always: steps 1, 4, 7–9 below. A bad spec file stops the build at start-up (ex
 4. `build --only <id>`, read `build-report.json`, check values by hand against the source. The web app needs no change.
 5. Ratios (ADR-0012): `plus` sums lines, `snapshotDenominator`, `excludePlaces`, `carriedFlags`; signed sums
    `{"sum": [{input}, {input, "sign": -1}]}` (2–4 terms); `allowNegative`; `fromYear`/`toYear`. A rate with a
-   defensibly better side gets `direction` (ADR-0015); counts never. A ratio name must not contain ": ".
+   defensibly better side gets `direction` (ADR-0015); a total only `lower-is-better`, when it counts something bad
+   (ADR-0097; `BadThingsAreNotGreenTests`). A ratio name must not contain ": ".
 6. Overlays (ADR-0013): a `points` spec, else `IOverlayBuilder` with every property and the style declared. Ids `<cc>-…`
    (ADR-0063, `StepIdRules`); a rename adds the old id to the pack's `FormerIds`. Large layers: `OverlayDraft.Tiles` →
    PMTiles; too large for memory (IGSU, ADR-0017): `OverlayBuildOutput.Archive`. Lines (ADR-0045):

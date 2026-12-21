@@ -1,19 +1,6 @@
-import {
-  EXCEL_MAX_ROWS,
-  csvParts,
-  csvSize,
-  downloadCsv,
-  partFilename,
-  partNote,
-  slug,
-  toCsv,
-} from './export';
+import { csvParts, csvSize, downloadCsv, partFilename, partNote, slug, toCsv } from './export';
 
 describe('Excel row limit', () => {
-  it('is the worksheet row limit Microsoft publishes', () => {
-    expect(EXCEL_MAX_ROWS).toBe(1_048_576);
-  });
-
   it('counts the header, the data and the notes', () => {
     expect(csvSize(3, 2, 6)).toEqual({ rows: 6, limit: 6, fitsExcel: true });
     expect(csvSize(4, 2, 6)).toEqual({ rows: 7, limit: 6, fitsExcel: false });

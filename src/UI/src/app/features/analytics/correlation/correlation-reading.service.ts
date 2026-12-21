@@ -26,7 +26,12 @@ import {
   readWithinGroups,
 } from './correlation-reading';
 import { ancestorAt, parentLevelOf } from '../place-groups';
-import { isCategorical, isSensitive } from '../../../shared/indicators/indicator-traits';
+import {
+  hasBetterSide,
+  hasNeutralColours,
+  isCategorical,
+  isSensitive,
+} from '../../../shared/indicators/indicator-traits';
 import { axisNoteLines } from './axis-notes';
 import { valueOf } from '../../../core/stores/resource-value';
 import { isYear, lagRows } from './correlation-options';
@@ -156,7 +161,13 @@ export class CorrelationReading {
       fit: reading.fit,
       logX: this.data.logOn().x,
       logY: this.data.logOn().y,
-      direction: sensitive || isCategorical(yo.indicator) ? undefined : yo.indicator.direction,
+      // Above the trend is worse for crime too (ADR-0098); beside identity or civic data no side is.
+      direction:
+        hasBetterSide(yo.indicator) &&
+        !hasNeutralColours(xo.indicator) &&
+        !isCategorical(yo.indicator)
+          ? yo.indicator.direction
+          : undefined,
       sensitive,
       named: [...reading.above, ...reading.below].map((p) => p.id),
       level,

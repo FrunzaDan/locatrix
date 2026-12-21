@@ -74,7 +74,8 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "direction": "lower-is-better"
     },
     {
       "code": "NATGROW",
@@ -158,7 +159,8 @@
         "ro": "la 1.000 de locuitori"
       },
       "aggregation": "none",
-      "decimals": 1
+      "decimals": 1,
+      "direction": "lower-is-better"
     },
     {
       "code": "NATGROWRT",

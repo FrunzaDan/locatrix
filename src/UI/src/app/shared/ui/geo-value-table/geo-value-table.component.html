@@ -207,7 +207,7 @@
         @switch (verdict(row)) {
           @case ('better') {
             @if (above()) {
-              <lx-icon name="arrow_upward" [size]="14" class="lx-verdict-better" />
+              <lx-icon name="arrow_upward" [size]="14" [class]="arrowTone('better')" />
               <ng-container
                 i18n="
                   A value higher than the reference (an indicator with no better side), in the
@@ -224,7 +224,7 @@
           }
           @case ('worse') {
             @if (above()) {
-              <lx-icon name="arrow_downward" [size]="14" class="lx-verdict-lower" />
+              <lx-icon name="arrow_downward" [size]="14" [class]="arrowTone('worse')" />
               <ng-container
                 i18n="
                   A value lower than the reference (an indicator with no better side), in the

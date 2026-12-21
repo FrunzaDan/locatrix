@@ -66,6 +66,7 @@ import {
   categoryLabel,
   isCategorical,
   traitNotes,
+  rankDirection,
 } from '../../../shared/indicators/indicator-traits';
 import { CATEGORICAL, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
@@ -99,6 +100,7 @@ import {
 } from '../../../shared/analytics/rank-history';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { comparisonSense } from '../../../shared/colour/color-scale';
 
 /** The two views of the comparison chart. */
 type CompareView = 'values' | 'ranks';
@@ -448,12 +450,9 @@ export class ComparePanelComponent {
   );
   protected readonly rankTablePeriods = computed(() => [...this.rankPeriodList()].reverse());
   protected readonly rankVaries = computed(() => placesRankedVary(this.history()));
-  protected readonly rankNote = computed(() =>
-    rankNote(rankOrder(this.option()?.indicator.direction) === 'best'),
-  );
-  protected readonly movers = computed(() =>
-    rankMovers(this.history(), this.option()?.indicator.direction),
-  );
+  private readonly ranksBy = computed(() => rankDirection(this.option()?.indicator));
+  protected readonly rankNote = computed(() => rankNote(rankOrder(this.ranksBy()) === 'best'));
+  protected readonly movers = computed(() => rankMovers(this.history(), this.ranksBy()));
   protected readonly rankChartLabel = computed(() =>
     rankChartLabel(this.option()?.indicator.name ?? ''),
   );
@@ -488,7 +487,7 @@ export class ComparePanelComponent {
   }
   protected readonly moverText = moverText;
   protected moverInk(word: Parameters<typeof moverColor>[0]): string {
-    return moverColor(word, this.theme());
+    return moverColor(word, this.theme(), comparisonSense(this.option()?.indicator ?? {}));
   }
   protected moverIcon(places: number): 'arrow_upward' | 'arrow_downward' {
     return places > 0 ? 'arrow_upward' : 'arrow_downward';

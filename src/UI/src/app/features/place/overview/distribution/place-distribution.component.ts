@@ -26,7 +26,7 @@ import {
 } from '../../../../shared/analytics/distribution';
 import { upperFirst } from '../../../../shared/analytics/coverage-gaps';
 import { indicatorReference } from '../../../../shared/colour/color-scale';
-import { isRanked } from '../../../../shared/indicators/indicator-traits';
+import { isRanked, rankDirection } from '../../../../shared/indicators/indicator-traits';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
@@ -290,10 +290,10 @@ export class PlaceDistributionComponent {
       return null;
     }
     const indicator = this.view().row.indicator;
-    const position = positionOf(this.values(), this.place().id, indicator.direction);
+    const position = positionOf(this.values(), this.place().id, rankDirection(indicator));
     return percentileWords(
       position,
-      indicator.direction,
+      rankDirection(indicator),
       lowerFirst(this.catalog.levelPlural(this.place().level)),
     );
   });

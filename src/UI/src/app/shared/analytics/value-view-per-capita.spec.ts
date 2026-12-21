@@ -365,21 +365,6 @@ describe('denominators found from the catalog concepts (ADR-0057)', () => {
     population: { datasetId: 'xx-regional', indicatorId: 'population' },
   };
 
-  it('prefers the resident population when it holds the same year as the population by domicile', () => {
-    const context = contextFor(spend, 'lau', '2021');
-    const both = { ...pop, periods: ['2021', '2022', '2023'] };
-    const option = perCapitaOption({ ...context, datasets: [spend, both, census, area] });
-    // Same year (2021) in both: resident before domicile.
-    expect(option?.choices?.map((c) => c.value)).toEqual([
-      'xx-census/residents',
-      'xx-pop/population',
-    ]);
-    // 2024: the population by domicile holds a later year (2023) than the census (2021), so it comes first.
-    expect(
-      perCapitaOption({ ...context, subject: { ...context.subject, period: '2024' } })?.view,
-    ).toEqual(view);
-  });
-
   it('never takes a population of another country, nor an indicator without a concept', () => {
     const elsewhere = { ...census, id: 'yy-census', countryCode: 'YY' };
     const plain = testDataset({

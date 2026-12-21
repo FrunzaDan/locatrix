@@ -18,8 +18,6 @@ export interface LiveLayer {
   windows?: string[];
   refreshSeconds: number;
   sourceIds: string[];
-  /** Ids the layer had before (ADR-0063; `usgs-earthquakes` until wave 20 M2). */
-  formerIds?: string[];
 }
 
 export function liveLayers(): LiveLayer[] {
@@ -109,12 +107,12 @@ export function stubFeed(events: StubEvent[], feed = 'usgs-geojson'): string {
 }
 
 /**
- * Answers every request to the feed's host with the stub (or `fail` aborts it), and records every URL asked. Registered
- * after the fixture's block of other hosts, so it wins for this host only.
+ * Answers every request to the feed's host with the stub, and records every URL asked. Registered after the fixture's
+ * block of other hosts, so it wins for this host only.
  */
 export async function stubLive(
   page: Page,
-  options: { events?: StubEvent[]; fail?: boolean } = {},
+  options: { events?: StubEvent[] } = {},
 ): Promise<string[]> {
   const asked: string[] = [];
   const feeds = new Map(liveLayers().map((l) => [hostOf(l), l.feed]));
@@ -125,14 +123,12 @@ export async function stubLive(
       const url = route.request().url();
       asked.push(url);
       const body = stubFeed(events, feeds.get(new URL(url).host));
-      return options.fail
-        ? route.abort('failed')
-        : route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=60' },
-            body,
-          });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=60' },
+        body,
+      });
     },
   );
   return asked;

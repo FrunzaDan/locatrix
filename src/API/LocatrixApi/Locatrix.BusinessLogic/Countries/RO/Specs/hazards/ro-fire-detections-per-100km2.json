@@ -45,6 +45,7 @@
         "ro": "detecții la 100 km²"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "fire detections (VIIRS) ÷ area (km²) × 100",
         "ro": "detecții de incendii (VIIRS) ÷ suprafața (km²) × 100"
@@ -81,6 +82,7 @@
         "ro": "detecții la 100 km²"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "fire detections (MODIS) ÷ area (km²) × 100",
         "ro": "detecții de incendii (MODIS) ÷ suprafața (km²) × 100"

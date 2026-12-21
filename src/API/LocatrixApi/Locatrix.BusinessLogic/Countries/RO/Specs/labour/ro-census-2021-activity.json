@@ -71,6 +71,7 @@
     },
     {
       "id": "unemployed",
+      "direction": "lower-is-better",
       "name": {
         "en": "Unemployed (census 2021)",
         "ro": "Șomeri (recensământul 2021)"
@@ -137,6 +138,7 @@
     },
     {
       "id": "supported_by_state",
+      "direction": "lower-is-better",
       "name": {
         "en": "Supported by the state or private organisations (census 2021)",
         "ro": "Întreținuți de stat sau de organizații private (recensământul 2021)"

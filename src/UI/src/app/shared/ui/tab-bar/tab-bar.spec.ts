@@ -1,4 +1,4 @@
-import { keyTarget, stepTab, tabParams } from './tab-bar';
+import { stepTab, tabParams } from './tab-bar';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -24,16 +24,5 @@ describe('stepTab', () => {
     expect(stepTab(TABS, 'overview', -1)).toBeNull();
     expect(stepTab(TABS, 'data', 1)).toBeNull();
     expect(stepTab(TABS, 'nowhere', 1)).toBeNull();
-  });
-});
-
-describe('keyTarget', () => {
-  it('moves with the arrows round the ends, Home and End to the first and last', () => {
-    expect(keyTarget('ArrowRight', 0, 3)).toBe(1);
-    expect(keyTarget('ArrowRight', 2, 3)).toBe(0);
-    expect(keyTarget('ArrowLeft', 0, 3)).toBe(2);
-    expect(keyTarget('Home', 2, 3)).toBe(0);
-    expect(keyTarget('End', 0, 3)).toBe(2);
-    expect(keyTarget('Enter', 0, 3)).toBeNull();
   });
 });

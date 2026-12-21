@@ -164,13 +164,28 @@ describe('residualScale', () => {
   it('for sensitive data colours only the named places, by side, and nothing across all places', () => {
     const r = spread()!;
     const named = new Set(['P0', 'P7']);
-    const scale = residualScale(r, { sensitive: true, named, direction: 'higher-is-better' });
+    const scale = residualScale(r, { sensitive: true, named });
     expect(scale.classes.map((c) => c.side)).toEqual(['above', 'unnamed', 'below']);
     expect(scale.classes.filter((c) => c.named).length).toBe(2);
     // Even a place 1.5 SD away is not coloured: it is not named.
     expect(scale.classOf(r.places[6])!.side).toBe('unnamed');
     expect(scale.classOf(r.places[7])!.sense).toBe('above');
     expect(scale.classOf(r.places[0])!.sense).toBe('below');
+  });
+
+  it('for crime and justice colours the named places worse above and better below (ADR-0098)', () => {
+    const r = spread()!;
+    const named = new Set(['P0', 'P7']);
+    const scale = residualScale(r, { sensitive: true, named, direction: 'lower-is-better' });
+    expect(scale.classOf(r.places[7])).toMatchObject({
+      sense: 'worse',
+      color: ratingArm('worse', 1)[0],
+    });
+    expect(scale.classOf(r.places[0])).toMatchObject({
+      sense: 'better',
+      color: ratingArm('better', 1)[0],
+    });
+    expect(scale.classOf(r.places[6])!.side).toBe('unnamed');
   });
 });
 

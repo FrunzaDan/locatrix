@@ -12,6 +12,8 @@
 - Links found reworked 2026-12-21 after the owner's review of 57 links (ADR-0096): turnout never tested, vote choice
   against age, education, income and jobs, identity only; new vote and education datasets. **No browser look, not
   in a data bundle, nothing committed.** The Romanian of the new texts awaits the owner (O1).
+- Bad things are red when high, totals too (ADR-0097), crime and justice also (ADR-0098), 2026-12-21: local data rebuilt, **not in a data bundle, nothing
+  committed**. The Romanian of the new texts awaits the owner (O1).
 - Efficiency work done 2026-12-21: faster refreshes and builds, contract 5 (ADR-0094), a new data bundle. Every value was
   compared with the version before by separate scripts. The Romanian of its new texts awaits the owner (O1). Next: the
   roadmap's "Efficiency" line; the readers of contract 4 go after one release.
@@ -37,7 +39,7 @@
   ADR-0096) are named. Nobody's age, birth date, address,
   photo or CV. A party name containing a person's name is shown by its abbreviation.
 - Identity × justice and justice × civic are never combined (ADR-0048). Hard questions stay ask-and-point.
-- Sensitive public aggregates are shown: no direction, no rank, neutral colours, no suppression of tiny counts;
+- Sensitive public aggregates are shown: no rank; identity and civic no direction, violet; crime and justice red when high (ADR-0098); no suppression of tiny counts;
   justice stages never mixed; never laid over the mayor's party; exams with < 10 candidates withheld.
 - Colours say better or worse against a cited reference (red only for worse); no direction: green above, yellow
   below; grey = no data; a rule in force only later is amber, never red.

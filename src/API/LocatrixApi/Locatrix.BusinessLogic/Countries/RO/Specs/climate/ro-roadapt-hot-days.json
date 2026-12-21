@@ -25,6 +25,7 @@
   "definition": "The number of days in the year whose maximum air temperature is 35 °C or more (RO-ADAPT code txge35).",
   "unit": "days",
   "decimals": 1,
+  "direction": "lower-is-better",
   "low": {
     "column": "p10",
     "label": "10th percentile of the models"

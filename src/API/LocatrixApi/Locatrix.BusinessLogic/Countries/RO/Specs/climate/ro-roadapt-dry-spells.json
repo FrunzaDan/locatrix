@@ -25,6 +25,7 @@
   "definition": "The number of consecutive days with less than 1 mm of precipitation in the year's longest such run (RO-ADAPT code cdd).",
   "unit": "days",
   "decimals": 1,
+  "direction": "lower-is-better",
   "low": {
     "column": "p10",
     "label": "10th percentile of the models"

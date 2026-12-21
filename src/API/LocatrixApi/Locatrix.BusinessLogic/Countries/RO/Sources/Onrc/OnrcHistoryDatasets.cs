@@ -61,6 +61,10 @@ public static class OnrcHistoryDatasets
     public const string DirectionNote =
         "Counts of a register, neither better nor worse: no direction, ranked by size. Removal from the register is not the closure of an active business (Eurostat's enterprise deaths count active enterprises that stopped); a firm may have been inactive for years before it is removed. Only counts per place are published; no firm's name, code, CUI or address.";
 
+    /// <summary>Said with the closures instead of <see cref="DirectionNote"/>.</summary>
+    public const string ClosuresNote =
+        "Counts of a register, ranked by size; more firms removed is drawn red (lower is better). Removal from the register is not the closure of an active business (Eurostat's enterprise deaths count active enterprises that stopped); a firm may have been inactive for years before it is removed. Only counts per place are published; no firm's name, code, CUI or address.";
+
     /// <summary>The note listing the snapshots read; Romanian pattern in <c>onrc-history.json</c>.</summary>
     public static string SnapshotNote(IEnumerable<OnrcHistorySnapshot> snapshots) =>
         $"ONRC snapshot packages read on data.gov.ro (register's date → period of its firms not removed): {string.Join("; ", snapshots.Select(s => $"{s.Date} ({s.Package}, {s.Licence}) → {s.StockYear}"))}.";
@@ -76,11 +80,11 @@ public static class OnrcHistoryDatasets
         ["economy", "firms", "business", "trade register", "ONRC", "closures", "removals", "uat"],
         [
             Count("onrc_closures", "Firms removed from the register in the year (ONRC)",
-                "Firms whose registration code was removed from the trade register (state 1084) between the snapshots that bound the year, counted at their seat in the later snapshot. County and national values include firms whose seat names no UAT."),
+                "Firms whose registration code was removed from the trade register (state 1084) between the snapshots that bound the year, counted at their seat in the later snapshot. County and national values include firms whose seat names no UAT.") with { Direction = IndicatorDirection.LowerIsBetter },
             .. Enumerable.Range(0, 4).Select(g => Count($"onrc_closures_{GroupIds[g]}", $"Firms removed from the register in the year (ONRC): {GroupNames[g]}",
-                $"Firms removed from the trade register in the year that are {GroupNames[g]}, at their seat in the later snapshot.") with { PartOf = "onrc_closures" }),
+                $"Firms removed from the trade register in the year that are {GroupNames[g]}, at their seat in the later snapshot.") with { PartOf = "onrc_closures", Direction = IndicatorDirection.LowerIsBetter }),
         ],
-        [IntervalRule, CodeNote, SeatNote, FormNote, LayoutNote, OnrcDatasets.PlacementNote, DirectionNote],
+        [IntervalRule, CodeNote, SeatNote, FormNote, LayoutNote, OnrcDatasets.PlacementNote, ClosuresNote],
         IsClosures: true);
 
     public static readonly OnrcHistoryDataset Stock = new(

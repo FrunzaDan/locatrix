@@ -26,7 +26,14 @@ import { settle } from '../motion';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { downloadCsv, slug } from '../../export/export';
 import { CsvInputColumn } from '../../analytics/value-view';
-import { comparisonText, ScaleReference, Verdict, verdictOf } from '../../colour/color-scale';
+import {
+  comparisonText,
+  ScaleReference,
+  Verdict,
+  verdictOf,
+  saysHigherLower,
+  verdictClass,
+} from '../../colour/color-scale';
 import { flagLegend, ValueFlag } from '../../analytics/flags';
 import { formatNumber, formatValue } from '../../../core/i18n/format';
 import { rankOrderLabel } from '../../analytics/insights';
@@ -391,7 +398,11 @@ export class GeoValueTableComponent {
   }
 
   /** The reference says higher/lower only (no better side): the column shows arrows and those words. */
-  protected readonly above = computed(() => this.reference()?.sense === 'above');
+  protected readonly above = computed(() => saysHigherLower(this.reference()?.sense));
+  /** The colour class of the arrow: a total of something bad is red above and green below (ADR-0097). */
+  protected arrowTone(verdict: Verdict): string {
+    return verdictClass(verdict, this.reference()?.sense);
+  }
 
   /** Better or worse than the reference; null without a value, or for a coverage gap (not a measurement, ADR-0027). */
   protected verdict(row: GeoValueRow): Verdict | null {

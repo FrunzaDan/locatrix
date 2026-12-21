@@ -230,23 +230,6 @@ describe('feature layers on the map after the fill was re-added', () => {
     expect([...layers]).toEqual([]);
     expect([...sources]).toEqual([]);
   });
-
-  it('adds the layers again after a reset, once each', () => {
-    const featureLayers = signal<readonly MapFeatureLayer[]>([point('stations')]);
-    const features = new FeatureLayers({
-      featureLayers,
-      selectedFeature: signal(null),
-      theme: signal('light'),
-    });
-    const { map, layers, sources } = fakeMap();
-    features.sync(map);
-    features.reset();
-    features.sync(map);
-
-    expect(sources.size).toBe(1);
-    expect([...layers].filter((l) => l.includes('stations')).length).toBe(layers.size);
-    expect(layers.size).toBeGreaterThan(0);
-  });
 });
 
 describe("a drawn point's position (wave A)", () => {

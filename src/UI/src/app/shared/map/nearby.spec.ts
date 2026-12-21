@@ -47,6 +47,7 @@ describe('straight-line distance (haversine)', () => {
   it('gives one degree of latitude along a meridian as πR/180 (111.195 km)', () => {
     expect(distanceKm(45, 24, 46, 24)).toBeCloseTo(111.195, 2);
     expect(distanceKm(46, 24, 45, 24)).toBeCloseTo(111.195, 2);
+    expect(distanceKm(45, 24, 45, 24)).toBe(0);
   });
 
   it('is 0 inside the box and measured to its nearest edge outside', () => {

@@ -1,4 +1,4 @@
-import { mapValues, MATCH_COLOR, matchScale, megabytes, OTHER_COLOR } from './find-map';
+import { mapValues, MATCH_COLOR, matchScale, OTHER_COLOR } from './find-map';
 
 describe('find-map', () => {
   it('fills matches, lightens failures and leaves the unknown without a value', () => {
@@ -18,11 +18,5 @@ describe('find-map', () => {
     expect(scale.colorFor(0)).toBe(OTHER_COLOR);
     expect(scale.colorFor(undefined)).toBe('#b0b0b0');
     expect(scale.unranked).toBe(true);
-  });
-
-  it('writes a file size in megabytes, nothing when unknown', () => {
-    expect(megabytes(7_252_520, 'en')).toBe('7.3 MB');
-    expect(megabytes(null, 'en')).toBe('');
-    expect(megabytes(0, 'en')).toBe('');
   });
 });

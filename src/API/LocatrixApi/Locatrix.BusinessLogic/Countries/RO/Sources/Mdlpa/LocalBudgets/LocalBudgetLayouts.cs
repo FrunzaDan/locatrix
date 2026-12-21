@@ -91,7 +91,7 @@ public static class LocalBudgetLayouts
 
     // ---- Expenditure by economic title, classification since 2006 ----
     private static readonly BudgetLine GoodsServices = new("goods_services", BudgetGroup.Title, "Goods and services", "Bunuri și servicii", "title 20", "BUNURI SI SERVICII");
-    private static readonly BudgetLine Interest = new("interest", BudgetGroup.Title, "Interest", "Dobânzi", "title 30", "DOBANZI");
+    internal static readonly BudgetLine Interest = new("interest", BudgetGroup.Title, "Interest", "Dobânzi", "title 30", "DOBANZI");
     private static readonly BudgetLine Subsidies = new("subsidies", BudgetGroup.Title, "Subsidies", "Subvenții", "title 40", "SUBVENTII");
     private static readonly BudgetLine TransfersPublic = new("transfers_public_administration", BudgetGroup.Title, "Transfers between public administration units", "Transferuri între unități ale administrației publice", "title 51", "TRANSFERURI INTRE UNITATI");
     private static readonly BudgetLine OtherTransfers = new("other_transfers", BudgetGroup.Title, "Other transfers", "Alte transferuri", "title 55", "ALTE TRANSFERURI");

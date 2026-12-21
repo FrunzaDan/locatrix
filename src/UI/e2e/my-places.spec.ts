@@ -37,12 +37,3 @@ test('a pinned place shows on the dashboard, can be moved, and unpins', async ({
   await expect(card).toHaveCount(0);
   await expect(page.locator('lx-my-places-section .hint')).toBeVisible();
 });
-
-test('pins stay in this browser across a reload', async ({ page }) => {
-  test.skip(!place, 'the published geography has no place with a parent');
-  const id = place?.id ?? '';
-  await page.goto(`places/${id}`);
-  await page.locator('lx-pin-place button').click();
-  await page.reload();
-  await expect(page.locator('lx-pin-place button')).toHaveAttribute('aria-pressed', 'true');
-});

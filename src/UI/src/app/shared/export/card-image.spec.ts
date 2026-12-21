@@ -1,4 +1,4 @@
-import { fitColumns, layoutCard, readCard, visibleText, widestWord } from './card-image';
+import { fitColumns, layoutCard, readCard, widestWord } from './card-image';
 import { MeasureText } from './image-credits';
 
 const measure: MeasureText = (text) => text.length * 7;
@@ -54,14 +54,6 @@ describe('readCard', () => {
     ]);
     expect(spark?.last).toEqual([93, 4]);
     expect(spark?.color).toBe('#123456');
-  });
-});
-
-describe('visibleText', () => {
-  it('skips visually hidden text', () => {
-    const el = document.createElement('p');
-    el.innerHTML = 'a<span class="lx-visually-hidden">b</span>c';
-    expect(visibleText(el).trim()).toBe('ac');
   });
 });
 

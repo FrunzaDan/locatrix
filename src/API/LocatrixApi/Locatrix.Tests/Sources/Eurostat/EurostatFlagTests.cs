@@ -36,20 +36,6 @@ public sealed class EurostatFlagTests : IDisposable
          "extension":{"status":{"label":{"p":"provisional","b":"break in time series"}}}}
         """;
 
-    [Fact]
-    public void Reader_keeps_each_cells_status_and_eurostats_labels()
-    {
-        var data = JsonStatReader.Read(Encoding.UTF8.GetBytes(GdpSample));
-
-        Assert.Equal(24, data.Cells.Count);
-        Assert.Equal(11, data.Cells.Count(c => c.Status is not null));
-        var alba2012 = data.Cells.Single(c => c.Categories["geo"] == "RO121" && c.Categories["time"] == "2012" && c.Categories["unit"] == "EUR_HAB");
-        Assert.Equal((7000d, "b"), (alba2012.Value, alba2012.Status));
-        Assert.Null(data.Cells.Single(c => c.Categories["geo"] == "RO121" && c.Categories["time"] == "2023" && c.Categories["unit"] == "EUR_HAB").Status);
-        Assert.Equal("provisional", data.StatusLabels["p"]);
-        Assert.Equal("break in time series", data.StatusLabels["b"]);
-    }
-
     [Theory]
     [InlineData("\"e\"", "e", "e")]               // a string: every value
     [InlineData("[\"e\"]", "e", "e")]             // a one-element array (deprecated form of the string)

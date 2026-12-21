@@ -20,12 +20,13 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
+import { byteSizeText } from '../../../shared/map/overlay-size';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { whenVisible } from '../when-visible';
 import { CategoryHighlight } from '../overview/place-overview';
 import { InsideMapCardComponent } from './inside-map-card.component';
-import { childFeatures, InsideLevel, insideLevels, insideValues, megabytes } from './inside-maps';
+import { childFeatures, InsideLevel, insideLevels, insideValues } from './inside-maps';
 
 /** The places of a level inside the place, as the place page's tables hold them. */
 export interface InsideGroup {
@@ -119,9 +120,7 @@ export class PlaceInsideMapsComponent {
     params: () => (this.askable() ? this.level()?.id : undefined),
     stream: ({ params }) => this.fileSize(params),
   });
-  protected readonly sizeText = computed(() =>
-    megabytes(valueOf(this.size) ?? null, formatLocale()),
-  );
+  protected readonly sizeText = computed(() => byteSizeText(valueOf(this.size), formatLocale()));
 
   protected readonly noun = computed(() => {
     const level = this.level();

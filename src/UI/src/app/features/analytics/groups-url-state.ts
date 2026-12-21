@@ -36,17 +36,6 @@ export interface GroupsUrlState {
   readonly match: boolean;
 }
 
-export const GROUPS_KEYS = [
-  'gind',
-  'gperiod',
-  'glevel',
-  'gby',
-  'gbyperiod',
-  'gvalues',
-  'gwithin',
-  'gmatch',
-] as const satisfies readonly (keyof GroupsQuery)[];
-
 export function parseGroups(query: GroupsQuery): GroupsUrlState {
   return {
     indicator: query.gind || null,

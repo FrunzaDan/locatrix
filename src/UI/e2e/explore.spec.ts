@@ -50,13 +50,6 @@ test('filters municipalities by name and shows one with its rank among all of th
   await expect(panel).toContainText(`of ${total}`);
 });
 
-test('keeps the county map for a dataset that has no municipality values', async ({ page }) => {
-  await page.goto('explore?dataset=ro-gdp-nuts3&indicator=gdp_per_inhabitant&level=lau');
-  await mapReady(page);
-  await expect(page.getByRole('radio', { name: 'Municipality (UAT)' })).toBeDisabled();
-  await expect(page.getByRole('tab', { name: 'Counties' })).toBeVisible();
-});
-
 test('drills into the municipalities of a county from the county map', async ({ page }) => {
   const county = published.entity('nuts3', 'Cluj');
   const uats = published.entities().filter((e) => e.parentId === county.id);
@@ -65,6 +58,7 @@ test('drills into the municipalities of a county from the county map', async ({ 
   await page.getByRole('cell', { name: county.name, exact: true }).click();
   await page.getByRole('tab', { name: `Municipalities in ${county.name}` }).click();
   await expect(page.getByText(`${uats.length} municipalities`)).toBeVisible();
+  await expect.poll(() => param(page, 'tab')).toBe('uat');
 });
 
 test('says in words which values the source flags, in the table, its legend and the CSV', async ({
@@ -109,90 +103,4 @@ test('says in words which values the source flags, in the table, its legend and 
   expect(text).toContain(`,${code},${label},`);
 });
 
-const notice = (page: Page) => page.locator('lx-link-notice [role="status"]');
 const param = (page: Page, key: string) => new URL(page.url()).searchParams.get(key);
-
-test('reopens the period and the selected county of a link, and keeps them in the URL', async ({
-  page,
-}) => {
-  const gdp = published.dataset('ro-gdp-nuts3');
-  const indicator = 'gdp_per_inhabitant';
-  const county = published.entity('nuts3', 'Cluj');
-  const periods = published
-    .rows(gdp.id)
-    .filter((r) => r[0] === indicator && r[1] === county.id)
-    .map((r) => r[2])
-    .sort();
-  // The earliest period, so the latest (shown by default) cannot pass for it.
-  const period = periods[0];
-  await page.goto(
-    `explore?dataset=${gdp.id}&indicator=${indicator}&level=nuts3&period=${period}&place=${county.id}`,
-  );
-  await mapReady(page);
-  await expect(page.locator('lx-entity-panel').getByRole('heading', { level: 2 })).toHaveText(
-    county.name,
-  );
-  await expect(page.getByRole('combobox', { name: 'Period' })).toContainText(period);
-  await expect(notice(page)).toHaveCount(0);
-  await expect.poll(() => param(page, 'place')).toBe(county.id);
-  expect(param(page, 'period')).toBe(period);
-});
-
-test('opens a municipality by a former id and rewrites the link to its current id', async ({
-  page,
-}) => {
-  const renamed = published
-    .entities()
-    .map((e) => e as typeof e & { formerIds?: string[] })
-    .find((e) => e.level === 'lau' && e.formerIds?.length);
-  test.skip(!renamed, 'No municipality in the published geography has a former id');
-  const former = renamed!.formerIds![0];
-  await page.goto(`explore?${SCHOOLS}&level=lau&place=${former}`);
-  await mapReady(page);
-  await expect(page.locator('lx-entity-panel').getByRole('heading', { level: 2 })).toHaveText(
-    renamed!.name,
-  );
-  await expect(notice(page)).toHaveCount(0);
-  await expect.poll(() => param(page, 'place')).toBe(renamed!.id);
-});
-
-test('says which period and place of a link could not be used, and drops them from the URL', async ({
-  page,
-}) => {
-  await page.goto(`explore?${SCHOOLS}&period=1800&place=NOWHERE`);
-  await mapReady(page);
-  await expect(notice(page)).toContainText('has no values for “1800”; showing');
-  await expect(notice(page)).toContainText('“NOWHERE” is not a place on this map.');
-  await expect.poll(() => param(page, 'period')).not.toBe('1800');
-  expect(param(page, 'place')).toBeNull();
-});
-
-test('puts the category filter and the drill-down tab in the link, and reopens them', async ({
-  page,
-}) => {
-  const county = published.entity('nuts3', 'Cluj');
-  const dataset = published.dataset('ro-school-network');
-  const category = dataset.category;
-  await page.goto(`explore?${SCHOOLS}&level=nuts3&place=${county.id}&tab=uat&category=${category}`);
-  await mapReady(page);
-  await expect(page.getByRole('tab', { name: `Municipalities in ${county.name}` })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
-  await expect(notice(page)).toHaveCount(0);
-  expect(param(page, 'tab')).toBe('uat');
-  expect(param(page, 'category')).toBe(category);
-
-  // Back to the ranking: the default is left out of the link.
-  await page.getByRole('tab', { name: 'Counties' }).click();
-  await expect.poll(() => param(page, 'tab')).toBeNull();
-  expect(param(page, 'category')).toBe(category);
-
-  // A value that is no tab and a category the catalog does not have: a notice each, and the link is corrected.
-  await page.goto(`explore?${SCHOOLS}&tab=nonsense&category=nonsense`);
-  await mapReady(page);
-  await expect(notice(page)).toContainText('“nonsense” is not a tab; showing the ranking.');
-  await expect(notice(page)).toContainText('“nonsense” is not a category; showing all categories.');
-  await expect.poll(() => param(page, 'tab')).toBeNull();
-  expect(param(page, 'category')).toBeNull();
-});

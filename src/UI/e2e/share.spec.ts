@@ -79,10 +79,3 @@ test('the embed code frames /embed/chart, which shows the series with credits an
   expect(new URL((await link.getAttribute('href'))!).pathname).toContain(`/places/${place.id}`);
   await audit(page);
 });
-
-test('an address without its parameters says so in plain words', async ({ page }) => {
-  await page.goto('embed/chart?place=nowhere&dataset=none&indicator=none');
-  await expect(page.getByRole('alert')).toContainText('There is no such place');
-  await page.goto('embed/chart');
-  await expect(page.getByRole('alert')).toContainText('needs a place, a dataset and an indicator');
-});

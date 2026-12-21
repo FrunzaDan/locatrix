@@ -25,6 +25,7 @@
   "definition": "The number of days of the year's longest heat wave, heat waves defined by the excess heat factor or the 90th percentile of the daily maximum or minimum temperature (RO-ADAPT code hwd).",
   "unit": "days",
   "decimals": 1,
+  "direction": "lower-is-better",
   "low": {
     "column": "p10",
     "label": "10th percentile of the models"

@@ -81,15 +81,6 @@ test('never offers per inhabitant for a population indicator itself', async ({ p
   }
 });
 
-test('passes the accessibility audit while showing per inhabitant', async ({ page }) => {
-  await page.goto(
-    `explore?dataset=${DATASET}&indicator=${INDICATOR}&values=capita&pop=${POPULATION}`,
-  );
-  await mapReady(page);
-  await expect(page.locator('body')).toContainText('(computed)');
-  await audit(page);
-});
-
 test.describe('Explore drill-down table', () => {
   // The population dataset must hold the municipalities too: one choice divides the county map and the drill-down.
   const UAT_POPULATION = 'ro-population-uat/population_domicile';

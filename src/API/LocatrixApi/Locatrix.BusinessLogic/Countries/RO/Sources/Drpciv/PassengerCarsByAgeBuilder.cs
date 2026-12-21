@@ -37,11 +37,11 @@ public sealed partial class PassengerCarsByAgeBuilder : IDatasetBuilder, IRomani
     public static IReadOnlyList<IndicatorDefinition> Ages { get; } =
     [
         Age("0_2", "0–2 years"), Age("3_5", "3–5 years"), Age("6_10", "6–10 years"), Age("11_15", "11–15 years"),
-        Age("16_20", "16–20 years"), Age("over_20", "over 20 years"),
+        Age("16_20", "16–20 years") with { Direction = IndicatorDirection.LowerIsBetter }, Age("over_20", "over 20 years") with { Direction = IndicatorDirection.LowerIsBetter },
     ];
 
     public static IReadOnlyList<IndicatorDefinition> AgesSince2013 { get; } =
-        [Age("0_4", "0–4 years"), Age("5_8", "5–8 years"), Age("9_12", "9–12 years"), Age("over_12", "over 12 years")];
+        [Age("0_4", "0–4 years"), Age("5_8", "5–8 years"), Age("9_12", "9–12 years"), Age("over_12", "over 12 years") with { Direction = IndicatorDirection.LowerIsBetter }];
 
     public static readonly IndicatorDefinition Diesel = new(
         "cars_diesel", "Diesel passenger cars",

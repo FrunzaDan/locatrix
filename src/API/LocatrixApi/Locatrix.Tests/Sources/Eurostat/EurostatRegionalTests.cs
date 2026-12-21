@@ -210,7 +210,7 @@ public sealed class EurostatRegionalTests : IDisposable
         {
             Assert.Contains(GeoLevels.Country, spec.GeoLevels);
             Assert.All(spec.Indicators.Where(i => i.Definition.Unit is "%" or "years"), i => Assert.Equal(Aggregation.None, i.Definition.Aggregation));
-            Assert.All(spec.Indicators.Where(i => i.Definition.Aggregation == Aggregation.Sum), i => Assert.Null(i.Definition.Direction));
+            Assert.All(spec.Indicators.Where(i => i.Definition.Aggregation == Aggregation.Sum), i => Assert.NotEqual(IndicatorDirection.HigherIsBetter, i.Definition.Direction)); // ADR-0097
         }
     }
 

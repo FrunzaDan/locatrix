@@ -24,6 +24,7 @@
   "indicators": [
     {
       "id": "fire_detections_viirs",
+      "direction": "lower-is-better",
       "name": {
         "en": "Fire detections (VIIRS)",
         "ro": "Detecții de incendii (VIIRS)"
@@ -49,6 +50,7 @@
     },
     {
       "id": "fire_detections_modis",
+      "direction": "lower-is-better",
       "name": {
         "en": "Fire detections (MODIS)",
         "ro": "Detecții de incendii (MODIS)"

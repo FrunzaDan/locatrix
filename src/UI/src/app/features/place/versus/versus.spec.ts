@@ -103,8 +103,16 @@ describe('side by side (versus)', () => {
   });
 
   it('says which is higher and ranks better only for the same period', () => {
-    const better = { id: 'income', direction: 'higher-is-better' as const };
-    const lowerBetter = { id: 'deaths', direction: 'lower-is-better' as const };
+    const better = {
+      id: 'income',
+      aggregation: 'none' as const,
+      direction: 'higher-is-better' as const,
+    };
+    const lowerBetter = {
+      id: 'deaths',
+      aggregation: 'none' as const,
+      direction: 'lower-is-better' as const,
+    };
     const plain = { id: 'people' };
 
     expect(
@@ -164,13 +172,21 @@ describe('side by side (versus)', () => {
     const a = [
       section('health', [row('doctors', { id: 'doctors' })]),
       section('economy', [
-        row('income', { id: 'income', direction: 'higher-is-better' }, { rank: 1, value: 9 }),
-        row('firms', { id: 'firms', direction: 'higher-is-better' }),
+        row(
+          'income',
+          { id: 'income', aggregation: 'none', direction: 'higher-is-better' },
+          { rank: 1, value: 9 },
+        ),
+        row('firms', { id: 'firms', aggregation: 'none', direction: 'higher-is-better' }),
       ]),
     ];
     const b = [
       section('economy', [
-        row('income', { id: 'income', direction: 'higher-is-better' }, { rank: 2, value: 5 }),
+        row(
+          'income',
+          { id: 'income', aggregation: 'none', direction: 'higher-is-better' },
+          { rank: 2, value: 5 },
+        ),
       ]),
       section('demographics', [row('pop', { id: 'population', concept: 'population.domicile' })]),
     ];

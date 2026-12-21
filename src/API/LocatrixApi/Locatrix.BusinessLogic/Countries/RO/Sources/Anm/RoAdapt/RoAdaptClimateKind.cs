@@ -32,6 +32,7 @@ public sealed record RoAdaptSpecFile(
     RoAdaptEdgeSpecFile Low,
     RoAdaptEdgeSpecFile High,
     LocalisedText BandLabel,
+    string? Direction = null,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
 /// <summary>One edge of the models' band: the source's percentile column and its name in words ("25th percentile of the models").</summary>
@@ -48,6 +49,7 @@ public sealed class RoAdaptClimateKind : SpecKind<RoAdaptSpecFile, RoAdaptParame
         check.That(!string.IsNullOrWhiteSpace(file.Code), "'code' is empty.");
         check.That(DatasetSpecLoader.DatasetIdRegex().IsMatch(file.Slug) && file.Id == $"ro-roadapt-{file.Slug}", $"'slug' '{file.Slug}' must be the id without \"ro-roadapt-\".");
         check.That(!string.IsNullOrWhiteSpace(file.Name) && !string.IsNullOrWhiteSpace(file.Definition) && !string.IsNullOrWhiteSpace(file.Unit), "'name', 'definition' and 'unit' are needed.");
+        check.That(file.Direction is null || DatasetSpecLoader.KnownDirections.Contains(file.Direction), $"unknown direction '{file.Direction}'; known: {string.Join(", ", DatasetSpecLoader.KnownDirections)} (or none).");
         check.That(file.Decimals is >= 0 and <= 6, "'decimals' must be 0–6.");
         check.That(!string.IsNullOrWhiteSpace(file.Low.Column) && !string.IsNullOrWhiteSpace(file.High.Column) && file.Low.Column != file.High.Column,
             "'low' and 'high' need two different percentile columns.");
@@ -55,7 +57,7 @@ public sealed class RoAdaptClimateKind : SpecKind<RoAdaptSpecFile, RoAdaptParame
         var parameter = new RoAdaptParameter(
             file.Code, file.Slug, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Name, file.Definition,
             file.Unit, file.Decimals, file.Low.Column, file.High.Column, check.Text(file.BandLabel, "bandLabel"), file.Low.Label, file.High.Label,
-            file.Category, file.Tags);
+            file.Category, file.Tags, file.Direction);
         return new SpecFileResult(file.Id, file.Category, parameter, []);
     }
 

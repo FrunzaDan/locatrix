@@ -70,8 +70,8 @@
             <span>{{ g.label }}</span>
           }
           <span class="ramp" aria-hidden="true">
-            @for (c of g.colors; track $index) {
-              <span class="swatch" [style.background]="ink(c)"></span>
+            @for (s of g.swatches; track $index) {
+              <span class="swatch" [style.background]="ink(s.color)"></span>
             }
           </span>
           @if (l.kind === 'reference' && !first) {

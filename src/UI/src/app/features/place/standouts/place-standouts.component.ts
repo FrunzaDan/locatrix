@@ -39,7 +39,7 @@ import {
   STANDOUT_PLACES,
   standoutSideText,
 } from '../../../shared/analytics/standouts-texts';
-import { hasBetterSide } from '../../../shared/indicators/indicator-traits';
+import { sidesOf } from '../../../shared/indicators/indicator-traits';
 import { AppLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
@@ -154,7 +154,7 @@ export class PlaceStandoutsComponent {
       const indicator = option?.indicator;
       const own =
         file?.id === place.id ? placeFileValue(file, datasetId, indicatorId, period) : null;
-      const direction = hasBetterSide(indicator) ? indicator?.direction : undefined;
+      const { direction, ranksBy: ranks } = sidesOf(indicator);
       const cls = standoutClassOf(s.z, standoutClasses(direction));
       return {
         key: `${datasetId}/${indicatorId}`,
@@ -169,10 +169,10 @@ export class PlaceStandoutsComponent {
           : '–',
         flagCode: own?.flag ?? null,
         flag: own?.flag && option ? valueFlag(option.dataset, own.flag) : null,
-        rank: rankText(s.rank, direction),
-        expectedRank: rankText(s.expectedRank, direction),
-        rankLabel: rankWording(direction).rankLabel,
-        expectedLabel: rankWording(direction).expectedLabel,
+        rank: rankText(s.rank, ranks),
+        expectedRank: rankText(s.expectedRank, ranks),
+        rankLabel: rankWording(ranks).rankLabel,
+        expectedLabel: rankWording(ranks).expectedLabel,
         z: signedZ(s.z),
         side: standoutSideText(cls?.sense ?? 'neutral'),
         color: themedColor(cls?.color ?? '', theme),

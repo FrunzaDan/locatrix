@@ -25,7 +25,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anm;
 /// file per variable and year, read with PureHDF by <see cref="ClimateGridReader"/>). Each file is reduced once to UAT
 /// values through a cell → UAT table (<see cref="ClimateCellTable"/>) and the result kept in the disk cache by the file's
 /// SHA-256, so a later build reads 195 small entries instead of 7.5 GB of grids. Values are modelled (interpolated by ANM
-/// from its stations), never ranked against observations; no direction.
+/// from its stations), never ranked against observations; a direction only on hot days (ADR-0097).
 /// </summary>
 public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache? cache = null) : IDatasetBuilder, IRomaniaSpecific
 {
@@ -62,7 +62,9 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         "The year's total precipitation, in mm (litres per square metre): ANM's daily 1 km grid summed over the year in each cell, averaged over the place's cells.", "mm", 0);
 
     public static readonly IndicatorDefinition HotDays = Indicator("hot_days", "Hot days (maximum of 30 °C or more)",
-        "Days in the year with a maximum air temperature of 30 °C or more, counted in each cell of ANM's daily 1 km grid and averaged over the place's cells.", "days", 1);
+        "Days in the year with a maximum air temperature of 30 °C or more, counted in each cell of ANM's daily 1 km grid and averaged over the place's cells.", "days", 1)
+        with
+    { Direction = IndicatorDirection.LowerIsBetter };
 
     public static readonly IndicatorDefinition FrostDays = Indicator("frost_days", "Frost days (minimum below 0 °C)",
         "Days in the year with a minimum air temperature below 0 °C, counted in each cell of ANM's daily 1 km grid and averaged over the place's cells.", "days", 1);
@@ -76,7 +78,7 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         "Temperatures are the year's mean of each cell's daily maximum or minimum; precipitation is each cell's total for the year. Hot days (maximum of 30 °C or more) and frost days (minimum below 0 °C) are counted in each cell and then averaged, so a value such as 12.4 days is the average over the place's cells.",
         "ANM's files are not all on the same grid, and the window of the observation day differs between the older and the newer files (the build report lists both by year). Each year is averaged over the cells of its own grid; a cell with values on some days only is left out of that year and reported.",
         "The year in progress is left out until it is complete.",
-        "Neither better nor worse: a climate value has no direction here.",
+        "Fewer hot days are better; the other climate values have no better side.",
     ];
 
     /// <summary>The break ANM's files show (build report: grid and day window by year): 2023 is the first year of the new series (ADR-0009 amendment).</summary>

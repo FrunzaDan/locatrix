@@ -14,6 +14,8 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
 - Every map is coloured against a reference (`indicatorReference`, owner): a rate vs its national value; a
   total (or a rate without one) vs the mean of the places shown. Rating scale `RATING` (21 nuances, red worst →
   yellow neutral → green best); grey `NO_DATA` = no data.
+- A total of something bad (ADR-0097, sense `burden`: divorces, deaths): red above, green below, but words, arrows and
+  ranks stay higher/lower. Ranks take `rankDirection(indicator)`, never `indicator.direction`.
 - With a `direction` (ADR-0015): better green, worse red. Without: higher greens, lower `BELOW_YELLOWS`, never red.
   A cited target (`indicator.reference`, ADR-0057) replaces the national value; before its `inForceFrom` the worse
   side is amber (`aheadArm`), never red. Red only where a direction or a cited limit says worse.
@@ -22,7 +24,8 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
   second rated: it gives the hue; both rated: dark red both worse, dark green both better. `bivariateColorText` says it.
 - The same rule colours legends, tooltips, tables, the dossier, dashboard bars and correlation dots; words via
   `comparisonText`, icon `verdictIcon`.
-- Traits (ADR-0048): sensitive indicators use `SEQUENTIAL_NEUTRAL` (violet), never the rating scale; categorical
+- Traits: identity and civic data use `SEQUENTIAL_NEUTRAL` (violet, `hasNeutralColours`, ADR-0048); crime and justice are
+  red when high, unranked (ADR-0098); categorical
   values the `CATEGORICAL` slots, or a catalog `ValueCategory.color` (parties) with the rest on `BESIDE_OWN_SLOTS`.
   Read traits through `shared/indicators/indicator-traits.ts`. `traitNotes` adds the justice and money cautions.
 - Dark mode (ADR-0040): `*_DARK` palettes (≥ 3:1 on #191919); scales stay in light colours and drawing code passes

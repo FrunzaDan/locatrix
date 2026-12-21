@@ -131,7 +131,8 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         (line.Within ? " Part of own revenue (\"din care\"), not added to total revenue again." : "") +
         (line.Id == "recovered_payments" ? " Recovered payments are negative amounts that reduce total expenditure." : "") +
         (line.Id.StartsWith("other_", StringComparison.Ordinal) && line.Code is null ? " Everything the table does not list on its own lines; its content depends on the lines listed that year." : ""),
-        Lei, Aggregation.Sum, 0, DerivedOf(level));
+        Lei, Aggregation.Sum, 0, DerivedOf(level),
+        Direction: line.Id == LocalBudgetLayouts.Interest.Id ? IndicatorDirection.LowerIsBetter : null); // the cost of debt (ADR-0097)
 
     /// <summary>Whether a dataset of this view publishes a year.</summary>
     public static bool Includes(LocalBudgetView view, string year) => view switch

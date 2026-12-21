@@ -53,7 +53,8 @@
         "ro": "divorțuri"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "direction": "lower-is-better"
     }
   ],
   "notes": [

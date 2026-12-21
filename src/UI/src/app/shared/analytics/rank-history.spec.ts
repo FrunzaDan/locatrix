@@ -123,5 +123,8 @@ describe('rank view helpers', () => {
     expect(moverColor('worse')).toBe(ratingColor(-0.6));
     expect(moverColor('up')).not.toBe(moverColor('worse'));
     expect(moverColor('down')).not.toBe(moverColor('worse'));
+    // A total of something bad (ADR-0097): up towards the highest is red.
+    expect(moverColor('up', 'light', 'burden')).toBe(ratingColor(-0.6));
+    expect(moverColor('down', 'light', 'burden')).toBe(ratingColor(0.6));
   });
 });

@@ -272,18 +272,19 @@ public static partial class SiturDatasets
     {
         static SiturMeasure Delisted(string id, string name, string what, SiturList list) =>
             Count(id, name, $"Entries of SITUR's list of {what}: every entry the list keeps, whatever the year it was struck off or withdrawn.", "units", list, _ => true);
+        static SiturMeasure Bad(SiturMeasure measure) => measure with { Indicator = measure.Indicator with { Direction = IndicatorDirection.LowerIsBetter } };
         return new SiturDataset(
             "ro-situr-delisted",
             "Struck-off and withdrawn tourism certificates and licences (SITUR), per municipality (UAT)",
             "Accommodation and food service units whose classification certificates, and travel agencies whose licences, the tourism authority struck off or withdrew, counted per municipality, town and commune from the lists it publishes, with county and national sums.",
             ["tourism", "accommodation", "food service", "travel agencies", "uat"],
             [
-                Delisted("accommodation_struck_off", "Accommodation units struck off", "accommodation units whose classification certificates were struck off (\"radiate\")", SiturLists.AccommodationStruckOff),
-                Delisted("accommodation_withdrawn", "Accommodation units withdrawn", "accommodation units whose classification certificates were withdrawn (\"retrase\")", SiturLists.AccommodationWithdrawn),
-                Delisted("food_units_struck_off", "Food service units struck off", "food service units whose classification certificates were struck off (\"radiate\")", SiturLists.FoodServiceStruckOff),
-                Delisted("food_units_withdrawn", "Food service units withdrawn", "food service units whose classification certificates were withdrawn (\"retrase\")", SiturLists.FoodServiceWithdrawn),
-                Count("travel_agencies_struck_off", "Travel agencies struck off", "Entries of SITUR's list of travel agencies whose licence or licence annex was struck off (\"radiată\"): every entry the list keeps, whatever the year.", "agencies", SiturLists.AgenciesStruckOff, _ => true),
-                Count("travel_agencies_withdrawn", "Travel agencies withdrawn", "Entries of SITUR's list of travel agencies whose licence or licence annex was withdrawn (\"retrasă\"): every entry the list keeps, whatever the year.", "agencies", SiturLists.AgenciesWithdrawn, _ => true),
+                Bad(Delisted("accommodation_struck_off", "Accommodation units struck off", "accommodation units whose classification certificates were struck off (\"radiate\")", SiturLists.AccommodationStruckOff)),
+                Bad(Delisted("accommodation_withdrawn", "Accommodation units withdrawn", "accommodation units whose classification certificates were withdrawn (\"retrase\")", SiturLists.AccommodationWithdrawn)),
+                Bad(Delisted("food_units_struck_off", "Food service units struck off", "food service units whose classification certificates were struck off (\"radiate\")", SiturLists.FoodServiceStruckOff)),
+                Bad(Delisted("food_units_withdrawn", "Food service units withdrawn", "food service units whose classification certificates were withdrawn (\"retrase\")", SiturLists.FoodServiceWithdrawn)),
+                Bad(Count("travel_agencies_struck_off", "Travel agencies struck off", "Entries of SITUR's list of travel agencies whose licence or licence annex was struck off (\"radiată\"): every entry the list keeps, whatever the year.", "agencies", SiturLists.AgenciesStruckOff, _ => true)),
+                Bad(Count("travel_agencies_withdrawn", "Travel agencies withdrawn", "Entries of SITUR's list of travel agencies whose licence or licence annex was withdrawn (\"retrasă\"): every entry the list keeps, whatever the year.", "agencies", SiturLists.AgenciesWithdrawn, _ => true)),
             ],
             [],
             [

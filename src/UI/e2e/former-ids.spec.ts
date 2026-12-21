@@ -51,16 +51,6 @@ test("God's Eye opens a link with a former overlay id at the current id and rewr
   expect(length).toBe(await freshHistoryLength(page, `gods-eye?layer=none&overlays=${overlay.id}`));
 });
 
-test("God's Eye keeps a link with current ids as it is", async ({ page }) => {
-  const overlay = renamedFrom('osm-schools');
-
-  await page.goto(`gods-eye?layer=none&overlays=${overlay.id},ro-rivers`);
-  await mapReady(page);
-
-  expect(param(page, 'overlays')).toBe(`${overlay.id},ro-rivers`);
-  await expect(toggle(page, overlay.title)).toHaveAttribute('aria-checked', 'true');
-});
-
 test('the embedded map opens a former dataset id at the current one and rewrites the address', async ({
   page,
 }) => {

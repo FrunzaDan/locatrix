@@ -17,6 +17,7 @@ import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeValues } from './gods-eye-values.service';
+import { rankDirection } from '../../shared/indicators/indicator-traits';
 
 /**
  * The selected place's dossier on God's Eye: everything the datasets say about it, from its place file (ADR-0037,
@@ -174,7 +175,7 @@ export class GodsEyeDossier {
         const words = bandRankWords(
           latest,
           band,
-          row.indicator.direction,
+          rankDirection(row.indicator),
           this.catalog.levelCount(file.level, latest.bandOf),
         );
         if (words) {

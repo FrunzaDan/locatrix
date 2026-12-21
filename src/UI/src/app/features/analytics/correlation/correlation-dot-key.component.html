@@ -55,6 +55,26 @@
         rating.value  // i18n(ph="value")
       }}). Green is higher, yellow lower; the deeper the colour, the further from it.
     </p>
+  } @else if (rating.reference.sense === 'burden') {
+    <p
+      class="bubble-key lx-muted"
+      i18n="
+        Key under the correlation chart for a total of something bad, e.g. divorces; the first
+        placeholder is the indicator, the second the reference (the
+        average)@@data.correlationPanel.bubbleKeyBurden"
+    >
+      Dot colour:
+      {{
+        rating.name // i18n(ph="indicator")
+      }}
+      compared with
+      {{
+        rating.reference.label // i18n(ph="reference")
+      }}
+      ({{
+        rating.value  // i18n(ph="value")
+      }}). Red is higher, green lower; the darker, the further from it.
+    </p>
   } @else {
     <p
       class="bubble-key lx-muted"

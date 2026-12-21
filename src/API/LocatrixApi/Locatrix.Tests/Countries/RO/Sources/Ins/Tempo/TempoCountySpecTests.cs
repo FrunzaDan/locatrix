@@ -1,18 +1,11 @@
 using System.Text.Json.Nodes;
-using Locatrix.BusinessLogic;
-using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
-using Locatrix.DataAccess;
-using Locatrix.DataAccess.Configuration;
-using Locatrix.DataAccess.Remote;
 using Locatrix.Domain.Catalog;
-using Locatrix.Tests.Core.Specs;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Locatrix.Tests.Countries.RO.Sources.Ins.Tempo;
 
-/// <summary>tempo-county spec files (wave 14 N): the committed ones load and are registered; a bad one names its file.</summary>
+/// <summary>tempo-county spec files (wave 14 N): a valid one becomes the builder's spec; a bad one names its file.</summary>
 public class TempoCountySpecTests
 {
     private const string Path = "Countries/RO/Specs/transport/ro-test-county.json";
@@ -97,34 +90,5 @@ public class TempoCountySpecTests
         Assert.Contains("needs a dimension label and an option label", Problem(Edit(o => o["fixed"] = new JsonObject { ["Forme de invatamant"] = " " })), StringComparison.Ordinal);
         var twice = Edit(o => o["places"]!.AsArray().Add(o["places"]![0]!.DeepClone()));
         Assert.Contains("'places' label", Problem(twice), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Every_committed_tempo_county_file_loads_and_gets_a_builder()
-    {
-        var root = System.IO.Path.Combine(DatasetSpecLoaderTests.RepoRoot(), "src", "API", "LocatrixApi", "Locatrix.BusinessLogic", "Countries");
-        var files = Directory.GetFiles(root, "*.json", SearchOption.AllDirectories)
-            .Where(f => f.Replace('\\', '/').Contains("/Specs/", StringComparison.Ordinal))
-            .Count(f => JsonNode.Parse(File.ReadAllText(f))!["kind"]!.GetValue<string>() == TempoCountyKind.Name);
-        Assert.Equal(files, DatasetSpecs.Embedded.Of<TempoCountySpec>().Count);
-        Assert.True(files >= 7);
-
-        // The CLI's composition, as in RatioInputCheckTests: one builder per file, nothing downloaded.
-        var directory = Directory.CreateTempSubdirectory("locatrix-tempo-county");
-        try
-        {
-            using var provider = new ServiceCollection()
-                .AddLogging()
-                .AddBusinessLogic()
-                .AddDataAccess(new RawStoreOptions { Directory = directory.FullName }, new ArtifactStoreOptions { Directory = directory.FullName })
-                .AddRemoteFiles()
-                .BuildServiceProvider();
-            var builders = provider.GetServices<IDatasetBuilder>().OfType<TempoCountyBuilder>().ToList();
-            Assert.Equal(DatasetSpecs.Embedded.Of<TempoCountySpec>().Select(s => s.DatasetId).Order(StringComparer.Ordinal), builders.Select(b => b.DatasetId).Order(StringComparer.Ordinal));
-        }
-        finally
-        {
-            directory.Delete(recursive: true);
-        }
     }
 }

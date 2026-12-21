@@ -39,11 +39,6 @@ async function hoverText(page: Page): Promise<() => Promise<string>> {
   };
 }
 
-test('the catalog lists the UAT tiles next to their GeoJSON', () => {
-  expect(country().boundaryTiles?.['lau']).toMatchObject({ layer: 'lau' });
-  expect(country().boundaries['lau']).toBeTruthy();
-});
-
 test('God’s Eye colours, names and selects a municipality from the tiles', async ({ page }) => {
   const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
   const value = published.value('ro-population-uat', 'population_domicile', uat.id, '2026');

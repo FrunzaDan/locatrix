@@ -50,8 +50,8 @@
         <note category="description">What the chart of where a place&apos;s key values sit shows</note>
       </notes>
       <segment>
-        <source> One key value per category and its position among places of the same level: further right is better, or higher where neither side is better. The dot takes the colour of the value’s comparison with its reference. Pick the map button to colour the map with a value. </source>
-        <target> O valoare-cheie pe categorie și poziția ei între locurile de același nivel: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Punctul ia culoarea comparației valorii cu referința ei. Apăsați butonul hărții pentru a colora harta după o valoare. </target>
+        <source> One key value per category and its position among places of the same level: further right is better, or higher for totals and where neither side is better. The dot takes the colour of the value’s comparison with its reference. Pick the map button to colour the map with a value. </source>
+        <target> O valoare-cheie pe categorie și poziția ei între locurile de același nivel: mai la dreapta înseamnă mai bine sau mai mult la totaluri și acolo unde nicio parte nu este mai bună. Punctul ia culoarea comparației valorii cu referința ei. Apăsați butonul hărții pentru a colora harta după o valoare. </target>
       </segment>
     </unit>
     <unit id="placeOverview.trend.explore">
@@ -285,8 +285,8 @@
         <note category="description">What a place&apos;s fingerprint chart shows</note>
       </notes>
       <segment>
-        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to see its value, click it to open it; open a category for all its values. </source>
-        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea valoarea, faceți clic pe el pentru a o deschide; deschideți o categorie pentru toate valorile ei. </target>
+        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher for totals and where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to see its value, click it to open it; open a category for all its values. </source>
+        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult la totaluri și acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea valoarea, faceți clic pe el pentru a o deschide; deschideți o categorie pentru toate valorile ei. </target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.low">

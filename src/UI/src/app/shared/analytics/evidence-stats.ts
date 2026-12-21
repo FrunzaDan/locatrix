@@ -101,15 +101,6 @@ export function fastSpearman(xs: ArrayLike<number>, ys: ArrayLike<number>): numb
   return pearsonOf(fastRanks(xs), fastRanks(ys));
 }
 
-export function medianOf(values: readonly number[]): number | null {
-  if (values.length === 0) {
-    return null;
-  }
-  const s = Float64Array.from(values).sort();
-  const mid = s.length >> 1;
-  return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
-}
-
 /** Complementary error function (Abramowitz and Stegun 7.1.26, |error| < 1.5 × 10⁻⁷). */
 function erfc(x: number): number {
   const z = Math.abs(x);

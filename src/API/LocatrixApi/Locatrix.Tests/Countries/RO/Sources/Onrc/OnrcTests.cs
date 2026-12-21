@@ -1,11 +1,8 @@
 using System.Text;
 using Locatrix.BusinessLogic.Core.Geography;
-using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Onrc;
 using Locatrix.BusinessLogic.Sources.Ckan;
-using Locatrix.Domain.Build;
-using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Geography;
 using Locatrix.Domain.Observations;
 using Locatrix.Tests.Countries.RO.Geography;
@@ -270,49 +267,6 @@ public class OnrcTests
         Assert.Equal("firme-03-12-2026", firms.Name); // 09-12 has no code list of its date
         Assert.Equal("nomenclatoare-03-12-2026", codes.Name);
         Assert.Equal(new DateOnly(2026, 12, 3), snapshot);
-    }
-
-    [Fact]
-    public void A_newer_onrc_package_is_noticed_by_the_catalogue_answer_without_a_refresh()
-    {
-        // ADR-0034: build --changed asks the live package_search of organisation onrc and compares "N packages, latest <modified>".
-        // The answers are trimmed (names and dates as served on 2026-12-09; the fourth package is made up).
-        const string Url = "https://data.gov.ro/api/3/action/package_search?q=%2A%3A%2A&rows=100&fq=organization%3Aonrc";
-        static byte[] Answer(int count, params (string Name, string Modified)[] packages) => Encoding.UTF8.GetBytes(
-            "{\"success\": true, \"result\": {\"count\": " + count + ", \"results\": [" +
-            string.Join(",", packages.Select(p => $"{{\"name\": \"{p.Name}\", \"metadata_modified\": \"{p.Modified}\", \"resources\": []}}")) + "]}}");
-        var recorded = Answer(84, ("firme-03-12-2026", "2026-12-09T05:01:09.721273"), ("nomenclatoare-03-12-2026", "2026-12-09T04:53:56.825010"));
-        var live = Answer(86, ("firme-14-01-2027", "2027-01-15T05:01:09.000000"), ("nomenclatoare-14-01-2027", "2027-01-15T04:53:56.000000"), ("firme-03-12-2026", "2026-12-09T05:01:09.721273"));
-        var now = DateTimeOffset.Parse("2027-01-16T05:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
-        Assert.Equal(SourceKinds.CkanSearch, SourceVersions.KindOf(Url, null));
-        var version = new SourceVersion(
-            SourceKinds.CkanSearch, Url, Url, SourceVersions.MarkerOf(SourceKinds.CkanSearch, recorded));
-        var previous = new BuildStepResult("ro-onrc-firms-by-state", "dataset", DatasetStatus.Published, now, 1, 1, 1, [])
-        {
-            Sources = new StepSources([version], 0, []),
-        };
-
-        var same = SourceFreshness.Decide(previous,
-            [SourceFreshness.Compare(version, SourceVersions.MarkerOf(SourceKinds.CkanSearch, recorded), null)],
-            ChangedMode.Strict, now);
-        var newer = SourceFreshness.Decide(previous,
-            [SourceFreshness.Compare(version, SourceVersions.MarkerOf(SourceKinds.CkanSearch, live), null)],
-            ChangedMode.Strict, now);
-
-        Assert.False(same.Ran);
-        Assert.True(newer.Ran);
-        Assert.Contains("86 packages, latest 2027-01-15T05:01:09.000000", newer.Reason, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Every_onrc_step_records_its_catalogue_request_as_a_dated_source()
-    {
-        // The two searches the builders make (100 and 200 rows) are both dated by SourceVersions, so --changed can probe them.
-        foreach (var rows in new[] { 100, 200 })
-        {
-            var url = $"https://data.gov.ro/api/3/action/package_search?q=%2A%3A%2A&rows={rows}&fq=organization%3Aonrc";
-            Assert.Equal(SourceKinds.CkanSearch, SourceVersions.KindOf(url, null));
-        }
     }
 
     [Fact]

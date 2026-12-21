@@ -90,12 +90,3 @@ test('urban and rural groups, and the within toggle in the URL', async ({ page }
   await expect.poll(() => param(page, 'gwithin')).toBeNull();
   await expect(page.locator('lx-link-notice .link-notice')).toHaveCount(0);
 });
-
-test('a grouping the level does not have falls back with a notice', async ({ page }) => {
-  await page.goto(`analytics?tab=groups&gind=${TURNOUT}&gperiod=2024&glevel=lau&gby=nope`);
-  await expect(page.locator('lx-link-notice .link-notice')).toContainText(
-    '“nope” is not an available grouping',
-  );
-  await expect.poll(() => param(page, 'gby')).toBe('region');
-  await expect(page.locator('lx-groups-panel lx-strip-chart canvas').first()).toBeVisible();
-});

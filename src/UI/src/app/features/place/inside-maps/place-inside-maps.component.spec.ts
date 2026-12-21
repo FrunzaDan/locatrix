@@ -109,7 +109,8 @@ describe('PlaceInsideMapsComponent', () => {
     // The place's own value, the sources and the legend.
     expect(text()).toMatch(/Testland: 150 persons\s*\(2024\)/);
     expect(el.querySelector('lx-source-chip')?.textContent).toContain('Test statistics');
-    expect(el.querySelector('lx-inside-map-legend')).not.toBeNull();
+    expect(el.querySelector('lx-inside-map-legend')?.textContent).toContain('No data');
+    expect(el.querySelectorAll('lx-inside-map-legend .ramp .swatch').length).toBeGreaterThan(0);
   });
 
   it('draws nothing without a level with boundaries, children or values', async () => {

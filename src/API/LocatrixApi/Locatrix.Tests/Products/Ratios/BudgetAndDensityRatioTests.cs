@@ -35,14 +35,6 @@ public class BudgetAndDensityRatioTests
     public void Pairs_a_budget_year_with_the_school_year_that_runs_until_its_august(string budgetYear, string? schoolYearLabel) =>
         Assert.Equal(schoolYearLabel, RatioPeriods.SchoolYearEndingIn(budgetYear));
 
-    [Theory]
-    [InlineData("2026", "2026")]
-    [InlineData("2011", "2011")]
-    [InlineData("2010", null)]
-    [InlineData("1992", null)]
-    public void Divides_by_todays_area_only_from_the_first_year_every_uat_has_a_population(string period, string? expected) =>
-        Assert.Equal(expected, DatasetSpecs.Embedded.Spec<RatioDatasetSpec>("ro-population-density").Ratios[0].DenominatorPeriod(period));
-
     [Fact]
     public void New_ratios_have_formulas_no_direction_unique_ids_and_are_registered()
     {

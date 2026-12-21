@@ -62,7 +62,7 @@ public partial class StepKeepTests
     {
         var (store, raw, people, ratio) = Setup();
         var ct = TestContext.Current.CancellationToken;
-        // A direction on a summed count: ArtifactPublisher.ValidateIndicators throws.
+        // higher-is-better on a summed count: ArtifactPublisher.ValidateIndicators throws.
         var bad = new BadValueBuilder(1, Aggregation.Sum, IndicatorDirection.HigherIsBetter);
 
         var exit = await Runner(raw, store, [people, bad], [ratio], TimeProvider.System).RunAsync(new PipelineOptions(null), ct);
@@ -70,7 +70,7 @@ public partial class StepKeepTests
         Assert.Equal(1, exit);
         var step = Report(store).Steps.First(s => s.Id == "bad");
         Assert.Equal(DatasetStatus.Failed, step.Status);
-        Assert.Contains(step.Issues, i => i.Code == IssueCodes.BuildFailed && i.Message.Contains("a direction needs a rate", StringComparison.Ordinal));
+        Assert.Contains(step.Issues, i => i.Code == IssueCodes.BuildFailed && i.Message.Contains("needs a rate, per-person value or share", StringComparison.Ordinal));
         Assert.True(store.Files.ContainsKey("catalog.json"));
         Assert.DoesNotContain(JsonSerializer.Deserialize<PublishedCatalog>(store.Files["catalog.json"], Web)!.Datasets, d => d.Id == "bad");
     }

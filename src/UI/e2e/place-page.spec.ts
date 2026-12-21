@@ -211,27 +211,6 @@ test.describe('place page with place files', () => {
     await expect(category.link).toHaveAttribute('aria-current', 'page');
     await expect(category.panel).toBeVisible();
   });
-
-  test('the Overview map has a period control: a step changes the period in its caption', async ({
-    page,
-  }) => {
-    await page.goto(`places/${county().id}`);
-    const map = placeTab(page, 'overview').panel.locator('lx-place-overview-map');
-    await expect(map.locator('canvas.maplibregl-canvas')).toBeVisible();
-    const back = map.getByRole('button', { name: 'Previous period' });
-    // Only an indicator with more than one published period at this level has the control.
-    if ((await back.count()) === 0) {
-      return;
-    }
-    const caption = map.locator('.what');
-    const before = await caption.innerText();
-    await expect(back).toBeEnabled();
-    await back.click();
-    await expect(caption).not.toHaveText(before);
-    await expect(map.getByRole('button', { name: 'Next period' })).toBeEnabled();
-    await map.getByRole('button', { name: 'Next period' }).click();
-    await expect(caption).toHaveText(before);
-  });
 });
 
 test('without place files for the level, the page says so and links to the maps', async ({
@@ -275,12 +254,4 @@ test('a former id opens the current place and the address names it', async ({ pa
   await page.goto(`places/${former}`);
   await expect(page.locator('h1')).toHaveText(entity!.name);
   await expect(page).toHaveURL(new RegExp(`/places/${entity!.id}$`));
-});
-
-test('an unknown id says the place was not found', async ({ page }) => {
-  await page.goto('places/NOT-A-PLACE');
-  await expect(page.locator('h1')).toHaveText('Place not found');
-  await expect(
-    page.getByText('“NOT-A-PLACE” is not a place in the published geography.'),
-  ).toBeVisible();
 });

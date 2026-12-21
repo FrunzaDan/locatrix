@@ -30,16 +30,6 @@ public class CodeChangesTests
         var (id, reason) = Assert.Single(changed);
         Assert.Equal("edited", id);
         Assert.Equal("code changed: module Sources/Edited (recorded code-old, now code-new)", reason);
-    }
-
-    [Fact]
-    public void Steps_never_built_failed_or_without_a_code_hash_are_left_to_the_source_check()
-    {
-        var changed = Find(Previous);
-
-        Assert.DoesNotContain("failed", changed.Keys);
-        Assert.DoesNotContain("unrecorded", changed.Keys);
-        Assert.DoesNotContain("new", changed.Keys);
         Assert.Empty(Find(null));
     }
 

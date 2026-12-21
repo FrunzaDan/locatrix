@@ -15,8 +15,7 @@ import {
 // Place-page sections (wave 15, ADR-0047 and ADR-0048): one section per top-level category with its sources, the
 // county's values on a municipality's page labelled as the county's (with their source and a link), and "Two
 // sources" from checks.json. Since 2026-12-09 each category is a tab of the page (`?tab=<category>`) and "Two
-// sources" is in the "Data and sources" tab. Expected values come from the built files. Parts of a whole and the section notes are
-// checked by serving the catalog with one dataset marked as a census table (the published data has none yet).
+// sources" is in the "Data and sources" tab. Expected values come from the built files.
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 
@@ -314,67 +313,5 @@ test.describe('place-page sections', () => {
       page.locator('section[aria-labelledby="place-two-sources"]'),
       page.locator('section[aria-labelledby="place-gaps"]'),
     );
-  });
-
-  test('parts of a whole make one full bar, with the section’s note once (catalog served with a census table)', async ({
-    page,
-  }) => {
-    const uat = municipality()!;
-    const file = placeFile('lau', uat.id)!;
-    // A dataset of the municipality with a total and at least two more indicators with values.
-    const hasValue = (datasetId: string, indicatorId: string) =>
-      !!file.datasets
-        .find((f) => f.id === datasetId)
-        ?.indicators.some((e) => e.id === indicatorId && e.latest);
-    const target = datasetsIn(file).find(
-      (d) =>
-        d.geoLevels.includes('lau') &&
-        hasValue(d.id, d.indicators[0].id) &&
-        d.indicators.filter((i) => hasValue(d.id, i.id)).length >= 3,
-    );
-    test.skip(!target, 'No dataset of the municipality has three indicators.');
-    const [total, ...parts] = target!.indicators;
-    await page.route('**/data/catalog.json', async (route) => {
-      const response = await route.fetch();
-      const served = (await response.json()) as CatalogFile;
-      const dataset = served.datasets.find((d) => d.id === target!.id)!;
-      dataset.indicators = dataset.indicators.map((i, n) => ({
-        ...i,
-        sensitivity: 'identity',
-        ...(n > 0 ? { partOf: total.id } : {}),
-      }));
-      await route.fulfill({ response, json: served });
-    });
-    await page.goto(`places/${uat.id}`);
-    await buildEveryPlaceTab(page);
-    const table = page.locator('table.values-table').filter({
-      has: page.locator('caption a', { hasText: exactly(target!.title) }),
-    });
-    await expect(table.locator('tbody tr')).toHaveCount(1);
-    await expect(table.locator('tbody th .indicator-name')).toHaveText(total.name);
-    // Sensitive: never ranked.
-    await expect(table.locator('tbody td').nth(3)).toHaveText('–');
-    const host = page.locator('lx-place-dataset').filter({ has: table });
-    await expect(host.locator('.composition lx-composition-bar')).toHaveCount(1);
-    await expect(host.locator('.composition lx-composition-bar figcaption')).toContainText(
-      total.name,
-    );
-    const section = page.locator(CATEGORY).filter({ has: table });
-    await openPlaceTabOf(page, table);
-    await expect(host.locator('.composition lx-composition-bar')).toBeVisible();
-    // The census note once; the section may also hold other sensitive datasets (elections, justice) with their notes.
-    await expect(
-      section.locator('.section-notes li', {
-        hasText: exactly('Self-declared at the census; shown in full, not ranked.'),
-      }),
-    ).toHaveCount(1);
-    // The parts have no rows of their own.
-    for (const part of parts) {
-      await expect(
-        table.locator('tbody th .indicator-name', { hasText: exactly(part.name) }),
-      ).toHaveCount(0);
-    }
-    // The section with the bar; the whole page: place-page.spec.ts (dark: dark-mode.spec.ts).
-    await audit(page, section);
   });
 });

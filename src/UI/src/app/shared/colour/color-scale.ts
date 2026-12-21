@@ -16,7 +16,13 @@ import {
   SEQUENTIAL,
   SEQUENTIAL_NEUTRAL,
 } from '../../core/theme/palette';
-import { isCategorical, isSensitive, traitNotes, TraitsOf } from '../indicators/indicator-traits';
+import {
+  hasNeutralColours,
+  isCategorical,
+  isSensitive,
+  traitNotes,
+  TraitsOf,
+} from '../indicators/indicator-traits';
 
 /** How a value compares with a reference, given which side is better. */
 export type Verdict = 'better' | 'worse' | 'same';
@@ -34,9 +40,29 @@ export interface ColorClass {
 /**
  * What a comparison with a reference says. `better`: the indicator has a direction (better/worse, thumbs). `above`: it
  * has none, so the colours only place a value above (green) or below (red) the reference and the words say
- * higher/lower, never better/worse (arrows).
+ * higher/lower, never better/worse (arrows). `burden`: a total of something bad (divorces, deaths; ADR-0097), read like
+ * `above` in words and arrows, since a bigger place has more of it, but coloured the other way round: red above, green
+ * below.
  */
-export type ReferenceSense = 'better' | 'above';
+export type ReferenceSense = 'better' | 'above' | 'burden';
+
+/** How an indicator's values are compared with a reference ({@link ReferenceSense}); `above` without a better side. */
+export function comparisonSense(
+  indicator: Pick<ScaleIndicator, 'direction' | 'aggregation'>,
+): ReferenceSense {
+  if (!indicator.direction) {
+    return 'above';
+  }
+  if (indicator.aggregation !== 'sum') {
+    return 'better';
+  }
+  return indicator.direction === 'lower-is-better' ? 'burden' : 'above';
+}
+
+/** True when a comparison says higher/lower, never better/worse: then the verdict `better` means higher. */
+export function saysHigherLower(sense: ReferenceSense | undefined): boolean {
+  return sense === 'above' || sense === 'burden';
+}
 
 /** The value a {@link referenceScale} diverges around, e.g. the national value, and what to call it. */
 export interface ScaleReference {
@@ -45,7 +71,7 @@ export interface ScaleReference {
   readonly label: string;
   /** Before the value in a legend: "Romania", "Average of the places shown"; the label when absent. */
   readonly heading?: string;
-  /** For `above`, always higher-is-better: higher values take the green side. */
+  /** For `above` and `burden`, always higher-is-better: the verdict `better` then means higher. */
   readonly direction: IndicatorDirection;
   /** Absent: `better`. */
   readonly sense?: ReferenceSense;
@@ -135,7 +161,7 @@ export function verdictText(verdict: Verdict, referenceLabel: string): string {
   }
 }
 
-/** "Higher than Romania", "Lower than the average", "Same as Romania": an `above` reference, which says no better or worse. */
+/** "Higher than Romania", "Lower than the average", "Same as Romania": an `above` or `burden` reference, which says no better or worse. */
 export function aboveText(verdict: Verdict, referenceLabel: string): string {
   switch (verdict) {
     case 'same':
@@ -158,7 +184,7 @@ export function comparisonText(
   if (reference.cited) {
     return citedText(verdict, reference.direction, reference.cited.label);
   }
-  return reference.sense === 'above'
+  return saysHigherLower(reference.sense)
     ? aboveText(verdict, reference.label)
     : verdictText(verdict, reference.label);
 }
@@ -209,7 +235,8 @@ export function citedAheadText(reference: ScaleReference): string | null {
 
 /**
  * The colour class of a comparison's icon (styles.scss): green for better or higher, red for worse, ochre for lower
- * (an indicator without a better side is never marked red); none for "same".
+ * (an indicator without a better side is never marked red); for a total of something bad, red for higher and green for
+ * lower; none for "same".
  */
 export function verdictClass(
   verdict: Verdict,
@@ -218,6 +245,9 @@ export function verdictClass(
 ): string {
   if (verdict === 'same') {
     return '';
+  }
+  if (sense === 'burden') {
+    return verdict === 'better' ? 'lx-verdict-worse' : 'lx-verdict-better';
   }
   if (verdict === 'better') {
     return 'lx-verdict-better';
@@ -245,7 +275,7 @@ export function verdictIcon(
   if (verdict === 'same') {
     return null;
   }
-  if (sense === 'above') {
+  if (saysHigherLower(sense)) {
     return verdict === 'better' ? 'arrow_upward' : 'arrow_downward';
   }
   return verdict === 'better' ? 'thumb_up' : 'thumb_down';
@@ -261,7 +291,8 @@ export function mean(values: readonly number[]): number | undefined {
  * words, and before its `inForceFrom` (compared with the year of `period`) the worse side is amber. Otherwise a rate
  * (aggregation `none`) is compared with the national value when there is one; a total (the national value would be
  * the sum of all places) or a rate without a national value, with the mean of the places shown. With a direction the
- * comparison says better/worse (lower-is-better flips the colours); without, higher/lower.
+ * comparison says better/worse (lower-is-better flips the colours); without, higher/lower. A total of something bad
+ * (`burden`, ADR-0097) says higher/lower with red above and green below.
  */
 export function indicatorReference(
   values: readonly number[],
@@ -269,8 +300,8 @@ export function indicatorReference(
   national: { readonly value: number | undefined; readonly label: string },
   period?: string,
 ): ScaleReference | undefined {
-  // Sensitive and categorical values are compared with nothing: no better/worse, no higher/lower (ADR-0048).
-  if (isSensitive(indicator) || isCategorical(indicator)) {
+  // Identity, civic and categorical values are compared with nothing: no better/worse, no higher/lower (ADR-0048).
+  if (hasNeutralColours(indicator) || isCategorical(indicator)) {
     return undefined;
   }
   const cited = indicator.reference;
@@ -296,8 +327,8 @@ export function indicatorReference(
       },
     };
   }
-  const sense: ReferenceSense = indicator.direction ? 'better' : 'above';
-  const direction = indicator.direction ?? 'higher-is-better';
+  const sense = comparisonSense(indicator);
+  const direction = (sense === 'better' && indicator.direction) || 'higher-is-better';
   if (indicator.aggregation !== 'sum' && national.value !== undefined) {
     return { value: national.value, label: national.label, direction, sense };
   }
@@ -311,7 +342,8 @@ export function indicatorReference(
  * Colours that say better or worse than a reference (ADR-0015): values on the better side take the green side of the
  * rating scale, values on the worse side the red side, darker with the distance from the reference; a value equal to it
  * is the neutral yellow. For a reference without a better side (`sense: 'above'`) higher values take the greens and
- * lower ones the yellows ({@link aboveArm}), never red; equal is a pale lime. Each side is split into up to `steps` quantile classes of that distance, so no threshold is
+ * lower ones the yellows ({@link aboveArm}), never red; equal is a pale lime. For a total of something bad (`burden`)
+ * higher values take the reds and lower ones the greens. Each side is split into up to `steps` quantile classes of that distance, so no threshold is
  * invented. Classes are listed best first.
  */
 export const REFERENCE_STEPS = 4;
@@ -341,6 +373,7 @@ export function referenceScale(
   // Without a better side: green above, yellow below, never red.
   const above = reference.sense === 'above';
   const sameColor = above ? ABOVE_SAME : RATING_SAME;
+  const burden = reference.sense === 'burden';
   const higherIsBetter = reference.direction === 'higher-is-better';
   const arm = (verdict: 'better' | 'worse') => {
     const distances = values
@@ -357,7 +390,7 @@ export function referenceScale(
       ? aboveArm(verdict === 'better' ? 'higher' : 'lower', breaks.length + 1)
       : verdict === 'worse' && reference.cited?.ahead
         ? aheadArm(breaks.length + 1)
-        : ratingArm(verdict, breaks.length + 1);
+        : ratingArm((verdict === 'better') === burden ? 'worse' : 'better', breaks.length + 1);
     const bounds = [Math.min(...distances), ...breaks, Math.max(...distances)];
     // Distance → value: the better side lies above the reference when higher is better.
     const upper = (verdict === 'better') === higherIsBetter;
@@ -394,8 +427,8 @@ export function referenceScale(
 }
 
 /**
- * The scale for an indicator's map: green above / red below its reference ({@link indicatorReference}), better/worse
- * when it has a direction; neutral quantiles only when there are no values.
+ * The scale for an indicator's map: green above / yellow below its reference ({@link indicatorReference}), better/worse
+ * when it has a direction (red above / green below for a total of something bad); neutral quantiles only when there are no values.
  */
 export function indicatorScale(
   values: readonly number[],
@@ -409,17 +442,18 @@ export function indicatorScale(
   if (indicator?.categories && isCategorical(indicator)) {
     return withNotes(categoryScale(indicator.categories));
   }
-  if (isSensitive(indicator)) {
+  if (hasNeutralColours(indicator)) {
     return withNotes(sensitiveScale(values));
   }
   const reference = indicator && indicatorReference(values, indicator, national, period);
-  return withNotes(
-    reference && values.length > 0 ? referenceScale(values, reference) : quantileScale(values),
-  );
+  const scale =
+    reference && values.length > 0 ? referenceScale(values, reference) : quantileScale(values);
+  // Crime and justice are coloured better or worse, but places are not ranked by them (ADR-0098).
+  return withNotes(isSensitive(indicator) ? { ...scale, unranked: true } : scale);
 }
 
 /**
- * The colours of a sensitive indicator (ADR-0048): magnitude in the neutral violet ramp, quantile classes, never the
+ * The colours of an identity or civic indicator (ADR-0048): magnitude in the neutral violet ramp, quantile classes, never the
  * rating scale's better/worse colours even when a reference value exists; unranked.
  */
 export function sensitiveScale(values: readonly number[]): ColorScale {

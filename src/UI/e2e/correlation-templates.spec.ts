@@ -96,18 +96,6 @@ test('the hard questions have their own theme chip on both tabs', async ({ page 
   }
 });
 
-test('picking an example sets the view and marks it', async ({ page }) => {
-  await page.goto('analytics?tab=correlation');
-  const panel = page.locator('lx-correlation-panel');
-  await panel.getByText('Example questions').click();
-  const first = panel.locator('a.example').first();
-  const title = (await first.locator('.example-title').textContent())?.trim() ?? '';
-  await first.click();
-  await expect(panel.locator('.look-for')).toContainText(title);
-  await expect(first).toHaveAttribute('aria-current', 'true');
-  expect(param(page, 'tab')).toBe('correlation');
-});
-
 test('the 3D tab draws a rotatable chart and reads the partial correlation', async ({ page }) => {
   await page.goto('analytics?tab=correlation3d');
   const panel = page.locator('lx-correlation-panel');

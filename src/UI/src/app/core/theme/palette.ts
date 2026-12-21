@@ -45,7 +45,7 @@ export const CATEGORICAL_DARK = [
 ] as const;
 
 /**
- * Sequential violet ramp, light → dark, for sensitive indicators (ADR-0048: census identity, turnout, justice counts):
+ * Sequential violet ramp, light → dark, for sensitive indicators without a better side (ADR-0048: census identity, elections):
  * magnitude only, in a hue that is neither the rating scale's red/yellow/green nor another data colour, so a
  * dark place never reads as better or worse. One hue (OKLCH h 305), lightness 0.93 → 0.36 in even steps (dataviz
  * validator, ordinal: monotone, adjacent ΔL ≥ 0.06); its lightest step recedes towards

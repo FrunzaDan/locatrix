@@ -63,6 +63,8 @@ test('Data operations lists the schools finding with both periods, a table per t
 }) => {
   const f = schools();
   await page.goto('admin');
+  await expect(page.getByText('Sources and licences')).toBeVisible();
+  await expect(page.getByText('ro-education-per-capita').first()).toBeVisible();
   const section = page.locator('section#two-sources');
   await expect(section.getByRole('heading', { name: 'Two sources', level: 2 })).toBeVisible();
   await expect(section.locator('article.finding')).toHaveCount(findings().length);

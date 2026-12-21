@@ -26,6 +26,7 @@ import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 import { inYear, yearFilter } from '../../shared/map/overlay-time';
 import { propertyText, shownProperties } from './overlay-entry';
+import { rankDirection } from '../../shared/indicators/indicator-traits';
 
 /** An active overlay in the table view: its features as rows, or why they cannot be listed. */
 export interface OverlayTable {
@@ -64,7 +65,9 @@ export class GodsEyeTable {
   /** A place's name, for what the map says to screen readers. */
   readonly placeName = (id: string): string | undefined => this.geography.entity(id)?.name;
   /** What rank 1 means for the mapped indicator (ADR-0015). */
-  readonly rankOrder = computed(() => rankOrder(this.choice.option()?.indicator.direction));
+  /** What the map and table's ranks follow: none for a total (ADR-0097). */
+  readonly ranksBy = computed(() => rankDirection(this.values.scaleIndicator()));
+  readonly rankOrder = computed(() => rankOrder(this.ranksBy()));
 
   /**
    * What the table's "Details" buttons open (ADR-0084): the mapped indicator in the period shown, only for published
@@ -89,10 +92,7 @@ export class GodsEyeTable {
     const values = this.values.shownValues();
     // Coverage gaps ("none mapped", ADR-0027) get no rank.
     const ranks = new Map(
-      rankedPlaceIds(this.values.measured().measured, option?.indicator.direction).map((id, i) => [
-        id,
-        i + 1,
-      ]),
+      rankedPlaceIds(this.values.measured().measured, this.ranksBy()).map((id, i) => [id, i + 1]),
     );
     const fine = level === this.levels.fineLevel();
     // Bivariate map: the second indicator's value and flag, and what each place's colour means.

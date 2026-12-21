@@ -14,6 +14,7 @@ import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/datase
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import { publishedValues } from '../../../shared/analytics/value-view';
 import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
+import { compactLegend } from '../../../shared/colour/compact-legend';
 import { traitFormat } from '../../../shared/indicators/indicator-traits';
 import { SmallMapComponent } from '../../../shared/map/small-multiples/small-map.component';
 import { AppLink, datasetLink, exploreLink, placeLink } from '../../../shared/url/app-links';
@@ -21,7 +22,6 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { KeyValue } from '../category-page';
-import { keyMapLegend } from './key-map-legend';
 
 /**
  * One of a category's small maps (UX wave 3, ADR-0079): a key value at the page's map level, its latest period (a
@@ -131,7 +131,7 @@ export class KeyMapCardComponent {
     );
   });
   protected readonly legend = computed(() =>
-    this.values().size > 0 ? keyMapLegend(this.scale(), this.format()) : null,
+    this.values().size > 0 ? compactLegend(this.scale(), this.format()) : null,
   );
   protected ink(color: string): string {
     return themedColor(color, this.theme());

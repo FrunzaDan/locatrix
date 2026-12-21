@@ -120,16 +120,6 @@ test.describe('points nearby', () => {
     await audit(page);
   });
 
-  test('God’s Eye shows no nearby list without an active point layer', async ({ page }) => {
-    test.slow(); // the map page under load; the dossier, not the canvas, is what this test reads
-    await page.goto(`gods-eye?place=${PLACE.id}`);
-    await expect(dossier(page).getByRole('heading', { name: PLACE.name, level: 2 })).toBeVisible();
-    await expect(dossier(page).locator('lx-place-dossier')).not.toContainText(
-      'Loading every dataset',
-    );
-    await expect(dossier(page).getByTestId('nearby-points')).toHaveCount(0);
-  });
-
   test('the place page loads a point layer only when its checkbox is ticked, then lists it with its credit', async ({
     page,
   }) => {

@@ -58,10 +58,11 @@ public class DerivedDatasetTests
         var ids = DatasetSpecs.Embedded.Of<RatioDatasetSpec>().Select(b => b.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
 
-        // Where staff work, births, deaths, stock and occupancy have no clear-cut better side (ADR-0015): no colour verdict.
+        // Where staff work, births, stock and occupancy have no clear-cut better side (ADR-0015): no colour verdict.
         foreach (var spec in new[] { DatasetSpecs.Embedded.Spec<RatioDatasetSpec>("ro-dwelling-stock-per-capita"), DatasetSpecs.Embedded.Spec<RatioDatasetSpec>("ro-vital-rates-uat"), DatasetSpecs.Embedded.Spec<RatioDatasetSpec>("ro-medical-staff-per-capita"), DatasetSpecs.Embedded.Spec<RatioDatasetSpec>("ro-census-housing-ratios") })
         {
-            Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction));
+            // Deaths are bad in themselves (ADR-0097): the one direction here.
+            Assert.All(spec.Ratios, r => Assert.Equal(r.Indicator.Id == "deaths_per_1000" ? IndicatorDirection.LowerIsBetter : null, r.Indicator.Direction));
             Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
         }
     }

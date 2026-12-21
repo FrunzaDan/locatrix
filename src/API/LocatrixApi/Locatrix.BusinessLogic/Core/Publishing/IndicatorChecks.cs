@@ -10,8 +10,10 @@ namespace Locatrix.BusinessLogic.Core.Publishing;
 public static class IndicatorChecks
 {
     /// <summary>
-    /// A direction compares a place with the national value, which only makes sense for values that do not grow with
-    /// the size of the place (ADR-0015): never for counts or totals. Then the concepts and the references.
+    /// A direction says which side is better: on rates, per-person values and shares either side; on a total only
+    /// <c>lower-is-better</c>, for a count of something bad (deaths, divorces, losses; ADR-0097): the web app then draws
+    /// more of it red but still says higher or lower, since a bigger place has more. A total where more is good needs no
+    /// direction: higher is green already. Then the concepts and the references.
     /// </summary>
     public static void Validate(DatasetDraft draft)
     {
@@ -23,10 +25,10 @@ public static class IndicatorChecks
                 throw new InvalidDataException($"{draft.Id}/{indicator.Id}: unknown direction '{indicator.Direction}'.");
             }
 
-            if (indicator.Aggregation != Aggregation.None)
+            if (indicator.Aggregation != Aggregation.None && indicator.Direction != IndicatorDirection.LowerIsBetter)
             {
                 throw new InvalidDataException(
-                    $"{draft.Id}/{indicator.Id}: a direction needs a rate, per-person value or share (aggregation 'none'), not '{indicator.Aggregation}'.");
+                    $"{draft.Id}/{indicator.Id}: '{indicator.Direction}' needs a rate, per-person value or share (aggregation 'none'), not '{indicator.Aggregation}'; a total takes only 'lower-is-better' (ADR-0097).");
             }
         }
 

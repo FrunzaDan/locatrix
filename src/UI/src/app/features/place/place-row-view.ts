@@ -17,7 +17,12 @@ import { meterFill } from '../../shared/analytics/place-motion';
 import { PlaceIndicatorRow } from './place-file';
 import { PlaceArtifact } from '../../interfaces/place';
 import { AncestorPlace, SectionDataset } from './place-sections';
-import { categoryLabel, isCategorical, isRanked } from '../../shared/indicators/indicator-traits';
+import {
+  categoryLabel,
+  isCategorical,
+  isRanked,
+  rankDirection,
+} from '../../shared/indicators/indicator-traits';
 import { bandRankWords, percentileWords } from '../../shared/analytics/distribution';
 import { rankOrder } from '../../shared/analytics/insights';
 import { compareLink, datasetLink, exploreLink, godsEyeLink } from '../../shared/url/app-links';
@@ -74,7 +79,7 @@ export function rowView(
 ): RowView {
   const latest = row.entry.latest;
   const { indicator, dataset } = row;
-  const direction = indicator.direction;
+  const direction = rankDirection(indicator);
   const flag = valueFlag(dataset, latest?.flag);
   const placeId = from?.id ?? ctx.entity()?.id;
   const placeLevel = from?.level ?? ctx.level();

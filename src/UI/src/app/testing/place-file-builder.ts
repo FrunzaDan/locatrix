@@ -2,6 +2,7 @@ import { DatasetInfo } from '../interfaces/catalog';
 import { GeoLevel } from '../interfaces/geography';
 import { ObservationRow, ObservationsArtifact } from '../interfaces/observations';
 import { PlaceArtifact, PlaceDataset, PlaceIndicator, PlaceLatest } from '../interfaces/place';
+import { rankDirection } from '../shared/indicators/indicator-traits';
 
 export interface PlaceFileSpec {
   readonly placeId: string;
@@ -88,7 +89,7 @@ function placeDataset(
         spec.peerIds.has(r[1]) &&
         !gapCodes.has(flagOf(r) ?? ''),
     );
-    const sign = indicator.direction === 'lower-is-better' ? -1 : 1;
+    const sign = rankDirection(indicator) === 'lower-is-better' ? -1 : 1;
     const peerValues = peers.map((r) => r[3]).sort((a, b) => sign * (b - a));
     const of = peerValues.length;
     const rank = gapCodes.has(flag ?? '')

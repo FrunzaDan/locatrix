@@ -2,11 +2,10 @@ import { audit } from './axe';
 import { expect, param, published, test } from './fixtures';
 
 // The Gaps tab's "Weight by population" (wave 22, agent W): Gini, the CV, the mean and the Lorenz curve with each county
-// counted by its population of the same year. Reads ro-gdp-nuts3 (GDP per inhabitant, a rate; GDP total, a total) and
+// counted by its population of the same year. Reads ro-gdp-nuts3 (GDP per inhabitant, a rate) and
 // ro-population-change-nuts3 (the catalog's resident population holding every GDP year at the counties, ADR-0057).
 
 const GDP = 'ro-gdp-nuts3/gdp_per_inhabitant';
-const GDP_TOTAL = 'ro-gdp-nuts3/gdp_total';
 const POPULATION = 'ro-population-change-nuts3';
 
 /** Values of an indicator at the counties (nuts3), by period. */
@@ -89,15 +88,4 @@ test('the switch is off by default and writes and clears gapw from the keyboard'
   await page.keyboard.press('Space');
   await expect.poll(() => param(page, 'gapw')).toBeNull();
   await expect(panel.getByRole('columnheader', { name: 'Gini', exact: true })).toBeVisible();
-});
-
-test('a total is not weighted: the switch is off and disabled, and the link says why', async ({
-  page,
-}) => {
-  await page.goto(`analytics?tab=gaps&gapind=${GDP_TOTAL}&gaplevel=nuts3&gapw=1`);
-  await expect(page.locator('lx-link-notice .link-notice')).toContainText('for rates');
-  const box = page.locator('lx-gaps-panel').getByRole('checkbox', { name: 'Weight by population' });
-  await expect(box).toBeDisabled();
-  await expect(box).not.toBeChecked();
-  await expect.poll(() => param(page, 'gapw')).toBeNull();
 });

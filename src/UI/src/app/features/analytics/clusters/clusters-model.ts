@@ -22,15 +22,16 @@ export interface ClusterClass {
 /**
  * The colours of the categories (ADR-0086, owner rule "colours say better or worse"): with a direction, clusters of
  * better values deep green and of worse values deep red, the outliers (a place unlike its neighbours) the lighter step
- * of the place's own side; without one, high green and low yellow (never red); sensitive indicators (ADR-0048) the
+ * of the place's own side; without one, high green and low yellow (never red); identity and civic data (ADR-0048) the
  * neutral violet ramp, darker for higher, never better or worse. Not significant is pale for all. Light colours: the
  * drawing code passes them through `themedColor`.
  */
 export function clusterClasses(options: {
   readonly direction?: IndicatorDirection;
-  readonly sensitive?: boolean;
+  /** Identity or civic data (`hasNeutralColours`). */
+  readonly neutral?: boolean;
 }): readonly ClusterClass[] {
-  if (options.sensitive) {
+  if (options.neutral) {
     const ramp = SEQUENTIAL_NEUTRAL;
     return [
       { category: 'high-high', color: ramp[6], sense: 'neutral' },

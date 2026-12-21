@@ -137,7 +137,7 @@ public sealed class RoAdaptTests : IDisposable
     }
 
     [Fact]
-    public void Every_parameter_has_a_modelled_median_per_scenario_with_its_band_and_no_direction()
+    public void Every_parameter_has_a_modelled_median_per_scenario_with_its_band_and_a_direction_only_on_heat_and_drought()
     {
         Assert.Equal(6, KindSpecs.RoAdapt.Count);
         Assert.Equal(6, KindSpecs.RoAdapt.Select(p => p.Slug).Distinct().Count());
@@ -150,7 +150,7 @@ public sealed class RoAdaptTests : IDisposable
                 Assert.Equal(IndicatorKind.Modelled, i.Kind);
                 Assert.True(i.Scenario is "RCP4.5" or "RCP8.5", i.Scenario);
                 Assert.Equal(Aggregation.None, i.Aggregation);
-                Assert.Null(i.Direction);
+                Assert.Equal(parameter.Slug is "hot-days" or "heat-waves" or "dry-spells" ? IndicatorDirection.LowerIsBetter : null, i.Direction); // ADR-0097
                 Assert.Empty(i.DerivedLevels);
             });
             var central = builder.Indicators.Where(i => i.Band is not null).ToList();
@@ -238,7 +238,8 @@ public sealed class RoAdaptTests : IDisposable
         Assert.Equal(6, output.Dataset.SourceUrls.Count);
         Assert.Equal("2023-09-18", output.Dataset.SourceUpdatedAt);
         Assert.Equal(Categories.Climate, output.Dataset.Category);
-        Assert.Equal(RoAdaptClimateBuilder.CommonNotes, output.Dataset.Notes);
+        Assert.Equal(builder.Notes, output.Dataset.Notes);
+        Assert.Equal(RoAdaptClimateBuilder.CommonNotes, output.Dataset.Notes.Take(RoAdaptClimateBuilder.CommonNotes.Count));
         Assert.Contains(issues.Issues, i => i.Code == "roadapt.not_a_place" && i.Message.Contains("179141", StringComparison.Ordinal));
         Assert.Contains(issues.Issues, i => i.Code == "roadapt.uat_from_county" && i.Context == "RO_179132");
         Assert.DoesNotContain(issues.Issues, i => i.Severity == Domain.Build.IssueSeverity.Warning);

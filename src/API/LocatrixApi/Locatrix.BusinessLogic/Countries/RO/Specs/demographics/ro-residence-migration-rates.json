@@ -77,6 +77,7 @@
         "ro": "la 1.000 de locuitori"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "departures with a change of residence ÷ population by domicile on 1 January × 1,000",
         "ro": "plecări cu reședința ÷ populația după domiciliu la 1 ianuarie × 1.000"

@@ -5,6 +5,7 @@ import { rankAt, rankMap } from './insights';
 import { ObservationIndex } from './observation-index';
 import { moverWord, MoverWord } from './dashboard-movers';
 import { ColorTheme, aboveArm, ratingColor } from '../../core/theme/palette';
+import { ReferenceSense } from '../colour/color-scale';
 
 /**
  * Ranks over the years (Compare, wave 17, agent R): where each compared place stood among the places of its level in
@@ -122,8 +123,18 @@ export function rankMovers(
   return { movers: movers.sort((a, b) => b.places - a.places), skipped };
 }
 
-/** The colour of a move: better green and worse red only with a direction; else green above, yellow below. */
-export function moverColor(word: MoverWord, theme: ColorTheme = 'light'): string {
+/**
+ * The colour of a move: better green and worse red only with a direction; else green above, yellow below. For a total of
+ * something bad (`burden`, ADR-0097) moving up towards the highest is red and moving down green.
+ */
+export function moverColor(
+  word: MoverWord,
+  theme: ColorTheme = 'light',
+  sense: ReferenceSense = 'above',
+): string {
+  if (sense === 'burden' && (word === 'up' || word === 'down')) {
+    return ratingColor(word === 'up' ? -0.6 : 0.6, theme);
+  }
   switch (word) {
     case 'better':
       return ratingColor(0.6, theme);

@@ -23,7 +23,7 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
 - Tiers (ADR-0072): `./build-test.sh` runs `@smoke` (every route, shell keys, search, `/ro/`, axe on three pages)
   plus affected specs: code changed since `--base` → importers → pages → specs; data changed since the last passing
   run → specs naming the id or pages reading the file. `--full` runs all. `node e2e/affected.mjs --explain` says why.
-- Accessibility: `a11y-axe.spec.ts` (WCAG 2.0–2.2 A/AA on every page) and `dark-mode.spec.ts`;
+- Accessibility: `a11y-axe.spec.ts` (WCAG 2.0–2.2 A/AA on every page; Data operations in `checks.spec.ts`) and `dark-mode.spec.ts`;
   `@axe-core/playwright` is MPL-2.0, dev-only, owner-approved.
 - Performance: `performance.spec.ts` against the budget (bytes +15 %, times ×2); after an intended change
   `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`.

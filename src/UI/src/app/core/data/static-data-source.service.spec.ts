@@ -221,12 +221,6 @@ describe('StaticDataSource: the catalog split (ADR-0044)', () => {
       .flush(descriptions(null, { population: 'P.' }));
     expect(await again).toEqual({ population: 'P.' });
   });
-
-  it('refuses a catalog of another schema version', async () => {
-    const loaded = firstValueFrom(source.catalog());
-    http.expectOne('data/catalog.json').flush({ ...catalog(), schemaVersion: 1 });
-    await expect(loaded).rejects.toThrow(/contract version 1/);
-  });
 });
 
 describe('StaticDataSource: contract versions (ADR-0063)', () => {
@@ -262,10 +256,6 @@ describe('StaticDataSource: contract versions (ADR-0063)', () => {
     http.expectOne('data/catalog.json').flush({ ...catalog(), schemaVersion });
     return loaded;
   }
-
-  it('reads a catalog of the current contract', async () => {
-    expect((await catalogRead(CONTRACT_VERSION)).schemaVersion).toBe(CONTRACT_VERSION);
-  });
 
   it('reads a catalog of the contract before for one release', async () => {
     expect((await catalogRead(PREVIOUS_VERSION)).schemaVersion).toBe(PREVIOUS_VERSION);

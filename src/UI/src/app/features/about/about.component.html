@@ -496,9 +496,11 @@
         >
       </h2>
       <p i18n="Introduces the indicators with a direction (ADR-0015)@@about.page.directions">
-        These indicators have a direction: a cited reference says whether a higher or a lower value
-        is better, so their maps say better or worse. Every other indicator is coloured higher or
-        lower.
+        These indicators have a direction: a cited reference, or what is counted being bad in itself
+        (deaths, losses, unemployment), says which side is better. Maps of rates say better or
+        worse. Maps of totals say higher or lower, because a bigger place has more of everything,
+        and draw more of a bad thing in red and less of it in green. Every other indicator is
+        coloured higher or lower.
       </p>
       @if (directed().length > 0) {
         <details>

@@ -17,11 +17,13 @@ public static class MfNotes
 
     private const string NoDirection = "No direction: more firms, turnover or profit is neither better nor worse here.";
 
+    private const string Directions = "Lower is better for debts, losses and firms reporting a loss; more firms, turnover or profit is neither better nor worse here.";
+
     public static readonly IReadOnlyList<string> Statements =
     [
         Seat, Today, Types, Files, Money,
         "Each year has the lines of that year's statement layouts: the patrimony of autonomous state companies and the public patrimony are not in every year's files.",
-        Private, NoDirection,
+        Private, Directions,
     ];
 
     public static readonly IReadOnlyList<string> Sections =

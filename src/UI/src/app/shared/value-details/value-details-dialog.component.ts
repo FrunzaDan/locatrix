@@ -22,7 +22,7 @@ import { valueOf } from '../../core/stores/resource-value';
 import { percentileWords } from '../analytics/distribution';
 import { flagTitle, valueFlag } from '../analytics/flags';
 import { rankOrder } from '../analytics/insights';
-import { categoryLabel, isRanked, traitNotes } from '../indicators/indicator-traits';
+import { categoryLabel, isRanked, traitNotes, rankDirection } from '../indicators/indicator-traits';
 import { ItemsListComponent } from '../items/items-list.component';
 import { itemParts, ItemsSelection, placeAndInside, selectItems } from '../items/items-select';
 import { IconComponent } from '../ui/icon/icon.component';
@@ -132,7 +132,7 @@ export class ValueDetailsDialogComponent {
     if (!o || !p || !r || !p.parentId) {
       return null;
     }
-    const direction = o.indicator.direction;
+    const direction = rankDirection(o.indicator);
     return {
       rank: formatRank(r.rank, r.of, rankOrder(direction)),
       percentile: percentileWords(

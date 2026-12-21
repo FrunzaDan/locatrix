@@ -79,11 +79,13 @@ internal static class PlaceDatasetEntries
             foreach (var atLevel in rows.GroupBy(r => levelOf[values.Place(r)], StringComparer.Ordinal))
             {
                 var measured = atLevel.Where(r => !isGap[values.Flag(r)]).ToList();
-                var table = new RankTable(measured.Select(values.Value), indicator.Direction);
+                // A total's ranks stay highest first (ADR-0097): the web app's rankDirection.
+                var direction = indicator.Aggregation == Aggregation.Sum ? null : indicator.Direction;
+                var table = new RankTable(measured.Select(values.Value), direction);
                 var bandTables = measured
                     .Where(r => bands.IndexOf(values.Place(r)) > 0)
                     .GroupBy(r => bands.IndexOf(values.Place(r)))
-                    .ToDictionary(g => g.Key, g => new RankTable(g.Select(values.Value), indicator.Direction));
+                    .ToDictionary(g => g.Key, g => new RankTable(g.Select(values.Value), direction));
                 // Sensitive and categorical indicators (ADR-0048) and band edges (ADR-0041) get no rank, percentile or
                 // band rank; codes no average.
                 var ranked = PlaceRankPolicy.IsRanked(indicator, dataset.Indicators);

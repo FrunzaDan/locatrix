@@ -6,8 +6,8 @@ import { RowView } from './place-dataset.component';
 import { ChildGroup, SectionView, StandOutView } from './place-page.views';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import { lowerFirst } from '../../core/i18n/text';
-import { verdictClass, verdictIcon } from '../../shared/colour/color-scale';
-import { isRanked } from '../../shared/indicators/indicator-traits';
+import { verdictClass, verdictIcon, comparisonSense } from '../../shared/colour/color-scale';
+import { isRanked, rankDirection } from '../../shared/indicators/indicator-traits';
 import { percentileWords } from '../../shared/analytics/distribution';
 import { PlaceIndicatorRow, standOuts } from './place-file';
 import { ChildPlace } from './place-children-table.component';
@@ -97,9 +97,9 @@ export function standOutViews(
 ): StandOutView[] {
   const byRow = new Map(views.map((v) => [v.row, v] as const));
   return standOuts(rows.filter((r) => isRanked(r.indicator))).map((s) => {
-    const direction = s.row.indicator.direction;
+    const direction = rankDirection(s.row.indicator);
     const verdict = s.side === 'top' ? 'better' : 'worse';
-    const sense = direction ? 'better' : 'above';
+    const sense = comparisonSense(s.row.indicator);
     return {
       view: byRow.get(s.row)!,
       text:

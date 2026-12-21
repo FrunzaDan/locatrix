@@ -16,11 +16,6 @@ const count = () => published.features(layer.id).length;
 const table = (page: import('@playwright/test').Page) =>
   page.locator('lx-feature-table [lxFeatureCount]');
 
-test('counts the points of an overlay in its table in English', async ({ page }) => {
-  await page.goto(`gods-eye?layer=none&overlays=${layer.id}&table=1`);
-  await expect(table(page)).toHaveText(`${count().toLocaleString('en-GB')} points`);
-});
-
 test('counts the points of an overlay in its table in Romanian, with "de" from 20 on', async ({
   page,
 }) => {

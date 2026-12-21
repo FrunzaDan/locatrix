@@ -7,6 +7,7 @@ import { rankOrder } from '../../../shared/analytics/insights';
 import { RankPoint } from '../../../shared/analytics/rank-history';
 import { LineSeries } from '../../../shared/charts/line-chart/line-chart.component';
 import { RankSeries } from '../../../shared/charts/rank-chart/rank-chart.component';
+import { rankDirection } from '../../../shared/indicators/indicator-traits';
 
 /** What the notes under a compared table (and its CSV) are made of. */
 export interface CompareCsvNotes {
@@ -57,7 +58,7 @@ export function exportRanksCsv(
       return [point?.rank ?? null, point?.of ?? null, point?.value ?? null];
     }),
   ]);
-  const meaning = rankOrder(o.indicator.direction);
+  const meaning = rankOrder(rankDirection(o.indicator));
   downloadCsv(
     `${slug(o.indicator.id)}-ranks.csv`,
     [

@@ -259,14 +259,15 @@ public class DatasetSpecLoaderTests
     }
 
     [Fact]
-    public void Reads_sensitivity_and_money_basis_and_refuses_a_sensitive_indicator_with_a_direction()
+    public void Reads_sensitivity_and_money_basis_and_checks_the_direction_beside_it()
     {
-        // ADR-0048 and ADR-0046: absent publishes nothing; a sensitive indicator has no better side.
+        // ADR-0048 and ADR-0046: absent publishes nothing; identity and civic data have no better side, justice has one (ADR-0098).
         var plain = Load((TempoPath, Tempo)).Of<TempoLocalitySpec>().Single().Indicators.Single().Definition;
         Assert.Equal((null, null), (plain.Sensitivity, plain.MoneyBasis));
         var tempo = Load((TempoPath, Edit(Tempo, o =>
         {
             o["indicators"]![0]!["sensitivity"] = "justice";
+            o["indicators"]![0]!["direction"] = "lower-is-better";
             o["indicators"]![0]!["moneyBasis"] = "paid";
         }))).Of<TempoLocalitySpec>().Single().Indicators.Single().Definition;
         Assert.Equal((IndicatorSensitivity.Justice, IndicatorMoneyBasis.Paid), (tempo.Sensitivity, tempo.MoneyBasis));
@@ -274,12 +275,14 @@ public class DatasetSpecLoaderTests
         Assert.Equal(IndicatorSensitivity.Civic, ratio.Sensitivity);
 
         Assert.Equal(
-            $"Dataset spec {TempoPath}: indicator dwellings_completed: a sensitive indicator has no 'direction' (ADR-0048).",
+            $"Dataset spec {TempoPath}: indicator dwellings_completed: identity and civic data have no 'direction' (ADR-0048).",
             Problem(TempoPath, Edit(Tempo, o =>
             {
                 o["indicators"]![0]!["sensitivity"] = "identity";
                 o["indicators"]![0]!["direction"] = "higher-is-better";
             })));
+        Assert.Contains("a justice indicator needs its 'direction' (ADR-0098)",
+            Problem(TempoPath, Edit(Tempo, o => o["indicators"]![0]!["sensitivity"] = "justice")), StringComparison.Ordinal);
         Assert.Contains("unknown sensitivity 'secret'; known: civic, identity, justice",
             Problem(RatioPath, Edit(Ratio, o => o["ratios"]![0]!["sensitivity"] = "secret")), StringComparison.Ordinal);
         Assert.Contains("unknown moneyBasis 'spent'; known: allocated, contracted, executed, paid",

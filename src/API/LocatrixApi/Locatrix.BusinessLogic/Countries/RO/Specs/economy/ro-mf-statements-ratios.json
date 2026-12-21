@@ -109,6 +109,7 @@
         "ro": "%"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "firms reporting a net loss ÷ filing firms × 100",
         "ro": "firme care raportează pierdere netă ÷ firme raportoare × 100"

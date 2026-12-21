@@ -1,4 +1,5 @@
-import { IndicatorDefinition } from '../../interfaces/catalog';
+import { UntranslatedUnit, untranslatedUnit } from '../../core/data/catalog-text';
+import { IndicatorDefinition, IndicatorDirection } from '../../interfaces/catalog';
 
 /**
  * What an indicator's catalog fields allow (ADR-0048 sensitive data and category values, ADR-0046 money basis,
@@ -10,7 +11,7 @@ export type TraitsOf = Pick<
   'direction' | 'sensitivity' | 'categories' | 'partOf' | 'band' | 'moneyBasis'
 >;
 
-/** Identity, civic or justice data: neutral colours, no ranks, movers, KPIs or stand-outs, a fixed note. */
+/** Identity, civic or justice data: no ranks, movers, KPIs or stand-outs, a fixed note. Colours: {@link hasNeutralColours}. */
 export function isSensitive(indicator: TraitsOf | null | undefined): boolean {
   return indicator?.sensitivity !== undefined;
 }
@@ -25,9 +26,42 @@ export function isRanked(indicator: TraitsOf | null | undefined): boolean {
   return !!indicator && !isSensitive(indicator) && !isCategorical(indicator);
 }
 
-/** Whether colours may say better or worse: a direction on an indicator that is not sensitive. */
+/**
+ * An indicator of a rate or share: its unit a percentage or "per …" (per inhabitant, per 1,000 inhabitants, per km²).
+ * Read from the published unit (`untranslatedUnit`): a translated one ("lei pe locuitor") says "per" in other words.
+ */
+export function isRate(indicator: Pick<IndicatorDefinition, 'unit'> & UntranslatedUnit): boolean {
+  return /%|\bper\b|\//i.test(untranslatedUnit(indicator));
+}
+
+/** Whether colours may say better or worse: a direction, never on identity or civic data (ADR-0048, ADR-0098). */
 export function hasBetterSide(indicator: TraitsOf | null | undefined): boolean {
-  return !!indicator?.direction && !isSensitive(indicator);
+  return !!indicator?.direction && (!isSensitive(indicator) || indicator.sensitivity === 'justice');
+}
+
+/** Sensitive data without a better side: drawn in the neutral violet. Crime and justice have one (ADR-0098). */
+export function hasNeutralColours(indicator: TraitsOf | null | undefined): boolean {
+  return isSensitive(indicator) && !hasBetterSide(indicator);
+}
+
+/**
+ * The direction ranks follow (ADR-0097): an indicator's direction, except on a total. A total grows with the size of the
+ * place, so its ranks stay "5th highest" and never say best or worst, even when its colours are red for more divorces.
+ */
+export function rankDirection(
+  indicator: Partial<Pick<IndicatorDefinition, 'direction' | 'aggregation'>> | null | undefined,
+): IndicatorDirection | undefined {
+  return indicator?.aggregation === 'sum' ? undefined : indicator?.direction;
+}
+
+/** Both directions of an indicator that may say better or worse: for its colours, and for its ranks ({@link rankDirection}). */
+export function sidesOf(indicator: IndicatorDefinition | null | undefined): {
+  readonly direction?: IndicatorDirection;
+  readonly ranksBy?: IndicatorDirection;
+} {
+  return hasBetterSide(indicator)
+    ? { direction: indicator?.direction, ranksBy: rankDirection(indicator) }
+    : {};
 }
 
 /** The label of a categorical value's code; null when the indicator is not categorical or the code is unknown. */

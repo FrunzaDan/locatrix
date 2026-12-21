@@ -34,7 +34,8 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "direction": "lower-is-better"
     },
     {
       "matrix": "SOM101E",
@@ -50,7 +51,8 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "direction": "lower-is-better"
     },
     {
       "matrix": "SOM101E",
@@ -66,7 +68,8 @@
       },
       "unit": "persons",
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "direction": "lower-is-better"
     }
   ],
   "notes": [

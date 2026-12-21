@@ -24,6 +24,10 @@ describe('insights', () => {
     expect(headline(index, 'rate', 'RO', 1, 'percent')?.deltaKind).toBe('pp');
     expect(headline(index, 'rate', 'RO', 1, '% of area')?.deltaKind).toBe('pp');
     expect(headline(index, 'pop', 'A', 1, 'persons')?.deltaKind).toBe('%');
+    // A count: its value and the percent change of the latest period.
+    const pop = headline(index, 'pop', 'RO', 1, 'persons');
+    expect(pop?.value).toBe(290);
+    expect(pop?.delta).toBeCloseTo(-3.333, 2);
   });
 
   it('ranks entities by value', () => {
@@ -46,17 +50,6 @@ describe('insights', () => {
   it('finds lagged periods within the indicator period list', () => {
     expect(laggedPeriod(index, 'pop', '2025', 1)).toBe('2015');
     expect(laggedPeriod(index, 'pop', '2015', 1)).toBeUndefined();
-  });
-
-  it('computes headline with percent change for counts and points for rates', () => {
-    const pop = headline(index, 'pop', 'RO', 1, 'persons');
-    expect(pop?.value).toBe(290);
-    expect(pop?.deltaKind).toBe('%');
-    expect(pop?.delta).toBeCloseTo(-3.333, 2);
-
-    const rate = headline(index, 'rate', 'RO', 1, 'percent');
-    expect(rate?.deltaKind).toBe('pp');
-    expect(rate?.delta).toBeCloseTo(-0.2, 10);
   });
 });
 

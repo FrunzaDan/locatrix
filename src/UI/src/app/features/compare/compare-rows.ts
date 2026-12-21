@@ -13,6 +13,7 @@ import {
   isCategorical,
   isRanked,
   traitNotes,
+  rankDirection,
 } from '../../shared/indicators/indicator-traits';
 
 /**
@@ -108,7 +109,7 @@ function cellOf(dataset: DatasetInfo, indicator: IndicatorDefinition, latest: Pl
       : formatValue(latest.value, indicator.unit, indicator.decimals),
     period: formatPeriod(latest.period),
     flag: valueFlag(dataset, latest.flag),
-    rank: ranked ? formatRank(latest.rank, latest.of, rankOrder(indicator.direction)) : null,
+    rank: ranked ? formatRank(latest.rank, latest.of, rankOrder(rankDirection(indicator))) : null,
   };
 }
 

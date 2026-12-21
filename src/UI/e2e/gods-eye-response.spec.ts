@@ -183,6 +183,7 @@ test('changing a layer of a scene leaves it at once', async ({ page }) => {
     gone('[data-testid=scene-banner]'),
   );
   report('scene-overlay-off', timing);
+  await expect.poll(() => param(page, 'scene')).toBeNull();
 });
 
 test('opening a scene answers at once', async ({ page }) => {

@@ -70,7 +70,11 @@ describe('placeProfile', () => {
   it('ranks the lowest value first when lower is better', () => {
     const rate = testDataset({
       id: 'pop',
-      indicators: population.indicators.map((i) => ({ ...i, direction: 'lower-is-better' })),
+      indicators: population.indicators.map((i) => ({
+        ...i,
+        aggregation: 'none',
+        direction: 'lower-is-better',
+      })),
     });
     const [group] = placeProfile({
       placeId: 'A1',

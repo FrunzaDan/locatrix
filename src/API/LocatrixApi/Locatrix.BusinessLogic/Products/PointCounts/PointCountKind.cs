@@ -63,7 +63,7 @@ public sealed partial class PointCountKind : SpecKind<PointCountSpecFile, PointC
                 filters.Add(new PointCountFilter(f.Property, f.EqualTo, f.OneOf, f.AtLeast, f.AtMost));
             }
 
-            var definition = check.Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, null) with
+            var definition = check.Indicator(i.Id, i.Name, i.Description, i.Unit, Aggregation.Sum, 0, null, i.Direction) with
             {
                 Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario),
                 Scenario = i.Scenario,
@@ -168,7 +168,8 @@ public sealed record PointCountIndicatorSpecFile(
     int? FromYear = null,
     int? ToYear = null,
     string? Kind = null,
-    string? Scenario = null);
+    string? Scenario = null,
+    string? Direction = null);
 
 /// <summary>
 /// One condition on a feature property: exactly one of <see cref="EqualTo"/> (<c>equals</c>), <see cref="OneOf"/>

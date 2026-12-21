@@ -45,6 +45,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (all causes) ÷ resident population × 100,000",
         "ro": "decese (toate cauzele) ÷ populația rezidentă × 100.000"
@@ -80,6 +81,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (infectious and parasitic diseases) ÷ resident population × 100,000",
         "ro": "decese (bolile infecțioase și parazitare) ÷ populația rezidentă × 100.000"
@@ -115,6 +117,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (neoplasms) ÷ resident population × 100,000",
         "ro": "decese (tumori) ÷ populația rezidentă × 100.000"
@@ -150,6 +153,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (endocrine, nutritional and metabolic diseases) ÷ resident population × 100,000",
         "ro": "decese (bolile endocrine, de nutriție și metabolism) ÷ populația rezidentă × 100.000"
@@ -185,6 +189,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (mental and behavioural disorders) ÷ resident population × 100,000",
         "ro": "decese (tulburările mintale și de comportament) ÷ populația rezidentă × 100.000"
@@ -220,6 +225,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (diseases of the nervous system) ÷ resident population × 100,000",
         "ro": "decese (bolile sistemului nervos) ÷ populația rezidentă × 100.000"
@@ -255,6 +261,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (diseases of the circulatory system) ÷ resident population × 100,000",
         "ro": "decese (bolile aparatului circulator) ÷ populația rezidentă × 100.000"
@@ -290,6 +297,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (diseases of the respiratory system) ÷ resident population × 100,000",
         "ro": "decese (bolile aparatului respirator) ÷ populația rezidentă × 100.000"
@@ -325,6 +333,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (diseases of the digestive system) ÷ resident population × 100,000",
         "ro": "decese (bolile aparatului digestiv) ÷ populația rezidentă × 100.000"
@@ -360,6 +369,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (diseases of the genitourinary system) ÷ resident population × 100,000",
         "ro": "decese (bolile aparatului genito-urinar) ÷ populația rezidentă × 100.000"
@@ -395,6 +405,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (complications of pregnancy, childbirth and the puerperium) ÷ resident population × 100,000",
         "ro": "decese (complicațiile sarcinii, nașterii și lăuziei) ÷ populația rezidentă × 100.000"
@@ -430,6 +441,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (conditions of the perinatal period) ÷ resident population × 100,000",
         "ro": "decese (afecțiunile perioadei perinatale) ÷ populația rezidentă × 100.000"
@@ -465,6 +477,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (congenital malformations) ÷ resident population × 100,000",
         "ro": "decese (malformațiile congenitale) ÷ populația rezidentă × 100.000"
@@ -500,6 +513,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (external causes of injury and poisoning) ÷ resident population × 100,000",
         "ro": "decese (traumatismele și otrăvirile (cauze externe)) ÷ populația rezidentă × 100.000"
@@ -535,6 +549,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths (other causes) ÷ resident population × 100,000",
         "ro": "decese (alte cauze) ÷ populația rezidentă × 100.000"

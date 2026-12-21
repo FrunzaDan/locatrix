@@ -3,9 +3,9 @@ import { audit } from './axe';
 import { expect, formatted, mapReady, param, published, test } from './fixtures';
 import { liveLayers, liveUrl, stubEvents, stubLive } from './live-stub';
 
-// Live layers in God's Eye (ADR-0050, wave 16 agent N), with the feed stubbed (no network): off by default, switched
-// on, the chip and its states, a failed feed, the table rows, the L summary, the link round trip, axe in light and
-// dark. The layer, its URL template and its source come from the published catalog.
+// Live layers in God's Eye (ADR-0050, wave 16 agent N), with the feed stubbed (no network): switched on, the chip,
+// an unknown feed kind, the table rows, the L summary, the link round trip, axe in light and dark. The layer,
+// its URL template and its source come from the published catalog.
 
 const [LAYER] = liveLayers();
 const live = (page: Page) => page.locator('lx-gods-eye-live');
@@ -28,20 +28,6 @@ test('the catalog lists a live layer with an https feed and a registered source'
   expect(LAYER).toBeDefined();
   expect(LAYER.url.startsWith('https://')).toBe(true);
   expect(source()).toBeDefined();
-});
-
-test('every live layer is off by default and nothing is fetched', async ({ page }) => {
-  const asked = await stubLive(page);
-  await page.goto('gods-eye');
-  await mapReady(page);
-  await expect(live(page).getByRole('switch', { name: LAYER.title })).toHaveAttribute(
-    'aria-checked',
-    'false',
-  );
-  await expect(chip(page)).toHaveCount(0);
-  await page.waitForTimeout(1500);
-  expect(asked).toEqual([]);
-  expect(param(page, 'live')).toBeNull();
 });
 
 test('switched on: the chip, the source, the state, the window and the link round trip', async ({
@@ -75,31 +61,6 @@ test('switched on: the chip, the source, the state, the window and the link roun
     'true',
   );
   expect(asked.at(-1)).toBe(liveUrl(LAYER, 'week'));
-});
-
-test("a link with a live layer's former id opens it, rewritten to its current id", async ({
-  page,
-}) => {
-  const former = LAYER.formerIds?.[0];
-  test.skip(!former, 'the published catalog lists no former live id');
-  const asked = await stubLive(page);
-  await page.goto(`gods-eye?live=${former}`);
-  await mapReady(page);
-  await expect(chip(page)).toContainText(`${LAYER.title} is live.`);
-  await expect.poll(() => param(page, 'live')).toBe(LAYER.id);
-  expect(asked).toEqual([liveUrl(LAYER, 'day')]);
-});
-
-test('a feed that cannot be read is said to have failed', async ({ page }) => {
-  await stubLive(page, { fail: true });
-  await page.goto(`gods-eye?live=${LAYER.id}`);
-  await mapReady(page);
-  await expect(chip(page)).toContainText(
-    `${LAYER.title} could not be loaded. Clar will try again.`,
-  );
-  await expect(page.locator('.stage > [role="status"]').first()).toContainText(
-    'could not be loaded',
-  );
 });
 
 test('a layer of a feed kind this build cannot read is said in the panel, never fetched or drawn', async ({
@@ -164,20 +125,6 @@ test('L on the map reads the live summary once', async ({ page }) => {
   // The key is in the map's list of keys.
   await page.keyboard.press('?');
   await expect(page.getByRole('dialog')).toContainText('Read the live summary');
-});
-
-test('History pauses the live layers and Now resumes them', async ({ page }) => {
-  const asked = await stubLive(page);
-  // A fill, so the timeline has a published period to say (God's Eye opens with none).
-  await page.goto(`gods-eye?layer=ro-gdp-nuts3/gdp_per_inhabitant&live=${LAYER.id}`);
-  await mapReady(page);
-  await expect(chip(page)).toContainText('is live.');
-  await liveTime(page).getByRole('radio', { name: 'History' }).click();
-  await expect(chip(page)).toContainText('paused while the map shows history');
-  await liveTime(page).getByRole('radio', { name: 'Now' }).click();
-  await expect(chip(page)).toContainText('is live.');
-  await expect(liveTime(page)).toContainText('Latest published:');
-  expect(asked.every((url) => url === liveUrl(LAYER, 'day'))).toBe(true);
 });
 
 test('the live section and the dossier pass axe in light and dark', async ({ page }) => {

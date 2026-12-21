@@ -101,3 +101,5 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0094](0094-artifact-contract-v5.md) | Artifact contract v5: smaller files, the same values | Accepted |
 | [0095](0095-colour-and-design-standard-held-by-tests.md) | One colour standard and one design scale, held by tests | Accepted |
 | [0096](0096-what-links-found-leaves-out-and-vote-choice.md) | What Links found leaves out, and who voted for whom; presidential candidates are named | Accepted |
+| [0097](0097-more-of-a-bad-thing-is-never-green.md) | More of a bad thing (deaths, divorces, losses) is never green, totals included | Accepted |
+| [0098](0098-crime-and-justice-are-coloured-better-or-worse.md) | Crime and justice are coloured better or worse, still not ranked | Accepted |

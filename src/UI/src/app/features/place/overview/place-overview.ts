@@ -1,9 +1,12 @@
 import { IconName } from '../../../core/config/icons.constants';
-import { UntranslatedUnit, untranslatedUnit } from '../../../core/data/catalog-text';
 import { isModelled } from '../../../core/data/indicator-kind';
-import { IndicatorDefinition } from '../../../interfaces/catalog';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
-import { isRanked, offeredInPickers } from '../../../shared/indicators/indicator-traits';
+import {
+  isRanked,
+  isRate,
+  offeredInPickers,
+  rankDirection,
+} from '../../../shared/indicators/indicator-traits';
 import { CompositionView, RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
 
@@ -55,7 +58,7 @@ export function overviewScore(view: RowView, latestYear: number): number | null 
   if (indicator.concept?.startsWith('population')) {
     score += 8;
   }
-  if (indicator.direction) {
+  if (rankDirection(indicator)) {
     score += 4;
   }
   if (isRate(indicator)) {
@@ -69,14 +72,6 @@ export function overviewScore(view: RowView, latestYear: number): number | null 
     score += 1;
   }
   return score;
-}
-
-/**
- * An indicator of a rate or share: its unit a percentage or "per …" (per inhabitant, per 1,000 inhabitants, per km²).
- * Read from the published unit (`untranslatedUnit`): a translated one ("lei pe locuitor") says "per" in other words.
- */
-export function isRate(indicator: Pick<IndicatorDefinition, 'unit'> & UntranslatedUnit): boolean {
-  return /%|\bper\b|\//i.test(untranslatedUnit(indicator));
 }
 
 /**

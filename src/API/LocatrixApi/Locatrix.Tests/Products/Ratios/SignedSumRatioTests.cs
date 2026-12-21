@@ -264,7 +264,7 @@ public class SignedSumRatioTests
     }
 
     [Fact]
-    public void The_wave_13_derived_specs_have_no_direction_a_formula_and_both_periods_in_their_notes()
+    public void The_wave_13_derived_specs_have_a_formula_and_both_periods_in_their_notes()
     {
         string[] ids =
         [
@@ -273,7 +273,8 @@ public class SignedSumRatioTests
         ];
         foreach (var spec in ids.Select(DatasetSpecs.Embedded.Spec<RatioDatasetSpec>))
         {
-            Assert.All(spec.Ratios, r => Assert.Null(r.Indicator.Direction)); // owner question 4: no directions
+            // Owner question 4: no directions; since ADR-0097 people away from home count as bad in themselves.
+            Assert.All(spec.Ratios, r => Assert.Equal(r.Indicator.Id == "absent_population_share" ? IndicatorDirection.LowerIsBetter : null, r.Indicator.Direction));
             Assert.All(spec.Ratios, r => Assert.False(string.IsNullOrWhiteSpace(r.Indicator.Formula)));
             Assert.NotEmpty(spec.Notes!);
         }

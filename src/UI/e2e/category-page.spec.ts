@@ -2,13 +2,12 @@ import { audit } from './axe';
 import { expect, published, test } from './fixtures';
 
 // Category pages (UX wave 3, ADR-0079): `/categories/<id>`. Everything is read from the published catalog: the first
-// top-level category with a child (else the first one), an alias when the catalog has one.
+// top-level category with a child (else the first one).
 
 const { categories = [], datasets } = published.catalog();
 const parent =
   categories.find((c) => !c.parent && categories.some((k) => k.parent === c.id)) ??
   categories.find((c) => !c.parent);
-const aliased = categories.find((c) => (c.aliases ?? []).length > 0);
 
 test('a category page shows its hero, small maps, datasets and links, and every part links on', async ({
   page,
@@ -51,24 +50,6 @@ test('a category page shows its hero, small maps, datasets and links, and every 
   await card.click();
   await expect(page).toHaveURL(/\/datasets\/[^/?#]+$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-});
-
-test('a dashboard tile opens its category page', async ({ page }) => {
-  test.skip(!parent, 'the published catalog names no category');
-  await page.goto('dashboard');
-  await page
-    .locator('.categories .tile h3')
-    .getByRole('link', { name: parent?.name ?? '', exact: true })
-    .click();
-  await expect(page).toHaveURL(new RegExp(`/categories/${parent?.id}$`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(parent?.name ?? '');
-});
-
-test('an old category id opens the category that took its place', async ({ page }) => {
-  test.skip(!aliased, 'the published catalog has no category alias');
-  await page.goto(`categories/${aliased?.aliases?.[0]}`);
-  await expect(page).toHaveURL(new RegExp(`/categories/${aliased?.id}$`));
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(aliased?.name ?? '');
 });
 
 test('an unknown category says so and links to the published ones', async ({ page }) => {

@@ -73,6 +73,7 @@
         "ro": "la 1.000 de locuitori"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "deaths ÷ population by domicile on 1 January × 1,000",
         "ro": "decedați ÷ populația după domiciliu la 1 ianuarie × 1.000"

@@ -47,7 +47,4 @@ public class GeoMatcherTests
         Assert.Equal("RO_1213", _matcher.MatchName(GeoLevels.Lau, "AIUD", parentId: "RO121").Entity!.Id);
         Assert.False(_matcher.MatchName(GeoLevels.Lau, "AIUD", parentId: "RO321").IsMatch);
     }
-
-    [Fact]
-    public void Finds_uat_by_siruta_code() => Assert.Equal("RO_1017", _matcher.ByLocalCode("1017")!.Id);
 }

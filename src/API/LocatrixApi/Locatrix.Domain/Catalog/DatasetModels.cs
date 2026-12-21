@@ -78,9 +78,9 @@ public sealed record ObservationFlag(
 /// </param>
 /// <param name="Scenario">The scenario of a modelled indicator ("RCP4.5"); null for observed indicators.</param>
 /// <param name="Sensitivity">
-/// <see cref="IndicatorSensitivity"/> (ADR-0048): identity, civic or justice data. A sensitive indicator has no
-/// <see cref="Direction"/>, is coloured in a neutral ramp, is never ranked and is left out of movers, KPIs and
-/// stand-outs; the web app shows its fixed note. Null for every other indicator.
+/// <see cref="IndicatorSensitivity"/> (ADR-0048): identity, civic or justice data. A sensitive indicator is never
+/// ranked and is left out of movers, KPIs and stand-outs; the web app shows its fixed note. Identity and civic data have
+/// no <see cref="Direction"/> and neutral colours; justice data always has one (ADR-0098). Null for every other indicator.
 /// </param>
 /// <param name="Categories">
 /// Makes the indicator categorical (ADR-0048): its observations hold the integer <see cref="ValueCategory.Code"/> of

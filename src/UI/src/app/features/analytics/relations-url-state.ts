@@ -47,19 +47,6 @@ export interface RelationsUrlState {
   readonly controls: boolean;
 }
 
-export const RELATIONS_KEYS = [
-  'rmode',
-  'rlevel',
-  'rind',
-  'rcat',
-  'rgrade',
-  'rsort',
-  'ry',
-  'rx',
-  'rwithin',
-  'rctl',
-] as const satisfies readonly (keyof RelationsQuery)[];
-
 function list(text: string | undefined): string[] {
   return [
     ...new Set(

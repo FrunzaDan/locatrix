@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { splitCoverageGaps } from '../../shared/analytics/coverage-gaps';
 import { rankMap, rankValues } from '../../shared/analytics/insights';
-import { isRanked } from '../../shared/indicators/indicator-traits';
+import { isRanked, rankDirection } from '../../shared/indicators/indicator-traits';
 import { valueOf } from '../../core/stores/resource-value';
 import {
   GeoValueDetails,
@@ -26,7 +26,9 @@ export class ExploreRankings {
     }
     // Coverage gaps ("none mapped", ADR-0027) get no rank; sensitive and categorical values none at all (ADR-0048).
     const rankById = isRanked(option.indicator)
-      ? rankMap(rankValues(this.values.measured().measured, option.indicator.direction))
+      ? rankMap(
+          rankValues(this.values.measured().measured, rankDirection(this.values.scaleIndicator())),
+        )
       : new Map<string, number>();
     const fine = this.selection.isFine();
     return this.selection.places().map((c) => ({
@@ -78,7 +80,7 @@ export class ExploreRankings {
       this.selection.selectedPeriod(),
     ).measured;
     const rankById = isRanked(option.indicator)
-      ? rankMap(rankValues(measured, option.indicator.direction))
+      ? rankMap(rankValues(measured, rankDirection(this.values.scaleIndicator())))
       : new Map<string, number>();
     return uats.map((u) => ({
       id: u.id,

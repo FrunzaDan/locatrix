@@ -82,6 +82,11 @@ test.describe('deputies per county', () => {
     const links = rows.locator('th a');
     await expect(links.first()).toHaveAttribute('href', expected[0].url);
     await expect(links.first()).toHaveAttribute('href', /^https:\/\/www\.cdep\.ro\//);
+    // Keyboard: Tab goes from one member's link to the next.
+    await links.first().focus();
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(1)).toBeFocused();
     await expect(card).toContainText('not a measure of quality');
     // No control sorts or ranks the members.
     await expect(card.locator('[aria-sort], th button')).toHaveCount(0);
@@ -100,27 +105,6 @@ test.describe('deputies per county', () => {
     await expect(source).toContainText('pages read on');
     await expect(source).toContainText(file.readOn.slice(0, 4));
 
-    // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
-    await audit(page, page.locator('lx-place-representation'));
-  });
-
-  test('keyboard: Tab reaches the members’ links and Enter opens the earlier legislatures', async ({
-    page,
-  }) => {
-    await page.goto(`places/${county().id}?tab=around`);
-    const card = page.locator('lx-place-representation [data-testid="place-representation"]');
-    const first = card.locator('tbody th a').first();
-    await first.focus();
-    await expect(first).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(card.locator('tbody th a').nth(1)).toBeFocused();
-
-    const earlier = card.getByTestId('chamber-deputies').locator('details.earlier');
-    await expect(earlier).not.toHaveAttribute('open', '');
-    await earlier.locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(earlier).toHaveAttribute('open', '');
-    await expect(earlier.locator('h4').first()).toBeVisible();
     // The whole place page is audited by place-page.spec.ts (light); dark-mode.spec.ts audits each kind of part in dark.
     await audit(page, page.locator('lx-place-representation'));
   });

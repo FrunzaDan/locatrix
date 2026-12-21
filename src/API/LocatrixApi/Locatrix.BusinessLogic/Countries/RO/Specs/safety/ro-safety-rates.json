@@ -45,6 +45,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "road accidents with injuries ÷ resident population × 100,000",
         "ro": "accidentele rutiere cu victime ÷ populația rezidentă × 100.000"
@@ -80,6 +81,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "emergency interventions ÷ resident population × 100,000",
         "ro": "intervențiile de urgență ÷ populația rezidentă × 100.000"
@@ -115,6 +117,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "fire interventions ÷ resident population × 100,000",
         "ro": "intervențiile pentru incendii ÷ populația rezidentă × 100.000"
@@ -150,6 +153,7 @@
         "ro": "la 100.000 de rezidenți"
       },
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "smurd interventions ÷ resident population × 100,000",
         "ro": "intervențiile smurd ÷ populația rezidentă × 100.000"

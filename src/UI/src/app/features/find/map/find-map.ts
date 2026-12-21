@@ -34,16 +34,3 @@ export function matchScale(noData: string): ColorScale {
     unranked: true,
   };
 }
-
-/** A byte count as megabytes with one decimal ("7.3 MB") in the page's locale; empty when unknown. */
-export function megabytes(bytes: number | null, locale: string): string {
-  if (bytes === null || !Number.isFinite(bytes) || bytes <= 0) {
-    return '';
-  }
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 1,
-  }).format(bytes / 1_000_000);
-}

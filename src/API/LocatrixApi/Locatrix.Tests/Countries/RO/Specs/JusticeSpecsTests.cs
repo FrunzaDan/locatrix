@@ -9,7 +9,7 @@ namespace Locatrix.Tests.Countries.RO.Specs;
 
 /// <summary>
 /// Justice per county (wave 15 K, ADR-0048): INS TEMPO JUS109A/JUS107B, JUS104C/JUS107A, TFT0522 and Eurostat
-/// crim_gen_reg, one dataset per stage, every indicator sensitive (justice), none with a direction.
+/// crim_gen_reg, one dataset per stage, every indicator sensitive (justice) and lower-is-better (ADR-0098).
 /// </summary>
 public sealed class JusticeSpecsTests
 {
@@ -19,7 +19,7 @@ public sealed class JusticeSpecsTests
     ];
 
     [Fact]
-    public void Every_justice_indicator_is_sensitive_without_a_direction_in_the_safety_category()
+    public void Every_justice_indicator_is_sensitive_and_lower_is_better_in_the_safety_category()
     {
         var specs = DatasetSpecs.Embedded;
         var indicators = specs.Of<TempoCountySpec>().Where(s => Ids.Contains(s.DatasetId)).SelectMany(s => s.Indicators.Select(i => (s.Category, i.Definition)))
@@ -31,7 +31,7 @@ public sealed class JusticeSpecsTests
         {
             Assert.Equal(Categories.Safety, i.Category);
             Assert.Equal(IndicatorSensitivity.Justice, i.Definition.Sensitivity);
-            Assert.Null(i.Definition.Direction);
+            Assert.Equal(IndicatorDirection.LowerIsBetter, i.Definition.Direction);
             // Rates are never added up the levels; counts only where INS or Eurostat give no total.
             Assert.Equal(i.Definition.Unit.Contains("100,000", StringComparison.Ordinal) ? Aggregation.None : Aggregation.Sum, i.Definition.Aggregation);
         });
@@ -68,7 +68,7 @@ public sealed class JusticeSpecsTests
               "indicators": [{
                 "code": "ICCS0502", "id": "offences_theft", "name": { "en": "Thefts", "ro": "Furturi" },
                 "description": { "en": "Thefts.", "ro": "Furturi." }, "unit": { "en": "offences", "ro": "infracțiuni" },
-                "aggregation": "sum", "decimals": 0, "sensitivity": "justice",
+                "aggregation": "sum", "decimals": 0, "sensitivity": "justice", "direction": "lower-is-better",
                 "seriesBreaks": [{ "year": 2015, "code": "definition_changed", "label": { "en": "break", "ro": "întrerupere" } }]
               }],
               "notes": [{ "en": "A note.", "ro": "O notă." }]

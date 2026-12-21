@@ -42,7 +42,7 @@ import {
 import { PeriodPlayerComponent } from '../../../shared/ui/period-player/period-player.component';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
-import { traitFormat } from '../../../shared/indicators/indicator-traits';
+import { traitFormat, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { BasemapService } from '../../../shared/map/basemap.service';
 import {
@@ -54,7 +54,8 @@ import { exploreLink, godsEyeLink, placeLink } from '../../../shared/url/app-lin
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { compactLegend, neighbourhoodBox, sameBox } from './place-overview-map';
+import { compactLegend } from '../../../shared/colour/compact-legend';
+import { neighbourhoodBox, sameBox } from './place-overview-map';
 import { heldFrame, periodShown, prefetchPeriod } from './place-overview-time';
 import { SamePageMorphDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 
@@ -247,6 +248,8 @@ export class PlaceOverviewMapComponent {
     return ref ? this.catalog.indicatorOption(ref) : undefined;
   });
   /** The indicator, when its dataset has values at the place's level. */
+  /** What the map's ranks follow: none for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => rankDirection(this.option()?.indicator));
   protected readonly option = computed(() => {
     const option = this.asked();
     const level = this.level();

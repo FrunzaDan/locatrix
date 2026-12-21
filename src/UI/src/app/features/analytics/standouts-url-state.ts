@@ -24,14 +24,6 @@ export interface StandoutsUrlState {
   readonly place: string | null;
 }
 
-export const STANDOUTS_KEYS = [
-  'soind',
-  'solevel',
-  'soperiod',
-  'sodir',
-  'soplace',
-] as const satisfies readonly (keyof StandoutsQuery)[];
-
 export function parseStandouts(query: StandoutsQuery): StandoutsUrlState {
   return {
     indicator: query.soind || null,

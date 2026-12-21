@@ -20,6 +20,11 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-21, last: bad things red when high (ADR-0097), crime and justice too (ADR-0098): 158 indicators given a direction.
+.NET 2974, web 386 files / 2724 tests, lint, format, schema, i18n strict. Published data compared with the version before:
+only `direction`, the ranks of rates that got one, and two regional averages by 0.0001 (rounding). Seen in a browser:
+Explore, light and dark, 2D correlation. e2e: 307 + 27 passed, 3 failed the same on the code before (Known issues).
+
 2026-12-21, later: vote choice, education level and the links rules (ADR-0096). .NET 2968, web 386 files / 2720 tests, lint,
 format, schema, i18n strict; all 187 vote links recomputed by a separate script, 0 differences. **No e2e, no browser.**
 
@@ -31,6 +36,8 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
 
 ## Known issues
 
+- e2e, failing before ADR-0097 too: the Dashboard freshness table is wider than a 390 px screen (`layout-overflow`), the map
+  embed makes 47 requests, budget 46 (`performance`), a fragment link focuses but does not scroll to its target (`shell-nav`).
 - Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 76 of the 300 county links outside the vote pairings involve one (small groups marking
   cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups

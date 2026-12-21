@@ -278,7 +278,7 @@ export class GodsEyeValues {
   // ── Colours and formats ──
   /** Classes from measured values only; coverage gaps are drawn hatched with their own legend entry (ADR-0027). */
   /** The indicator's direction, and how the view's values pick their colour reference (`ViewedValues.aggregation`). */
-  private readonly scaleIndicator = computed(() => {
+  readonly scaleIndicator = computed(() => {
     const indicator = this.choice.option()?.indicator;
     return indicator
       ? {

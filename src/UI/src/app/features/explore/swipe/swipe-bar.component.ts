@@ -1,5 +1,5 @@
 import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,6 +12,7 @@ import { ExploreValues } from '../explore-values.service';
 import { ExploreWords } from '../explore-words.service';
 import { ExploreSwipe } from './explore-swipe.service';
 import { SwipeChoice } from './swipe-state';
+import { rankDirection } from '../../../shared/indicators/indicator-traits';
 
 /**
  * Under the swipe map (ADR-0080): what the left side compares (two periods or two indicators), its period or
@@ -39,6 +40,8 @@ export class SwipeBarComponent {
   protected readonly selection = inject(ExploreSelection);
   protected readonly values = inject(ExploreValues);
   protected readonly words = inject(ExploreWords);
+  /** What the map's ranks follow: none for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => rankDirection(this.values.scaleIndicator()));
 
   protected setMode(kind: SwipeChoice['kind']): void {
     this.swipe.setMode(kind);

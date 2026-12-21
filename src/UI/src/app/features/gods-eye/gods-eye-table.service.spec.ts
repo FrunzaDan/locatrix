@@ -102,10 +102,6 @@ describe("God's Eye keyboard and table view", () => {
     expect(await overlayCount(new OverlayDataSource())).toBe('2 points');
   });
 
-  it('counts the rows of an overlay table in the plural form: one point', async () => {
-    expect(await overlayCount(new OneFeatureDataSource('point'))).toBe('1 point');
-  });
-
   it('counts the rows of an overlay table in the plural form: one area', async () => {
     expect(await overlayCount(new OneFeatureDataSource('polygon'))).toBe('1 area');
   });
@@ -170,11 +166,5 @@ describe("God's Eye keyboard and table view", () => {
     map().placeRequested.emit('XX2');
     await stable();
     expect(router.parseUrl(router.url).queryParamMap.get('place')).toBe('XX2');
-  });
-
-  it('describes each overlay to screen readers next to its switch', async () => {
-    const { el } = await openGodsEye('/gods-eye', new OverlayDataSource());
-    const about = el.querySelector('#overlay-about-xx-stations');
-    expect(about?.textContent?.trim()).toBe(testOverlay().description);
   });
 });

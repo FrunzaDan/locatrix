@@ -47,6 +47,7 @@ import { ImageExportComponent } from '../../../shared/export/image-export/image-
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import {
   hasBetterSide,
+  hasNeutralColours,
   isSensitive,
   traitNotes,
 } from '../../../shared/indicators/indicator-traits';
@@ -295,7 +296,7 @@ export class ClustersPanelComponent {
   protected readonly classes = computed(() =>
     clusterClasses({
       direction: hasBetterSide(this.indicator()) ? this.indicator()?.direction : undefined,
-      sensitive: this.sensitive(),
+      neutral: hasNeutralColours(this.indicator()),
     }),
   );
   private readonly names = computed(

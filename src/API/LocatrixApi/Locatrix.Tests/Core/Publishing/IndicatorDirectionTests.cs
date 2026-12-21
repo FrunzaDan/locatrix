@@ -20,10 +20,17 @@ public class IndicatorDirectionTests
     }
 
     [Fact]
-    public void Rejects_a_direction_on_a_count_because_it_would_compare_a_place_with_the_national_total()
+    public void Rejects_higher_is_better_on_a_total_because_a_bigger_place_has_more()
     {
         var count = new IndicatorDefinition("count", "Count", "", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.HigherIsBetter);
         Assert.Throws<InvalidDataException>(() => IndicatorChecks.Validate(Draft(count)));
+    }
+
+    [Fact]
+    public void Accepts_lower_is_better_on_a_total_of_something_bad()
+    {
+        var deaths = new IndicatorDefinition("deaths", "Deaths", "", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
+        IndicatorChecks.Validate(Draft(deaths));
     }
 
     [Fact]

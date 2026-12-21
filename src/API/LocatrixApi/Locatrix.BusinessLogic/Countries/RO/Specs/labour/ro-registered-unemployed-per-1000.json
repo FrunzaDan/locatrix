@@ -41,14 +41,15 @@
         "ro": "Șomeri înregistrați la 1.000 de rezidenți"
       },
       "description": {
-        "en": "Registered unemployed at the end of the month (ANOFM) per 1,000 residents. No direction: the denominator is all residents, so a cited reference cannot say which side is better.",
-        "ro": "Șomerii înregistrați la sfârșitul lunii (ANOFM) la 1.000 de rezidenți. Fără sens de evaluare: numitorul este toată populația rezidentă, deci nicio referință citată nu spune ce valori sunt mai bune."
+        "en": "Registered unemployed at the end of the month (ANOFM) per 1,000 residents. Lower is better. The denominator is all residents, so this is not the unemployment rate.",
+        "ro": "Șomerii înregistrați la sfârșitul lunii (ANOFM) la 1.000 de rezidenți. Mai puțin este mai bine. Numitorul este toată populația rezidentă, deci aceasta nu este rata șomajului."
       },
       "unit": {
         "en": "per 1,000 residents",
         "ro": "la 1.000 de rezidenți"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "registered unemployed at month end ÷ resident population × 1,000",
         "ro": "șomeri înregistrați la sfârșitul lunii ÷ populația rezidentă × 1.000"

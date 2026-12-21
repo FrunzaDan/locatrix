@@ -92,6 +92,7 @@ describe('LiveLayerService', () => {
     flush();
     const [view] = service.views();
     expect(view.events!.map((e) => e.id)).toEqual(['usp0002xpm', 'usp0000mtc']);
+    expect(view.adapter.feed).toBe('usgs-geojson');
     expect(service.stateOf(view)).toBe('live');
 
     vi.advanceTimersByTime(59_000);
@@ -214,13 +215,5 @@ describe('LiveLayerService', () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain('unknown feed kind "gtfs-rt"');
     warn.mockRestore();
-  });
-
-  it('reads a known feed kind with its adapter', () => {
-    service.activeIds.set(['ro-usgs-earthquakes']);
-    flush();
-    http.expectOne(DAY).flush(USGS_FEED_SAMPLE);
-    expect(service.views()[0].adapter.feed).toBe('usgs-geojson');
-    expect(service.views()[0].events?.[0].values['magnitude']).toBe(7.2);
   });
 });

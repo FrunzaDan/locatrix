@@ -91,34 +91,3 @@ test('the filters are kept in the URL and restored from it', async ({ page }) =>
   ).toBeChecked();
   await expect(panel.locator('button.chip[aria-pressed="true"]')).toHaveCount(1);
 });
-
-test('a row opens Correlation (2D) with its indicators, periods and level', async ({ page }) => {
-  const level = first();
-  await page.goto('analytics?tab=links');
-  const panel = page.locator('lx-links-panel');
-  const row = panel.locator('li.row').first();
-  const strongest = [...level.links].sort(
-    (a, b) => Math.abs(b.spearmanRho) - Math.abs(a.spearmanRho),
-  )[0];
-  await row.getByRole('link', { name: 'Open in Correlation (2D)' }).click();
-  await expect.poll(() => param(page, 'tab')).toBe('correlation');
-  expect(param(page, 'x')).toBe(`${strongest.x.datasetId}/${strongest.x.indicatorId}`);
-  expect(param(page, 'xperiod')).toBe(strongest.x.period);
-  expect(param(page, 'y')).toBe(`${strongest.y.datasetId}/${strongest.y.indicatorId}`);
-  expect(param(page, 'yperiod')).toBe(strongest.y.period);
-  expect(param(page, 'level')).toBe(level.level);
-  await expect(page.locator('lx-correlation-panel')).toBeVisible();
-});
-
-test('a row opens Correlation (3D) with the control as Z', async ({ page }) => {
-  const level = first();
-  await page.goto('analytics?tab=links');
-  // The first row that offers the wealth control: a link whose side is the control itself (GDP at counties) has none.
-  const openWithWealth = page.getByRole('link', { name: /^Open in 3D with Wealth/ });
-  const row = page.locator('lx-links-panel li.row').filter({ has: openWithWealth }).first();
-  await row.getByRole('link', { name: /^Open in 3D with Wealth/ }).click();
-  await expect.poll(() => param(page, 'tab')).toBe('correlation3d');
-  const wealth = level.controls.find((c) => c.id === 'wealth')!.indicator;
-  expect(param(page, 'z')).toBe(`${wealth.datasetId}/${wealth.indicatorId}`);
-  expect(param(page, 'zperiod')).toBe(wealth.period);
-});

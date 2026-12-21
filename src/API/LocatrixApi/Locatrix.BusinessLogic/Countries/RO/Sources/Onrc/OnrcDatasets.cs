@@ -53,6 +53,10 @@ public static class OnrcDatasets
     public const string DirectionNote =
         "Counts of a register, neither better nor worse: no direction, ranked by size. Only counts per place are published; no firm's name, code, CUI or address.";
 
+    /// <summary>Said with the firms by state instead of <see cref="DirectionNote"/>.</summary>
+    public const string StatesNote =
+        "Counts of a register, ranked by size; more firms removed, insolvent, in dissolution or inactive is drawn red (lower is better), the other counts are neither better nor worse. Only counts per place are published; no firm's name, code, CUI or address.";
+
     public const string RegisterNote =
         "Each registration code is counted once (rows that repeat a code are counted at the first one's seat). A firm that changed county got a new code: it is counted as registered in both years.";
 
@@ -103,11 +107,15 @@ public static class OnrcDatasets
         [
             Count("onrc_firms_registered", "Firms in the trade register, every state (ONRC)",
                 "Every firm the trade register lists, whatever its state (removed firms too), at its seat. County and national values include firms whose seat names no UAT."),
-            .. States.Select(s => Count(s.Id, s.Name, $"Firms {s.What} on the register's date, at their seat; one state per firm by the precedence in the notes.") with { PartOf = "onrc_firms_registered" }),
+            .. States.Select(s => Count(s.Id, s.Name, $"Firms {s.What} on the register's date, at their seat; one state per firm by the precedence in the notes.") with
+            {
+                PartOf = "onrc_firms_registered",
+                Direction = s.Id is "onrc_firms_operating" or "onrc_firms_other_state" ? null : IndicatorDirection.LowerIsBetter,
+            }),
             .. Enumerable.Range(0, 4).Select(g => Count($"onrc_operating_{GroupIds[g]}", $"Firms in operation (ONRC): {GroupNames[g]}",
                 $"Firms in operation on the register's date that are {GroupWhat[g]}, at their seat.") with { PartOf = "onrc_firms_operating" }),
         ],
-        [OnrcStates.PrecedenceNote, SeatNote, RegisterNote, OnrcForms.GroupNote, PlacementNote, DirectionNote],
+        [OnrcStates.PrecedenceNote, SeatNote, RegisterNote, OnrcForms.GroupNote, PlacementNote, StatesNote],
         (counts, reduction) =>
         {
             var period = reduction.LastYear.ToString(CultureInfo.InvariantCulture);

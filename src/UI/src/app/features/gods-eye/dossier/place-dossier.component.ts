@@ -32,6 +32,7 @@ import {
   Verdict,
   verdictIcon,
   verdictOf,
+  saysHigherLower,
 } from '../../../shared/colour/color-scale';
 import { IconName } from '../../../core/config/icons.constants';
 import { lowerFirst } from '../../../core/i18n/text';
@@ -44,6 +45,7 @@ import {
   isRanked,
   partsOf,
   traitNotes,
+  rankDirection,
 } from '../../../shared/indicators/indicator-traits';
 import { CompositionBarComponent } from '../../../shared/ui/composition-bar/composition-bar.component';
 import { ValueDetailsButtonComponent } from '../../../shared/value-details/value-details-button.component';
@@ -280,7 +282,7 @@ export class PlaceDossierComponent {
     const verdict = verdictOf(row.value, reference.value, reference.direction);
     const format = (v: number) => formatValue(v, row.indicator.unit, row.indicator.decimals);
     const text = lowerFirst(comparisonText(verdict, reference));
-    const above = reference.sense === 'above';
+    const above = saysHigherLower(reference.sense);
     return {
       verdict,
       word: above && verdict !== 'same' ? (verdict === 'better' ? 'higher' : 'lower') : verdict,
@@ -312,7 +314,7 @@ export class PlaceDossierComponent {
   protected rankLabel(row: ProfileRow): string {
     return row.rank === null
       ? $localize`:A value without a rank among its peers (e.g. a coverage gap)@@places.placeDossier.notRanked:not ranked`
-      : formatRank(row.rank, row.of, rankOrder(row.indicator.direction));
+      : formatRank(row.rank, row.of, rankOrder(rankDirection(row.indicator)));
   }
 
   /** "Show Population on the map": the map button's accessible name. */
@@ -360,7 +362,7 @@ export class PlaceDossierComponent {
         r.flag?.described ? r.flag.label : null,
         r.rank,
         isRanked(r.indicator) ? r.of : null,
-        isRanked(r.indicator) ? rankOrder(r.indicator.direction) : null,
+        isRanked(r.indicator) ? rankOrder(rankDirection(r.indicator)) : null,
         r.countryValue,
         r.countryFlag?.code ?? null,
         this.comparison(r)?.reference.label ?? null,

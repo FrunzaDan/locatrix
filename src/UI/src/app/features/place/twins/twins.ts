@@ -92,11 +92,11 @@ export function defaultTwinIndicator(
 
 /**
  * The colours of the lines, the place first: one categorical slot per place (the colour follows the place, never a
- * value); for a sensitive indicator (ADR-0048) only the neutral violet, the place darker than its twins, so no line
+ * value); for identity and civic data (ADR-0048) only the neutral violet, the place darker than its twins, so no line
  * reads as better or worse. Light-theme colours: the chart draws them in the theme shown.
  */
-export function twinColors(count: number, sensitive: boolean): string[] {
-  if (sensitive) {
+export function twinColors(count: number, neutral: boolean): string[] {
+  if (neutral) {
     const ramp = SEQUENTIAL_NEUTRAL;
     return Array.from({ length: count }, (_, i) =>
       i === 0 ? ramp[ramp.length - 1] : ramp[ramp.length - 3],

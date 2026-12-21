@@ -24,6 +24,7 @@
   "indicators": [
     {
       "id": "earthquakes",
+      "direction": "lower-is-better",
       "name": {
         "en": "Earthquakes recorded (magnitude 2.5 and above)",
         "ro": "Cutremure înregistrate (magnitudine de cel puțin 2,5)"
@@ -43,6 +44,7 @@
     },
     {
       "id": "earthquakes_m4",
+      "direction": "lower-is-better",
       "name": {
         "en": "Earthquakes recorded (magnitude 4 and above)",
         "ro": "Cutremure înregistrate (magnitudine de cel puțin 4)"

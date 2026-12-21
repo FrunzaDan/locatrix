@@ -42,18 +42,6 @@ export interface GapsUrlState {
   readonly theme: string | null;
 }
 
-export const GAPS_KEYS = [
-  'gapind',
-  'gaplevel',
-  'gapmeasure',
-  'gapperiod',
-  'gapcatch',
-  'gapfrom',
-  'gapchange',
-  'gapw',
-  'gtheme',
-] as const satisfies readonly (keyof GapsQuery)[];
-
 export function parseGaps(query: GapsQuery): GapsUrlState {
   return {
     indicator: query.gapind || null,

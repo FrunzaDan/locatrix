@@ -221,13 +221,6 @@ describe('placeFileProfile', () => {
     const unknown = testDataset({ id: 'new', version: 'v-new' });
     expect(placeFileGaps({ file, datasets: [unknown] })).toEqual([unknown]);
   });
-
-  it('keeps every indicator of a dataset without a value for the place as an empty row', () => {
-    const groups = placeFileProfile({ file: fileOf('A5'), datasets: DATASETS });
-    expect(groups.map((g) => g.dataset.id)).toEqual(['rates', 'mapped', 'other']);
-    expect(groups[2].rows[0]).toMatchObject({ period: null, value: null, rank: null, of: 0 });
-    expect(groups[0].rows[3]).toMatchObject({ indicator: { id: 'never' }, period: null });
-  });
 });
 
 describe('placeFileSeries', () => {

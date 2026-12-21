@@ -46,7 +46,7 @@
     "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
     "direction": {
       "enum": ["higher-is-better", "lower-is-better"],
-      "description": "Only for rates, per-person values and shares with a cited better side (ADR-0015); absent otherwise."
+      "description": "Which side is better (ADR-0015, ADR-0097). lower-is-better: whatever is itself bad (deaths, losses, unemployment), rates and totals alike. higher-is-better: rates, per-person values and shares only. Absent: neither side is better."
     },
     "indicatorKind": {
       "enum": ["observed", "modelled"],
@@ -54,7 +54,7 @@
     },
     "sensitivity": {
       "enum": ["identity", "civic", "justice"],
-      "description": "Sensitive data (ADR-0048): neutral colours, no ranks, movers or stand-outs, a fixed note. Refused together with a direction."
+      "description": "Sensitive data (ADR-0048): no ranks, movers or stand-outs, a fixed note. Identity and civic: neutral colours, a direction is refused. Justice: a direction is required (ADR-0098)."
     },
     "moneyBasis": {
       "enum": ["allocated", "contracted", "paid", "executed"],
@@ -737,6 +737,7 @@
             "required": ["id", "name", "description", "unit", "counted"],
             "properties": {
               "id": { "$ref": "#/$defs/code" },
+              "direction": { "$ref": "#/$defs/direction" },
               "name": { "$ref": "#/$defs/text" },
               "description": { "$ref": "#/$defs/text", "description": "Names every filter value, unless the notes do. Says what was recorded or detected, never what happened." },
               "unit": { "$ref": "#/$defs/text" },
@@ -893,6 +894,7 @@
               "id": { "$ref": "#/$defs/code" },
               "name": { "$ref": "#/$defs/text" },
               "description": { "$ref": "#/$defs/text" },
+              "direction": { "$ref": "#/$defs/direction" },
               "sensitivity": { "$ref": "#/$defs/sensitivity" },
               "partOf": { "$ref": "#/$defs/code", "description": "The indicator this one is a part of (a group of a total)." }
             }
@@ -950,6 +952,7 @@
         "definition": { "type": "string", "minLength": 1, "description": "What the parameter is, the start of every indicator description." },
         "unit": { "type": "string", "minLength": 1 },
         "decimals": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "direction": { "$ref": "#/$defs/direction" },
         "low": {
           "type": "object",
           "additionalProperties": false,

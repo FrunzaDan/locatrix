@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { localiseCatalog } from '../../core/data/catalog-text';
+import { testCatalog, testDataset } from '../../testing/fake-data-source';
 import {
   bandNote,
   compositionSegments,
@@ -11,13 +13,16 @@ import {
   traitNotes,
   categoryLabel,
   hasBetterSide,
+  hasNeutralColours,
   isCategorical,
   isRanked,
+  isRate,
   isSensitive,
   justiceCaution,
   moneyBasisNote,
   programmeMoneyCaution,
   partsOf,
+  rankDirection,
   sensitivityNote,
 } from './indicator-traits';
 
@@ -43,7 +48,13 @@ describe('indicator traits (ADR-0048)', () => {
     expect(isRanked(party)).toBe(false);
     expect(isRanked(undefined)).toBe(false);
     expect(hasBetterSide({ direction: 'lower-is-better' })).toBe(true);
-    expect(hasBetterSide({ direction: 'lower-is-better', sensitivity: 'justice' })).toBe(false);
+    // Crime and justice have a better side (ADR-0098); identity and civic data never, whatever the catalog says.
+    expect(hasBetterSide({ direction: 'lower-is-better', sensitivity: 'justice' })).toBe(true);
+    expect(hasBetterSide({ direction: 'lower-is-better', sensitivity: 'civic' })).toBe(false);
+    expect(hasNeutralColours({ direction: 'lower-is-better', sensitivity: 'justice' })).toBe(false);
+    expect(hasNeutralColours({ sensitivity: 'justice' })).toBe(true);
+    expect(hasNeutralColours({ sensitivity: 'identity' })).toBe(true);
+    expect(hasNeutralColours({ direction: 'lower-is-better' })).toBe(false);
     expect(hasBetterSide({})).toBe(false);
   });
 
@@ -164,5 +175,31 @@ describe('indicator traits (ADR-0048)', () => {
     expect(segments.map((s) => s.share)).toEqual([30, 15, null, 5]);
     expect(compositionSegments([{ id: 'a', label: 'A', value: 5 }], null)[0].share).toBeNull();
     expect(compositionSegments([{ id: 'a', label: 'A', value: 0 }], 10)[0].width).toBe(0);
+  });
+
+  it('ranks a rate by its better side and a total always from the highest (ADR-0097)', () => {
+    expect(rankDirection({ direction: 'lower-is-better', aggregation: 'none' })).toBe(
+      'lower-is-better',
+    );
+    expect(rankDirection({ direction: 'lower-is-better', aggregation: 'sum' })).toBeUndefined();
+    expect(rankDirection(undefined)).toBeUndefined();
+  });
+
+  it('knows a rate or share by its unit', () => {
+    expect(isRate({ unit: '%' })).toBe(true);
+    expect(isRate({ unit: 'lei per inhabitant' })).toBe(true);
+    expect(isRate({ unit: 'per 1,000 inhabitants' })).toBe(true);
+    expect(isRate({ unit: 'persons/km²' })).toBe(true);
+    expect(isRate({ unit: 'persons' })).toBe(false);
+  });
+
+  it('knows a rate by its published unit in a translated catalog, so both languages pick alike', () => {
+    const income = { ...testDataset().indicators[0], unit: 'lei per inhabitant' };
+    const ro = localiseCatalog(testCatalog([testDataset({ indicators: [income] })]), {
+      'lei per inhabitant': 'lei pe locuitor',
+    });
+    const translated = ro.datasets[0].indicators[0];
+    expect(translated.unit).toBe('lei pe locuitor');
+    expect(isRate(translated)).toBe(true);
   });
 });

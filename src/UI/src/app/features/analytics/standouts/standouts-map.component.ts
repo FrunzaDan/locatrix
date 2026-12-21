@@ -133,6 +133,8 @@ export class StandoutsMapComponent {
   readonly rows = input.required<readonly StandoutRowData[]>();
   /** The indicator's direction when it has a better side; undefined: above and below only. */
   readonly direction = input<IndicatorDirection | undefined>(undefined);
+  /** What the ranks are worded by (`rankDirection`): absent for a total. */
+  readonly ranksBy = input<IndicatorDirection | undefined>(undefined);
   /** The selected place (`soplace`): outlined and framed on the map; null: none. */
   readonly selectedId = input<string | null>(null);
   /** A place picked on the map. */
@@ -216,10 +218,10 @@ export class StandoutsMapComponent {
         return [NO_VALUE];
       }
       const side = standoutSideText(standoutClassOf(r.z, classes)?.sense ?? 'neutral');
-      const direction = this.direction();
+      const ranksBy = this.ranksBy();
       return [
         `${side} (z ${signedZ(r.z)})`,
-        rankTooltip(r.rank, r.expectedRank, direction),
+        rankTooltip(r.rank, r.expectedRank, ranksBy),
         format(r.value),
       ];
     };

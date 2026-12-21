@@ -35,7 +35,8 @@
       },
       "aggregation": "sum",
       "decimals": 0,
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "matrix": "JUS107B",
@@ -54,13 +55,14 @@
       },
       "aggregation": "none",
       "decimals": 0,
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     }
   ],
   "notes": [
     {
-      "en": "Counts recorded by the police and the courts measure their activity, not how much crime there is: an offence nobody reports, or that the police do not solve, is not counted. Neither better nor worse.",
-      "ro": "Numărătorile înregistrate de poliție și de instanțe măsoară activitatea lor, nu câtă infracționalitate există: o infracțiune pe care nu o raportează nimeni sau pe care poliția nu o soluționează nu este numărată. Nici mai bine, nici mai rău."
+      "en": "Counts recorded by the police and the courts measure their activity, not how much crime there is: an offence nobody reports, or that the police do not solve, is not counted. Fewer is coloured better all the same.",
+      "ro": "Numărătorile înregistrate de poliție și de instanțe măsoară activitatea lor, nu câtă infracționalitate există: o infracțiune pe care nu o raportează nimeni sau pe care poliția nu o soluționează nu este numărată. Mai puține sunt totuși colorate ca mai bine."
     },
     {
       "en": "Where the police count an offence: at the unit that solved the case or, for offences passed to prosecutors, the unit that received the complaint; a police unit usually works within the administrative unit where it sits (INS). So a county's count is not the offences committed by its residents.",

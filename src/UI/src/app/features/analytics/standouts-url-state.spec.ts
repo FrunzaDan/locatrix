@@ -1,10 +1,6 @@
-import { parseStandouts, standoutsParams, STANDOUTS_KEYS } from './standouts-url-state';
+import { parseStandouts, standoutsParams } from './standouts-url-state';
 
 describe('Stand-outs URL state', () => {
-  it('keeps every key, soplace included', () => {
-    expect([...STANDOUTS_KEYS]).toEqual(['soind', 'solevel', 'soperiod', 'sodir', 'soplace']);
-  });
-
   it('round-trips the selected place with the other keys', () => {
     const query = {
       soind: 'xx-doctors/doctors',

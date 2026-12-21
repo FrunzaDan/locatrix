@@ -18,12 +18,13 @@ import { valueOf } from '../../../core/stores/resource-value';
 import { NO_DATA, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { GeoLevel } from '../../../interfaces/geography';
+import { byteSizeText } from '../../../shared/map/overlay-size';
 import { SmallMapComponent } from '../../../shared/map/small-multiples/small-map.component';
 import { AppLink, placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { mapValues, MATCH_COLOR, matchScale, megabytes, OTHER_COLOR } from './find-map';
+import { mapValues, MATCH_COLOR, matchScale, OTHER_COLOR } from './find-map';
 
 /**
  * The map of a search's results (UX wave 7, ADR-0080): the level's boundaries drawn by `lx-small-map` (SVG, no second
@@ -75,7 +76,7 @@ export class FindMapComponent {
     stream: ({ params }) => this.fileSize(params),
   });
   protected readonly showLabel = computed(() => {
-    const size = megabytes(valueOf(this.size) ?? null, formatLocale());
+    const size = byteSizeText(valueOf(this.size), formatLocale());
     return size
       ? $localize`:Button that loads the map of a search's results on a level with a heavy boundary file; size e.g. 7.3 MB@@placeFinder.map.showSized:Show map (${size}:size:)`
       : $localize`:Button that loads the map of a search's results on a level with a heavy boundary file of unknown size@@placeFinder.map.show:Show map`;

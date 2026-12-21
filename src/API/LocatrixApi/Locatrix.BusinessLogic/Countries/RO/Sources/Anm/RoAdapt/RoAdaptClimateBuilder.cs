@@ -31,7 +31,8 @@ public sealed record RoAdaptParameter(
     string LowLabel,
     string HighLabel,
     string Category,
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    string? Direction = null);
 
 /// <summary>
 /// RO-ADAPT climate projections per UAT, county and development region (ANM and the RO-ADAPT consortium, CC BY 4.0;
@@ -114,7 +115,14 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
     public IReadOnlyCollection<string> IndicatorIds => [.. Indicators.Select(i => i.Id)];
 
     private IndicatorDefinition Indicator(string id, string name, string description, string scenario) =>
-        new(id, name, description, Parameter.Unit, Aggregation.None, Parameter.Decimals, [], Kind: IndicatorKind.Modelled, Scenario: scenario);
+        new(id, name, description, Parameter.Unit, Aggregation.None, Parameter.Decimals, [], Direction: Parameter.Direction, Kind: IndicatorKind.Modelled, Scenario: scenario);
+
+    /// <summary>The notes of this parameter's dataset: <see cref="CommonNotes"/>, then whether a side is better.</summary>
+    public IReadOnlyList<string> Notes => [.. CommonNotes, Parameter.Direction is null ? NoDirectionNote : HeatNote];
+
+    private const string NoDirectionNote = "Neither better nor worse: a climate value has no direction here.";
+
+    private const string HeatNote = "Lower is better: more extreme heat or drought is drawn worse. The other climate values have no better side.";
 
     /// <summary>The notes every RO-ADAPT dataset carries (the same texts, so one translation each).</summary>
     public static IReadOnlyList<string> CommonNotes { get; } =
@@ -124,7 +132,6 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
         "The value is the median of the models (RO-ADAPT's 50th percentile). RO-ADAPT does not say over what its percentiles are taken; Clar's check (2026-12-04) found the spread about the same in every UAT, as wide in Bucharest's sectors as in mountain UATs, so it is the spread across the models, not across the UAT's grid cells. The band is Clar's average of the yearly lower and upper percentiles over the window, not the percentiles of the models' 30-year means; it shows how far the models disagree and is not a confidence interval.",
         "Municipality, county and development-region values are RO-ADAPT's own, each computed by RO-ADAPT over the place's area; Clar does not add or average them. There is no national value: RO-ADAPT publishes the country only as a grid.",
         "RO-ADAPT gives Bucharest as its six sectors, which are not places in Clar: Bucharest's municipality value is the source's value for Bucharest county, the same territory.",
-        "Neither better nor worse: a climate value has no direction here.",
     ];
 
     public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
@@ -172,7 +179,7 @@ public sealed class RoAdaptClimateBuilder(RoAdaptParameter parameter) : IDataset
         var draft = new DatasetDraft(
             DatasetId, Parameter.Title, Parameter.Description, Parameter.Category, Parameter.Tags,
             [SourceRegistry.RoAdapt.Id], TemporalResolution.Annual, "When RO-ADAPT republishes its projections",
-            Indicators, urls, retrieved, modified, CommonNotes);
+            Indicators, urls, retrieved, modified, Notes);
         return new DatasetBuildOutput(draft, observations);
     }
 

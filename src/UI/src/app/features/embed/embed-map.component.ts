@@ -60,7 +60,7 @@ import { SourceAttributionComponent } from '../../shared/ui/source-attribution/s
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { embedTheme, ThemeService } from '../../core/theme/theme.service';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../core/data/indicator-kind';
-import { traitFormat } from '../../shared/indicators/indicator-traits';
+import { traitFormat, rankDirection } from '../../shared/indicators/indicator-traits';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -287,6 +287,16 @@ export class EmbedMapComponent {
       this.selectedPeriod(),
     ),
   );
+  /** What the map's ranks follow: none for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => {
+    const indicator = this.option()?.indicator;
+    return rankDirection(
+      indicator && {
+        direction: indicator.direction,
+        aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+      },
+    );
+  });
   protected readonly scale = computed(() => {
     const indicator = this.option()?.indicator;
     return withCoverageGaps(

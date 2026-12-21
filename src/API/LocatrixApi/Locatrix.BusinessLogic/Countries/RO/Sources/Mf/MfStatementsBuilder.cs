@@ -13,7 +13,7 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Mf;
 /// Firms' annual financial statements per UAT, county and the country, 2008–2025 (ADR-0077): the number of filers, the
 /// number with a net loss and the sum of every line MF publishes (owner: "every column"), from the economic operators'
 /// files (<see cref="MfStatementFiles"/>), placed by CUI at today's ANAF seat (<see cref="AnafSeats"/>). Lei at current
-/// prices, nominal; no <c>MoneyBasis</c> (its bases describe public money). No direction; ranked.
+/// prices, nominal; no <c>MoneyBasis</c> (its bases describe public money). Lower is better for debts and losses (ADR-0097); ranked.
 /// </summary>
 public sealed class MfStatementsBuilder(IComputeCache? cache = null) : IDatasetBuilder, IRomaniaSpecific, IDeclaresChecks
 {
@@ -24,9 +24,10 @@ public sealed class MfStatementsBuilder(IComputeCache? cache = null) : IDatasetB
     public static readonly IReadOnlyList<IndicatorDefinition> Indicators =
     [
         new(MfTexts.Filers.Id, MfTexts.Filers.Name, MfTexts.Filers.Description, "filers", Aggregation.Sum, 0, CountyAndCountry),
-        new(MfTexts.LossFilers.Id, MfTexts.LossFilers.Name, MfTexts.LossFilers.Description, "filers", Aggregation.Sum, 0, CountyAndCountry),
-        .. Enum.GetValues<MfMeasure>().Select(m => MfTexts.Measures[m]).Select(m =>
-            new IndicatorDefinition(m.Id, m.Name, m.Description, m.Unit, Aggregation.Sum, 0, CountyAndCountry)),
+        new(MfTexts.LossFilers.Id, MfTexts.LossFilers.Name, MfTexts.LossFilers.Description, "filers", Aggregation.Sum, 0, CountyAndCountry, Direction: IndicatorDirection.LowerIsBetter),
+        .. Enum.GetValues<MfMeasure>().Select(measure => (Measure: measure, Text: MfTexts.Measures[measure])).Select(m =>
+            new IndicatorDefinition(m.Text.Id, m.Text.Name, m.Text.Description, m.Text.Unit, Aggregation.Sum, 0, CountyAndCountry,
+                Direction: m.Measure is MfMeasure.Debts or MfMeasure.GrossLoss or MfMeasure.NetLoss ? IndicatorDirection.LowerIsBetter : null)),
     ];
 
     public string DatasetId => Id;

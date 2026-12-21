@@ -1,6 +1,6 @@
 import { USGS_FEED_SAMPLE } from '../../testing/live-feed-sample';
 import { parseUsgsFeed } from './usgs-earthquakes.adapter';
-import { distanceKm, distanceToBoxKm, eventsNear } from './live-near';
+import { eventsNear } from './live-near';
 import {
   ageText,
   stateText,
@@ -50,17 +50,6 @@ describe('live-summary', () => {
 });
 
 describe('live-near', () => {
-  it('measures great-circle distances', () => {
-    // One degree of latitude is about 111.2 km.
-    expect(distanceKm(45, 26, 46, 26)).toBeCloseTo(111.2, 0);
-    expect(distanceKm(45, 26, 45, 26)).toBe(0);
-  });
-
-  it('is 0 inside a box and the distance to its nearest edge outside', () => {
-    expect(distanceToBoxKm(45.5, 26.5, [26, 45, 27, 46])).toBe(0);
-    expect(distanceToBoxKm(47, 26.5, [26, 45, 27, 46])).toBeCloseTo(111.2, 0);
-  });
-
   it('keeps the events within 100 km of the place, newest first', () => {
     // A box around Vrancea's epicentre: both Romanian events are within 100 km, the Alaskan ones are not.
     const near = eventsNear(EVENTS, [26.5, 45.6, 26.9, 45.9]);

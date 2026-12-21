@@ -6,8 +6,8 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Anpis;
 
 /// <summary>
 /// Minimum guaranteed income (venitul minim garantat, VMG) per county and month, from ANPIS's monthly reports on
-/// data.gov.ro (<see cref="VmgSeries"/>): every column of every month that has it. No direction and no rank: no cited
-/// reference says whether more or fewer beneficiaries is better (as for the pension indicators).
+/// data.gov.ro (<see cref="VmgSeries"/>): every column of every month that has it. Fewer beneficiaries is better
+/// (ADR-0097); the sums of money have no direction.
 /// </summary>
 public sealed class AnpisVmgMonthlyBuilder : IDatasetBuilder, IRomaniaSpecific
 {
@@ -16,12 +16,12 @@ public sealed class AnpisVmgMonthlyBuilder : IDatasetBuilder, IRomaniaSpecific
     public static readonly IndicatorDefinition Paid = new(
         VmgSeries.MonthlyId(VmgColumn.Paid), "Minimum income beneficiaries paid",
         "Families and single persons paid the minimum guaranteed income (ajutor social) for the month's current rights (ANPIS: \"Beneficiari plătiţi\").",
-        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country]);
+        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Suspended = new(
         VmgSeries.MonthlyId(VmgColumn.Suspended), "Minimum income beneficiaries suspended",
         "Beneficiaries of the minimum guaranteed income whose right was suspended at the end of the month (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"); ANPIS gives this column until November 2021.",
-        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country]);
+        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Amount = new(
         VmgSeries.MonthlyId(VmgColumn.AmountPaid), "Minimum income paid",

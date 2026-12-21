@@ -30,13 +30,12 @@ import {
   excludesZero,
   fastRanks,
   fastSpearman,
-  medianOf,
   pearsonOf,
   rhoInterval,
   rhoPValue,
   seeded,
 } from './evidence-stats';
-import { partialCorrelation } from './stats';
+import { median, medianOrNull, partialCorrelation } from './stats';
 
 /** The checks of the evidence ladder (ADR-0091), each from its inputs; `weighEvidence` (evidence.ts) runs them in order. */
 
@@ -262,7 +261,7 @@ export function withinCheck(points: readonly EvidencePoint[], rho: number): Evid
   const same = rhos.filter((r) => Math.sign(r) === sign).length;
   const opposite = rhos.filter((r) => Math.sign(r) === -sign).length;
   const groups = rhos.length;
-  const all = { ...values, same, opposite, groups, medianRho: medianOf(rhos) };
+  const all = { ...values, same, opposite, groups, medianRho: median(rhos) };
   if (Math.abs(rho) < EVIDENCE_SIGN_FLOOR) {
     return check('within', 'info', all);
   }
@@ -332,7 +331,7 @@ export function denominatorCheck(
   const tail = (1 - NULL_BAND) / 2;
   const nullLow = q(tail);
   const nullHigh = q(1 - tail);
-  const nullMedian = medianOf(nulls)!;
+  const nullMedian = median(nulls);
   const percentile = nulls.filter((v) => v < seen).length / nulls.length;
   const inside = seen >= nullLow && seen <= nullHigh;
   const part =
@@ -454,12 +453,12 @@ export function coverageCheck(
   }
   const n = points.length;
   const share = Math.min(1, n / levelPlaces);
-  const present = medianOf(
+  const present = medianOrNull(
     points.flatMap((p) =>
       p.population !== undefined && Number.isFinite(p.population) ? [p.population] : [],
     ),
   );
-  const missing = medianOf((input.missingPopulations ?? []).filter((v) => Number.isFinite(v)));
+  const missing = medianOrNull((input.missingPopulations ?? []).filter((v) => Number.isFinite(v)));
   const smaller =
     present !== null && missing !== null && present > 0 && missing <= COVERAGE_SMALLER * present;
   return check(

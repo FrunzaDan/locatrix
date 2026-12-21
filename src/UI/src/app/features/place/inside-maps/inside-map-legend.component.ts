@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { ColorScale } from '../../../shared/colour/color-scale';
+import { compactLegend } from '../../../shared/colour/compact-legend';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
-import { insideLegend } from './inside-map-legend';
 
 /**
  * The compact legend under a small map of the places inside: the colours with their words (against a reference) or the
@@ -32,8 +32,8 @@ import { insideLegend } from './inside-map-legend';
               <span>{{ g.label }}</span>
             }
             <span class="ramp" aria-hidden="true">
-              @for (c of g.colors; track $index) {
-                <span class="swatch" [style.background]="ink(c)"></span>
+              @for (s of g.swatches; track $index) {
+                <span class="swatch" [style.background]="ink(s.color)"></span>
               }
             </span>
             @if (l.kind === 'reference' && !first) {
@@ -94,7 +94,7 @@ export class InsideMapLegendComponent {
   readonly format = input.required<(value: number) => string>();
 
   private readonly theme = inject(COLOR_THEME);
-  protected readonly legend = computed(() => insideLegend(this.scale(), this.format()));
+  protected readonly legend = computed(() => compactLegend(this.scale(), this.format()));
 
   protected ink(color: string): string {
     return themedColor(color, this.theme());

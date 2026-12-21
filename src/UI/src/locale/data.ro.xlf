@@ -1115,6 +1115,23 @@
         <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai mare, galben mai mic; cu cât culoarea e mai intensă, cu atât mai departe de aceasta. </target>
       </segment>
     </unit>
+    <unit id="data.correlationPanel.bubbleKeyBurden">
+      <notes>
+        <note category="description">Key under the correlation chart for a total of something bad, e.g. divorces; the first
+              placeholder is the indicator, the second the reference (the
+              average)</note>
+      </notes>
+      <segment>
+        <source> Dot colour: <ph id="0" equiv="INDICATOR" disp="{{
+              rating.name // i18n(ph=&quot;indicator&quot;)
+            }}"/> compared with <ph id="1" equiv="REFERENCE" disp="{{
+              rating.reference.label // i18n(ph=&quot;reference&quot;)
+            }}"/> (<ph id="2" equiv="VALUE" disp="{{
+              rating.value  // i18n(ph=&quot;value&quot;)
+            }}"/>). Red is higher, green lower; the darker, the further from it. </source>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Roșu înseamnă mai mare, verde mai mic; cu cât culoarea e mai închisă, cu atât mai departe de aceasta. </target>
+      </segment>
+    </unit>
     <unit id="data.correlationPanel.toPeriod">
       <notes>
         <note category="description">Label of the later period of a computed % change</note>

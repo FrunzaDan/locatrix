@@ -9,9 +9,6 @@ import {
   layerRows,
   liveInView,
   placesInView,
-  storedFolded,
-  storeFolded,
-  SUMMARY_STORAGE_KEY,
   whyNotRanked,
 } from './view-summary';
 
@@ -203,18 +200,5 @@ describe('view summary: live events in view', () => {
     const events = [event('a', 0.5, 0.5, 100), event('b', 2, 2, 900), event('c', 0.1, 0.9, 300)];
     expect(liveInView(events, VIEW)).toEqual({ count: 2, newest: 300 });
     expect(liveInView([event('b', 2, 2, 900)], VIEW)).toEqual({ count: 0, newest: null });
-  });
-});
-
-describe('view summary: folded state', () => {
-  afterEach(() => sessionStorage.removeItem(SUMMARY_STORAGE_KEY));
-
-  it('is remembered for the tab', () => {
-    expect(storedFolded()).toBe(false);
-    storeFolded(true);
-    expect(sessionStorage.getItem(SUMMARY_STORAGE_KEY)).toBe('folded');
-    expect(storedFolded()).toBe(true);
-    storeFolded(false);
-    expect(storedFolded()).toBe(false);
   });
 });

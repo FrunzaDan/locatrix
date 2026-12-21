@@ -553,8 +553,8 @@
         <note category="description">Introduces the indicators with a direction (ADR-0015)</note>
       </notes>
       <segment>
-        <source> These indicators have a direction: a cited reference says whether a higher or a lower value is better, so their maps say better or worse. Every other indicator is coloured higher or lower. </source>
-        <target>Acești indicatori au o direcție: o referință citată arată dacă o valoare mai mare sau una mai mică este mai bună, așa că hărțile lor arată mai bine sau mai rău. Orice alt indicator este colorat ca mai mare sau mai mic.</target>
+        <source> These indicators have a direction: a cited reference, or what is counted being bad in itself (deaths, losses, unemployment), says which side is better. Maps of rates say better or worse. Maps of totals say higher or lower, because a bigger place has more of everything, and draw more of a bad thing in red and less of it in green. Every other indicator is coloured higher or lower. </source>
+        <target>Acești indicatori au o direcție: o referință citată sau faptul că ceea ce se numără este rău în sine (decese, pierderi, șomaj) arată care parte este mai bună. Hărțile ratelor spun mai bine sau mai rău. Hărțile totalurilor spun mai mare sau mai mic, pentru că un loc mai mare are mai mult din toate, și colorează în roșu mai mult dintr-un lucru rău și în verde mai puțin. Orice alt indicator este colorat ca mai mare sau mai mic.</target>
       </segment>
     </unit>
     <unit id="about.page.directionsSummary">

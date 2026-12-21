@@ -18,12 +18,12 @@ public sealed class AnpisVmgYearlyBuilder : IDatasetBuilder, IRomaniaSpecific
     public static readonly IndicatorDefinition Paid = new(
         "vmg_beneficiaries_paid_mean", "Minimum income beneficiaries paid, monthly average",
         "Families and single persons paid the minimum guaranteed income (ajutor social), average of the year's 12 monthly counts (ANPIS: \"Beneficiari plătiţi\").",
-        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly counts of the year added up ÷ 12");
+        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly counts of the year added up ÷ 12", Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Suspended = new(
         "vmg_beneficiaries_suspended_mean", "Minimum income beneficiaries suspended, monthly average",
         "Beneficiaries whose right to the minimum guaranteed income was suspended at the end of the month, average of the year's 12 months (ANPIS: \"Beneficiari suspendaţi la sfârşit de lună\"; given until November 2021).",
-        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly counts of the year added up ÷ 12");
+        "families and single persons", Aggregation.Sum, 0, [GeoLevels.Country], "the 12 monthly counts of the year added up ÷ 12", Direction: IndicatorDirection.LowerIsBetter);
 
     public static readonly IndicatorDefinition Amount = new(
         "vmg_amount_paid_year", "Minimum income paid in the year",

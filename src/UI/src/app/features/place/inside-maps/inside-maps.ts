@@ -87,16 +87,3 @@ export function insideLevels(
     .filter((g) => withBoundaries.includes(g.level) && g.places.length > 0)
     .map((g) => ({ id: g.level, places: g.places.map((p) => p.id), heavy: heavy(g.level) }));
 }
-
-/** A byte count as megabytes with one decimal ("1.9 MB"), written in the page's locale; empty when unknown. */
-export function megabytes(bytes: number | null, locale: string): string {
-  if (bytes === null || !Number.isFinite(bytes) || bytes <= 0) {
-    return '';
-  }
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 1,
-  }).format(bytes / 1_000_000);
-}

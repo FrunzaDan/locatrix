@@ -45,13 +45,19 @@ export function standardDeviation(values: readonly number[]): number {
   return Math.sqrt(values.reduce((s, v) => s + (v - m) ** 2, 0) / values.length);
 }
 
+/** The middle value (the mean of the two middle ones for an even count); NaN for no values. Sorts a typed copy: fast. */
 export function median(values: readonly number[]): number {
   if (values.length === 0) {
     return NaN;
   }
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
+  const sorted = Float64Array.from(values).sort();
+  const mid = sorted.length >> 1;
   return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/** {@link median}, null for no values. */
+export function medianOrNull(values: readonly number[]): number | null {
+  return values.length === 0 ? null : median(values);
 }
 
 /**

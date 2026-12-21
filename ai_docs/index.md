@@ -63,6 +63,8 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
 - No fake analytics: every figure traces to a catalog source and is shown with its attribution. Verify a source's
   capabilities and cite URLs in `Documentation/Research`. Fail loudly: problems go to `IssueLog` → build report →
   Data operations; a failed dataset stays stale.
+- More of a bad thing is never green (ADR-0097): deaths, divorces, losses, unemployment, crime (ADR-0098) get
+  `lower-is-better`, totals too.
 - Indicator traits (ADR-0048) only through `shared/indicators/indicator-traits.ts` (`isRanked`, `traitNotes`,
   `isForbiddenPair`: justice × civic and justice × identity), never by testing ids.
 - People: only MPs and presidential candidates (ADR-0096) are named; nobody's age or birth date anywhere.

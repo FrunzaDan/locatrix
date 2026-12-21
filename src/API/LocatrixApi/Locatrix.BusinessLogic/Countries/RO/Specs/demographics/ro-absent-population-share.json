@@ -50,6 +50,7 @@
       },
       "unit": "%",
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "(population by domicile on 1 January 2021 − census resident population on 1 December 2021) ÷ population by domicile × 100",
         "ro": "(populația după domiciliu la 1 ianuarie 2021 − populația rezidentă la recensământul din 1 decembrie 2021) ÷ populația după domiciliu × 100"

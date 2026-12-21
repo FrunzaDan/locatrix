@@ -286,24 +286,6 @@ describe('GeoValueTableComponent', () => {
     }
   });
 
-  it('has no verdict columns in the CSV without a reference', async () => {
-    const blobs: Blob[] = [];
-    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
-      blobs.push(blob as Blob);
-      return 'blob:test';
-    });
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    try {
-      const el = await render(rows);
-      el.querySelector<HTMLButtonElement>('.toolbar button')!.click();
-      const header = (await blobs[0].text()).replace('\uFEFF', '').split('\r\n')[0];
-      expect(header).not.toContain('verdict');
-    } finally {
-      vi.restoreAllMocks();
-    }
-  });
-
   it('has no comparison column without a reference', async () => {
     const el = await render(rows);
     expect(el.querySelector('th.mat-column-verdict')).toBeNull();

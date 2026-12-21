@@ -24,6 +24,13 @@ describe('dataset Overview helpers', () => {
     expect(keyIndicator([plain, sensitive, better])?.id).toBe('rate');
     expect(keyIndicator([sensitive, plain])?.id).toBe('count');
     expect(keyIndicator([{ id: 'p10' }, banded])?.id).toBe('mid');
+    // A total of something bad has a direction for its colours only (ADR-0097): a rate still comes first.
+    const divorces = {
+      id: 'divorces',
+      aggregation: 'sum' as const,
+      direction: 'lower-is-better' as const,
+    };
+    expect(keyIndicator([divorces, better])?.id).toBe('rate');
     expect(keyIndicator([])).toBeUndefined();
   });
 

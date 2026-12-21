@@ -27,7 +27,11 @@ import {
   viewValues,
 } from '../../../shared/analytics/value-view';
 import { filterGroups, groupIndicators } from '../../../shared/indicators/indicator-groups';
-import { isForbiddenPair, traitFormat } from '../../../shared/indicators/indicator-traits';
+import {
+  isForbiddenPair,
+  traitFormat,
+  rankDirection,
+} from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { ExploreMap } from '../explore-map.service';
 import { ExploreQuery } from '../explore-query.service';
@@ -377,9 +381,16 @@ export class ExploreSwipe {
   });
 
   // ── Words, numbers and credits of the left side ──
-  readonly leftDirection = computed(
-    () => (this.compareOption() ?? this.selection.option())?.indicator.direction,
-  );
+  /** What the left map's ranks follow: none for a total (ADR-0097). */
+  readonly leftDirection = computed(() => {
+    const indicator = (this.compareOption() ?? this.selection.option())?.indicator;
+    return rankDirection(
+      indicator && {
+        direction: indicator.direction,
+        aggregation: this.viewed()?.aggregation ?? indicator.aggregation,
+      },
+    );
+  });
   readonly leftFormat = computed(() => {
     const other = this.compareOption();
     if (!other) {

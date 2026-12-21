@@ -49,7 +49,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0101",
@@ -71,7 +72,8 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS02011",
@@ -93,7 +95,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS02011",
@@ -115,7 +118,8 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0401",
@@ -137,7 +141,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0401",
@@ -159,7 +164,8 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0501",
@@ -181,7 +187,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0501",
@@ -203,7 +210,8 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS05012",
@@ -225,7 +233,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS05012",
@@ -247,7 +256,8 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS0502",
@@ -270,6 +280,7 @@
         "unit": "NR"
       },
       "sensitivity": "justice",
+      "direction": "lower-is-better",
       "seriesBreaks": [
         {
           "year": 2019,
@@ -302,6 +313,7 @@
         "unit": "P_HTHAB"
       },
       "sensitivity": "justice",
+      "direction": "lower-is-better",
       "seriesBreaks": [
         {
           "year": 2019,
@@ -333,7 +345,8 @@
       "filters": {
         "unit": "NR"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     },
     {
       "code": "ICCS050211",
@@ -355,13 +368,14 @@
       "filters": {
         "unit": "P_HTHAB"
       },
-      "sensitivity": "justice"
+      "sensitivity": "justice",
+      "direction": "lower-is-better"
     }
   ],
   "notes": [
     {
-      "en": "Counts recorded by the police, not how much crime there is: offences nobody reports are not counted. Neither better nor worse.",
-      "ro": "Numărători înregistrate de poliție, nu câtă infracționalitate există: infracțiunile pe care nu le raportează nimeni nu sunt numărate. Nici mai bine, nici mai rău."
+      "en": "Counts recorded by the police, not how much crime there is: offences nobody reports are not counted. Fewer is coloured better all the same.",
+      "ro": "Numărători înregistrate de poliție, nu câtă infracționalitate există: infracțiunile pe care nu le raportează nimeni nu sunt numărate. Mai puține sunt totuși colorate ca mai bine."
     },
     {
       "en": "For Romania the figures are offences solved by the police or passed to the prosecutors' office (Eurostat metadata, source: General Inspectorate of the Romanian Police), the same stage as INS's JUS109A, broken down by type; Romania reports all seven types from 2015.",

@@ -36,6 +36,7 @@
       },
       "unit": "%",
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "passenger cars over 20 years old ÷ passenger cars × 100",
         "ro": "autoturisme mai vechi de 20 de ani ÷ autoturisme × 100"
@@ -67,6 +68,7 @@
       },
       "unit": "%",
       "decimals": 1,
+      "direction": "lower-is-better",
       "formula": {
         "en": "passenger cars over 12 years old ÷ passenger cars × 100",
         "ro": "autoturisme mai vechi de 12 ani ÷ autoturisme × 100"

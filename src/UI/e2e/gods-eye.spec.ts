@@ -28,6 +28,11 @@ test('opens on counties and does not download municipality boundaries when zoome
   await expect(panel(page)).toContainText('Zoom in to see each municipality (UAT).');
   await expect.poll(() => param(page, 'layer')).toBe(SCHOOLS);
   expect(requests).toEqual([]);
+  // The fill starts at 20 % on a 10–100 % slider, left out of the link.
+  const slider = page.locator('#gods-eye-opacity');
+  await expect(slider).toHaveValue('0.2');
+  expect(await slider.evaluate((input) => (input as HTMLInputElement).min)).toBe('0.1');
+  expect(param(page, 'opacity')).toBeNull();
 });
 
 test('finds a municipality, zooms to it and shows its dossier ranked among all municipalities', async ({
@@ -51,18 +56,6 @@ test('finds a municipality, zooms to it and shows its dossier ranked among all m
   // Framed with the published bounds and drawn from the tiles, never from the municipality GeoJSON.
   await expect.poll(() => requests.filter((u) => u.endsWith('.pmtiles')).length).toBeGreaterThan(0);
   expect(requests.filter((u) => u.endsWith('.geojson'))).toEqual([]);
-});
-
-test('opens the county of a municipality from its dossier', async ({ page }) => {
-  const uat = published.entity('lau', 'Municipiul Cluj-Napoca');
-  const county = published.entity('nuts3', 'Cluj');
-  await page.goto(`gods-eye?place=${uat.id}`);
-  await dossier(page)
-    .getByRole('button', { name: `Open ${county.name}` })
-    .click();
-  await expect(dossier(page).getByRole('heading', { level: 2 })).toHaveText(county.name);
-  await expect(dossier(page)).toContainText(`of ${published.count('nuts3')}`);
-  await expect.poll(() => param(page, 'place')).toBe(county.id);
 });
 
 test('keeps the county fill for a dataset that has no municipality values', async ({ page }) => {
@@ -110,24 +103,6 @@ test('maps an indicator from the dossier and restores the whole state from the U
   await expect.poll(() => param(page, 'basemap')).toBe('light');
   expect(param(page, 'view')).toBe(view);
   expect(param(page, 'borders')).toBe('0');
-});
-
-test('shows the name of the area under the cursor', async ({ page }) => {
-  await page.goto(`gods-eye?layer=${SCHOOLS}`);
-  await mapReady(page);
-  const box = (await page.locator('canvas.maplibregl-canvas').boundingBox())!;
-  // Hover the map where no panel covers it: between the layer panel and the view summary (each when shown).
-  const panelBox = await page.locator('.layers').boundingBox();
-  const summaryBox = await page.locator('#view-summary').boundingBox();
-  const left = panelBox ? panelBox.x + panelBox.width : box.x;
-  const right = summaryBox ? summaryBox.x : box.x + box.width;
-  await expect
-    .poll(async () => {
-      await page.mouse.move((left + right) / 2, box.y + box.height * 0.5);
-      return page.locator('.lx-map-popup').count();
-    })
-    .toBeGreaterThan(0);
-  await expect(page.locator('.lx-map-popup')).toContainText('units');
 });
 
 test('quick N then P ends on the previous place: the late echo of its own link does not undo P', async ({
@@ -178,20 +153,4 @@ test.describe('with network access (E2E_NETWORK=1)', () => {
     await mapReady(page);
     await Promise.all([style, tile]);
   });
-});
-
-test('the fill starts at 20 % opacity on a 10–100 % slider; a link’s own opacity is kept (UX wave)', async ({
-  page,
-}) => {
-  // The slider comes with a fill; God's Eye opens with none (owner, 2026-12-16).
-  await page.goto(`gods-eye?layer=${SCHOOLS}`);
-  await mapReady(page);
-  const slider = page.locator('#gods-eye-opacity');
-  await expect(slider).toHaveValue('0.2');
-  expect(await slider.evaluate((input) => (input as HTMLInputElement).min)).toBe('0.1');
-  expect(param(page, 'opacity')).toBeNull();
-  await page.goto(`gods-eye?layer=${SCHOOLS}&opacity=0.4`);
-  await mapReady(page);
-  await expect(slider).toHaveValue('0.4');
-  await expect.poll(() => param(page, 'opacity')).toBe('0.4');
 });

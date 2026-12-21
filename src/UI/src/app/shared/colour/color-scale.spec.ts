@@ -6,6 +6,7 @@ import {
   categoryScale,
   citedAheadText,
   citedNationalText,
+  comparisonSense,
   comparisonText,
   comparisonWithValue,
   indicatorReference,
@@ -53,6 +54,25 @@ describe('colour scales of indicator traits (ADR-0048, ADR-0046)', () => {
     }
     expect(scale.notes?.[0]).toContain('not ranked');
     expect(sensitiveScale([]).classes).toEqual([]);
+  });
+
+  it('colours crime and justice worse above and better below, with their note and unranked (ADR-0098)', () => {
+    const indicator = {
+      direction: 'lower-is-better',
+      aggregation: 'none',
+      sensitivity: 'justice',
+    } as const;
+    const scale = indicatorScale(values, indicator, national);
+    expect(scale.reference).toMatchObject({ sense: 'better', direction: 'lower-is-better' });
+    expect(scale.unranked).toBe(true);
+    expect(scale.notes?.[0]).toContain('not how much crime there is');
+    expect(scale.classes.some((c) => c.verdict === 'worse')).toBe(true);
+    for (const c of scale.classes) {
+      expect(SEQUENTIAL_NEUTRAL as readonly string[]).not.toContain(c.color);
+      expect(RATING as readonly string[]).toContain(c.color);
+    }
+    const total = indicatorScale(values, { ...indicator, aggregation: 'sum' }, national);
+    expect(total.reference?.sense).toBe('burden');
   });
 
   it('compares neither a sensitive nor a categorical indicator with any reference', () => {
@@ -334,5 +354,28 @@ describe('referenceScale (better or worse than the national value)', () => {
       BELOW_YELLOWS[7],
       BELOW_YELLOWS[9],
     ]);
+  });
+
+  it('colours a total of something bad red above and green below, in higher/lower words (ADR-0097)', () => {
+    const divorces = { aggregation: 'sum', direction: 'lower-is-better' } as const;
+    const scale = indicatorScale([10, 20, 30, 40, 50], divorces, {
+      value: undefined,
+      label: 'Country',
+    });
+    expect(scale.reference?.sense).toBe('burden');
+    expect(scale.colorFor(30)).toBe(RATING_SAME);
+    expect(scale.colorFor(50)).toBe(RATING[0]);
+    expect(scale.colorFor(10)).toBe(RATING[RATING.length - 1]);
+    // A bigger place has more of everything: never "worse", and the legend starts with the highest.
+    const reference = scale.reference!;
+    const verdict = verdictOf(50, reference.value, reference.direction);
+    expect(comparisonText(verdict, reference)).toBe('Higher than the average');
+    expect(verdictIcon(verdict, reference.sense)).toBe('arrow_upward');
+    expect(referenceVerdictClass(verdict, reference)).toBe('lx-verdict-worse');
+    expect(verdictClass('worse', 'burden')).toBe('lx-verdict-better');
+    expect(scale.classes[0].to).toBe(50);
+    // Per inhabitant the size is out of it: better or worse again.
+    expect(comparisonSense({ ...divorces, aggregation: 'none' })).toBe('better');
+    expect(comparisonSense({ aggregation: 'sum' })).toBe('above');
   });
 });

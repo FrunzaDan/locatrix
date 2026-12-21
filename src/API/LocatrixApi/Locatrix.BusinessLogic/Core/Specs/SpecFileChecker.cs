@@ -121,14 +121,16 @@ public sealed class SpecFileChecker(string path, IReadOnlyCollection<string> lan
     }
 
     /// <summary>
-    /// An indicator's sensitivity (ADR-0048): one of <see cref="IndicatorSensitivity"/> or none; a sensitive
-    /// indicator has no better side, so a direction with it is refused.
+    /// An indicator's sensitivity (ADR-0048): one of <see cref="IndicatorSensitivity"/> or none; identity
+    /// and civic data have no better side, so a direction with them is refused, and crime and justice must have one, so
+    /// more of it is never drawn green (ADR-0098).
     /// </summary>
     public string? SensitivityOf(string id, string? sensitivity, string? direction)
     {
         That(sensitivity is null || KnownSensitivities.Contains(sensitivity),
             $"indicator {id}: unknown sensitivity '{sensitivity}'; known: {string.Join(", ", KnownSensitivities.Order(StringComparer.Ordinal))} (or none).");
-        That(sensitivity is null || direction is null, $"indicator {id}: a sensitive indicator has no 'direction' (ADR-0048).");
+        That(sensitivity is null or IndicatorSensitivity.Justice || direction is null, $"indicator {id}: identity and civic data have no 'direction' (ADR-0048).");
+        That(sensitivity != IndicatorSensitivity.Justice || direction is not null, $"indicator {id}: a justice indicator needs its 'direction' (ADR-0098).");
         return sensitivity;
     }
 

@@ -3,7 +3,7 @@ import { BoundaryFeature, GeoLevel } from '../../../interfaces/geography';
 import { testDataset } from '../../../testing/fake-data-source';
 import { CategoryHighlight } from '../overview/place-overview';
 import { RowView } from '../place-dataset.component';
-import { childFeatures, insideLevels, insideValues, megabytes } from './inside-maps';
+import { childFeatures, insideLevels, insideValues } from './inside-maps';
 
 function metric(
   id: string,
@@ -100,13 +100,5 @@ describe('insideLevels', () => {
       { id: 'nuts2', places: ['R1'], heavy: false },
       { id: 'nuts3', places: ['C1', 'C2'], heavy: true },
     ]);
-  });
-});
-
-describe('megabytes', () => {
-  it('writes megabytes with one decimal, nothing when unknown', () => {
-    expect(megabytes(1_900_000, 'en')).toBe('1.9 MB');
-    expect(megabytes(null, 'en')).toBe('');
-    expect(megabytes(0, 'en')).toBe('');
   });
 });

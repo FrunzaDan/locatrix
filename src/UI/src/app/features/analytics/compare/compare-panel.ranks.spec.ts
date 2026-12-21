@@ -24,7 +24,7 @@ function catalog(direction?: 'higher-is-better') {
           id: 'population',
           name: 'Population',
           unit: 'persons',
-          aggregation: 'sum',
+          aggregation: direction ? 'none' : 'sum',
           decimals: 0,
           derivedLevels: [],
           ...(direction ? { direction } : {}),

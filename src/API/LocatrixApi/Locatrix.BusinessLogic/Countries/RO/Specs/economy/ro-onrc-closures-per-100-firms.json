@@ -33,14 +33,15 @@
         "ro": "Firme radiate la 100 de firme din registru la începutul anului (ONRC)"
       },
       "description": {
-        "en": "Firms removed from the trade register in the year per 100 firms not removed at the end of the previous year, at their seat. Firms registered and removed within the year count in the numerator only, so a place can exceed 100. Removal from the register is not the closure of an active business. Neither better nor worse.",
-        "ro": "Firmele radiate din registrul comerțului în an la 100 de firme neradiate la sfârșitul anului precedent, la sediu. Firmele înmatriculate și radiate în același an sunt numărate doar la numărător, așa că un loc poate depăși 100. Radierea din registru nu este închiderea unei afaceri active. Nici mai bine, nici mai rău."
+        "en": "Firms removed from the trade register in the year per 100 firms not removed at the end of the previous year, at their seat. Firms registered and removed within the year count in the numerator only, so a place can exceed 100. Removal from the register is not the closure of an active business. Lower is better.",
+        "ro": "Firmele radiate din registrul comerțului în an la 100 de firme neradiate la sfârșitul anului precedent, la sediu. Firmele înmatriculate și radiate în același an sunt numărate doar la numărător, așa că un loc poate depăși 100. Radierea din registru nu este închiderea unei afaceri active. Mai puțin este mai bine."
       },
       "unit": {
         "en": "per 100 firms",
         "ro": "la 100 de firme"
       },
       "decimals": 2,
+      "direction": "lower-is-better",
       "formula": {
         "en": "firms removed in the year ÷ firms not removed at the end of the previous year × 100",
         "ro": "firme radiate în an ÷ firme neradiate la sfârșitul anului precedent × 100"

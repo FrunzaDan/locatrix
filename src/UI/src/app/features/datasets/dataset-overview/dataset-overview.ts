@@ -1,7 +1,7 @@
 import { IndicatorDefinition } from '../../../interfaces/catalog';
 import { PlaceDataset } from '../../../interfaces/place';
 import { StripLayout } from '../../../shared/analytics/distribution';
-import { isBandBound, isRanked } from '../../../shared/indicators/indicator-traits';
+import { isBandBound, isRanked, rankDirection } from '../../../shared/indicators/indicator-traits';
 
 /**
  * Pure helpers of the dataset page's Overview (UX wave 3, ADR-0079). Every number they return is a published value
@@ -15,15 +15,16 @@ export interface PlaceValue {
 }
 
 /**
- * The indicator the Overview opens on: the first that may be ranked and has a better side, else the first that may be
+ * The indicator the Overview opens on: the first rate that may be ranked and has a better side, else the first that may be
  * ranked (not sensitive or categorical), else the first that is not a band's bound, else the first.
  */
 export function keyIndicator<
-  T extends Pick<IndicatorDefinition, 'id' | 'direction' | 'band' | 'sensitivity' | 'categories'>,
+  T extends Pick<IndicatorDefinition, 'id' | 'direction' | 'band' | 'sensitivity' | 'categories'> &
+    Partial<Pick<IndicatorDefinition, 'aggregation'>>,
 >(indicators: readonly T[]): T | undefined {
   const offered = indicators.filter((i) => !isBandBound(indicators, i.id));
   return (
-    offered.find((i) => isRanked(i) && !!i.direction) ??
+    offered.find((i) => isRanked(i) && !!rankDirection(i)) ??
     offered.find((i) => isRanked(i)) ??
     offered[0] ??
     indicators[0]

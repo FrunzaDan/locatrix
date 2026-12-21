@@ -10,6 +10,7 @@ import { listInWords, lowerFirst } from '../../core/i18n/text';
 import { emptyLevelText } from '../../shared/map/map-levels';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
+import { rankDirection } from '../../shared/indicators/indicator-traits';
 
 /**
  * The page's words: level and place names in a sentence, the subtitle, labels of the map, the tabs and the legend.
@@ -51,7 +52,7 @@ export class ExploreWords {
 
   readonly periodLabel = computed(() => formatPeriod(this.selection.selectedPeriod()));
   /** What rank 1 means for the mapped indicator (ADR-0015). */
-  readonly rankOrder = computed(() => rankOrder(this.selection.option()?.indicator.direction));
+  readonly rankOrder = computed(() => rankOrder(rankDirection(this.values.scaleIndicator())));
   /** The value column's note in the tables: the view's label and "Modelled (RCP4.5)" (ADR-0041); null when neither. */
   tableNote(viewLabel: string | null | undefined): string | null {
     return withKindLabel(viewLabel ?? '', this.selection.option()?.indicator) || null;

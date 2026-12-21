@@ -59,7 +59,7 @@ import { downloadCsv, slug } from '../../../shared/export/export';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
-import { hasBetterSide, isRanked, traitNotes } from '../../../shared/indicators/indicator-traits';
+import { isRanked, sidesOf, traitNotes } from '../../../shared/indicators/indicator-traits';
 import { mapLevels } from '../../../shared/map/map-levels';
 import { placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -367,10 +367,9 @@ export class StandoutsPanelComponent {
     return r && !r.fit ? noFitReason(r.n, r.reason) : null;
   });
 
-  protected readonly direction = computed(() => {
-    const indicator = this.option()?.indicator;
-    return hasBetterSide(indicator) ? indicator?.direction : undefined;
-  });
+  protected readonly direction = computed(() => sidesOf(this.option()?.indicator).direction);
+  /** What the ranks are worded by: absent for a total (ADR-0097). */
+  protected readonly ranksBy = computed(() => sidesOf(this.option()?.indicator).ranksBy);
   private readonly classes = computed(() => standoutClasses(this.direction()));
 
   protected readonly chips = computed(() => {
@@ -543,9 +542,9 @@ export class StandoutsPanelComponent {
     return formatValue(value, indicator?.unit ?? '', indicator?.decimals ?? 0);
   }
 
-  protected readonly wording = computed(() => rankWording(this.direction()));
+  protected readonly wording = computed(() => rankWording(this.ranksBy()));
   protected readonly pickLabel = pickLabel;
-  protected readonly rank = (value: number): string => rankText(value, this.direction());
+  protected readonly rank = (value: number): string => rankText(value, this.ranksBy());
   protected readonly z = (value: number): string => signedZ(value);
   protected readonly sideOf = (p: StandoutPlaceFit): string =>
     standoutSideText(standoutClassOf(p.z, this.classes())?.sense ?? 'neutral');
@@ -570,7 +569,7 @@ export class StandoutsPanelComponent {
       levelNoun: this.levelNoun(),
       indicator: `${option.indicator.name} ${this.period() ?? ''}`.trim(),
       unit: option.indicator.unit,
-      direction: this.direction(),
+      direction: this.ranksBy(),
       controls: controls.map((c) => ({
         label: `${controlName(c.id)}: ${c.option?.indicator.name ?? c.id} ${c.period}`,
         unit: c.option?.indicator.unit ?? '',

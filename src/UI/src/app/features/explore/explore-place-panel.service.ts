@@ -14,7 +14,7 @@ import {
 } from '../../shared/colour/color-scale';
 import { bandRankWords } from '../../shared/analytics/distribution';
 import { flaggedSeries } from '../../shared/analytics/flags';
-import { isCategorical } from '../../shared/indicators/indicator-traits';
+import { isCategorical, rankDirection } from '../../shared/indicators/indicator-traits';
 import { CATEGORICAL, CHART_INK } from '../../core/theme/palette';
 import { placeFilesSeries } from '../../shared/analytics/place-file-profile';
 import { valueOf } from '../../core/stores/resource-value';
@@ -218,7 +218,7 @@ export class ExplorePlacePanel {
       ? {
           values: this.values.shownValues(),
           scale: this.values.scale(),
-          direction: option.indicator.direction,
+          direction: rankDirection(this.values.scaleIndicator()),
           places: this.words.placesNoun(),
           format: this.values.formatFn(),
         }
@@ -262,7 +262,7 @@ export class ExplorePlacePanel {
       ? bandRankWords(
           latest,
           file.peers.band,
-          option.indicator.direction,
+          rankDirection(option.indicator),
           this.catalog.levelCount(file.level, latest.bandOf),
         )
       : null;

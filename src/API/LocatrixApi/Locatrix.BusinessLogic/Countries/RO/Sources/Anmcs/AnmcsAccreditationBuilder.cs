@@ -43,9 +43,9 @@ public sealed partial class AnmcsAccreditationBuilder : IDatasetBuilder, IRomani
     [
         (2, "RECOMANDARI", Indicator("ii", "Hospitals accredited with recommendations (category II)", "accredited with recommendations (\"acreditat cu recomandări\")")),
         (3, "REZERVE", Indicator("iii", "Hospitals accredited with reservations (category III)", "accredited with reservations (\"acreditat cu rezerve\")")),
-        (4, "INCREDERE REDUSA", Indicator("iv", "Hospitals accredited with reduced confidence (category IV)", "accredited with reduced confidence (\"acreditat cu încredere redusă\")")),
-        (5, "PRELUNGIRE", Indicator("v", "Hospitals with an extended accreditation process (category V)", "given a decision to extend the accreditation process (\"decizie de prelungire a procesului de acreditare\")")),
-        (6, "NEACREDITAT", Indicator("vi", "Hospitals not accredited (category VI)", "not accredited (\"neacreditat\")")),
+        (4, "INCREDERE REDUSA", Indicator("iv", "Hospitals accredited with reduced confidence (category IV)", "accredited with reduced confidence (\"acreditat cu încredere redusă\")") with { Direction = IndicatorDirection.LowerIsBetter }),
+        (5, "PRELUNGIRE", Indicator("v", "Hospitals with an extended accreditation process (category V)", "given a decision to extend the accreditation process (\"decizie de prelungire a procesului de acreditare\")") with { Direction = IndicatorDirection.LowerIsBetter }),
+        (6, "NEACREDITAT", Indicator("vi", "Hospitals not accredited (category VI)", "not accredited (\"neacreditat\")") with { Direction = IndicatorDirection.LowerIsBetter }),
     ];
 
     public static readonly IndicatorDefinition Categorised = new(

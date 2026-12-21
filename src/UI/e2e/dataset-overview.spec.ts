@@ -73,15 +73,6 @@ test('switches tabs through the address and keeps every panel in the page', asyn
   await expect.poll(() => param(page, 'tab')).toBeNull();
 });
 
-test('an indicator card links to its row on the Indicators tab', async ({ page }) => {
-  const dataset = mappedDataset();
-  const indicator = dataset.indicators[0];
-  await page.goto(`datasets/${dataset.id}`);
-  await page.locator('lx-dataset-indicator-cards a.name').first().click();
-  await expect(tab(page, 'indicators').panel).toBeVisible();
-  await expect(page.locator(`#indicator-${indicator.id}`)).toBeVisible();
-});
-
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

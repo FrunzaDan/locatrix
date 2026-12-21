@@ -21,6 +21,7 @@ import {
   isRanked,
   sensitivityNote,
   traitFormat,
+  rankDirection,
 } from '../../../shared/indicators/indicator-traits';
 import { drawsFile, overlayYears, YearFilter, yearFilter } from '../../../shared/map/overlay-time';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
@@ -440,7 +441,7 @@ export class GodsEyeAnalyst {
           sources,
           end: q.end,
           n: q.n,
-          direction: indicator.direction,
+          direction: rankDirection(indicator),
           places: lowerFirst(this.catalog.levelPlural(level)),
           values: split.measured,
           gaps: split.gaps.size,

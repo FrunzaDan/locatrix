@@ -101,17 +101,6 @@ test('links the strongest published earthquake to its USGS page and credits USGS
   await expect(card(page)).toContainText(published.attribution(overlay.sourceIds[0]));
 });
 
-test('lists what an air-quality station measures', async ({ page }) => {
-  const station = published
-    .features('ro-air-quality-stations')
-    .find((f) => typeof f.properties['pollutants'] === 'string')!;
-  await page.goto(
-    `gods-eye?layer=none&overlays=ro-air-quality-stations&feature=ro-air-quality-stations/${station.id}`,
-  );
-  await expect(card(page)).toContainText(String(station.properties['pollutants']));
-  await expect(card(page)).toContainText(String(station.properties['euCode']));
-});
-
 test('rates air-quality stations by their PM10 annual mean against the EU limits', async ({
   page,
 }) => {
@@ -138,6 +127,8 @@ test('rates air-quality stations by their PM10 annual mean against the EU limits
   await expect(legend).toContainText(
     `No value (${formatted(stations.length - withMean.length, 0)})`,
   );
+  await expect(card(page)).toContainText(String(top.properties['pollutants']));
+  await expect(card(page)).toContainText(String(top.properties['euCode']));
   await expect(card(page)).toContainText(`${formatted(max, 1)} µg/m³`);
   await expect(card(page)).toContainText(bands[bandOf(max)].label);
   await expect(card(page)).toContainText('Directive (EU) 2024/2881');

@@ -62,7 +62,7 @@
       [format]="values.formatFn()"
       [values]="values.shownValues()"
       [places]="words.placesNoun()"
-      [direction]="selection.option()?.indicator?.direction"
+      [direction]="ranksBy()"
     />
   } @else if (swipe.mode() === 'indicator') {
     <div class="side">
@@ -94,7 +94,7 @@
         [format]="values.formatFn()"
         [values]="values.shownValues()"
         [places]="words.placesNoun()"
-        [direction]="selection.option()?.indicator?.direction"
+        [direction]="ranksBy()"
       />
     </div>
   }

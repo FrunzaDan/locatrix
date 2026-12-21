@@ -51,7 +51,7 @@ describe('clusterClasses', () => {
   });
 
   it('sensitive: the neutral ramp only, no sense', () => {
-    const c = clusterClasses({ direction: 'higher-is-better', sensitive: true });
+    const c = clusterClasses({ direction: 'higher-is-better', neutral: true });
     for (const k of c) {
       expect([...SEQUENTIAL_NEUTRAL, ABOVE_SAME]).toContain(k.color);
       expect(k.sense).toBe('neutral');

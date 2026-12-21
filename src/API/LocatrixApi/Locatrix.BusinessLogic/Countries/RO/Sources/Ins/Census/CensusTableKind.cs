@@ -39,7 +39,7 @@ public sealed record CensusTableSpecFile(
 
 /// <summary>One data column of a census table. <paramref name="PartOf"/> names the indicator it is a part of.</summary>
 public sealed record CensusIndicatorSpecFile(
-    string Id, LocalisedText Name, LocalisedText Description, string? Sensitivity = null, string? PartOf = null);
+    string Id, LocalisedText Name, LocalisedText Description, string? Sensitivity = null, string? PartOf = null, string? Direction = null);
 
 /// <summary>A column that equals the sum of other columns in every row (checked where nothing is hidden).</summary>
 public sealed record CensusIdentitySpecFile(string Total, IReadOnlyList<string> Parts);
@@ -71,9 +71,9 @@ public sealed class CensusTableKind : SpecKind<CensusTableSpecFile, CensusTableS
         var indicators = file.Indicators.Select(i =>
         {
             check.That(i.PartOf is null || ids.Contains(i.PartOf), $"indicator {i.Id}: 'partOf' '{i.PartOf}' is no indicator of the file.");
-            return check.Indicator(i.Id, i.Name, i.Description, Persons, Aggregation.Sum, 0, null, null)
+            return check.Indicator(i.Id, i.Name, i.Description, Persons, Aggregation.Sum, 0, null, i.Direction)
                 with
-            { Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, null), PartOf = i.PartOf };
+            { Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), PartOf = i.PartOf };
         }).ToList();
 
         var identities = file.Identities.Select(x =>

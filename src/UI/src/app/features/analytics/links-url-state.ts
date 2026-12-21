@@ -30,15 +30,6 @@ export interface LinksUrlState {
   readonly sort: string | null;
 }
 
-export const LINKS_KEYS = [
-  'llevel',
-  'lcat',
-  'lsurvive',
-  'lwithin',
-  'lchange',
-  'lsort',
-] as const satisfies readonly (keyof LinksQuery)[];
-
 export function parseLinks(query: LinksQuery): LinksUrlState {
   const categories = (query.lcat ?? '')
     .split(',')

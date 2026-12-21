@@ -86,6 +86,7 @@
       },
       "aggregation": "sum",
       "decimals": 0,
+      "direction": "lower-is-better",
       "listing": {}
     },
     {
@@ -178,7 +179,8 @@
         "ro": "%"
       },
       "aggregation": "none",
-      "decimals": 1
+      "decimals": 1,
+      "direction": "lower-is-better"
     },
     {
       "code": "V97043",

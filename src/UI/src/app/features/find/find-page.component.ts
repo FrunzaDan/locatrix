@@ -45,6 +45,7 @@ import { conditionLine, joinedWithAnd, opLabel, OpWords, problemText } from './f
 import { FindMapComponent } from './map/find-map.component';
 import { FindResultsComponent } from './results/find-results.component';
 import { FindColumn, FindRow } from './results/find-table';
+import { rankDirection } from '../../shared/indicators/indicator-traits';
 
 /** Nothing loaded for a condition whose values failed or are missing: no place can be told. */
 const NO_VALUES: IndicatorValues = {
@@ -230,7 +231,7 @@ export class FindPageComponent {
     if (!option || !level) {
       return [];
     }
-    const words = { ...this.words(), direction: option.indicator.direction };
+    const words = { ...this.words(), direction: rankDirection(option.indicator) };
     return FIND_OPS.filter((op) => this.find.opOffered(option, op, level)).map((op) => ({
       op,
       label: opLabel(op, words),
@@ -263,7 +264,7 @@ export class FindPageComponent {
   }
   private lineOf(c: FindCondition): string {
     const option = this.option(c);
-    const op = opLabel(c.op, { ...this.words(), direction: option?.indicator.direction });
+    const op = opLabel(c.op, { ...this.words(), direction: rankDirection(option?.indicator) });
     const value = needsValue(c.op) && c.value !== undefined ? this.formatOf(c)(c.value) : null;
     return conditionLine(option?.indicator.name ?? conditionKey(c), op, value);
   }

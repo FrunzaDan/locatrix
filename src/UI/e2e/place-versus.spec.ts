@@ -5,8 +5,8 @@ import { expect, formatted, openPlaceTab, param, placeTab, published, test } fro
 
 // Two places side by side on the place page (UX wave 4, ADR-0079 idea 5): `?vs=<id>` adds a tab right after the
 // Overview with both places, a swap, Compare in Analytics, the two fingerprints and the key values of both with words
-// saying which is higher; "Compare" next to each neighbour and twin opens it; another level is refused with a note
-// and a picker. Expected values come from the built place files; the tests skip themselves without them.
+// saying which is higher; "Compare" next to each neighbour and twin opens it. Expected values come from the built
+// place files; the tests skip themselves without them.
 
 const DATA_DIR = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 
@@ -107,6 +107,11 @@ test('a neighbour’s Compare opens both places side by side with their publishe
   await expect(panel.locator('lx-versus-fingerprint .fp-row').first()).toBeVisible();
   await expect(panel.locator('lx-source-chip').first()).toBeVisible();
   await audit(page, panel);
+
+  // Choosing the Overview keeps the tab.
+  await openPlaceTab(page, 'overview');
+  expect(param(page, 'vs')).toBe(b.id);
+  await expect(link).toBeVisible();
 });
 
 test('swap puts the other place first, and × closes the tab', async ({ page }) => {
@@ -128,36 +133,4 @@ test('swap puts the other place first, and × closes the tab', async ({ page }) 
   expect(param(page, 'tab')).toBeNull();
   await expect(placeTab(page, 'versus').link).toHaveCount(0);
   await expect(placeTab(page, 'overview').link).toHaveAttribute('aria-current', 'page');
-});
-
-test('a link with only `vs` opens the tab at once; choosing the Overview keeps the tab', async ({
-  page,
-}) => {
-  const a = county();
-  const b = neighbour();
-  await page.goto(`places/${a.id}?vs=${b.id}`);
-  await expect.poll(() => param(page, 'tab')).toBe('versus');
-  await expect(placeTab(page, 'versus').panel).toBeVisible();
-  await openPlaceTab(page, 'overview');
-  expect(param(page, 'vs')).toBe(b.id);
-  await expect(placeTab(page, 'versus').link).toBeVisible();
-});
-
-test('another level is refused with a note; the picker finds places of the same level', async ({
-  page,
-}) => {
-  const a = county();
-  const b = neighbour();
-  const municipality = published.entities().find((e) => e.level === 'lau' && e.parentId === a.id)!;
-  await page.goto(`places/${a.id}?tab=versus&vs=${municipality.id}`);
-  const { link, panel } = placeTab(page, 'versus');
-  await expect(link).toHaveText(/Side by side/);
-  await expect(panel.getByTestId('versus-refused')).toContainText(municipality.name);
-  await expect(panel.getByTestId('versus-refused')).toContainText('only places of the same level');
-  await panel.getByTestId('versus-picker').fill(b.name);
-  const result = panel.locator('.results a', { hasText: b.name }).first();
-  await expect(result).toBeVisible();
-  await result.click();
-  await expect.poll(() => param(page, 'vs')).toBe(b.id);
-  await expect(panel.locator('.place .name')).toHaveText([a.name, b.name]);
 });

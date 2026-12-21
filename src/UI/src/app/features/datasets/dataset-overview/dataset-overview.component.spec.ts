@@ -36,7 +36,7 @@ class TwoYears extends FakeDataSource {
 }
 
 const population = testDataset({
-  indicators: [{ ...testDataset().indicators[0], direction: 'higher-is-better' }],
+  indicators: [{ ...testDataset().indicators[0], direction: 'lower-is-better' }],
 });
 
 async function render(options: { dataset?: DatasetInfo; active?: boolean } = {}) {
@@ -90,10 +90,10 @@ describe('DatasetOverviewComponent', () => {
     const rows = [...el.querySelectorAll('lx-dataset-ends li')];
     expect(rows.map((r) => r.querySelector('a')?.textContent)).toEqual(['South', 'North']);
     expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/places/XX2');
-    // Against the map's reference (the average of a sum's places) the higher is better: green, with words.
-    expect(rows[0].querySelector('.tone')?.classList).toContain('lx-verdict-better');
-    expect(rows[0].querySelector('.tone')?.textContent).toContain('Better than');
-    expect(rows[1].querySelector('.tone')?.classList).toContain('lx-verdict-worse');
+    // A total of something bad (ADR-0097) against the average: more is red, less green, the words only higher or lower.
+    expect(rows[0].querySelector('.tone')?.classList).toContain('lx-verdict-worse');
+    expect(rows[0].querySelector('.tone')?.textContent).toContain('Higher than');
+    expect(rows[1].querySelector('.tone')?.classList).toContain('lx-verdict-better');
 
     const plain = await renderWithout();
     expect(plain.querySelectorAll('lx-dataset-ends .tone')).toHaveLength(0);

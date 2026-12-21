@@ -3,6 +3,7 @@ import {
   leaveOneOutR,
   linearFit,
   median,
+  medianOrNull,
   partialCorrelation,
   pearson,
   percentChange,
@@ -32,9 +33,12 @@ describe('stats', () => {
     expect(result?.n).toBe(5);
   });
 
-  it('computes median for odd and even sizes', () => {
+  it('computes median for odd and even sizes, and none for no values', () => {
     expect(median([3, 1, 2])).toBe(2);
     expect(median([4, 1, 3, 2])).toBe(2.5);
+    expect(median([])).toBeNaN();
+    expect(medianOrNull([4, 1, 3, 2])).toBe(2.5);
+    expect(medianOrNull([])).toBeNull();
   });
 
   it('builds quantile breaks without duplicate classes', () => {

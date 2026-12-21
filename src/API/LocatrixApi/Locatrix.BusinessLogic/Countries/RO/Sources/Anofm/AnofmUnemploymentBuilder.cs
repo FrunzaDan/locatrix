@@ -42,11 +42,11 @@ public sealed partial class AnofmUnemploymentBuilder : IDatasetBuilder, IRomania
         ["DCEMBRIE"] = 12,
     };
 
-    private static readonly IndicatorDefinition Total = new("unemployed_total", "Registered unemployed", "Registered unemployed persons at the end of the month.", "persons", Aggregation.Sum, 0, []);
-    private static readonly IndicatorDefinition Female = new("unemployed_female", "Registered unemployed — women", "Registered unemployed women.", "persons", Aggregation.Sum, 0, []);
-    private static readonly IndicatorDefinition Male = new("unemployed_male", "Registered unemployed — men", "Registered unemployed men.", "persons", Aggregation.Sum, 0, []);
-    private static readonly IndicatorDefinition WithBenefit = new("unemployed_with_benefit", "Unemployed receiving benefits", "Registered unemployed receiving unemployment benefit (indemnizați).", "persons", Aggregation.Sum, 0, []);
-    private static readonly IndicatorDefinition WithoutBenefit = new("unemployed_without_benefit", "Unemployed without benefits", "Registered unemployed not receiving benefit (neindemnizați).", "persons", Aggregation.Sum, 0, []);
+    private static readonly IndicatorDefinition Total = new("unemployed_total", "Registered unemployed", "Registered unemployed persons at the end of the month.", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition Female = new("unemployed_female", "Registered unemployed — women", "Registered unemployed women.", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition Male = new("unemployed_male", "Registered unemployed — men", "Registered unemployed men.", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition WithBenefit = new("unemployed_with_benefit", "Unemployed receiving benefits", "Registered unemployed receiving unemployment benefit (indemnizați).", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
+    private static readonly IndicatorDefinition WithoutBenefit = new("unemployed_without_benefit", "Unemployed without benefits", "Registered unemployed not receiving benefit (neindemnizați).", "persons", Aggregation.Sum, 0, [], Direction: IndicatorDirection.LowerIsBetter);
     private static readonly IndicatorDefinition Rate = new("unemployment_rate", "Registered unemployment rate", "Registered unemployment rate as published by ANOFM (registered unemployed relative to the active civilian population).", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
     private static readonly IndicatorDefinition RateFemale = new("unemployment_rate_female", "Registered unemployment rate — women", "Female registered unemployment rate.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);
     private static readonly IndicatorDefinition RateMale = new("unemployment_rate_male", "Registered unemployment rate — men", "Male registered unemployment rate.", "percent", Aggregation.None, 2, [], Direction: IndicatorDirection.LowerIsBetter);

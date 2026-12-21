@@ -35,7 +35,7 @@ import { filterGroups, groupIndicators } from '../../../shared/indicators/indica
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import {
   isCategorical,
-  isSensitive,
+  hasNeutralColours,
   traitNotes,
 } from '../../../shared/indicators/indicator-traits';
 import { compareLink, placeLink } from '../../../shared/url/app-links';
@@ -199,7 +199,7 @@ export class PlaceTwinsComponent {
     if (!paths) {
       return [];
     }
-    const colors = twinColors(this.ids().length, isSensitive(this.option()?.indicator));
+    const colors = twinColors(this.ids().length, hasNeutralColours(this.option()?.indicator));
     return this.ids()
       .map((id, i) => ({ id, name: this.name(id), color: colors[i], points: paths.get(id) ?? [] }))
       .filter((s) => s.points.length > 0);

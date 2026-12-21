@@ -372,7 +372,7 @@
             [places]="fill.fillPlaces()"
             [selectedId]="placeState.selectedId()"
             [selectedName]="placeState.selectedEntity()?.name"
-            [direction]="choice.option()?.indicator?.direction"
+            [direction]="tableView.ranksBy()"
           />
         }
         @if (choice.option(); as o) {
@@ -567,7 +567,7 @@
       [scale]="bivariate.mapScale()"
       [describePlace]="bivariate.describePlace()"
       [flagOf]="valueState.flagOf()"
-      [direction]="choice.option()?.indicator?.direction"
+      [direction]="tableView.ranksBy()"
       [placeName]="tableView.placeName"
       [selectedId]="placeState.selectedId()"
       [bbox]="levels.bbox()"

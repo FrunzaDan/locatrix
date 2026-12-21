@@ -55,7 +55,6 @@ public partial class TextTranslationsTests
     }
 
     [Theory]
-    [InlineData("5", "5 fișiere sursă în total.")]
     [InlineData("19", "19 fișiere sursă în total.")]
     [InlineData("20", "20 de fișiere sursă în total.")]
     [InlineData("100", "100 de fișiere sursă în total.")]

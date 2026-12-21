@@ -55,7 +55,7 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific, 
         ("GRAD II", Grade("grade_ii", "Teachers with didactic grade II", "with didactic grade II (\"grad didactic II\")")),
         ("DEFINITIV", Grade("permanent", "Teachers with permanent status (definitivat)", "with permanent status without a didactic grade (\"definitivat\")")),
         ("DEBUTANT", Grade("beginners", "Beginner teachers (debutanți)", "who are beginners (\"debutant\")")),
-        ("FARA PREGATIRE", Grade("untrained", "Teachers without teacher training", "without teacher training (\"fără pregătire\")")),
+        ("FARA PREGATIRE", Grade("untrained", "Teachers without teacher training", "without teacher training (\"fără pregătire\")") with { Direction = IndicatorDirection.LowerIsBetter }),
     ];
 
     public static readonly IndicatorDefinition Total = new(
@@ -123,7 +123,7 @@ public sealed class TeachersByGradeBuilder : IDatasetBuilder, IRomaniaSpecific, 
                 "Teachers are counted by didactic grade: grade I and II, permanent (definitivat) without a grade, beginner (debutant) and without teacher training. The 2024–2025 and 2025–2026 tables also split them by age (18–90); the ages are added up here.",
                 "County values are the sums of the age columns of each grade row (computed by Clar). The national value is the Ministry's own total row where the table has one (2020–2021, 2024–2025; the build report compares it with the sum of the counties); the 2025–2026 table has none, so the national value is the sum of the counties.",
                 "Pupils per teacher per county are computed in ro-pupils-per-teacher-county (kindergarten and pre-university pupils of INS over these teachers, with INS's year label matched to the school year); the Ministry's table does not name the levels it covers and counts employment contracts in 2020–2021, so read that ratio as an order of size.",
-                "Counts, neither better nor worse.",
+                "Counts; fewer teachers without training is better, the other grades are neither better nor worse.",
             ]);
 
         return new DatasetBuildOutput(draft, observations);

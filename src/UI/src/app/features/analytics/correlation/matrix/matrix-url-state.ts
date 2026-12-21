@@ -29,14 +29,6 @@ export interface MatrixUrlState {
   readonly period: string | null;
 }
 
-export const MATRIX_KEYS = [
-  'cview',
-  'mcat',
-  'mind',
-  'mlevel',
-  'mperiod',
-] as const satisfies readonly (keyof MatrixQuery)[];
-
 function list(text: string | undefined): string[] | null {
   const parts = [
     ...new Set(

@@ -1,6 +1,4 @@
-import { localiseCatalog } from '../../../core/data/catalog-text';
 import { IndicatorDefinition } from '../../../interfaces/catalog';
-import { testCatalog, testDataset } from '../../../testing/fake-data-source';
 import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
 import {
@@ -10,7 +8,6 @@ import {
   glanceRows,
   neighbourBars,
   trendTiles,
-  isRate,
   keyMetrics,
   overviewScore,
   rankProfile,
@@ -65,33 +62,6 @@ function section(id: string, rows: RowView[]): SectionView {
 }
 
 describe('the Overview’s choices', () => {
-  it('knows a rate or share by its unit', () => {
-    expect(isRate({ unit: '%' })).toBe(true);
-    expect(isRate({ unit: 'lei per inhabitant' })).toBe(true);
-    expect(isRate({ unit: 'per 1,000 inhabitants' })).toBe(true);
-    expect(isRate({ unit: 'persons' })).toBe(false);
-  });
-
-  it('knows a rate by its published unit in a translated catalog, so both languages pick alike', () => {
-    const income: IndicatorDefinition = {
-      id: 'income',
-      name: 'Income',
-      unit: 'lei per inhabitant',
-      aggregation: 'none',
-      decimals: 0,
-      derivedLevels: [],
-    };
-    const ro = localiseCatalog(testCatalog([testDataset({ indicators: [income] })]), {
-      'lei per inhabitant': 'lei pe locuitor',
-    });
-    const translated = ro.datasets[0].indicators[0];
-    expect(translated.unit).toBe('lei pe locuitor');
-    expect(isRate(translated)).toBe(true);
-    // a rate 2 + a recent series 1, in both languages
-    expect(overviewScore(row('a', income), 2026)).toBe(3);
-    expect(overviewScore(row('a', translated), 2026)).toBe(3);
-  });
-
   it('never picks an ancestor’s, sensitive, modelled or band-bound value', () => {
     expect(overviewScore(row('a', { id: 'x' }, { from: true }), 2026)).toBeNull();
     expect(overviewScore(row('a', { id: 'x', sensitivity: 'identity' }), 2026)).toBeNull();
@@ -102,7 +72,12 @@ describe('the Overview’s choices', () => {
   it('puts a population first, then values with a better side, rates and long, recent series', () => {
     const total = row('a', { id: 'total' });
     const rate = row('b', { id: 'rate', unit: '%' });
-    const better = row('c', { id: 'better', unit: '%', direction: 'higher-is-better' });
+    const better = row('c', {
+      id: 'better',
+      unit: '%',
+      aggregation: 'none',
+      direction: 'higher-is-better',
+    });
     const people = row('d', { id: 'people', concept: 'population.resident' }, { points: 6 });
     const old = row('e', { id: 'old', unit: '%' }, { period: '2010' });
     expect(

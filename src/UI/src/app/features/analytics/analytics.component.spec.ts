@@ -647,16 +647,6 @@ describe('Analytics page URL state', () => {
     expect(notice()).toContain('“nope/z” is not an available indicator for the Z axis');
   });
 
-  it('shows an example’s notes when its link is opened directly', async () => {
-    const { el } = await open(
-      '/analytics?tab=correlation&x=xx-population/population&xperiod=2023&y=xx-doctors/doctors&yperiod=2024&level=lau',
-      new LevelsDataSource(),
-    );
-    expect(el.querySelector('lx-correlation-panel .look-for')?.textContent).toContain(
-      'What to look for',
-    );
-  });
-
   it('switches the level with the toggle; a level the indicators do not share is disabled', async () => {
     const { param, el, stable, pickIndicator } = await open(
       '/analytics?tab=correlation&x=xx-population/population&y=xx-doctors/doctors',

@@ -2,9 +2,9 @@ import { expect, mapReady, published, test } from './fixtures';
 import { audit } from './axe';
 
 // Automated WCAG 2.2 A/AA checks (axe-core, dev-only, MPL-2.0; owner 2026-12-03) on every page, in the states a
-// person reaches most: maps loaded, God's Eye with its table open, a dataset and the Analytics tabs. axe cannot judge
-// what a map canvas draws; ADR-0024 covers the map's keyboard and table alternatives. Runs in English; the Romanian
-// build is audited in i18n.spec.ts.
+// person reaches most: maps loaded, God's Eye with its table open, a dataset and the Analytics tabs (Data operations:
+// checks.spec.ts). axe cannot judge what a map canvas draws; ADR-0024 covers the map's keyboard and table alternatives.
+// Runs in English; the Romanian build is audited in i18n.spec.ts.
 
 test('Dashboard', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('./');
@@ -63,11 +63,5 @@ test('Analytics, compare and correlation', async ({ page }) => {
   await expect(page.locator('lx-correlation-panel')).toBeVisible();
   // Settled: the pickers have their values (their labels float with a transition once data loads) and the reading shows.
   await expect(page.locator('lx-correlation-panel lx-correlation-stat').first()).toBeVisible();
-  await audit(page);
-});
-
-test('Data operations', async ({ page }) => {
-  await page.goto('admin');
-  await expect(page.locator('h1')).toBeVisible();
   await audit(page);
 });

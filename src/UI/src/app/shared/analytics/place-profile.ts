@@ -3,7 +3,7 @@ import { DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
 import { coverageGapCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
 import { rankAt, rankMap } from './insights';
-import { isCategorical, isRanked } from '../indicators/indicator-traits';
+import { isCategorical, isRanked, rankDirection } from '../indicators/indicator-traits';
 import { ObservationIndex } from './observation-index';
 
 /** One indicator's value for one place, with the context needed to read it. */
@@ -93,7 +93,7 @@ function profileRow(
     indicator.id,
     period,
     input.peerIds,
-    indicator.direction,
+    rankDirection(indicator),
     coverageGapCodes(dataset),
   );
   // Ties share the better rank (rankMap), as in the place files; sensitive and categorical values get none (ADR-0048).

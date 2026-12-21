@@ -19,13 +19,6 @@ export interface ClustersUrlState {
   readonly significance: string | null;
 }
 
-export const CLUSTERS_KEYS = [
-  'clind',
-  'cllevel',
-  'clperiod',
-  'clp',
-] as const satisfies readonly (keyof ClustersQuery)[];
-
 export function parseClusters(query: ClustersQuery): ClustersUrlState {
   return {
     indicator: query.clind || null,
