@@ -528,6 +528,26 @@ export interface ContentAxis {
 }
 
 /**
+ * A key event of the country's history that a time chart marks (ADR-0093): joining an alliance, a union, a
+ * border-free area. A date, not a value: drawn as a dotted line at the period that holds it, with its icon, and named
+ * with its source. Each one cites an official page that states the date.
+ */
+export interface ContentEvent {
+  /** Stable kebab-case id (keys and test names, never shown). */
+  readonly id: string;
+  /** The day it took effect, `yyyy-MM-dd`. */
+  readonly date: string;
+  /** What happened, short ("Joined NATO"), in every catalog language. */
+  readonly label: Readonly<Record<string, string>>;
+  /** A Material Symbols name the web app knows; another name shows its generic event icon. */
+  readonly icon: string;
+  /** Who states the date ("NATO", "European Union"). */
+  readonly sourceName: string;
+  /** The official page that states the date (https). */
+  readonly sourceUrl: string;
+}
+
+/**
  * `content/<CC>.examples.<language>.json`: the example questions of Analytics in one language (ADR-0065), loaded by
  * the correlation, Groups and Gaps tabs only. Each is a starting view of published indicators; the texts ask and
  * point, they never state a result or a number.
@@ -690,6 +710,11 @@ export interface CountryContentArtifact {
    * language's file reads the English one.
    */
   readonly examples?: Readonly<Record<string, string>>;
+  /**
+   * The country's key events, oldest first (ADR-0093): every time chart marks the period that holds one. An additive
+   * optional member of contract v4 (ADR-0070): null (left out) when the country has no events file.
+   */
+  readonly events?: readonly ContentEvent[];
 }
 
 /** A country of the catalog: its geography edition, levels and the files of its geography. */

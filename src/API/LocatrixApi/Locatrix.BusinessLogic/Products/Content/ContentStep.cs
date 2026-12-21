@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
-/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>), every id checked against this build's catalog
+/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>events.json</c>), every id checked against this build's catalog
 /// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
 /// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
@@ -181,6 +181,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         var correlations = Load<CorrelationsContentFile>(files, ContentFiles.Correlations, issues);
         var groups = Load<GroupsContentFile>(files, ContentFiles.Groups, issues);
         var gaps = Load<GapsContentFile>(files, ContentFiles.Gaps, issues);
+        var events = Load<EventsContentFile>(files, ContentFiles.Events, issues);
         var dashboardPath = $"{files[0].Path[..files[0].Path.LastIndexOf('/')]}/{ContentFiles.Dashboard}";
 
         var plurals = counter.Words(dashboardPath, "level plural", dashboard?.LevelPlurals, catalog);
@@ -197,7 +198,12 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             CountryContentArtifact.CurrentSchemaVersion, "", code, collation, plurals, coverage.Count == 0 ? null : coverage,
             counter.Keep(dashboardPath, "KPI", dashboard?.Kpis, (k, i) => $"{i + 1} ({k.Ref.DatasetId}/{k.Ref.IndicatorId})", k => ContentChecks.Problems(k, catalog)),
             counter.Keep(dashboardPath, "ranking", dashboard?.Rankings, (r, i) => $"{i + 1} ({r.Ref.DatasetId}/{r.Ref.IndicatorId})", r => ContentChecks.Problems(r, catalog)),
-            hasExamples ? _languages.ToDictionary(l => l, l => ExamplesPath(code, l), StringComparer.Ordinal) : null);
+            hasExamples ? _languages.ToDictionary(l => l, l => ExamplesPath(code, l), StringComparer.Ordinal) : null,
+            // The key events (ADR-0093) are an additive optional member of contract v4 (ADR-0070): left out without a file.
+            events is null
+                ? null
+                : [.. counter.KeepExamples(files, ContentFiles.Events, events.Events, e => e.Id, e => ContentChecks.Problems(e, catalog), "event")
+                    .OrderBy(e => e.Date, StringComparer.Ordinal)]);
         if (!hasExamples)
         {
             return (content, [], counter.Read, counter.Published);
@@ -347,11 +353,13 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         public List<T> Keep<T>(string path, string what, IReadOnlyList<T>? entries, Func<T, int, string> name, Func<T, IEnumerable<string>> problems) =>
             [.. (entries ?? []).Where((entry, i) => Pass(path, $"{what} {name(entry, i)}", problems(entry)))];
 
-        public List<T> KeepExamples<T>(IReadOnlyList<ContentFileText> files, string fileName, IReadOnlyList<T>? entries, Func<T, string> id, Func<T, IEnumerable<string>> problems)
+        public List<T> KeepExamples<T>(
+            IReadOnlyList<ContentFileText> files, string fileName, IReadOnlyList<T>? entries, Func<T, string> id, Func<T, IEnumerable<string>> problems,
+            string what = "example")
         {
             var path = files.FirstOrDefault(f => ContentFiles.NameOf(f) == fileName)?.Path ?? fileName;
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            return Keep(path, "example", entries, (e, _) => $"'{id(e)}'", e =>
+            return Keep(path, what, entries, (e, _) => $"'{id(e)}'", e =>
             {
                 var own = new List<string>();
                 if (!ContentChecks.IsId(id(e)))

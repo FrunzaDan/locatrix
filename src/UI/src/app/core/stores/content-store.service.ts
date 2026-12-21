@@ -15,6 +15,7 @@ import {
   dashboardContent,
   gapsTemplates,
   groupsTemplates,
+  keyEvents,
   levelWords,
 } from './country-content';
 
@@ -44,6 +45,8 @@ export class ContentStore {
     const content = this.content();
     return content ? dashboardContent(content, appLanguage()) : undefined;
   });
+  /** The country's key events in the build's language, oldest first (ADR-0093); empty until loaded or where none are published. */
+  readonly events = computed(() => keyEvents(this.content(), appLanguage()));
   /** Compares place names in the country's order ("Ș" after "S"); the default order until the content arrives. */
   readonly byName = computed(() => nameCompare(this.content()?.collation));
 

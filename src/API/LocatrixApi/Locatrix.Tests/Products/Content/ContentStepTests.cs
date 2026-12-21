@@ -37,7 +37,8 @@ public class ContentStepTests
         var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]);
 
         Assert.Equal(
-            ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json", "Countries/RO/Content/gaps.json"],
+            ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json", "Countries/RO/Content/gaps.json",
+             "Countries/RO/Content/events.json"],
             files.Select(f => f.Path));
         foreach (var file in files)
         {
@@ -128,7 +129,65 @@ public class ContentStepTests
         { "gaps.schema.json", "", typeof(GapsContentFile) },
         { "gaps.schema.json", "gaps", typeof(GapsEntry) },
         { "gaps.schema.json", "indicator", typeof(ContentIndicator) },
+        { "events.schema.json", "", typeof(EventsContentFile) },
+        { "events.schema.json", "event", typeof(ContentEvent) },
     };
+
+    /// <summary>
+    /// Romania's key events (ADR-0093): each cites an official https page, all pass the step's checks and are published
+    /// oldest first in content/RO.json.
+    /// </summary>
+    [Fact]
+    public void Romanias_key_events_are_published_oldest_first()
+    {
+        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.NameOf(f) == ContentFiles.Events).ToList();
+        var store = new Store();
+
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files).Run([], BuildTime);
+
+        Assert.Empty(result.Issues);
+        var events = Read<CountryContentArtifact>(store, "content/RO.json").Events!;
+        Assert.Equal(["nato", "leu-redenomination", "eu", "covid-19", "schengen-air-sea", "schengen"], events.Select(e => e.Id));
+        Assert.Equal(["2004-03-29", "2005-07-01", "2007-01-01", "2020-03-16", "2024-03-31", "2025-01-01"], events.Select(e => e.Date));
+        Assert.Equal("Aderarea la UE", events[2].Label["ro"]);
+    }
+
+    /// <summary>ADR-0070: <c>events</c> is an additive optional member, left out of content/&lt;CC&gt;.json without an events file.</summary>
+    [Fact]
+    public void A_country_without_an_events_file_publishes_no_events_member()
+    {
+        var store = new Store();
+        Step(store, Correlation("ok", "people", "2024")).Run([Dataset("xf-people", "people")], BuildTime);
+
+        using var file = JsonDocument.Parse(store.Files["content/XF.json"]);
+        Assert.False(file.RootElement.TryGetProperty("events", out _));
+    }
+
+    [Theory]
+    [InlineData("\"date\": \"2007-02-30\"", "date '2007-02-30' is not a day written yyyy-MM-dd")]
+    [InlineData("\"date\": \"2007\"", "date '2007' is not a day written yyyy-MM-dd")]
+    [InlineData("\"sourceUrl\": \"http://example.org\"", "sourceUrl 'http://example.org' is not an https address")]
+    [InlineData("\"icon\": \"Flag\"", "icon 'Flag' is not an icon name")]
+    [InlineData("\"label\": { \"en\": \"Joined\" }", "label needs its 'ro' text")]
+    [InlineData("\"id\": \"a\"", "id 'a' is listed twice")]
+    public void A_key_event_with_a_problem_is_left_out_and_reported(string member, string problem)
+    {
+        var store = new Store();
+        var bad = Event("bad", "2010-05-01");
+        var name = member[1..member.IndexOf('"', 1)];
+        bad = System.Text.RegularExpressions.Regex.Replace(bad, $"\"{name}\": (\"[^\"]*\"|\\{{[^}}]*\\}})", member.Replace("$", "$$", StringComparison.Ordinal));
+        var step = new ContentStep(store, [new Pack()],
+        [
+            new("XF", "Countries/XF/Content/events.json", $"{{\"events\": [{Event("b", "2012-01-01")}, {Event("a", "2009-01-01")}, {bad}]}}"),
+        ]);
+
+        var result = step.Run([], BuildTime);
+
+        var issue = Assert.Single(result.Issues);
+        Assert.Contains("Countries/XF/Content/events.json: event", issue.Message, StringComparison.Ordinal);
+        Assert.Contains(problem, issue.Message, StringComparison.Ordinal);
+        Assert.Equal(["a", "b"], Read<CountryContentArtifact>(store, "content/XF.json").Events!.Select(e => e.Id));
+    }
 
     [Theory]
     [MemberData(nameof(Shapes))]
@@ -447,6 +506,13 @@ public class ContentStepTests
           "title": { "en": "T", "ro": "T" }, "question": { "en": "Q?", "ro": "Î?" },
           "indicator": { "datasetId": "xf-people", "indicatorId": "people" },
           "level": "nuts3", "lookFor": { "en": "L", "ro": "L" }{{(members == "" ? "" : ", " + members)}}
+        }
+        """;
+
+    private static string Event(string id, string date) => $$"""
+        {
+          "id": "{{id}}", "date": "{{date}}", "label": { "en": "Joined", "ro": "Aderare" }, "icon": "flag",
+          "sourceName": "Union", "sourceUrl": "https://example.org/union"
         }
         """;
 

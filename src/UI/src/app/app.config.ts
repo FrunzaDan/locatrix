@@ -17,6 +17,8 @@ import { routes } from './app.routes';
 import { APP_CONFIG } from './core/config/app-config.constants';
 import { LocatrixDataSource } from './core/data/data-source.service';
 import { StaticDataSource } from './core/data/static-data-source.service';
+import { ContentStore } from './core/stores/content-store.service';
+import { KEY_EVENTS } from './core/stores/key-events';
 import { ThemeService } from './core/theme/theme.service';
 import { paletteStyleTokens } from './core/theme/palette';
 import { ViewTransitionService } from './shared/ui/view-transition/view-transition.service';
@@ -50,6 +52,8 @@ export const appConfig: ApplicationConfig = {
     { provide: APP_CONFIG, useValue: environment },
     // Milestone 1 reads static artifacts; swap for an API-backed implementation in Milestone 2.
     { provide: LocatrixDataSource, useClass: StaticDataSource },
+    // The country's key events (ADR-0093), marked on every time chart: the published content's.
+    { provide: KEY_EVENTS, useFactory: () => inject(ContentStore).events },
     // The form-field defaults and ECharts are provided by the components that use them (core/config/
     // form-field-defaults.ts, echarts-provider.ts), so their libraries stay out of the initial bundle.
   ],

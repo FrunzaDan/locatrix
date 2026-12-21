@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "keyEvents" area (ADR-0026, ai_docs/i18n.md): ids start with "keyEvents.". The country's key events on time charts (ADR-0093). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="keyEvents.chart.text">
+      <notes>
+        <note category="description">A key event of the country on a time chart, with its LABEL and DATE, e.g. Joined the EU (01 Jan 2007)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="label" disp="label" /> (<ph id="1" equiv="date" disp="date" />)</source>
+        <target><ph id="0" equiv="label"/> (<ph id="1" equiv="date"/>)</target>
+      </segment>
+    </unit>
+    <unit id="keyEvents.chart.toggle">
+      <notes>
+        <note category="description">Switch under a time chart that shows or hides the country&apos;s key events on every chart</note>
+      </notes>
+      <segment>
+        <source>Key events</source>
+        <target>Evenimente-cheie</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

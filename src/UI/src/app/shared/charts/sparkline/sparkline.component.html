@@ -6,6 +6,21 @@
     [attr.height]="height()"
     [attr.viewBox]="'0 0 ' + drawWidth() + ' ' + height()"
   >
+    @for (e of eventTicks(); track e.id) {
+      <line
+        class="event"
+        [attr.x1]="e.x"
+        [attr.x2]="e.x"
+        [attr.y1]="0"
+        [attr.y2]="height()"
+        [attr.stroke]="ink().secondary"
+        stroke-width="1"
+        stroke-dasharray="1 2"
+        stroke-opacity="0.6"
+      >
+        <title>{{ e.text }}</title>
+      </line>
+    }
     @for (b of breakTicks(); track b.x) {
       <line
         class="break"

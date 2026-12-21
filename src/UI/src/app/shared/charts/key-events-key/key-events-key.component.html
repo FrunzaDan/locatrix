@@ -1,0 +1,30 @@
+@if (events().length > 0) {
+  <div class="key lx-muted">
+    <mat-slide-toggle
+      class="toggle"
+      hideIcon
+      [checked]="setting.shown()"
+      (change)="setting.set($event.checked)"
+      i18n="
+        Switch under a time chart that shows or hides the country's key events on every
+        chart@@keyEvents.chart.toggle"
+      >Key events</mat-slide-toggle
+    >
+    @if (setting.shown()) {
+      @for (placed of events(); track placed.event.id) {
+        <span class="event">
+          <span class="line" aria-hidden="true"></span>
+          <lx-icon [name]="placed.event.icon" [size]="14" />
+          {{ text(placed.event) }}
+          <a
+            class="source"
+            [href]="placed.event.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            >{{ placed.event.sourceName }}</a
+          >
+        </span>
+      }
+    }
+  </div>
+}

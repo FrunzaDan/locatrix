@@ -32,6 +32,10 @@ namespace Locatrix.Domain.Content;
 /// ADR-0065), one per catalog language, English always; null when none are published. A reader without its language's
 /// file reads the English one.
 /// </param>
+/// <param name="Events">
+/// The country's key events, oldest first (ADR-0093): every time chart marks the period that holds one. An additive
+/// optional member of contract v4 (ADR-0070): null (left out) when the country has no events file.
+/// </param>
 public sealed record CountryContentArtifact(
     int SchemaVersion,
     string Version,
@@ -41,10 +45,30 @@ public sealed record CountryContentArtifact(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? CoverageLabels,
     IReadOnlyList<ContentKpi> Kpis,
     IReadOnlyList<ContentRanking> Rankings,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Examples = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Examples = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentEvent>? Events = null)
 {
     public const int CurrentSchemaVersion = 4;
 }
+
+/// <summary>
+/// A key event of the country's history that a time chart marks (ADR-0093): joining an alliance, a union, a border-free
+/// area. A date, not a value: drawn as a dotted line at the period that holds it, with its icon, and named with its
+/// source. Each one cites an official page that states the date.
+/// </summary>
+/// <param name="Id">Stable kebab-case id (keys and test names, never shown).</param>
+/// <param name="Date">The day it took effect, <c>yyyy-MM-dd</c>.</param>
+/// <param name="Label">What happened, short ("Joined NATO"), in every catalog language.</param>
+/// <param name="Icon">A Material Symbols name the web app knows; another name shows its generic event icon.</param>
+/// <param name="SourceName">Who states the date ("NATO", "European Union").</param>
+/// <param name="SourceUrl">The official page that states the date (https).</param>
+public sealed record ContentEvent(
+    string Id,
+    string Date,
+    IReadOnlyDictionary<string, string> Label,
+    string Icon,
+    string SourceName,
+    string SourceUrl);
 
 /// <summary>
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c>: the example questions of Analytics in one language (ADR-0065),

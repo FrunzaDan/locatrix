@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { KEY_EVENTS } from '../../../core/stores/key-events';
 import { SparkDataset, SparklineComponent, SparkPoint } from './sparkline.component';
 
 async function render(
@@ -148,5 +150,43 @@ describe('SparklineComponent', () => {
   it('draws nothing without values', async () => {
     const el = await render([]);
     expect(el.querySelector('svg')).toBeNull();
+  });
+});
+
+describe('SparklineComponent key events (ADR-0093)', () => {
+  it('draws a faint dotted tick at an event in its period and says it in words', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: KEY_EVENTS,
+          useValue: signal([
+            {
+              id: 'union',
+              date: '2020-05-01',
+              label: 'Joined the Union',
+              icon: 'flag',
+              sourceName: 'Union',
+              sourceUrl: 'https://example.org/union',
+            },
+          ]),
+        },
+      ],
+    });
+    const el = await render(
+      [
+        { period: '2018', value: 1 },
+        { period: '2019', value: 2 },
+        { period: '2020', value: 3 },
+        { period: '2021', value: 4 },
+      ],
+      '',
+      { dataset: ANNUAL },
+    );
+
+    const tick = el.querySelector('line.event')!;
+    const trace = xs(el.querySelector('polyline')!);
+    expect(Number(tick.getAttribute('x1'))).toBe(trace[2]);
+    expect(tick.querySelector('title')?.textContent).toContain('Joined the Union');
+    expect(el.querySelector('.lx-visually-hidden')?.textContent).toContain('Joined the Union');
   });
 });

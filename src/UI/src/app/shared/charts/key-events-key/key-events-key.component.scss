@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+.key {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* Each event is one unit: it starts a new line when it does not fit, and a long one wraps within itself. */
+.event {
+  display: inline-block;
+  max-width: 100%;
+  margin-right: 12px;
+}
+/* An event as drawn: a dotted line beside its icon. */
+.line {
+  display: inline-block;
+  width: 0;
+  height: 11px;
+  margin: 0 4px -1px 0;
+  border-left: 1px dotted var(--lx-text-secondary);
+}
+lx-icon {
+  margin-right: 2px;
+  vertical-align: -2px;
+}
+/* The switch's label in the key's size; it sits first, the events follow on its line. */
+.toggle {
+  margin-right: 12px;
+  font-size: 12px;
+  --mat-slide-toggle-label-text-size: 12px;
+  --mat-slide-toggle-label-text-color: var(--lx-text-secondary);
+}
+.source {
+  margin-left: 4px;
+  color: inherit;
+}

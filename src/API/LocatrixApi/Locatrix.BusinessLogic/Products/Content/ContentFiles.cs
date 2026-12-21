@@ -106,6 +106,11 @@ public sealed record GapsEntry(
         Caveats is null ? null : [.. Caveats.Select(c => c[language])]);
 }
 
+/// <summary><c>Countries/&lt;CC&gt;/Content/events.json</c>: the country's key events, marked on every time chart (ADR-0093).</summary>
+public sealed record EventsContentFile(
+    IReadOnlyList<ContentEvent> Events,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
 /// <summary>One content file as embedded: the pack's country code, the file's path and its JSON.</summary>
 public sealed record ContentFileText(string CountryCode, string Path, string Json);
 
@@ -124,6 +129,9 @@ public static class ContentFiles
     /// <summary>The Gaps examples file's name (wave 21).</summary>
     public const string Gaps = "gaps.json";
 
+    /// <summary>The key events file's name (ADR-0093).</summary>
+    public const string Events = "events.json";
+
     private const string ResourcePrefix = "Locatrix.BusinessLogic.";
 
     private static readonly JsonSerializerOptions Strict = new()
@@ -140,7 +148,7 @@ public static class ContentFiles
 
     /// <summary>
     /// The content files of every pack that has a content folder (<see cref="ICountryPack.ContentFolder"/>), as embedded
-    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps. A file a pack does not have
+    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, events. A file a pack does not have
     /// is simply absent: that part of its content is not published.
     /// </summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs)
@@ -158,7 +166,7 @@ public static class ContentFiles
                 continue;
             }
 
-            foreach (var name in new[] { Dashboard, Correlations, Groups, Gaps })
+            foreach (var name in new[] { Dashboard, Correlations, Groups, Gaps, Events })
             {
                 if (resources.TryGetValue($"{folder}/{name}", out var resource))
                 {

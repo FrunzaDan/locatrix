@@ -8,6 +8,7 @@
   [style.height.px]="height()"
   (chartLegendSelectChanged)="legendChanged($event)"
 ></div>
+<lx-key-events-key [events]="placed()" />
 @if (flagLegend(); as legend) {
   <p class="flag-legend lx-muted">
     <span class="hollow" aria-hidden="true"></span

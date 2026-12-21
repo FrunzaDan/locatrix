@@ -16,11 +16,14 @@ import { DatasetInfo } from '../../../interfaces/catalog';
 import { FlaggedPoint, ValueFlag, valueFlag } from '../../analytics/flags';
 import {
   breakText,
+  expectedPeriods,
   flaggedText,
   gapText,
   seriesShape,
   shapeTexts,
 } from '../../analytics/series-segments';
+import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
+import { eventText, placedEvents } from '../key-events';
 
 /**
  * A point of a sparkline: a period, its value and the source's flag, as a code of the `dataset`'s catalog flags (a
@@ -44,7 +47,8 @@ export type SparkDataset = Pick<DatasetInfo, 'flags' | 'temporalResolution'> &
  * Honest about its source (ADR-0080 idea 3, `shared/analytics/series-segments.ts`): a `seriesBreak` flag breaks the
  * line with a dashed tick, a period the dataset's frequency expects but nobody published leaves a gap (its room kept),
  * and another flagged value is a hollow point. Each mark has its words in a `<title>` (on hover) and in the hidden
- * text; with `notes` the gaps are also said in a muted line under it.
+ * text; with `notes` the gaps are also said in a muted line under it. The country's key events on its periods
+ * (ADR-0093) are faint dotted ticks, too small for their icons: their words are in a `<title>` and the hidden text.
  */
 @Component({
   selector: 'lx-sparkline',
@@ -175,13 +179,34 @@ export class SparklineComponent {
     return { x: this.xOf()(last.slot), y: this.yOf()(last.point.value) };
   });
 
+  private readonly keyEvents = inject(KEY_EVENTS, { optional: true });
+  private readonly keyEventsSetting = inject(KeyEventsSetting);
+  /** A faint dotted tick at each key event's slot (ADR-0093), with the event in words; none while switched off. */
+  protected readonly eventTicks = computed(() => {
+    if (!this.keyEventsSetting.shown()) {
+      return [];
+    }
+    const dataset = this.dataset();
+    const axis = expectedPeriods(
+      [{ points: this.points() }],
+      dataset?.temporalResolution,
+      dataset?.periods,
+    );
+    const x = this.xOf();
+    return placedEvents(this.keyEvents?.() ?? [], axis).map((p) => ({
+      id: p.event.id,
+      x: x(axis.indexOf(p.period)),
+      text: eventText(p.event),
+    }));
+  });
+
   /** The gaps in words, for the muted line under the drawing. */
   protected readonly gapNotes = computed(() => this.shape().gaps.map(gapText));
 
   /** "2015: 1,200 → 2024: 1,450"; one point: "2024: 1,450"; then every break, gap and flag in words. */
   protected readonly summary = computed(() => {
     const shape = this.shape();
-    const marks = shapeTexts(shape);
+    const marks = [...shapeTexts(shape), ...this.eventTicks().map((e) => e.text)];
     const first = shape.points[0]?.point;
     const last = shape.points.at(-1)?.point;
     if (!first || !last || !this.ends()) {

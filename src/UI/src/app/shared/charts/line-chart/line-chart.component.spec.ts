@@ -1,8 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { seriesBreakCatalog } from '../../../testing/flagged-data';
 import { valueFlag } from '../../analytics/flags';
 import { LineChartComponent, LineSeries } from './line-chart.component';
+import { KeyEvent } from '../../../core/config/country-content.constants';
+import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
 
 const dataset = seriesBreakCatalog().datasets[0];
 const b = valueFlag(dataset, 'b');
@@ -361,5 +364,102 @@ describe('LineChartComponent model band (ADR-0041 amendment)', () => {
     const { option, el } = render([{ ...median, band: undefined }]);
     expect(option.series).toHaveLength(1);
     expect(el.querySelector('.band-note')).toBeNull();
+  });
+});
+
+describe('LineChartComponent key events (ADR-0093)', () => {
+  beforeAll(() =>
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    ),
+  );
+  afterAll(() => vi.unstubAllGlobals());
+
+  const union: KeyEvent = {
+    id: 'union',
+    date: '2023-06-01',
+    label: 'Joined the Union',
+    icon: 'flag',
+    sourceName: 'Union',
+    sourceUrl: 'https://example.org/union',
+  };
+  const later: KeyEvent = { ...union, id: 'later', date: '2031-01-01', label: 'Later' };
+
+  function renderWithEvents(events: readonly KeyEvent[]) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
+        { provide: KEY_EVENTS, useValue: signal(events) },
+      ],
+    });
+    const fixture = TestBed.createComponent(LineChartComponent);
+    fixture.componentRef.setInput('series', [
+      {
+        id: 'XX1',
+        name: 'North',
+        color: '#123456',
+        points: [
+          { period: '2022', value: 1 },
+          { period: '2023', value: 2 },
+          { period: '2024', value: 3 },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+    const chart = fixture.componentInstance as unknown as ChartInternals;
+    return { option: chart.options(), chart, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('marks the events on the axis, names them in the tooltip and keys them under the chart', () => {
+    const { option, el } = renderWithEvents([union, later]);
+
+    const events = option.series.filter((s) => s.id?.startsWith('key-event:'));
+    expect(events.flatMap((s) => s.markLine?.data.map((d) => d.xAxis))).toEqual(['2023']);
+    expect(option.series.at(-1)?.id).toBe('key-event:union');
+    const html = option.tooltip.formatter([
+      {
+        seriesIndex: 0,
+        dataIndex: 1,
+        marker: '',
+        seriesName: 'North',
+        value: 2,
+        axisValue: '2023',
+      },
+    ]);
+    expect(html).toContain('<i>Joined the Union (');
+    const key = el.querySelector('lx-key-events-key')!;
+    expect(key.querySelector('mat-slide-toggle')?.textContent).toContain('Key events');
+    expect(key.textContent).toContain('Joined the Union');
+    expect(key.textContent).not.toContain('Later');
+    expect(key.querySelector('a')?.getAttribute('href')).toBe('https://example.org/union');
+  });
+
+  it('hides the events on every chart when switched off, keeping the switch, and remembers it', () => {
+    localStorage.removeItem('lx-key-events');
+    const { chart, fixture, el } = renderWithEvents([union]);
+    const setting = TestBed.inject(KeyEventsSetting);
+    expect(setting.shown()).toBe(true);
+
+    setting.set(false);
+    fixture.detectChanges();
+
+    expect(chart.options().series.some((s) => s.id?.startsWith('key-event:'))).toBe(false);
+    const key = el.querySelector('lx-key-events-key')!;
+    expect(key.querySelector('mat-slide-toggle')).not.toBeNull();
+    expect(key.textContent).not.toContain('Joined the Union');
+    expect(localStorage.getItem('lx-key-events')).toBe('off');
+    localStorage.removeItem('lx-key-events');
+  });
+
+  it('draws no event series and no key without events', () => {
+    const { option, el } = renderWithEvents([]);
+
+    expect(option.series.some((s) => s.id?.startsWith('key-event:'))).toBe(false);
+    expect(el.querySelector('lx-key-events-key')?.textContent?.trim()).toBe('');
   });
 });

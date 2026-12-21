@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Locatrix.Domain.Catalog;
@@ -65,6 +66,22 @@ public static partial class ContentChecks
             .Concat(That(IconRegex().IsMatch(kpi.Icon), $"icon '{kpi.Icon}' is not an icon name"))
             .Concat(That(kpi.Lag >= 1, "lag must be at least 1"))
             .Concat(IndicatorProblems("indicator", kpi.Ref, null, null, catalog));
+    }
+
+    /// <summary>
+    /// Problems of a key event (ADR-0093): a real day as <c>yyyy-MM-dd</c>, a label in every language, an icon name, and a
+    /// source named with an https page. A date, not a value: nothing in it is checked against the catalog.
+    /// </summary>
+    public static IEnumerable<string> Problems(ContentEvent keyEvent, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(keyEvent);
+        var dated = DateOnly.TryParseExact(keyEvent.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+        var linked = Uri.TryCreate(keyEvent.SourceUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;
+        return TextProblems("label", keyEvent.Label, catalog)
+            .Concat(That(dated, $"date '{keyEvent.Date}' is not a day written yyyy-MM-dd"))
+            .Concat(That(IconRegex().IsMatch(keyEvent.Icon), $"icon '{keyEvent.Icon}' is not an icon name"))
+            .Concat(That(!string.IsNullOrWhiteSpace(keyEvent.SourceName), "sourceName is blank"))
+            .Concat(That(linked, $"sourceUrl '{keyEvent.SourceUrl}' is not an https address"));
     }
 
     public static IEnumerable<string> Problems(ContentRanking ranking, ContentCatalog catalog)

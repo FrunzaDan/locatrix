@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: key events (ADR-0063, ADR-0093)",
+  "description": "A country's Countries/<CC>/Content/events.json: the key events of its history (joining an alliance, a union, a border-free area) that every time chart of the web app marks with a dotted line and an icon at the period that holds the date. Dates, not values: each event cites an official page that states its date. Published oldest first as the optional events member of content/<CC>.json (ADR-0070). Read strictly by ContentFiles (unknown members, missing required members and nulls fail the file, which is then not published and is reported); an event with a problem (an id that is not kebab-case or is listed twice, a date that is not a real yyyy-MM-dd day, a missing text, an icon that is not a name, a source that is not https) is left out and reported as an error (content.invalid). This schema documents the same format for people and editors; ContentStepTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "events"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Joined NATO\", \"ro\": \"Aderarea la NATO\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "date",
+        "label",
+        "icon",
+        "sourceName",
+        "sourceUrl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "Stable kebab-case id, never shown."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "The day it took effect, as the source states it."
+        },
+        "label": {
+          "$ref": "#/$defs/text",
+          "description": "What happened, short: the tooltip and the key under a chart show it."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A Material Symbols name the web app knows (its icon tables); another name shows its generic event icon."
+        },
+        "sourceName": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Who states the date, e.g. NATO, European Union."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "The official page that states the date."
+        }
+      }
+    }
+  }
+}

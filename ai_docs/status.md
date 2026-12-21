@@ -1,4 +1,4 @@
-# Status (2026-12-17)
+# Status (2026-12-21)
 
 Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`. The local data no longer matches
 the pinned bundle (new datasets and steps); no wave is running.
@@ -19,6 +19,11 @@ the pinned bundle (new datasets and steps); no wave is running.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-21: key events on time charts with an on/off switch (ADR-0093): `./build-test.sh` passed (.NET 2761; web 375
+files / 2602 tests; i18n strict; e2e 309 + 27 passed, 3 skipped; initial bundle 570.35 kB); `build --only content`
+publishes 6 events; seen in a browser (place trend light/dark/phone, Compare ranks, sparklines, switch on/off and
+after a reload; English only, Romanian not opened).
 
 2026-12-17: full plain build 301 steps, 0 failed; content 308 examples, 0 issues; `./build-test.sh --skip-e2e`
 passed (.NET 2751; web 374 files / 2592 tests; i18n 3131/3131; initial bundle 569.55 kB). **e2e skipped, nothing

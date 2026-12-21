@@ -21,6 +21,7 @@ import type { Changelog, ChangelogEntry } from './changelog';
 import type {
   AxisCombine,
   ContentAxis,
+  ContentEvent,
   ContentExamplesArtifact,
   ContentIndicator,
   ContentKpi,
@@ -264,6 +265,8 @@ export type ContractChecks = [
   Expect<Mirrors<AxisCombine, Published.AxisCombine>>,
   Expect<Mirrors<ContentKpi, Published.ContentKpi>>,
   Expect<Mirrors<ContentRanking, Published.ContentRanking>>,
+  // The optional `events` member (ADR-0093).
+  Expect<Mirrors<ContentEvent, Published.ContentEvent>>,
   Expect<Mirrors<CorrelationExample, Published.CorrelationExample>>,
   Expect<Mirrors<GroupsExample, Published.GroupsExample>>,
   // Wave 21: the optional `gaps` member (ADR-0070).

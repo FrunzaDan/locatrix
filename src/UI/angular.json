@@ -100,6 +100,7 @@
               "src/locale/layerGroups.ro.xlf",
               "src/locale/statusStrip.ro.xlf",
               "src/locale/nearbyFeature.ro.xlf",
+              "src/locale/keyEvents.ro.xlf",
               "src/locale/command.ro.xlf",
               "src/locale/transit.ro.xlf",
               "src/locale/timeline.ro.xlf",

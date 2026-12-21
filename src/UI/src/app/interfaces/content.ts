@@ -44,6 +44,26 @@ export interface CountryContentArtifact {
    * ADR-0065), English always; absent when none is published.
    */
   readonly examples?: Readonly<Record<string, string>>;
+  /**
+   * The country's key events, oldest first (ADR-0093): every time chart marks the period that holds one. Optional
+   * (ADR-0070): absent means none.
+   */
+  readonly events?: readonly ContentEvent[];
+}
+
+/** A key event of the country's history (joining an alliance, a union): a date with its official source, never a value. */
+export interface ContentEvent {
+  readonly id: string;
+  /** The day it took effect, `yyyy-MM-dd`. */
+  readonly date: string;
+  /** What happened, short ("Joined NATO"). */
+  readonly label: ContentText;
+  /** A Material Symbols name; one the app does not know shows its generic event icon. */
+  readonly icon: string;
+  /** Who states the date ("NATO"). */
+  readonly sourceName: string;
+  /** The official page that states the date. */
+  readonly sourceUrl: string;
 }
 
 /** One language's example questions: every text is in `language`. */

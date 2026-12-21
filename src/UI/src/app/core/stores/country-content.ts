@@ -14,6 +14,7 @@ import {
   DashboardContent,
   GapsTemplate,
   GroupsTemplate,
+  KeyEvent,
 } from '../config/country-content.constants';
 import { isIconName } from '../config/icons.constants';
 import { SOURCE_LANGUAGE } from '../i18n/locale';
@@ -37,6 +38,23 @@ export function levelWords(
       text ? [[level, contentText(text, language)]] : [],
     ),
   );
+}
+
+/** The key events in `language`, oldest first (ADR-0093); an icon the app does not know shows the generic event icon. */
+export function keyEvents(
+  content: CountryContentArtifact | undefined,
+  language: string,
+): KeyEvent[] {
+  return [...(content?.events ?? [])]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((e) => ({
+      id: e.id,
+      date: e.date,
+      label: contentText(e.label, language),
+      icon: isIconName(e.icon) ? e.icon : 'event',
+      sourceName: e.sourceName,
+      sourceUrl: e.sourceUrl,
+    }));
 }
 
 /** The dashboard's tiles and rankings in `language`; an icon the app does not know shows the generic chart icon. */

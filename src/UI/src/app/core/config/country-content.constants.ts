@@ -127,6 +127,20 @@ export interface CorrelationTemplateCombine {
  * Editorial configuration: which published indicators the dashboard features. All numbers are computed from
  * published observations; rankings are over the coarsest level with boundaries in the catalog.
  */
+/**
+ * A key event of the country (ADR-0093) in the page's language, as every time chart marks it: a dotted line with its
+ * icon at the period that holds its date, named in the tooltip and in the key under the chart with its source.
+ */
+export interface KeyEvent {
+  readonly id: string;
+  /** The day it took effect, `yyyy-MM-dd`. */
+  readonly date: string;
+  readonly label: string;
+  readonly icon: IconName;
+  readonly sourceName: string;
+  readonly sourceUrl: string;
+}
+
 export interface DashboardContent {
   readonly kpis: readonly KpiSpec[];
   readonly rankings: readonly RankingSpec[];

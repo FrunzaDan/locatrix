@@ -38,7 +38,8 @@ Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-
 [items](items.md) (records behind counts, "which ones?", ADR-0083) · [value-details](value-details.md) (ADR-0084) ·
 [web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-clusters](web-clusters.md) ·
 [web-standouts](web-standouts.md) · [web-colour-a11y](web-colour-a11y.md) ·
-[web-motion](web-motion.md) · [place-page-search](place-page-search.md) · [i18n](i18n.md).
+[web-motion](web-motion.md) · [key-events](key-events.md) (events marked on time charts) ·
+[place-page-search](place-page-search.md) · [i18n](i18n.md).
 
 Working on the repo: [build-and-run](build-and-run.md) · [e2e-tests](e2e-tests.md) · [e2e-specs](e2e-specs.md) ·
 [agent-waves](agent-waves.md) · [status](status.md) (state, known issues) · [handoff](handoff.md) (owner's standing
@@ -52,6 +53,7 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
 - **Stale** — a dataset whose latest build failed; its previous version stays published.
 - **PMTiles** — one-file vector-tile archive read with HTTP Range requests (ADR-0016).
 - **Place file** — `places/<CC>/<level>/<id>.json`: one place's series and ranks (ADR-0037).
+- **Key event** — a cited date of the country's history (joining the EU) marked on time charts (ADR-0093).
 - **Module** — a pipeline folder with its module class and README, registered in `PipelineModules.All` (ADR-0059).
 
 ## Gotchas / conventions

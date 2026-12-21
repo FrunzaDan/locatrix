@@ -97,3 +97,4 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | 0090 | Relations: any indicator against every other, and several at once; age is a third link control | Accepted |
 | 0091 | The evidence ladder: how sure is a pattern? | Accepted |
 | 0092 | Computed axes: a difference, a ratio or a share of two indicators | Accepted |
+| [0093](0093-key-events-on-time-charts.md) | Key events on time charts: cited dates from country content, a dotted line and an icon at their period | Accepted |

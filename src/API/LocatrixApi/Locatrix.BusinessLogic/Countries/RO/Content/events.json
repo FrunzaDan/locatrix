@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../Products/Content/events.schema.json",
+  "events": [
+    {
+      "id": "nato",
+      "date": "2004-03-29",
+      "label": {
+        "en": "Joined NATO",
+        "ro": "Aderarea la NATO"
+      },
+      "icon": "shield",
+      "sourceName": "NATO",
+      "sourceUrl": "https://www.nato.int/cps/en/natohq/topics_52044.htm"
+    },
+    {
+      "id": "leu-redenomination",
+      "date": "2005-07-01",
+      "label": {
+        "en": "Leu redenominated (10,000 old lei = 1 new leu)",
+        "ro": "Denominarea leului (10.000 lei vechi = 1 leu nou)"
+      },
+      "icon": "account_balance",
+      "sourceName": "AGERPRES",
+      "sourceUrl": "https://agerpres.ro/documentare/2020/06/26/documentar-15-ani-de-la-denominarea-monedei-nationale-1-iulie--531960"
+    },
+    {
+      "id": "eu",
+      "date": "2007-01-01",
+      "label": {
+        "en": "Joined the EU",
+        "ro": "Aderarea la UE"
+      },
+      "icon": "flag",
+      "sourceName": "European Union",
+      "sourceUrl": "https://european-union.europa.eu/principles-countries-history/eu-countries/romania_en"
+    },
+    {
+      "id": "covid-19",
+      "date": "2020-03-16",
+      "label": {
+        "en": "COVID-19: state of emergency",
+        "ro": "COVID-19: starea de urgență"
+      },
+      "icon": "medical_services",
+      "sourceName": "Romanian Presidency",
+      "sourceUrl": "https://www.presidency.ro/ro/media/decrete-si-acte-oficiale/decret-semnat-de-presedintele-romaniei-domnul-klaus-iohannis-privind-instituirea-starii-de-urgenta-pe-teritoriul-romaniei"
+    },
+    {
+      "id": "schengen-air-sea",
+      "date": "2024-03-31",
+      "label": {
+        "en": "Schengen: air and sea borders",
+        "ro": "Schengen: frontiere aeriene și maritime"
+      },
+      "icon": "luggage",
+      "sourceName": "European Union",
+      "sourceUrl": "https://european-union.europa.eu/principles-countries-history/eu-countries/romania_en"
+    },
+    {
+      "id": "schengen",
+      "date": "2025-01-01",
+      "label": {
+        "en": "Joined Schengen fully",
+        "ro": "Aderarea deplină la Schengen"
+      },
+      "icon": "lock_open",
+      "sourceName": "European Commission",
+      "sourceUrl": "https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/schengen-area_en"
+    }
+  ]
+}

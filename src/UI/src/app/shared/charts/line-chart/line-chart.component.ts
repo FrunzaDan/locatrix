@@ -31,6 +31,9 @@ import { ChartInk, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { breakLineLabel, breakNote, PlacedBreak, placedBreaks, trendTooltip } from '../trend-chart';
 import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
+import { KEY_EVENTS, KeyEventsSetting } from '../../../core/stores/key-events';
+import { eventTooltipLines, keyEventSeries, placedEvents } from '../key-events';
+import { KeyEventsKeyComponent } from '../key-events-key/key-events-key.component';
 
 export interface LineSeries {
   readonly id: string;
@@ -81,12 +84,14 @@ interface LegendSelectChanged {
  * ("No value for 2020"). The rules are `shared/analytics/series-segments.ts`'s (ADR-0080 idea 3).
  * A break line belongs to its series: hiding a series in the legend hides its break unless another shown series
  * carries the same break, and the label, tooltip and text under the chart name only the shown series.
+ * The country's key events (ADR-0093) that fall on the axis are dotted lines with their icon at the top, named in the
+ * tooltip of their period and in a key under the chart with their sources; they stay when every series is hidden.
  */
 @Component({
   selector: 'lx-line-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ECHARTS_PROVIDER],
-  imports: [NgxEchartsDirective],
+  imports: [NgxEchartsDirective, KeyEventsKeyComponent],
   templateUrl: './line-chart.component.html',
   styleUrl: './line-chart.component.scss',
 })
@@ -114,6 +119,18 @@ export class LineChartComponent implements ImageTarget {
   readonly resolution = input<TemporalResolution | null>(null);
   /** The dataset's published periods (catalog `periods`): only these can be missing (elections are no gap). */
   readonly periods = input<readonly string[] | null>(null);
+
+  private readonly keyEvents = inject(KEY_EVENTS, { optional: true });
+  private readonly keyEventsSetting = inject(KeyEventsSetting);
+  /** The country's key events on this chart's axis (ADR-0093), for the key and its switch. */
+  protected readonly placed = computed(() =>
+    placedEvents(
+      this.keyEvents?.() ?? [],
+      expectedPeriods(this.series(), this.resolution(), this.periods()),
+    ),
+  );
+  /** The key events drawn: none while the reader has switched them off. */
+  protected readonly events = computed(() => (this.keyEventsSetting.shown() ? this.placed() : []));
 
   /** Names of the series hidden in the legend; new series (a new chart option) show them all again. */
   private readonly hidden = linkedSignal<readonly LineSeries[], ReadonlySet<string>>({
@@ -186,6 +203,8 @@ export class LineChartComponent implements ImageTarget {
     const chrome = chartChrome(theme);
     const ink = chrome.ink;
     const markLines = breakMarkLines(series, placedBreaks(series), ink, periods[0]);
+    const events = this.events();
+    const eventSeries = keyEventSeries(events, ink);
 
     return {
       textStyle: chrome.textStyle,
@@ -237,21 +256,24 @@ export class LineChartComponent implements ImageTarget {
                 ]
               : [];
           });
-          return trendTooltip(
-            period,
-            [
-              ...lines.map((p) => ({
-                marker: p.marker,
-                name: p.seriesName,
-                value: ((v) => (v === undefined ? '–' : formatValue(v, unit, decimals)))(
-                  valueAt(p.seriesIndex),
-                ),
-                flag: flags[p.seriesIndex]?.get(period),
-              })),
-              ...bandRows,
-            ],
-            placedBreaks(listed),
-          );
+          return [
+            trendTooltip(
+              period,
+              [
+                ...lines.map((p) => ({
+                  marker: p.marker,
+                  name: p.seriesName,
+                  value: ((v) => (v === undefined ? '–' : formatValue(v, unit, decimals)))(
+                    valueAt(p.seriesIndex),
+                  ),
+                  flag: flags[p.seriesIndex]?.get(period),
+                })),
+                ...bandRows,
+              ],
+              placedBreaks(listed),
+            ),
+            ...eventTooltipLines(events, period),
+          ].join('<br/>');
         },
       },
       xAxis: {
@@ -342,6 +364,8 @@ export class LineChartComponent implements ImageTarget {
             },
           ];
         }),
+        // The key events last: no data, so the tooltip and the legend never list them as a series.
+        ...eventSeries,
       ],
     };
   });
