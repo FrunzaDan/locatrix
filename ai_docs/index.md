@@ -65,7 +65,7 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
   Data operations; a failed dataset stays stale.
 - Indicator traits (ADR-0048) only through `shared/indicators/indicator-traits.ts` (`isRanked`, `traitNotes`,
   `isForbiddenPair`: justice × civic and justice × identity), never by testing ids.
-- People: only MPs are named; nobody's age or birth date anywhere.
+- People: only MPs and presidential candidates (ADR-0096) are named; nobody's age or birth date anywhere.
 - No hard-coded country in the app (`APP_CONFIG`, the catalog); country logic lives in `Countries/<CC>/`
   (`ICountryPack`, ADR-0032). Population/area denominators come from the catalog's `concept` (ADR-0057).
 - Numbers in the pipeline: parse only with `Text/Numbers.TryParseFinite` (enforced by `NumberParsingTests`).

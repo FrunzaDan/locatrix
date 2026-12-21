@@ -24,7 +24,8 @@ Shared rules:
 
 - Places match by SIRUTA, else by name through `UatNameMatcher` ([Geography](../Geography/README.md)); every non-exact
   match is reported. Source problems go to the build report, never dropped.
-- Sensitive sources (elections, MPs, justice) follow ADR-0048: no direction, no rank, nobody named except MPs.
+- Sensitive sources (elections, MPs, justice) follow ADR-0048: no direction, no rank, nobody named except MPs
+  and presidential candidates.
 - Registers with names or addresses (SITUR, ONRC, ANAF) are reduced to counts and sums per place while read; names,
   addresses, phones and rows are never kept or published (ADR-0076, ADR-0077, Research 13).
 

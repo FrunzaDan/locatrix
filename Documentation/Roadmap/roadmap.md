@@ -32,6 +32,8 @@ Leftovers from the waves:
   (ADR-0071 option 3) if a `Core/` edit's full build is too long.
 - **Wave 21:** a sourced cause for turnout above 100 %; `ro-climate-uat` 2026 when complete.
 - **Relations:** evidence ladder not on 3D.
+- **Vote choice and links (2026-12-21, ADR-0096):** local elections by party and the Senate; the 2021 illiteracy share once
+  INS's table looks complete; education by municipality if INS publishes it for 2021. Not opened in a browser.
 - **Efficiency (2026-12-21, contract 5, ADR-0094):** remove the readers of contract 4 after one release; a refresh of
   the sitting legislature only (an unfinished term asks for every page again); the rail timetable in the packed shape of
   the city feeds (~155 KB gzip less); `--changed` measured against live sources (calculated so far: 55 MB on a second run).

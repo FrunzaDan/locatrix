@@ -40,6 +40,8 @@ export interface CategoryLinksInput {
 /**
  * The strongest links between this category and another, over every level of the country: |ρ| first, then more
  * places, then the file's order; at most {@link LINKS_PER_OTHER} per other category and {@link CATEGORY_LINKS} in all.
+ * Two indicators linked at several periods (two elections) show once per level, at their strongest: the list names no
+ * periods.
  * A link inside the scope (a category and its own sub-category) is not "another category" and is left out.
  */
 export function categoryLinks(
@@ -84,12 +86,15 @@ export function categoryLinks(
   const perOther = input.perOther ?? LINKS_PER_OTHER;
   const picked: CategoryLink[] = [];
   const counts = new Map<string, number>();
+  const pairs = new Set<string>();
   for (const c of sorted) {
     if (picked.length >= max) {
       break;
     }
     const count = counts.get(c.otherCategory) ?? 0;
-    if (count < perOther) {
+    const pair = [c.level, indicatorKey(c.own), indicatorKey(c.other)].join('|');
+    if (count < perOther && !pairs.has(pair)) {
+      pairs.add(pair);
       counts.set(c.otherCategory, count + 1);
       picked.push(c);
     }

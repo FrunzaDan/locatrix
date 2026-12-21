@@ -101,17 +101,7 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IDeclaresC
                 var raw = await context.Raw.GetAsync(file.SourceId, url, ct);
                 urls.Add(url);
                 retrieved = raw.RetrievedAt > retrieved ? raw.RetrievedAt : retrieved;
-                if (file.Layout.Xls)
-                {
-                    // Excel files are read whole anyway; their row count shows a file cut at Excel 95's limit.
-                    var rows = AepTurnout.Rows(raw.OpenRead, xls: true).ToList();
-                    var read = AepTurnout.ReadStations(rows, file.Layout, context.Issues, label);
-                    stations.AddRange(AepTurnout.DropCutCounty(read, rows.Count - 1, context.Issues, label));
-                }
-                else
-                {
-                    stations.AddRange(AepTurnout.ReadStations(AepTurnout.Rows(raw.OpenRead, xls: false), file.Layout, context.Issues, label));
-                }
+                stations.AddRange(AepTurnout.ReadStations(AepTurnout.Rows(raw.OpenRead, file.Layout.Xls), file.Layout, context.Issues, label));
             }
 
             context.RowsRead += stations.Count;
@@ -150,7 +140,7 @@ public sealed class AepTurnoutBuilder(string type) : IDatasetBuilder, IDeclaresC
     /// The files' URLs: on prezenta.roaep.ro as given; on data.gov.ro the package resources ending in the file names, after
     /// checking the licence (old resources are listed as http://, read over https://).
     /// </summary>
-    private static async Task<List<string>> ResolveAsync(CkanClient ckan, AepElectionFile file, CancellationToken ct)
+    internal static async Task<List<string>> ResolveAsync(CkanClient ckan, AepElectionFile file, CancellationToken ct)
     {
         if (file.Package is null)
         {

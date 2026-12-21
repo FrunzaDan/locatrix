@@ -1,11 +1,11 @@
 # ADR-0048: Sensitive indicators, category values, parts of a whole and elected officials' record
 
 **Status:** Accepted (owner, 2026-12-17); proposed (2026-12-04); the rules follow the owner's decisions (roadmap O12–O14). Amends ADR-0015 (colours)
-and ADR-0037 (place files).
+and ADR-0037 (place files). Amended by ADR-0096: presidential candidates are named in the vote datasets.
 
 ## Decision
 - **Owner rule:** sensitive aggregates are shown, never suppressed; no person is named except members of parliament
-  in `representation`; nobody's age or birth date is published (aggregate age bands are fine).
+  in `representation` and presidential candidates in `ro-vote-presidential` (ADR-0096); nobody's age or birth date is published (aggregate age bands are fine).
 - **`IndicatorDefinition.Sensitivity`** (optional): `identity` (ethnicity, language, religion), `civic` (turnout,
   party), `justice` (crime, convictions, offences solved). A sensitive indicator has no `direction` (the loader refuses
   both), uses a neutral sequential ramp (never red/green), has no rank, percentile, band rank or stand-out, is left out

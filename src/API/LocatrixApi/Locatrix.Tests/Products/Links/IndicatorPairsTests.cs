@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Domain.Build;
@@ -72,6 +73,45 @@ public class IndicatorPairsTests
         Assert.Equal(PairVerdict.SameCategory, IndicatorPairs.Verdict(european, turnout));
         Assert.Equal(PairVerdict.SameIndicatorId, IndicatorPairs.Verdict(european, census));
         Assert.Equal(PairVerdict.Allowed, IndicatorPairs.Verdict(turnout, ageing));
+    }
+
+    /// <summary>ADR-0096: a restricted side meets only a partner of its pairing at the same period, inside one category too.</summary>
+    [Fact]
+    public void A_restricted_indicator_meets_only_its_partners_at_the_same_period()
+    {
+        LinkPairing r1 = new("r1", [], [], SamePeriod: true), r2 = new("r2", [], [], SamePeriod: true), education = new("vote-education", [], []);
+        var profile = Candidate("voters", "r1_young_share", "civic", category: "civic") with { OnlyWith = [r1] };
+        var vote = Candidate("vote", "r1_a_share", "civic", category: "civic") with { PartnerIn = [r1], OnlyWith = [education] };
+        var otherRound = Candidate("vote", "r2_a_share", "civic", category: "civic") with { PartnerIn = [r2], OnlyWith = [education] };
+        var graduates = Candidate("education", "higher_share") with { PartnerIn = [education], Side = new LinkSide("education", "higher_share", "2011") };
+        var earlier = vote with { Side = vote.Side with { Period = "2024" } };
+        var jobs = Candidate("jobs", "rate");
+        var crimes = Candidate("crimes", "rate", "justice");
+
+        Assert.Equal(PairVerdict.Allowed, IndicatorPairs.Verdict(profile, vote));
+        Assert.Equal(PairVerdict.Allowed, IndicatorPairs.Verdict(vote, profile));
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(profile, otherRound));
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(profile, earlier));
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(jobs, profile));
+        Assert.Equal(PairVerdict.Allowed, IndicatorPairs.Verdict(vote, graduates)); // another period: only the voters' pairing asks for one
+        Assert.Equal(PairVerdict.Allowed, IndicatorPairs.Verdict(jobs, graduates)); // a partner stays free
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(profile, graduates));
+        Assert.Equal(PairVerdict.NotPartners, IndicatorPairs.Verdict(jobs, vote));
+        Assert.Equal(PairVerdict.Forbidden, IndicatorPairs.Verdict(crimes with { PartnerIn = [education] }, vote));
+        Assert.Equal(("r1@2025", "vote-education", null), (IndicatorPairs.PairingOf(vote, profile), IndicatorPairs.PairingOf(graduates, vote), IndicatorPairs.PairingOf(jobs, graduates)));
+    }
+
+    [Theory]
+    [InlineData("2005", "2021", 12, PairVerdict.YearsApart)]
+    [InlineData("2014", "2026", 12, PairVerdict.Allowed)]
+    [InlineData("2013", "2026-Q2", 12, PairVerdict.YearsApart)]
+    [InlineData("2005", "2021", null, PairVerdict.Allowed)]
+    public void Periods_too_far_apart_are_left_out(string a, string b, int? max, PairVerdict expected)
+    {
+        var x = Candidate("a", "x") with { Side = new LinkSide("a", "x", a) };
+        var y = Candidate("b", "y") with { Side = new LinkSide("b", "y", b) };
+
+        Assert.Equal(expected, IndicatorPairs.Verdict(x, y, max));
     }
 
     [Fact]

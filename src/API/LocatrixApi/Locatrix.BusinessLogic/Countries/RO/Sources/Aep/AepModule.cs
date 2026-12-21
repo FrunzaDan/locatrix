@@ -6,7 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Aep;
 
 /// <summary>
-/// The Permanent Electoral Authority (AEP): turnout and voters by age and sex per election, and the mayors' parties.
+/// The Permanent Electoral Authority (AEP): turnout, votes per candidate or party and voters by age and sex per
+/// election, and the mayors' parties.
 /// </summary>
 public sealed class AepModule : IPipelineModule
 {
@@ -21,6 +22,11 @@ public sealed class AepModule : IPipelineModule
         foreach (var electionType in AepElections.Turnout.Keys)
         {
             services.AddSingleton<IDatasetBuilder>(_ => new AepTurnoutBuilder(electionType));
+        }
+
+        foreach (var electionType in AepVoteElections.Files.Keys)
+        {
+            services.AddSingleton<IDatasetBuilder>(_ => new AepVoteChoiceBuilder(electionType));
         }
 
         services.AddSingleton<IDatasetBuilder, AepMayorPartyBuilder>();

@@ -1,0 +1,256 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-census-education-shares",
+  "title": {
+    "en": "Census: shares of residents by level of education",
+    "ro": "Recensământ: ponderea rezidenților după nivelul de educație"
+  },
+  "description": {
+    "en": "Residents with higher, post-secondary, upper secondary and at most lower secondary education, and illiterate residents, as a share of the residents aged 10 and over, at the censuses of 2011 (every municipality, county and the country) and 2021 (counties and the country only). Computed by Clar from INS's census tables.",
+    "ro": "Rezidenții cu studii superioare, postliceale, liceale sau profesionale și cu cel mult gimnaziul, și rezidenții analfabeți, ca pondere în rezidenții de 10 ani și peste, la recensămintele din 2011 (fiecare localitate, județ și țara) și 2021 (doar județele și țara). Calculat de Clar din tabelele recensămintelor INS."
+  },
+  "category": "education",
+  "tags": [
+    "education",
+    "attainment",
+    "literacy",
+    "census",
+    "uat"
+  ],
+  "temporalResolution": "snapshot",
+  "updateFrequency": {
+    "en": "Every 10 years (census)",
+    "ro": "La fiecare 10 ani (recensământ)"
+  },
+  "notes": [
+    {
+      "en": "Municipalities have values only for 2011: INS published the 2021 levels of education only per county.",
+      "ro": "Localitățile au valori doar pentru 2011: INS a publicat nivelurile de educație din 2021 doar pe județe."
+    },
+    {
+      "en": "The four levels (higher, post-secondary, upper secondary, at most lower secondary) add up to 100 % of the residents aged 10 and over. INS's own published 2021 shares (16.0 % with higher education) are of all residents, small children included, so they are lower.",
+      "ro": "Cele patru niveluri (superior, postliceal, liceal sau profesional, cel mult gimnazial) însumează 100 % din rezidenții de 10 ani și peste. Ponderile publicate de INS pentru 2021 (16,0 % cu studii superioare) sunt din toți rezidenții, inclusiv copiii mici, deci sunt mai mici."
+    },
+    {
+      "en": "The two censuses were taken differently, so the 2021 values are marked as a break in the series.",
+      "ro": "Cele două recensăminte s-au făcut diferit, așa că valorile din 2021 sunt marcate ca o întrerupere a seriei."
+    }
+  ],
+  "ratios": [
+    {
+      "id": "higher_education_share",
+      "name": {
+        "en": "Share of residents aged 10+ with higher education",
+        "ro": "Ponderea rezidenților de 10 ani și peste cu studii superioare"
+      },
+      "description": {
+        "en": "Residents whose highest completed level is university (short or long degree courses, bachelor's, master's, doctorate) as a percentage of the residents aged 10 and over (census). Post-secondary schools are not included.",
+        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este universitar (studii de scurtă sau lungă durată, licență, masterat, doctorat), ca procent din rezidenții de 10 ani și peste (recensământ). Școlile postliceale nu sunt incluse."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents with higher education ÷ residents aged 10 and over × 100",
+        "ro": "rezidenții cu studii superioare ÷ rezidenții de 10 ani și peste × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-education",
+        "indicator": "higher_education"
+      },
+      "denominator": {
+        "dataset": "ro-census-education",
+        "indicator": "population_10_plus"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (2011: reference date 20 October 2011; 2021: 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (2011: data de referință 20 octombrie 2011; 2021: 1 decembrie 2021)."
+      },
+      "direction": "higher-is-better",
+      "carriedFlags": [
+        "census_method"
+      ]
+    },
+    {
+      "id": "post_secondary_share",
+      "name": {
+        "en": "Share of residents aged 10+ with post-secondary non-university education",
+        "ro": "Ponderea rezidenților de 10 ani și peste cu studii postliceale"
+      },
+      "description": {
+        "en": "Residents whose highest completed level is a post-secondary or foremen's school as a percentage of the residents aged 10 and over (census).",
+        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este școala postliceală sau de maiștri, ca procent din rezidenții de 10 ani și peste (recensământ)."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents with post-secondary non-university education ÷ residents aged 10 and over × 100",
+        "ro": "rezidenții cu studii postliceale sau de maiștri ÷ rezidenții de 10 ani și peste × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-education",
+        "indicator": "post_secondary"
+      },
+      "denominator": {
+        "dataset": "ro-census-education",
+        "indicator": "population_10_plus"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (2011: reference date 20 October 2011; 2021: 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (2011: data de referință 20 octombrie 2011; 2021: 1 decembrie 2021)."
+      },
+      "carriedFlags": [
+        "census_method"
+      ]
+    },
+    {
+      "id": "upper_secondary_share",
+      "name": {
+        "en": "Share of residents aged 10+ with upper secondary education",
+        "ro": "Ponderea rezidenților de 10 ani și peste cu studii liceale sau profesionale"
+      },
+      "description": {
+        "en": "Residents whose highest completed level is high school or a vocational or apprentice school as a percentage of the residents aged 10 and over (census). Post-secondary schools and universities are not included.",
+        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este liceul sau școala profesională ori de ucenici, ca procent din rezidenții de 10 ani și peste (recensământ). Școlile postliceale și universitățile nu sunt incluse."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents with upper secondary education ÷ residents aged 10 and over × 100",
+        "ro": "rezidenții cu studii liceale sau profesionale ÷ rezidenții de 10 ani și peste × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-education",
+        "indicator": "upper_secondary"
+      },
+      "denominator": {
+        "dataset": "ro-census-education",
+        "indicator": "population_10_plus"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (2011: reference date 20 October 2011; 2021: 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (2011: data de referință 20 octombrie 2011; 2021: 1 decembrie 2021)."
+      },
+      "carriedFlags": [
+        "census_method"
+      ]
+    },
+    {
+      "id": "lower_secondary_or_less_share",
+      "name": {
+        "en": "Share of residents aged 10+ with at most lower secondary education",
+        "ro": "Ponderea rezidenților de 10 ani și peste cu cel mult gimnaziul"
+      },
+      "description": {
+        "en": "Residents whose highest completed level is lower secondary school (gimnaziu), primary school or less than that as a percentage of the residents aged 10 and over (census). Children aged 10 to 14, who are still at school, are included, so places with many children have a higher share.",
+        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este gimnaziul, școala primară sau mai puțin, ca procent din rezidenții de 10 ani și peste (recensământ). Copiii de 10–14 ani, care sunt încă la școală, sunt incluși, așa că localitățile cu mulți copii au o pondere mai mare."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "residents with at most lower secondary education ÷ residents aged 10 and over × 100",
+        "ro": "rezidenții cu cel mult gimnaziul ÷ rezidenții de 10 ani și peste × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-education",
+        "indicator": "lower_secondary_or_less"
+      },
+      "denominator": {
+        "dataset": "ro-census-education",
+        "indicator": "population_10_plus"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (2011: reference date 20 October 2011; 2021: 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (2011: data de referință 20 octombrie 2011; 2021: 1 decembrie 2021)."
+      },
+      "direction": "lower-is-better",
+      "carriedFlags": [
+        "census_method"
+      ]
+    },
+    {
+      "id": "illiterate_share",
+      "name": {
+        "en": "Share of residents aged 10+ who are illiterate",
+        "ro": "Ponderea rezidenților analfabeți de 10 ani și peste"
+      },
+      "description": {
+        "en": "Residents who cannot read and write, or can only read, as a percentage of the residents aged 10 and over. Only from the 2011 census: INS's 2021 count looks incomplete for women.",
+        "ro": "Rezidenții care nu știu să scrie și să citească sau știu numai să citească, ca procent din rezidenții de 10 ani și peste. Doar din recensământul din 2011: numărul INS din 2021 pare incomplet pentru femei."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "illiterate residents ÷ residents aged 10 and over × 100",
+        "ro": "rezidenții analfabeți ÷ rezidenții de 10 ani și peste × 100"
+      },
+      "numerator": {
+        "dataset": "ro-census-education",
+        "indicator": "illiterate"
+      },
+      "denominator": {
+        "dataset": "ro-census-education",
+        "indicator": "population_10_plus"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both values are from the same census (2011: reference date 20 October 2011; 2021: 1 December 2021).",
+        "ro": "Ambele valori provin din același recensământ (2011: data de referință 20 octombrie 2011; 2021: 1 decembrie 2021)."
+      },
+      "direction": "lower-is-better",
+      "carriedFlags": [
+        "census_method"
+      ]
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "severity": "error"
+      },
+      {
+        "level": "nuts3",
+        "atLeast": 42,
+        "severity": "error"
+      },
+      {
+        "level": "lau",
+        "atLeast": 3180,
+        "indicators": [
+          "higher_education_share",
+          "upper_secondary_share",
+          "lower_secondary_or_less_share"
+        ]
+      },
+      {
+        "level": "lau",
+        "atLeast": 3140,
+        "indicators": [
+          "post_secondary_share",
+          "illiterate_share"
+        ]
+      }
+    ],
+    "comments": [
+      "INS hides 20 post-secondary and 40 illiteracy cells of municipalities (*), so those two have a lower coverage floor.",
+      "No sumsTo: shares are not added up. The four levels add up to 100 by INS's identity, checked on the counts (ro-census-education)."
+    ]
+  }
+}

@@ -253,6 +253,26 @@ public class AepTurnoutTests
     }
 
     [Fact]
+    public void Reports_a_station_whose_code_is_another_uat_than_its_name_s_other_stations()
+    {
+        // As in the 2009 European file, where one of Vulcan's 18 stations carries a code of Uricani.
+        var context = new BuildContext(null!, MatcherGeography.WithLocalities().Geography, new IssueLog());
+        AepStation[] stations =
+        [
+            new("ALBA", "1017", "MUNICIPIUL ALBA IULIA", "1", 100, 50),
+            new("ALBA", "1017", "MUNICIPIUL ALBA IULIA", "2", 100, 40),
+            new("ALBA", "1071", "MUNICIPIUL ALBA IULIA", "3", 100, 30),
+        ];
+
+        var result = AepTurnout.AddUp(stations, context, "test");
+
+        Assert.Equal(90, result.ByUat["RO_1017"].Voters);
+        Assert.Equal(30, result.ByUat["RO_1071"].Voters);
+        var issue = Assert.Single(context.Issues.Issues, i => i.Code == "source.station_code_conflict");
+        Assert.Contains("1 stations of 'MUNICIPIUL ALBA IULIA' (ALBA), 30 voters, carry the code of RO_1071", issue.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Falls_back_to_the_uat_name_when_a_siruta_code_is_not_in_siruta_2026()
     {
         var rows = CountyFixtures.Rows("""

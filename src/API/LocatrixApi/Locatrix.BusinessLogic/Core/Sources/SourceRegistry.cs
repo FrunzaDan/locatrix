@@ -60,6 +60,7 @@ public static class SourceRegistry
     public static SourceInfo InpMuseums => ById("inp-museums");
     public static SourceInfo InpWorship => ById("inp-worship");
     public static SourceInfo InsCensus => ById("ins-census-2021");
+    public static SourceInfo InsCensus2011 => ById("ins-census-2011");
     public static SourceInfo InsTempo => ById("ins-tempo");
     public static SourceInfo InspHospitals => ById("insp-hospitals");
     public static SourceInfo MdlpaLocalBudgets => ById("mdlpa-local-budgets");

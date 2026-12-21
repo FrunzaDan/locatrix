@@ -192,27 +192,6 @@ public class AepMayorPartyTests
     }
 
     [Fact]
-    public void A_file_cut_at_excel_95s_last_row_loses_its_last_county()
-    {
-        // AEP's 2009 European election file has exactly 16,384 rows and stops inside Vâlcea's list.
-        var issues = new IssueLog();
-        List<AepStation> stations =
-        [
-            new("Vaslui", "161794", "VASLUI", "1", 1000, 400),
-            new("Valcea", "167473", "RAMNICU VALCEA", "1", 1200, 300),
-            new("Valcea", "170685", "LADESTI", "265", 875, 299),
-        ];
-
-        Assert.Same(stations, AepTurnout.DropCutCounty(stations, 16_000, issues, "test"));
-        var kept = AepTurnout.DropCutCounty(stations, AepTurnout.Excel95DataRows, issues, "test");
-
-        Assert.Equal("Vaslui", Assert.Single(kept).County);
-        var issue = Assert.Single(issues.Issues);
-        Assert.Equal("source.file_cut", issue.Code);
-        Assert.Contains("2 stations read (2,075 registered, 599 voters)", issue.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void Places_a_2020_mayor_ballot_whose_siruta_is_gone_by_its_uat_name()
     {
         // Băneasa (Constanța) is 63171 in the 2020 file and 61069 in SIRUTA 2026; here the same case moved to Aiud.

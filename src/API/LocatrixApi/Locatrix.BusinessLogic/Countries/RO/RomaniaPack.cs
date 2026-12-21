@@ -254,6 +254,56 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     ];
 
     /// <summary>
+    /// What Links found leaves out (ADR-0096, the owner's choices of 2026-12-21). Turnout is never tested, nor are the
+    /// voters' age and sex at local elections and referendums, for which no vote choice is published. The vote is tested
+    /// only against what the owner asked for: the voters' age and sex of the same election and round, the level of
+    /// education, income and jobs, and religion, ethnicity and mother tongue; and only the latest elections, each on its
+    /// own (the annulled first round of 2024 beside 2025, so a candidate of both is tested on both results). "Other" and
+    /// "independent" vote lines are remainders, not a choice. A census group needs 0.1 % of the residents (about 19,000
+    /// people), 1 % to be set against the vote (smaller ones mark kinds of places), and a party or candidate 3 % of the
+    /// national vote. Periods at most 15 years apart: the municipalities' level of education is of the 2011 census.
+    /// </summary>
+    public LinkPairRules LinkPairRules { get; } = new()
+    {
+        NotTested =
+        [
+            new("ro-turnout-*", "*"),
+            new("ro-voters-age-sex-local", "*"),
+            new("ro-voters-age-sex-referendum", "*"),
+            new("ro-vote-*", "*other_share"),
+            new("ro-vote-*", "*independents_share"),
+        ],
+        MinimumShares =
+        [
+            new([new("ro-census-2021-identity-shares", "*_share")], 0.1),
+            new([new("ro-vote-*", "*_share")], 3),
+        ],
+        Recent = [new([new("ro-vote-*", "*_share"), new("ro-voters-age-sex-presidential", "*")], 1, EveryPeriod: true)],
+        Pairings =
+        [
+            new("voters-presidential-first-round", [new("ro-voters-age-sex-presidential", "r1_*")], [new("ro-vote-presidential", "r1_*")], SamePeriod: true),
+            new("voters-presidential-second-round", [new("ro-voters-age-sex-presidential", "r2_*")], [new("ro-vote-presidential", "r2_*")], SamePeriod: true),
+            new("voters-parliamentary", [new("ro-voters-age-sex-parliamentary", "*")], [new("ro-vote-parliamentary", "*")], SamePeriod: true),
+            new("voters-european", [new("ro-voters-age-sex-european", "*")], [new("ro-vote-european", "*")], SamePeriod: true),
+            new("vote-education", [new("ro-vote-*", "*_share")], [new("ro-census-education-shares", "*_share")]),
+            new("vote-identity", [new("ro-vote-*", "*_share")], [new("ro-census-2021-identity-shares", "*_share")], PartnersAtLeast: 1),
+            new("vote-income-and-jobs", [new("ro-vote-*", "*_share")],
+            [
+                new("ro-census-2021-activity-rates", "employed_share"),
+                new("ro-census-2021-activity-rates", "unemployed_share_of_active"),
+                new("ro-employees-per-capita", "employees_per_1000"),
+                new("ro-registered-unemployment", "unemployment_rate"),
+                new("ro-agriculture-shares-nuts3", "agriculture_employment_share"),
+                new("ro-gdp-nuts3", "gdp_per_inhabitant"),
+                new("ro-local-budget-per-capita", "own_revenue_per_capita"),
+                new("ro-average-pension-county", "average_pension_state_insurance"),
+                new("ro-minimum-income-per-1000", "vmg_beneficiaries_per_1000"),
+            ]),
+        ],
+        MaxYearsApart = 15,
+    };
+
+    /// <summary>
     /// wave 20b A2: the twins basis (ADR-0066). Both levels: population by domicile (INS, since 1992), density (INS, since
     /// 2011), the links step's wealth control, the share aged 65 and over and employees per 1,000 inhabitants (INS, since
     /// 1992); counties add the share of jobs in agriculture (Eurostat, since 2000), UATs the living floor area per
@@ -288,7 +338,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     /// <summary>
     /// The search index's left-out point layers (ADR-0075, wave C): OpenStreetMap names of pharmacies, fuel and charging
     /// stations and hospitals include owners' and doctors' names ("Farmacia Florina", "Cabinet Medical …", "Dr. …"),
-    /// read on the 2026-12-07 data; no person names outside MPs.
+    /// read on the 2026-12-07 data; no person names outside MPs and presidential candidates.
     /// </summary>
     public IReadOnlyDictionary<string, string> SearchIndexLeftOut { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {

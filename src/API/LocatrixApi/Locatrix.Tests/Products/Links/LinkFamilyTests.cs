@@ -75,6 +75,34 @@ public class LinkFamilyTests
         Assert.Equal(families.Split(' ', StringSplitOptions.RemoveEmptyEntries).Order(StringComparer.Ordinal), LinkFamily.Of(all, dataset, indicator).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>ADR-0096: Romania's rules by the ids the vote, turnout and voters datasets publish.</summary>
+    [Theory]
+    [InlineData("ro-turnout-presidential", "r1_turnout", "never", "")]
+    [InlineData("ro-voters-age-sex-local", "men_18_24_share", "never", "")]
+    [InlineData("ro-voters-age-sex-referendum", "men_18_24_share", "never", "")]
+    [InlineData("ro-vote-presidential", "r1_other_share", "never", "only:vote-education only:vote-identity only:vote-income-and-jobs partner:voters-presidential-first-round")]
+    [InlineData("ro-vote-european", "independents_share", "never", "only:vote-education only:vote-identity only:vote-income-and-jobs partner:voters-european")]
+    [InlineData("ro-vote-presidential", "r2_dan_share", "3", "only:vote-education only:vote-identity only:vote-income-and-jobs partner:voters-presidential-second-round")]
+    [InlineData("ro-voters-age-sex-presidential", "r2_men_18_24_share", "", "only:voters-presidential-second-round")]
+    [InlineData("ro-voters-age-sex-parliamentary", "women_65_plus_share", "", "only:voters-parliamentary")]
+    [InlineData("ro-census-2021-identity-shares", "mother_tongue_yiddish_share", "0.1", "partner:vote-identity")]
+    [InlineData("ro-census-2021-activity-rates", "employed_share", "", "partner:vote-income-and-jobs")]
+    [InlineData("ro-census-education-shares", "higher_education_share", "", "partner:vote-education")]
+    [InlineData("ro-public-money-per-inhabitant", "saligny_allocated_per_inhabitant", "", "")]
+    public void Romanias_link_rules_by_indicator(string dataset, string indicator, string bound, string pairing)
+    {
+        var rules = new RomaniaPack(null!, null!, null!).LinkPairRules;
+
+        var never = rules.NotTested.Any(m => m.Matches(dataset, indicator));
+        var atLeast = rules.MinimumShares.FirstOrDefault(m => m.Members.Any(x => x.Matches(dataset, indicator)))?.AtLeast;
+        Assert.Equal(bound, never ? "never" : atLeast?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "");
+        Assert.Equal(pairing, string.Join(" ", rules.Pairings.SelectMany(p => new[]
+        {
+            p.Restricted.Any(m => m.Matches(dataset, indicator)) ? $"only:{p.Id}" : null,
+            p.Partners.Any(m => m.Matches(dataset, indicator)) ? $"partner:{p.Id}" : null,
+        }).OfType<string>().Order(StringComparer.Ordinal)));
+    }
+
     [Fact]
     public void A_pair_inside_one_family_is_left_out_and_counted()
     {

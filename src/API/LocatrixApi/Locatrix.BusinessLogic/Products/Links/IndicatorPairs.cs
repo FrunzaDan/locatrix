@@ -1,3 +1,5 @@
+using System.Globalization;
+using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.Domain.Catalog;
 
 namespace Locatrix.BusinessLogic.Products.Links;
@@ -44,10 +46,12 @@ public static class IndicatorPairs
     }
 
     /// <summary>
-    /// Why a pair of tested indicators is left out, or <see cref="PairVerdict.Allowed"/>: both of one dataset, both of one
-    /// catalog category, one indicator id on both sides, one same-measure family, a forbidden pair, or a shared ratio input (in that order).
+    /// Why a pair of tested indicators is left out, or <see cref="PairVerdict.Allowed"/>: both of one dataset, a side
+    /// that is tested only against its partners and the other is not one, both of one catalog category, one indicator id
+    /// on both sides, one same-measure family, a forbidden pair, a shared ratio input, or periods more than
+    /// <paramref name="maxYearsApart"/> years apart (in that order). Partners are tested inside one category too (ADR-0096).
     /// </summary>
-    public static PairVerdict Verdict(LinkCandidate a, LinkCandidate b)
+    public static PairVerdict Verdict(LinkCandidate a, LinkCandidate b, int? maxYearsApart = null)
     {
         ArgumentNullException.ThrowIfNull(a);
         ArgumentNullException.ThrowIfNull(b);
@@ -56,9 +60,15 @@ public static class IndicatorPairs
             return PairVerdict.SameDataset;
         }
 
+        var partners = PairingOf(a, b) is not null;
+        if (!partners && (a.OnlyWith is not null || b.OnlyWith is not null))
+        {
+            return PairVerdict.NotPartners;
+        }
+
         // Main session, wave 19: links within one catalog category, and one indicator id in two datasets, mostly restate
         // one measure (voter age shares of two elections, a census share and a register share).
-        if (a.Category == b.Category)
+        if (!partners && a.Category == b.Category)
         {
             return PairVerdict.SameCategory;
         }
@@ -79,8 +89,39 @@ public static class IndicatorPairs
             return PairVerdict.Forbidden;
         }
 
-        return a.Inputs.SharesInputWith(a.Side.DatasetId, b.Inputs, b.Side.DatasetId) ? PairVerdict.SharedRatioInput : PairVerdict.Allowed;
+        if (a.Inputs.SharesInputWith(a.Side.DatasetId, b.Inputs, b.Side.DatasetId))
+        {
+            return PairVerdict.SharedRatioInput;
+        }
+
+        return maxYearsApart is { } max && YearsApart(a.Side.Period, b.Side.Period) > max ? PairVerdict.YearsApart : PairVerdict.Allowed;
     }
+
+    /// <summary>
+    /// The pairing (ADR-0096) in which one side is restricted and the other its partner, at one period where it asks for
+    /// that (its id then carries the period); null when there is none. The first by id when several hold.
+    /// </summary>
+    public static string? PairingOf(LinkCandidate a, LinkCandidate b)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
+        if (a.OnlyWith is null && b.OnlyWith is null)
+        {
+            return null;
+        }
+
+        return Meet(a, b).Concat(Meet(b, a)).Where(p => !p.SamePeriod || a.Side.Period == b.Side.Period)
+            .Select(p => p.SamePeriod ? $"{p.Id}@{a.Side.Period}" : p.Id).Min(StringComparer.Ordinal);
+
+        static IEnumerable<LinkPairing> Meet(LinkCandidate restricted, LinkCandidate partner) =>
+            restricted.OnlyWith is { } only && partner.PartnerIn is { } of ? only.Intersect(of) : [];
+    }
+
+    /// <summary>The years between two periods (each starts with its year); 0 when one does not.</summary>
+    public static int YearsApart(string a, string b) => Year(a) is { } x && Year(b) is { } y ? Math.Abs(x - y) : 0;
+
+    private static int? Year(string period) =>
+        period.Length >= 4 && int.TryParse(period.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year) ? year : null;
 }
 
 /// <summary>What <see cref="IndicatorPairs.Verdict"/> found for a pair.</summary>
@@ -93,6 +134,12 @@ public enum PairVerdict
     SameFamily,
     Forbidden,
     SharedRatioInput,
+
+    /// <summary>A side is tested only against its partners, and the other is not one (ADR-0096).</summary>
+    NotPartners,
+
+    /// <summary>The two periods are further apart than the pack allows (ADR-0096).</summary>
+    YearsApart,
 }
 
 /// <summary>

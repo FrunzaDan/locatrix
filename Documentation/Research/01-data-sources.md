@@ -430,7 +430,8 @@ Module [Aep](../../src/API/LocatrixApi/Locatrix.BusinessLogic/Countries/RO/Sourc
 | AEP 2020 (`aep`) | …/alegerea-senatului-si-a-camerei-deputatilor-din-6-decembrie-2020, …/alegeri-pentru-autoritatile-administratiei-publice-locale-2020 | CC BY 4.0 | allowed |
 | prezenta.roaep.ro (`aep-prezenta`) | `https://prezenta.roaep.ro/<election>/data/csv/simpv/presence_now.csv`, `…/history/data/json/elections.json` | **not stated** (no terms on the site or roaep.ro; O16) | unconfirmed |
 
-- Turnout as AEP defines it: voters on every list ÷ permanent lists. Candidate names never read (a test checks).
+- Turnout as AEP defines it: voters on every list ÷ permanent lists. Candidate names never read for turnout (a test checks); votes per
+  competitor: heading V (vote choice wave) at the end.
 
 ### C (wave 15)
 **Census 2021 tables 2.02 (ethnicity), 2.03 (mother tongue), 2.04 (religion)** per UAT (`Tabel-2.0x.1-si-Tabel-2.0x.2.xlsx`,
@@ -693,3 +694,46 @@ Never downloaded: `OD_REPREZENTANTI_LEGALI`, `OD_REPREZENTANTI_IF`; `OD_CAEN_AUT
 - A register ÷ census ratio (population by domicile ÷ census residents, 2021) is **not** published: it is
   1 ÷ (1 − `absent_population_share` ÷ 100) from the same two inputs (Vaslui city 53.18 % ↔ 2.136×), so a rank copy of
   `ro-absent-population-share`.
+
+### E (vote choice + education wave)
+- **Census 2011, table 16** (`ins-census-2011`, new; in `ro-census-education`): page
+  https://www.recensamantromania.ro/rpl-2011/rezultate-2011/, file
+  `https://www.recensamantromania.ro/wp-content/uploads/2021/11/sR_TAB_16.xls` (1,840,640 B, Last-Modified 14 Mar 2022,
+  SHA-256 ebc2196e…69aff8ab), "Populația stabilă de 10 ani și peste pe sexe, după nivelul de educație – județe,
+  municipii, orașe, comune"; every UAT. Checked 2026-12-21, one request at a time. **Licence**: none on the page or in the
+  file; publisher INS, so INS's re-use terms as recorded for `ins-census-2021` (Research 06, owner's decision 2026-12-03
+  for INS data). INS's re-use page answered 403 to our request that day and was not read again.
+- **Census 2021, tables 3.03.2 and 1.03** (`ins-census-2021`; in `ro-census-education`):
+  `…/uploads/2023/08/Tabel-3.03.1-si-Tabel-3.03.2.xlsx` (114,909 B, Last-Modified 25 Aug 2023).
+- **No 2021 level of education per municipality.** All nine files of chapter 3 were opened: 3.01 (field of study), 3.02
+  (ethnicity), 3.03.2 (mother tongue) and 3.09 (attending school) stop at the county; 3.03.1 and 3.04–3.08 are national.
+  No matrix title in TEMPO's list has educational attainment per locality. Not estimated from counties.
+- National values, aged 10+: 2011 (18,022,221) higher 14.4 %, post-secondary 3.2 %, upper secondary 38.2 %, at most lower
+  secondary 44.2 %, illiterate 1.4 %; INS published 14.4 % higher, 41.4 % medium, 44.2 % low. 2021 (17,073,568): 17.8 %, 4.3 %,
+  44.2 %, 33.6 %. INS's published 16.0 % higher for 2021 is of all residents (3,047,113 of 19,053,815).
+- **Source defect**: the 2021 count of illiterate women looks incomplete. Table 3.3.1 has 59,763 illiterate women, 6 of
+  them with a known mother tongue (men: 47,386 of 75,110); table 2.14 shows almost none by known ethnicity; 2011 had
+  161,931 women and 83,456 men. Not published; reported as `census.illiteracy_2021`.
+
+### V (vote choice wave)
+Votes per competitor and polling station, for `ro-vote-{presidential,parliamentary,european}`. Checked 2026-12-21 (one
+request at a time, generic User-Agent). No new publisher: AEP, sources `aep-ogl`, `aep`, `aep-prezenta`.
+
+| Election | File | Licence |
+|---|---|---|
+| President 2009, 2014; Chamber 2012, 2016; European 2009, 2014, 2019 | data.gov.ro, the same station files as the turnout (`AepElections.cs`) | OGL-ROU-1.0: reuse "în scop comercial sau necomercial" |
+| Chamber 2020 | data.gov.ro, the turnout's file | CC BY 4.0 |
+| President 2019 | `https://prezenta.roaep.ro/prezidentiale{10112019,24112019}/data/pv/csv/pv_RO_PRSD_FINAL.csv` | **not stated** (O16, commercial use unconfirmed) |
+| President 2024, 2025 | `…/prezidentiale{24112024,04052025,18052025}/data/csv/sicpv/pv_part_cntry_prsd.csv` | not stated |
+| Chamber 2024 | `…/parlamentare01122024/data/csv/sicpv/pv_part_cntry_cd.csv` | not stated |
+| European 2024 | `…/europarlamentare09062024/data/csv/sicpv/pv_final_cntry_eup.csv` | not stated |
+
+- **Coded columns:** the 2009 codes are in the packages' `Structura_baza_date.xls`, European 2019 in
+  `legenda-eurparlamentare-2019.xlsx`, president 2019 (g1-g14) in the results site's own script.
+- **By post:** separate files with the suffix `_c.csv` (2024, 2025), not read: these votes belong to no place. Station files
+  plus postal files give the final counts of the Central Electoral Bureau (BEC) as the press printed them: 18 May 2025 Dan 6,168,642, Simion 5,339,053;
+  Chamber 2024 PSD 2,030,144, AUR 1,665,143. European 2024 needs no postal file (8,942,629 valid votes, PSD PNL 4,341,686).
+- **Left out:** the Senate, local elections (different competitors in every place), and elections older than the
+  turnout's files (president and European before 2009, Chamber before 2012; not searched for again).
+- **Chamber 2012:** competitor "NULL" for the candidates of 11 colleges (12,389 votes); AEP's `rezultatecandidati2012.xls`
+  has the same gap. They are counted with the independents, and the dataset's notes say so.

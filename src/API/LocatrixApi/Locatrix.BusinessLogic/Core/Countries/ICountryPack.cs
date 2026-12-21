@@ -121,6 +121,12 @@ public interface ICountryPack
     IReadOnlyList<LinkFamily> LinkFamilies => [];
 
     /// <summary>
+    /// What else the links step leaves out (ADR-0096): indicators never tested, shares of very small groups, indicators
+    /// tested only against their partners, and periods too far apart. <see cref="Countries.LinkPairRules.None"/>: nothing.
+    /// </summary>
+    LinkPairRules LinkPairRules => LinkPairRules.None;
+
+    /// <summary>
     /// The full-resolution polygons of the lowest boundary level, which global sources use to place points and cut grids
     /// (OSM, FIRMS, earthquakes, census grid); null when the country has none, and those builders fail for it.
     /// </summary>

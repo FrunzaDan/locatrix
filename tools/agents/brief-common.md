@@ -51,7 +51,7 @@ names (`<the wave's new ADRs>`), then only the notes your task needs (the index 
   silently (IssueLog → build report): unplaced rows are reported with counts and sums, never spread. No hard-coded
   country, level id or dataset id in app code. Colours from `core/theme/palette.ts`; keyboard use and axe must pass. Every
   new UI element shows its source (credit line or chip with link and licence).
-- **Personal data (ADR-0048, owner):** no person names except members of parliament in the `representation`
+- **Personal data (ADR-0048, owner):** no person names except presidential candidates (vote results, ADR-0096) and members of parliament in the `representation`
   artifact; nobody's age or birth date anywhere; no addresses, photos, CVs. A registered party name that contains a
   person's name is shown by its abbreviation (`AepMayorPartyBuilder.ShownParty`).
 - Sensitive and categorical indicators: no direction, no rank. Money: every money indicator has `MoneyBasis`.

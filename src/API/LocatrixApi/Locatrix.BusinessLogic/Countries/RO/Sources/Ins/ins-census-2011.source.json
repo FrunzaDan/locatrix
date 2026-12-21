@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "ins-census-2011",
+  "name": "Population and Housing Census 2011 (RPL2011), final results",
+  "publisher": "Institutul Național de Statistică (INS)",
+  "url": "https://www.recensamantromania.ro/rpl-2011/rezultate-2011/",
+  "licence": {
+    "id": "ins-reuse",
+    "name": "INS — public statistics, reuse (commercial included) with precise source attribution",
+    "url": "https://insse.ro/cms/en/content/re-use-ess-statistics",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: INS (www.insse.ro), Population and Housing Census 2011 (RPL2011), final results",
+  "comments": [
+    "Final results of the 2011 Population and Housing Census (RPL2011), tables published by INS on recensamantromania.ro. The results page and the site state no licence, terms or copyright (checked 2026-12-21), so INS's reuse terms for the statistics it produces apply, as for ins-census-2021 (Documentation/Research/06-ins-reuse-request.md: owner's decision for INS data, 2026-12-03, commercial use included, source quoted precisely, data not altered)."
+  ],
+  "logo": { "from": "https://insse.ro/cms/" }
+}

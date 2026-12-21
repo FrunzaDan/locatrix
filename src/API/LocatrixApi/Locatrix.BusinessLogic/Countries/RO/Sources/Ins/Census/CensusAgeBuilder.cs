@@ -345,7 +345,7 @@ public sealed partial class CensusAgeBuilder : IDatasetBuilder, IRomaniaSpecific
         return new CensusRow(Cell(row, 0), values);
     }
 
-    private static Worksheet Sheet(IReadOnlyList<Worksheet> sheets, string key) =>
+    internal static Worksheet Sheet(IReadOnlyList<Worksheet> sheets, string key) =>
         sheets.SingleOrDefault(s => NameNormalizer.Key(s.Name).Contains(key, StringComparison.Ordinal))
         ?? throw new InvalidDataException($"Census table 1.03: no sheet '{key}' (sheets: {string.Join(", ", sheets.Select(s => s.Name))}).");
 

@@ -157,6 +157,205 @@ public class LinksStepTests
         Assert.Contains("skipped for periods (not plain years, or no earlier year 3–10 years back on both sides): 1", Assert.Single(result.Issues, i => i.Code == LinksStep.ChangeCode).Message, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The pack's rules (ADR-0096): turnout is not tested; the voters' profile meets only the vote of its election, inside
+    /// one category; a party under its national minimum and a pair too many years apart are left out; all of it counted.
+    /// </summary>
+    [Fact]
+    public void The_packs_rules_leave_out_indicators_small_shares_and_distant_periods_and_keep_partners()
+    {
+        var store = new MemoryStore();
+        var rules = new LinkPairRules
+        {
+            NotTested = [new("turnout", "*")],
+            MinimumShares = [new([new("vote", "*_share")], 3)],
+            Pairings = [new("election", [new("profile", "*")], [new("vote", "*")], SamePeriod: true)],
+            MaxYearsApart = 12,
+        };
+        ICountryPack[] packs = [new Pack(rules)];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        IEnumerable<(string, int, string, double)> Rows(string id, string period, int seed) => all.Select(p => (id, p, period, p + Noise(seed, p) * 20));
+        var vote = Publish(store, "vote", [Indicator("big_share"), Indicator("tiny_share"), Indicator("unstated_share")],
+            Rows("big_share", "2024", 1).Concat(Rows("tiny_share", "2024", 2)).Concat(Rows("unstated_share", "2024", 9))) with
+        { Category = "civic", GeoLevels = [GeoLevels.Lau, GeoLevels.Country] };
+        store.Files[vote.ObservationsPath] = ObservationFiles.Whole("vote", "v1",
+        [
+            .. Rows("big_share", "2024", 1).Concat(Rows("tiny_share", "2024", 2)).Concat(Rows("unstated_share", "2024", 9)).Select(r => new Observation(r.Item1, Uat(r.Item2), r.Item3, r.Item4)),
+            new Observation("big_share", "XF", "2024", 20), new Observation("tiny_share", "XF", "2024", 1),
+        ]);
+        DatasetInfo[] datasets =
+        [
+            vote,
+            Publish(store, "profile", [Indicator("young_share")], Rows("young_share", "2024", 3)) with { Category = "civic" },
+            Publish(store, "turnout", [Indicator("turnout")], Rows("turnout", "2024", 4)) with { Category = "civic" },
+            Publish(store, "jobs", [Indicator("rate")], Rows("rate", "2024", 5)),
+            Publish(store, "old", [Indicator("spending")], Rows("spending", "2005", 6)),
+        ];
+
+        var result = step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var level = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single();
+        Assert.Equal(
+            ["jobs-vote/big_share", "jobs-vote/unstated_share", "profile-vote/big_share", "profile-vote/unstated_share"],
+            level.Links.Select(l => $"{l.X.DatasetId}-{l.Y.DatasetId}/{l.Y.IndicatorId}").Order(StringComparer.Ordinal));
+        var counts = Assert.Single(result.Issues, i => i.Code == LinksStep.LevelCode && i.Message.StartsWith("XF lau", StringComparison.Ordinal)).Message;
+        Assert.Contains("1 never tested, 1 shares of a group too small nationally, 0 whose latest values are older", counts, StringComparison.Ordinal);
+        Assert.Contains("2 of an indicator tested only against its partners, 3 more than 12 years apart", counts, StringComparison.Ordinal);
+        Assert.Contains("unstated_share (2024)", Assert.Single(result.Issues, i => i.Code == PackLinkRules.NationalMissingCode).Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A pairing's links are counted apart (ADR-0096): stronger links of other topics neither use up its partner nor the
+    /// level's cap; a run-off's second candidate, the first with the sign turned, is left out; an old election too.
+    /// </summary>
+    [Fact]
+    public void Pairings_have_their_own_quota_and_mirrored_and_old_votes_are_left_out()
+    {
+        var store = new MemoryStore();
+        var rules = new LinkPairRules
+        {
+            Recent = [new([new("vote", "*")], 1)],
+            Pairings = [new("vote-education", [new("vote", "*")], [new("education", "*")])],
+        };
+        ICountryPack[] packs = [new Pack(rules)];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default with { Cap = 2, PerIndicator = 2 });
+        var all = Enumerable.Range(0, Uats).ToList();
+        double Dan(int p) => p + Noise(1, p) * 25;
+        IEnumerable<(string, int, string, double)> Topic(string id, int seed) => all.Select(p => (id, p, "2024", p + Noise(seed, p) * 20));
+        DatasetInfo[] datasets =
+        [
+            Publish(store, "vote", [Indicator("a_dan"), Indicator("b_simion"), Indicator("old_candidate")],
+                all.SelectMany(p => new[] { ("a_dan", p, "2025", Dan(p)), ("b_simion", p, "2025", 100 - Dan(p)), ("old_candidate", p, "2014", p + Noise(2, p) * 12) })),
+            Publish(store, "education", [Indicator("graduates")], Topic("graduates", 3)),
+            Publish(store, "money", [Indicator("gdp")], Topic("gdp", 4)),
+            Publish(store, "health", [Indicator("doctors")], Topic("doctors", 5)),
+            Publish(store, "cars", [Indicator("cars")], Topic("cars", 6)),
+        ];
+
+        var result = step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var links = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links;
+        Assert.Equal(2, links.Count(l => l.X.DatasetId != "vote" && l.Y.DatasetId != "vote")); // the cap
+        var vote = Assert.Single(links, l => l.X.DatasetId == "vote" || l.Y.DatasetId == "vote");
+        Assert.Equal(("education", "a_dan"), (vote.X.DatasetId, vote.Y.IndicatorId));
+        var counts = Assert.Single(result.Issues, i => i.Code == LinksStep.LevelCode && i.Message.StartsWith("XF lau", StringComparison.Ordinal)).Message;
+        Assert.Contains("1 whose latest values are older than their dataset's", counts, StringComparison.Ordinal);
+        Assert.Contains("1 repeat a kept link with the sign turned", counts, StringComparison.Ordinal);
+    }
+
+    /// <summary>A topic's quota does not close it to further parties: a pairing's link is left out only when both sides are full.</summary>
+    [Fact]
+    public void A_pairing_keeps_a_link_while_one_of_its_sides_has_room()
+    {
+        var store = new MemoryStore();
+        ICountryPack[] packs = [new Pack(new LinkPairRules { Pairings = [new("vote-education", [new("vote", "*")], [new("education", "*")])] })];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default with { PerIndicator = 1 });
+        var all = Enumerable.Range(0, Uats).ToList();
+        IEnumerable<(string, int, string, double)> Rows(string id, int seed) => all.Select(p => (id, p, "2024", p + Noise(seed, p) * 20));
+        DatasetInfo[] datasets =
+        [
+            Publish(store, "vote", [Indicator("a"), Indicator("b"), Indicator("c")], Rows("a", 1).Concat(Rows("b", 2)).Concat(Rows("c", 3))),
+            Publish(store, "education", [Indicator("graduates")], Rows("graduates", 4)),
+        ];
+
+        step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var links = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links;
+        Assert.Equal(["a", "b", "c"], links.Select(l => l.Y.IndicatorId).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// Two elections a year apart are two results (ADR-0096): a candidate of both is tested on each, against the voters
+    /// of that election only; the least national share is each election's own.
+    /// </summary>
+    [Fact]
+    public void Every_recent_election_is_tested_on_its_own()
+    {
+        var store = new MemoryStore();
+        var rules = new LinkPairRules
+        {
+            MinimumShares = [new([new("vote", "*")], 3)],
+            Recent = [new([new("vote", "*"), new("profile", "*")], 1, EveryPeriod: true)],
+            Pairings = [new("voters", [new("profile", "*")], [new("vote", "*")], SamePeriod: true)],
+        };
+        ICountryPack[] packs = [new Pack(rules)];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        IEnumerable<(string, int, string, double)> Rows(string id, string period, int seed) => all.Select(p => (id, p, period, p + Noise(seed, p) * 40));
+        (string, int, string, double)[] votes = [.. Rows("lasconi", "2024", 1), .. Rows("lasconi", "2025", 2), .. Rows("simion", "2019", 3), .. Rows("simion", "2024", 4), .. Rows("simion", "2025", 5)];
+        var vote = Publish(store, "vote", [Indicator("lasconi"), Indicator("simion")], votes) with { Category = "civic", GeoLevels = [GeoLevels.Lau, GeoLevels.Country] };
+        store.Files[vote.ObservationsPath] = ObservationFiles.Whole("vote", "v1",
+        [
+            .. votes.Select(r => new Observation(r.Item1, Uat(r.Item2), r.Item3, r.Item4)),
+            new Observation("lasconi", "XF", "2024", 18), new Observation("lasconi", "XF", "2025", 2.7),
+            new Observation("simion", "XF", "2019", 9), new Observation("simion", "XF", "2024", 14), new Observation("simion", "XF", "2025", 39),
+        ]);
+        DatasetInfo[] datasets =
+        [
+            vote,
+            Publish(store, "profile", [Indicator("young_share")], Rows("young_share", "2019", 6).Concat(Rows("young_share", "2024", 7)).Concat(Rows("young_share", "2025", 8))) with { Category = "civic" },
+        ];
+
+        step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var links = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links;
+        Assert.Equal(
+            ["2024 lasconi 2024", "2024 simion 2024", "2025 simion 2025"],
+            links.Select(l => $"{l.X.Period} {l.Y.IndicatorId} {l.Y.Period}").Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>A pairing's bound on its partners (small census groups against the vote) leaves the group's other pairs alone.</summary>
+    [Fact]
+    public void A_group_too_small_for_a_pairing_is_still_tested_elsewhere()
+    {
+        var store = new MemoryStore();
+        ICountryPack[] packs = [new Pack(new LinkPairRules { Pairings = [new("vote-identity", [new("vote", "*")], [new("groups", "*")], PartnersAtLeast: 1)] })];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        IEnumerable<(string, int, string, double)> Rows(string id, int seed) => all.Select(p => (id, p, "2021", p + Noise(seed, p) * 20));
+        (string, int, string, double)[] shares = [.. Rows("agnostic", 1), .. Rows("hungarian", 2)];
+        var groups = Publish(store, "groups", [Indicator("agnostic"), Indicator("hungarian")], shares) with { Category = "identity", GeoLevels = [GeoLevels.Lau, GeoLevels.Country] };
+        store.Files[groups.ObservationsPath] = ObservationFiles.Whole("groups", "v1",
+        [
+            .. shares.Select(r => new Observation(r.Item1, Uat(r.Item2), r.Item3, r.Item4)),
+            new Observation("agnostic", "XF", "2021", 0.1), new Observation("hungarian", "XF", "2021", 6),
+        ]);
+        DatasetInfo[] datasets = [groups, Publish(store, "vote", [Indicator("dan")], Rows("dan", 3)), Publish(store, "cars", [Indicator("cars")], Rows("cars", 4))];
+
+        step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var links = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links;
+        Assert.Equal(["cars-agnostic", "cars-hungarian", "hungarian-dan"], links.Select(l => $"{l.X.IndicatorId}-{l.Y.IndicatorId}").Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void A_changed_rule_changes_the_fingerprint()
+    {
+        var store = new MemoryStore();
+        string? Spec(LinkPairRules rules)
+        {
+            ICountryPack[] packs = [new Pack(rules)];
+            return new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default).Fingerprint(new Dictionary<string, string>(), []).Spec;
+        }
+
+        string?[] specs =
+        [
+            Spec(LinkPairRules.None),
+            Spec(new() { MaxYearsApart = 12 }),
+            Spec(new() { NotTested = [new("turnout", "*")] }),
+            Spec(new() { MinimumShares = [new([new("vote", "*")], 3)] }),
+            Spec(new() { MinimumShares = [new([new("vote", "*")], 4)] }),
+            Spec(new() { Pairings = [new("election", [new("profile", "*")], [new("vote", "*")])] }),
+            Spec(new() { Pairings = [new("election", [new("profile", "*")], [new("vote", "*")], SamePeriod: true)] }),
+            Spec(new() { Recent = [new([new("vote", "*")], 1)] }),
+            Spec(new() { Recent = [new([new("vote", "*")], 1, EveryPeriod: true)] }),
+            Spec(new() { Pairings = [new("election", [new("profile", "*")], [new("vote", "*")], PartnersAtLeast: 1)] }),
+        ];
+
+        Assert.Equal(specs.Length, specs.Distinct(StringComparer.Ordinal).Count());
+    }
+
     private static (MemoryStore Store, LinksStep Step, IReadOnlyList<DatasetInfo> Datasets) Setup()
     {
         var store = new MemoryStore();
@@ -255,9 +454,11 @@ public class LinksStepTests
         return new GeographyReference("XF", "Fictland register 2026", "test://XF", entities);
     }
 
-    private sealed class Pack : ICountryPack
+    private sealed class Pack(LinkPairRules? rules = null) : ICountryPack
     {
         public string Code => "XF";
+
+        public LinkPairRules LinkPairRules { get; } = rules ?? LinkPairRules.None;
 
         public IReadOnlyList<string> CodeSchemes => [GeoCodeSchemes.Nuts];
 

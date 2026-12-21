@@ -160,8 +160,7 @@ public static class AepElections
         ],
         ["european"] =
         [
-            new("", "2009", "2009-06-07", "European Parliament election of 7 June 2009", "alegerea-membrilor-din-romania-pentru-parlamentul-european-2009", "xsv-date.xls", Ep2009,
-                "AEP's 2009 file stops at its 16,384th row (Excel 95's limit) inside Vâlcea's list: Vâlcea, Vrancea and Bucharest have no value for 2009, and there is no national value."),
+            new("", "2009", "2009-06-07", "European Parliament election of 7 June 2009", "alegerea-membrilor-din-romania-pentru-parlamentul-european-2009", "xsv-date.xls", Ep2009),
             new("", "2014", "2014-05-25", "European Parliament election of 25 May 2014", "alegerea-membrilor-din-romania-pentru-parlamentul-european-2014", "siaep2014-stat-statistica-la-nivel-de-sectie-de-votare1.xls", Ep2014),
             new("", "2019", "2019-05-26", "European Parliament election of 26 May 2019", "europarlamentare_2019", "rezultateromania.csv", Ep2019,
                 "The 2019 file names each station's UAT and county without SIRUTA codes: Clar matched the names (unmatched names are in the build report); stations abroad are in a separate file, not read."),

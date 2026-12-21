@@ -76,6 +76,7 @@
     "units": { "en": { "one": "unit" }, "ro": { "one": "unitate", "few": "unități", "other": "de unități" } },
     "vehicles": { "en": { "one": "vehicle" }, "ro": { "one": "vehicul", "few": "vehicule", "other": "de vehicule" } },
     "voters": { "en": { "one": "voter" }, "ro": { "one": "alegător", "few": "alegători", "other": "de alegători" } },
+    "votes": { "en": { "one": "vote" }, "ro": { "one": "vot", "few": "voturi", "other": "de voturi" } },
     "workshops": { "en": { "one": "workshop" }, "ro": { "one": "atelier", "few": "ateliere", "other": "de ateliere" } },
     "years": { "en": { "one": "year" }, "ro": { "one": "an", "few": "ani", "other": "de ani" } }
   }

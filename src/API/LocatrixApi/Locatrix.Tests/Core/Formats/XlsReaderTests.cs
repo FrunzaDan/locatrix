@@ -18,6 +18,18 @@ public class XlsReaderTests
     }
 
     [Fact]
+    public void A_workbook_with_an_excel_95_copy_is_read_from_the_whole_one()
+    {
+        // AEP's 2009 European election file was saved as "Excel 97-2003 & 5.0/95": its "Book" stream (first in the directory)
+        // stops at 16,384 rows, its "Workbook" stream has all 18,318.
+        var file = Compound(Workbook(["Școala", "Liceul"], [(0, 0, 0), (1, 1, 1)]), excel95Copy: true);
+
+        var sheet = Assert.Single(XlsReader.ReadSheets(file));
+
+        Assert.Equal("Liceul", sheet.Rows[1][1]);
+    }
+
+    [Fact]
     public void A_shared_string_index_outside_the_table_throws_naming_sheet_and_cell()
     {
         var file = Compound(Workbook(["Școala", "Liceul"], [(0, 0, 0), (6, 1, 2)]));
@@ -202,7 +214,7 @@ public class XlsReaderTests
     }
 
     /// <summary>The stream inside a minimal OLE2 compound document (512-byte sectors: FAT, directory, stream padded to 4096 so it is not a mini stream).</summary>
-    private static byte[] Compound(byte[] stream)
+    private static byte[] Compound(byte[] stream, bool excel95Copy = false)
     {
         const int sector = 512;
         var length = Math.Max(4096, (stream.Length + sector - 1) / sector * sector);
@@ -243,7 +255,14 @@ public class XlsReaderTests
         // Directory (sector 1): the root and the "Workbook" stream starting at sector 2.
         var directory = file.AsSpan(sector * 2, sector);
         Entry(directory, "Root Entry", 5, 0xFFFFFFFE, 0);
-        Entry(directory[128..], "Workbook", 2, 2, (uint)length);
+        // An Excel 95 copy comes first and is empty here, so a reader that takes it finds no rows.
+        var workbook = directory[(excel95Copy ? 256 : 128)..];
+        Entry(workbook, "Workbook", 2, 2, (uint)length);
+        if (excel95Copy)
+        {
+            Entry(directory[128..], "Book", 2, 0xFFFFFFFE, 0);
+        }
+
         stream.CopyTo(file, sector * 3);
         return file;
     }

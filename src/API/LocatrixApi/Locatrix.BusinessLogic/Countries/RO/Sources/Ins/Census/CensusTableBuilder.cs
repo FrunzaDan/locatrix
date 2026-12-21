@@ -280,8 +280,12 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         return new CensusTableData(national ?? throw new InvalidDataException($"Census table {spec.Table}: no ROMANIA row."), blocks, subtotals);
     }
 
-    /// <summary>Turns the table into observations, matching counties and UATs and checking every total INS gives.</summary>
-    public static List<Observation> Match(CensusTableData table, CensusTableSpec spec, GeographyReference geography, IssueLog issues)
+    /// <summary>
+    /// Turns the table into observations of <paramref name="period"/> (the census year), matching counties and UATs and
+    /// checking every total INS gives.
+    /// </summary>
+    public static List<Observation> Match(
+        CensusTableData table, CensusTableSpec spec, GeographyReference geography, IssueLog issues, string period = CensusAgeBuilder.Period)
     {
         var observations = new List<Observation>();
         var matchedUats = new HashSet<string>(StringComparer.Ordinal);
@@ -315,7 +319,7 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
             {
                 if (row.Values[i] is { } value)
                 {
-                    observations.Add(new Observation(spec.Indicators[i].Id, geoId, CensusAgeBuilder.Period, value));
+                    observations.Add(new Observation(spec.Indicators[i].Id, geoId, period, value));
                 }
                 else
                 {
@@ -519,18 +523,20 @@ public sealed partial class CensusTableBuilder(CensusTableSpec spec) : IDatasetB
         var label = string.Join(" ", Enumerable.Range(0, firstValue).Select(c => Cell(row, c)).Where(c => c.Length > 0));
         for (var c = 0; c < spec.Columns; c++)
         {
-            var text = Cell(row, firstValue + c);
-            values[c] = text switch
-            {
-                "*" or "**" => null, // "**" is one typo of "*" in table 2.03 (Țăndărei, Czech), read as confidential
-                "-" => 0,
-                _ when Numbers.TryParseFinite(text, out var v) && v >= 0 && v == Math.Floor(v) => v,
-                _ => throw new InvalidDataException($"Census table {spec.Table}: '{label}' column {c + 1} holds '{text}', not a count."),
-            };
+            values[c] = ParseCount(Cell(row, firstValue + c), spec.Table, label, c + 1);
         }
 
         return new CensusRow(label, values);
     }
+
+    /// <summary>One cell of a census table: a count, <c>-</c> (none, 0) or <c>*</c> (confidential, null). Anything else stops the step.</summary>
+    internal static double? ParseCount(string text, string table, string label, int column) => text switch
+    {
+        "*" or "**" => null, // "**" is one typo of "*" in table 2.03 (Țăndărei, Czech), read as confidential
+        "-" => 0,
+        _ when Numbers.TryParseFinite(text, out var v) && v >= 0 && v == Math.Floor(v) => v,
+        _ => throw new InvalidDataException($"Census table {table}: '{label}' column {column} holds '{text}', not a count."),
+    };
 
     private static Worksheet SheetOf(IReadOnlyList<Worksheet> sheets, CensusTableSpec spec) =>
         sheets.SingleOrDefault(s => spec.Sheet is not null && NameNormalizer.Key(s.Name).Contains(spec.Sheet, StringComparison.Ordinal))

@@ -117,7 +117,7 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
         CompareWithMandates([.. AepTurnout.Rows(national.OpenRead, xls: false)], by2024, context);
 
         // A registered party name that contains a person's name is shown by the party's own abbreviation (owner,
-        // 2026-12-04: no person is named except members of parliament; ADR-0048).
+        // 2026-12-04: no person is named except members of parliament and, since 2026-12-21, presidential candidates; ADR-0048).
         foreach (var year in winners.Keys.ToList())
         {
             if (winners[year].Values.Any(p => PersonNamedParties.ContainsKey(NameNormalizer.Key(p))))

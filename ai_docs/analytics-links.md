@@ -10,6 +10,7 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 
 - `Products/Links/`: `LinksStep`, `LinkFinder` (pair loop, caps, controls), `LinkStatistics`, `IndicatorPairs`
   (C# `isForbiddenPair`), `RatioInputMap`, `LatestValues`, `LinkFamily`. Contract `Locatrix.Domain/Build/Links.cs`.
+- `ICountryPack.LinkPairRules` (ADR-0096, `Core/Countries/LinkPairRules.cs`): what the pack leaves out of this step only.
 - `ICountryPack.LinkControls` (RO: `size` = population density, `wealth` = GDP per inhabitant at nuts3 / own revenue
   per inhabitant at lau, `age` = ageing index; the web uses these ids). `TestedIndicators.Wanted`: the
   tested set, shared with [relations](relations.md). `ICountryPack.LinkFamilies` (RO: `age-structure`, `farmland`,
@@ -21,7 +22,15 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
   failed dataset; its latest period with ≥ 30 places.
 - Pair left out (first reason counted): same dataset, same category, same id, one family, forbidden (justice × civic
   or identity), shared ratio input (dividing by population or km² does not count).
-- Kept: n ≥ 30, 0.5 ≤ |ρ| < 0.95; ≤ 25 per category pair, ≤ 4 per indicator, cap 300.
+- Pack rules (RO): never tested `ro-turnout-*`, voters' age and sex at local elections and referendums, vote lines "other"
+  and "independents"; census groups under 0.1 % (under 1 % against votes, `PartnersAtLeast`) and vote shares under 3 % of
+  the national value; votes older than one year before their dataset's newest, each election in that window tested on its
+  own (`LinkRecency.EveryPeriod`); periods over 15 years apart. Pairings (tested only with their partners):
+  `ro-vote-*` with voters' age and sex (same election, round, year; also inside one category), education shares,
+  identity shares, income and jobs. Counted in `links.level`; no national value: `links.national-missing`.
+- Kept: n ≥ 30, 0.5 ≤ |ρ| < 0.95; ≤ 25 per category pair, ≤ 4 per indicator, cap 300. Pairings count per
+  pairing, stand outside the 300, and are over the 4 only when both sides are. Mirrored links (a run-off's two shares)
+  are dropped (`LinkFinder.IsMirror`).
 - Controls: one partial ρ per control (size, wealth, age), each over places with x, y and that control (n ≥ 30); a
   control that is a side is skipped for that link. Within: r inside each parent with ≥ 8 places (RO lau →
   nuts3; nuts3 has none).

@@ -5,11 +5,11 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last full build (every step, 2026-12-21): 301 steps, 0 failed, 0 stale, 511 s with web checks running beside
-  it (445 s alone; 711 s before the caches), peak RSS 2.0 GB; a no-change plain build keeps 297 steps (geography and
+  fingerprint. Last full build (every step, 2026-12-21): 306 steps, 0 failed, 0 stale, 562 s with web checks running beside
+  it (445 s alone with 301 steps), peak RSS 2.0 GB; a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.4 GB in 10,660 files, contract 5 (ADR-0094); the pin is `data-bundle.json`): 255 datasets,
-  2,225 indicators, 26 overlays, 98 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`, still without the vote and education datasets): 260 datasets,
+  2,416 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
@@ -20,6 +20,9 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-21, later: vote choice, education level and the links rules (ADR-0096). .NET 2968, web 386 files / 2720 tests, lint,
+format, schema, i18n strict; all 187 vote links recomputed by a separate script, 0 differences. **No e2e, no browser.**
+
 2026-12-21: faster refreshes and builds, contract 5 (ADR-0094). `./build-test.sh --full`: .NET 2922, web 383 files / 2702
 tests, i18n strict; e2e 309 + 27 passed, 3 skipped, 1 failed on an outdated text, corrected and passing since. Every
 published file compared with the version before by separate scripts: 28,908,447 values, 332,262 flags, 3,232 place
@@ -28,8 +31,7 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
 
 ## Known issues
 
-- Relations: the Relations tab loads `relations/RO/lau.json`, 6.1 MB raw / 1.83 MB gzip (277 indicators × 3,181 places;
-  nuts3 416 × 42, 0.32 MB); the 2D correlation reads its small context file instead; identity shares in links: 103 of 290 county links involve one (small groups marking
+- Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 76 of the 300 county links outside the vote pairings involve one (small groups marking
   cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
   examples cannot open the matched view (`gmatch`) yet (flag decided, not built); register ÷ census not published (a rank copy of the absent

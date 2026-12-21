@@ -5,7 +5,7 @@ namespace Locatrix.BusinessLogic.Core.Formats;
 /// <summary>
 /// Just enough of the OLE2 compound document (MS-CFB) to read the BIFF workbook stream out of an .xls: the header, the
 /// sector chains, the directory, the mini stream. Returns null for anything that is not a compound document or has no
-/// "Workbook"/"Book" stream, and throws an <see cref="InvalidDataException"/> when a chain runs out of the file. The file is
+/// "Workbook"/"Book" stream ("Workbook" wins when it has both), and throws an <see cref="InvalidDataException"/> when a chain runs out of the file. The file is
 /// read through a seekable <see cref="Stream"/> (sector by sector), and a workbook stream of normal size is handed back as
 /// a lazy stream over its sector chain, so a large file is never held whole: only the FAT (4 bytes per sector), the
 /// directory and the chain's sector list are kept.
@@ -158,8 +158,9 @@ internal static class CompoundFile
             {
                 root = (name, kind, start, size);
             }
-            else if (kind == 2 && workbook is null && name is "Workbook" or "Book")
+            else if (kind == 2 && (name is "Workbook" || (name is "Book" && workbook is null)))
             {
+                // A file saved as "Excel 97–2003 & 5.0/95" holds both: "Book" is the Excel 95 copy, cut at 16,384 rows.
                 workbook = (name, kind, start, size);
             }
         }
@@ -203,6 +204,53 @@ internal static class CompoundFile
         }
 
         return new MemoryStream(result, writable: false);
+    }
+
+    /// <summary>
+    /// The file with its Excel 95 copy hidden: a workbook saved as "Excel 97–2003 &amp; 5.0/95" holds the sheets twice, in
+    /// the streams "Workbook" (whole) and "Book" (Excel 95, at most 16,384 rows a sheet), and ExcelDataReader reads
+    /// whichever it finds first. The directory entry of "Book" is renamed in a copy; any other file is returned as is.
+    /// </summary>
+    public static byte[] WithoutExcel95Copy(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        if (file.Length < 512 || !file.AsSpan(0, 8).SequenceEqual(Signature))
+        {
+            return file;
+        }
+
+        // Directory entries are 128 bytes, aligned in their sectors: the name (UTF-16), its size at 64, the kind at 66.
+        var book = -1;
+        var workbook = false;
+        for (var at = 512; at + 128 <= file.Length; at += 128)
+        {
+            if (file[at + 66] != 2)
+            {
+                continue;
+            }
+
+            workbook |= IsNamed(file, at, "Workbook");
+            if (IsNamed(file, at, "Book"))
+            {
+                book = at;
+            }
+        }
+
+        if (book < 0 || !workbook)
+        {
+            return file;
+        }
+
+        var copy = file.ToArray();
+        copy[book] = (byte)'X';
+        return copy;
+    }
+
+    private static bool IsNamed(byte[] file, int entry, string name)
+    {
+        var size = (name.Length + 1) * 2;
+        return BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(entry + 64)) == size
+            && file.AsSpan(entry, size).SequenceEqual(System.Text.Encoding.Unicode.GetBytes(name + "\0"));
     }
 
     private static byte[] ReadAt(Stream file, long at, int count)

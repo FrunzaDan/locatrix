@@ -38,6 +38,18 @@ describe('categoryLinks', () => {
     expect(forbidden).toEqual([]);
   });
 
+  it('lists two indicators linked at two periods once, at the strongest', () => {
+    const level = TEST_LINKS.levels.find((l) => l.countryCode === 'XX')!;
+    const [first] = categoryLinks(TEST_LINKS, input(['education'])).map((l) => l.link);
+    const weaker = {
+      ...first,
+      x: { ...first.x, period: '1999' },
+      spearmanRho: first.spearmanRho * 0.99,
+    };
+    const twice = { ...TEST_LINKS, levels: [{ ...level, links: [weaker, first] }] };
+    expect(categoryLinks(twice, input(['education'])).map((l) => l.link)).toEqual([first]);
+  });
+
   it('is empty without a file', () => {
     expect(categoryLinks(undefined, input(['health']))).toEqual([]);
   });

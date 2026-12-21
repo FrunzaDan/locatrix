@@ -1,14 +1,15 @@
-# Ins/Census: the 2021 census
+# Ins/Census: the 2021 and 2011 censuses
 
 ## What it is
 
-Per-UAT tables of the 2021 census (.xls, .xlsx). Age, dwellings and building age have hand-written builders;
-`CensusTableBuilder` reads any other table described by a `census-table` spec (one indicator per column, in-row sums
-checked). Source: `ins-census-2021` (see [Ins](../README.md)).
+Per-UAT tables of the 2021 census (.xls, .xlsx) and the 2011 education table. Age, dwellings, building age and
+education have hand-written builders; `CensusTableBuilder` reads any other table described by a `census-table` spec (one indicator per column, in-row sums
+checked). Sources: `ins-census-2021`, `ins-census-2011` (see [Ins](../README.md)).
 
 ## Builds
 
-`ro-census-2021-uat` (age), `ro-census-2021-dwellings`, `ro-census-2021-building-age` (county only); `census-table`
+`ro-census-2021-uat` (age), `ro-census-2021-dwellings`, `ro-census-2021-building-age` (county only),
+`ro-census-education` (`CensusEducationTables` reads, `CensusEducationBuilder` works out the levels); `census-table`
 specs `ro-census-2021-{activity,birthplace,ethnicity,mother-tongue,religion}`.
 
 ## Known source defects
@@ -20,6 +21,12 @@ specs `ro-census-2021-{activity,birthplace,ethnicity,mother-tongue,religion}`.
 - Layouts `CountyRows` (table 1.06.2) and `UrbanRuralColumns` (5.29, urban/rural rows checked); file names without
   "Tabel-" are found too.
 - 7.8 building age (county only): no RURAL in Bucharest (no values, never 0). Every block and counties-to-ROMANIA sum is checked, never corrected.
+- Education: 2011 per UAT (table 16), 2021 per county only (table 3.3.2; INS has no 2021 education table per UAT, never
+  estimated). Both among residents aged 10+: 2021 is table 1.03 without 0–9. 2021 values carry `census_method` (series
+  break: registers + online/interviews, against census takers in 2011). Shares: `ro-census-education-shares` (ratio spec).
+- 2021 illiterates are not published (`census.illiteracy_2021`, warning, so the dataset is "partial"): 6 of INS's 59,763
+  illiterate women have a known mother tongue (47,386 of 75,110 men). 2011 is published.
+- Table 16 names: 16 that SIRUTA does not have are in `Names2011` with the reason (reported), one a date ("41509" = 23 August).
 
 ## Adding to it
 

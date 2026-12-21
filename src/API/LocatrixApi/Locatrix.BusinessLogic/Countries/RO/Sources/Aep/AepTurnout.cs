@@ -69,8 +69,8 @@ public sealed record AepTurnoutResult(
 
 /// <summary>
 /// Reads AEP's polling-station files (data.gov.ro packages 2009–2020, prezenta.roaep.ro 2024–2025) and adds the
-/// stations up per UAT (ADR-0048). Only the count columns named by an <see cref="AepStationLayout"/> are read: never a
-/// competitor's or candidate's column. Stations abroad are counted apart (they belong to no UAT) and reported; stations
+/// stations up per UAT (ADR-0048). Only the count columns named by an <see cref="AepStationLayout"/> are read, never a
+/// competitor's (<see cref="AepVoteReader"/> reads those for the votes datasets). Stations abroad are counted apart (they belong to no UAT) and reported; stations
 /// whose SIRUTA code or name matches no UAT are reported with their counts.
 /// </summary>
 public static class AepTurnout
@@ -226,14 +226,14 @@ public static class AepTurnout
     }
 
     /// <summary>
-    /// True for a station abroad: circumscription "STRĂINĂTATE" ("Strainatate (CE. 43)" in 2012; its code "SR",
-    /// "DIASPORA" in 2016), or SIRUTA 9999.
+    /// True for a station abroad: circumscription "STRĂINĂTATE" ("Strainatate (CE. 43)" in 2012, "Sectiile de Votare din
+    /// Strainatate" in the European election of 2009; its code "SR", "DIASPORA" in 2016), or SIRUTA 9999.
     /// </summary>
     public static bool IsAbroad(AepStation station)
     {
         ArgumentNullException.ThrowIfNull(station);
         var county = NameNormalizer.Key(station.County);
-        return county is "SR" or "DIASPORA" || county.StartsWith("STRAINATATE", StringComparison.Ordinal) || station.Siruta == "9999";
+        return county is "SR" or "DIASPORA" || county.Contains("STRAINATATE", StringComparison.Ordinal) || station.Siruta == "9999";
     }
 
     /// <summary>
@@ -260,7 +260,9 @@ public static class AepTurnout
     /// (Băneasa's 63171 in 2020). Stations abroad and stations that match no UAT are counted apart and reported (counts and
     /// sums), never spread over places; every non-exact name match is reported. Public for tests.
     /// </summary>
-    public static AepTurnoutResult AddUp(IReadOnlyList<AepStation> stations, BuildContext context, string label, UatLocalities? localities = null)
+    /// <param name="votes">True when <see cref="AepStation.Voters"/> holds valid votes and no registered voters are read: the reports say so.</param>
+    public static AepTurnoutResult AddUp(
+        IReadOnlyList<AepStation> stations, BuildContext context, string label, UatLocalities? localities = null, bool votes = false)
     {
         ArgumentNullException.ThrowIfNull(stations);
         ArgumentNullException.ThrowIfNull(context);
@@ -274,6 +276,7 @@ public static class AepTurnout
         var unmatched = new Dictionary<string, (int Stations, AepTally Tally)>(StringComparer.Ordinal);
         var names = new AepUatNames(context, localities, label, CountiesOfLabels(stations, context));
         var fallbacks = new HashSet<string>(StringComparer.Ordinal);
+        var coded = new List<(AepStation Station, GeoEntity Uat)>();
         foreach (var station in stations)
         {
             total = total.Add(station);
@@ -307,6 +310,11 @@ public static class AepTurnout
                 continue;
             }
 
+            if (bySiruta && station.Uat.Length > 0)
+            {
+                coded.Add((station, uat));
+            }
+
             byUat[uat.Id] = byUat.GetValueOrDefault(uat.Id, AepTally.Zero).Add(station);
             if (station.Parts is { } parts)
             {
@@ -325,12 +333,24 @@ public static class AepTurnout
         foreach (var (key, (count, tally)) in unmatched.OrderBy(p => p.Key, StringComparer.Ordinal))
         {
             context.Issues.Warning(IssueCodes.GeoUnmatched, string.Create(CultureInfo.InvariantCulture,
-                $"{label}: {key} matches no UAT; its {count} stations ({tally.Registered:N0} registered, {tally.Voters:N0} voters) are on no place (they are in the file's total)."), label);
+                $"{label}: {key} matches no UAT; its {count} stations ({(votes ? "" : tally.Registered.ToString("N0", CultureInfo.InvariantCulture) + " registered, ")}{tally.Voters:N0} {(votes ? "valid votes" : "voters")}) are on no place (they are in the file's total)."), label);
         }
 
         names.Report();
+        var unit = votes ? "valid votes" : "voters";
+        foreach (var place in coded.GroupBy(c => (c.Station.County, c.Station.Uat)))
+        {
+            // One place name whose stations carry the codes of several UATs (Vulcan and Țigănași, 2009): the code decides, reported.
+            var uats = place.GroupBy(c => c.Uat.Id, StringComparer.Ordinal).OrderByDescending(g => g.Count()).ToList();
+            foreach (var odd in uats.Skip(1))
+            {
+                context.Issues.Warning("source.station_code_conflict", string.Create(CultureInfo.InvariantCulture,
+                    $"{label}: {odd.Count():N0} stations of '{place.Key.Uat}' ({place.Key.County}), {odd.Sum(c => c.Station.Voters):N0} {unit}, carry the code of {odd.Key} ({odd.First().Uat.Name}) while its other {uats[0].Count():N0} carry that of {uats[0].Key} ({uats[0].First().Uat.Name}); placed by their code, which may be the file's mistake."), label);
+            }
+        }
+
         context.Issues.Info("source.stations_abroad", string.Create(CultureInfo.InvariantCulture,
-            $"{label}: {stations.Count:N0} stations read, {total.Voters:N0} voters and {total.Registered:N0} registered on permanent lists in the file; {abroadStations:N0} stations abroad ({abroad.Voters:N0} voters) belong to no UAT and are not in the county or national values; {unplacedStations:N0} stations ({unplaced.Voters:N0} voters) match no UAT."), label);
+            $"{label}: {stations.Count:N0} stations read, {total.Voters:N0} {unit}{(votes ? "" : string.Create(CultureInfo.InvariantCulture, $" and {total.Registered:N0} registered on permanent lists"))} in the file; {abroadStations:N0} stations abroad ({abroad.Voters:N0} {unit}) belong to no UAT and are not in the county or national values; {unplacedStations:N0} stations ({unplaced.Voters:N0} {unit}) match no UAT."), label);
         return new AepTurnoutResult(byUat, abroad, abroadStations, unplaced, unplacedStations, total, stations.Count) { PartsByUat = partsByUat };
     }
 
@@ -416,32 +436,6 @@ public static class AepTurnout
                 _tally.Report(context.Issues, $"{label}: UAT names of polling stations", withMoney: false, label);
             }
         }
-    }
-
-    /// <summary>The rows of an Excel 95 sheet (BIFF5): 16,384 with the header. A file with exactly that many was cut there.</summary>
-    public const int Excel95DataRows = 16_383;
-
-    /// <summary>
-    /// A file cut at Excel 95's last row (AEP's 2009 European election file stops in Vâlcea's list): the county of the
-    /// last row is incomplete, so its stations are dropped and the cut is reported (the counties after it are missing and
-    /// reported by <see cref="Observations"/>). Returns the stations kept. Public for tests.
-    /// </summary>
-    public static List<AepStation> DropCutCounty(List<AepStation> stations, int dataRows, IssueLog issues, string label)
-    {
-        ArgumentNullException.ThrowIfNull(stations);
-        ArgumentNullException.ThrowIfNull(issues);
-        if (dataRows != Excel95DataRows || stations.Count == 0)
-        {
-            return stations;
-        }
-
-        var county = stations[^1].County;
-        var dropped = stations.Where(s => s.County == county).ToList();
-        var tally = dropped.Aggregate(AepTally.Zero, (t, s) => t.Add(s));
-        issues.Warning("source.file_cut",
-            string.Create(CultureInfo.InvariantCulture, $"{label}: the file has exactly {dataRows + 1:N0} rows, Excel 95's limit, and stops inside {county}'s list: its {dropped.Count} stations read ({tally.Registered:N0} registered, {tally.Voters:N0} voters) are dropped, and the counties after it are not in the file."),
-            label);
-        return [.. stations.Where(s => s.County != county)];
     }
 
     /// <summary>
