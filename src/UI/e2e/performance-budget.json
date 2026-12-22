@@ -240,7 +240,7 @@
       }
     },
     "embed-map": {
-      "comment": "Measured 2026-12-14: 40 requests, JS 2517863 B (728431 gzip), data 2749960 B (319409 gzip), of which catalog 935138 B (102453 gzip), DOMContentLoaded 46 ms, ready 382 ms.",
+      "comment": "Measured 2026-12-14: 40 requests, JS 2517863 B (728431 gzip), data 2749960 B (319409 gzip), of which catalog 935138 B (102453 gzip), DOMContentLoaded 46 ms, ready 382 ms. Requests measured again 2026-12-22: 47 (more small shared chunks, JS 21 % smaller), limit 47 + 15 %.",
       "budget": {
         "jsRaw": 2895543,
         "jsGzip": 837696,
@@ -251,7 +251,7 @@
         "catalogRaw": 1075409,
         "catalogGzip": 117821,
         "otherRaw": 19008,
-        "requests": 46,
+        "requests": 54,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }

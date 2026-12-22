@@ -1,4 +1,7 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, Scroll } from '@angular/router';
+import { Subject } from 'rxjs';
 import { FLASH_CLASS, FragmentScrollService, whenElement } from './fragment-scroll.service';
 
 describe('whenElement', () => {
@@ -45,5 +48,55 @@ describe('FragmentScrollService', () => {
     await vi.advanceTimersByTimeAsync(5100);
     expect(await result).toBe(false);
     vi.useRealTimers();
+  });
+
+  it('scrolls after the router has scrolled to the top, not before', async () => {
+    @Component({ template: '' })
+    class Page {}
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'page', component: Page }])],
+    });
+    document.body.innerHTML = '<section id="source-x">Source</section>';
+    const scroll = vi.fn();
+    document.getElementById('source-x')!.scrollIntoView = scroll;
+    TestBed.inject(FragmentScrollService);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/page#source-x');
+    expect(scroll).not.toHaveBeenCalled();
+    const end = router.lastSuccessfulNavigation()!;
+    (router.events as Subject<unknown>).next(new Scroll(end as never, null, 'source-x'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('holds the target while the page grows, until the reader moves it', async () => {
+    let resized: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+    let height = 1000;
+    const spy = vi.spyOn(document.body, 'offsetHeight', 'get').mockImplementation(() => height);
+    document.body.innerHTML = '<section id="source-x">Source</section>';
+    const scroll = vi.fn();
+    document.getElementById('source-x')!.scrollIntoView = scroll;
+    await TestBed.inject(FragmentScrollService).scrollTo('source-x');
+    resized(); // the observer's first call: nothing changed yet
+    expect(scroll).toHaveBeenCalledTimes(1);
+    height = 2000;
+    resized();
+    expect(scroll).toHaveBeenCalledTimes(2);
+    document.dispatchEvent(new Event('wheel'));
+    expect(disconnect).toHaveBeenCalledOnce();
+    spy.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

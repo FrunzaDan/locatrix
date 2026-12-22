@@ -109,6 +109,7 @@ test('the theme chips filter the examples from the keyboard, write gtheme and pa
   await page.goto('analytics?tab=gaps');
   const panel = page.locator('lx-gaps-panel');
   const chips = panel.locator('lx-gaps-gallery .theme-chip[data-theme]');
+  await expect(panel.locator('lx-gaps-gallery a.example').first()).toBeVisible();
   test.skip((await chips.count()) < 2, 'the published examples have one theme only');
   const chip = chips.first();
   const theme = (await chip.getAttribute('data-theme')) ?? '';

@@ -20,6 +20,7 @@ import { KpiCardComponent } from '../../shared/ui/kpi-card/kpi-card.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
 import { AppLink, datasetLink, exploreLink, placeLink } from '../../shared/url/app-links';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
+import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import {
@@ -100,6 +101,7 @@ import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transit
     PageHeaderComponent,
     KpiCardComponent,
     BarListComponent,
+    ScrollHintDirective,
     StatusTagComponent,
     ViewStateComponent,
     RouterLink,

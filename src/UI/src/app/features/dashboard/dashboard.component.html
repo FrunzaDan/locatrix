@@ -379,43 +379,45 @@
       Every figure on this platform comes from these datasets. Open a dataset for its full
       provenance.
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col" i18n="Column heading of the freshness table@@places.dashboard.dataset">
-            Dataset
-          </th>
-          <th
-            scope="col"
-            i18n="Column heading, the dataset's most recent period@@places.dashboard.latestPeriod"
-          >
-            Latest period
-          </th>
-          <th
-            scope="col"
-            i18n="
-              Column heading, the date the data was downloaded from its
-              source@@places.dashboard.retrieved"
-          >
-            Retrieved
-          </th>
-          <th scope="col" i18n="Column heading, the dataset's status@@places.dashboard.status">
-            Status
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (d of freshness(); track d.id) {
+    <div class="table-wrap" lxScrollHint>
+      <table>
+        <thead>
           <tr>
-            <td>
-              <a [routerLink]="['/datasets', d.id]" lxMorph>{{ d.title }}</a>
-            </td>
-            <td class="lx-num">{{ d.latest }}</td>
-            <td class="lx-num">{{ d.retrieved }}</td>
-            <td><lx-status-tag [status]="d.status" /></td>
+            <th scope="col" i18n="Column heading of the freshness table@@places.dashboard.dataset">
+              Dataset
+            </th>
+            <th
+              scope="col"
+              i18n="Column heading, the dataset's most recent period@@places.dashboard.latestPeriod"
+            >
+              Latest period
+            </th>
+            <th
+              scope="col"
+              i18n="
+                Column heading, the date the data was downloaded from its
+                source@@places.dashboard.retrieved"
+            >
+              Retrieved
+            </th>
+            <th scope="col" i18n="Column heading, the dataset's status@@places.dashboard.status">
+              Status
+            </th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (d of freshness(); track d.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/datasets', d.id]" lxMorph>{{ d.title }}</a>
+              </td>
+              <td class="lx-num">{{ d.latest }}</td>
+              <td class="lx-num">{{ d.retrieved }}</td>
+              <td><lx-status-tag [status]="d.status" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   </section>
 }

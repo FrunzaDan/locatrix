@@ -28,6 +28,11 @@
   }
 }
 
+/* Four columns do not fit a phone: the table scrolls, the page does not. */
+.table-wrap {
+  overflow-x: auto;
+}
+
 .freshness table {
   width: 100%;
   border-collapse: collapse;
