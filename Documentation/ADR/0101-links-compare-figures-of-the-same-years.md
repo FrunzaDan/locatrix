@@ -34,4 +34,6 @@ ADR-0100 the links are also shown beside a place's own values, where the gap is 
 - A link can be older than either figure's latest value: when one series ends in 2011, both sides are of 2011.
 - The step reads every year of the tested indicators. It takes seconds more.
 - The Relations tab keeps the latest periods: every pair at its own years would multiply its files.
-- The written examples keep the years they were written for.
+- The written examples keep the years they were written for. Of the 42 with years three or more apart, eight moved to the
+  census year or the closest to it (owner, 2026-12-22); the others ask about a later effect, a change, a projection or an
+  election, or have no better year.

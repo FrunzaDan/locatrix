@@ -20,6 +20,14 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-22, data package prepared, **not released** (the pin is unchanged): plain build of 315 steps, 0 errors, only timestamps
+changed; `../locatrix-data-bundles/2026-12-22T16-27-14Z` (212 MB, 10,783 files, 268 datasets), unpacked copy identical. Full e2e on
+this data: 282 + 27 passed, 2 skipped. City feeds that end 2026-12-30/31 leave the next build, so a new package is due in January.
+
+2026-12-22, eight correlation examples moved to the 2021 census year (pupils per teacher: 2020), questions and notes in both
+languages; one note wrongly said local budgets of 2022 and 2023 are not published. Only the two example files changed. .NET 2984,
+web specs of analytics and place 645, e2e of the examples, correlation and themes 25 passed.
+
 2026-12-22, links compare figures of the closest years (ADR-0101; [analytics-links](analytics-links.md)): at most 10 years apart, at
 most 20 links per dataset. 539 links (449 county, 90 UAT), 385 of one year (180 before), 109 three or more apart (249 before); all
 recomputed by a separate script from the published values: 0 wrong. Only `links.json`, `knowledge/RO.json` and build reports

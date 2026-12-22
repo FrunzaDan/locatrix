@@ -2914,8 +2914,8 @@
         "ro": "Ajung mai mulți bani de la stat unde este mai mult șomaj?"
       },
       "question": {
-        "en": "Do municipalities where a larger share of the active population was unemployed at the 2021 census receive more transfers from other budgets per inhabitant in 2024?",
-        "ro": "Localitățile cu o parte mai mare a populației active în șomaj la recensământul din 2021 au primit în 2024 mai mulți bani din alte bugete, pe locuitor?"
+        "en": "Did municipalities where a larger share of the active population was unemployed at the 2021 census also receive more transfers from other budgets per inhabitant that year?",
+        "ro": "Localitățile cu o parte mai mare a populației active în șomaj la recensământul din 2021 au primit în același an și mai mulți bani din alte bugete, pe locuitor?"
       },
       "x": {
         "ref": {
@@ -2929,7 +2929,7 @@
           "datasetId": "ro-local-budget-transfers-per-capita",
           "indicatorId": "transfers_per_capita"
         },
-        "period": "2024"
+        "period": "2021"
       },
       "level": "lau",
       "lookFor": {
@@ -2942,8 +2942,8 @@
           "ro": "Transferurile sunt sumele defalcate din TVA și subvențiile, luate împreună, în lei nominali, pe locuitor după domiciliu."
         },
         {
-          "en": "Unemployment is from the 2021 census and the transfers from 2024; local budgets for the years between are not published.",
-          "ro": "Șomajul vine de la recensământul din 2021, iar transferurile sunt din 2024; bugetele locale pentru anii dintre ei nu sunt publicate."
+          "en": "Unemployment by municipality is taken from the 2021 census, so the transfers shown are also those of 2021. Newer years of the transfers can be chosen in the chart.",
+          "ro": "Șomajul pe localități este cel de la recensământul din 2021, așa că și transferurile arătate sunt din 2021. În grafic puteți alege și ani mai noi pentru transferuri."
         }
       ]
     },
@@ -7206,8 +7206,8 @@
         "ro": "Contează și copiii când banii statului se împart pe locuitor?"
       },
       "question": {
-        "en": "Do municipalities where a larger share of residents declared Roma ethnicity in 2021 receive more or less from the state per inhabitant in 2025, and how many of their residents are children?",
-        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 primesc în 2025 mai mulți sau mai puțini bani de la stat pe locuitor? Și câți dintre locuitorii lor sunt copii?"
+        "en": "Did municipalities where a larger share of residents declared Roma ethnicity in 2021 receive more or less from the state per inhabitant that year, and how many of their residents were children?",
+        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au primit în același an mai mulți sau mai puțini bani de la stat pe locuitor? Și câți dintre locuitorii lor erau copii?"
       },
       "x": {
         "ref": {
@@ -7221,14 +7221,14 @@
           "datasetId": "ro-local-budget-transfers-per-capita",
           "indicatorId": "transfers_per_capita"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "z": {
         "ref": {
           "datasetId": "ro-population-age-structure",
           "indicatorId": "share_0_14"
         },
-        "period": "2026"
+        "period": "2021"
       },
       "level": "lau",
       "lookFor": {
@@ -7258,8 +7258,8 @@
         "ro": "Unde locuiesc mai mulți romi sunt la fel de multe cabinete de medicină de familie?"
       },
       "question": {
-        "en": "Do municipalities with a larger share of residents who declared Roma ethnicity in 2021 have fewer family doctors' practices per 10,000 inhabitants in 2025?",
-        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au mai puține cabinete de medicină de familie la 10.000 de locuitori în 2025?"
+        "en": "Did municipalities with a larger share of residents who declared Roma ethnicity in 2021 have fewer family doctors' practices per 10,000 inhabitants that year?",
+        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 aveau în același an mai puține cabinete de medicină de familie la 10.000 de locuitori?"
       },
       "x": {
         "ref": {
@@ -7273,7 +7273,7 @@
           "datasetId": "ro-health-units-per-capita",
           "indicatorId": "family_doctor_practices_per_10000"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "level": "lau",
       "lookFor": {
@@ -7303,8 +7303,8 @@
         "ro": "Ajung la fel de mulți bani pe elev unde locuiesc mai mulți romi?"
       },
       "question": {
-        "en": "Do municipalities with a larger share of residents who declared Roma ethnicity spend less from the local budget per pupil, and how do the national evaluation results of their schools compare?",
-        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă cheltuiesc din bugetul local mai puțin pe elev? Și ce rezultate au școlile lor la Evaluarea Națională?"
+        "en": "Did municipalities with a larger share of residents who declared Roma ethnicity in 2021 spend less from the local budget per pupil that year, and how did the national evaluation results of their schools compare?",
+        "ro": "Localitățile în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au cheltuit în același an mai puțin pe elev din bugetul local? Și ce rezultate au avut școlile lor la Evaluarea Națională?"
       },
       "x": {
         "ref": {
@@ -7318,19 +7318,19 @@
           "datasetId": "ro-local-budget-education-per-pupil",
           "indicatorId": "education_spend_per_pupil"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "z": {
         "ref": {
           "datasetId": "ro-national-evaluation",
           "indicatorId": "en_share_average_5"
         },
-        "period": "2026"
+        "period": "2021"
       },
       "level": "lau",
       "lookFor": {
-        "en": "Whether spending per pupil falls along the Roma share, then whether the results do; then set the exam year to 2015 and see whether the picture was the same ten years earlier.",
-        "ro": "Dacă suma pe elev scade pe măsură ce crește ponderea romilor și dacă scad și rezultatele. Apoi alegeți anul 2015 pentru examen și vedeți dacă imaginea era aceeași cu zece ani înainte."
+        "en": "Whether spending per pupil falls along the Roma share, then whether the results do; then set the exam year to 2026 and see whether the picture is the same five years later.",
+        "ro": "Dacă suma pe elev scade pe măsură ce crește ponderea romilor și dacă scad și rezultatele. Apoi alegeți anul 2026 pentru examen și vedeți dacă imaginea este aceeași după cinci ani."
       },
       "caveats": [
         {
@@ -7490,8 +7490,8 @@
         "ro": "Au mai puțini elevi la un profesor județele cu mai mulți maghiari?"
       },
       "question": {
-        "en": "Do counties with a larger share of residents who declared Hungarian ethnicity have fewer pupils per teacher in 2025?",
-        "ro": "Județele în care o parte mai mare dintre locuitori și-au declarat etnia maghiară au mai puțini elevi la un profesor în 2025?"
+        "en": "Did counties with a larger share of residents who declared Hungarian ethnicity in 2021 have fewer pupils per teacher (2020)?",
+        "ro": "Județele în care o parte mai mare dintre locuitori și-au declarat etnia maghiară în 2021 aveau mai puțini elevi la un profesor (2020)?"
       },
       "x": {
         "ref": {
@@ -7505,7 +7505,7 @@
           "datasetId": "ro-pupils-per-teacher-county",
           "indicatorId": "pupils_per_teacher"
         },
-        "period": "2025"
+        "period": "2020"
       },
       "level": "nuts3",
       "lookFor": {
@@ -7518,8 +7518,8 @@
           "ro": "Comparăm locuri, nu oameni: un tipar între locuri nu spune nimic despre un om anume care trăiește acolo."
         },
         {
-          "en": "Counties are places, not people.",
-          "ro": "Județele sunt locuri, nu oameni."
+          "en": "Pupils per teacher are from 2020, the published year closest to the 2021 census.",
+          "ro": "Numărul de elevi la un profesor este din 2020, anul publicat cel mai apropiat de recensământul din 2021."
         },
         {
           "en": "The shares come from the 2021 census, where people answered for themselves and many gave no answer. A place with a large share is not home to one group only.",
@@ -7535,8 +7535,8 @@
         "ro": "Decese infantile, locuitori romi și medici: ce merge împreună?"
       },
       "question": {
-        "en": "Do counties with a larger share of residents who declared Roma ethnicity have more infant deaths per 1,000 live births, and fewer family doctors?",
-        "ro": "Județele în care o parte mai mare dintre locuitori și-au declarat etnia romă au mai multe decese infantile la 1.000 de născuți vii și mai puțini medici de familie?"
+        "en": "Did counties with a larger share of residents who declared Roma ethnicity in 2021 have more infant deaths per 1,000 live births that year, and fewer family doctors?",
+        "ro": "Județele în care o parte mai mare dintre locuitori și-au declarat etnia romă în 2021 au avut în același an mai multe decese infantile la 1.000 de născuți vii și mai puțini medici de familie?"
       },
       "x": {
         "ref": {
@@ -7550,19 +7550,19 @@
           "datasetId": "ro-infant-mortality-uat",
           "indicatorId": "infant_deaths_per_1000_live_births"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "z": {
         "ref": {
           "datasetId": "ro-medical-staff-per-capita",
           "indicatorId": "family_doctors_per_1000"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "level": "nuts3",
       "lookFor": {
-        "en": "Step through earlier years of Y: one year of infant deaths moves a lot. Compare r with the partial r (the link between X and Y with Z held equal).",
-        "ro": "Alegeți și ani anteriori pentru Y: numărul deceselor infantile se schimbă mult de la un an la altul. Comparați r cu r parțial (legătura dintre X și Y când Z este ținut egal)."
+        "en": "Step through other years of Y: one year of infant deaths moves a lot. Compare r with the partial r (the link between X and Y with Z held equal).",
+        "ro": "Alegeți și alți ani pentru Y: numărul deceselor infantile se schimbă mult de la un an la altul. Comparați r cu r parțial (legătura dintre X și Y când Z este ținut egal)."
       },
       "caveats": [
         {
@@ -7877,15 +7877,15 @@
         "ro": "În localitățile calde de la câmpie trăiesc mai mulți oameni veniți din altă parte?"
       },
       "question": {
-        "en": "Is the share of residents born in the place itself (2021) lower where there are more hot days (2025)?",
-        "ro": "Este mai mică ponderea locuitorilor născuți chiar în localitate (2021) acolo unde au fost mai multe zile foarte calde (2025)?"
+        "en": "Is the share of residents born in the place itself lower where there were more hot days in 2021, the year of the census?",
+        "ro": "Este mai mică ponderea locuitorilor născuți chiar în localitate acolo unde au fost mai multe zile foarte calde în 2021, anul recensământului?"
       },
       "x": {
         "ref": {
           "datasetId": "ro-climate-uat",
           "indicatorId": "hot_days"
         },
-        "period": "2025"
+        "period": "2021"
       },
       "y": {
         "ref": {
@@ -9316,8 +9316,8 @@
         "ro": "Unde lucrează mai mulți oameni sunt și note mai mari la examen?"
       },
       "question": {
-        "en": "Compare the share of residents in employment at the 2021 census with the mean final average at the 2026 national evaluation.",
-        "ro": "Localitățile în care o parte mai mare dintre locuitori aveau un loc de muncă la recensământul din 2021 au o medie mai mare la Evaluarea Națională din 2026?"
+        "en": "Compare the share of residents in employment at the 2021 census with the mean final average at the national evaluation of the same year.",
+        "ro": "Localitățile în care o parte mai mare dintre locuitori aveau un loc de muncă la recensământul din 2021 au avut o medie mai mare la Evaluarea Națională din același an?"
       },
       "x": {
         "ref": {
@@ -9331,7 +9331,7 @@
           "datasetId": "ro-national-evaluation",
           "indicatorId": "en_mean_average"
         },
-        "period": "2026"
+        "period": "2021"
       },
       "level": "lau",
       "lookFor": {
