@@ -1,0 +1,231 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-railways-county",
+  "title": {
+    "en": "Railway lines in use per county, from 1990",
+    "ro": "Căi ferate în exploatare, pe județe, din 1990"
+  },
+  "description": {
+    "en": "Length of the railway lines in use: all lines, electrified lines, lines by number of tracks and by gauge, per county, development region and for the country, from 1990. INS, statistical survey on railway infrastructure.",
+    "ro": "Lungimea liniilor de cale ferată în exploatare: toate liniile, liniile electrificate, liniile după numărul de căi și după ecartament, pe județe, regiuni de dezvoltare și pe țară, din 1990. INS, cercetarea statistică privind infrastructura feroviară."
+  },
+  "category": "transport",
+  "tags": [
+    "railways",
+    "infrastructure",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 1993 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1994.",
+        "ro": "Până în 1993 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
+      }
+    }
+  ],
+  "seriesBreaks": [
+    {
+      "year": 2022,
+      "code": "source_changed",
+      "label": {
+        "en": "break in series: from 2022 the railway manager reports lengths from the EU register of railway infrastructure (RINF)",
+        "ro": "serie întreruptă: din 2022 administratorul infrastructurii feroviare dă lungimile din registrul european al infrastructurii feroviare (RINF)"
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "TRN143A",
+      "option": "Total",
+      "id": "railways_km",
+      "name": {
+        "en": "Railway lines in use",
+        "ro": "Căi ferate în exploatare"
+      },
+      "description": {
+        "en": "Length of the railway lines used for regular traffic, measured between stations; a line with several tracks counts once (INS definition).",
+        "ro": "Lungimea liniilor de cale ferată folosite pentru traficul regulat, măsurată între stații; o linie cu mai multe căi se numără o singură dată (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Electrificata",
+      "id": "railways_electrified_km",
+      "name": {
+        "en": "Electrified railway lines",
+        "ro": "Căi ferate electrificate"
+      },
+      "description": {
+        "en": "Length of the electrified railway lines in use (INS).",
+        "ro": "Lungimea liniilor de cale ferată electrificate în exploatare (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Linii normale",
+      "id": "railways_standard_gauge_km",
+      "name": {
+        "en": "Standard-gauge railway lines",
+        "ro": "Căi ferate cu ecartament normal"
+      },
+      "description": {
+        "en": "Length of the standard-gauge lines in use (INS).",
+        "ro": "Lungimea liniilor cu ecartament normal în exploatare (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Linii normale cu o cale",
+      "id": "railways_single_track_km",
+      "name": {
+        "en": "Single-track railway lines",
+        "ro": "Căi ferate cu o cale"
+      },
+      "description": {
+        "en": "Length of the standard-gauge lines with one track (INS).",
+        "ro": "Lungimea liniilor cu ecartament normal cu o cale (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Linii normale cu 2 cai",
+      "id": "railways_double_track_km",
+      "name": {
+        "en": "Double-track railway lines",
+        "ro": "Căi ferate cu două căi"
+      },
+      "description": {
+        "en": "Length of the standard-gauge lines with two tracks (INS).",
+        "ro": "Lungimea liniilor cu ecartament normal cu două căi (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Linii inguste",
+      "id": "railways_narrow_gauge_km",
+      "name": {
+        "en": "Narrow-gauge railway lines",
+        "ro": "Căi ferate înguste"
+      },
+      "description": {
+        "en": "Length of the narrow-gauge lines in use (INS).",
+        "ro": "Lungimea liniilor înguste în exploatare (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN143A",
+      "option": "Linii cu ecartament larg",
+      "id": "railways_broad_gauge_km",
+      "name": {
+        "en": "Broad-gauge railway lines",
+        "ro": "Căi ferate cu ecartament larg"
+      },
+      "description": {
+        "en": "Length of the broad-gauge lines in use, in the years INS gives them.",
+        "ro": "Lungimea liniilor cu ecartament larg în exploatare, în anii pentru care le dă INS."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2022 the lengths follow the EU register of railway infrastructure (INS note): counties change a lot from 2021 to 2022 (Constanța 776 to 348 km) while the national total changes by 1.4 %. Compare counties only within the years before or from 2022.",
+      "ro": "Din 2022 lungimile urmează registrul european al infrastructurii feroviare (nota INS): județele se schimbă mult din 2021 în 2022 (Constanța de la 776 la 348 km), iar totalul național cu 1,4 %. Comparați județele doar în anii dinainte sau de după 2022."
+    },
+    {
+      "en": "Several counties also change a lot from 2004 to 2005 (Constanța 399 to 735 km, Prahova 347 to 163 km) while the national total changes by 1 %; INS gives no reason.",
+      "ro": "Mai multe județe se schimbă mult și din 2004 în 2005 (Constanța de la 399 la 735 km, Prahova de la 347 la 163 km), iar totalul național cu 1 %; INS nu dă un motiv."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "railways_km",
+          "railways_electrified_km"
+        ]
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8,
+        "indicators": [
+          "railways_km",
+          "railways_electrified_km"
+        ]
+      }
+    ],
+    "step": [
+      {
+        "level": "nuts3",
+        "maxFactor": 1.5,
+        "indicators": [
+          "railways_km"
+        ]
+      }
+    ],
+    "comments": [
+      "step: a county's railway lines do not change by half in one year; it names the counties INS moved lines between in 2005 (no reason given) and 2022 (RINF)."
+    ]
+  }
+}

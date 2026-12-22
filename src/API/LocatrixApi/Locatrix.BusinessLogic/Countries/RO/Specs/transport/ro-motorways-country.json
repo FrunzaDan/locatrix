@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-motorways-country",
+  "title": {
+    "en": "Motorways and E-roads in Romania, from 1970",
+    "ro": "Autostrăzi și drumuri europene în România, din 1970"
+  },
+  "description": {
+    "en": "Length of the motorways (from 1970) and of the international E-roads (from 1992) for the country, as Romania reports them to Eurostat. The longest official series; for counties see ro-public-roads-county.",
+    "ro": "Lungimea autostrăzilor (din 1970) și a drumurilor europene „E” (din 1992) pe țară, așa cum le raportează România la Eurostat. Cea mai lungă serie oficială; pentru județe vezi ro-public-roads-county."
+  },
+  "category": "transport",
+  "tags": [
+    "roads",
+    "motorways",
+    "infrastructure",
+    "country"
+  ],
+  "eurostatCode": "road_if_motorwa",
+  "sinceYear": 1960,
+  "geoLevels": [
+    "country"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "KM"
+  },
+  "indicatorDimension": "tra_infr",
+  "indicators": [
+    {
+      "code": "MWAY",
+      "id": "motorways_eurostat_km",
+      "name": {
+        "en": "Motorways (Eurostat, since 1970)",
+        "ro": "Autostrăzi (Eurostat, din 1970)"
+      },
+      "description": {
+        "en": "Length of the motorways at the end of the year (Eurostat). From 1995 the same figures as INS's motorways per county, summed for the country.",
+        "ro": "Lungimea autostrăzilor la sfârșitul anului (Eurostat). Din 1995, aceleași cifre ca autostrăzile INS pe județe, însumate pe țară."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "code": "RD_EUR",
+      "id": "e_roads_km",
+      "name": {
+        "en": "International E-roads",
+        "ro": "Drumuri europene (E)"
+      },
+      "description": {
+        "en": "Length of the roads that are part of the international E-road network (Eurostat).",
+        "ro": "Lungimea drumurilor care fac parte din rețeaua internațională de drumuri „E” (Eurostat)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ]
+  }
+}

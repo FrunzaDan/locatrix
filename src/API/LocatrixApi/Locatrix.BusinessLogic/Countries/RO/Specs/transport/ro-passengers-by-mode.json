@@ -1,0 +1,312 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-national",
+  "id": "ro-passengers-by-mode",
+  "title": {
+    "en": "Passengers by transport mode, from 1990",
+    "ro": "Pasageri pe moduri de transport, din 1990"
+  },
+  "description": {
+    "en": "Passengers carried between towns and abroad by rail, bus and coach, inland waterway, air and sea, and the distance they travelled (passenger-km), for the country, from 1990. INS. City transport and private cars are not included.",
+    "ro": "Pasagerii transportați interurban și internațional pe calea ferată, cu autobuze și microbuze, pe căi navigabile interioare, pe calea aerului și pe mare și distanța parcursă (pasageri-km), pe țară, din 1990. INS. Transportul urban și autoturismele nu sunt incluse."
+  },
+  "category": "transport",
+  "tags": [
+    "passengers",
+    "railways",
+    "buses",
+    "aviation",
+    "country"
+  ],
+  "indicators": [
+    {
+      "matrix": "TRN135A",
+      "at": {
+        "Moduri de transport": "Transport feroviar"
+      },
+      "id": "passengers_rail",
+      "name": {
+        "en": "Rail passengers",
+        "ro": "Pasageri pe calea ferată"
+      },
+      "description": {
+        "en": "Passengers who left from stations of the national railway network, whatever their destination, and those who entered through border stations.",
+        "ro": "Pasagerii plecați din stațiile rețelei naționale de cale ferată, indiferent de destinație, și cei intrați prin stațiile de frontieră."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN135A",
+      "at": {
+        "Moduri de transport": "Transport rutier"
+      },
+      "id": "passengers_road",
+      "name": {
+        "en": "Bus and coach passengers",
+        "ro": "Pasageri cu autobuze și microbuze"
+      },
+      "description": {
+        "en": "Passengers carried by buses, coaches and minibuses between towns and abroad; no city transport, no private cars.",
+        "ro": "Pasagerii transportați interurban și internațional cu autobuze și microbuze; fără transport urban și fără autoturisme."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        },
+        {
+          "year": 2008,
+          "code": "road_method_changed",
+          "label": {
+            "en": "break in series: from 2008 INS surveys the licensed vehicles with more than nine seats",
+            "ro": "serie întreruptă: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN135A",
+      "at": {
+        "Moduri de transport": "Transport aerian"
+      },
+      "id": "passengers_air",
+      "name": {
+        "en": "Air passengers (by mode)",
+        "ro": "Pasageri pe calea aerului (pe moduri)"
+      },
+      "description": {
+        "en": "Passengers of commercial flights at Romania's airports, from 1997; the same figures as ro-airport-traffic, in thousands.",
+        "ro": "Pasagerii curselor comerciale pe aeroporturile din România, din 1997; aceleași cifre ca ro-airport-traffic, în mii."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN135A",
+      "at": {
+        "Moduri de transport": "Transport pe cai navigabile interioare"
+      },
+      "id": "passengers_inland_waterway",
+      "name": {
+        "en": "Inland waterway passengers",
+        "ro": "Pasageri pe căi navigabile interioare"
+      },
+      "description": {
+        "en": "Passengers carried on inland waterways by national operators.",
+        "ro": "Pasagerii transportați pe căi navigabile interioare de operatorii naționali."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        },
+        {
+          "year": 2024,
+          "code": "all_vessels_counted",
+          "label": {
+            "en": "break in series: from 2024 all vessels count, ferries included",
+            "ro": "serie întreruptă: din 2024 se numără toate navele, inclusiv bacurile"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN135A",
+      "at": {
+        "Moduri de transport": "Transport maritim"
+      },
+      "id": "passengers_sea",
+      "name": {
+        "en": "Sea passengers (cruises)",
+        "ro": "Pasageri pe mare (croaziere)"
+      },
+      "description": {
+        "en": "Cruise passengers on excursion, arrivals, in the years INS gives them.",
+        "ro": "Pasagerii de croazieră în excursie, intrări, în anii pentru care îi dă INS."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN136A",
+      "at": {
+        "Moduri de transport": "Transport feroviar"
+      },
+      "id": "passenger_km_rail",
+      "name": {
+        "en": "Rail passenger-km",
+        "ro": "Pasageri-km pe calea ferată"
+      },
+      "description": {
+        "en": "Distance travelled by rail passengers: one passenger over one km is one passenger-km.",
+        "ro": "Distanța parcursă de pasagerii căii ferate: un pasager pe un km înseamnă un pasager-km."
+      },
+      "unit": {
+        "en": "million passenger-km",
+        "ro": "milioane pasageri-km"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN136A",
+      "at": {
+        "Moduri de transport": "Transport rutier"
+      },
+      "id": "passenger_km_road",
+      "name": {
+        "en": "Bus and coach passenger-km",
+        "ro": "Pasageri-km cu autobuze și microbuze"
+      },
+      "description": {
+        "en": "Distance travelled by bus, coach and minibus passengers between towns and abroad.",
+        "ro": "Distanța parcursă de pasagerii autobuzelor și microbuzelor în transport interurban și internațional."
+      },
+      "unit": {
+        "en": "million passenger-km",
+        "ro": "milioane pasageri-km"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        },
+        {
+          "year": 2008,
+          "code": "road_method_changed",
+          "label": {
+            "en": "break in series: from 2008 INS surveys the licensed vehicles with more than nine seats",
+            "ro": "serie întreruptă: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN136A",
+      "at": {
+        "Moduri de transport": "Transport pe cai navigabile interioare"
+      },
+      "id": "passenger_km_inland_waterway",
+      "name": {
+        "en": "Inland waterway passenger-km",
+        "ro": "Pasageri-km pe căi navigabile interioare"
+      },
+      "description": {
+        "en": "Distance travelled by passengers on inland waterways.",
+        "ro": "Distanța parcursă de pasageri pe căi navigabile interioare."
+      },
+      "unit": {
+        "en": "million passenger-km",
+        "ro": "milioane pasageri-km"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1994,
+          "code": "private_operators_added",
+          "label": {
+            "en": "break in series: private operators are not counted for 1990–1993",
+            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+          }
+        },
+        {
+          "year": 2024,
+          "code": "all_vessels_counted",
+          "label": {
+            "en": "break in series: from 2024 all vessels count, ferries included",
+            "ro": "serie întreruptă: din 2024 se numără toate navele, inclusiv bacurile"
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2021 a value of 0 means fewer than 500 passengers (INS note).",
+      "ro": "Din 2021, valoarea 0 înseamnă sub 500 de pasageri (nota INS)."
+    },
+    {
+      "en": "Inland waterway passengers fall from 1,654 thousand in 1999 to 133 thousand in 2000; INS gives no reason.",
+      "ro": "Pasagerii pe căi navigabile interioare scad de la 1.654 mii în 1999 la 133 mii în 2000; INS nu dă un motiv."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "passengers_rail",
+          "passengers_road",
+          "passenger_km_rail",
+          "passenger_km_road"
+        ]
+      }
+    ]
+  }
+}

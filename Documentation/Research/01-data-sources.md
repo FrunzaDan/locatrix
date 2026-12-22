@@ -315,6 +315,15 @@ TAN0131 IGSU interventions (Bucharest + Ilfov together → RO32), POP206C deaths
 pensioners, PNS102D average pension (2005+, old lei before), AGR301A forest fund, AGR306A timber harvested. Rules in
 the Ins/Tempo README.
 
+### Roads and railways over time (2026-12-22)
+No new source. INS TEMPO, last updated 2026-05-20: TRN139A public roads by category, surface and county (1990–2025), TRN143A
+railway lines by county (1990–2025). Eurostat `road_if_motorwa` (motorways 1970–2025, E-roads 1992–2025; updated
+2026-12-13); its motorways equal INS's national figure in every year from 1995. INS TEMPO, updated 2026-04-23: TRN135A passengers and TRN136A
+passenger-km by mode, TRN137A goods and TRN138A tonne-km by mode (1990–2025), TRN133A airports (1999–2025), all national only. Eurostat `tran_r_avpa_nm` air
+passengers by NUTS 2 (2001–2024, updated 2026-05-11): regions = the country's arrivals + departures in every year; the
+country total is lower from 2004. Not added: waterways (TRN144B: 2019, 2020 and 2025 only; Eurostat `iww_if_infrastr`
+gives canals 179 → 1,765 km and rivers 2,584 → 6 km from 2024 to 2025, which looks swapped).
+
 ### P (NASA FIRMS)
 - `nasa-firms`, checked 2026-12-04: `https://firms.modaps.eosdis.nasa.gov/data/country/viirs-snpp/<year>/viirs-snpp_<year>_Romania.csv`
   (2012–2025) and `…/data/country/modis/<year>/modis_<year>_Romania.csv` (2000–2025; 2000 starts 2000-11-01, layer from

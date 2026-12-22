@@ -3,13 +3,13 @@
 ## What it is
 
 INS's TEMPO online statistics. `TempoClient` fetches matrices. Spec kinds
-`tempo-locality` and `tempo-county` build datasets from spec files; two builders make the population series. Sources:
+`tempo-locality`, `tempo-county` and `tempo-national` build datasets from spec files; two builders make the population series. Sources:
 `ins-tempo`, `ins-siruta` (see [Ins](../README.md)).
 
 ## Builds
 
-`ro-population-uat` (POP107D, from 1992), `ro-population-age-uat`, and every `tempo-locality` and `tempo-county`
-spec; ratios such as `ro-population-age-structure`.
+`ro-population-uat` (POP107D, from 1992), `ro-population-age-uat`, and every `tempo-locality`, `tempo-county` and
+`tempo-national` spec; ratios such as `ro-population-age-structure`.
 Every indicator names its matrix as `table` (ADR-0084) with the classic interface's page for it.
 
 ## Known source defects
@@ -39,10 +39,18 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
   whole-number `sum` indicators when the TOTAL matches. PNS102D is in old lei before 2005 and POP206C uses ICD-9
   before 1994 (both published from the later year); TRN104F counts light accidents only from 2005 (break flag).
   Codes may have 4 digits (TAN0131).
+- Roads and railways (`Specs/transport/`): TRN139A has two category dimensions, read as two sets of `fixed`; its surfaces of
+  county and communal roads in 2003 do not add up to the total, so surfaces are read at "Total" roads only. Gravel and
+  earth from 2000, county and communal roads apart from 2007, motorways from 1995. TRN143A: counties jump in 2022 (RINF
+  register, flagged `source_changed`) and in 2005 (no reason given, reported by `check.step`).
+- Passengers and airports (`tempo-national`): TRN135A/TRN136A count private operators from 1994, road by a new method from
+  2008, all vessels from 2024 (each flagged on its own indicators); from 2021 a 0 is under 500 passengers. TRN133A has
+  several units: each indicator names its own. TRN137A/TRN138A goods follow EU rules from 1998 (road), 2002 (air) and 2004
+  (rail, sea, inland waterways): `eu_rules_applied`. Road tonnes fall 40 % in 2010, no reason given.
 
 ## Adding to it
 
-A matrix: a `tempo-locality` or `tempo-county` spec; no code. A county matrix with a second category (SCL109B) uses
+A matrix: a `tempo-locality` or `tempo-county` spec, or `tempo-national` when it has no place dimension; no code. A county matrix with a second category (SCL109B) uses
 `fixed` in one file per dimension (`ro-graduates-county`, `ro-graduates-form-county`).
 The levels × forms cross (`ro-graduates-level-form-county`) names the level in `option` and the form in the indicator's own
 `fixed` (it replaces the file's `fixed` for that dimension); one query per matrix and set of fixed options.

@@ -28,6 +28,10 @@ country content, never values.
 - `lx-sparkline`: a faint dotted tick, words in `<title>` and in the hidden summary; no icon (too small); follows
   the switch.
 
+- Example: motorway km against NATO, the EU and Schengen: Analytics → Compare,
+  `analytics?tab=compare&indicator=ro-motorways-country/motorways_eurostat_km&places=RO`; by county
+  `ro-public-roads-county/motorways_km`.
+
 ## Gotchas / conventions
 
 - ECharts takes a single-value markLine's end symbols from the series, not from the item: hence one series per

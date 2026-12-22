@@ -345,7 +345,7 @@ public class SpecChecksTests
         var declared = SpecChecks.Embedded.Declared;
         var files = DatasetSpecs.Embedded.Files.Where(f => declared.ContainsKey(f.DatasetId)).Select(f => f.Kind).Distinct().Order(StringComparer.Ordinal);
         Assert.Equal(
-            [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name],
+            [EurostatRegionalKind.Name, "gtfs-static", RatioKind.Name, TempoCountyKind.Name, TempoLocalityKind.Name, TempoNationalKind.Name],
             files);
     }
 }

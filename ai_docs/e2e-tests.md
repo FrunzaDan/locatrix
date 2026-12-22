@@ -25,7 +25,7 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
   run → specs naming the id or pages reading the file. `--full` runs all. `node e2e/affected.mjs --explain` says why.
 - Accessibility: `a11y-axe.spec.ts` (WCAG 2.0–2.2 A/AA on every page; Data operations in `checks.spec.ts`) and `dark-mode.spec.ts`;
   `@axe-core/playwright` is MPL-2.0, dev-only, owner-approved.
-- Performance: `performance.spec.ts` against the budget (bytes +15 %, times ×2); after an intended change
+- Performance: `performance.spec.ts` against the budget (bytes +15 %, times and the catalog ×2); after an intended change
   `UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`.
 - Dist lock: `npm run build` holds `dist/.build-lock`; e2e refuses to start while it is live and vice versa.
 

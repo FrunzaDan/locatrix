@@ -8,8 +8,8 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
   fingerprint. Last full build (every step, 2026-12-21): 306 steps, 0 failed, 0 stale, 562 s with web checks running beside
   it (445 s alone with 301 steps), peak RSS 2.0 GB; a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`, still without the vote and education datasets): 260 datasets,
-  2,416 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`, still without the vote, education, road, railway, airport, passenger and goods datasets): 268 datasets,
+  2,469 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
@@ -19,6 +19,12 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-22, later: eight transport datasets (roads, railways, motorways from 1970, densities, airports, passengers and goods
+by mode) and the `tempo-national` kind. .NET 2973 and format pass; every value compared with the INS and Eurostat files by a
+separate script, 0 differences; no earlier dataset's values changed. Compare charts with key events seen in a browser (en, ro).
+e2e, full desktop suite with all eight: 280 of 282 passed, 2 skipped (by design); timing specs not run. Catalog budget now
+measurement ×2 (owner). `./build.sh` passes. Not in a data bundle.
 
 2026-12-22: UI bug hunt, about 100 bugs fixed (scroll rule and Back: ADR-0099; one control rule for Relations and 2D;
 same-named places carry their county on every page, `PlaceNames`). Web only: 403 files / 2860 tests, lint, format, i18n

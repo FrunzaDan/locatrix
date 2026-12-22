@@ -23,6 +23,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
   dimension per file). `yearOption: "Anul"` reads only yearly options of a mixed period dimension. Only the first
   unit option is read.
+- `tempo-national`: TEMPO matrices without a place dimension (country only). Each indicator's `at` names one option per
+  dimension, the unit too when there are several (an open one stops the step); `seriesBreaks` per indicator; no sums, no zeros.
 - `eurostat-regional`: `geoLevels`, per-indicator `filters` (same dimensions for all), `allowNegative`, `notes`,
   `seriesBreaks`; an unfixed multi-code dimension stops the step.
 - `ratio`: period rules `same-year`, `next-year`, `previous-year`, `year-of-quarter`, `year-of-month`, `school-year-ending-in`,

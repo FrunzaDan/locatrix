@@ -1,0 +1,230 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "ratio",
+  "id": "ro-road-rail-ratios",
+  "title": {
+    "en": "Road, motorway and railway density, modernised roads and electrified railways",
+    "ro": "Densitatea drumurilor, autostrăzilor și căilor ferate, drumuri modernizate și căi ferate electrificate"
+  },
+  "description": {
+    "en": "Public roads, motorways and railway lines relative to the area, the share of public roads that are modernised and the share of railway lines that are electrified, per county and for the country (the two shares also per development region). Computed by Clar from published INS datasets and the area of ANCPI's UAT polygons.",
+    "ro": "Drumurile publice, autostrăzile și căile ferate raportate la suprafață, ponderea drumurilor publice modernizate și ponderea căilor ferate electrificate, pe județe și pe țară (cele două ponderi și pe regiuni de dezvoltare). Calculat de Clar din seturi de date INS publicate și din suprafața poligoanelor UAT ale ANCPI."
+  },
+  "category": "transport",
+  "tags": [
+    "roads",
+    "motorways",
+    "railways",
+    "infrastructure",
+    "county"
+  ],
+  "temporalResolution": "annual",
+  "updateFrequency": {
+    "en": "Annual",
+    "ro": "Anual"
+  },
+  "ratios": [
+    {
+      "id": "public_roads_km_per_100km2",
+      "name": {
+        "en": "Public roads per 100 km²",
+        "ro": "Drumuri publice la 100 km²"
+      },
+      "description": {
+        "en": "Km of public roads per 100 km² of area.",
+        "ro": "Km de drumuri publice la 100 km² de suprafață."
+      },
+      "unit": {
+        "en": "km per 100 km²",
+        "ro": "km la 100 km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "public roads (km) ÷ area (km²) × 100",
+        "ro": "drumuri publice (km) ÷ suprafața (km²) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-public-roads-county",
+        "indicator": "public_roads_km"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true,
+      "denominatorPlacesOnly": true
+    },
+    {
+      "id": "motorways_km_per_1000km2",
+      "name": {
+        "en": "Motorways per 1,000 km² (INS)",
+        "ro": "Autostrăzi la 1.000 km² (INS)"
+      },
+      "description": {
+        "en": "Km of motorways at the end of the year per 1,000 km² of area.",
+        "ro": "Km de autostrăzi la sfârșitul anului la 1.000 km² de suprafață."
+      },
+      "unit": {
+        "en": "km per 1,000 km²",
+        "ro": "km la 1.000 km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "motorways (km) ÷ area (km²) × 1,000",
+        "ro": "autostrăzi (km) ÷ suprafața (km²) × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-public-roads-county",
+        "indicator": "motorways_km"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true,
+      "denominatorPlacesOnly": true
+    },
+    {
+      "id": "roads_modernised_share",
+      "name": {
+        "en": "Modernised public roads (% of public roads)",
+        "ro": "Drumuri publice modernizate (% din drumurile publice)"
+      },
+      "description": {
+        "en": "Modernised public roads, motorways included, as a percentage of all public roads.",
+        "ro": "Drumurile publice modernizate, inclusiv autostrăzile, ca procent din toate drumurile publice."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "modernised public roads (km) ÷ public roads (km) × 100",
+        "ro": "drumuri publice modernizate (km) ÷ drumuri publice (km) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-public-roads-county",
+        "indicator": "roads_modernised_km"
+      },
+      "denominator": {
+        "dataset": "ro-public-roads-county",
+        "indicator": "public_roads_km"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both lengths are for the end of the same year Y.",
+        "ro": "Ambele lungimi sunt pentru sfârșitul aceluiași an A."
+      }
+    },
+    {
+      "id": "railways_km_per_1000km2",
+      "name": {
+        "en": "Railway lines per 1,000 km²",
+        "ro": "Căi ferate la 1.000 km²"
+      },
+      "description": {
+        "en": "Km of railway lines in use per 1,000 km² of area.",
+        "ro": "Km de cale ferată în exploatare la 1.000 km² de suprafață."
+      },
+      "unit": {
+        "en": "km per 1,000 km²",
+        "ro": "km la 1.000 km²"
+      },
+      "decimals": 1,
+      "formula": {
+        "en": "railway lines in use (km) ÷ area (km²) × 1,000",
+        "ro": "căi ferate în exploatare (km) ÷ suprafața (km²) × 1.000"
+      },
+      "numerator": {
+        "dataset": "ro-railways-county",
+        "indicator": "railways_km"
+      },
+      "denominator": {
+        "dataset": "ro-uat-area",
+        "indicator": "area_km2"
+      },
+      "scale": 1000,
+      "period": "same-year",
+      "periodRule": {
+        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+      },
+      "snapshotDenominator": true,
+      "denominatorPlacesOnly": true,
+      "carriedFlags": [
+        "source_changed"
+      ]
+    },
+    {
+      "id": "railways_electrified_share",
+      "name": {
+        "en": "Electrified railway lines (% of railway lines)",
+        "ro": "Căi ferate electrificate (% din căile ferate)"
+      },
+      "description": {
+        "en": "Electrified railway lines as a percentage of the railway lines in use.",
+        "ro": "Căile ferate electrificate ca procent din căile ferate în exploatare."
+      },
+      "unit": "%",
+      "decimals": 1,
+      "formula": {
+        "en": "electrified railway lines (km) ÷ railway lines in use (km) × 100",
+        "ro": "căi ferate electrificate (km) ÷ căi ferate în exploatare (km) × 100"
+      },
+      "numerator": {
+        "dataset": "ro-railways-county",
+        "indicator": "railways_electrified_km"
+      },
+      "denominator": {
+        "dataset": "ro-railways-county",
+        "indicator": "railways_km"
+      },
+      "scale": 100,
+      "period": "same-year",
+      "periodRule": {
+        "en": "Both lengths are for the end of the same year Y.",
+        "ro": "Ambele lungimi sunt pentru sfârșitul aceluiași an A."
+      },
+      "carriedFlags": [
+        "source_changed"
+      ]
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "indicators": [
+          "roads_modernised_share",
+          "railways_electrified_share"
+        ],
+        "min": 0,
+        "max": 100
+      },
+      {
+        "indicators": [
+          "public_roads_km_per_100km2",
+          "motorways_km_per_1000km2",
+          "railways_km_per_1000km2"
+        ],
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ]
+  }
+}

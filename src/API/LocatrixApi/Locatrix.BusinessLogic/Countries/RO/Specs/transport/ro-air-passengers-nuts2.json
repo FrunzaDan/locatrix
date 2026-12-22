@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "eurostat-regional",
+  "id": "ro-air-passengers-nuts2",
+  "title": {
+    "en": "Air passengers by development region, from 2001",
+    "ro": "Pasageri pe calea aerului pe regiuni de dezvoltare, din 2001"
+  },
+  "description": {
+    "en": "Passengers carried through the airports of each development region and for the country, in thousands, from 2001 (Eurostat).",
+    "ro": "Pasagerii transportați prin aeroporturile fiecărei regiuni de dezvoltare și pe țară, în mii, din 2001 (Eurostat)."
+  },
+  "category": "transport",
+  "tags": [
+    "airports",
+    "aviation",
+    "passengers",
+    "nuts2"
+  ],
+  "eurostatCode": "tran_r_avpa_nm",
+  "sinceYear": 2001,
+  "geoLevels": [
+    "country",
+    "nuts2"
+  ],
+  "filters": {
+    "freq": "A",
+    "unit": "THS_PAS"
+  },
+  "indicatorDimension": "tra_meas",
+  "indicators": [
+    {
+      "code": "PAS_CRD",
+      "id": "air_passengers_region",
+      "name": {
+        "en": "Air passengers (Eurostat)",
+        "ro": "Pasageri pe calea aerului (Eurostat)"
+      },
+      "description": {
+        "en": "Passengers carried by air, arrivals and departures, at the airports of the region (Eurostat).",
+        "ro": "Pasagerii transportați pe calea aerului, sosiri și plecări, pe aeroporturile regiunii (Eurostat)."
+      },
+      "unit": {
+        "en": "thousand passengers",
+        "ro": "mii pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 1
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2004 the regions add up to more than the country: together they equal the country's arrivals plus its departures, and Eurostat's country total is lower than that sum.",
+      "ro": "Din 2004 regiunile însumează mai mult decât țara: împreună sunt egale cu sosirile plus plecările pe țară, iar totalul Eurostat pe țară este mai mic decât această sumă."
+    },
+    {
+      "en": "Eurostat gives no values for Sud-Muntenia and leaves years out for the regions with small airports (Sud-Est, Sud-Vest Oltenia, Centru and Nord-Est); a missing year is not a zero.",
+      "ro": "Eurostat nu dă valori pentru Sud-Muntenia și omite ani pentru regiunile cu aeroporturi mici (Sud-Est, Sud-Vest Oltenia, Centru și Nord-Est); un an lipsă nu înseamnă zero."
+    },
+    {
+      "en": "INS's national figures (ro-airport-traffic) are higher and one year newer; the two sources count differently.",
+      "ro": "Cifrele naționale INS (ro-airport-traffic) sunt mai mari și cu un an mai noi; cele două surse numără diferit."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ]
+  }
+}

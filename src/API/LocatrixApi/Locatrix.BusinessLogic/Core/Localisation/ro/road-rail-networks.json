@@ -1,0 +1,11 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "Clar's Romanian for the generated notes of the road, railway, airport and passenger datasets (ro-motorways-country, ro-road-rail-ratios, ro-air-passengers-nuts2 and the tempo-national files). The spec texts sit in Countries/RO/Specs/transport.",
+  "texts": {
+    "Eurostat dataset road_if_motorwa: Length of motorways and e-roads": "Setul de date Eurostat road_if_motorwa: „Length of motorways and e-roads” (lungimea autostrăzilor și a drumurilor europene „E”)",
+    "Values whose numerator carries the flag 'source_changed' (break in series: from 2022 the railway manager reports lengths from the EU register of railway infrastructure (RINF)) carry it too.": "Valorile al căror numărător poartă marcajul „source_changed” (serie întreruptă: din 2022 administratorul infrastructurii feroviare dă lungimile din registrul european al infrastructurii feroviare (RINF)) îl poartă și ele.",
+    "Eurostat dataset tran_r_avpa_nm: Air transport of passengers by NUTS 2 region": "Setul de date Eurostat tran_r_avpa_nm: „Air transport of passengers by NUTS 2 region” (transportul aerian de pasageri pe regiuni NUTS 2)",
+    "The matrix has no counties or regions: INS publishes these figures for the whole country only.": "Matricea nu are județe sau regiuni: INS publică aceste cifre doar pentru întreaga țară."
+  }
+}

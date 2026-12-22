@@ -1,0 +1,332 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-national",
+  "id": "ro-goods-by-mode",
+  "title": {
+    "en": "Goods by transport mode, from 1990",
+    "ro": "Mărfuri pe moduri de transport, din 1990"
+  },
+  "description": {
+    "en": "Goods carried by rail, road, inland waterway, sea, air and oil pipeline, in tonnes, and the distance they travelled (tonne-km), for the country, from 1990 (INS).",
+    "ro": "Mărfurile transportate pe calea ferată, pe șosea, pe căi navigabile interioare, pe mare, pe calea aerului și prin conducte petroliere, în tone, și distanța parcursă (tone-km), pe țară, din 1990 (INS)."
+  },
+  "category": "transport",
+  "tags": [
+    "freight",
+    "railways",
+    "roads",
+    "ports",
+    "country"
+  ],
+  "indicators": [
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Transport feroviar"
+      },
+      "id": "goods_rail",
+      "name": {
+        "en": "Rail freight",
+        "ro": "Mărfuri pe calea ferată"
+      },
+      "description": {
+        "en": "Quantity of goods carried by rail (INS).",
+        "ro": "Cantitatea de mărfuri transportate pe calea ferată (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2004,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Transport rutier"
+      },
+      "id": "goods_road",
+      "name": {
+        "en": "Road freight",
+        "ro": "Mărfuri pe șosea"
+      },
+      "description": {
+        "en": "Quantity of goods carried by road (INS).",
+        "ro": "Cantitatea de mărfuri transportate pe șosea (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1998,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Transport pe cai navigabile interioare"
+      },
+      "id": "goods_inland_waterway",
+      "name": {
+        "en": "Inland waterway freight",
+        "ro": "Mărfuri pe căi navigabile interioare"
+      },
+      "description": {
+        "en": "Quantity of goods carried on inland waterways (INS).",
+        "ro": "Cantitatea de mărfuri transportate pe căi navigabile interioare (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2004,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Transport maritim"
+      },
+      "id": "goods_sea",
+      "name": {
+        "en": "Sea freight",
+        "ro": "Mărfuri pe mare"
+      },
+      "description": {
+        "en": "Quantity of goods carried by sea (INS).",
+        "ro": "Cantitatea de mărfuri transportate pe mare (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2004,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Transport aerian"
+      },
+      "id": "goods_air",
+      "name": {
+        "en": "Air freight",
+        "ro": "Mărfuri pe calea aerului"
+      },
+      "description": {
+        "en": "Quantity of goods carried by air, mail included; the same figures as ro-airport-traffic, in thousands (INS).",
+        "ro": "Cantitatea de mărfuri transportate pe calea aerului, inclusiv poșta; aceleași cifre ca ro-airport-traffic, în mii (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2002,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN137A",
+      "at": {
+        "Moduri de transport": "Conducte petroliere magistrale"
+      },
+      "id": "goods_pipeline",
+      "name": {
+        "en": "Oil pipeline freight",
+        "ro": "Mărfuri prin conducte petroliere"
+      },
+      "description": {
+        "en": "Quantity of goods carried through the main oil pipelines (INS).",
+        "ro": "Cantitatea de mărfuri transportate prin conductele petroliere magistrale (INS)."
+      },
+      "unit": {
+        "en": "thousand tonnes",
+        "ro": "mii tone"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN138A",
+      "at": {
+        "Moduri de transport": "Transport feroviar"
+      },
+      "id": "tonne_km_rail",
+      "name": {
+        "en": "Rail freight, tonne-km",
+        "ro": "Tone-km pe calea ferată"
+      },
+      "description": {
+        "en": "Goods carried by rail times the distance: one tonne over one km is one tonne-km (INS).",
+        "ro": "Mărfurile transportate pe calea ferată înmulțite cu distanța: o tonă pe un km înseamnă o tonă-km (INS)."
+      },
+      "unit": {
+        "en": "million tonne-km",
+        "ro": "milioane tone-km"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2004,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN138A",
+      "at": {
+        "Moduri de transport": "Transport rutier"
+      },
+      "id": "tonne_km_road",
+      "name": {
+        "en": "Road freight, tonne-km",
+        "ro": "Tone-km pe șosea"
+      },
+      "description": {
+        "en": "Goods carried by road times the distance: one tonne over one km is one tonne-km (INS). Lorries registered in Romania with a payload of at least 3.5 tonnes and a transport licence.",
+        "ro": "Mărfurile transportate pe șosea înmulțite cu distanța: o tonă pe un km înseamnă o tonă-km (INS). Autovehicule de marfă înmatriculate în România, cu sarcina utilă de cel puțin 3,5 tone și licență de transport."
+      },
+      "unit": {
+        "en": "million tonne-km",
+        "ro": "milioane tone-km"
+      },
+      "aggregation": "none",
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 1998,
+          "code": "eu_rules_applied",
+          "label": {
+            "en": "break in series: from this year INS's figures follow the EU rules on transport statistics",
+            "ro": "serie întreruptă: din acest an cifrele INS urmează legislația europeană privind statistica transporturilor"
+          }
+        }
+      ]
+    },
+    {
+      "matrix": "TRN138A",
+      "at": {
+        "Moduri de transport": "Transport pe cai navigabile interioare"
+      },
+      "id": "tonne_km_inland_waterway",
+      "name": {
+        "en": "Inland waterway freight, tonne-km",
+        "ro": "Tone-km pe căi navigabile interioare"
+      },
+      "description": {
+        "en": "Goods carried on inland waterways times the distance: one tonne over one km is one tonne-km (INS).",
+        "ro": "Mărfurile transportate pe căi navigabile interioare înmulțite cu distanța: o tonă pe un km înseamnă o tonă-km (INS)."
+      },
+      "unit": {
+        "en": "million tonne-km",
+        "ro": "milioane tone-km"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN138A",
+      "at": {
+        "Moduri de transport": "Conducte petroliere magistrale"
+      },
+      "id": "tonne_km_pipeline",
+      "name": {
+        "en": "Oil pipeline freight, tonne-km",
+        "ro": "Tone-km prin conducte petroliere"
+      },
+      "description": {
+        "en": "Goods carried through the main oil pipelines times the distance: one tonne over one km is one tonne-km (INS).",
+        "ro": "Mărfurile transportate prin conductele petroliere magistrale înmulțite cu distanța: o tonă pe un km înseamnă o tonă-km (INS)."
+      },
+      "unit": {
+        "en": "million tonne-km",
+        "ro": "milioane tone-km"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "INS gives tonne-km for inland waterways from 2004 and none for sea and air; air freight starts in 1997.",
+      "ro": "INS dă tone-km pentru căile navigabile interioare din 2004 și deloc pentru transportul maritim și aerian; mărfurile pe calea aerului încep în 1997."
+    },
+    {
+      "en": "Road freight falls from 293 to 175 million tonnes from 2009 to 2010; INS gives no reason.",
+      "ro": "Mărfurile pe șosea scad de la 293 la 175 milioane tone din 2009 în 2010; INS nu dă un motiv."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "goods_rail",
+          "goods_road",
+          "tonne_km_rail",
+          "tonne_km_road"
+        ]
+      }
+    ]
+  }
+}

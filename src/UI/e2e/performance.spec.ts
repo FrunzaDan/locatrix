@@ -8,13 +8,16 @@ import { liveLayers, liveUrl, stubLive } from './live-stub';
 // Performance budgets (roadmap E, plan 2026-12-04g question 4): per page, on a fresh context (no cache), the bytes
 // by kind (raw and gzip: the e2e server does not compress, a static host does), the request count, DOMContentLoaded
 // and the time until the page is ready. A page over its budget fails. Budgets are in performance-budget.json:
-// bytes and counts are today's measurement + 15 %, times are measured x 2 (they vary with machine load).
+// bytes and counts are today's measurement + 15 %, times are measured x 2 (they vary with machine load). The catalog
+// is measured x 2: it grows with every dataset, and adding data must not fail the budget (owner, 2026-12-22).
 // Update after a change that legitimately moves a number: UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts
 // (rewrites the JSON from the new measurement; commit the diff). Needs `npm run build` first.
 
 const BUDGET_FILE = join(__dirname, 'performance-budget.json');
 const UPDATE = process.env['UPDATE_BUDGET'] === '1';
 const BYTE_MARGIN = 1.15;
+/** Room for about as many datasets again as when it was measured. */
+const CATALOG_FACTOR = 2;
 const TIME_FACTOR = 2;
 // Software WebGL map pages measured 1.7-10 s (machine load average 28 while seven agents ran): a floor keeps the budget a collapse alarm, not a coin flip.
 const READY_FLOOR_MS = 15_000;
@@ -322,6 +325,7 @@ test.describe('performance budget', () => {
       comment:
         `Measured ${date} by e2e/performance.spec.ts on a fresh Chromium context against the production build (no cache, ` +
         `uncompressed e2e server, gzip computed with node zlib). Bytes and request counts: measurement + 15 %. ` +
+        `The catalog: measurement x 2, inside the data limits too, so new datasets fit. ` +
         `Times: measurement x 2 with a 15 s floor for ready and 3 s for DOMContentLoaded (they vary with machine load; they catch a collapse, not a 10 % change). ` +
         `Regenerate: UPDATE_BUDGET=1 npm run e2e -- e2e/performance.spec.ts`,
       pages: {},
@@ -329,6 +333,8 @@ test.describe('performance budget', () => {
     for (const c of CASES) {
       const m = results.get(c.name)!.measurement;
       const up = (n: number) => Math.ceil(n * BYTE_MARGIN);
+      // The catalog is a part of `data`: its extra room counts there too, or the data limit would fail first.
+      const data = (all: number, catalog: number) => up(all - catalog) + catalog * CATALOG_FACTOR;
       file.pages[c.name] = {
         comment: `Measured ${date}: ${m.requests} requests, JS ${m.jsRaw} B (${m.jsGzip} gzip), data ${m.dataRaw} B (${m.dataGzip} gzip), of which catalog ${m.catalogRaw} B (${m.catalogGzip} gzip), DOMContentLoaded ${m.domContentLoadedMs} ms, ready ${m.readyMs} ms.`,
         budget: {
@@ -336,10 +342,10 @@ test.describe('performance budget', () => {
           jsGzip: up(m.jsGzip),
           cssRaw: up(m.cssRaw),
           cssGzip: up(m.cssGzip),
-          dataRaw: up(m.dataRaw),
-          dataGzip: up(m.dataGzip),
-          catalogRaw: up(m.catalogRaw),
-          catalogGzip: up(m.catalogGzip),
+          dataRaw: data(m.dataRaw, m.catalogRaw),
+          dataGzip: data(m.dataGzip, m.catalogGzip),
+          catalogRaw: m.catalogRaw * CATALOG_FACTOR,
+          catalogGzip: m.catalogGzip * CATALOG_FACTOR,
           otherRaw: up(m.otherRaw),
           requests: up(m.requests),
           domContentLoadedMs: Math.max(DCL_FLOOR_MS, m.domContentLoadedMs * TIME_FACTOR),

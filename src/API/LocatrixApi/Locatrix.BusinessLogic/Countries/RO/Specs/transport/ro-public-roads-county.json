@@ -1,0 +1,303 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-county",
+  "id": "ro-public-roads-county",
+  "title": {
+    "en": "Public roads and motorways per county, from 1990",
+    "ro": "Drumuri publice și autostrăzi, pe județe, din 1990"
+  },
+  "description": {
+    "en": "Length of the public roads open to traffic at the end of the year: all roads, motorways, national, county and communal roads, and roads by surface, per county, development region and for the country, from 1990 (motorways from 1995). INS, statistical survey on the length of public roads.",
+    "ro": "Lungimea drumurilor publice deschise circulației la sfârșitul anului: toate drumurile, autostrăzile, drumurile naționale, județene și comunale și drumurile după acoperământ, pe județe, regiuni de dezvoltare și pe țară, din 1990 (autostrăzile din 1995). INS, cercetarea statistică privind lungimea drumurilor publice."
+  },
+  "category": "transport",
+  "tags": [
+    "roads",
+    "motorways",
+    "infrastructure",
+    "county"
+  ],
+  "places": [
+    {
+      "label": "Mun. Bucuresti -incl. SAI",
+      "geoId": "RO32",
+      "note": {
+        "en": "Until 1993 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1994.",
+        "ro": "Până în 1993 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
+      }
+    }
+  ],
+  "indicators": [
+    {
+      "matrix": "TRN139A",
+      "option": "Total",
+      "id": "public_roads_km",
+      "name": {
+        "en": "Public roads",
+        "ro": "Drumuri publice"
+      },
+      "description": {
+        "en": "All roads open to public traffic: national, county and communal, motorways included (INS definition).",
+        "ro": "Totalitatea drumurilor deschise circulației publice: naționale, județene și comunale, inclusiv autostrăzile (definiția INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "din modernizate: Autostrazi",
+      "id": "motorways_km",
+      "name": {
+        "en": "Motorways (INS, end of year)",
+        "ro": "Autostrăzi (INS, sfârșitul anului)"
+      },
+      "description": {
+        "en": "Length of the motorways open to traffic at the end of the year. INS counts them among the modernised roads.",
+        "ro": "Lungimea autostrăzilor deschise circulației la sfârșitul anului. INS le numără între drumurile modernizate."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "Modernizate",
+      "id": "roads_modernised_km",
+      "name": {
+        "en": "Modernised public roads",
+        "ro": "Drumuri publice modernizate"
+      },
+      "description": {
+        "en": "Public roads INS counts as modernised, motorways included.",
+        "ro": "Drumurile publice pe care INS le numără ca modernizate, inclusiv autostrăzile."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "Cu imbracaminti usoare rutiere",
+      "id": "roads_light_surface_km",
+      "name": {
+        "en": "Public roads with a light surface",
+        "ro": "Drumuri publice cu îmbrăcăminți ușoare"
+      },
+      "description": {
+        "en": "Public roads with a light road surface (INS category).",
+        "ro": "Drumurile publice cu îmbrăcăminți ușoare rutiere (categoria INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "Pietruite",
+      "id": "roads_gravel_km",
+      "name": {
+        "en": "Gravel public roads",
+        "ro": "Drumuri publice pietruite"
+      },
+      "description": {
+        "en": "Public roads surfaced with stone or gravel (INS category); INS gives them from 2000.",
+        "ro": "Drumurile publice pietruite (categoria INS); INS le dă din 2000."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "De pamint",
+      "id": "roads_earth_km",
+      "name": {
+        "en": "Earth public roads",
+        "ro": "Drumuri publice de pământ"
+      },
+      "description": {
+        "en": "Public roads without any surfacing (INS category); INS gives them from 2000.",
+        "ro": "Drumurile publice fără îmbrăcăminte, de pământ (categoria INS); INS le dă din 2000."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Categorii de drumuri publice": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "Nationale",
+      "id": "national_roads_km",
+      "name": {
+        "en": "National roads",
+        "ro": "Drumuri naționale"
+      },
+      "description": {
+        "en": "National roads, motorways included (INS).",
+        "ro": "Drumurile naționale, inclusiv autostrăzile (INS)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Tipuri de acoperamant": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "Judetene si comunale",
+      "id": "county_communal_roads_km",
+      "name": {
+        "en": "County and communal roads",
+        "ro": "Drumuri județene și comunale"
+      },
+      "description": {
+        "en": "County and communal roads together (INS), from 1990.",
+        "ro": "Drumurile județene și comunale împreună (INS), din 1990."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Tipuri de acoperamant": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "- Judetene",
+      "id": "county_roads_km",
+      "name": {
+        "en": "County roads",
+        "ro": "Drumuri județene"
+      },
+      "description": {
+        "en": "County roads (INS gives them apart from 2007).",
+        "ro": "Drumurile județene (INS le dă separat din 2007)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Tipuri de acoperamant": "Total"
+      }
+    },
+    {
+      "matrix": "TRN139A",
+      "option": "- Comunale",
+      "id": "communal_roads_km",
+      "name": {
+        "en": "Communal roads",
+        "ro": "Drumuri comunale"
+      },
+      "description": {
+        "en": "Communal roads (INS gives them apart from 2007).",
+        "ro": "Drumurile comunale (INS le dă separat din 2007)."
+      },
+      "unit": {
+        "en": "km",
+        "ro": "km"
+      },
+      "aggregation": "sum",
+      "decimals": 0,
+      "fixed": {
+        "Tipuri de acoperamant": "Total"
+      }
+    }
+  ],
+  "notes": [
+    {
+      "en": "Town streets are not public roads here: they are in a dataset of their own (ro-urban-streets-uat).",
+      "ro": "Străzile orășenești nu sunt incluse aici: au propriul set de date (ro-urban-streets-uat)."
+    },
+    {
+      "en": "For 2025 INS used the previous year's communal roads for one county, whose update was not complete when the results were published (INS note).",
+      "ro": "Pentru 2025 INS a folosit pentru un județ drumurile comunale din anul precedent, deoarece actualizarea oficială nu era completă la publicare (nota INS)."
+    },
+    {
+      "en": "INS's year-end lengths and CESTRIN's construction programme (ro-road-programme-km) are two sources with different dates and ways of measuring, so their motorway km differ.",
+      "ro": "Lungimile INS de la sfârșitul anului și programul de construcție al CESTRIN (ro-road-programme-km) sunt două surse cu date și moduri de măsurare diferite, deci km lor de autostradă diferă."
+    }
+  ],
+  "checks": {
+    "sumsTo": [
+      {
+        "from": "nuts3",
+        "to": "nuts2"
+      },
+      {
+        "from": "nuts3",
+        "to": "country"
+      }
+    ],
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1,
+        "indicators": [
+          "public_roads_km",
+          "motorways_km",
+          "national_roads_km"
+        ]
+      },
+      {
+        "level": "nuts2",
+        "atLeast": 8,
+        "indicators": [
+          "public_roads_km",
+          "motorways_km",
+          "national_roads_km"
+        ]
+      }
+    ]
+  }
+}

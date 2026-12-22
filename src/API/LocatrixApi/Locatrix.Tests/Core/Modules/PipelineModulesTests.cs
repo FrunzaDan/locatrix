@@ -26,7 +26,7 @@ public class PipelineModulesTests
     public void The_spec_kinds_are_the_modules_kinds_sorted()
     {
         Assert.Equal(
-            ["census-table", "eurostat-regional", "gtfs-static", "local-budget", "osm-count", "point-count", "points", "ratio", "roadapt-climate", "table", "tempo-county", "tempo-locality"],
+            ["census-table", "eurostat-regional", "gtfs-static", "local-budget", "osm-count", "point-count", "points", "ratio", "roadapt-climate", "table", "tempo-county", "tempo-locality", "tempo-national"],
             SpecKindRegistry.Names);
         Assert.Equal(PipelineModules.All.SelectMany(m => m.Kinds).Count(), SpecKindRegistry.All.Count);
         Assert.Same(PipelineModules.All.Single(m => m.Name == "Tempo").Kinds[0], SpecKindRegistry.Find("tempo-county"));

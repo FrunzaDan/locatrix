@@ -1,0 +1,272 @@
+{
+  "$schema": "../../../../Core/Specs/dataset-spec.schema.json",
+  "kind": "tempo-national",
+  "id": "ro-airport-traffic",
+  "title": {
+    "en": "Airport traffic: passengers, freight and flights, from 1999",
+    "ro": "Trafic aeroportuar: pasageri, mărfuri și zboruri, din 1999"
+  },
+  "description": {
+    "en": "Passengers boarded and disembarked, freight and mail loaded and unloaded and aircraft movements at Romania's airports together, from 1999 (INS, airport transport). For regions see ro-air-passengers-nuts2.",
+    "ro": "Pasageri îmbarcați și debarcați, mărfuri și poștă încărcate și descărcate și mișcări de aeronave pe toate aeroporturile din România, din 1999 (INS, transportul aeroportuar). Pentru regiuni vezi ro-air-passengers-nuts2."
+  },
+  "category": "transport",
+  "tags": [
+    "airports",
+    "aviation",
+    "passengers",
+    "freight",
+    "country"
+  ],
+  "indicators": [
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Pasageri - total",
+        "Unitati de masura": "Numar persoane"
+      },
+      "id": "airport_passengers",
+      "name": {
+        "en": "Airport passengers",
+        "ro": "Pasageri pe aeroporturi"
+      },
+      "description": {
+        "en": "Passengers of commercial flights whose journey starts or ends at a Romanian airport, connecting passengers included, direct transit not. A passenger on a domestic flight counts at both airports.",
+        "ro": "Pasagerii curselor comerciale a căror călătorie începe sau se termină pe un aeroport din România, inclusiv cei în corespondență, fără tranzitul direct. Un pasager al unei curse interne se numără pe ambele aeroporturi."
+      },
+      "unit": {
+        "en": "passengers",
+        "ro": "pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Imbarcati",
+        "Unitati de masura": "Numar persoane"
+      },
+      "id": "airport_passengers_boarded",
+      "name": {
+        "en": "Airport passengers boarded",
+        "ro": "Pasageri îmbarcați"
+      },
+      "description": {
+        "en": "Passengers who boarded a commercial flight at a Romanian airport.",
+        "ro": "Pasagerii îmbarcați în curse comerciale pe un aeroport din România."
+      },
+      "unit": {
+        "en": "passengers",
+        "ro": "pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Debarcati",
+        "Unitati de masura": "Numar persoane"
+      },
+      "id": "airport_passengers_disembarked",
+      "name": {
+        "en": "Airport passengers disembarked",
+        "ro": "Pasageri debarcați"
+      },
+      "description": {
+        "en": "Passengers who left a commercial flight at a Romanian airport.",
+        "ro": "Pasagerii debarcați din curse comerciale pe un aeroport din România."
+      },
+      "unit": {
+        "en": "passengers",
+        "ro": "pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Curse aeriene regulate",
+        "Categorii de operatii": "Pasageri - total",
+        "Unitati de masura": "Numar persoane"
+      },
+      "id": "airport_passengers_scheduled",
+      "name": {
+        "en": "Airport passengers on scheduled flights",
+        "ro": "Pasageri în curse regulate"
+      },
+      "description": {
+        "en": "Passengers of flights run to a published timetable or as a regular series.",
+        "ro": "Pasagerii zborurilor după un orar publicat sau într-o serie regulată."
+      },
+      "unit": {
+        "en": "passengers",
+        "ro": "pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Curse aeriene neregulate",
+        "Categorii de operatii": "Pasageri - total",
+        "Unitati de masura": "Numar persoane"
+      },
+      "id": "airport_passengers_nonscheduled",
+      "name": {
+        "en": "Airport passengers on non-scheduled flights",
+        "ro": "Pasageri în curse neregulate"
+      },
+      "description": {
+        "en": "Passengers of paid flights that are not scheduled: charter, taxi and others.",
+        "ro": "Pasagerii zborurilor plătite care nu sunt regulate: charter, taxi și altele."
+      },
+      "unit": {
+        "en": "passengers",
+        "ro": "pasageri"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Marfuri si posta - total",
+        "Unitati de masura": "Tone"
+      },
+      "id": "airport_freight",
+      "name": {
+        "en": "Airport freight and mail",
+        "ro": "Mărfuri și poștă pe aeroporturi"
+      },
+      "description": {
+        "en": "Freight and mail loaded and unloaded, express parcels included, passengers' luggage not.",
+        "ro": "Mărfurile și poșta încărcate și descărcate, inclusiv coletele expres, fără bagajele pasagerilor."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Incarcate",
+        "Unitati de masura": "Tone"
+      },
+      "id": "airport_freight_loaded",
+      "name": {
+        "en": "Airport freight and mail loaded",
+        "ro": "Mărfuri și poștă încărcate"
+      },
+      "description": {
+        "en": "Freight and mail loaded at Romania's airports.",
+        "ro": "Mărfurile și poșta încărcate pe aeroporturile din România."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Descarcate",
+        "Unitati de masura": "Tone"
+      },
+      "id": "airport_freight_unloaded",
+      "name": {
+        "en": "Airport freight and mail unloaded",
+        "ro": "Mărfuri și poștă descărcate"
+      },
+      "description": {
+        "en": "Freight and mail unloaded at Romania's airports.",
+        "ro": "Mărfurile și poșta descărcate pe aeroporturile din România."
+      },
+      "unit": {
+        "en": "tonnes",
+        "ro": "tone"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian comercial",
+        "Categorii de operatii": "Miscari aeronave",
+        "Unitati de masura": "Numar"
+      },
+      "id": "aircraft_movements_commercial",
+      "name": {
+        "en": "Commercial aircraft movements",
+        "ro": "Mișcări de aeronave comerciale"
+      },
+      "description": {
+        "en": "Take-offs and landings of commercial flights.",
+        "ro": "Decolările și aterizările curselor comerciale."
+      },
+      "unit": {
+        "en": "movements",
+        "ro": "mișcări"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    },
+    {
+      "matrix": "TRN133A",
+      "at": {
+        "Tipuri de transport": "Transport aerian necomercial",
+        "Categorii de operatii": "Miscari aeronave",
+        "Unitati de masura": "Numar"
+      },
+      "id": "aircraft_movements_noncommercial",
+      "name": {
+        "en": "Non-commercial aircraft movements",
+        "ro": "Mișcări de aeronave necomerciale"
+      },
+      "description": {
+        "en": "Take-offs and landings of non-commercial flights.",
+        "ro": "Decolările și aterizările zborurilor necomerciale."
+      },
+      "unit": {
+        "en": "movements",
+        "ro": "mișcări"
+      },
+      "aggregation": "none",
+      "decimals": 0
+    }
+  ],
+  "notes": [
+    {
+      "en": "From 2023 the parts may not add up exactly to the totals, because of rounding (INS note).",
+      "ro": "Din 2023 părțile pot să nu se adune exact la total, din cauza rotunjirilor (nota INS)."
+    }
+  ],
+  "checks": {
+    "range": [
+      {
+        "min": 0
+      }
+    ],
+    "coverage": [
+      {
+        "level": "country",
+        "atLeast": 1
+      }
+    ]
+  }
+}

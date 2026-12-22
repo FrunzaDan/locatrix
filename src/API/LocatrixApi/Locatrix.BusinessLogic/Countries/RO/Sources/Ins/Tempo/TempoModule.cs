@@ -16,7 +16,7 @@ public sealed class TempoModule : IPipelineModule
 
     public IReadOnlyList<string> Uses { get; } = [];
 
-    public IReadOnlyList<ISpecKind> Kinds { get; } = [new TempoCountyKind(), new TempoLocalityKind()];
+    public IReadOnlyList<ISpecKind> Kinds { get; } = [new TempoCountyKind(), new TempoLocalityKind(), new TempoNationalKind()];
 
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
