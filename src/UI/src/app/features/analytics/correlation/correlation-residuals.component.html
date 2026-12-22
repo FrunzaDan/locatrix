@@ -24,8 +24,8 @@
         } @else {
           <ng-container i18n="Introduction of the residual section@@residuals.panel.intro"
             >Where each place sits against the trend line the chart draws: its Y minus the Y the
-            line predicts at its X, in standard deviations (SD) of all places' distances from the
-            line.</ng-container
+            line gives at its X. The distance is in standard deviations (SD): one SD is roughly how
+            far places usually are from the line.</ng-container
           >
         }
         @if (logX() || logY()) {
@@ -94,9 +94,9 @@
         <ul class="notes lx-muted">
           @if (!sensitive()) {
             <li i18n="Note under the residual map on its classes@@residuals.panel.sdNote">
-              SD: the standard deviation of all places' distances from the line. Classes are in
-              those units, so they say how unusual a place is among these places, not by how much in
-              the indicator's unit.
+              SD: the standard deviation of all places' distances from the line, roughly how far
+              they usually are from it. The colours are in those units, so they say how unusual a
+              place is among these places, not by how much in the indicator's unit.
             </li>
           }
           <li>{{ placesNotPeople }}</li>

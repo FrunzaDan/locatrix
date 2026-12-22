@@ -27,7 +27,7 @@ kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tile
 (published files, versions, statuses) · [artifact-contract](artifact-contract.md) (records → schemas → TS) ·
 [place-files](place-files.md) · [indicator-kind](indicator-kind.md) (observed vs modelled) ·
 [analytics-links](analytics-links.md) (`links` step, changes) · [relations](relations.md) (every tested indicator per level, ADR-0090) · [twins](twins.md) · [clusters](clusters.md)
-(neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [two-source-checks](two-source-checks.md) ·
+(neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [knowledge](knowledge.md) (concepts, relations, themes, ADR-0100) · [two-source-checks](two-source-checks.md) ·
 [business-registers](business-registers.md) (ONRC, MF).
 
 Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-scroll](web-scroll.md) (what moves the page) · [web-map](web-map.md) ·
@@ -39,7 +39,7 @@ Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-
 [web-groups](web-groups.md) · [web-gaps](web-gaps.md) · [web-clusters](web-clusters.md) ·
 [web-standouts](web-standouts.md) · [web-colour-a11y](web-colour-a11y.md) ·
 [web-motion](web-motion.md) · [key-events](key-events.md) (events marked on time charts) ·
-[place-page-search](place-page-search.md) · [i18n](i18n.md).
+[place-page-search](place-page-search.md) · [i18n](i18n.md) · [language](language.md) (how the site speaks, word list).
 
 Working on the repo: [build-and-run](build-and-run.md) · [e2e-tests](e2e-tests.md) · [e2e-specs](e2e-specs.md) ·
 [agent-waves](agent-waves.md) · [status](status.md) (state, known issues) · [handoff](handoff.md) (owner's standing
@@ -54,6 +54,8 @@ rules) · [learning_approach](learning_approach.md) (how notes are written).
 - **PMTiles** — one-file vector-tile archive read with HTTP Range requests (ADR-0016).
 - **Place file** — `places/<CC>/<level>/<id>.json`: one place's series and ranks (ADR-0037); its datasets' credits list is in `places/<CC>/contents.json`.
 - **Key event** — a cited date of the country's history (joining the EU) marked on time charts (ADR-0093).
+- **Concept** — one thing that is measured, whoever measures it (ADR-0100). **Theme** — a question about a place, answered
+  by a chain of concepts.
 - **Module** — a pipeline folder with its module class and README, registered in `PipelineModules.All` (ADR-0059).
 
 ## Gotchas / conventions

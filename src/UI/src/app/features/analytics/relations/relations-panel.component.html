@@ -6,7 +6,7 @@
     >
   </h3>
   <p class="lx-muted lede" i18n="Lede of the Relations tab@@relations.panel.lede">
-    Set any indicator against every other one published for the same places, or an outcome against
+    Compare any indicator with every other one published for the same places, or an outcome with
     several at once. Each pattern is weighed by the same checks.
   </p>
   <div class="controls">
@@ -71,7 +71,7 @@
   } @else if (relations.error() && !relations.isLoading()) {
     <lx-view-state
       kind="empty"
-      message="No relations were computed for these places in this build."
+      message="No relations were computed for these places."
       i18n-message="
         Shown when the build published no relations file for the level@@relations.panel.none"
     />

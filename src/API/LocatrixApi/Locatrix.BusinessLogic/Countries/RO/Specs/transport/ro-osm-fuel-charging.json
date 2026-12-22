@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Fuel stations and charging stations for electric vehicles mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Stațiile de carburant și stațiile de încărcare pentru vehicule electrice cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte stații de carburant și câte stații de încărcare pentru vehicule electrice apar pe harta OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "transport",
   "tags": [
@@ -28,8 +28,8 @@
         "ro": "Stații de carburant cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged amenity=fuel in OpenStreetMap whose point lies in the municipality (UAT): filling stations as volunteers mapped them. Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate amenity=fuel în OpenStreetMap al căror punct se află în localitate (UAT): stații de alimentare, așa cum le-au cartografiat voluntarii. Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "Fuel stations on the OpenStreetMap map in the municipality (UAT): elements tagged amenity=fuel whose point lies in it. Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte stații de carburant apar pe harta OpenStreetMap în localitate (UAT): elementele etichetate amenity=fuel. Numărul arată ce au cartografiat voluntarii, nu ce există într-un registru oficial."
       },
       "unit": {
         "en": "fuel stations",
@@ -55,8 +55,8 @@
         "ro": "Stații de încărcare pentru vehicule electrice cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged amenity=charging_station in OpenStreetMap whose point lies in the municipality (UAT), except those only for bicycles (motorcar=no) or not open to the public (access=private or access=no). Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate amenity=charging_station în OpenStreetMap al căror punct se află în localitate (UAT), cu excepția celor doar pentru biciclete (motorcar=no) sau neaccesibile publicului (access=private sau access=no). Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "EV charging stations on the OpenStreetMap map in the municipality (UAT): elements tagged amenity=charging_station whose point lies in it, except those only for bicycles (motorcar=no) or not open to the public (access=private or access=no). Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte stații de încărcare pentru vehicule electrice apar pe harta OpenStreetMap în localitate (UAT): elementele etichetate amenity=charging_station, fără cele doar pentru biciclete (motorcar=no) sau închise publicului (access=private sau access=no). Numărul arată ce au cartografiat voluntarii, nu ce există într-un registru oficial."
       },
       "unit": {
         "en": "charging stations",
@@ -91,11 +91,11 @@
   "notes": [
     {
       "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
-      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+      "ro": "Valoarea 0 înseamnă că pe harta OpenStreetMap nu apare nicio unitate, ceea ce nu dovedește că nu există niciuna. Aceste valori au marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și nu intră nici în clasele de culoare ale hărții, nici în clasamente."
     },
     {
-      "en": "OpenStreetMap maps a charging station either as one element (with its number of charging points) or as one element per charging point, so the count is of mapped elements, not of charging points.",
-      "ro": "OpenStreetMap cartografiază o stație de încărcare fie ca un singur element (cu numărul de puncte de încărcare), fie ca un element pentru fiecare punct de încărcare, deci se numără elementele cartografiate, nu punctele de încărcare."
+      "en": "OpenStreetMap maps a charging station either as one element (with its number of charging points) or as one element per charging point. Clar counts the mapped elements, not the charging points.",
+      "ro": "În OpenStreetMap, o stație de încărcare apare fie ca un singur element (cu numărul de puncte de încărcare), fie cu câte un element pentru fiecare punct. Clar numără elementele de pe hartă, nu punctele de încărcare."
     }
   ],
   "mergeNested": true

@@ -69,8 +69,8 @@
         <note category="description">What the Two sources section of a place&apos;s page holds</note>
       </notes>
       <segment>
-        <source> Where two published sources count the same thing and differ for this place. A finding about the sources, not a value of the place. </source>
-        <target> Unde două surse publicate numără același lucru și diferă pentru acest loc. O constatare despre surse, nu o valoare a locului. </target>
+        <source> Two published sources count the same thing but give different figures for this place. This is a finding about the sources, not a value of the place. </source>
+        <target> Două surse publicate numără același lucru, dar dau aici cifre diferite. Este o constatare despre surse, nu o valoare a localității sau a județului. </target>
       </segment>
     </unit>
     <unit id="placeSections.checks.sourceA">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>This check for every place</source>
-        <target>Această verificare pentru toate locurile</target>
+        <target>Această verificare, în toată țara</target>
       </segment>
     </unit>
     <unit id="placeSections.composition.caption">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Source A counts some here and source B none.</source>
-        <target>Sursa A numără aici unele, sursa B niciunul.</target>
+        <target>Sursa A numără ceva aici, iar sursa B nimic.</target>
       </segment>
     </unit>
     <unit id="placeSections.checks.bOnly">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Source B counts some here and source A none.</source>
-        <target>Sursa B numără aici unele, sursa A niciunul.</target>
+        <target>Sursa B numără ceva aici, iar sursa A nimic.</target>
       </segment>
     </unit>
   </file>

@@ -87,11 +87,11 @@
             <span>{{ peersText(n) }}</span>
           </li>
         }
-        @if (childCount() > 0) {
+        @if (childrenText(); as inside) {
           <li class="fact" [style.--lx-i]="4">
             <lx-icon name="apartment" [size]="18" />
             <a [routerLink]="[]" [queryParams]="{ tab: aroundTab }" queryParamsHandling="merge">{{
-              insideText(childCount())
+              insideText(inside)
             }}</a>
           </li>
         }
@@ -162,7 +162,17 @@
     </div>
   </section>
 
-  <lx-place-stat-strip [coverage]="coverage()" [tenths]="tenths()" />
+  @if (themesPublished()) {
+    @defer (when active()) {
+      <lx-place-themes [place]="place()" [sections]="sections()" />
+    } @placeholder {
+      <div class="lx-card">
+        <div class="themes-placeholder lx-skeleton" aria-hidden="true"></div>
+      </div>
+    }
+  }
+
+  <lx-place-stat-strip [coverage]="coverage()" [tenths]="tenths()" [places]="levelNoun()" />
 
   @if (headlines().length > 0) {
     <section class="kpis" aria-labelledby="place-headlines">
@@ -215,9 +225,12 @@
         class="lx-card-subtitle"
         i18n="What the chart of where a place's key values sit shows@@placeOverview.rank.intro"
       >
-        One key value per category and its position among places of the same level: further right is
-        better, or higher for totals and where neither side is better. The dot takes the colour of
-        the value’s comparison with its reference. Pick the map button to colour the map with a
+        One key value per category and its position among all
+        {{
+          levelNoun()  // i18n(ph="places")
+        }}. Further right is better, or simply higher for totals and where neither more nor less is
+        better. The colour of the dot shows how the value compares with its reference: the country’s
+        value, the average, or a cited target or limit. Pick the map button to colour the map with a
         value.
       </p>
       <lx-place-rank-plot
@@ -230,7 +243,11 @@
   }
 
   @if (fingerprint().length > 0) {
-    <lx-place-fingerprint [rows]="fingerprint()" [ranked]="tenths().ranked" />
+    <lx-place-fingerprint
+      [rows]="fingerprint()"
+      [ranked]="tenths().ranked"
+      [places]="levelNoun()"
+    />
   }
 
   @if (trend() || neighbourBars().length > 0) {

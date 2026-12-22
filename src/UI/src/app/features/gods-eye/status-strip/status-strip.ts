@@ -152,7 +152,7 @@ export function liveText(
   return $localize`:Live feeds in the status strip, followed by each layer and when it last answered@@statusStrip.live.prefix:Live: ${list}:layers:`;
 }
 
-/** "Data built 4 Dec 2026": when the catalog on screen was built (its `generatedAt`, formatted by the caller). */
+/** "Data updated 4 Dec 2026": when the catalog on screen was built (its `generatedAt`, formatted by the caller). */
 export function builtText(date: string): string {
-  return $localize`:Status strip, when the published data was built@@statusStrip.built:Data built ${date}:date:`;
+  return $localize`:Status strip, when the published data was built@@statusStrip.built:Data updated ${date}:date:`;
 }

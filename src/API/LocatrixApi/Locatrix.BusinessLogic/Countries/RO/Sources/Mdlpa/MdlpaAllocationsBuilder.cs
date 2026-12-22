@@ -192,8 +192,8 @@ public sealed class MdlpaSalignyAllocationsBuilder : IDatasetBuilder, IRomaniaSp
             [
                 $"MDLPA's full list of objectives as uploaded on {date} (the period is that month); an allocation is the sum assigned for 2022–2028, not money paid, and not a measure of need or of wrongdoing.",
                 "Allocated over several years, not paid. Nominal lei. Per inhabitant values come from the browser's per-inhabitant view; they are large in small communes.",
-                "Objectives of associations of municipalities (ADI) and of partnerships are not one UAT's and are on no place; the build report lists each with its lei. Bucharest's sectors are added up into Bucharest.",
-                "MDLPA's lists name UATs, not SIRUTA codes: Clar matches each name inside its county sheet; names that match no UAT are on no place and listed in the build report with their lei.",
+                "Objectives of associations of municipalities (ADI) and of partnerships are not one UAT's and are on no place; the update report lists each with its lei. Bucharest's sectors are added up into Bucharest.",
+                "MDLPA's lists name UATs, not SIRUTA codes: Clar matches each name inside its county sheet; names that match no UAT are on no place and listed in the update report with their lei.",
             ]);
 
         var observations = MdlpaAllocationLists.Observations(ledger, Indicators);
@@ -257,8 +257,8 @@ public sealed partial class MdlpaPndlAllocationsBuilder : IDatasetBuilder, IRoma
             [
                 "MDRAP's lists of PNDL I (2015–2019) and PNDL II (2017–2020) objectives as at 01.10.2018 (the period 2018-10); an allocation is the sum assigned over the programme's years, not money paid, and not a measure of need or of wrongdoing. PNDL I and PNDL II are separate lists and indicators.",
                 "Allocated over several years, not paid. Nominal lei. Per inhabitant values come from the browser's per-inhabitant view; they are large in small communes.",
-                "Objectives of associations of municipalities (ADI) are not one UAT's and are on no place; the build report lists each with its lei. Bucharest's sectors are added up into Bucharest.",
-                "MDRAP's lists name UATs, not SIRUTA codes: Clar matches each name inside its county sheet; names that match no UAT are on no place and listed in the build report with their lei.",
+                "Objectives of associations of municipalities (ADI) are not one UAT's and are on no place; the update report lists each with its lei. Bucharest's sectors are added up into Bucharest.",
+                "MDRAP's lists name UATs, not SIRUTA codes: Clar matches each name inside its county sheet; names that match no UAT are on no place and listed in the update report with their lei.",
             ]);
 
         List<Observation> observations = [.. MdlpaAllocationLists.Observations(ledger, Pndl1), .. MdlpaAllocationLists.Observations(ledger, Pndl2)];

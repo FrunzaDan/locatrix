@@ -88,7 +88,7 @@ public sealed class InpWorshipBuilder : IDatasetBuilder, IRomaniaSpecific
                 $"data.gov.ro package {Package}, file {resource.Name} ({date}): {InpCounts.Count(rows.Count)} rows, {InpCounts.Count(placed)} placed in a UAT through the SIRUTA code of their locality.",
                 "A 2014 snapshot: the institute has not updated the list, so it is not a current count of places of worship.",
                 "Each row is one place of worship (a church, monastery, chapel, mosque, synagogue and so on); the list's record numbers repeat for monuments with several buildings, and every row is counted.",
-                "Rows without a SIRUTA code for their locality, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the build report.",
+                "Rows without a SIRUTA code for their locality, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the update report.",
                 "A value of 0 means the list has no row there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Clar), so they leave out the rows no UAT was found for.",
                 "Each count lists its places as the list names them, with the building's type, the cult (denomination), locality, street address and dating; the parish and its clergy, the legal regime, descriptions and notes are not published.",

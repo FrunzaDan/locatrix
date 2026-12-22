@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Gross domestic expenditure on R&D (GERD) by sector of performance, in million EUR and lei, per inhabitant and as a share of GDP, by development region (NUTS 2), from Eurostat.",
-    "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) pe sectoare de performanță, în milioane EUR și lei, pe locuitor și ca pondere în PIB, pe regiuni de dezvoltare (NUTS 2), din Eurostat."
+    "ro": "Cât se cheltuiește pentru cercetare și dezvoltare (cheltuielile interne brute, GERD), după sectorul în care se face cercetarea: în milioane EUR și lei, pe locuitor și ca procent din PIB, pe regiuni de dezvoltare (NUTS 2), de la Eurostat."
   },
   "category": "economy",
   "tags": [
@@ -36,8 +36,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (milioane EUR)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the all sectors, million EUR.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de toate sectoarele, milioane EUR."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, million EUR.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -58,7 +58,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, million EUR.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul întreprinderilor, milioane EUR."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -79,7 +79,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, million EUR.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul guvernamental, milioane EUR."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -100,7 +100,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, million EUR.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul învățământului superior, milioane EUR."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -121,7 +121,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, million EUR.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul privat non-profit, milioane EUR."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -141,8 +141,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (milioane lei)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the all sectors, million lei.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de toate sectoarele, milioane lei."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, million lei.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -163,7 +163,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, million lei.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul întreprinderilor, milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -184,7 +184,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, million lei.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul guvernamental, milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -205,7 +205,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, million lei.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul învățământului superior, milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -226,7 +226,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, million lei.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul privat non-profit, milioane lei."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -246,8 +246,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (EUR pe locuitor)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the all sectors, EUR per inhabitant.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de toate sectoarele, EUR pe locuitor."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, EUR per inhabitant.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -269,7 +269,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, EUR per inhabitant.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul întreprinderilor, EUR pe locuitor."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -291,7 +291,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, EUR per inhabitant.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul guvernamental, EUR pe locuitor."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -313,7 +313,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, EUR per inhabitant.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul învățământului superior, EUR pe locuitor."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -335,7 +335,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, EUR per inhabitant.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul privat non-profit, EUR pe locuitor."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -356,8 +356,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (SPC pe locuitor la prețurile din 2005)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the all sectors, PPS per inhabitant at 2005 prices.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de toate sectoarele, SPC pe locuitor la prețurile din 2005."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, PPS per inhabitant at 2005 prices.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -379,7 +379,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul întreprinderilor, SPC pe locuitor la prețurile din 2005."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -401,7 +401,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul guvernamental, SPC pe locuitor la prețurile din 2005."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -423,7 +423,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul învățământului superior, SPC pe locuitor la prețurile din 2005."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -445,7 +445,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, PPS per inhabitant at 2005 prices.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul privat non-profit, SPC pe locuitor la prețurile din 2005."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), în SPC pe locuitor, la prețurile din 2005. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant at 2005 prices",
@@ -466,8 +466,8 @@
         "ro": "Cheltuieli de cercetare-dezvoltare, toate sectoarele (% din PIB)"
       },
       "description": {
-        "en": "Gross domestic expenditure on research and development (GERD) performed by the all sectors, % of GDP.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de toate sectoarele, % din PIB."
+        "en": "Gross domestic expenditure on research and development (GERD) performed by all sectors, % of GDP.",
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în toate sectoarele (cheltuielile interne brute, GERD), ca procent din PIB."
       },
       "unit": {
         "en": "% of GDP",
@@ -501,7 +501,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the business enterprise sector, % of GDP.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul întreprinderilor, % din PIB."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul întreprinderilor (cheltuielile interne brute, GERD), ca procent din PIB."
       },
       "unit": {
         "en": "% of GDP",
@@ -523,7 +523,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the government sector, % of GDP.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul guvernamental, % din PIB."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul guvernamental (cheltuielile interne brute, GERD), ca procent din PIB."
       },
       "unit": {
         "en": "% of GDP",
@@ -545,7 +545,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the higher education sector, % of GDP.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul învățământului superior, % din PIB."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în învățământul superior (cheltuielile interne brute, GERD), ca procent din PIB."
       },
       "unit": {
         "en": "% of GDP",
@@ -567,7 +567,7 @@
       },
       "description": {
         "en": "Gross domestic expenditure on research and development (GERD) performed by the private non-profit sector, % of GDP.",
-        "ro": "Cheltuielile interne brute de cercetare-dezvoltare (GERD) efectuate de sectorul privat non-profit, % din PIB."
+        "ro": "Cât s-a cheltuit pentru cercetarea și dezvoltarea făcute în sectorul privat non-profit (cheltuielile interne brute, GERD), ca procent din PIB."
       },
       "unit": {
         "en": "% of GDP",

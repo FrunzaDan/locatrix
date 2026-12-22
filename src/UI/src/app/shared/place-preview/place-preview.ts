@@ -2,13 +2,11 @@ import { DatasetInfo } from '../../interfaces/catalog';
 import { Bounds } from '../../interfaces/geography';
 import { PlaceArtifact } from '../../interfaces/place';
 import { isModelled } from '../../core/data/indicator-kind';
+import { endOf } from '../analytics/distribution';
 import { isRanked } from '../indicators/indicator-traits';
 
 /** How long the pointer rests on a link before its preview opens (no fetch on a fast pass). */
 export const PREVIEW_DELAY_MS = 350;
-
-/** The share of peers (percent) a value must beat or trail to sit in the top or bottom tenth, as the fingerprint. */
-const TENTH_PERCENT = 10;
 
 /** The place's population as the catalog's `concept` names it, with where it comes from. */
 export interface PreviewPopulation {
@@ -43,6 +41,7 @@ export function previewFacts(
   let population: PreviewPopulation | null = null;
   let domicile = false;
   const percentiles: number[] = [];
+  const ends: ReturnType<typeof endOf>[] = [];
   for (const entry of place.datasets) {
     const info = dataset(entry.id);
     for (const value of entry.indicators) {
@@ -68,14 +67,15 @@ export function previewFacts(
       }
       if (isRanked(indicator) && !isModelled(indicator) && latest.percentile != null) {
         percentiles.push(latest.percentile);
+        ends.push(endOf(latest));
       }
     }
   }
   return {
     population,
     ranked: percentiles.length,
-    top: percentiles.filter((p) => p >= 100 - TENTH_PERCENT).length,
-    bottom: percentiles.filter((p) => p <= TENTH_PERCENT).length,
+    top: ends.filter((e) => e === 'top').length,
+    bottom: ends.filter((e) => e === 'bottom').length,
     percentiles,
   };
 }

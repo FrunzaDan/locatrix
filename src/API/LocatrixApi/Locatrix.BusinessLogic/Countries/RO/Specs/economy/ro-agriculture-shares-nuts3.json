@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Agriculture, forestry and fishing as a percentage of the gross value added of all activities and of the employed persons of all activities, by county (NUTS 3), development region (NUTS 2) and the country, from 2000. Computed by Clar from Eurostat's regional accounts as published in ro-gva-nuts3 and ro-employment-nuts3.",
-    "ro": "Agricultura, silvicultura și pescuitul ca procent din valoarea adăugată brută a tuturor activităților și din persoanele ocupate în toate activitățile, pe județe (NUTS 3), regiuni de dezvoltare (NUTS 2) și pentru țară, din 2000. Calculat de Clar din conturile regionale Eurostat publicate în ro-gva-nuts3 și ro-employment-nuts3."
+    "ro": "Cât la sută din valoarea adăugată brută și cât la sută din persoanele ocupate provin din agricultură, silvicultură și pescuit, pe județe (NUTS 3), regiuni de dezvoltare (NUTS 2) și pentru țară, din 2000. Calculat de Clar din conturile regionale Eurostat, publicate în seturile de date ro-gva-nuts3 și ro-employment-nuts3."
   },
   "category": "economy",
   "tags": [
@@ -25,11 +25,11 @@
   "notes": [
     {
       "en": "Each share divides two values of the same table and year: GVA at current prices in EUR (nama_10r_3gva) and employed persons by place of work (nama_10r_3empers). Eurostat's employment by sector ends one year before its total (2023), so the employment share has no 2024 value.",
-      "ro": "Fiecare pondere împarte două valori din același tabel și an: VAB în prețuri curente, în EUR (nama_10r_3gva), și persoanele ocupate după locul de muncă (nama_10r_3empers). Ocuparea pe ramuri a Eurostat se oprește cu un an înaintea totalului (2023), deci ponderea în ocupare nu are valoare pentru 2024."
+      "ro": "Ambele valori din care se calculează fiecare pondere sunt din același tabel și același an: valoarea adăugată brută în prețuri curente, în EUR (nama_10r_3gva), și persoanele ocupate, numărate la locul de muncă (nama_10r_3empers). La Eurostat, datele pe ramuri despre persoanele ocupate se opresc cu un an înaintea totalului (2023), așa că ponderea în populația ocupată nu are valoare pentru 2024."
     },
     {
       "en": "Employment counts persons, not full-time equivalents: many people in agriculture work part of the year or on their own small farms, so agriculture's share of employment is much larger than its share of value added.",
-      "ro": "Ocuparea numără persoane, nu echivalent normă întreagă: mulți dintre cei din agricultură lucrează doar o parte din an sau în propria gospodărie, deci ponderea agriculturii în ocupare este mult mai mare decât ponderea ei în valoarea adăugată."
+      "ro": "Se numără persoane, nu norme întregi de lucru. Mulți dintre cei care lucrează în agricultură o fac doar o parte din an sau în propria gospodărie. De aceea agricultura are o pondere mult mai mare în populația ocupată decât în valoarea adăugată."
     }
   ],
   "ratios": [
@@ -41,7 +41,7 @@
       },
       "description": {
         "en": "Gross value added of agriculture, forestry and fishing as a percentage of the gross value added of all activities (current prices, EUR).",
-        "ro": "Valoarea adăugată brută a agriculturii, silviculturii și pescuitului ca procent din valoarea adăugată brută a tuturor activităților (prețuri curente, EUR)."
+        "ro": "Cât la sută din valoarea adăugată brută a tuturor activităților vine din agricultură, silvicultură și pescuit (prețuri curente, EUR)."
       },
       "unit": "%",
       "decimals": 1,
@@ -75,7 +75,7 @@
       },
       "description": {
         "en": "Persons employed in agriculture, forestry and fishing as a percentage of the persons employed in all activities (by place of work).",
-        "ro": "Persoanele ocupate în agricultură, silvicultură și pescuit ca procent din persoanele ocupate în toate activitățile (după locul de muncă)."
+        "ro": "Cât la sută dintre persoanele ocupate, din toate activitățile, lucrează în agricultură, silvicultură și pescuit (numărate la locul de muncă)."
       },
       "unit": "%",
       "decimals": 1,

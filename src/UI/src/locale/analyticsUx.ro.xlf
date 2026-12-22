@@ -142,7 +142,7 @@
       </notes>
       <segment>
         <source> Surprise me </source>
-        <target>Surprindeți-mă</target>
+        <target>Un exemplu la întâmplare</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.heading">
@@ -162,7 +162,7 @@
       </notes>
       <segment>
         <source> The places the chart names as far from the trend, in alphabetical order: sensitive data is not ranked. </source>
-        <target>Locurile pe care graficul le numește departe de tendință, în ordine alfabetică: datele sensibile nu sunt clasate.</target>
+        <target>Locurile pe care graficul le numește ca fiind departe de tendință, în ordine alfabetică: pentru datele sensibile nu facem un clasament.</target>
       </segment>
     </unit>
     <unit id="analyticsUx.gallery.countOne">
@@ -252,7 +252,7 @@
       </notes>
       <segment>
         <source>Furthest above the trend</source>
-        <target>Cel mai departe deasupra tendinței</target>
+        <target>Cel mai mult peste tendință</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.furthestBelow">
@@ -261,7 +261,7 @@
       </notes>
       <segment>
         <source>Furthest below the trend</source>
-        <target>Cel mai departe sub tendință</target>
+        <target>Cel mai mult sub tendință</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.aboveTrend">
@@ -270,7 +270,7 @@
       </notes>
       <segment>
         <source>Above the trend</source>
-        <target>Deasupra tendinței</target>
+        <target>Peste tendință</target>
       </segment>
     </unit>
     <unit id="analyticsUx.extremes.belowTrend">

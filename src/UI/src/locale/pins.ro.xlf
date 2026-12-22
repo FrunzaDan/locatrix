@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Pin to watch list</source>
-        <target>Fixează în lista de urmărire</target>
+        <target>Fixați în lista de urmărire</target>
       </segment>
     </unit>
     <unit id="pins.button.full">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>The watch list is full (<ph id="0" equiv="INTERPOLATION" disp="{{ limit }}"/> pins). Unpin one to add this.</source>
-        <target>Lista de urmărire este plină (<ph id="0" equiv="INTERPOLATION"/> de elemente). Elimină un element pentru a adăuga acesta.</target>
+        <target>Lista de urmărire este plină (<ph id="0" equiv="INTERPOLATION"/> de elemente). Eliminați unul pentru a-l adăuga pe acesta.</target>
       </segment>
     </unit>
     <unit id="pins.heading">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>Pin places or features from their card.</source>
-        <target>Fixează locuri sau elemente din fișa lor.</target>
+        <target>Fixați localități, județe sau elemente din fișa lor.</target>
       </segment>
     </unit>
     <unit id="pins.row.layerOff">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>Layer is off; choosing it switches it on</source>
-        <target>Stratul este oprit; la alegere se pornește</target>
+        <target>Stratul este oprit; dacă alegeți elementul, stratul pornește</target>
       </segment>
     </unit>
     <unit id="pins.row.inView">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="INTERPOLATION" disp="{{ row.name }}"/> from the watch list</source>
-        <target>Elimină <ph id="0" equiv="INTERPOLATION"/> din lista de urmărire</target>
+        <target>Eliminați <ph id="0" equiv="INTERPOLATION"/> din lista de urmărire</target>
       </segment>
     </unit>
     <unit id="pins.showAll">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Show all</source>
-        <target>Arată tot</target>
+        <target>Vedeți tot</target>
       </segment>
     </unit>
     <unit id="pins.clear">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Clear all</source>
-        <target>Șterge tot</target>
+        <target>Ștergeți tot</target>
       </segment>
     </unit>
     <unit id="pins.unplaced">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 pin has no known position (map tiles or not loaded yet) and is left out of &quot;Show all&quot;. } other {<ph id="0" equiv="INTERPOLATION"/> pins have no known position (map tiles or not loaded yet) and are left out of &quot;Show all&quot;. }}</source>
-        <target>{VAR_PLURAL, plural, =1 {Un element nu are o poziție cunoscută (dale de hartă sau încă neîncărcat) și este lăsat în afara opțiunii „Arată tot”.} few {<ph id="0" equiv="INTERPOLATION"/> elemente nu au o poziție cunoscută (dale de hartă sau încă neîncărcate) și sunt lăsate în afara opțiunii „Arată tot”.} other {<ph id="0" equiv="INTERPOLATION"/> de elemente nu au o poziție cunoscută (dale de hartă sau încă neîncărcate) și sunt lăsate în afara opțiunii „Arată tot”.}}</target>
+        <target>{VAR_PLURAL, plural, =1 {Un element nu are o poziție cunoscută (vine dintr-un strat încărcat pe bucăți sau nu s-a încărcat încă), așa că „Vedeți tot” nu îl include.} few {<ph id="0" equiv="INTERPOLATION"/> elemente nu au o poziție cunoscută (vin din straturi încărcate pe bucăți sau nu s-au încărcat încă), așa că „Vedeți tot” nu le include.} other {<ph id="0" equiv="INTERPOLATION"/> de elemente nu au o poziție cunoscută (vin din straturi încărcate pe bucăți sau nu s-au încărcat încă), așa că „Vedeți tot” nu le include.}}</target>
       </segment>
     </unit>
     <unit id="pins.row.value">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="pin" disp="quoted(pin)"/> is not a place or a map feature that can be pinned here, or the watch list is full; left out.</source>
-        <target><ph id="0" equiv="pin"/> nu este un loc sau un element al hărții care poate fi fixat aici sau lista de urmărire este plină; a fost omis.</target>
+        <target><ph id="0" equiv="pin"/> nu este o localitate, un județ sau un element de pe hartă care poate fi fixat aici ori lista de urmărire este plină; a fost lăsat deoparte.</target>
       </segment>
     </unit>
   </file>

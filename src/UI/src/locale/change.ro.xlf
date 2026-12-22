@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Change since …</source>
-        <target>Variație de la …</target>
+        <target>Variație față de …</target>
       </segment>
     </unit>
     <unit id="change.control.since">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Since</source>
-        <target>De la</target>
+        <target>Față de</target>
       </segment>
     </unit>
     <unit id="change.values.notBefore">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>A change is computed from an earlier period: <ph id="0" equiv="from" disp="fromLabel"/> is not before <ph id="1" equiv="to" disp="toLabel"/>.</source>
-        <target>O variație se calculează de la o perioadă anterioară: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
+        <target>Variația se calculează față de o perioadă mai veche: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
       </segment>
     </unit>
     <unit id="change.values.notLoaded">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>No place has a value above 0 in <ph id="0" equiv="from" disp="fromLabel"/> and a value in <ph id="1" equiv="to" disp="toLabel"/> to compute a % change from.</source>
-        <target>Niciun loc nu are o valoare mai mare de 0 în <ph id="0" equiv="from"/> și o valoare în <ph id="1" equiv="to"/> din care să se calculeze o variație procentuală.</target>
+        <target>Nu există nicăieri și o valoare mai mare de 0 în <ph id="0" equiv="from"/>, și o valoare în <ph id="1" equiv="to"/>, așa că nu se poate calcula o variație în %.</target>
       </segment>
     </unit>
     <unit id="change.values.noteFormula">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Computed by Clar from published values, not published by the source: % change of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>.</source>
-        <target>Calculată de Clar din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
+        <target>Calculat de Clar din valori publicate; sursa nu publică această variație: variația în % pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>), de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>.</target>
       </segment>
     </unit>
     <unit id="change.values.placesOne">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="base" disp="left.base"/> with a <ph id="2" equiv="from" disp="fromLabel"/> value of 0 or below, <ph id="3" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value).</source>
-        <target>Omise: <ph id="0" equiv="missing"/> cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="base"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică, <ph id="3" equiv="gaps"/> pentru care valoarea dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată).</target>
+        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> cu valoare în doar una dintre cele două perioade, <ph id="1" equiv="base"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică, <ph id="3" equiv="gaps"/> cu date lipsă la sursă în vreuna dintre perioade (nu este o valoare măsurată).</target>
       </segment>
     </unit>
     <unit id="change.values.noteReferenceAverage">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Colours compare each place with the average % change of the places shown.</source>
-        <target>Culorile compară fiecare loc cu variația procentuală medie a locurilor afișate.</target>
+        <target>Culorile compară fiecare variație în % cu media variațiilor afișate.</target>
       </segment>
     </unit>
     <unit id="change.values.noteReference">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>Colours compare each place with the country’s % change, computed the same way from its published values: <ph id="0" equiv="change" disp="formatValue(countryValue, &apos;percent&apos;, CHANGE_DECIMALS)"/>.</source>
-        <target>Culorile compară fiecare loc cu variația procentuală a țării, calculată la fel din valorile ei publicate: <ph id="0" equiv="change"/>.</target>
+        <target>Culorile compară fiecare variație în % cu cea la nivelul țării, calculată la fel din valorile ei publicate: <ph id="0" equiv="change"/>.</target>
       </segment>
     </unit>
     <unit id="change.values.inputs">

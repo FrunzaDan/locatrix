@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Dashed line at 45°: a place on it has the same value in both sources.</source>
-        <target>Linia punctată la 45°: o localitate aflată pe ea are aceeași valoare în ambele surse.</target>
+        <target>Linia întreruptă la 45°: o localitate sau un județ de pe ea are aceeași valoare în ambele surse.</target>
       </segment>
     </unit>
     <unit id="templates.correlationPanel.agreement.periods">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="xName" disp="xName"/> is for <ph id="1" equiv="xPeriod" disp="xPeriod"/> and <ph id="2" equiv="yName" disp="yName"/> for <ph id="3" equiv="yPeriod" disp="yPeriod"/>: the two sources are not counts of the same day.</source>
-        <target><ph id="0" equiv="xName"/> este pentru <ph id="1" equiv="xPeriod"/>, iar <ph id="2" equiv="yName"/> pentru <ph id="3" equiv="yPeriod"/>: cele două surse nu numără în aceeași zi.</target>
+        <target>„<ph id="0" equiv="xName"/>” este pentru <ph id="1" equiv="xPeriod"/>, iar „<ph id="2" equiv="yName"/>” pentru <ph id="3" equiv="yPeriod"/>: cele două surse nu au numărat în aceeași zi.</target>
       </segment>
     </unit>
     <unit id="templates.correlationPanel.agreement.same">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Exactly the same value in both sources (on the dashed line): <ph id="0" equiv="same" disp="same"/>. Compared: <ph id="1" equiv="total" disp="total"/>.</source>
-        <target>Exact aceeași valoare în ambele surse (pe linia punctată): <ph id="0" equiv="same"/>. Comparate: <ph id="1" equiv="total"/>.</target>
+        <target>Exact aceeași valoare în ambele surse (pe linia întreruptă): <ph id="0" equiv="same"/>. Comparate în total: <ph id="1" equiv="total"/>.</target>
       </segment>
     </unit>
     <unit id="templates.correlationPanel.agreement.sides">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>Above the line (more in <ph id="0" equiv="yName" disp="yName"/> than in <ph id="1" equiv="xName" disp="xName"/>): <ph id="2" equiv="above" disp="above"/>. Below the line (less in <ph id="3" equiv="yName" disp="yName"/> than in <ph id="4" equiv="xName" disp="xName"/>): <ph id="5" equiv="below" disp="below"/>.</source>
-        <target>Deasupra liniei (mai mult în <ph id="0" equiv="yName"/> decât în <ph id="1" equiv="xName"/>): <ph id="2" equiv="above"/>. Sub linie (mai puțin în <ph id="3" equiv="yName"/> decât în <ph id="4" equiv="xName"/>): <ph id="5" equiv="below"/>.</target>
+        <target>Peste linie (mai mult în <ph id="0" equiv="yName"/> decât în <ph id="1" equiv="xName"/>): <ph id="2" equiv="above"/>. Sub linie (mai puțin în <ph id="0" equiv="yName"/> decât în <ph id="1" equiv="xName"/>): <ph id="5" equiv="below"/>.</target>
       </segment>
     </unit>
     <unit id="templates.correlationPanel.agreement.farAbove">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>Farthest above the line: <ph id="0" equiv="places" disp="places"/>.</source>
-        <target>Cel mai sus față de linie: <ph id="0" equiv="places"/>.</target>
+        <target>Cel mai mult peste linie: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="templates.correlationPanel.agreement.farBelow">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Farthest below the line: <ph id="0" equiv="places" disp="places"/>.</source>
-        <target>Cel mai jos față de linie: <ph id="0" equiv="places"/>.</target>
+        <target>Cel mai mult sub linie: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="templates.theme.people">

@@ -33,7 +33,7 @@
       i18n="Which indicators the Stand-outs tab offers (ADR-0087)@@standouts.panel.offeredHint"
     >
       Sensitive data (elections, census identity, justice), category codes, projections and
-      indicators from the same dataset as a control are not offered.
+      indicators from the same dataset as a factor held equal are not offered.
     </p>
   </fieldset>
 
@@ -118,7 +118,7 @@
 @if (noLinks()) {
   <lx-view-state
     kind="empty"
-    message="The build publishes no size and wealth controls, so no place can be fitted."
+    message="No figures for size and wealth are published, so no place can be compared with what is expected."
     i18n-message="
       Shown in the Stand-outs tab when no links file is published@@standouts.panel.noLinks"
   />
@@ -132,7 +132,7 @@
   @if (!loading()) {
     <lx-view-state
       kind="empty"
-      message="No indicator can be fitted at a level with controls."
+      message="No indicator can be compared this way at a level that has figures for size and wealth."
       i18n-message="
         Shown in the Stand-outs tab when no indicator is offered@@standouts.panel.noIndicator"
     />
@@ -160,7 +160,7 @@
     <span
       class="lx-muted"
       i18n="Before the controls of the fit with their periods@@standouts.panel.controlsUsed"
-      >Controls:</span
+      >Held equal:</span
     >
     @for (c of controls(); track c.id) {
       <span class="control-chip"
@@ -275,7 +275,7 @@
     {{
       listSize // i18n(ph="count")
     }}
-    places, furthest from the fit first.
+    places, furthest from what is expected first.
   </p>
 
   <details class="lx-details all">
@@ -283,7 +283,7 @@
       <lx-icon name="table_rows" [size]="16" /><ng-container
         i18n="
           Opens the table of every fitted place in the Stand-outs tab@@standouts.panel.allSummary"
-        >Every place fitted</ng-container
+        >Every place compared</ng-container
       ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
     </summary>
     <div class="table-head">
@@ -296,7 +296,7 @@
       lxScrollHint
       tabindex="0"
       role="region"
-      aria-label="Every place fitted"
+      aria-label="Every place compared"
       i18n-aria-label="
         Accessible name of the scrolling table of every fitted place@@standouts.panel.allRegion"
     >

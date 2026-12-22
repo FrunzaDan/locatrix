@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Visitors of museums and public collections, by the municipality of the museum, from 2005, with INS's county and national totals.",
-    "ro": "Vizitatorii muzeelor și colecțiilor publice, după localitatea muzeului, din 2005, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte vizite au avut muzeele și colecțiile publice, după localitatea muzeului, din 2005, cu totalurile INS pe județe și pe țară."
   },
   "category": "heritage",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "Visitors of museums and public collections, individually or in a group, whatever the ticket type (full, reduced or free); counted from tickets sold or given away, including the Museum Night (INS).",
-        "ro": "Vizitatori ai muzeelor și colecțiilor publice, individual sau în grup, indiferent de tipul de bilet (întreg, redus sau gratuit); numărați după biletele vândute sau oferite gratuit, inclusiv „Noaptea Muzeelor” (INS)."
+        "ro": "Vizitatorii muzeelor și ai colecțiilor publice, veniți individual sau în grup, cu orice tip de bilet (întreg, redus sau gratuit). Sunt numărați după biletele vândute sau oferite gratuit, inclusiv la „Noaptea Muzeelor” (INS)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -38,11 +38,11 @@
   "notes": [
     {
       "en": "Source: INS TEMPO, matrix ART113A. The matrix lists only localities with a museum or public collection; others have no value.",
-      "ro": "Sursa: INS TEMPO, matricea ART113A. Matricea listează doar localitățile cu muzeu sau colecție publică; celelalte nu au valoare."
+      "ro": "Sursa: INS TEMPO, matricea ART113A. Matricea cuprinde doar localitățile cu muzeu sau colecție publică; celelalte nu au valoare."
     },
     {
       "en": "A count of visits, not of visitors: one person visiting twice is counted twice.",
-      "ro": "Număr de vizite, nu de vizitatori distincți: o persoană care vizitează de două ori este numărată de două ori."
+      "ro": "Se numără vizitele, nu vizitatorii: cine vine de două ori este numărat de două ori."
     }
   ],
   "checks": {

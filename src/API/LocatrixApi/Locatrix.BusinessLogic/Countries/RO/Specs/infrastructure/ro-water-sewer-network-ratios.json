@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Drinking-water and public sewer network lengths per 1,000 inhabitants by domicile, and the sewer network length as a percentage of the water network length, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Lungimile rețelelor de apă potabilă și de canalizare publică la 1.000 de locuitori după domiciliu și lungimea rețelei de canalizare ca procent din lungimea rețelei de apă, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți km de rețea de apă potabilă și de canalizare publică sunt la 1.000 de locuitori după domiciliu și cât reprezintă rețeaua de canalizare față de cea de apă, în procente, pentru fiecare localitate (UAT) din tabelul INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Simple length of the drinking-water distribution network per 1,000 inhabitants by domicile on 1 January. Spread-out places need longer networks for the same service.",
-        "ro": "Lungimea simplă a rețelei de distribuție a apei potabile la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile risipite au nevoie de rețele mai lungi pentru același serviciu."
+        "ro": "Câți km de rețea de distribuție a apei potabile (lungime simplă) sunt la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Localitățile cu case răsfirate au nevoie de rețele mai lungi pentru același serviciu."
       },
       "unit": {
         "en": "km per 1,000 inhabitants",
@@ -57,8 +57,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Lengths in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -69,7 +69,7 @@
       },
       "description": {
         "en": "Simple length of the public sewer network per 1,000 inhabitants by domicile on 1 January. Spread-out places need longer networks for the same service.",
-        "ro": "Lungimea simplă a rețelei publice de canalizare la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile risipite au nevoie de rețele mai lungi pentru același serviciu."
+        "ro": "Câți km de rețea publică de canalizare (lungime simplă) sunt la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Localitățile cu case răsfirate au nevoie de rețele mai lungi pentru același serviciu."
       },
       "unit": {
         "en": "km per 1,000 inhabitants",
@@ -92,8 +92,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Lengths in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -104,7 +104,7 @@
       },
       "description": {
         "en": "Simple length of the public sewer network as a percentage of the simple length of the drinking-water distribution network in the same year. A rough sign of how far sewerage follows the water network; rain-water sewers count too, so values can exceed 100 %. Municipalities INS does not list in the sewer matrix have no value.",
-        "ro": "Lungimea simplă a rețelei publice de canalizare ca procent din lungimea simplă a rețelei de distribuție a apei potabile în același an. Un indiciu aproximativ al măsurii în care canalizarea urmează rețeaua de apă; se numără și canalele pluviale, așa că valorile pot depăși 100 %. Localitățile pe care INS nu le listează în matricea de canalizare nu au valoare."
+        "ro": "Cât reprezintă lungimea simplă a rețelei publice de canalizare față de lungimea simplă a rețelei de apă potabilă, în procente, în același an. Arată aproximativ cât de mult urmează canalizarea rețeaua de apă. Se numără și canalele pentru apa de ploaie, așa că valorile pot depăși 100 %. Localitățile care lipsesc din matricea INS de canalizare nu au valoare."
       },
       "unit": "%",
       "decimals": 1,
@@ -123,8 +123,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both lengths are for the same year Y (from 1990).",
-        "ro": "Ambele lungimi sunt pentru același an A (din 1990)."
+        "en": "Both lengths are for the same year (from 1990).",
+        "ro": "Ambele lungimi sunt din același an (din 1990)."
       }
     }
   ],

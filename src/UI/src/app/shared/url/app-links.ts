@@ -50,6 +50,42 @@ export function indicatorAnchor(indicatorId: string): string {
   return `indicator-${indicatorId}`;
 }
 
+/** The id of an indicator's connected data on its dataset page (`#connected-<id>`, ADR-0100). */
+export function connectedAnchor(indicatorId: string): string {
+  return `connected-${indicatorId}`;
+}
+
+/** A dataset's page at one of its indicators' connected data: its other versions, sources and patterns. */
+export function connectedLink(ref: IndicatorRef): AppLink {
+  return {
+    commands: ['/datasets', ref.datasetId],
+    fragment: connectedAnchor(ref.indicatorId),
+  };
+}
+
+/** Analytics → Correlation of two indicators; `level` and the periods when they are known. */
+export function correlationLink(
+  x: IndicatorRef,
+  y: IndicatorRef,
+  view: {
+    readonly level?: string | null;
+    readonly xPeriod?: string | null;
+    readonly yPeriod?: string | null;
+  } = {},
+): AppLink {
+  return {
+    commands: ['/analytics'],
+    queryParams: params({
+      tab: 'correlation',
+      x: indicatorKey(x),
+      xperiod: view.xPeriod,
+      y: indicatorKey(y),
+      yperiod: view.yPeriod,
+      level: view.level,
+    }),
+  };
+}
+
 /** A dataset's page, optionally scrolled to one of its indicators. */
 export function datasetLink(datasetId: string, indicatorId?: string | null): AppLink {
   return indicatorId

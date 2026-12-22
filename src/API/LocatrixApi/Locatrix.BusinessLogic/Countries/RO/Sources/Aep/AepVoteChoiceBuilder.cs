@@ -121,7 +121,7 @@ public sealed class AepVoteChoiceBuilder(string type) : IDatasetBuilder, IDeclar
                 ? "A candidate has a line of his or her own with at least 1 % of the valid votes in AEP's file (stations abroad included where the file has them) of at least one round shown here; the others are added up as \"other candidates\"."
                 : "A party, alliance or minority organisation has a line of its own with at least 1 % of the valid votes in AEP's file (stations abroad included where the file has them) of at least one election shown here; the rest are added up as \"other parties\". An alliance is a competitor of its own, never merged with or split between its members. Independent candidates are added up in one line and not named; a party whose registered name contains a person's name is shown by its abbreviation.",
             "A competitor that was not on a place's ballot in a year has no value there; 0 means it was on the ballot and got no votes.",
-            "Civic data: shown in full, in neutral colours, never ranked or called better or worse (ADR-0048).",
+            "Civic data: shown in full, in neutral colours, never ranked or called better or worse.",
         };
         foreach (var file in _files)
         {

@@ -198,9 +198,9 @@ describe('FindPageComponent', () => {
     expect(text()).toContain('Add a condition');
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.examples a')];
     expect(links.map((a) => a.textContent?.trim())).toEqual([
-      'population in the highest tenth',
+      'population among the highest 10% of values',
       'income above the value of Testland',
-      'population in the highest tenth and income in the highest tenth',
+      'population among the highest 10% of values and income among the highest 10% of values',
     ]);
     expect(links[0].getAttribute('href')).toBe(
       '/find?level=lau&c=xx-population.population:top-tenth',
@@ -252,8 +252,8 @@ describe('FindPageComponent', () => {
   it('says the worst tenth only where a direction is cited', async () => {
     // Lower is better (cited): the highest tenth is the worst; ⌈4/10⌉ = 1 place, Cedar (9).
     const { el, text } = await render({ level: 'lau', c: 'xx-jobs.rate:top-tenth' });
-    expect(text()).toContain('Jobless rate in the worst tenth (highest values)');
-    expect(text()).toContain('the highest tenth of 4 values starts at 9.0 %');
+    expect(text()).toContain('Jobless rate among the worst 10% (highest values)');
+    expect(text()).toContain('the highest 10% of 4 values start at 9.0 %');
     expect(el.querySelector('.count')?.textContent?.trim()).toBe(
       '1 of 4 municipalities meets every condition',
     );

@@ -7,8 +7,8 @@
     "ro": "Temperatura medie anuală a aerului, proiecție (RO-ADAPT)"
   },
   "description": {
-    "en": "Mean annual air temperature projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with the spread of the models.",
-    "ro": "Temperatura medie anuală a aerului proiectată de modelele climatice regionale RO-ADAPT în scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, cu dispersia modelelor."
+    "en": "Mean annual air temperature projected by RO-ADAPT's regional climate models under the scenarios RCP4.5 and RCP8.5: 30-year averages per municipality, county and development region, with a range that shows how far the models differ.",
+    "ro": "Cât este temperatura medie a aerului într-un an. Estimări ale modelelor climatice regionale RO-ADAPT pentru scenariile RCP4.5 și RCP8.5: medii pe 30 de ani pe localitate, județ și regiune de dezvoltare, împreună cu intervalul care arată cât diferă modelele între ele."
   },
   "category": "climate",
   "tags": [

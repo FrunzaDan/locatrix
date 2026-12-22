@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Where this place lies</source>
-        <target>Unde se află acest loc</target>
+        <target>Din ce face parte</target>
       </segment>
     </unit>
     <unit id="placeUx.row.godsEye">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Show <ph id="0" equiv="indicator" disp="name"/> in God’s Eye</source>
-        <target>Arată <ph id="0" equiv="indicator"/> în God’s Eye</target>
+        <target>Arătați <ph id="0" equiv="indicator"/> în God’s Eye</target>
       </segment>
     </unit>
     <unit id="placeUx.row.compare">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Compare <ph id="0" equiv="indicator" disp="name"/></source>
-        <target>Compară <ph id="0" equiv="indicator"/></target>
+        <target>Comparați: <ph id="0" equiv="indicator"/></target>
       </segment>
     </unit>
   </file>

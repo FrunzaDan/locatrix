@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {Each variable is split into thirds over the 1 place that has both values.} other {Each variable is split into thirds over the <ph id="0" equiv="INTERPOLATION"/> places that have both values.}}</source>
-        <target>{VAR_PLURAL, plural, =1 {Fiecare variabilă este împărțită în treimi pe baza singurului loc care are ambele valori.} few {Fiecare variabilă este împărțită în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> locuri care au ambele valori.} other {Fiecare variabilă este împărțită în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> de locuri care au ambele valori.}}</target>
+        <target>{VAR_PLURAL, plural, =1 {Fiecare indicator este împărțit în treimi pe baza singurului loc care are ambele valori.} few {Fiecare indicator este împărțit în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> locuri care au ambele valori.} other {Fiecare indicator este împărțit în treimi pe baza celor <ph id="0" equiv="INTERPOLATION"/> de locuri care au ambele valori.}}</target>
       </segment>
     </unit>
     <unit id="maps.bivariateLegend.low">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source> Tab to the map first; these keys work while it has focus. </source>
-        <target>Mai întâi ajungeți la hartă cu tasta Tab; aceste taste funcționează cât timp harta are focusul.</target>
+        <target>Mai întâi ajungeți la hartă cu tasta Tab; tastele de mai jos funcționează cât timp harta este selectată.</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.noPlaceAtCentre">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source>No place at the centre of the map.</source>
-        <target>Niciun loc în centrul hărții.</target>
+        <target>Nu este nimic de selectat în centrul hărții.</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.zoomIn">
@@ -179,7 +179,7 @@
       </notes>
       <segment>
         <source>Drag to rotate map, click to reset north</source>
-        <target>Trageți pentru a roti harta, faceți clic pentru a o readuce cu nordul în sus</target>
+        <target>Trageți pentru a roti harta, apăsați pentru a o readuce cu nordul în sus</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.toggleAttribution">
@@ -206,7 +206,7 @@
       </notes>
       <segment>
         <source>Use Ctrl + scroll to zoom the map</source>
-        <target>Folosiți Ctrl + derulare pentru a mări harta</target>
+        <target>Țineți apăsat Ctrl și derulați pentru a mări harta</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.cooperativeMac">
@@ -215,7 +215,7 @@
       </notes>
       <segment>
         <source>Use ⌘ + scroll to zoom the map</source>
-        <target>Folosiți ⌘ + derulare pentru a mări harta</target>
+        <target>Țineți apăsat ⌘ și derulați pentru a mări harta</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.cooperativeMobile">
@@ -224,7 +224,7 @@
       </notes>
       <segment>
         <source>Use two fingers to move the map</source>
-        <target>Folosiți două degete pentru a muta harta</target>
+        <target>Mutați harta cu două degete</target>
       </segment>
     </unit>
     <unit id="maps.choroplethMap.defaultName">
@@ -350,7 +350,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="all" disp="all"/> <ph id="2" equiv="noun" disp="noun"/></source>
-        <target><ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/></target>
+        <target><ph id="2" equiv="noun"/>: <ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/></target>
       </segment>
     </unit>
     <unit id="maps.featureTable.noMatch">
@@ -576,7 +576,7 @@
       </notes>
       <segment>
         <source>Select the place or point at the centre of the map</source>
-        <target>Selectați locul sau punctul din centrul hărții</target>
+        <target>Selectați localitatea, județul sau punctul din centrul hărții</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.selectSentence">
@@ -585,7 +585,7 @@
       </notes>
       <segment>
         <source>Enter selects the place at the centre of the map</source>
-        <target>Enter selectează locul din centrul hărții</target>
+        <target>Enter selectează ce se află în centrul hărții</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.selectHint">
@@ -603,7 +603,7 @@
       </notes>
       <segment>
         <source>Go to the next place in rank order</source>
-        <target>Treceți la locul următor în ordinea clasamentului</target>
+        <target>Treceți la poziția următoare din clasament</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.nextSentence">
@@ -612,7 +612,7 @@
       </notes>
       <segment>
         <source>N goes to the next place in rank order</source>
-        <target>N trece la locul următor în ordinea clasamentului</target>
+        <target>N trece la poziția următoare din clasament</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.nextHint">
@@ -621,7 +621,7 @@
       </notes>
       <segment>
         <source>next place</source>
-        <target>locul următor</target>
+        <target>poziția următoare</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.previousDoes">
@@ -630,7 +630,7 @@
       </notes>
       <segment>
         <source>Go to the previous place in rank order</source>
-        <target>Treceți la locul anterior în ordinea clasamentului</target>
+        <target>Reveniți la poziția anterioară din clasament</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.previousSentence">
@@ -639,7 +639,7 @@
       </notes>
       <segment>
         <source>P goes to the previous place</source>
-        <target>P trece la locul anterior</target>
+        <target>P revine la poziția anterioară</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.previousHint">
@@ -648,7 +648,7 @@
       </notes>
       <segment>
         <source>previous place</source>
-        <target>locul anterior</target>
+        <target>poziția anterioară</target>
       </segment>
     </unit>
     <unit id="maps.mapKeys.closeDoes">

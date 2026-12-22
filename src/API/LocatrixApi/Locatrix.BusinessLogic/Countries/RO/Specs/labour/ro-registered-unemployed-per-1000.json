@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "People registered as unemployed with the employment agencies at the end of each month (ANOFM) per 1,000 residents, for every county and the country. Computed by Clar from ANOFM's monthly reports and Eurostat's resident population.",
-    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul fiecărei luni (ANOFM) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANOFM și populația rezidentă Eurostat."
+    "ro": "Câte persoane sunt înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul fiecărei luni (ANOFM), la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANOFM și populația rezidentă Eurostat."
   },
   "category": "labour",
   "tags": [
@@ -21,16 +21,16 @@
   "temporalResolution": "monthly",
   "updateFrequency": {
     "en": "Monthly (follows its inputs)",
-    "ro": "Lunar (urmează seriile de intrare)"
+    "ro": "Lunar (odată cu datele din care se calculează)"
   },
   "notes": [
     {
-      "en": "The denominator is all residents, children and pensioners included, not the active population: this is not ANOFM's registered unemployment rate (ro-registered-unemployment), which divides by the active civilian population. It shows how many residents are on the registers, comparable between counties of different size.",
-      "ro": "Numitorul este toată populația rezidentă, cu copii și pensionari, nu populația activă: aceasta nu este rata șomajului înregistrat ANOFM (ro-registered-unemployment), care împarte la populația activă civilă. Arată câți rezidenți sunt în evidențe, comparabil între județe de mărimi diferite."
+      "en": "The number is divided by all residents, children and pensioners included, not by the active population: this is not ANOFM's registered unemployment rate (ro-registered-unemployment), which divides by the active civilian population. It shows how many residents are on the registers, comparable between counties of different size.",
+      "ro": "Numărul șomerilor este împărțit la toți rezidenții, inclusiv copiii și pensionarii, nu la populația activă. De aceea nu este rata șomajului înregistrat calculată de ANOFM (ro-registered-unemployment), care împarte la populația activă civilă. Valoarea arată câți rezidenți sunt în evidențele agențiilor și se poate compara între județe de mărimi diferite."
     },
     {
-      "en": "Population is a 1 January figure, so the twelve months of a year share one denominator; a month of a year whose population is not published yet has no value, never an estimate.",
-      "ro": "Populația este o cifră de la 1 ianuarie, deci cele douăsprezece luni ale unui an au același numitor; o lună dintr-un an a cărui populație nu este încă publicată nu are valoare, niciodată o estimare."
+      "en": "Population is a 1 January figure, so the twelve months of a year are divided by the same number; a month of a year whose population is not published yet has no value, never an estimate.",
+      "ro": "Populația este cea de la 1 ianuarie, așa că toate cele douăsprezece luni ale unui an se împart la aceeași cifră. Lunile unui an pentru care populația nu este încă publicată nu au valoare; nu punem niciodată o estimare."
     }
   ],
   "ratios": [
@@ -41,8 +41,8 @@
         "ro": "Șomeri înregistrați la 1.000 de rezidenți"
       },
       "description": {
-        "en": "Registered unemployed at the end of the month (ANOFM) per 1,000 residents. Lower is better. The denominator is all residents, so this is not the unemployment rate.",
-        "ro": "Șomerii înregistrați la sfârșitul lunii (ANOFM) la 1.000 de rezidenți. Mai puțin este mai bine. Numitorul este toată populația rezidentă, deci aceasta nu este rata șomajului."
+        "en": "Registered unemployed at the end of the month (ANOFM) per 1,000 residents. Lower is better. The number is divided by all residents, so this is not the unemployment rate.",
+        "ro": "Câți șomeri înregistrați erau la sfârșitul lunii (ANOFM), la 1.000 de rezidenți. Mai puțin este mai bine. Se împarte la toți rezidenții, deci nu este rata șomajului."
       },
       "unit": {
         "en": "per 1,000 residents",
@@ -65,8 +65,8 @@
       "scale": 1000,
       "period": "year-of-month",
       "periodRule": {
-        "en": "The month M of year Y is divided by the resident population on 1 January of Y (Eurostat); months of years whose population is not published yet get no value.",
-        "ro": "Luna L a anului A este împărțită la populația rezidentă de la 1 ianuarie a anului A (Eurostat); lunile anilor a căror populație nu este încă publicată nu primesc valoare."
+        "en": "Each month is divided by the resident population on 1 January of the same year (Eurostat); months of years whose population is not published yet get no value.",
+        "ro": "Fiecare lună este împărțită la populația rezidentă de la 1 ianuarie a aceluiași an (Eurostat). Lunile anilor pentru care populația nu este încă publicată nu au valoare."
       }
     }
   ],

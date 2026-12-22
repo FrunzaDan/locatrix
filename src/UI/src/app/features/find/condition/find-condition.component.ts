@@ -75,7 +75,7 @@ export class FindConditionComponent {
   });
   protected readonly numberLabel = $localize`:Label of the number field of a condition (above or below this number)@@placeFinder.condition.number:Number`;
   protected readonly indicatorLabel = $localize`:Label of the indicator picker of a condition@@placeFinder.condition.indicator:Indicator`;
-  protected readonly testLabel = $localize`:Label of the test menu of a condition (above, below, in the highest tenth…)@@placeFinder.condition.test:Test`;
+  protected readonly testLabel = $localize`:Label of the test menu of a condition (above, below, among the highest 10% of values…)@@placeFinder.condition.test:Test`;
 
   private format(value: number): string {
     const indicator = this.option()?.indicator;
@@ -134,8 +134,8 @@ export class FindConditionComponent {
         const shown = this.format(cut);
         parts.push(
           op === 'top-tenth'
-            ? $localize`:Under a condition, where the highest tenth of the places' values starts; count is how many places have a value@@placeFinder.condition.topCut:the highest tenth of ${count}:count: values starts at ${shown}:value:`
-            : $localize`:Under a condition, where the lowest tenth of the places' values ends; count is how many places have a value@@placeFinder.condition.bottomCut:the lowest tenth of ${count}:count: values ends at ${shown}:value:`,
+            ? $localize`:Under a condition, where the highest tenth of the places' values starts; count is how many places have a value@@placeFinder.condition.topCut:the highest 10% of ${count}:count: values start at ${shown}:value:`
+            : $localize`:Under a condition, where the lowest tenth of the places' values ends; count is how many places have a value@@placeFinder.condition.bottomCut:the lowest 10% of ${count}:count: values end at ${shown}:value:`,
         );
       }
     }

@@ -29,7 +29,7 @@ public static class RomaniaCatalogContent
                 romanian: ("{n} județ", "{n} județe", "{n} de județe"))),
             new GeoLevelInfo(GeoLevels.Lau, "Municipality (UAT)", boundaries.ContainsKey(GeoLevels.Lau), "Municipalities", Counts(
                 english: ("{n} municipality", "{n} municipalities"),
-                romanian: ("{n} localitate", "{n} localități", "{n} de localități"))),
+                romanian: ("{n} UAT", "{n} UAT-uri", "{n} de UAT-uri"))),
         ];
     }
 

@@ -7,8 +7,8 @@
     "ro": "Valoarea adăugată brută pe sectoare, regiuni și județe"
   },
   "description": {
-    "en": "Gross value added at basic prices by NACE Rev. 2 sector, current prices, in million EUR and million lei, by development region (NUTS 2) and county (NUTS 3), from Eurostat regional accounts (ESA 2010).",
-    "ro": "Valoarea adăugată brută în prețuri de bază pe sectoare CAEN Rev. 2, prețuri curente, în milioane EUR și milioane lei, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din conturile regionale Eurostat (SEC 2010)."
+    "en": "What each sector adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). By NACE Rev. 2 sector, in million EUR and million lei at current prices, by development region (NUTS 2) and county (NUTS 3), from Eurostat regional accounts (ESA 2010).",
+    "ro": "Cât adaugă fiecare ramură la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). Pe sectoare CAEN Rev. 2, în milioane EUR și milioane lei, la prețurile din fiecare an, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din conturile regionale Eurostat (SEC 2010)."
   },
   "category": "economy",
   "tags": [
@@ -37,8 +37,8 @@
         "ro": "Valoarea adăugată brută: toate activitățile (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 TOTAL: all activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 TOTAL: toate activitățile."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 TOTAL): all activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 TOTAL): toate activitățile."
       },
       "unit": {
         "en": "million EUR",
@@ -58,8 +58,8 @@
         "ro": "Valoarea adăugată brută: agricultură, silvicultură și pescuit (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 A: agriculture, forestry and fishing.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 A): agriculture, forestry and fishing.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 A): agricultură, silvicultură și pescuit."
       },
       "unit": {
         "en": "million EUR",
@@ -79,8 +79,8 @@
         "ro": "Valoarea adăugată brută: industrie (fără construcții) (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 B-E: industry (except construction).",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 B-E: industrie (fără construcții)."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 B-E): industry (except construction).",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 B-E): industrie (fără construcții)."
       },
       "unit": {
         "en": "million EUR",
@@ -100,8 +100,8 @@
         "ro": "Valoarea adăugată brută: industrie prelucrătoare (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 C: manufacturing.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 C: industrie prelucrătoare."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 C): manufacturing.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 C): industrie prelucrătoare."
       },
       "unit": {
         "en": "million EUR",
@@ -121,8 +121,8 @@
         "ro": "Valoarea adăugată brută: construcții (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 F: construction.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 F: construcții."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 F): construction.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 F): construcții."
       },
       "unit": {
         "en": "million EUR",
@@ -142,8 +142,8 @@
         "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante, informații și comunicații (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 G-J): trade, transport, accommodation and food, information and communication.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 G-J): comerț, transport, hoteluri și restaurante, informații și comunicații."
       },
       "unit": {
         "en": "million EUR",
@@ -163,8 +163,8 @@
         "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 G-I): trade, transport, accommodation and food services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 G-I): comerț, transport, hoteluri și restaurante."
       },
       "unit": {
         "en": "million EUR",
@@ -184,8 +184,8 @@
         "ro": "Valoarea adăugată brută: informații și comunicații (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 J: information and communication.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 J: informații și comunicații."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 J): information and communication.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 J): informații și comunicații."
       },
       "unit": {
         "en": "million EUR",
@@ -205,8 +205,8 @@
         "ro": "Valoarea adăugată brută: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 K-N): finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 K-N): activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
       },
       "unit": {
         "en": "million EUR",
@@ -226,8 +226,8 @@
         "ro": "Valoarea adăugată brută: activități financiare și de asigurări (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 K: financial and insurance activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 K: activități financiare și de asigurări."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 K): financial and insurance activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 K): activități financiare și de asigurări."
       },
       "unit": {
         "en": "million EUR",
@@ -247,8 +247,8 @@
         "ro": "Valoarea adăugată brută: tranzacții imobiliare (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 L: real estate activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 L: tranzacții imobiliare."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 L): real estate activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 L): tranzacții imobiliare."
       },
       "unit": {
         "en": "million EUR",
@@ -268,8 +268,8 @@
         "ro": "Valoarea adăugată brută: activități profesionale, științifice, tehnice, administrative și servicii suport (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 M_N): professional, scientific, technical, administrative and support services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 M_N): activități profesionale, științifice, tehnice, administrative și servicii suport."
       },
       "unit": {
         "en": "million EUR",
@@ -289,8 +289,8 @@
         "ro": "Valoarea adăugată brută: administrație publică, apărare, învățământ, sănătate, artă și alte servicii (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 O-U): public administration, defence, education, health, arts and other services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 O-U): administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
       },
       "unit": {
         "en": "million EUR",
@@ -310,8 +310,8 @@
         "ro": "Valoarea adăugată brută: administrație publică și apărare, învățământ, sănătate și asistență socială (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 O-Q): public administration, defence, education, health and social work.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 O-Q): administrație publică și apărare, învățământ, sănătate și asistență socială."
       },
       "unit": {
         "en": "million EUR",
@@ -331,8 +331,8 @@
         "ro": "Valoarea adăugată brută: artă, spectacole, recreere și alte servicii (EUR)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million EUR; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane EUR; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million EUR, at current prices. Activity (NACE Rev. 2 R-U): arts, entertainment, recreation and other services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane EUR, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 R-U): artă, spectacole, recreere și alte servicii."
       },
       "unit": {
         "en": "million EUR",
@@ -352,8 +352,8 @@
         "ro": "Valoarea adăugată brută: toate activitățile (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 TOTAL: all activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 TOTAL: toate activitățile."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 TOTAL): all activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 TOTAL): toate activitățile."
       },
       "unit": {
         "en": "million lei",
@@ -373,8 +373,8 @@
         "ro": "Valoarea adăugată brută: agricultură, silvicultură și pescuit (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 A: agriculture, forestry and fishing.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 A: agricultură, silvicultură și pescuit."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 A): agriculture, forestry and fishing.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 A): agricultură, silvicultură și pescuit."
       },
       "unit": {
         "en": "million lei",
@@ -394,8 +394,8 @@
         "ro": "Valoarea adăugată brută: industrie (fără construcții) (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 B-E: industry (except construction).",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 B-E: industrie (fără construcții)."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 B-E): industry (except construction).",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 B-E): industrie (fără construcții)."
       },
       "unit": {
         "en": "million lei",
@@ -415,8 +415,8 @@
         "ro": "Valoarea adăugată brută: industrie prelucrătoare (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 C: manufacturing.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 C: industrie prelucrătoare."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 C): manufacturing.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 C): industrie prelucrătoare."
       },
       "unit": {
         "en": "million lei",
@@ -436,8 +436,8 @@
         "ro": "Valoarea adăugată brută: construcții (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 F: construction.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 F: construcții."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 F): construction.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 F): construcții."
       },
       "unit": {
         "en": "million lei",
@@ -457,8 +457,8 @@
         "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante, informații și comunicații (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 G-J: trade, transport, accommodation and food, information and communication.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 G-J: comerț, transport, hoteluri și restaurante, informații și comunicații."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 G-J): trade, transport, accommodation and food, information and communication.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 G-J): comerț, transport, hoteluri și restaurante, informații și comunicații."
       },
       "unit": {
         "en": "million lei",
@@ -478,8 +478,8 @@
         "ro": "Valoarea adăugată brută: comerț, transport, hoteluri și restaurante (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 G-I: trade, transport, accommodation and food services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 G-I: comerț, transport, hoteluri și restaurante."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 G-I): trade, transport, accommodation and food services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 G-I): comerț, transport, hoteluri și restaurante."
       },
       "unit": {
         "en": "million lei",
@@ -499,8 +499,8 @@
         "ro": "Valoarea adăugată brută: informații și comunicații (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 J: information and communication.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 J: informații și comunicații."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 J): information and communication.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 J): informații și comunicații."
       },
       "unit": {
         "en": "million lei",
@@ -520,8 +520,8 @@
         "ro": "Valoarea adăugată brută: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 K-N: finance, insurance, real estate, professional, scientific, technical and support services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 K-N: activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 K-N): finance, insurance, real estate, professional, scientific, technical and support services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 K-N): activități financiare, de asigurări, imobiliare, profesionale, științifice, tehnice și servicii suport."
       },
       "unit": {
         "en": "million lei",
@@ -541,8 +541,8 @@
         "ro": "Valoarea adăugată brută: activități financiare și de asigurări (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 K: financial and insurance activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 K: activități financiare și de asigurări."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 K): financial and insurance activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 K): activități financiare și de asigurări."
       },
       "unit": {
         "en": "million lei",
@@ -562,8 +562,8 @@
         "ro": "Valoarea adăugată brută: tranzacții imobiliare (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 L: real estate activities.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 L: tranzacții imobiliare."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 L): real estate activities.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 L): tranzacții imobiliare."
       },
       "unit": {
         "en": "million lei",
@@ -583,8 +583,8 @@
         "ro": "Valoarea adăugată brută: activități profesionale, științifice, tehnice, administrative și servicii suport (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 M_N: professional, scientific, technical, administrative and support services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 M_N: activități profesionale, științifice, tehnice, administrative și servicii suport."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 M_N): professional, scientific, technical, administrative and support services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 M_N): activități profesionale, științifice, tehnice, administrative și servicii suport."
       },
       "unit": {
         "en": "million lei",
@@ -604,8 +604,8 @@
         "ro": "Valoarea adăugată brută: administrație publică, apărare, învățământ, sănătate, artă și alte servicii (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 O-U: public administration, defence, education, health, arts and other services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 O-U: administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 O-U): public administration, defence, education, health, arts and other services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 O-U): administrație publică, apărare, învățământ, sănătate, artă și alte servicii."
       },
       "unit": {
         "en": "million lei",
@@ -625,8 +625,8 @@
         "ro": "Valoarea adăugată brută: administrație publică și apărare, învățământ, sănătate și asistență socială (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 O-Q: public administration, defence, education, health and social work.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 O-Q: administrație publică și apărare, învățământ, sănătate și asistență socială."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 O-Q): public administration, defence, education, health and social work.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 O-Q): administrație publică și apărare, învățământ, sănătate și asistență socială."
       },
       "unit": {
         "en": "million lei",
@@ -646,8 +646,8 @@
         "ro": "Valoarea adăugată brută: artă, spectacole, recreere și alte servicii (lei)"
       },
       "description": {
-        "en": "Gross value added at basic prices, current prices, million lei; NACE Rev. 2 R-U: arts, entertainment, recreation and other services.",
-        "ro": "Valoarea adăugată brută în prețuri de bază, prețuri curente, milioane lei; CAEN Rev. 2 R-U: artă, spectacole, recreere și alte servicii."
+        "en": "What the activity adds to the economy: the value it produces minus the goods and services it uses up (gross value added at basic prices). In million lei, at current prices. Activity (NACE Rev. 2 R-U): arts, entertainment, recreation and other services.",
+        "ro": "Cât adaugă activitatea la economie: valoarea produsă minus bunurile și serviciile consumate pentru a o produce (valoarea adăugată brută, în prețuri de bază). În milioane lei, la prețurile din anul respectiv. Ramura (CAEN Rev. 2 R-U): artă, spectacole, recreere și alte servicii."
       },
       "unit": {
         "en": "million lei",

@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/>, by <ph id="3" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/>, pe <ph id="3" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/>, pe <ph id="3" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlationTitle">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/>, by <ph id="2" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/>, pe <ph id="2" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/>, pe <ph id="2" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlation3dTitleShared">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> and <ph id="2" equiv="z" disp="z"/> (<ph id="3" equiv="period" disp="shared"/>), by <ph id="4" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/> (<ph id="3" equiv="period"/>), pe <ph id="4" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> și <ph id="2" equiv="z"/> (<ph id="3" equiv="period"/>), pe <ph id="4" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.correlationTitleShared">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> against <ph id="1" equiv="y" disp="y"/> (<ph id="2" equiv="period" disp="shared"/>), by <ph id="3" equiv="level" disp="noun"/></source>
-        <target><ph id="0" equiv="x"/> în raport cu <ph id="1" equiv="y"/> (<ph id="2" equiv="period"/>), pe <ph id="3" equiv="level"/></target>
+        <target><ph id="0" equiv="x"/> față de <ph id="1" equiv="y"/> (<ph id="2" equiv="period"/>), pe <ph id="3" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="exports.image.reduced">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>This image was reduced to <ph id="0" equiv="percent" disp="percent"/> % of its full size so that it is at most <ph id="1" equiv="max" disp="max"/> pixels high; nothing was cut.</source>
-        <target>Această imagine a fost redusă la <ph id="0" equiv="percent"/> % din dimensiunea ei completă, ca să aibă cel mult <ph id="1" equiv="max"/> de pixeli în înălțime; nu s-a tăiat nimic.</target>
+        <target>Imaginea a fost micșorată la <ph id="0" equiv="percent"/> % din dimensiunea completă, ca să aibă cel mult <ph id="1" equiv="max"/> de pixeli înălțime; nu s-a tăiat nimic.</target>
       </segment>
     </unit>
     <unit id="exports.image.label">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Download image</source>
-        <target>Descarcă imaginea</target>
+        <target>Descărcați imaginea</target>
       </segment>
     </unit>
     <unit id="exports.image.tooltip">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Download image</source>
-        <target>Descarcă imaginea</target>
+        <target>Descărcați imaginea</target>
       </segment>
     </unit>
     <unit id="exports.image.button">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Download image</source>
-        <target>Descarcă imaginea</target>
+        <target>Descărcați imaginea</target>
       </segment>
     </unit>
     <unit id="exports.image.done">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>The browser did not allow the image of the map to be saved, because a map layer does not permit it (CORS). Download the table instead.</source>
-        <target>Browserul nu a permis salvarea imaginii hărții, deoarece un strat al hărții nu o permite (CORS). Descărcați în schimb tabelul.</target>
+        <target>Browserul nu a permis salvarea hărții ca imagine, pentru că unul dintre straturi nu o permite (CORS). Puteți descărca în schimb tabelul.</target>
       </segment>
     </unit>
     <unit id="exports.image.failed">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>The image could not be made.</source>
-        <target>Imaginea nu a putut fi realizată.</target>
+        <target>Imaginea nu a putut fi creată.</target>
       </segment>
     </unit>
     <unit id="exports.image.cardFormula">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/>: computed by <ph id="1" equiv="app" disp="app"/> from smaller areas</source>
-        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> din suma unităților mai mici</target>
+        <target><ph id="0" equiv="indicator"/>: calculat de <ph id="1" equiv="app"/> prin adunarea valorilor unităților mai mici</target>
       </segment>
     </unit>
     <unit id="exports.image.cardTitle">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>Computed from published values; the source does not publish these values.</source>
-        <target>Valori calculate pornind de la valori publicate; sursa nu publică aceste valori.</target>
+        <target>Valori calculate din cele publicate; sursa nu publică aceste valori.</target>
       </segment>
     </unit>
     <unit id="exports.image.sources">

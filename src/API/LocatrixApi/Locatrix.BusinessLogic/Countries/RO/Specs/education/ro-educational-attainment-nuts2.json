@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Share of the population in private households by highest level of education completed (ISCED 2011), by age group and sex, by development region (NUTS 2), from the EU labour force survey (Eurostat).",
-    "ro": "Ponderea populației din gospodăriile private după cel mai înalt nivel de educație absolvit (ISCED 2011), pe grupe de vârstă și sexe, pe regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
+    "ro": "Cum se împarte populația din gospodăriile private după cel mai înalt nivel de educație absolvit (ISCED 2011), în procente, pe grupe de vârstă, sexe și regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
   },
   "category": "education",
   "tags": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -58,7 +58,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -78,7 +78,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -98,7 +98,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -118,7 +118,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -138,7 +138,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -158,7 +158,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -178,7 +178,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -198,7 +198,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -218,7 +218,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -238,7 +238,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -258,7 +258,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is at most lower secondary education (ISCED 0–2).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel mult învățământ gimnazial (ISCED 0–2)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au absolvit cel mult gimnaziul (ISCED 0–2)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -278,7 +278,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -298,7 +298,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -318,7 +318,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -338,7 +338,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -358,7 +358,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -378,7 +378,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -398,7 +398,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -418,7 +418,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -438,7 +438,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -458,7 +458,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -478,7 +478,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -498,7 +498,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is at least upper secondary education (ISCED 3–8).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este cel puțin învățământ liceal (ISCED 3–8)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au absolvit cel puțin învățământul liceal (ISCED 3–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -518,7 +518,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -537,7 +537,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -556,7 +556,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -575,7 +575,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -594,7 +594,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -613,7 +613,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -632,7 +632,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -651,7 +651,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -670,7 +670,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -689,7 +689,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -708,7 +708,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -727,7 +727,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is upper secondary or post-secondary non-tertiary education (ISCED 3–4).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal (ISCED 3–4)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal (ISCED 3–4)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -746,7 +746,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -765,7 +765,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -784,7 +784,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -803,7 +803,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -822,7 +822,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -841,7 +841,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -860,7 +860,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -879,7 +879,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -898,7 +898,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -917,7 +917,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -936,7 +936,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -955,7 +955,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is general upper secondary or post-secondary education (ISCED 34, 44).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal general (ISCED 34, 44)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal general (ISCED 34, 44)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -974,7 +974,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -993,7 +993,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1012,7 +1012,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1031,7 +1031,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1050,7 +1050,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1069,7 +1069,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1088,7 +1088,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1107,7 +1107,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1126,7 +1126,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1145,7 +1145,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1164,7 +1164,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1183,7 +1183,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is vocational upper secondary or post-secondary education (ISCED 35, 45).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ liceal sau postliceal profesional (ISCED 35, 45)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au drept cel mai înalt nivel absolvit învățământul liceal sau postliceal profesional (ISCED 35, 45)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1202,7 +1202,7 @@
       },
       "description": {
         "en": "Share of people aged 25–64 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea persoanelor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din persoanele de 25–64 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1222,7 +1222,7 @@
       },
       "description": {
         "en": "Share of men aged 25–64 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea bărbaților de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din bărbații de 25–64 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1242,7 +1242,7 @@
       },
       "description": {
         "en": "Share of women aged 25–64 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea femeilor de 25–64 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din femeile de 25–64 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1262,7 +1262,7 @@
       },
       "description": {
         "en": "Share of people aged 25–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea persoanelor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din persoanele de 25–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1295,7 +1295,7 @@
       },
       "description": {
         "en": "Share of men aged 25–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea bărbaților de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din bărbații de 25–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1315,7 +1315,7 @@
       },
       "description": {
         "en": "Share of women aged 25–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea femeilor de 25–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din femeile de 25–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1335,7 +1335,7 @@
       },
       "description": {
         "en": "Share of people aged 30–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea persoanelor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din persoanele de 30–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1355,7 +1355,7 @@
       },
       "description": {
         "en": "Share of men aged 30–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea bărbaților de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din bărbații de 30–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1375,7 +1375,7 @@
       },
       "description": {
         "en": "Share of women aged 30–34 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea femeilor de 30–34 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din femeile de 30–34 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1395,7 +1395,7 @@
       },
       "description": {
         "en": "Share of people aged 20–24 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea persoanelor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din persoanele de 20–24 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1415,7 +1415,7 @@
       },
       "description": {
         "en": "Share of men aged 20–24 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea bărbaților de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din bărbații de 20–24 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1435,7 +1435,7 @@
       },
       "description": {
         "en": "Share of women aged 20–24 years in private households whose highest completed level is tertiary education (ISCED 5–8).",
-        "ro": "Ponderea femeilor de 20–24 de ani din gospodăriile private al căror cel mai înalt nivel absolvit este învățământ terțiar (ISCED 5–8)."
+        "ro": "Cât la sută din femeile de 20–24 de ani din gospodăriile private au absolvit învățământul terțiar, adică superior (ISCED 5–8)."
       },
       "unit": "%",
       "aggregation": "none",

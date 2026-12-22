@@ -11,11 +11,11 @@
   },
   "title": {
     "en": "City public transport per municipality (GTFS timetables)",
-    "ro": "Transport public urban pe unitate administrativ-teritorială (mersuri GTFS)"
+    "ro": "Transport public urban, pe localități (UAT) (orare GTFS)"
   },
   "description": {
     "en": "Public transport stops, routes and departures on an average weekday (the mean over the Monday–Friday dates of each feed's calendar, with the dates the feed adds or removes) per municipality (UAT), counted by Clar from the static GTFS timetables of TPBI (Bucharest–Ilfov) and of the cities whose operators, hosts or communities publish a feed (external.gtfs.ro, gtfs.opendev.ro and the operators' own sites). Only the places a feed serves have values.",
-    "ro": "Stațiile, traseele și plecările din transportul public într-o zi lucrătoare medie (media pe zilele de luni–vineri din calendarul fiecărui flux, cu datele pe care fluxul le adaugă sau le scoate), pe unitate administrativ-teritorială (UAT), numărate de Clar din mersurile GTFS statice ale TPBI (București–Ilfov) și ale orașelor ai căror operatori, găzduitori sau comunități publică un flux (external.gtfs.ro, gtfs.opendev.ro și site-urile proprii ale operatorilor). Au valori doar locurile deservite de un flux."
+    "ro": "Câte stații și trasee de transport public are fiecare localitate (UAT) și câte curse pleacă de acolo într-o zi lucrătoare medie. Clar le numără din orarele GTFS publicate de TPBI (București–Ilfov) și de orașele ai căror operatori, găzduitori sau comunități publică un astfel de orar (external.gtfs.ro, gtfs.opendev.ro și site-urile operatorilor). Ziua medie este media zilelor de luni până vineri din calendarul fiecărui orar, cu datele pe care acesta le adaugă sau le scoate. Au valori doar localitățile care apar într-un orar."
   },
   "category": "transport",
   "tags": [
@@ -32,28 +32,28 @@
   "items": true,
   "partialLabel": {
     "en": "only the municipalities with a public transport feed",
-    "ro": "doar UAT-urile cu un flux de transport public"
+    "ro": "doar UAT-urile cu orar de transport public publicat"
   },
   "notes": [
     {
-      "en": "Departures per weekday: for each trip, the share of the Monday–Friday dates of its feed's calendar (from the first to the last date of calendar.txt and calendar_dates.txt; of a calendar over ten years, from the build date, or its start if later, to the end of its dated service with the most trips among those that end within ten years, or one year when every service runs on) on which its service runs (the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes), summed over the trips leaving the stop. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
-      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă, ponderea zilelor de luni–vineri din calendarul fluxului său (de la prima la ultima dată din calendar.txt și calendar_dates.txt; dintr-un calendar mai lung de zece ani, de la data construirii sau de la începutul lui, dacă acesta e mai târziu, până la sfârșitul serviciului său datat cu cele mai multe curse dintre cele care se încheie în zece ani, sau un an când toate serviciile continuă) în care circulă serviciul ei (zilele săptămânii date de calendar.txt între datele de început și de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt), însumată pe cursele care pleacă din stație. Este o zi lucrătoare medie: mersurile de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
+      "en": "Departures per weekday: for each trip, Clar takes the share of the Monday–Friday dates of its feed's calendar on which its service runs, and adds these shares up over the trips leaving the stop. The calendar goes from the first to the last date of calendar.txt and calendar_dates.txt. Of a calendar over ten years only a part is read: from the build date (or the calendar's start, if later) to the end of the dated service with the most trips among those that end within ten years, or one year when every service runs on. A service runs on the weekdays calendar.txt gives between its start and end dates, with the dates calendar_dates.txt adds or removes. It is an average weekday: holiday and seasonal timetables count for the part of the calendar they cover, and public holidays are not treated apart.",
+      "ro": "Plecări pe zi lucrătoare: pentru fiecare cursă se calculează în ce parte din zilele de luni până vineri ale calendarului circulă, iar aceste ponderi se adună pentru toate cursele care pleacă din stație. Calendarul merge de la prima la ultima dată din calendar.txt și calendar_dates.txt. Dintr-un calendar mai lung de zece ani se ia doar o parte: de la data actualizării (sau de la începutul calendarului, dacă este mai târziu) până la sfârșitul serviciului datat cu cele mai multe curse, dintre cele care se încheie în zece ani; dacă toate serviciile continuă și după aceea, se ia un an. Un serviciu circulă în zilele săptămânii date de calendar.txt, între data de început și cea de sfârșit, cu datele adăugate sau scoase de calendar_dates.txt. Rezultatul este o zi lucrătoare medie: orarele de sărbători și cele sezoniere contează pentru partea din calendar pe care o acoperă, iar sărbătorile legale nu sunt tratate separat."
     },
     {
-      "en": "Each served stop is placed in a municipality (UAT) by Clar with ANCPI's UAT polygons; stops outside every UAT are listed in the build report. Only the municipalities with at least one stop of a feed have values: a municipality without a city public transport feed has no value, not 0.",
-      "ro": "Fiecare stație deservită este plasată într-o UAT de Clar cu poligoanele UAT ale ANCPI; stațiile din afara oricărei UAT sunt listate în raportul de construire. Au valori doar UAT-urile cu cel puțin o stație dintr-un flux: o UAT fără flux de transport public urban nu are valoare, nu 0."
+      "en": "Each served stop is placed in a municipality (UAT) by Clar with ANCPI's UAT polygons; stops outside every UAT are listed in the update report. Only the municipalities with at least one stop of a feed have values: a municipality without a city public transport feed has no value, not 0.",
+      "ro": "Clar află localitatea (UAT) fiecărei stații deservite din poligoanele UAT ale ANCPI; stațiile din afara oricărui UAT apar în raportul de actualizare. Au valori doar UAT-urile cu cel puțin o stație dintr-un orar. O localitate fără orar publicat de transport public urban nu are valoare, ceea ce nu înseamnă 0."
     },
     {
       "en": "County and national values add up the municipalities with a feed; where not every municipality of the county (or of the country) has one, the value carries a flag and is not ranked. A route is counted once, whatever the number of municipalities it serves.",
-      "ro": "Valorile pe județ și pe țară adună UAT-urile cu flux; acolo unde nu toate UAT-urile județului (sau ale țării) au unul, valoarea are o marcă și nu este clasată. Un traseu este numărat o singură dată, oricâte UAT-uri ar deservi."
+      "ro": "Valorile pe județ și pe țară adună UAT-urile cu orar publicat. Dacă nu toate UAT-urile județului (sau ale țării) au un orar, valoarea este marcată și nu intră în clasament. Un traseu este numărat o singură dată, oricâte UAT-uri ar deservi."
     },
     {
       "en": "Stops of different feeds are counted apart, even at the same place. County coaches, trains and the cities whose feeds are not listed in the sources are not included.",
-      "ro": "Stațiile din fluxuri diferite sunt numărate separat, chiar în același loc. Autocarele județene, trenurile și orașele ale căror fluxuri nu sunt listate în surse nu sunt incluse."
+      "ro": "Stațiile din orare diferite sunt numărate separat, chiar dacă sunt în același loc. Nu sunt incluse autocarele județene, trenurile și orașele ale căror orare nu apar în lista surselor."
     },
     {
       "en": "Most feeds state no licence: TPBI's (gtfs.tpbi.ro), those hosted on external.gtfs.ro or gtfs.opendev.ro, and those of Sibiu and Timișoara are recorded as \"licence not stated\". The feeds of Brașov and Galați are unofficial ones built from OpenStreetMap (ODbL; Galați's also CC BY 4.0): their attribution is shown. Clar publishes the counts per place and, for the map, the feeds' scheduled trips (stops and timetabled times, never live positions).",
-      "ro": "Majoritatea fluxurilor nu menționează o licență: cel al TPBI (gtfs.tpbi.ro), cele găzduite pe external.gtfs.ro sau gtfs.opendev.ro, cele din Sibiu și Timișoara sunt înregistrate cu „licență nemenționată”. Fluxurile din Brașov și Galați sunt neoficiale, construite din OpenStreetMap (ODbL; cel din Galați și CC BY 4.0): atribuirea lor este afișată. Clar publică numărătorile pe loc și, pentru hartă, cursele programate din fluxuri (stațiile și orele din mers, niciodată poziții în timp real)."
+      "ro": "Cele mai multe orare nu menționează o licență: cel al TPBI (gtfs.tpbi.ro), cele găzduite pe external.gtfs.ro sau gtfs.opendev.ro și cele din Sibiu și Timișoara sunt înregistrate cu „licență nemenționată”. Orarele din Brașov și Galați sunt neoficiale, construite din OpenStreetMap (ODbL; cel din Galați și CC BY 4.0), iar atribuirea lor este afișată. Clar publică numerele pe localități și, pentru hartă, cursele programate (stațiile și orele din orar, niciodată poziții în timp real)."
     }
   ],
   "feeds": [

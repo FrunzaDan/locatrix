@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Hospital beds for continuous admission and for day cases divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with a hospital, every county and the country. Computed by Clar from two published INS datasets. Beds are counted where the hospital is, so towns with hospitals have high values.",
-    "ro": "Paturile de spital pentru spitalizare continuă și pentru spitalizare de zi împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT) cu spital, fiecare județ și pentru țară. Calculat de Clar din două seturi de date INS publicate. Paturile sunt numărate acolo unde se află spitalul, deci orașele cu spitale au valori mari."
+    "ro": "Câte paturi de spital, pentru spitalizare continuă și pentru spitalizare de zi, sunt la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT) cu spital, fiecare județ și pentru țară. Paturile sunt numărate acolo unde se află spitalul, deci orașele cu spitale au valori mari. Calculat de Clar din două seturi de date INS publicate."
   },
   "category": "health",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Hospital beds for continuous admission (public and private) in the place per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Paturile de spital pentru spitalizare continuă (publice și private) din loc la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte paturi de spital pentru spitalizare continuă (publice și private) sunt la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Beds in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Paturile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Beds in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Paturile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -67,7 +67,7 @@
       },
       "description": {
         "en": "Hospital beds for day cases (public and private) in the place per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Paturile de spital pentru spitalizare de zi (publice și private) din loc la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte paturi de spital pentru spitalizare de zi (publice și private) sunt la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -90,8 +90,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Beds in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Paturile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Beds in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Paturile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

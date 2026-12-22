@@ -66,7 +66,7 @@ export class SaveViewDialogComponent {
     }
     if (result === 'refused') {
       this.problem.set(
-        $localize`:Error in the Save view dialog when this page cannot be saved@@savedViews.dialog.refused:This page's view cannot be saved.`,
+        $localize`:Error in the Save view dialog when this page cannot be saved@@savedViews.dialog.refused:This page cannot be saved as a view.`,
       );
       return;
     }

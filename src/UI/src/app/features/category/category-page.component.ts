@@ -34,6 +34,7 @@ import {
   mapLevel,
   resolveCategoryPage,
 } from './category-page';
+import { CategoryConceptsComponent } from './concepts/category-concepts.component';
 import { CategoryDatasetsComponent } from './datasets/category-datasets.component';
 import { KeyMapCardComponent } from './key-maps/key-map-card.component';
 import { CategoryLinksComponent } from './links/category-links.component';
@@ -55,7 +56,7 @@ interface HeroStat {
 /**
  * A category's page, `/categories/<id>` (UX wave 3, ADR-0079): the hero (icon, name, parent, counts read from the
  * catalog, sub-categories), small maps of up to six key values at one level (`key-maps/`, drawn as SVG by
- * `lx-small-map`), the datasets grouped by sub-category (`datasets/`) and the strongest links the build found with
+ * `lx-small-map`), what its figures measure (`concepts/`, ADR-0100), the datasets grouped by sub-category (`datasets/`) and the strongest links the build found with
  * other categories (`links/`). An old id (an alias) opens the category that took its place; an unknown one says so
  * and links to the categories that exist.
  */
@@ -65,6 +66,7 @@ interface HeroStat {
   imports: [
     MorphLinkDirective,
     PageTitleDirective,
+    CategoryConceptsComponent,
     CategoryDatasetsComponent,
     CategoryLinksComponent,
     IconComponent,
@@ -126,7 +128,7 @@ export class CategoryPageComponent {
     this.catalog.categoryInfos().filter((c) => !c.parent),
   );
 
-  private readonly scope = computed(() => {
+  protected readonly scope = computed(() => {
     const id = this.categoryId();
     return id ? this.catalog.categoryScope(id) : [];
   });
@@ -230,7 +232,7 @@ export class CategoryPageComponent {
   });
   protected readonly mapsRule = computed(() => {
     const places = this.levelPlural();
-    return $localize`:How a category's page picks its small maps; places is the plural of the level drawn, in lower case@@categoryPage.maps.rule:Up to six values, one per dataset, with values by ${places}:places: (the level with the most places whose boundaries come as one file): one population first, then values with a better side, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse where the catalog says which side is better.`;
+    return $localize`:How a category's page picks its small maps; places is the plural of the level drawn, in lower case@@categoryPage.maps.rule:Up to six values, one per dataset, with values by ${places}:places: (the level with the most places whose boundaries come as one file). The order: one population first, then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.`;
   });
 
   protected readonly groups = computed(() => {

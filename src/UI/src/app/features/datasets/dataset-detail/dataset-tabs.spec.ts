@@ -4,6 +4,7 @@ import {
   datasetTabs,
   DETAILS_TAB,
   INDICATORS_TAB,
+  indicatorOfFragment,
   OVERVIEW_TAB,
   SOURCES_TAB,
   tabOfFragment,
@@ -31,6 +32,7 @@ describe('dataset tabs', () => {
 
   it('opens the tab an old link’s fragment points into', () => {
     expect(tabOfFragment('indicator-population')).toBe(INDICATORS_TAB);
+    expect(tabOfFragment('connected-population')).toBe(INDICATORS_TAB);
     expect(tabOfFragment('dataset-sources')).toBe(SOURCES_TAB);
     expect(tabOfFragment('dataset-provenance')).toBe(DETAILS_TAB);
     expect(tabOfFragment('dataset-details')).toBe(DETAILS_TAB);
@@ -54,5 +56,12 @@ describe('dataset tabs', () => {
     ]);
     expect(tabs[1].link.commands).toEqual(['/datasets', 'xx-population']);
     expect(tabs[2].label).toBe('Sources and licences');
+  });
+
+  it('reads the indicator a fragment names', () => {
+    expect(indicatorOfFragment('indicator-beds_total')).toBe('beds_total');
+    expect(indicatorOfFragment('connected-beds')).toBe('beds');
+    expect(indicatorOfFragment('dataset-sources')).toBeNull();
+    expect(indicatorOfFragment(undefined)).toBeNull();
   });
 });

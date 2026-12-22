@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>not counted (map tiles)</source>
-        <target>nenumărat (dale de hartă)</target>
+        <target>nu se numără (strat încărcat pe bucăți)</target>
       </segment>
     </unit>
     <unit id="layerGroups.live.inView">

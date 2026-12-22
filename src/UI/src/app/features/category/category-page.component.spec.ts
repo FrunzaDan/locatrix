@@ -186,14 +186,14 @@ describe('CategoryPageComponent', () => {
 
   it('says when the links could not be loaded', async () => {
     const { text } = await render('environment', new CategoryDataSource(true));
-    expect(text()).toContain('The links found by the build could not be loaded.');
+    expect(text()).toContain('The links found in the data could not be loaded.');
   });
 
   it('links a sub-category to its parent', async () => {
     const { href, text } = await render('climate');
     expect(href('.crumbs a')).toEqual(['/dashboard', '/categories/environment']);
     expect(text()).toContain('Part of Environment');
-    expect(text()).toContain('The build found no strong link');
+    expect(text()).toContain('No strong link was found');
   });
 
   it('opens the category an old id moved to', async () => {

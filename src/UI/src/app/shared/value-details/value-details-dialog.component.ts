@@ -25,6 +25,7 @@ import { rankOrder } from '../analytics/insights';
 import { categoryLabel, isRanked, traitNotes, rankDirection } from '../indicators/indicator-traits';
 import { ItemsListComponent } from '../items/items-list.component';
 import { itemParts, ItemsSelection, placeAndInside, selectItems } from '../items/items-select';
+import { ConnectedDataComponent } from '../ui/connected-data/connected-data.component';
 import { IconComponent } from '../ui/icon/icon.component';
 import { ValueFlagComponent } from '../ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../ui/view-state/view-state.component';
@@ -43,17 +44,18 @@ import { PlaceNames } from '../geography/place-names';
 const URLS = 5;
 
 /**
- * A value's details (ADR-0084), in four parts: the value (place, period, value with its unit, rank and percentile,
+ * A value's details (ADR-0084), in five parts: the value (place, period, value with its unit, rank and percentile,
  * the source's flags, whether the source published it or Clar computed it); what it measures (description,
  * direction, the indicator's notes, the dataset's notes); which ones, for a count (its own records, another source's
  * register of the same things shown as that source's with both counts, or "the source gives only totals" with its
- * table); and its sources (publisher, licence, attribution, table, source pages, dates, version, onward links).
+ * table); its connected data with the place's own values (ADR-0100); and its sources (publisher, licence, attribution, table, source pages, dates, version, onward links).
  * Every value comes from the published files. A CDK dialog: modal, focus kept inside and returned, Escape closes it.
  */
 @Component({
   selector: 'lx-value-details-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ConnectedDataComponent,
     IconComponent,
     ItemsListComponent,
     MatIconButton,

@@ -223,7 +223,7 @@ export class RelationsExplainComponent {
     }
     const n = formatNumber(result.n);
     const r2 = formatNumber(result.rSquared, 2);
-    return $localize`:Summary line of Explain…; N places, R2 the share of the outcome's rank variation the indicators account for together@@relations.explain.summary:${n}:n: places with every value · R² of all together ${r2}:r2:`;
+    return $localize`:Summary line of Explain…; N places, R2 the share of the outcome's rank variation the indicators account for together@@relations.explain.summary:${n}:n: places with every value · R² of all together ${r2}:r2:: the share of the differences in ranking they account for, from 0 to 1`;
   });
   protected readonly baseLine = computed(() => {
     const base = this.result()?.base;

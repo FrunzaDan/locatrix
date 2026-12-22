@@ -30,7 +30,7 @@ export const TRAIN_COLOR = CATEGORICAL[6];
 /** Said under every train's name in the map tooltip. */
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled train@@timetable.clock.notLive:Scheduled position from the timetable, not live`;
 
-const SUSPECT = $localize`:Map tooltip, a station position may be off@@timetable.clock.suspect:A station position here may be off (see the build report)`;
+const SUSPECT = $localize`:Map tooltip, a station position may be off@@timetable.clock.suspect:A station position here may be off (see the update report)`;
 
 function describeTrain(p: Readonly<Record<string, OverlayValue>>): readonly string[] {
   const where =

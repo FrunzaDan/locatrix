@@ -7,8 +7,8 @@
     "ro": "Cifra de afaceri pe salariat, salariați la 1.000 de locuitori și ponderea firmelor cu pierdere (situații financiare MF)"
   },
   "description": {
-    "en": "Ratios of the Ministry of Finance's annual financial statements per place (ro-mf-statements): net turnover per average employee, average employees per 1,000 inhabitants by domicile and the share of filing firms that report a net loss, for every municipality (UAT), county and the country, 2008–2025. Firms count at their seat, not where they work. Computed by Clar.",
-    "ro": "Rapoarte din situațiile financiare anuale ale Ministerului Finanțelor pe localități (ro-mf-statements): cifra de afaceri netă pe salariat mediu, salariații medii la 1.000 de locuitori după domiciliu și ponderea firmelor raportoare care au pierdere netă, pentru fiecare localitate (UAT), județ și pentru țară, 2008–2025. Firmele sunt numărate la sediu, nu unde lucrează. Calculat de Clar."
+    "en": "Net turnover per employee (yearly average), average employees per 1,000 inhabitants by domicile and the share of filing firms that report a net loss, for every municipality (UAT), county and the country, 2008–2025. Computed by Clar from the annual financial statements filed with the Ministry of Finance (ro-mf-statements). Firms count at their seat, not where they work.",
+    "ro": "Cifra de afaceri netă pe salariat, câți salariați au firmele la 1.000 de locuitori după domiciliu și cât la sută dintre firmele care au depus situații financiare au pierdere netă, pentru fiecare localitate (UAT), județ și pentru țară, 2008–2025. Calculat de Clar din situațiile financiare anuale depuse la Ministerul Finanțelor (ro-mf-statements). Firmele sunt numărate acolo unde au sediul, nu unde lucrează."
   },
   "category": "economy",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Net turnover of the filing firms seated in the place divided by their average number of employees, in lei at current prices (nominal). Firms without employees add turnover and no employees; a seat is not where a firm works.",
-        "ro": "Cifra de afaceri netă a firmelor raportoare cu sediul în localitate împărțită la numărul lor mediu de salariați, în lei, prețuri curente (nominal). Firmele fără salariați adaugă cifră de afaceri, nu salariați; sediul nu este locul în care lucrează firma."
+        "ro": "Câți lei din cifra de afaceri netă revin unui salariat, la firmele cu sediul în localitate sau în județ care au depus situații financiare. Cifra de afaceri se împarte la numărul mediu de salariați, în lei, la prețurile din anul respectiv (nominal). Firmele fără salariați adaugă cifră de afaceri, dar nu și salariați. Sediul nu este neapărat locul în care lucrează firma."
       },
       "unit": {
         "en": "lei per employee, current prices",
@@ -55,8 +55,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Both from the statements of year Y.",
-        "ro": "Ambele din situațiile financiare ale anului A."
+        "en": "Both from the statements of the same year.",
+        "ro": "Ambele valori sunt din situațiile financiare ale aceluiași an."
       },
       "allowNegative": true
     },
@@ -68,7 +68,7 @@
       },
       "description": {
         "en": "Average number of employees of the filing firms seated in the place per 1,000 inhabitants by domicile. Employees count where their firm's seat is, not where they live or work: a commune next to a city or a firm's head office can show more employees than inhabitants.",
-        "ro": "Numărul mediu de salariați ai firmelor raportoare cu sediul în localitate la 1.000 de locuitori după domiciliu. Salariații sunt numărați la sediul firmei, nu unde locuiesc sau lucrează: o comună de lângă un oraș sau sediul unei firme mari pot avea mai mulți salariați decât locuitori."
+        "ro": "Câți salariați au, în medie, firmele cu sediul în localitate sau în județ care au depus situații financiare, la 1.000 de locuitori după domiciliu. Salariații sunt numărați la sediul firmei, nu unde locuiesc sau lucrează. De aceea o comună de lângă un oraș sau localitatea în care are sediul o firmă mare poate avea mai mulți salariați decât locuitori."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -90,19 +90,19 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Employees of the statements of year Y are divided by the population by domicile on 1 January of Y.",
-        "ro": "Salariații din situațiile anului A sunt împărțiți la populația după domiciliu de la 1 ianuarie a anului A."
+        "en": "Employees of the statements of a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Salariații din situațiile financiare ale unui an sunt împărțiți la populația după domiciliu de la 1 ianuarie a aceluiași an."
       }
     },
     {
       "id": "mf_loss_making_share",
       "name": {
         "en": "Share of filing firms with a net loss (MF statements)",
-        "ro": "Ponderea firmelor raportoare cu pierdere netă (situații financiare MF)"
+        "ro": "Ponderea firmelor cu pierdere netă, din cele care au depus situații financiare (MF)"
       },
       "description": {
         "en": "Filing firms seated in the place whose statement reports a net loss, as a share of all filing firms seated there.",
-        "ro": "Firmele raportoare cu sediul în localitate a căror situație financiară raportează pierdere netă, ca pondere din toate firmele raportoare cu sediul acolo."
+        "ro": "Cât la sută dintre firmele cu sediul în localitate sau în județ care au depus situații financiare au raportat pierdere netă."
       },
       "unit": {
         "en": "%",
@@ -112,7 +112,7 @@
       "direction": "lower-is-better",
       "formula": {
         "en": "firms reporting a net loss ÷ filing firms × 100",
-        "ro": "firme care raportează pierdere netă ÷ firme raportoare × 100"
+        "ro": "firme care au raportat pierdere netă ÷ firme care au depus situații financiare × 100"
       },
       "numerator": {
         "dataset": "ro-mf-statements",
@@ -125,8 +125,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both from the statements of year Y.",
-        "ro": "Ambele din situațiile financiare ale anului A."
+        "en": "Both from the statements of the same year.",
+        "ro": "Ambele valori sunt din situațiile financiare ale aceluiași an."
       }
     }
   ],

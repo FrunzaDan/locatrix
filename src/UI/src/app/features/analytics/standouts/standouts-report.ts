@@ -90,11 +90,11 @@ export function noFitReason(n: number, reason?: NoFitReason): string {
   const min = formatNumber(MIN_STANDOUT_PLACES);
   switch (reason) {
     case 'too-few':
-      return $localize`:Why the Stand-outs tab shows no fit; N places have every value, MIN are needed@@standouts.panel.tooFew:Only ${count}:n: places have a value of the indicator and of every control in these periods; a fit needs ${min}:min:.`;
+      return $localize`:Why the Stand-outs tab shows no fit; N places have every value, MIN are needed@@standouts.panel.tooFew:Only ${count}:n: places have a value of the indicator and of every factor held equal in these periods; at least ${min}:min: are needed.`;
     case 'shared-value':
-      return $localize`:Why the Stand-outs tab shows no fit when more than half the places have the same value@@standouts.panel.sharedValue:No fit: most places share one value, so their ranks are mostly one tie.`;
+      return $localize`:Why the Stand-outs tab shows no fit when more than half the places have the same value@@standouts.panel.sharedValue:No comparison: most places share one value, so they are tied in the ranking.`;
     default:
-      return $localize`:Why the Stand-outs tab shows no fit when the values do not vary or the controls move together@@standouts.panel.noSpread:No fit: the ranks do not vary enough, or the controls' ranks move together.`;
+      return $localize`:Why the Stand-outs tab shows no fit when the values do not vary or the controls move together@@standouts.panel.noSpread:No comparison: the ranks do not vary enough, or the factors held equal move together.`;
   }
 }
 

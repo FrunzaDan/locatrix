@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Average number of employees, counted where they work, per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Numărul mediu al salariaților, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți salariați sunt, în medie pe an, la 1.000 de locuitori după domiciliu, numărați acolo unde lucrează, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date publicate de INS."
   },
   "category": "labour",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Average number of employees during the year, counted in the locality where they work, per 1,000 inhabitants by domicile on 1 January. Places where many commuters work have more jobs than inhabitants of working age, so values above 1,000 are possible; it is not an employment rate.",
-        "ro": "Numărul mediu al salariaților din cursul anului, după localitatea în care lucrează, la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile în care lucrează mulți navetiști au mai multe locuri de muncă decât locuitori în vârstă de muncă, deci sunt posibile valori peste 1.000; nu este o rată de ocupare."
+        "ro": "Câți salariați lucrează în localitate sau în județ, în medie pe an, la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile în care lucrează mulți navetiști au mai multe locuri de muncă decât locuitori în vârstă de muncă, așa că valoarea poate depăși 1.000. Nu este o rată de ocupare."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

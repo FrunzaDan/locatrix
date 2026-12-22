@@ -139,6 +139,7 @@ export const DATA_READERS = {
   geo: ['geography', 'boundaries', 'boundaryBounds'],
   'checks.json': ['checks'],
   'links.json': ['links'],
+  knowledge: ['knowledge'],
   twins: ['twins'],
   representation: ['representation'],
   timetables: ['timetable'],

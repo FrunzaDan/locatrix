@@ -322,7 +322,7 @@ test('maps protected-area share against another indicator on a 3 × 3 grid', asy
   await expect(legend).toContainText(`over the ${formatted(published.count('nuts3'), 0)} places`);
   await expect.poll(() => param(page, 'compare')).toBe(other);
 
-  await page.getByRole('combobox', { name: 'Compare with (bivariate)' }).click();
+  await page.getByRole('combobox', { name: 'Compare with a second indicator' }).click();
   await page.getByRole('option', { name: 'Nothing' }).click();
   await expect(legend).toHaveCount(0);
   await expect(panel(page).locator('lx-map-legend')).toBeVisible();

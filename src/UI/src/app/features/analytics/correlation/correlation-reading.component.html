@@ -63,8 +63,9 @@
       </p>
       @if (ev.noRelations) {
         <p class="lx-muted" i18n="When a level has no relations file@@evidence.reading.noRelations">
-          The controls, the shared-population, the registered-population and the earlier-period
-          checks need the relations file of this level, which this build did not publish.
+          Some checks could not be made, because the data they need were not published for this
+          level in this update: those that hold another factor equal, those on the shared and the
+          registered population, and the one at an earlier period.
         </p>
       }
       @if (ev.relationsNotLoaded) {
@@ -75,9 +76,9 @@
             When a level's relations file exists but could not be
             read@@evidence.reading.relationsNotLoaded"
         >
-          The controls, the shared-population, the registered-population and the earlier-period
-          checks could not be made: the relations file of this level could not be loaded. Reload the
-          page to try again.
+          Some checks could not be made, because the data they need could not be loaded: those that
+          hold another factor equal, those on the shared and the registered population, and the one
+          at an earlier period. Reload the page to try again.
         </p>
       }
       @if (ev.earlierNotLoaded) {

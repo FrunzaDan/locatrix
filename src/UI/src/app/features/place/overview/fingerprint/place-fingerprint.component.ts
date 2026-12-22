@@ -23,6 +23,8 @@ export class PlaceFingerprintComponent {
   readonly rows = input.required<readonly FingerprintRow[]>();
   /** Every ranked value, all rows counted. */
   readonly ranked = input(0);
+  /** The places of the level in the plural, e.g. "counties". */
+  readonly places = input('');
 
   protected readonly tabQuery = tabQuery;
   protected readonly formatCount = (n: number): string => formatNumber(n);
@@ -48,6 +50,6 @@ export class PlaceFingerprintComponent {
     const n = formatNumber(ranked);
     const t = formatNumber(top);
     const b = formatNumber(bottom);
-    return $localize`:Accessible text of one category's row of a place's fingerprint chart; NAME is the category, then how many ranked values, how many in the top tenth and in the bottom tenth@@placeOverview.fingerprint.rowLabel:${name}:name:: ${n}:count: ranked values, ${t}:top: in the top tenth, ${b}:bottom: in the bottom tenth`;
+    return $localize`:Accessible text of one category's row of a place's fingerprint chart; NAME is the category, then how many ranked values, how many in the top 10% and in the bottom 10%@@placeOverview.fingerprint.rowLabel:${name}:name:. Ranked values: ${n}:count:; in the top 10%: ${t}:top:; in the bottom 10%: ${b}:bottom:`;
   }
 }

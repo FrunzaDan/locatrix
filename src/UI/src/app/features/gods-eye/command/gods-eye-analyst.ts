@@ -406,7 +406,7 @@ export class GodsEyeAnalyst {
     const sources = this.catalog.sources(dataset.sourceIds);
     if (!isRanked(indicator)) {
       const why = isCategorical(indicator)
-        ? $localize`:Why a categorical indicator (the mayor's party) is not ranked@@analyst.answer.categorical:Its values are categories.`
+        ? $localize`:Why a categorical indicator (the mayor's party) is not ranked@@analyst.answer.categorical:Its values are categories, not numbers.`
         : sensitivityNote(indicator);
       return of(notRanked(indicator, why, sources));
     }

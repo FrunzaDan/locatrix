@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Children, pupils and students enrolled at the start of the school year in every municipality, town and commune (UAT), with INS's county and national totals.",
-    "ro": "Copiii, elevii și studenții înscriși la începutul anului școlar în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
+    "ro": "Câți copii, elevi și studenți sunt înscriși la începutul anului școlar în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
   },
   "category": "education",
   "tags": [
@@ -30,7 +30,7 @@
       },
       "description": {
         "en": "Children in crèches and kindergartens, pupils and university students enrolled, all levels and forms of education. University students are counted where their faculty is.",
-        "ro": "Copiii din creșe și grădinițe, elevii și studenții înscriși, toate nivelurile și formele de învățământ. Studenții sunt numărați acolo unde se află facultatea lor."
+        "ro": "Copiii din creșe și grădinițe, elevii și studenții înscriși, la toate nivelurile și formele de învățământ. Studenții sunt numărați acolo unde se află facultatea lor."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -72,11 +72,11 @@
   "notes": [
     {
       "en": "INS surveys every education unit at the start of each school (academic) year. Periods are INS's year labels (\"Anul 2025\" → 2025).",
-      "ro": "INS cercetează fiecare unitate de învățământ la începutul fiecărui an școlar (universitar). Perioadele sunt etichetele de an ale INS („Anul 2025” → 2025)."
+      "ro": "INS adună datele de la fiecare unitate de învățământ la începutul fiecărui an școlar (universitar). Anii sunt cei notați de INS („Anul 2025” → 2025)."
     },
     {
       "en": "University students are counted in the locality of their faculty, so university towns have a high total; use \"Pupils in pre-university education\" to compare places.",
-      "ro": "Studenții sunt numărați în localitatea facultății lor, deci centrele universitare au un total mare; pentru a compara locuri, folosiți „Elevi în învățământul preuniversitar”."
+      "ro": "Studenții sunt numărați în localitatea facultății lor, deci orașele universitare au un total mare. Pentru a compara UAT-urile sau județele, folosiți „Elevi în învățământul preuniversitar”."
     },
     {
       "en": "Crèches are included in the total from the 2014/2015 school year.",

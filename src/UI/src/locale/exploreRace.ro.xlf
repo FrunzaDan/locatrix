@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Down <ph id="0" equiv="count" disp="formatNumber(n)"/> since <ph id="1" equiv="period" disp="since"/></source>
-        <target>Coboară <ph id="0" equiv="count"/> locuri față de <ph id="1" equiv="period"/></target>
+        <target>Locuri coborâte în clasament față de <ph id="1" equiv="period"/>: <ph id="0" equiv="count"/></target>
       </segment>
     </unit>
     <unit id="exploreRace.move.same">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Same rank as in <ph id="0" equiv="period" disp="since"/></source>
-        <target>Același loc ca în <ph id="0" equiv="period"/></target>
+        <target>Același loc în clasament ca în <ph id="0" equiv="period"/></target>
       </segment>
     </unit>
     <unit id="exploreRace.move.up">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Up <ph id="0" equiv="count" disp="formatNumber(n)"/> since <ph id="1" equiv="period" disp="since"/></source>
-        <target>Urcă <ph id="0" equiv="count"/> locuri față de <ph id="1" equiv="period"/></target>
+        <target>Locuri urcate în clasament față de <ph id="1" equiv="period"/>: <ph id="0" equiv="count"/></target>
       </segment>
     </unit>
     <unit id="exploreRace.since">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatRank(e.total) }}"/> <ph id="1" equiv="INTERPOLATION_1" disp="{{ placesNoun() }}"/> ranked, <ph id="2" equiv="INTERPOLATION_2" disp="{{ periodText() }}"/></source>
-        <target><ph id="0" equiv="INTERPOLATION"/> <ph id="1" equiv="INTERPOLATION_1"/> clasate, <ph id="2" equiv="INTERPOLATION_2"/></target>
+        <target>în clasament: <ph id="0" equiv="INTERPOLATION"/> <ph id="1" equiv="INTERPOLATION_1"/>, <ph id="2" equiv="INTERPOLATION_2"/></target>
       </segment>
     </unit>
   </file>

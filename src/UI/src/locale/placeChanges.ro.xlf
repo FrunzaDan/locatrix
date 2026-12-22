@@ -18,7 +18,7 @@
       </notes>
       <segment>
         <source>The largest moves of <ph id="0" equiv="place" disp="place"/>’s key values between two consecutive published periods. Both values are as published; each change is the % change from the earlier value to the later one, computed by Clar as Explore’s change map computes it: <ph id="1" equiv="formula" disp="formula"/>.</source>
-        <target>Cele mai mari mișcări ale valorilor-cheie din <ph id="0" equiv="place"/> între două perioade publicate consecutive. Ambele valori sunt cele publicate; fiecare variație este variația % de la valoarea mai veche la cea mai nouă, calculată de Clar la fel ca harta de variație din Explorare: <ph id="1" equiv="formula"/>.</target>
+        <target>Cele mai mari schimbări ale valorilor-cheie pentru <ph id="0" equiv="place"/> de la o perioadă publicată la următoarea. Ambele valori sunt cele publicate. Clar calculează variația % de la valoarea mai veche la cea mai nouă, la fel ca pe harta variației din Explorare: <ph id="1" equiv="formula"/>.</target>
       </segment>
     </unit>
     <unit id="placeChanges.section.shown">
@@ -27,7 +27,7 @@
       </notes>
       <segment>
         <source>Moves shown: <ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="possible" disp="possible"/></source>
-        <target>Mișcări afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="possible"/></target>
+        <target>Schimbări afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="possible"/></target>
       </segment>
     </unit>
     <unit id="placeChanges.section.none">
@@ -37,7 +37,7 @@
       </notes>
       <segment>
         <source> No move between two consecutive published periods can be shown here. </source>
-        <target> Nicio mișcare între două perioade publicate consecutive nu poate fi afișată aici. </target>
+        <target> Nu se poate afișa aici nicio schimbare între două perioade publicate consecutive. </target>
       </segment>
     </unit>
     <unit id="placeChanges.entry.to">
@@ -56,7 +56,7 @@
       </notes>
       <segment>
         <source>Every place in <ph id="0" equiv="period" disp="shown"/> in Explore</source>
-        <target>Toate locurile în <ph id="0" equiv="period"/> în Explorare</target>
+        <target>Toată harta din <ph id="0" equiv="period"/>, în Explorare</target>
       </segment>
     </unit>
     <unit id="placeChanges.tone.better">
@@ -101,7 +101,7 @@
       </notes>
       <segment>
         <source>no change</source>
-        <target>nicio variație</target>
+        <target>fără schimbare</target>
       </segment>
     </unit>
     <unit id="placeChanges.leftOut.breaks">
@@ -110,7 +110,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> across a break in the series</source>
-        <target><ph id="0" equiv="count"/> peste o întrerupere a seriei</target>
+        <target><ph id="0" equiv="count"/> între care metoda s-a schimbat</target>
       </segment>
     </unit>
     <unit id="placeChanges.leftOut.flagged">
@@ -119,7 +119,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> with a flagged value</source>
-        <target><ph id="0" equiv="count"/> cu o valoare marcată</target>
+        <target><ph id="0" equiv="count"/> cu o valoare marcată de sursă</target>
       </segment>
     </unit>
     <unit id="placeChanges.leftOut.gaps">
@@ -137,7 +137,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> from a value of 0 or below</source>
-        <target><ph id="0" equiv="count"/> de la o valoare de 0 sau mai mică</target>
+        <target><ph id="0" equiv="count"/> cu prima valoare 0 sau mai mică</target>
       </segment>
     </unit>
     <unit id="placeChanges.leftOut.line">

@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -778,6 +778,11 @@ export interface CountryInfo {
    * catalogs of the contract before, whose `entities.json` has them.
    */
   readonly codesPath?: string;
+  /**
+   * Path of the country's `knowledge/<CC>.json` (ADR-0100: its indicators' concepts, how they connect, its themes);
+   * absent when none is published (an additive optional member, ADR-0070).
+   */
+  readonly knowledge?: string;
 }
 
 export interface CreditContent {
@@ -1442,6 +1447,92 @@ export interface ItemsArtifact {
   /** The data disclaimer the web app shows under the sources and writes into every download. */
   readonly disclaimer: string;
   readonly entries: readonly ItemEntry[];
+}
+
+/**
+ * `knowledge/<CC>.json` (ADR-0100): how a country's published indicators connect, joined by the build from what it
+ * already knows (ratio inputs, parts of a whole, two-source checks, links found, example questions) and from the
+ * country's concepts. Names and relations only, never a value or a coefficient: a reader takes those from the place
+ * files and `links.json`, so nothing here can disagree with them. A relation says that two indicators belong
+ * together, never that one causes the other.
+ */
+export interface KnowledgeArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country whose indicators are joined. */
+  readonly countryCode: string;
+  /** What the indicators measure, in the country's order; an indicator is in at most one. */
+  readonly concepts: readonly KnowledgeConcept[];
+  /**
+   * The relations, one group per kind. A reader skips a group whose kind it does not know, so a kind can be added
+   * without a new contract version.
+   */
+  readonly relations: readonly KnowledgeRelationGroup[];
+  /** Questions about a place, each a chain of concepts, in the country's order. */
+  readonly themes: readonly KnowledgeTheme[];
+}
+
+/** One thing that is measured, whoever measures it and in whatever form (a total, a rate, a share). */
+export interface KnowledgeConcept {
+  /** Stable kebab-case id ("hospital-beds"). */
+  readonly id: string;
+  /** Its name per language, English always. */
+  readonly name: Readonly<Record<string, string>>;
+  /** One sentence per language saying what it is. */
+  readonly description: Readonly<Record<string, string>>;
+  /**
+   * The indicators that show the concept best, best first, as `dataset/indicator`: a view takes the first one that
+   * has a value for its place and falls back to the other Indicators.
+   */
+  readonly lead: readonly string[];
+  /** Every indicator of the concept, the leading ones included, as `dataset/indicator`, by id. */
+  readonly indicators: readonly string[];
+}
+
+/** Two indicators that belong together, as `dataset/indicator`. */
+export interface KnowledgeRelation {
+  /** For a directed kind the one made or contained (the ratio, the part); otherwise the first side. */
+  readonly from: string;
+  /** For a directed kind what it is made from or part of; otherwise the second side. */
+  readonly to: string;
+  /** The level the relation was found at; absent when it holds at every level. */
+  readonly level?: GeoLevel;
+  /** The period of From the relation was found at; absent when it holds at every period. */
+  readonly fromPeriod?: Period;
+  /** The same for To. */
+  readonly toPeriod?: Period;
+  /** The id of what states it (a check, an example question); absent when the kind says it all. */
+  readonly ref?: string;
+}
+
+/** Every relation of one kind. */
+export interface KnowledgeRelationGroup {
+  /** One of KnowledgeRelationKinds, or a later one. */
+  readonly kind: string;
+  readonly relations: readonly KnowledgeRelation[];
+}
+
+/** A question about a place, answered by a chain of concepts. */
+export interface KnowledgeTheme {
+  /** Stable kebab-case id ("children-and-schools"). */
+  readonly id: string;
+  /** A Material Symbols name. */
+  readonly icon: string;
+  /** Its title per language. */
+  readonly title: Readonly<Record<string, string>>;
+  /** The question it answers, per language. */
+  readonly question: Readonly<Record<string, string>>;
+  /** The chain, in reading order. */
+  readonly steps: readonly KnowledgeThemeStep[];
+}
+
+/** One step of a theme. */
+export interface KnowledgeThemeStep {
+  /** The id of a concept of the same file. */
+  readonly concept: string;
+  /** The step's own question per language ("How many pupils are there?"). */
+  readonly ask: Readonly<Record<string, string>>;
 }
 
 /** One legislature of one chamber. */

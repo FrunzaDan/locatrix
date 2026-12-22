@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Among all places</source>
-        <target>Între toate locurile</target>
+        <target>Față de toate celelalte</target>
       </segment>
     </unit>
     <unit id="placeDistribution.inPeriod">
@@ -25,8 +25,8 @@
         <note category="description">After the indicator&apos;s name above the strip of every place; count is how many places have a dot</note>
       </notes>
       <segment>
-        <source>— one dot for each of <ph id="0" equiv="count" disp="count"/> places, on the value the map shows.</source>
-        <target>— câte un punct pentru fiecare dintre cele <ph id="0" equiv="count"/> locuri, pe valoarea de pe hartă.</target>
+        <source>— one dot for each of <ph id="0" equiv="places" disp="places"/>, on the value the map shows.</source>
+        <target>— <ph id="0" equiv="places" disp="places"/>, câte un punct pentru fiecare, după valoarea arătată pe hartă.</target>
       </segment>
     </unit>
     <unit id="placeDistribution.legend.place">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>This place</source>
-        <target>Acest loc</target>
+        <target>Pagina aceasta</target>
       </segment>
     </unit>
     <unit id="placeDistribution.legend.parent">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>Other places in <ph id="0" equiv="PARENT" disp="{{ up.name // i18n(ph=&quot;parent&quot;) }}"/></source>
-        <target>Alte locuri din <ph id="0" equiv="PARENT"/></target>
+        <target>Altele din <ph id="0" equiv="PARENT"/></target>
       </segment>
     </unit>
     <unit id="placeDistribution.legend.other">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Every other place</source>
-        <target>Toate celelalte locuri</target>
+        <target>Toate celelalte</target>
       </segment>
     </unit>
     <unit id="placeDistribution.near.above">
@@ -79,8 +79,8 @@
         <note category="description">Under the strip of every place when far-out values are squeezed at its ends; below and above are counts of places</note>
       </notes>
       <segment>
-        <source>Far-out values are squeezed at the ends of the strip (below: <ph id="0" equiv="below" disp="below"/>, above: <ph id="1" equiv="above" disp="above"/>).</source>
-        <target>Valorile foarte îndepărtate sunt comprimate la capetele benzii (sub: <ph id="0" equiv="below"/>, peste: <ph id="1" equiv="above"/>).</target>
+        <source>Values far from the rest are squeezed at the ends of the strip (below: <ph id="0" equiv="below" disp="below"/>, above: <ph id="1" equiv="above" disp="above"/>).</source>
+        <target>Valorile mult diferite de restul sunt înghesuite la capetele benzii (mai mici: <ph id="0" equiv="below"/>, mai mari: <ph id="1" equiv="above"/>).</target>
       </segment>
     </unit>
     <unit id="placeDistribution.crowded">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Where many places have nearly the same value, dots overlap.</source>
-        <target>Unde multe locuri au aproape aceeași valoare, punctele se suprapun.</target>
+        <target>Acolo unde multe valori sunt aproape la fel, punctele se suprapun.</target>
       </segment>
     </unit>
   </file>

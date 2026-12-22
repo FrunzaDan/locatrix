@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Length of the motorways (from 1970) and of the international E-roads (from 1992) for the country, as Romania reports them to Eurostat. The longest official series; for counties see ro-public-roads-county.",
-    "ro": "Lungimea autostrăzilor (din 1970) și a drumurilor europene „E” (din 1992) pe țară, așa cum le raportează România la Eurostat. Cea mai lungă serie oficială; pentru județe vezi ro-public-roads-county."
+    "ro": "Câți km de autostrăzi (din 1970) și de drumuri europene „E” (din 1992) are țara, așa cum îi raportează România la Eurostat. Este cea mai lungă serie oficială; pentru județe vezi ro-public-roads-county."
   },
   "category": "transport",
   "tags": [
@@ -37,7 +37,7 @@
       },
       "description": {
         "en": "Length of the motorways at the end of the year (Eurostat). From 1995 the same figures as INS's motorways per county, summed for the country.",
-        "ro": "Lungimea autostrăzilor la sfârșitul anului (Eurostat). Din 1995, aceleași cifre ca autostrăzile INS pe județe, însumate pe țară."
+        "ro": "Lungimea autostrăzilor la sfârșitul anului (Eurostat). Din 1995 sunt aceleași cifre ca la autostrăzile INS pe județe, adunate pe țară."
       },
       "unit": {
         "en": "km",

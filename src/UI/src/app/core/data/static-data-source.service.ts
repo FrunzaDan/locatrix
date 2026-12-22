@@ -54,6 +54,7 @@ import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../inter
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeed, TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
+import { KnowledgeArtifact } from '../../interfaces/knowledge';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { ContentExamplesArtifact, CountryContentArtifact } from '../../interfaces/content';
 import {
@@ -440,11 +441,7 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   override timetable(countryCode: string): Observable<TimetableArtifact> {
-    return this.countryFile<TimetableArtifact>(
-      countryCode,
-      (c) => c.timetable,
-      'No timetable published',
-    );
+    return this.countryFile(countryCode, (c) => c.timetable, 'No timetable published');
   }
 
   override timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {
@@ -470,19 +467,15 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   override searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
-    return this.countryFile<SearchIndexArtifact>(
-      countryCode,
-      (c) => c.searchIndex,
-      'No search index published',
-    );
+    return this.countryFile(countryCode, (c) => c.searchIndex, 'No search index published');
+  }
+
+  override knowledge(countryCode: string): Observable<KnowledgeArtifact> {
+    return this.countryFile(countryCode, (c) => c.knowledge, 'No knowledge published');
   }
 
   override content(countryCode: string): Observable<CountryContentArtifact> {
-    return this.countryFile<CountryContentArtifact>(
-      countryCode,
-      (c) => c.content,
-      'No content published',
-    );
+    return this.countryFile(countryCode, (c) => c.content, 'No content published');
   }
 
   override contentExamples(

@@ -299,4 +299,4 @@ export class StandoutsMapComponent {
   }
 }
 
-const NO_VALUE = $localize`:Legend entry and tooltip of the stand-out map for places without the indicator or a control@@standouts.panel.noValue:No value of the indicator or of a control`;
+const NO_VALUE = $localize`:Legend entry and tooltip of the stand-out map for places without the indicator or a control@@standouts.panel.noValue:No value of the indicator or of a factor held equal`;

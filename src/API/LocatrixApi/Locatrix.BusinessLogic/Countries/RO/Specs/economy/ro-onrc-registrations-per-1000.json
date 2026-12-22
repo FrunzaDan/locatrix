@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Firms registered in the trade register in the year, counted at today's seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country, for the years with a population. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Firmele înmatriculate în registrul comerțului în anul respectiv, numărate la sediul de azi, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii cu populație. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+    "ro": "Câte firme au fost înmatriculate în registrul comerțului în cursul anului, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară, pentru anii în care există date despre populație. Firmele sunt numărate la sediul de azi. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [
@@ -23,7 +23,7 @@
   "temporalResolution": "annual",
   "updateFrequency": {
     "en": "With each ONRC package (about monthly) and each population update",
-    "ro": "La fiecare pachet ONRC (aproximativ lunar) și la fiecare actualizare a populației"
+    "ro": "La fiecare publicare de date ONRC (cam o dată pe lună) și la fiecare actualizare a populației"
   },
   "ratios": [
     {
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Firms registered in the year per 1,000 inhabitants by domicile, at today's seat (firms that moved are counted at their last seat). Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-        "ro": "Firmele înmatriculate în an la 1.000 de locuitori după domiciliu, la sediul de azi (firmele care s-au mutat sunt numărate la ultimul sediu). Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+        "ro": "Câte firme au fost înmatriculate în cursul anului, la 1.000 de locuitori după domiciliu. Firmele care s-au mutat între timp sunt numărate la sediul de azi. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -56,8 +56,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Firms registered in year Y are divided by the population by domicile on 1 January of Y.",
-        "ro": "Firmele înmatriculate în anul A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+        "en": "Firms registered in a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Firmele înmatriculate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an."
       }
     }
   ],

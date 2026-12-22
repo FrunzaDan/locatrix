@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>What to look for and caveats</source>
-        <target>Ce să urmăriți și precizări</target>
+        <target>Ce să urmăriți și ce să rețineți</target>
       </segment>
     </unit>
     <unit id="scenes.banner.scatter">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Guided views that ask a question of the map. Changing a layer leaves the scene.</source>
-        <target>Vizualizări ghidate care pun o întrebare hărții. Dacă schimbați un strat, ieșiți din scenă.</target>
+        <target>Hărți pregătite, fiecare pornind de la o întrebare. Dacă schimbați un strat, ieșiți din scenă.</target>
       </segment>
     </unit>
     <unit id="scenes.godsEye.badScene">

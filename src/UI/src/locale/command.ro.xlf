@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>‹place or lat, lng›</source>
-        <target>‹loc sau lat, lng›</target>
+        <target>‹localitate, județ sau lat, lng›</target>
       </segment>
     </unit>
     <unit id="command.usage.layer">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>Go to a place or a point</source>
-        <target>Mergeți la un loc sau la un punct</target>
+        <target>Mergeți la o localitate, la un județ sau la un punct</target>
       </segment>
     </unit>
     <unit id="command.does.layer">
@@ -206,7 +206,7 @@
       </notes>
       <segment>
         <source>Turn live layers on or off</source>
-        <target>Porniți sau opriți straturile în direct</target>
+        <target>Porniți sau opriți straturile live</target>
       </segment>
     </unit>
     <unit id="command.does.trains">
@@ -215,7 +215,7 @@
       </notes>
       <segment>
         <source>Scheduled trains on or off, or at a time of day</source>
-        <target>Trenurile programate pornite sau oprite, sau la o oră anume</target>
+        <target>Porniți sau opriți trenurile programate ori vedeți-le la o anumită oră</target>
       </segment>
     </unit>
     <unit id="command.does.panel">
@@ -251,7 +251,7 @@
       </notes>
       <segment>
         <source>List the commands</source>
-        <target>Listați comenzile</target>
+        <target>Afișați lista de comenzi</target>
       </segment>
     </unit>
     <unit id="command.line.place">
@@ -278,7 +278,7 @@
       </notes>
       <segment>
         <source>Outside the map of <ph id="0" equiv="country" disp="countryName"/></source>
-        <target>În afara hărții țării <ph id="0" equiv="country" disp="countryName"/></target>
+        <target>În afara hărții: <ph id="0" equiv="country" disp="countryName"/></target>
       </segment>
     </unit>
     <unit id="command.line.overlayOn">
@@ -323,7 +323,7 @@
       </notes>
       <segment>
         <source>Turn the live layers on</source>
-        <target>Porniți straturile în direct</target>
+        <target>Porniți straturile live</target>
       </segment>
     </unit>
     <unit id="command.line.liveOff">
@@ -332,7 +332,7 @@
       </notes>
       <segment>
         <source>Turn the live layers off</source>
-        <target>Opriți straturile în direct</target>
+        <target>Opriți straturile live</target>
       </segment>
     </unit>
     <unit id="command.line.liveLayerOn">
@@ -341,7 +341,7 @@
       </notes>
       <segment>
         <source>Turn on the live layer <ph id="0" equiv="layer" disp="action.title"/></source>
-        <target>Porniți stratul în direct <ph id="0" equiv="layer" disp="action.title"/></target>
+        <target>Porniți stratul live <ph id="0" equiv="layer" disp="action.title"/></target>
       </segment>
     </unit>
     <unit id="command.line.liveLayerOff">
@@ -350,7 +350,7 @@
       </notes>
       <segment>
         <source>Turn off the live layer <ph id="0" equiv="layer" disp="action.title"/></source>
-        <target>Opriți stratul în direct <ph id="0" equiv="layer" disp="action.title"/></target>
+        <target>Opriți stratul live <ph id="0" equiv="layer" disp="action.title"/></target>
       </segment>
     </unit>
     <unit id="command.line.trainsOn">
@@ -431,7 +431,7 @@
       </notes>
       <segment>
         <source>List the commands</source>
-        <target>Listați comenzile</target>
+        <target>Afișați lista de comenzi</target>
       </segment>
     </unit>
     <unit id="command.problem.unknown">
@@ -458,7 +458,7 @@
       </notes>
       <segment>
         <source>Type a place name, or coordinates as lat, lng.</source>
-        <target>Tastați numele unui loc sau coordonate ca lat, lng.</target>
+        <target>Tastați numele unei localități sau al unui județ ori coordonate (lat, lng).</target>
       </segment>
     </unit>
     <unit id="command.problem.unavailable">
@@ -467,7 +467,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="command" disp="words[problem.command][0]"/>” has nothing to act on in this view.</source>
-        <target>„<ph id="0" equiv="command" disp="words[problem.command][0]"/>” nu are pe ce acționa în această vedere.</target>
+        <target>„<ph id="0" equiv="command" disp="words[problem.command][0]"/>” nu are ce schimba în această vedere.</target>
       </segment>
     </unit>
     <unit id="command.coordinates.north">

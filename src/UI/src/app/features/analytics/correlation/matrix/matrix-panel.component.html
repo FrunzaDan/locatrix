@@ -7,8 +7,9 @@
     </ng-container>
   </h3>
   <p class="lx-muted intro" i18n="Under the matrix heading; what to do here@@matrix.panel.intro">
-    Pick categories, a level and a year: every pair of up to 12 indicators across the places, as
-    Spearman's ρ with n. Open a cell for the chart of that pair.
+    Pick categories, a level and a year. For every pair of up to 12 indicators, the table shows how
+    alike the order of the places is on the two: Spearman's ρ, from −1 to 1, with the number of
+    places (n). Open a cell for the chart of that pair.
   </p>
 
   <div class="controls">
@@ -225,15 +226,16 @@
       class="lx-muted key-words"
       i18n="Words of the colour key of the matrix@@matrix.panel.keyWords"
     >
-      Green: the ranks rise together (ρ above 0). Yellow: one rises as the other falls (ρ below 0).
-      The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse.
+      Green: places high on one tend to be high on the other (ρ above 0). Yellow: places high on one
+      tend to be low on the other (ρ below 0). The darker, the stronger the link (larger |ρ|); under
+      0.2 a cell has no colour. Colour never says better or worse.
     </p>
     @if (foundMarked()) {
       <p class="lx-muted key-words">
         <lx-icon name="polyline" [size]="14" />
         <span i18n="Key of the mark on matrix cells the build also found@@matrix.panel.foundKey"
-          >Marked cells are also in the links found by the build (period of the build's own
-          scan).</span
+          >Marked cells are also in “Links found”, the list computed when the data were updated, for
+          the periods chosen then.</span
         >
       </p>
     }

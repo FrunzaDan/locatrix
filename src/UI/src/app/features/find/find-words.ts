@@ -15,7 +15,7 @@ export interface OpWords {
   readonly direction?: IndicatorDirection;
 }
 
-/** A test as the condition's menu and its line say it ("above", "in the highest tenth"). */
+/** A test as the condition's menu and its line say it ("above", "among the highest 10% of values"). */
 export function opLabel(op: FindOp, words: OpWords): string {
   const { country, parentLevel, direction } = words;
   switch (op) {
@@ -33,24 +33,24 @@ export function opLabel(op: FindOp, words: OpWords): string {
       return $localize`:Test of a condition on the Find places page, each place against the place it lies in; level is that place's level in lower case, e.g. county@@placeFinder.op.ltParent:below the value of its ${parentLevel}:level:`;
     case 'top-tenth':
       return direction === 'higher-is-better'
-        ? $localize`:Test of a condition on the Find places page for an indicator where higher is better (cited)@@placeFinder.op.topBest:in the best tenth (highest values)`
+        ? $localize`:Test of a condition on the Find places page for an indicator where higher is better (cited)@@placeFinder.op.topBest:among the best 10% (highest values)`
         : direction === 'lower-is-better'
-          ? $localize`:Test of a condition on the Find places page for an indicator where lower is better (cited)@@placeFinder.op.topWorst:in the worst tenth (highest values)`
-          : $localize`:Test of a condition on the Find places page for an indicator without a better side@@placeFinder.op.top:in the highest tenth`;
+          ? $localize`:Test of a condition on the Find places page for an indicator where lower is better (cited)@@placeFinder.op.topWorst:among the worst 10% (highest values)`
+          : $localize`:Test of a condition on the Find places page for an indicator without a better side@@placeFinder.op.top:among the highest 10% of values`;
     case 'bottom-tenth':
       return direction === 'lower-is-better'
-        ? $localize`:Test of a condition on the Find places page for an indicator where lower is better (cited)@@placeFinder.op.bottomBest:in the best tenth (lowest values)`
+        ? $localize`:Test of a condition on the Find places page for an indicator where lower is better (cited)@@placeFinder.op.bottomBest:among the best 10% (lowest values)`
         : direction === 'higher-is-better'
-          ? $localize`:Test of a condition on the Find places page for an indicator where higher is better (cited)@@placeFinder.op.bottomWorst:in the worst tenth (lowest values)`
-          : $localize`:Test of a condition on the Find places page for an indicator without a better side@@placeFinder.op.bottom:in the lowest tenth`;
+          ? $localize`:Test of a condition on the Find places page for an indicator where higher is better (cited)@@placeFinder.op.bottomWorst:among the worst 10% (lowest values)`
+          : $localize`:Test of a condition on the Find places page for an indicator without a better side@@placeFinder.op.bottom:among the lowest 10% of values`;
   }
 }
 
-/** A condition in one line: "Unemployment rate above 5 %", "Population in the highest tenth". */
+/** A condition in one line: "Unemployment rate above 5 %", "Population among the highest 10% of values". */
 export function conditionLine(indicator: string, op: string, value: string | null): string {
   return value
     ? $localize`:A condition of a search in one line; indicator is its name, test e.g. above, value the number with its unit@@placeFinder.condition.lineValue:${indicator}:indicator: ${op}:test: ${value}:value:`
-    : $localize`:A condition of a search in one line; indicator is its name, test e.g. in the highest tenth@@placeFinder.condition.line:${indicator}:indicator: ${op}:test:`;
+    : $localize`:A condition of a search in one line; indicator is its name, test e.g. among the highest 10% of values@@placeFinder.condition.line:${indicator}:indicator: ${op}:test:`;
 }
 
 /** The conditions of a search joined with "and" (owner question Q5: "and" only). */
@@ -76,7 +76,7 @@ export function problemText(problem: FindProblem, level: string): string {
     }
     case 'not-offered': {
       const text = problem.text;
-      return $localize`:Notice of a Find places link naming an indicator that cannot be searched at the level; level is the level's plural in lower case@@placeFinder.notice.notOffered:“${text}:text:” cannot be searched by ${level}:level: (not published there, or sensitive, categorical or modelled); it was left out.`;
+      return $localize`:Notice of a Find places link naming an indicator that cannot be searched at the level; level is the level's plural in lower case@@placeFinder.notice.notOffered:“${text}:text:” cannot be searched by ${level}:level: (it is not published there, or it is sensitive, a category or modelled); it was left out.`;
     }
     case 'op': {
       const text = problem.text;

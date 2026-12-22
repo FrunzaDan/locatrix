@@ -551,7 +551,7 @@ describe('PlacePageComponent', () => {
   it('says so for an unknown place', async () => {
     const { el } = await open('NOPE');
     expect(text(el.querySelector('h1'))).toBe('Place not found');
-    expect(text(el)).toContain('“NOPE” is not a place in the published geography.');
+    expect(text(el)).toContain('“NOPE” is not one of the published places.');
   });
 
   it('without place files for the level, says so in words and links to the maps', async () => {

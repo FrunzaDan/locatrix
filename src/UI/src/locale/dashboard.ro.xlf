@@ -34,8 +34,8 @@
         <note category="description">Under Biggest movers: what is compared and how</note>
       </notes>
       <segment>
-        <source> The featured indicators at the coarsest map level, between their last two published periods. Percentages are computed by Clar from the published values. </source>
-        <target> Indicatorii prezentați, la cel mai larg nivel de hartă, între ultimele două perioade publicate. Procentele sunt calculate de Clar din valorile publicate. </target>
+        <source> The indicators featured here, for the largest areas on the map, between the latest period and the one before it (for monthly or quarterly data, the same month or quarter a year earlier, where published). Percentages are computed by Clar from the published values. </source>
+        <target> Indicatorii prezentați aici, pentru cele mai mari unități de pe hartă, între ultima perioadă și cea dinaintea ei (la datele lunare sau trimestriale, aceeași lună sau același trimestru din anul anterior, dacă este publicat). Procentele sunt calculate de Clar din valorile publicate. </target>
       </segment>
     </unit>
     <unit id="dashboard.movers.loading">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source> Rose most </source>
-        <target> Cele mai mari creșteri </target>
+        <target> Au crescut cel mai mult </target>
       </segment>
     </unit>
     <unit id="dashboard.movers.fell">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source> Fell most </source>
-        <target> Cele mai mari scăderi </target>
+        <target> Au scăzut cel mai mult </target>
       </segment>
     </unit>
     <unit id="dashboard.movers.formula">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source>Computed: <ph id="0" equiv="INTERPOLATION" disp="{{ formula }}"/>, a and b being the published values of the two periods.</source>
-        <target>Calculat: <ph id="0" equiv="INTERPOLATION"/>, unde a și b sunt valorile publicate ale celor două perioade.</target>
+        <target>Formula: <ph id="0" equiv="INTERPOLATION"/>, unde a și b sunt valorile publicate în cele două perioade.</target>
       </segment>
     </unit>
     <unit id="dashboard.newest.heading">
@@ -82,7 +82,7 @@
       </notes>
       <segment>
         <source> Newest datasets </source>
-        <target> Cele mai noi seturi de date </target>
+        <target> Cele mai recente seturi de date </target>
       </segment>
     </unit>
     <unit id="dashboard.newest.intro">
@@ -91,7 +91,7 @@
       </notes>
       <segment>
         <source> The datasets whose current version was published most recently. </source>
-        <target> Seturile de date a căror versiune curentă a fost publicată cel mai recent. </target>
+        <target> Seturile de date publicate sau actualizate cel mai recent. </target>
       </segment>
     </unit>
     <unit id="dashboard.newest.empty">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source> Nothing published yet. </source>
-        <target> Nimic publicat încă. </target>
+        <target> Nu este publicat încă nimic. </target>
       </segment>
     </unit>
     <unit id="dashboard.categories.levelCoverage">
@@ -118,7 +118,7 @@
       </notes>
       <segment>
         <source>Change <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> (computed)</source>
-        <target>Schimbare <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (calculată)</target>
+        <target>Variație <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (calculată)</target>
       </segment>
     </unit>
     <unit id="dashboard.movers.leftOutMissing">
@@ -127,7 +127,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="formatNumber(missing)"/> without a value in both periods</source>
-        <target><ph id="0" equiv="count"/> fără valoare în ambele perioade</target>
+        <target><ph id="0" equiv="count"/> cu valoarea lipsă în cel puțin una dintre perioade</target>
       </segment>
     </unit>
     <unit id="dashboard.movers.leftOutBase">
@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="reasons" disp="parts.join(&apos;; &apos;)"/>.</source>
-        <target>Excluse: <ph id="0" equiv="reasons"/>.</target>
+        <target>Lăsate deoparte: <ph id="0" equiv="reasons"/>.</target>
       </segment>
     </unit>
     <unit id="dashboard.movers.better">
@@ -190,7 +190,7 @@
       </notes>
       <segment>
         <source>No change</source>
-        <target>Nicio schimbare</target>
+        <target>Neschimbat</target>
       </segment>
     </unit>
     <unit id="dashboard.published.title">

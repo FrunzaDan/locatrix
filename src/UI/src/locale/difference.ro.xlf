@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>A difference is computed from an earlier period: <ph id="0" equiv="from" disp="fromLabel"/> is not before <ph id="1" equiv="to" disp="toLabel"/>.</source>
-        <target>O diferență se calculează față de o perioadă anterioară: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
+        <target>Diferența se calculează față de o perioadă mai veche: <ph id="0" equiv="from"/> nu este înainte de <ph id="1" equiv="to"/>.</target>
       </segment>
     </unit>
     <unit id="difference.values.notLoaded">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>No place has a comparable value in both <ph id="0" equiv="from" disp="fromLabel"/> and <ph id="1" equiv="to" disp="toLabel"/> to compute a difference from.</source>
-        <target>Niciun loc nu are o valoare comparabilă și în <ph id="0" equiv="from"/>, și în <ph id="1" equiv="to"/>, pentru a calcula o diferență.</target>
+        <target>Nu există nicăieri valori comparabile și în <ph id="0" equiv="from"/>, și în <ph id="1" equiv="to"/>, așa că nu se poate calcula o diferență.</target>
       </segment>
     </unit>
     <unit id="difference.values.noteFormula">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Computed by Clar from published values, not published by the source: difference of <ph id="0" equiv="indicator" disp="indicator.name"/> (<ph id="1" equiv="key" disp="key"/>) from <ph id="2" equiv="from" disp="fromLabel"/> (a) to <ph id="3" equiv="to" disp="toLabel"/> (b) = <ph id="4" equiv="formula" disp="DIFFERENCE_FORMULA"/>, in <ph id="5" equiv="unit" disp="unitLabel(unit)"/>.</source>
-        <target>Calculat de Clar din valori publicate, nepublicat de sursă: diferența pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>) de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>, în <ph id="5" equiv="unit"/>.</target>
+        <target>Calculat de Clar din valori publicate; sursa nu publică această diferență: <ph id="0" equiv="indicator"/> (<ph id="1" equiv="key"/>), de la <ph id="2" equiv="from"/> (a) la <ph id="3" equiv="to"/> (b) = <ph id="4" equiv="formula"/>, în <ph id="5" equiv="unit"/>.</target>
       </segment>
     </unit>
     <unit id="difference.values.noteLeftOut">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value), <ph id="2" equiv="breaks" disp="left.breaks"/> with a series break at either end (the two values are not comparable).</source>
-        <target>Omise: <ph id="0" equiv="missing"/> cu valoare într-o singură perioadă dintre cele două, <ph id="1" equiv="gaps"/> pentru care valoarea dintr-una dintre perioade este o lipsă de acoperire (nu o valoare măsurată), <ph id="2" equiv="breaks"/> cu o ruptură de serie la unul dintre capete (cele două valori nu sunt comparabile).</target>
+        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> cu valoare în doar una dintre cele două perioade, <ph id="1" equiv="gaps"/> cu date lipsă la sursă în vreuna dintre perioade (nu este o valoare măsurată), <ph id="2" equiv="breaks"/> la care metoda s-a schimbat la unul dintre capete (cele două valori nu sunt comparabile).</target>
       </segment>
     </unit>
     <unit id="difference.values.noteReferenceAverage">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Colours compare each place with the average difference of the places shown.</source>
-        <target>Culorile compară fiecare loc cu diferența medie a locurilor afișate.</target>
+        <target>Culorile compară fiecare diferență cu media diferențelor afișate.</target>
       </segment>
     </unit>
     <unit id="difference.values.noteReference">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Colours compare each place with the country’s difference, computed the same way from its published values: <ph id="0" equiv="difference" disp="formatDifference(countryValue, unit, decimals)"/>.</source>
-        <target>Culorile compară fiecare loc cu diferența țării, calculată în același mod din valorile ei publicate: <ph id="0" equiv="difference"/>.</target>
+        <target>Culorile compară fiecare diferență cu cea la nivelul țării, calculată la fel din valorile ei publicate: <ph id="0" equiv="difference"/>.</target>
       </segment>
     </unit>
     <unit id="difference.values.inputs">

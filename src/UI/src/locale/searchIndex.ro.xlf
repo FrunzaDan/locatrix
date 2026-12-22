@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source> Looking up the map layers&apos; features… </source>
-        <target>Se caută elementele straturilor de hartă…</target>
+        <target>Se caută în straturile hărții…</target>
       </segment>
     </unit>
     <unit id="searchIndex.failed">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source> The map layers&apos; features could not be loaded; places are still found. </source>
-        <target>Elementele straturilor de hartă nu au putut fi încărcate; locurile sunt găsite în continuare.</target>
+        <target>Elementele straturilor de hartă nu au putut fi încărcate; localitățile și județele pot fi găsite în continuare.</target>
       </segment>
     </unit>
   </file>

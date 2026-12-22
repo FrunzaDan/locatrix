@@ -205,7 +205,7 @@ export class DashboardComponent {
     const places =
       listInWords(this.levelPlurals()) ||
       $localize`:Stands in for the level names in the dashboard subtitle@@places.dashboard.places:places`;
-    return $localize`:Subtitle of the dashboard; places is e.g. counties and municipalities@@places.dashboard.subtitle:Official statistics harmonised to a single geographic reference: explore ${places}:places:, compare trends, and combine indicators.`;
+    return $localize`:Subtitle of the dashboard; places is e.g. counties and municipalities@@places.dashboard.subtitle:Official statistics matched to the same places: explore ${places}:places:, compare trends, and combine indicators.`;
   });
 
   /**

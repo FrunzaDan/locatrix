@@ -17,8 +17,8 @@
         <note category="description">Title of the data operations page</note>
       </notes>
       <segment>
-        <source>Pipeline and sources</source>
-        <target>Procesul de generare a datelor și sursele</target>
+        <source>Data update and sources</source>
+        <target>Actualizarea datelor și sursele</target>
       </segment>
     </unit>
     <unit id="datasets.admin.subtitle">
@@ -26,8 +26,8 @@
         <note category="description">Subtitle of the data operations page</note>
       </notes>
       <segment>
-        <source>Result of the last data pipeline build and the licence of every source. Read-only: imports run from the command line in Milestone 1.</source>
-        <target>Rezultatul ultimei rulări a procesului de generare a datelor și licența fiecărei surse. Doar pentru citire: importurile se rulează din linia de comandă în Etapa 1.</target>
+        <source>The result of the last data update and the licence of every source. This page only shows results; updates run outside the site.</source>
+        <target>Rezultatul ultimei actualizări a datelor și licența fiecărei surse. Pagina doar arată rezultatele; actualizările se fac în afara site-ului.</target>
       </segment>
     </unit>
     <unit id="datasets.admin.lastBuild">
@@ -35,8 +35,8 @@
         <note category="description">Heading of the pipeline build report</note>
       </notes>
       <segment>
-        <source>Last build</source>
-        <target>Ultima rulare</target>
+        <source>Last update</source>
+        <target>Ultima actualizare</target>
       </segment>
     </unit>
     <unit id="datasets.admin.generated">
@@ -45,7 +45,7 @@
       </notes>
       <segment>
         <source>Generated <ph id="0" equiv="INTERPOLATION" disp="{{ dateTime(r.generatedAt) }}"/></source>
-        <target>Generat la <ph id="0" equiv="INTERPOLATION"/></target>
+        <target>Raport din <ph id="0" equiv="INTERPOLATION"/></target>
       </segment>
     </unit>
     <unit id="datasets.admin.reportError">
@@ -53,8 +53,8 @@
         <note category="description">Error when the build report file is missing; keep the file name</note>
       </notes>
       <segment>
-        <source>build-report.json could not be loaded. Run the pipeline to generate it.</source>
-        <target>build-report.json nu a putut fi încărcat. Rulați procesul de generare a datelor pentru a-l crea.</target>
+        <source>The update report (build-report.json) could not be loaded. Run the data update to create it.</source>
+        <target>Raportul de actualizare (build-report.json) nu a putut fi încărcat. Rulați actualizarea datelor pentru a-l crea.</target>
       </segment>
     </unit>
     <unit id="datasets.admin.reportLoading">
@@ -62,8 +62,8 @@
         <note category="description">Shown while the build report loads</note>
       </notes>
       <segment>
-        <source>Loading build report…</source>
-        <target>Se încarcă raportul de rulare…</target>
+        <source>Loading the update report…</source>
+        <target>Se încarcă raportul de actualizare…</target>
       </segment>
     </unit>
     <unit id="datasets.admin.issuesLoading">
@@ -270,7 +270,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> info</source>
-        <target><ph id="0" equiv="count"/> informare</target>
+        <target><ph id="0" equiv="count"/> informație</target>
       </segment>
     </unit>
     <unit id="datasets.admin.infosFew">
@@ -279,7 +279,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> infos</source>
-        <target><ph id="0" equiv="count"/> informări</target>
+        <target><ph id="0" equiv="count"/> informații</target>
       </segment>
     </unit>
     <unit id="datasets.admin.infosOther">
@@ -288,7 +288,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> infos</source>
-        <target><ph id="0" equiv="count"/> de informări</target>
+        <target><ph id="0" equiv="count"/> de informații</target>
       </segment>
     </unit>
     <unit id="datasets.copyLink.label">
@@ -297,7 +297,7 @@
       </notes>
       <segment>
         <source>Copy link to this view</source>
-        <target>Copiați linkul către această vizualizare</target>
+        <target>Copiați linkul către această vedere</target>
       </segment>
     </unit>
     <unit id="datasets.copyLink.tooltip">
@@ -324,7 +324,7 @@
       </notes>
       <segment>
         <source>Link to this view</source>
-        <target>Linkul către această vizualizare</target>
+        <target>Linkul către această vedere</target>
       </segment>
     </unit>
     <unit id="datasets.copyLink.copiedSaid">
@@ -369,7 +369,7 @@
       </notes>
       <segment>
         <source> Not affiliated with or endorsed by the data publishers. Data provided as is. </source>
-        <target>Nu este afiliat cu instituțiile care publică datele și nu este aprobat de acestea. Date furnizate ca atare.</target>
+        <target>Fără afiliere la instituțiile care publică datele și fără aprobarea lor. Datele sunt oferite așa cum sunt.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.explore">
@@ -405,7 +405,7 @@
       </notes>
       <segment>
         <source> Coverage </source>
-        <target>Acoperire</target>
+        <target>Perioada acoperită</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.periodCount">
@@ -423,7 +423,7 @@
       </notes>
       <segment>
         <source> Resolution </source>
-        <target>Rezoluție temporală</target>
+        <target>Frecvența datelor</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.updateFrequency">
@@ -449,8 +449,8 @@
         <note category="description">Dataset metadata: how many places have values</note>
       </notes>
       <segment>
-        <source> Entities </source>
-        <target>Entități</target>
+        <source> Places with a value </source>
+        <target>Locuri cu valori</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.observations">
@@ -458,8 +458,8 @@
         <note category="description">Dataset metadata: how many values the dataset has</note>
       </notes>
       <segment>
-        <source> Observations </source>
-        <target>Observații</target>
+        <source> Values </source>
+        <target>Valori</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.version">
@@ -540,7 +540,7 @@
       </notes>
       <segment>
         <source> Aggregation </source>
-        <target>Agregare</target>
+        <target>Însumare</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.additive">
@@ -549,7 +549,7 @@
       </notes>
       <segment>
         <source>Additive (sum)</source>
-        <target>Aditiv (sumă)</target>
+        <target>Valorile se adună</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.notAdditive">
@@ -558,7 +558,7 @@
       </notes>
       <segment>
         <source>Not additive</source>
-        <target>Neaditiv</target>
+        <target>Valorile nu se adună</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.colDerived">
@@ -621,7 +621,7 @@
       </notes>
       <segment>
         <source>Not published by source</source>
-        <target>Nepublicată de sursă</target>
+        <target>Sursa nu o publică</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.geographyEdition">
@@ -657,7 +657,7 @@
       </notes>
       <segment>
         <source> The source marks some values with these flags; they are shown next to the values and in the CSV. </source>
-        <target>Sursa marchează unele valori cu aceste marcaje; ele sunt afișate lângă valori și în CSV.</target>
+        <target>Sursa pune aceste marcaje la unele valori. Ele apar lângă valori și în fișierul CSV.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.flagUndescribed">
@@ -666,7 +666,7 @@
       </notes>
       <segment>
         <source>not described by the source</source>
-        <target>nedescris de sursă</target>
+        <target>neexplicat de sursă</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.flagCount">
@@ -693,7 +693,7 @@
       </notes>
       <segment>
         <source> Source URLs </source>
-        <target>URL-urile sursei</target>
+        <target>Adresele sursei</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.showAllUrls">
@@ -702,7 +702,7 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {Show 1 URL} other {Show all <ph id="0" equiv="INTERPOLATION"/> URLs}}</source>
-        <target>{VAR_PLURAL, plural, =1 {Afișați 1 URL} few {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> URL-uri} other {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> de URL-uri}}</target>
+        <target>{VAR_PLURAL, plural, =1 {Afișați adresa} few {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> adrese} other {Afișați toate cele <ph id="0" equiv="INTERPOLATION"/> de adrese}}</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.catalogError">
@@ -747,7 +747,7 @@
       </notes>
       <segment>
         <source>The dataset has <ph id="0" equiv="loaded" disp="rowCount(rows)"/>, not the <ph id="1" equiv="listed" disp="formatNumber(planned.total)"/> the catalog lists, so the parts no longer match. Download the whole CSV or the JSON instead.</source>
-        <target>Setul de date are <ph id="0" equiv="loaded"/>, nu <ph id="1" equiv="listed"/>, cât indică catalogul, așa că părțile nu mai corespund. Descărcați în schimb întregul CSV sau fișierul JSON.</target>
+        <target>Setul de date are <ph id="0" equiv="loaded"/>, nu <ph id="1" equiv="listed"/>, cât arată catalogul, așa că părțile nu se mai potrivesc. Descărcați în schimb întregul fișier CSV sau JSON.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.csvLoadError">
@@ -774,7 +774,7 @@
       </notes>
       <segment>
         <source>The CSV has <ph id="0" equiv="rows" disp="rowCount(size.rows)"/> with its header and notes. Excel opens at most <ph id="1" equiv="limit" disp="rowCount(size.limit)"/> and drops the rest without saying so: part of the data and the sources, licences and disclaimer at the end. Pandas and R read the whole file; the JSON has the credits at the top.</source>
-        <target>Fișierul CSV are <ph id="0" equiv="rows"/> cu tot cu antetul și notele. Excel deschide cel mult <ph id="1" equiv="limit"/> și le omite pe celelalte fără să anunțe: o parte din date, precum și sursele, licențele și declinarea responsabilității de la final. Pandas și R citesc întregul fișier; fișierul JSON are mențiunile despre surse la început.</target>
+        <target>Fișierul CSV are <ph id="0" equiv="rows"/>, cu tot cu antet și note. Excel deschide cel mult <ph id="1" equiv="limit"/> și lasă deoparte restul fără să anunțe: o parte din date, plus sursele, licențele și declinarea responsabilității de la final. Pandas și R citesc întregul fișier; în fișierul JSON, mențiunile despre surse sunt la început.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.excelPartsOne">
@@ -845,8 +845,8 @@
         <note category="description">Subtitle of the dataset catalog page; Clar is the app&apos;s name</note>
       </notes>
       <segment>
-        <source>Every dataset published by the Clar data pipeline, with its source, licence, coverage and freshness.</source>
-        <target>Toate seturile de date publicate de procesul de generare a datelor Clar, cu sursa, licența, acoperirea și actualitatea lor.</target>
+        <source>Every dataset Clar publishes, with its source, licence, coverage and freshness.</source>
+        <target>Toate seturile de date publicate de Clar, cu sursa, licența, perioada acoperită și data actualizării.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetList.filters">
@@ -927,7 +927,7 @@
       </notes>
       <segment>
         <source> Coverage </source>
-        <target>Acoperire</target>
+        <target>Perioada acoperită</target>
       </segment>
     </unit>
     <unit id="datasets.datasetList.levels">
@@ -953,8 +953,8 @@
         <note category="description">Dataset card: how many values the dataset has</note>
       </notes>
       <segment>
-        <source> Observations </source>
-        <target>Observații</target>
+        <source> Values </source>
+        <target>Valori</target>
       </segment>
     </unit>
     <unit id="datasets.datasetList.retrieved">
@@ -1026,7 +1026,7 @@
       </notes>
       <segment>
         <source>Info</source>
-        <target>Informare</target>
+        <target>Informație</target>
       </segment>
     </unit>
     <unit id="datasets.statusTag.warning">
@@ -1107,7 +1107,7 @@
       </notes>
       <segment>
         <source>Part <ph id="0" equiv="part" disp="formatNumber(p.part)"/> of <ph id="1" equiv="parts" disp="formatNumber(p.parts)"/>: data rows <ph id="2" equiv="from" disp="formatNumber(p.from + 1)"/>–<ph id="3" equiv="to" disp="formatNumber(p.to)"/> of <ph id="4" equiv="total" disp="formatNumber(p.total)"/>. Excel opens at most <ph id="5" equiv="rows" disp="rowCount(limit)"/>, so the table is split into parts that each fit; every part has the header and these notes.</source>
-        <target>Partea <ph id="0" equiv="part"/> din <ph id="1" equiv="parts"/>: rândurile de date <ph id="2" equiv="from"/>–<ph id="3" equiv="to"/> din <ph id="4" equiv="total"/>. Excel deschide cel mult <ph id="5" equiv="rows"/>, așa că tabelul este împărțit în părți care încap fiecare; fiecare parte are antetul și aceste note.</target>
+        <target>Partea <ph id="0" equiv="part"/> din <ph id="1" equiv="parts"/>: rândurile de date <ph id="2" equiv="from"/>–<ph id="3" equiv="to"/> din <ph id="4" equiv="total"/>. Excel deschide cel mult <ph id="5" equiv="rows"/>, așa că tabelul este împărțit în părți care încap; fiecare parte are antetul și aceste note.</target>
       </segment>
     </unit>
     <unit id="datasets.export.rowsOne">

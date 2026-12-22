@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Break in the series in <ph id="0" equiv="period" disp="period"/>: <ph id="1" equiv="label" disp="label"/></source>
-        <target>Întrerupere a seriei în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
+        <target>Metoda s-a schimbat în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
       </segment>
     </unit>
     <unit id="seriesBreaks.text.gapOne">

@@ -13,7 +13,7 @@ import { Definition } from './relations-data';
 export function relationNotes(appName: string): string[] {
   return [
     $localize`:Note of the Relations tab@@relations.note.places:These are patterns across places, not causes, and they say nothing about the people in them.`,
-    $localize`:Note of the Relations tab; Spearman's rho computed on ranks@@relations.note.ranks:ρ is Spearman's rank correlation: it compares the order of the places on each indicator, so a steady rise or fall counts and a few extreme places do not pull it.`,
+    $localize`:Note of the Relations tab; Spearman's rho computed on ranks@@relations.note.ranks:ρ is Spearman's rank correlation, from −1 to 1: it compares the order of the places on each indicator. Near 1 the two rise together, near −1 one rises as the other falls, near 0 there is no steady rise or fall. A few extreme places hardly pull it.`,
     $localize`:Note of the Relations tab on multiple comparisons@@relations.note.chance:A list made from many comparisons holds some strong-looking pairs by chance alone; the chance check of each row says how many to expect.`,
     $localize`:Note of the Relations tab; APP is the app's name@@relations.note.computed:Computed by ${appName}:app: in your browser from the published values; not published by the sources.`,
   ];
@@ -49,9 +49,9 @@ export function explainVerdictLabel(verdict: ExplainVerdict): string {
     case 'keeps':
       return $localize`:Explain mode of the Relations tab, what an indicator's partial rho says@@relations.explain.keeps:keeps a link with Y when the others are held equal`;
     case 'turns':
-      return $localize`:Explain mode of the Relations tab, the partial rho has the other sign than the plain one@@relations.explain.turns:keeps a link of the other sign when the others are held equal`;
+      return $localize`:Explain mode of the Relations tab, the partial rho has the other sign than the plain one@@relations.explain.turns:keeps a link with Y, but in the opposite direction, when the others are held equal`;
     default:
-      return $localize`:Explain mode of the Relations tab, the partial rho is under 0.1@@relations.explain.loses:loses it when the others are held equal`;
+      return $localize`:Explain mode of the Relations tab, the partial rho is under 0.1@@relations.explain.loses:loses its link with Y when the others are held equal`;
   }
 }
 

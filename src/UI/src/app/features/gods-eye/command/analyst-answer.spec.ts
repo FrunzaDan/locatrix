@@ -317,7 +317,7 @@ describe('analyst answers: words', () => {
     ]);
     expect(answer.notes).toEqual([
       'Ranked among 3 regions with a value, ties sharing the better rank.',
-      '1 coverage gaps left out (none mapped).',
+      'Left out, data missing at the source: 1 (none mapped).',
     ]);
     expect(answer.computed).toBe('Computed in the browser from Test statistics.');
     expect(answer.show).toEqual({

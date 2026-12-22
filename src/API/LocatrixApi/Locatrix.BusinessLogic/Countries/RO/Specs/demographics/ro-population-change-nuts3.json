@@ -7,8 +7,8 @@
     "ro": "Mișcarea populației, regiuni și județe"
   },
   "description": {
-    "en": "Demographic balance and crude rates by development region (NUTS 2) and county (NUTS 3): population on 1 January, live births, deaths, natural change, net migration and total change, from Eurostat.",
-    "ro": "Bilanțul demografic și ratele brute pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): populația la 1 ianuarie, născuți vii, decedați, spor natural, migrație netă și creștere totală, din Eurostat."
+    "en": "How the population changed, in numbers and per 1,000 inhabitants (crude rates), by development region (NUTS 2) and county (NUTS 3): population on 1 January, live births, deaths, natural change, net migration and total change, from Eurostat.",
+    "ro": "Cum s-a schimbat populația, în numere și la 1.000 de locuitori, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): populația la 1 ianuarie, născuții vii, decedații, sporul natural, migrația netă și creșterea totală, din datele Eurostat."
   },
   "category": "demographics",
   "tags": [
@@ -55,7 +55,7 @@
       },
       "description": {
         "en": "Live births during the year.",
-        "ro": "Născuți vii în cursul anului."
+        "ro": "Copiii născuți vii în cursul anului."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -70,7 +70,7 @@
       },
       "description": {
         "en": "Deaths during the year.",
-        "ro": "Decese în cursul anului."
+        "ro": "Persoanele care au murit în cursul anului."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -85,8 +85,8 @@
         "ro": "Spor natural"
       },
       "description": {
-        "en": "Live births minus deaths during the year.",
-        "ro": "Născuți vii minus decedați în cursul anului."
+        "en": "Live births minus deaths during the year. Negative when there are more deaths than births.",
+        "ro": "Născuții vii minus decedații din cursul anului. O valoare negativă înseamnă mai multe decese decât nașteri."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -101,8 +101,8 @@
         "ro": "Migrație netă (inclusiv ajustarea statistică)"
       },
       "description": {
-        "en": "Total population change minus natural change: net migration plus statistical adjustment.",
-        "ro": "Creșterea totală a populației minus sporul natural: migrația netă plus ajustarea statistică."
+        "en": "How the population changed apart from births and deaths: total change minus natural change. It is net migration (arrivals minus departures) plus statistical adjustment.",
+        "ro": "Cât s-a schimbat populația în afară de nașteri și decese: creșterea totală minus sporul natural. Cuprinde migrația netă (sosiri minus plecări) și ajustarea statistică."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -117,8 +117,8 @@
         "ro": "Creșterea totală a populației"
       },
       "description": {
-        "en": "Population on 1 January of the next year minus population on 1 January.",
-        "ro": "Populația la 1 ianuarie a anului următor minus populația la 1 ianuarie."
+        "en": "Population on 1 January of the next year minus population on 1 January of the year.",
+        "ro": "Cu cât s-a schimbat populația într-un an: populația de la 1 ianuarie a anului următor minus populația de la 1 ianuarie a anului."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -134,7 +134,7 @@
       },
       "description": {
         "en": "Live births per 1,000 inhabitants (average population of the year).",
-        "ro": "Născuți vii la 1.000 de locuitori (populația medie a anului)."
+        "ro": "Câți copii s-au născut vii la 1.000 de locuitori (populația medie a anului)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -152,7 +152,7 @@
       },
       "description": {
         "en": "Deaths per 1,000 inhabitants (average population of the year).",
-        "ro": "Decedați la 1.000 de locuitori (populația medie a anului)."
+        "ro": "Câte persoane au murit la 1.000 de locuitori (populația medie a anului)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -171,7 +171,7 @@
       },
       "description": {
         "en": "Natural change per 1,000 inhabitants (average population of the year).",
-        "ro": "Sporul natural la 1.000 de locuitori (populația medie a anului)."
+        "ro": "Sporul natural (născuții vii minus decedații) la 1.000 de locuitori (populația medie a anului)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",

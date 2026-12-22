@@ -389,8 +389,8 @@ export function perCapitaValues(
     : $localize`:Legend title suffix of values per km²; PERIOD is the area's period@@perCapita.label.area:${per}:unit:, area ${formatPeriod(denominator.period)}:period: (computed)`;
   const sameYear = yearOf(denominator.period) === yearOf(period);
   const formula = capita
-    ? $localize`:Note of values per inhabitant; SCALE is the multiplier, SOURCE the population and its period@@perCapita.note.capita:Computed by the app (ADR-0030): value ÷ population × ${formatNumber(scale)}:scale:, population ${denominator.source}:source:.`
-    : $localize`:Note of values per km²; SOURCE the area and its period@@perCapita.note.area:Computed by the app (ADR-0030): value ÷ area in km², area ${denominator.source}:source: (the latest period).`;
+    ? $localize`:Note of values per inhabitant; SCALE is the multiplier, SOURCE the population and its period@@perCapita.note.capita:Computed by the app: value ÷ population × ${formatNumber(scale)}:scale:, population ${denominator.source}:source:.`
+    : $localize`:Note of values per km²; SOURCE the area and its period@@perCapita.note.area:Computed by the app: value ÷ area in km², area ${denominator.source}:source: (the latest period).`;
   const notes = [
     formula,
     ...(denominator.notice ? [denominator.notice] : []),
@@ -406,12 +406,12 @@ export function perCapitaValues(
       : []),
     ...(missing > 0
       ? [
-          $localize`:Note of places left out of a per inhabitant or per km² view; N is the count@@perCapita.note.missing:Places left out, no denominator published: ${formatNumber(missing)}:n:.`,
+          $localize`:Note of places left out of a per inhabitant or per km² view; N is the count@@perCapita.note.missing:Places left out, no population or area published: ${formatNumber(missing)}:n:.`,
         ]
       : []),
     ...(zero > 0
       ? [
-          $localize`:Note of places left out of a per inhabitant or per km² view; N is the count@@perCapita.note.zero:Places left out, the denominator is 0: ${formatNumber(zero)}:n:.`,
+          $localize`:Note of places left out of a per inhabitant or per km² view; N is the count@@perCapita.note.zero:Places left out, the population or area is 0: ${formatNumber(zero)}:n:.`,
         ]
       : []),
   ];

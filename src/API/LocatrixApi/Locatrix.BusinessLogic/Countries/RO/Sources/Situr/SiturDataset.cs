@@ -73,7 +73,7 @@ public static partial class SiturDatasets
         "Counts entries of the tourism authority's register (SITUR) per municipality (UAT), not every unit that operates: a unit without a valid certificate is not in the list. A value of 0 means the list has none there.";
 
     private const string PlacementNote =
-        "Each row is placed on a UAT by its county and locality names (the commune, town or city first, then the village or locality, through SIRUTA's localities); rows whose locality is blank or names no UAT of their county are on no place and are listed with their counts in the build report, never spread.";
+        "Each row is placed on a UAT by its county and locality names (the commune, town or city first, then the village or locality, through SIRUTA's localities); rows whose locality is blank or names no UAT of their county are on no place and are listed with their counts in the update report, never spread.";
 
     private const string SumsNote =
         "County and national values are sums of the UAT values (derived by Clar), so they leave out the rows on no place.";
@@ -101,7 +101,7 @@ public static partial class SiturDatasets
         [],
         [
             "Counts entries of the tourism authority's list of accredited centres per municipality (UAT). A value of 0 means the list has none there.",
-            "Each centre is placed on a UAT from its address in the list (\"ALBA, Mun. Alba Iulia, Strada …\": the county, then the town or commune, then a locality when the address names one); addresses that name no UAT of their county are listed in the build report.",
+            "Each centre is placed on a UAT from its address in the list (\"ALBA, Mun. Alba Iulia, Strada …\": the county, then the town or commune, then a locality when the address names one); addresses that name no UAT of their county are listed in the update report.",
             SumsNote,
             "Each count lists the centres as the list names them, with the address and the certificate number; the administrator is listed only when it is a public body, a company or an association. No telephone, e-mail or web address is published.",
         ]).Itemise(_ => true);
@@ -202,9 +202,9 @@ public static partial class SiturDatasets
                 ClassifiedNote,
                 "Types are grouped by Clar: hotels with apartment hotels; campsites with camping cabins, bungalows, camping spaces, tourist stops and holiday villages; floating pontoons with river and sea ships. The others are SITUR's own types.",
                 "Classifications are counted by their level whatever the symbol: stars, flowers (agritourism guesthouses) or daisies (campsites and similar).",
-                "Spaces are SITUR's \"Număr spații\": rooms, apartments, cabins or pitches, depending on the type. Bed places are \"Număr locuri\". Entries with \"-\" in either are counted as units only; how many is in the build report.",
+                "Spaces are SITUR's \"Număr spații\": rooms, apartments, cabins or pitches, depending on the type. Bed places are \"Număr locuri\". Entries with \"-\" in either are counted as units only; how many is in the update report.",
                 "INS's tourism statistics (TEMPO TUR101C) count units of at least 5 bed places existing in a year; the indicator of units with at least 5 bed places is the closest to it, and the two are compared per county in the two-source checks.",
-                "A municipality whose every unit gives \"-\" for its spaces or bed places has no value of them (not 0: \"-\" is no number, and the register prints no 0); where some units give \"-\", the value sums the numbers given. County and national values sum the numbers given. The build report names these municipalities.",
+                "A municipality whose every unit gives \"-\" for its spaces or bed places has no value of them (not 0: \"-\" is no number, and the register prints no 0); where some units give \"-\", the value sums the numbers given. County and national values sum the numbers given. The update report names these municipalities.",
                 PlacementNote,
                 SumsNote,
                 RecordsNote,
@@ -321,7 +321,7 @@ public static partial class SiturDatasets
             ],
             [
                 "Counts entries of the tourism authority's list of approved ski slopes (SITUR) per municipality (UAT), where the list places them. A value of 0 means the list has none there.",
-                "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the build report, never spread.",
+                "A slope is placed from the list's \"Amplasare\" (a commune, town or city, often with a village, or only the name of a ski area) and its county; slopes whose place names no UAT or locality of the county are listed in the update report, never spread.",
                 "Slopes with no difficulty in the list are in the total only; the length is the list's, in metres. A municipality whose every slope has no length in the list has no length value (not 0).",
                 SumsNote,
                 "Each count lists its slopes with the difficulty, the place and the length the list gives, the administrator when it is a company or a public body, and the certificate number; the length of a slope weighs its metres. A slope's name is listed only when its administrator is a company or a public body and the name is not only a given name.",
@@ -345,8 +345,8 @@ public static partial class SiturDatasets
             [new(list, "a type other than national or local: counted in the total only", r => NameNormalizer.Key(r["Tip"]) is not ("NATIONAL" or "LOCAL"))],
             [
                 "Counts entries of the tourism authority's list of localities certified as tourist resorts (SITUR) per municipality (UAT). A resort is a locality or an area of a municipality, so a municipality can have several (Mangalia has six) and most have none.",
-                "A resort is placed from its name and county: the municipality the name gives (\"Zona turistică a comunei Borș\", \"…, comuna Moroeni\"), else the resort's own name as a municipality or as a locality in SIRUTA (\"Eforie Nord\" is in Eforie; \"Neptun-Olimp\" is read as Neptun). Resorts whose name is neither are listed in the build report.",
-                "A row the list repeats with the same name, county and type is counted once; the build report names it.",
+                "A resort is placed from its name and county: the municipality the name gives (\"Zona turistică a comunei Borș\", \"…, comuna Moroeni\"), else the resort's own name as a municipality or as a locality in SIRUTA (\"Eforie Nord\" is in Eforie; \"Neptun-Olimp\" is read as Neptun). Resorts whose name is neither are listed in the update report.",
+                "A row the list repeats with the same name, county and type is counted once; the update report names it.",
                 "Each count lists the resorts as the list names them, with their type (national or local interest).",
                 SumsNote,
             ]);

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Conventional dwellings per 1,000 residents, the share of dwellings occupied and the living floor area per resident on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's 2021 census figures.",
-    "ro": "Locuințele convenționale la 1.000 de rezidenți, ponderea locuințelor ocupate și suprafața camerelor de locuit pe rezident la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
+    "ro": "Câte locuințe convenționale sunt la 1.000 de rezidenți, cât la sută dintre ele sunt ocupate și câți metri pătrați de camere de locuit revin unui rezident, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
   },
   "category": "housing",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Conventional dwellings (occupied or not) per 1,000 usually resident people (census, 1 December 2021).",
-        "ro": "Locuințe convenționale (ocupate sau nu) la 1.000 de persoane rezidente (recensământ, 1 decembrie 2021)."
+        "ro": "Câte locuințe convenționale, ocupate sau nu, sunt la 1.000 de rezidenți (recensământ, 1 decembrie 2021)."
       },
       "unit": {
         "en": "per 1,000 residents",
@@ -67,7 +67,7 @@
       },
       "description": {
         "en": "Occupied conventional dwellings as a percentage of all conventional dwellings (census, 1 December 2021). Unoccupied dwellings include holiday homes, dwellings for sale or rent and abandoned ones.",
-        "ro": "Locuințele convenționale ocupate, ca procent din toate locuințele convenționale (recensământ, 1 decembrie 2021). Locuințele neocupate includ casele de vacanță, locuințele de vânzare sau de închiriat și pe cele abandonate."
+        "ro": "Cât la sută dintre locuințele convenționale sunt ocupate (recensământ, 1 decembrie 2021). Printre cele neocupate sunt casele de vacanță, locuințele de vânzare sau de închiriat și cele abandonate."
       },
       "unit": "%",
       "decimals": 1,
@@ -98,7 +98,7 @@
       },
       "description": {
         "en": "Floor area of the rooms used for living, in all conventional dwellings (occupied or not), per usually resident person (census, 1 December 2021).",
-        "ro": "Suprafața camerelor folosite pentru locuit, în toate locuințele convenționale (ocupate sau nu), pe persoană rezidentă (recensământ, 1 decembrie 2021)."
+        "ro": "Câți metri pătrați de camere folosite pentru locuit revin unui rezident, din toate locuințele convenționale, ocupate sau nu (recensământ, 1 decembrie 2021)."
       },
       "unit": {
         "en": "m² per resident",

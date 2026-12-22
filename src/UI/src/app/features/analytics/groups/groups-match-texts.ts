@@ -10,7 +10,7 @@ export function matchUnavailable(reason: 'size' | 'region' | 'population', level
     case 'size':
       return $localize`:Why the similar-places comparison is off; the groups are size bands already@@groupsMatch.offSize:The groups are size bands already.`;
     case 'region':
-      return $localize`:Why the similar-places comparison is off; the groups are the places' parents already@@groupsMatch.offRegion:The groups are the larger places already, so no other group shares a parent.`;
+      return $localize`:Why the similar-places comparison is off; the groups are the places' parents already@@groupsMatch.offRegion:The groups are the larger places already, so no larger place holds places of another group.`;
     case 'population':
       return $localize`:Why the similar-places comparison is off; level such as municipality@@groupsMatch.offPopulation:No population is published by ${level}:level:.`;
   }

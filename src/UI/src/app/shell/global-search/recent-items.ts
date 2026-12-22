@@ -1,5 +1,5 @@
 /** The kinds of result the search remembers when chosen (pages and a page's tabs are not remembered). */
-export const RECENT_KINDS = ['place', 'dataset', 'indicator', 'category'] as const;
+export const RECENT_KINDS = ['place', 'concept', 'dataset', 'indicator', 'category'] as const;
 export type RecentKind = (typeof RECENT_KINDS)[number];
 
 /**

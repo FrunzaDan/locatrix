@@ -158,8 +158,8 @@ public sealed class AepMayorContinuityBuilder : IDerivedDatasetBuilder
             [
                 "Each election of 2016, 2020 and 2024 is compared with the previous one (2012, 2016, 2020) in the same UAT, from the published ro-mayor-party (see it for the sources, licences and gaps of each election).",
                 "Parties are compared by their name as AEP writes it (case, cedilla and comma letters ignored): an alliance that changed its name, or a party that merged into another, counts as another party, and an alliance that stood at one election only (the Social Liberal Union in 2012, for instance) cannot be the same party at the next. A party's name is not followed through mergers.",
-                "It compares parties, not persons: AEP's files give the party of the winning candidate, no person is named, and a mayor who changed party between elections is not followed (ADR-0048).",
-                "A UAT with no mayor's party in either election of a pair (a tie, a re-run, a UAT that did not exist, Bucharest's general mayor in 2024) has no value for that election; the build report counts them.",
+                "It compares parties, not persons: AEP's files give the party of the winning candidate, no person is named, and a mayor who changed party between elections is not followed.",
+                "A UAT with no mayor's party in either election of a pair (a tie, a re-run, a UAT that did not exist, Bucharest's general mayor in 2024) has no value for that election; the update report counts them.",
                 "Computed by Clar from: " + $"{InputId} (version {info.Version}).",
             ],
             Licence: info.Licence);

@@ -10,7 +10,7 @@
       </notes>
       <segment>
         <source>Same sign in</source>
-        <target>Același semn în</target>
+        <target>Același sens în</target>
       </segment>
     </unit>
     <unit id="residuals.within.explainer">
@@ -21,7 +21,7 @@
         <source> &quot;Same sign in&quot; computes r again inside each larger area the places belong to (with at least <ph id="0" equiv="MIN" disp="{{
               minGroupSize // i18n(ph=&quot;min&quot;)
             }}"/> of them) and counts the areas where it has the same sign as r across all places. When most go the other way, the pattern between areas differs from the one inside them. </source>
-        <target> „Același semn în” calculează din nou r în fiecare zonă mai mare căreia îi aparțin locurile (cu cel puțin <ph id="0" equiv="MIN"/> dintre ele) și numără zonele în care are același semn ca r pentru toate locurile. Când majoritatea merg în sens opus, tiparul dintre zone diferă de cel din interiorul lor. </target>
+        <target> „Același sens în” calculează din nou r în fiecare zonă mai mare din care fac parte locurile (cu cel puțin <ph id="0" equiv="MIN"/> dintre ele) și numără zonele în care legătura merge în același sens ca pentru toate locurile (r are același semn). Când cele mai multe merg în sens opus, tiparul dintre zone diferă de cel din interiorul lor. </target>
       </segment>
     </unit>
     <unit id="residuals.panel.summary">
@@ -31,7 +31,7 @@
       </notes>
       <segment>
         <source>Above or below the trend</source>
-        <target>Deasupra sau sub tendință</target>
+        <target>Peste sau sub tendință</target>
       </segment>
     </unit>
     <unit id="residuals.panel.introSensitive">
@@ -41,7 +41,7 @@
       </notes>
       <segment>
         <source>Where each place sits against the trend line the chart draws. Sensitive data is not coloured across all places: only the places the chart names as far from the trend (2 standard deviations or more) are shown, in alphabetical order.</source>
-        <target>Unde se află fiecare loc față de linia de tendință desenată pe grafic. Datele sensibile nu sunt colorate pentru toate locurile: sunt arătate doar locurile pe care graficul le numește ca fiind departe de tendință (2 abateri standard sau mai mult), în ordine alfabetică.</target>
+        <target>Unde se află fiecare loc față de linia de tendință de pe grafic. Pentru datele sensibile nu colorăm toate locurile: apar, în ordine alfabetică, doar cele pe care graficul le numește ca fiind departe de tendință (la 2 abateri standard sau mai mult).</target>
       </segment>
     </unit>
     <unit id="residuals.panel.intro">
@@ -49,8 +49,8 @@
         <note category="description">Introduction of the residual section</note>
       </notes>
       <segment>
-        <source>Where each place sits against the trend line the chart draws: its Y minus the Y the line predicts at its X, in standard deviations (SD) of all places&apos; distances from the line.</source>
-        <target>Unde se află fiecare loc față de linia de tendință desenată pe grafic: valoarea sa Y minus valoarea Y pe care o prezice linia la valoarea sa X, în abateri standard (AS) ale distanțelor tuturor locurilor față de linie.</target>
+        <source>Where each place sits against the trend line the chart draws: its Y minus the Y the line gives at its X. The distance is in standard deviations (SD): one SD is roughly how far places usually are from the line.</source>
+        <target>Unde se află fiecare loc față de linia de tendință de pe grafic: valoarea lui Y minus valoarea Y pe care o dă linia pentru valoarea lui X. Distanța este măsurată în abateri standard (AS): o AS este, în linii mari, distanța obișnuită a locurilor față de linie.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.introLog">
@@ -59,7 +59,7 @@
       </notes>
       <segment>
         <source> On a log axis the distances are of log10 of the values, as plotted.</source>
-        <target> Pe o axă logaritmică, distanțele sunt calculate pe log10 al valorilor, așa cum sunt reprezentate.</target>
+        <target> Pe o axă logaritmică, distanțele sunt calculate din log10 al valorilor, așa cum apar pe grafic.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.legendLabel">
@@ -90,7 +90,7 @@
         <source> There is no map by <ph id="0" equiv="LEVEL" disp="{{
               levelNoun()  // i18n(ph=&quot;level&quot;)
             }}"/>: the table below lists the places. </source>
-        <target> Nu există hartă la nivel de <ph id="0" equiv="LEVEL"/>: tabelul de mai jos listează locurile. </target>
+        <target> Nu există hartă la nivel de <ph id="0" equiv="LEVEL"/>; locurile sunt în tabelul de mai jos. </target>
       </segment>
     </unit>
     <unit id="residuals.panel.sdNote">
@@ -98,8 +98,8 @@
         <note category="description">Note under the residual map on its classes</note>
       </notes>
       <segment>
-        <source> SD: the standard deviation of all places&apos; distances from the line. Classes are in those units, so they say how unusual a place is among these places, not by how much in the indicator&apos;s unit. </source>
-        <target> AS: abaterea standard a distanțelor tuturor locurilor față de linie. Clasele sunt în aceste unități, deci arată cât de neobișnuit este un loc printre aceste locuri, nu cu cât diferă în unitatea indicatorului. </target>
+        <source> SD: the standard deviation of all places' distances from the line, roughly how far they usually are from it. The colours are in those units, so they say how unusual a place is among these places, not by how much in the indicator's unit. </source>
+        <target> AS (abaterea standard) arată, în linii mari, distanța obișnuită a tuturor locurilor față de linie. Culorile spun deci cât de neobișnuit este un loc printre celelalte, nu cu cât diferă în unitatea indicatorului. </target>
       </segment>
     </unit>
     <unit id="residuals.panel.tableHeading">
@@ -127,7 +127,7 @@
       </notes>
       <segment>
         <source> Expected Y </source>
-        <target> Y așteptat </target>
+        <target> Y așteptat după linie </target>
       </segment>
     </unit>
     <unit id="residuals.panel.differencePercent">
@@ -156,7 +156,7 @@
       </notes>
       <segment>
         <source> Side </source>
-        <target> Parte </target>
+        <target> Poziție </target>
       </segment>
     </unit>
     <unit id="residuals.panel.sdColumn">
@@ -195,7 +195,7 @@
       </notes>
       <segment>
         <source>No value for both indicators</source>
-        <target>Fără valoare pentru ambii indicatori</target>
+        <target>Fără valori pentru ambii indicatori</target>
       </segment>
     </unit>
     <unit id="residuals.panel.csvTrend">
@@ -204,7 +204,7 @@
       </notes>
       <segment>
         <source>Trend line (least squares, as drawn on the chart): Y = <ph id="0" equiv="intercept" disp="fit.intercept.toPrecision(6)"/> + <ph id="1" equiv="slope" disp="fit.slope.toPrecision(6)"/> × X; expected_y is the line&apos;s Y at the place&apos;s X.</source>
-        <target>Linia de tendință (cele mai mici pătrate, ca pe grafic): Y = <ph id="0" equiv="intercept"/> + <ph id="1" equiv="slope"/> × X; expected_y este valoarea Y a liniei la valoarea X a locului.</target>
+        <target>Linia de tendință (metoda celor mai mici pătrate, ca pe grafic): Y = <ph id="0" equiv="intercept"/> + <ph id="1" equiv="slope"/> × X; expected_y este valoarea Y pe care o dă linia pentru valoarea X a locului.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.csvSd">
@@ -213,7 +213,7 @@
       </notes>
       <segment>
         <source>residual_sd = (Y − expected Y) divided by the standard deviation of all places&apos; distances from the line (<ph id="0" equiv="sd" disp="r.spread.toPrecision(6)"/>), in the values as plotted.</source>
-        <target>residual_sd = (Y − Y așteptat) împărțit la abaterea standard a distanțelor tuturor locurilor față de linie (<ph id="0" equiv="sd"/>), în valorile reprezentate.</target>
+        <target>residual_sd = (Y − Y așteptat) împărțit la abaterea standard a distanțelor tuturor locurilor față de linie (<ph id="0" equiv="sd"/>), calculat din valorile așa cum apar pe grafic.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.csvLog">
@@ -222,7 +222,7 @@
       </notes>
       <segment>
         <source>A log axis is plotted as log10 of its values: the line and the distances are computed on those, the columns keep the values.</source>
-        <target>O axă logaritmică este reprezentată ca log10 al valorilor: linia și distanțele sunt calculate pe acestea, coloanele păstrează valorile.</target>
+        <target>O axă logaritmică arată log10 al valorilor: linia și distanțele sunt calculate din acestea, iar coloanele păstrează valorile.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.csvSensitive">
@@ -231,7 +231,7 @@
       </notes>
       <segment>
         <source>Sensitive data: only the places the chart names as far from the trend (2 standard deviations or more), in alphabetical order; places are not ranked.</source>
-        <target>Date sensibile: doar locurile pe care graficul le numește ca fiind departe de tendință (2 abateri standard sau mai mult), în ordine alfabetică; locurile nu sunt clasate.</target>
+        <target>Date sensibile: doar locurile pe care graficul le numește ca fiind departe de tendință (la 2 abateri standard sau mai mult), în ordine alfabetică; nu facem un clasament al locurilor.</target>
       </segment>
     </unit>
     <unit id="residuals.panel.placesNotPeople">
@@ -240,7 +240,7 @@
       </notes>
       <segment>
         <source>These are places, not people: a place above or below the trend says nothing about any person living there, and not why it differs.</source>
-        <target>Acestea sunt locuri, nu persoane: un loc deasupra sau sub tendință nu spune nimic despre vreo persoană care locuiește acolo și nici de ce diferă.</target>
+        <target>Aici sunt comparate locuri, nu oameni: faptul că un loc este peste sau sub tendință nu spune nimic despre vreun om care locuiește acolo și nici de ce diferă locul.</target>
       </segment>
     </unit>
     <unit id="residuals.within.value">
@@ -258,7 +258,7 @@
       </notes>
       <segment>
         <source>Inside most <ph id="0" equiv="plural" disp="plural"/> the association goes the other way: r computed within each has the opposite sign in <ph id="1" equiv="opposite" disp="n"/> of <ph id="2" equiv="groups" disp="groups"/>.</source>
-        <target>În cele mai multe <ph id="0" equiv="plural"/> asocierea merge în sens opus: r calculat în fiecare are semnul opus în <ph id="1" equiv="opposite"/> din <ph id="2" equiv="groups"/>.</target>
+        <target>În interiorul celor mai multe <ph id="0" equiv="plural"/>, legătura merge în sens opus: r calculat separat în fiecare are semnul opus în <ph id="1" equiv="opposite"/> din <ph id="2" equiv="groups"/>.</target>
       </segment>
     </unit>
     <unit id="residuals.within.csv">
@@ -267,7 +267,7 @@
       </notes>
       <segment>
         <source>Within parent places with at least <ph id="0" equiv="min" disp="minSize"/> places: r has the same sign as across all places in <ph id="1" equiv="same" disp="same"/> of <ph id="2" equiv="groups" disp="groups"/></source>
-        <target>În zonele mai mari cu cel puțin <ph id="0" equiv="min"/> locuri: r are același semn ca pentru toate locurile în <ph id="1" equiv="same"/> din <ph id="2" equiv="groups"/></target>
+        <target>În zonele mai mari cu cel puțin <ph id="0" equiv="min"/> locuri, r are același semn ca pentru toate locurile în <ph id="1" equiv="same"/> din <ph id="2" equiv="groups"/></target>
       </segment>
     </unit>
     <unit id="residuals.text.better">
@@ -276,7 +276,7 @@
       </notes>
       <segment>
         <source>Better than the trend predicts</source>
-        <target>Mai bine decât prezice tendința</target>
+        <target>Mai bine decât era de așteptat</target>
       </segment>
     </unit>
     <unit id="residuals.text.worse">
@@ -285,7 +285,7 @@
       </notes>
       <segment>
         <source>Worse than the trend predicts</source>
-        <target>Mai rău decât prezice tendința</target>
+        <target>Mai rău decât era de așteptat</target>
       </segment>
     </unit>
     <unit id="residuals.text.above">
@@ -294,7 +294,7 @@
       </notes>
       <segment>
         <source>Above the trend</source>
-        <target>Deasupra tendinței</target>
+        <target>Peste tendință</target>
       </segment>
     </unit>
     <unit id="residuals.text.below">
@@ -321,7 +321,7 @@
       </notes>
       <segment>
         <source>within <ph id="0" equiv="sd" disp="to"/> SD</source>
-        <target>sub <ph id="0" equiv="sd"/> AS</target>
+        <target>mai puțin de <ph id="0" equiv="sd"/> AS</target>
       </segment>
     </unit>
     <unit id="residuals.text.orMore">
@@ -348,7 +348,7 @@
       </notes>
       <segment>
         <source>Not named on the chart as far from the trend</source>
-        <target>Nenumit pe grafic ca fiind departe de tendință</target>
+        <target>Nu apare pe grafic printre locurile departe de tendință</target>
       </segment>
     </unit>
     <unit id="residuals.text.namedAbove">
@@ -357,7 +357,7 @@
       </notes>
       <segment>
         <source>Named on the chart, above the trend (<ph id="0" equiv="range" disp="range"/>)</source>
-        <target>Numit pe grafic, deasupra tendinței (<ph id="0" equiv="range"/>)</target>
+        <target>Numit pe grafic, peste tendință (<ph id="0" equiv="range"/>)</target>
       </segment>
     </unit>
     <unit id="residuals.text.namedBelow">
@@ -384,7 +384,7 @@
       </notes>
       <segment>
         <source>No value for both indicators</source>
-        <target>Fără valoare pentru ambii indicatori</target>
+        <target>Fără valori pentru ambii indicatori</target>
       </segment>
     </unit>
     <unit id="residuals.text.values">
@@ -393,7 +393,7 @@
       </notes>
       <segment>
         <source>Y <ph id="0" equiv="y" disp="format.y(place.y)"/>; the trend predicts <ph id="1" equiv="expected" disp="format.y(place.expected)"/></source>
-        <target>Y <ph id="0" equiv="y"/>; tendința prezice <ph id="1" equiv="expected"/></target>
+        <target>Y <ph id="0" equiv="y"/>; după tendință era de așteptat <ph id="1" equiv="expected"/></target>
       </segment>
     </unit>
     <unit id="residuals.text.mapLabel">
@@ -402,7 +402,7 @@
       </notes>
       <segment>
         <source>Map of how far each place (by <ph id="0" equiv="level" disp="level"/>) is above or below the trend of <ph id="1" equiv="y" disp="yName"/> against <ph id="2" equiv="x" disp="xName"/></source>
-        <target>Harta distanței fiecărui loc (la nivel de <ph id="0" equiv="level"/>) deasupra sau sub tendința lui <ph id="1" equiv="y"/> față de <ph id="2" equiv="x"/></target>
+        <target>Hartă: cât de mult se află fiecare loc (la nivel de <ph id="0" equiv="level"/>) peste sau sub tendința dintre <ph id="1" equiv="y"/> și <ph id="2" equiv="x"/></target>
       </segment>
     </unit>
   </file>

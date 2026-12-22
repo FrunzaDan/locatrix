@@ -2,7 +2,7 @@
   title="Find places"
   i18n-title="
     Title of the page that finds places by conditions on their values@@placeFinder.page.title"
-  subtitle="Places that meet every condition on their published values, each at its latest period."
+  subtitle="Places whose published values meet all your conditions. Each value is from the indicator's latest period."
   i18n-subtitle="
     Subtitle of the page that finds places by conditions on their values@@placeFinder.page.subtitle"
   icon="tune"
@@ -74,9 +74,9 @@
           i18n="
             How to use the Find places page, shown before any condition@@placeFinder.empty.howTo"
         >
-          Add a condition: pick an indicator and a test (above or below a number, the country's
-          value or each place's parent's value, or in the highest or lowest tenth). Add up to five;
-          a place must meet all of them.
+          Add a condition: pick an indicator and what its value must be: above or below a number,
+          above or below the value of the country or of the larger place each one lies in, or among
+          the highest or lowest 10%. Add up to five; a place must meet all of them.
         </p>
         @if (examples().length > 0) {
           <p class="examples-head" i18n="Before the example searches@@placeFinder.empty.examples">

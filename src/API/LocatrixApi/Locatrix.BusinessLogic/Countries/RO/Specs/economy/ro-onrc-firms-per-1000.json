@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Firms in operation in the trade register on the register's date, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Firmele în funcțiune în registrul comerțului la data registrului, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+    "ro": "Câte firme sunt în funcțiune în registrul comerțului, la data registrului, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [
@@ -22,7 +22,7 @@
   "temporalResolution": "snapshot",
   "updateFrequency": {
     "en": "With each ONRC package (about monthly) and each population update",
-    "ro": "La fiecare pachet ONRC (aproximativ lunar) și la fiecare actualizare a populației"
+    "ro": "La fiecare publicare de date ONRC (cam o dată pe lună) și la fiecare actualizare a populației"
   },
   "ratios": [
     {
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Firms in operation per 1,000 inhabitants by domicile. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-        "ro": "Firmele în funcțiune la 1.000 de locuitori după domiciliu. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+        "ro": "Câte firme sunt în funcțiune la 1.000 de locuitori după domiciliu. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Firms in operation on the register's date in year Y are divided by the population by domicile on 1 January of Y.",
-        "ro": "Firmele în funcțiune la data registrului din anul A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+        "en": "Firms in operation on the register's date in a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Firmele în funcțiune la data registrului dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an."
       }
     }
   ],

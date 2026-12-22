@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Length of the public roads open to traffic at the end of the year: all roads, motorways, national, county and communal roads, and roads by surface, per county, development region and for the country, from 1990 (motorways from 1995). INS, statistical survey on the length of public roads.",
-    "ro": "Lungimea drumurilor publice deschise circulației la sfârșitul anului: toate drumurile, autostrăzile, drumurile naționale, județene și comunale și drumurile după acoperământ, pe județe, regiuni de dezvoltare și pe țară, din 1990 (autostrăzile din 1995). INS, cercetarea statistică privind lungimea drumurilor publice."
+    "ro": "Câți km de drumuri publice sunt deschiși circulației la sfârșitul anului: în total, pe categorii (autostrăzi, drumuri naționale, județene și comunale) și după acoperământ, pe județe, pe regiuni de dezvoltare și pe țară, din 1990 (autostrăzile din 1995). INS, cercetarea statistică privind lungimea drumurilor publice."
   },
   "category": "transport",
   "tags": [
@@ -23,7 +23,7 @@
       "geoId": "RO32",
       "note": {
         "en": "Until 1993 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1994.",
-        "ro": "Până în 1993 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
+        "ro": "Până în 1993, INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov). Valorile acelor ani sunt publicate doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
       }
     }
   ],
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "All roads open to public traffic: national, county and communal, motorways included (INS definition).",
-        "ro": "Totalitatea drumurilor deschise circulației publice: naționale, județene și comunale, inclusiv autostrăzile (definiția INS)."
+        "ro": "Toate drumurile deschise circulației publice: naționale, județene și comunale, inclusiv autostrăzile (definiția INS)."
       },
       "unit": {
         "en": "km",
@@ -60,7 +60,7 @@
       },
       "description": {
         "en": "Length of the motorways open to traffic at the end of the year. INS counts them among the modernised roads.",
-        "ro": "Lungimea autostrăzilor deschise circulației la sfârșitul anului. INS le numără între drumurile modernizate."
+        "ro": "Lungimea autostrăzilor deschise circulației la sfârșitul anului. INS le numără la drumurile modernizate."
       },
       "unit": {
         "en": "km",
@@ -82,7 +82,7 @@
       },
       "description": {
         "en": "Public roads INS counts as modernised, motorways included.",
-        "ro": "Drumurile publice pe care INS le numără ca modernizate, inclusiv autostrăzile."
+        "ro": "Drumurile publice pe care INS le consideră modernizate, inclusiv autostrăzile."
       },
       "unit": {
         "en": "km",
@@ -252,15 +252,15 @@
   "notes": [
     {
       "en": "Town streets are not public roads here: they are in a dataset of their own (ro-urban-streets-uat).",
-      "ro": "Străzile orășenești nu sunt incluse aici: au propriul set de date (ro-urban-streets-uat)."
+      "ro": "Străzile orășenești nu sunt incluse aici: au un set de date al lor (ro-urban-streets-uat)."
     },
     {
       "en": "For 2025 INS used the previous year's communal roads for one county, whose update was not complete when the results were published (INS note).",
-      "ro": "Pentru 2025 INS a folosit pentru un județ drumurile comunale din anul precedent, deoarece actualizarea oficială nu era completă la publicare (nota INS)."
+      "ro": "Pentru 2025, INS a folosit la un județ drumurile comunale din anul anterior, pentru că actualizarea oficială nu era gata la publicare (nota INS)."
     },
     {
       "en": "INS's year-end lengths and CESTRIN's construction programme (ro-road-programme-km) are two sources with different dates and ways of measuring, so their motorway km differ.",
-      "ro": "Lungimile INS de la sfârșitul anului și programul de construcție al CESTRIN (ro-road-programme-km) sunt două surse cu date și moduri de măsurare diferite, deci km lor de autostradă diferă."
+      "ro": "Lungimile INS de la sfârșitul anului și programul de construcție al CESTRIN (ro-road-programme-km) sunt două surse diferite, cu date diferite și măsurate diferit. De aceea, numărul de km de autostradă nu este același."
     }
   ],
   "checks": {

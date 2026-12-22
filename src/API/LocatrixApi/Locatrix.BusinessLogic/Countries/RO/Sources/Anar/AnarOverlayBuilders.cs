@@ -319,7 +319,7 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
         LowestLevelPlacing.ReportOutside(context.Issues, outside, features.Count, "dams", UatBoundaryBuilder.ServiceUrl);
         var leftOutNotes = leftOut == 0
             ? []
-            : new[] { string.Create(CultureInfo.InvariantCulture, $"Dams left out because their position lies far outside the country (more than {FrameMarginDegrees}° beyond its bounding box): {leftOut}; the build report lists them.") };
+            : new[] { string.Create(CultureInfo.InvariantCulture, $"Dams left out because their position lies far outside the country (more than {FrameMarginDegrees}° beyond its bounding box): {leftOut}; the update report lists them.") };
 
         var draft = new OverlayDraft(
             OverlayId,
@@ -343,7 +343,7 @@ public sealed class AnarDamsOverlayBuilder(LowestLevelPlacing placing) : IOverla
             layer.RetrievedAt,
             layer.SourceUpdatedAt,
             [
-                "The importance category (A to D) and class (I to V) are the source's; the source's other values are shown as not stated (see the build report).",
+                "The importance category (A to D) and class (I to V) are the source's; the source's other values are shown as not stated (see the update report).",
                 "The source is in the Stereo70 grid (EPSG:3844); Clar converts it to WGS 84 with the EPSG transformation 15995 (accuracy about 3 m).",
                 "Each dam's municipality (UAT) is found by Clar in ANCPI's UAT polygons.",
                 "The dam's holder is not shown.",

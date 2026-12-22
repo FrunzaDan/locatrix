@@ -47,7 +47,7 @@ describe('PlaceStandoutsComponent', () => {
     const el = await render(NORTH);
     const section = el.querySelector('[data-testid="place-standouts"]');
     expect(section?.querySelector('h2')?.textContent).toContain(
-      'Its largest deviations for its size and wealth',
+      'Where it differs most from what is expected',
     );
     expect(section?.textContent).toContain('|z| of 3 or more residual standard deviations');
     const items = Array.from(el.querySelectorAll('.standout'));

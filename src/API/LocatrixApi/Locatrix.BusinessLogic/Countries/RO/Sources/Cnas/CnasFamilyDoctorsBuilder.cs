@@ -110,7 +110,7 @@ public sealed class CnasFamilyDoctorsBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 "CNAS classifies only the family doctors paid for the whole quarter, so the count is lower than the number of family doctors under contract (INS's yearly count is in ro-medical-staff-uat).",
                 "Income is the gross income computed at the guaranteed value of the points (CNAS's wording), before the practice's costs; the average is weighted by the number of doctors in each class of list size.",
-                "Some rows of the source are inconsistent (a mean income of 0, or outside the class's minimum–maximum range). A county's average income is published only when every class with doctors has a mean inside its range (within max(1 leu, 0.5 %), taken as rounding); otherwise only its doctor count is published and the problem is in the build report.",
+                "Some rows of the source are inconsistent (a mean income of 0, or outside the class's minimum–maximum range). A county's average income is published only when every class with doctors has a mean inside its range (within max(1 leu, 0.5 %), taken as rounding); otherwise only its doctor count is published and the problem is in the update report.",
                 "The national house AOPSNAJ (\"OPSNAJ\" in 2021) is not a county: its doctors are in the national value only. In several quarters it sent no data (all zeros, with a note in the table), so the national value is then lower.",
                 "The national value is the sum of all houses' rows; it is checked against CNAS's TOTAL row where there is one.",
                 "A quarter (\"2026-Q2\") stands for the quarter as a whole (income) and the doctors paid throughout it.",

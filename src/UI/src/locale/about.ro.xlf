@@ -27,7 +27,7 @@
       </notes>
       <segment>
         <source>Where the values come from, how they are made, what the colours and flags mean, and the licences that apply.</source>
-        <target>De unde provin valorile, cum sunt obținute, ce înseamnă culorile și marcajele și ce licențe se aplică.</target>
+        <target>De unde vin valorile, cum sunt obținute, ce înseamnă culorile și marcajele și sub ce licențe sunt publicate datele.</target>
       </segment>
     </unit>
     <unit id="about.page.catalogError">
@@ -36,7 +36,7 @@
       </notes>
       <segment>
         <source>The data catalog could not be loaded, so the sources and methods cannot be listed.</source>
-        <target>Catalogul de date nu a putut fi încărcat, așa că sursele și metodele nu pot fi enumerate.</target>
+        <target>Catalogul de date nu a putut fi încărcat, așa că sursele și metodele nu pot fi afișate.</target>
       </segment>
     </unit>
     <unit id="about.page.catalogLoading">
@@ -63,8 +63,8 @@
           covers</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> shows public data about <ph id="1" equiv="INTERPOLATION_1" disp="{{ countryName() }}"/> on maps, charts and tables. Nothing is typed in or estimated: every value comes from a cited source and reaches this app through a data pipeline that downloads it, matches each place to the official geography and publishes it unaltered, except for the computations this page lists. </source>
-        <target><ph id="0" equiv="INTERPOLATION"/> prezintă date publice despre <ph id="1" equiv="INTERPOLATION_1"/> pe hărți, grafice și tabele. Nimic nu este introdus de mână sau estimat: fiecare valoare provine dintr-o sursă citată și ajunge în această aplicație printr-un proces de generare a datelor care o descarcă, potrivește fiecare loc cu geografia oficială și o publică nemodificată, cu excepția calculelor enumerate pe această pagină.</target>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> shows public data about <ph id="1" equiv="INTERPOLATION_1" disp="{{ countryName() }}"/> on maps, charts and tables. We invent no numbers: every value comes from a cited source or is computed from such values. We download the data, match each place to the official geography and publish the sources&apos; values unaltered. What we compute ourselves is marked as computed. </source>
+        <target><ph id="0" equiv="INTERPOLATION"/> prezintă date publice despre <ph id="1" equiv="INTERPOLATION_1"/> pe hărți, grafice și tabele. Nu inventăm cifre: fiecare valoare vine dintr-o sursă citată sau este calculată din astfel de valori. Descărcăm datele, legăm fiecare localitate, județ sau regiune de geografia oficială și publicăm neschimbate valorile surselor. Ce calculăm noi este marcat ca fiind calculat.</target>
       </segment>
     </unit>
     <unit id="about.page.factDatasets">
@@ -99,8 +99,8 @@
         <note category="description">Fact: the date the published data were built</note>
       </notes>
       <segment>
-        <source> Data built </source>
-        <target>Date generate la</target>
+        <source> Data updated </source>
+        <target>Date actualizate la</target>
       </segment>
     </unit>
     <unit id="about.page.whereFrom">
@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source> Each dataset&apos;s page names its sources, licences, version and notes; every download carries the same credits. See the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/datasets&quot;&gt;" dispEnd="&lt;/a&gt;">dataset catalog</pc>. </source>
-        <target>Pagina fiecărui set de date îi numește sursele, licențele, versiunea și notele; fiecare descărcare conține aceleași mențiuni. Consultați <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">catalogul de seturi de date</pc>.</target>
+        <target>Pagina fiecărui set de date îi arată sursele, licențele, versiunea și notele, iar fiecare fișier descărcat conține aceleași mențiuni. Vedeți <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">catalogul de seturi de date</pc>.</target>
       </segment>
     </unit>
     <unit id="about.page.howHeading">
@@ -135,8 +135,8 @@
         <note category="description">How the pipeline treats source files</note>
       </notes>
       <segment>
-        <source> The pipeline reads each source&apos;s files as they are published, checks them, gives every place its identifier and publishes the values. Problems it finds are never dropped silently: they are listed in the build report on the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot;&gt;" dispEnd="&lt;/a&gt;">Data operations</pc> page. </source>
-        <target>Procesul de generare a datelor citește fișierele fiecărei surse așa cum sunt publicate, le verifică, atribuie fiecărui loc identificatorul său și publică valorile. Problemele găsite nu sunt niciodată ignorate în tăcere: ele sunt enumerate în raportul de generare de pe pagina <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">Operațiuni cu date</pc>.</target>
+        <source> We read each source&apos;s files as they are published, check them, give every place its identifier and publish the values. Problems we find are never hidden: they are listed in the update report on the <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/admin&quot;&gt;" dispEnd="&lt;/a&gt;">Data operations</pc> page. </source>
+        <target>Citim fișierele fiecărei surse așa cum sunt publicate, le verificăm, dăm fiecărei localități, fiecărui județ și fiecărei regiuni un cod de identificare și publicăm valorile. Nu ascundem niciodată problemele găsite: ele apar în raportul de actualizare, pe pagina <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link">Operațiuni cu date</pc>.</target>
       </segment>
     </unit>
     <unit id="about.page.derivedHeading">
@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source> Sums of smaller areas </source>
-        <target>Sume ale unităților teritoriale mai mici</target>
+        <target>Sume din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="about.page.derived">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source> Where a source does not publish a level, <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it from the places within it: totals as their sum, rates and shares from the sums of their parts. Dataset pages and downloads mark these values as computed by <ph id="1" equiv="INTERPOLATION" disp="{{ appName }}"/>. </source>
-        <target>Când o sursă nu publică un anumit nivel, <ph id="0" equiv="INTERPOLATION"/> îl calculează din locurile cuprinse în el: totalurile ca sumă a acestora, ratele și ponderile din sumele componentelor lor. Paginile seturilor de date și descărcările marchează aceste valori ca fiind calculate de <ph id="1" equiv="INTERPOLATION"/>.</target>
+        <target>Când o sursă nu publică valorile unui nivel, <ph id="0" equiv="INTERPOLATION"/> le calculează din unitățile teritoriale mai mici pe care acesta le cuprinde: totalurile, prin adunare; ratele și ponderile, din sumele părților lor. Paginile seturilor de date și fișierele descărcate marchează aceste valori drept calculate de <ph id="1" equiv="INTERPOLATION"/>.</target>
       </segment>
     </unit>
     <unit id="about.page.derivedCaption">
@@ -163,7 +163,7 @@
       </notes>
       <segment>
         <source> Indicators with values computed from smaller areas, by level </source>
-        <target>Indicatori cu valori calculate din unitățile teritoriale mai mici, pe niveluri</target>
+        <target>Indicatori cu valori calculate din unități teritoriale mai mici, pe niveluri</target>
       </segment>
     </unit>
     <unit id="about.page.levelColumn">
@@ -181,7 +181,7 @@
       </notes>
       <segment>
         <source> Sums of smaller areas </source>
-        <target>Sume ale unităților mai mici</target>
+        <target>Sume din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="about.page.ratesColumn">
@@ -191,7 +191,7 @@
       </notes>
       <segment>
         <source> Rates and shares from smaller areas </source>
-        <target>Rate și ponderi din unitățile mai mici</target>
+        <target>Rate și ponderi din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="about.page.formulasHeading">
@@ -200,7 +200,7 @@
       </notes>
       <segment>
         <source> Ratios and other computed indicators </source>
-        <target>Rapoarte și alți indicatori calculați</target>
+        <target>Raporturi și alți indicatori calculați</target>
       </segment>
     </unit>
     <unit id="about.page.formulas">
@@ -209,8 +209,8 @@
           name</note>
       </notes>
       <segment>
-        <source> Some indicators are not published by any source: <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes them from published datasets with a fixed formula, shown next to the value, in downloads and in the list below. A place without a positive denominator for the period gets no value. </source>
-        <target>Unii indicatori nu sunt publicați de nicio sursă: <ph id="0" equiv="INTERPOLATION"/> îi calculează din seturi de date publicate, cu o formulă fixă, afișată lângă valoare, în descărcări și în lista de mai jos. Un loc fără un numitor pozitiv pentru perioada respectivă nu primește nicio valoare.</target>
+        <source> Some indicators are not published by any source: <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes them from published datasets with a fixed formula, shown next to the value, in downloads and in the list below. A place gets no value where the number to divide by is missing, zero or negative for the period. </source>
+        <target>Unii indicatori nu sunt publicați de nicio sursă: <ph id="0" equiv="INTERPOLATION"/> îi calculează din seturi de date publicate, cu o formulă fixă. Formula apare lângă valoare, în fișierele descărcate și în lista de mai jos. Dacă numărul la care se împarte lipsește pentru perioada respectivă, este zero sau este negativ, nu se calculează nicio valoare.</target>
       </segment>
     </unit>
     <unit id="about.page.formulasSummary">
@@ -264,7 +264,7 @@
       </notes>
       <segment>
         <source> Values computed in your browser </source>
-        <target>Valori calculate în browserul dumneavoastră</target>
+        <target>Valori calculate în browser</target>
       </segment>
     </unit>
     <unit id="about.page.browser">
@@ -274,7 +274,7 @@
       </notes>
       <segment>
         <source> On the Analytics page an axis can show the % change between two periods. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes it in your browser from the two published values with one formula, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other" dispStart="&lt;code&gt;" dispEnd="&lt;/code&gt;"><ph id="2" equiv="INTERPOLATION_1" disp="{{ percentChangeFormula }}"/></pc>, where a is the earlier value and b the later one. It is marked “(computed)” in the axis label, the table, the written reading and the CSV, keeps the source flags of both values, and leaves out the places with a missing value or a base of 0 or less, saying how many. </source>
-        <target>Pe pagina Analize, o axă poate afișa variația % între două perioade. <ph id="0" equiv="INTERPOLATION"/> o calculează în browserul dumneavoastră din cele două valori publicate, cu o singură formulă, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other"><ph id="2" equiv="INTERPOLATION_1"/></pc>, unde a este valoarea mai veche, iar b cea mai recentă. Ea este marcată „(calculată)” în eticheta axei, în tabel, în interpretarea scrisă și în CSV, păstrează marcajele sursei pentru ambele valori și lasă deoparte locurile cu o valoare lipsă sau cu o bază de 0 sau mai mică, precizând câte sunt.</target>
+        <target>Pe pagina Analize, o axă poate arăta variația % între două perioade. <ph id="0" equiv="INTERPOLATION"/> o calculează în browserul dumneavoastră din cele două valori publicate, cu o singură formulă, <pc id="1" equivStart="START_TAG_CODE" equivEnd="CLOSE_TAG_CODE" type="other"><ph id="2" equiv="INTERPOLATION_1"/></pc>, unde a este valoarea mai veche, iar b cea mai nouă. Variația este marcată „(calculată)” în eticheta axei, în tabel, în explicația scrisă și în fișierul CSV și păstrează marcajele sursei pentru ambele valori. Localitățile, județele sau regiunile cu o valoare lipsă ori cu o valoare de pornire de cel mult 0 sunt lăsate deoparte, iar pagina spune câte sunt.</target>
       </segment>
     </unit>
     <unit id="about.page.versionsHeading">
@@ -283,7 +283,7 @@
       </notes>
       <segment>
         <source> Versions and freshness </source>
-        <target>Versiuni și actualitate</target>
+        <target>Versiuni și cât de noi sunt datele</target>
       </segment>
     </unit>
     <unit id="about.page.versions">
@@ -292,7 +292,7 @@
       </notes>
       <segment>
         <source> Every dataset and map layer has a version that changes whenever its published values change; its page shows it. When a source cannot be read or fails its checks, the previous version stays published and is marked Stale; Partial means that some parts are missing. </source>
-        <target>Fiecare set de date și strat de hartă are o versiune care se schimbă ori de câte ori se schimbă valorile publicate; pagina sa o afișează. Când o sursă nu poate fi citită sau nu trece verificările, versiunea anterioară rămâne publicată și este marcată Neactualizat; Parțial înseamnă că lipsesc unele părți.</target>
+        <target>Fiecare set de date și fiecare strat de hartă are o versiune, afișată pe pagina lui. Ea se schimbă ori de câte ori se schimbă valorile publicate. Când o sursă nu poate fi citită sau nu trece verificările, rămâne publicată versiunea anterioară, marcată Neactualizat. Parțial înseamnă că lipsesc unele părți.</target>
       </segment>
     </unit>
     <unit id="about.page.statusesLabel">
@@ -320,7 +320,7 @@
       </notes>
       <segment>
         <source> Every map colours a place against a reference: a rate or share against the value of <ph id="0" equiv="INTERPOLATION" disp="{{ countryName() }}"/> as a whole, a total (or a rate without such a value) against the average of the places shown. The legend, the tooltip and the table say which. </source>
-        <target>Fiecare hartă colorează un loc în raport cu o referință: o rată sau o pondere în raport cu valoarea pentru <ph id="0" equiv="INTERPOLATION"/> în ansamblu, un total (sau o rată fără o astfel de valoare) în raport cu media locurilor afișate. Legenda, informația afișată la trecerea cursorului și tabelul precizează care este referința.</target>
+        <target>Fiecare hartă colorează localitățile, județele sau regiunile în comparație cu o referință. O rată sau o pondere se compară cu valoarea pentru <ph id="0" equiv="INTERPOLATION"/> în ansamblu. Un total (sau o rată fără o astfel de valoare) se compară cu media valorilor afișate. Legenda, caseta care apare la trecerea cursorului și tabelul spun care este referința.</target>
       </segment>
     </unit>
     <unit id="about.page.betterHeading">
@@ -338,7 +338,7 @@
       </notes>
       <segment>
         <source> Only an indicator with a direction (listed below), or a value rated against a cited limit, is coloured better or worse: greens for better, reds for worse, yellow for about the same. A thumb icon and words such as “Better than …” always go with the colour. </source>
-        <target>Doar un indicator cu o direcție (enumerați mai jos) sau o valoare evaluată față de o limită citată este colorat ca mai bun sau mai rău: verde pentru mai bine, roșu pentru mai rău, galben pentru aproximativ la fel. O pictogramă cu degetul mare și cuvinte precum „Mai bine decât …” însoțesc întotdeauna culoarea.</target>
+        <target>Doar indicatorii cu o direcție (enumerați mai jos) și valorile comparate cu o limită citată sunt colorate ca mai bune sau mai rele: verde pentru mai bine, roșu pentru mai rău, galben pentru aproximativ la fel. Culoarea este însoțită întotdeauna de o pictogramă cu degetul mare și de cuvinte precum „Mai bine decât …”.</target>
       </segment>
     </unit>
     <unit id="about.page.scaleWorse">
@@ -383,7 +383,7 @@
       </notes>
       <segment>
         <source> Without a direction a higher value is not a better one: greens for higher, yellows for lower and a pale lime for the same, never red. Arrows and words such as “Higher than …” go with the colour. </source>
-        <target>Fără o direcție, o valoare mai mare nu este una mai bună: verde pentru mai mare, galben pentru mai mic și un verde-gălbui pal pentru egal, niciodată roșu. Săgeți și cuvinte precum „Mai mare decât …” însoțesc culoarea.</target>
+        <target>Când un indicator nu are o direcție, o valoare mai mare nu înseamnă una mai bună: verde pentru mai mare, galben pentru mai mic și un verde-gălbui pal pentru la fel, niciodată roșu. Culoarea este însoțită de săgeți și de cuvinte precum „Mai mare decât …”.</target>
       </segment>
     </unit>
     <unit id="about.page.scaleLower">
@@ -401,7 +401,7 @@
       </notes>
       <segment>
         <source>Same</source>
-        <target>Egal</target>
+        <target>La fel</target>
       </segment>
     </unit>
     <unit id="about.page.scaleHigher">
@@ -428,7 +428,7 @@
       </notes>
       <segment>
         <source>Grey: no value for the place. A value that is a coverage gap is drawn hatched (see the flags below).</source>
-        <target>Gri: locul nu are valoare. O valoare care este o lacună de acoperire este desenată hașurat (vedeți marcajele de mai jos).</target>
+        <target>Gri: nu există valoare. Valorile marcate „date lipsă la sursă” apar hașurate (vedeți marcajele de mai jos).</target>
       </segment>
     </unit>
     <unit id="about.page.flagsHeading">
@@ -437,7 +437,7 @@
       </notes>
       <segment>
         <source> Flags, breaks in series and coverage gaps </source>
-        <target>Marcaje, întreruperi ale seriilor și lacune de acoperire</target>
+        <target>Marcaje, întreruperi ale seriei și date lipsă la sursă</target>
       </segment>
     </unit>
     <unit id="about.page.flags">
@@ -446,7 +446,7 @@
       </notes>
       <segment>
         <source> Sources mark some values with a flag, such as estimated or provisional. <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> keeps every flag with its meaning in the source&apos;s words and shows it next to the value, in map tooltips, charts and downloads. A break in series means values before and after it are not fully comparable; trend charts draw it as a dashed line. A coverage gap is a value recorded where the source&apos;s coverage is incomplete: it is kept and shown with its flag, but left out of colours, ranks and correlations, and drawn hatched on maps. </source>
-        <target>Sursele marchează unele valori, de exemplu ca estimate sau provizorii. <ph id="0" equiv="INTERPOLATION"/> păstrează fiecare marcaj cu semnificația sa în cuvintele sursei și îl afișează lângă valoare, în informațiile de pe hartă, în grafice și în descărcări. O întrerupere a seriei înseamnă că valorile de dinainte și de după ea nu sunt pe deplin comparabile; graficele de evoluție o desenează ca linie întreruptă. O lacună de acoperire este o valoare înregistrată acolo unde acoperirea sursei este incompletă: ea este păstrată și afișată cu marcajul său, dar este lăsată deoparte din culori, clasamente și corelații și este desenată hașurat pe hărți.</target>
+        <target>Sursele marchează unele valori, de exemplu ca estimate sau provizorii. <ph id="0" equiv="INTERPOLATION"/> păstrează fiecare marcaj, explicat în cuvintele sursei, și îl afișează lângă valoare: pe hărți, în grafice și în fișierele descărcate. „Întrerupere a seriei” înseamnă că valorile dinainte și cele de după ea nu se pot compara pe deplin; graficele de evoluție o arată printr-o linie întreruptă. „Date lipsă la sursă” înseamnă că sursa are o valoare, dar datele din care provine sunt incomplete. O astfel de valoare este păstrată și afișată cu marcajul ei, dar nu contează la culori, clasamente și corelații, iar pe hărți apare hașurat.</target>
       </segment>
     </unit>
     <unit id="about.page.flagsCaption">
@@ -518,7 +518,7 @@
       </notes>
       <segment>
         <source> Privacy and withheld values </source>
-        <target>Confidențialitate și valori reținute</target>
+        <target>Confidențialitate și valori nepublicate</target>
       </segment>
     </unit>
     <unit id="about.page.privacy">
@@ -527,7 +527,7 @@
       </notes>
       <segment>
         <source> Where a source&apos;s data could identify a person, the dataset&apos;s notes say which values are withheld and why. They are quoted below as <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> publishes them. </source>
-        <target>Acolo unde datele unei surse ar putea identifica o persoană, notele setului de date precizează ce valori sunt reținute și de ce. Ele sunt citate mai jos așa cum le publică <ph id="0" equiv="INTERPOLATION"/>.</target>
+        <target>Când datele unei surse ar putea duce la identificarea unei persoane, notele setului de date spun ce valori nu sunt publicate și de ce. Le cităm mai jos așa cum le publică <ph id="0" equiv="INTERPOLATION"/>.</target>
       </segment>
     </unit>
     <unit id="about.page.noPrivacy">
@@ -536,7 +536,7 @@
       </notes>
       <segment>
         <source> No dataset&apos;s notes state withheld values. </source>
-        <target>Notele niciunui set de date nu menționează valori reținute.</target>
+        <target>Nicio notă a seturilor de date nu menționează valori nepublicate.</target>
       </segment>
     </unit>
     <unit id="about.page.directionsHeading">
@@ -545,7 +545,7 @@
       </notes>
       <segment>
         <source> Indicators with a better side </source>
-        <target>Indicatori cu o direcție mai bună</target>
+        <target>Indicatori la care se știe ce este mai bine</target>
       </segment>
     </unit>
     <unit id="about.page.directions">
@@ -554,7 +554,7 @@
       </notes>
       <segment>
         <source> These indicators have a direction: a cited reference, or what is counted being bad in itself (deaths, losses, unemployment), says which side is better. Maps of rates say better or worse. Maps of totals say higher or lower, because a bigger place has more of everything, and draw more of a bad thing in red and less of it in green. Every other indicator is coloured higher or lower. </source>
-        <target>Acești indicatori au o direcție: o referință citată sau faptul că ceea ce se numără este rău în sine (decese, pierderi, șomaj) arată care parte este mai bună. Hărțile ratelor spun mai bine sau mai rău. Hărțile totalurilor spun mai mare sau mai mic, pentru că un loc mai mare are mai mult din toate, și colorează în roșu mai mult dintr-un lucru rău și în verde mai puțin. Orice alt indicator este colorat ca mai mare sau mai mic.</target>
+        <target>Acești indicatori au o direcție: știm care parte este mai bună dintr-o referință citată sau pentru că ceea ce se numără este rău în sine (decese, pierderi, șomaj). Hărțile ratelor spun mai bine sau mai rău. Hărțile totalurilor spun mai mare sau mai mic, pentru că o localitate sau un județ mai mare are mai mult din toate; ele arată cu roșu mai mult dintr-un lucru rău și cu verde mai puțin. Toți ceilalți indicatori sunt colorați ca mai mare sau mai mic.</target>
       </segment>
     </unit>
     <unit id="about.page.directionsSummary">
@@ -572,7 +572,7 @@
       </notes>
       <segment>
         <source> Indicators with a better side, by dataset </source>
-        <target>Indicatori cu o direcție mai bună, pe seturi de date</target>
+        <target>Indicatori la care se știe ce este mai bine, pe seturi de date</target>
       </segment>
     </unit>
     <unit id="about.page.directionDatasetColumn">
@@ -626,7 +626,7 @@
       </notes>
       <segment>
         <source> Every source the data come from, with its licence and the attribution it requires. Keep the attribution with any copy of the data. </source>
-        <target>Fiecare sursă din care provin datele, cu licența sa și atribuirea pe care o cere. Păstrați atribuirea în orice copie a datelor.</target>
+        <target>Toate sursele din care vin datele, cu licența fiecăreia și cu atribuirea (mențiunea sursei) pe care o cere. Păstrați atribuirea în orice copie a datelor.</target>
       </segment>
     </unit>
     <unit id="about.page.sourcesCaption">
@@ -653,7 +653,7 @@
       </notes>
       <segment>
         <source> Publisher </source>
-        <target>Editor</target>
+        <target>Publicat de</target>
       </segment>
     </unit>
     <unit id="about.page.licenceColumn">
@@ -789,7 +789,7 @@
       </notes>
       <segment>
         <source>Coverage gap</source>
-        <target>Lacună de acoperire</target>
+        <target>Date lipsă la sursă</target>
       </segment>
     </unit>
     <unit id="about.page.kindSeriesBreak">
@@ -798,7 +798,7 @@
       </notes>
       <segment>
         <source>Break in series</source>
-        <target>Întrerupere a seriei</target>
+        <target>Metoda s-a schimbat (întrerupere a seriei)</target>
       </segment>
     </unit>
     <unit id="about.page.kindStatus">
@@ -816,7 +816,7 @@
       </notes>
       <segment>
         <source>not described by the source</source>
-        <target>nedescris de sursă</target>
+        <target>neexplicat de sursă</target>
       </segment>
     </unit>
     <unit id="about.dataDisclaimer.link">

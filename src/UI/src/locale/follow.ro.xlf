@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Scheduled vehicle details</source>
-        <target>Detaliile vehiculului programat</target>
+        <target>Detaliile vehiculului din orar</target>
       </segment>
     </unit>
     <unit id="follow.trail.describe">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Stops passed, joined by straight lines, not the route</source>
-        <target>Opririle parcurse, unite prin linii drepte, nu traseul</target>
+        <target>Opririle prin care a trecut, unite prin linii drepte, nu traseul</target>
       </segment>
     </unit>
     <unit id="follow.trail.notLive">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Scheduled by the timetable, not live</source>
-        <target>Programat de orar, nu în timp real</target>
+        <target>După orar, nu în timp real</target>
       </segment>
     </unit>
     <unit id="follow.card.close">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>Close vehicle details</source>
-        <target>Închide detaliile vehiculului</target>
+        <target>Închideți detaliile vehiculului</target>
       </segment>
     </unit>
     <unit id="follow.card.chip">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Timetable puts it</source>
-        <target>Orarul îl plasează</target>
+        <target>Conform orarului</target>
       </segment>
     </unit>
     <unit id="follow.card.destination">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>A stop of this run has no known position, so the map cannot place it.</source>
-        <target>O oprire a acestei curse nu are poziție cunoscută, deci harta nu îl poate plasa.</target>
+        <target>O oprire a acestei curse nu are poziție cunoscută, așa că vehiculul nu poate fi pus pe hartă.</target>
       </segment>
     </unit>
     <unit id="follow.card.following">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Following (stop)</source>
-        <target>Se urmărește (oprește)</target>
+        <target>Se urmărește (opriți)</target>
       </segment>
     </unit>
     <unit id="follow.card.follow">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Follow</source>
-        <target>Urmărește</target>
+        <target>Urmăriți</target>
       </segment>
     </unit>
     <unit id="follow.card.stops">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>Source</source>
-        <target>Sursa</target>
+        <target>Sursă</target>
       </segment>
     </unit>
     <unit id="follow.card.about">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Times as the published timetable plans them; the position is on a straight line between two stops, not the route, and the vehicle is not tracked.</source>
-        <target>Ore așa cum le planifică orarul publicat; poziția este pe o linie dreaptă între două opriri, nu pe traseu, iar vehiculul nu este urmărit.</target>
+        <target>Orele sunt cele din orarul publicat. Poziția este pe o linie dreaptă între două opriri, nu pe traseu, iar vehiculul nu este urmărit.</target>
       </segment>
     </unit>
     <unit id="follow.card.notRunning">

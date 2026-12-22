@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Deaths by the main groups of causes of the International Classification of Diseases (ICD-10), by the last domicile or usual residence of the deceased, per county, development region and for the country, from 1994.",
-    "ro": "Decesele pe grupele principale de cauze ale Clasificării internaționale a maladiilor (CIM-10), după ultimul domiciliu sau ultima reședință obișnuită a persoanei decedate, pe județe, regiuni de dezvoltare și pe țară, din 1994."
+    "ro": "Câte persoane au murit din fiecare grupă principală de cauze a Clasificării internaționale a maladiilor (CIM-10), după ultimul domiciliu sau ultima reședință obișnuită a persoanei decedate, pe județe, pe regiuni de dezvoltare și pe țară, din 1994."
   },
   "category": "health",
   "tags": [
@@ -23,8 +23,8 @@
       "label": "Mun. Bucuresti -incl. SAI",
       "geoId": "RO32",
       "note": {
-        "en": "For 1994 and 1995 INS gives the deaths by cause of Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector), though their deaths from all causes apart; those causes are published for the București-Ilfov development region only.",
-        "ro": "Pentru 1994 și 1995 INS dă decesele pe cauze ale municipiului București și județului Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov), deși decesele din toate cauzele le dă separat; acele cauze sunt publicate doar pentru regiunea de dezvoltare București-Ilfov."
+        "en": "For 1994 and 1995 INS gives the deaths by cause of Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); only the deaths from all causes are given apart. The deaths by cause of those years are therefore published for the București-Ilfov development region only.",
+        "ro": "Pentru 1994 și 1995, INS dă decesele pe cauze ale municipiului București și ale județului Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); separat dă doar decesele din toate cauzele. De aceea, decesele pe cauze din acei ani sunt publicate doar pentru regiunea de dezvoltare București-Ilfov."
       }
     }
   ],
@@ -205,7 +205,7 @@
       "id": "deaths_pregnancy",
       "name": {
         "en": "Deaths from pregnancy, childbirth and the puerperium",
-        "ro": "Decese din sarcină, naștere și lăuzie"
+        "ro": "Decese legate de sarcină, naștere și lăuzie"
       },
       "description": {
         "en": "Deaths whose main cause is a complication of pregnancy, childbirth or the puerperium (ICD-10 chapter XV).",
@@ -222,11 +222,11 @@
       "id": "deaths_perinatal",
       "name": {
         "en": "Deaths from conditions originating in the perinatal period",
-        "ro": "Decese din afecțiuni cu originea în perioada perinatală"
+        "ro": "Decese din afecțiuni apărute în perioada perinatală"
       },
       "description": {
-        "en": "Deaths whose main cause is a condition originating in the perinatal period (ICD-10 chapter XVI).",
-        "ro": "Decesele a căror cauză principală este o afecțiune a cărei origine se situează în perioada perinatală (CIM-10, capitolul XVI)."
+        "en": "Deaths whose main cause is a condition originating in the perinatal period, around birth (ICD-10 chapter XVI).",
+        "ro": "Decesele a căror cauză principală este o afecțiune apărută în perioada perinatală, adică în jurul nașterii (CIM-10, capitolul XVI)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -277,7 +277,7 @@
       },
       "description": {
         "en": "Deaths whose main cause belongs to none of the groups above, as INS groups them.",
-        "ro": "Decesele a căror cauză principală nu aparține niciunei grupe de mai sus, așa cum le grupează INS."
+        "ro": "Decesele a căror cauză principală nu intră în niciuna dintre grupele de mai sus, așa cum le formează INS."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -292,15 +292,15 @@
     },
     {
       "en": "Causes of death follow the International Classification of Diseases, revision 10, from 1994 (revision 9 for 1990–1993, whose groups differ); Clar publishes 1994 onwards. Only INS's main groups are published, not the \"of which\" lines (tuberculosis, diabetes, ischaemic heart disease, cerebrovascular diseases).",
-      "ro": "Cauzele de deces urmează Clasificarea internațională a maladiilor, revizia a 10-a, din 1994 (revizia a 9-a pentru 1990–1993, cu alte grupe); Clar publică anii din 1994 încoace. Sunt publicate doar grupele principale ale INS, nu și rândurile „din care” (tuberculoză, diabet zaharat, boala ischemică a inimii, boli cerebrovasculare)."
+      "ro": "Din 1994, cauzele de deces urmează revizia a 10-a a Clasificării internaționale a maladiilor. Pentru 1990–1993 s-a folosit revizia a 9-a, cu alte grupe, așa că Clar publică doar anii din 1994 încoace. Sunt publicate numai grupele principale ale INS, nu și rândurile „din care” (tuberculoză, diabet zaharat, boala ischemică a inimii, boli cerebrovasculare)."
     },
     {
       "en": "Until 2011 INS counts the deaths of people with their domicile in Romania; from 2012 also those with their usual residence in Romania (INS note).",
-      "ro": "Până în 2011 INS numără decesele persoanelor cu domiciliul în România; din 2012 și pe cele cu reședința obișnuită în România (nota INS)."
+      "ro": "Până în 2011, INS numără decesele persoanelor cu domiciliul în România; din 2012, și pe cele ale persoanelor cu reședința obișnuită în România (nota INS)."
     },
     {
       "en": "INS revises a year once, adding the deaths that happened in it but were registered late, up to the first four months of the third year after; 2023 is the latest revised year, and earlier years will not change (INS note).",
-      "ro": "INS revizuiește o dată fiecare an, adăugând decesele petrecute în acel an dar înregistrate târziu, până în primele patru luni ale celui de-al treilea an următor; 2023 este ultimul an revizuit, iar anii anteriori nu se mai modifică (nota INS)."
+      "ro": "INS revizuiește fiecare an o singură dată: adaugă decesele petrecute în acel an, dar înregistrate târziu, până în primele patru luni ale celui de-al treilea an următor. 2023 este ultimul an revizuit, iar anii anteriori nu se mai schimbă (nota INS)."
     }
   ],
   "checks": {

@@ -388,7 +388,7 @@ export class ClustersPanelComponent {
     const noValue = m.noValue - (split?.gaps.size ?? 0);
     if (noValue > 0 || m.noNeighbour > 0) {
       notes.push(
-        $localize`:Note of the Clusters tab on places left out; counts of places@@clusters.panel.leftOut:Left out: ${count(noValue)}:noValue: without a value, ${count(m.noNeighbour)}:noNeighbour: without a neighbour with a value (islands among them).`,
+        $localize`:Note of the Clusters tab on places left out; counts of places@@clusters.panel.leftOut:Left out: ${count(noValue)}:noValue: without a value, ${count(m.noNeighbour)}:noNeighbour: without a neighbour with a value (including those touching no other).`,
       );
     }
     if (split && split.gaps.size > 0) {

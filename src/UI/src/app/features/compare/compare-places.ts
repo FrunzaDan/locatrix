@@ -45,7 +45,7 @@ export function readPlaces(
     const place = lookup.entity(id);
     if (!place) {
       notices.push(
-        $localize`:Notice when the address names an unknown place to compare; ID is what it names@@comparePage.places.unknown:“${id}:id:” is not a place in the published geography, so it was left out.`,
+        $localize`:Notice when the address names an unknown place to compare; ID is what it names@@comparePage.places.unknown:“${id}:id:” is not one of the published places, so it was left out.`,
       );
       continue;
     }

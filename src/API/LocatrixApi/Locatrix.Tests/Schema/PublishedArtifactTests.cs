@@ -35,6 +35,7 @@ public partial class PublishedArtifactTests
         "changelog.json" => ArtifactSchemas.Changelog,
         "checks.json" => ArtifactSchemas.Checks,
         "links.json" => ArtifactSchemas.LinksFile,
+        _ when relative.StartsWith("knowledge/", StringComparison.Ordinal) => ArtifactSchemas.KnowledgeFile,
         _ when relative.StartsWith("twins/", StringComparison.Ordinal) => ArtifactSchemas.TwinsFile,
         _ when relative.StartsWith("clusters/", StringComparison.Ordinal) => ArtifactSchemas.ClustersFile,
         _ when relative.StartsWith("standouts/", StringComparison.Ordinal) => ArtifactSchemas.StandoutsFile,

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Share of people aged 18–24 with at most lower secondary education who are not in education or training, by sex and development region (NUTS 2), from the EU labour force survey (Eurostat).",
-    "ro": "Ponderea persoanelor de 18–24 de ani cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare, pe sexe și regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
+    "ro": "Cât la sută din tinerii de 18–24 de ani au cel mult gimnaziul și nu urmează nicio formă de educație sau formare, pe sexe și regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
   },
   "category": "education",
   "tags": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Share of people aged 18–24 with at most lower secondary education who are not in education or training.",
-        "ro": "Ponderea persoanelor de 18–24 de ani cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută din tinerii de 18–24 de ani au cel mult gimnaziul și nu urmează nicio formă de educație sau formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -66,8 +66,8 @@
         "ro": "Părăsirea timpurie a educației și formării, bărbați"
       },
       "description": {
-        "en": "Share of people aged 18–24 (men) with at most lower secondary education who are not in education or training.",
-        "ro": "Ponderea persoanelor de 18–24 de ani (bărbați) cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+        "en": "Share of men aged 18–24 with at most lower secondary education who are not in education or training.",
+        "ro": "Cât la sută din bărbații de 18–24 de ani au cel mult gimnaziul și nu urmează nicio formă de educație sau formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -82,8 +82,8 @@
         "ro": "Părăsirea timpurie a educației și formării, femei"
       },
       "description": {
-        "en": "Share of people aged 18–24 (women) with at most lower secondary education who are not in education or training.",
-        "ro": "Ponderea persoanelor de 18–24 de ani (femei) cu cel mult învățământ gimnazial care nu urmează nicio formă de educație sau formare."
+        "en": "Share of women aged 18–24 with at most lower secondary education who are not in education or training.",
+        "ro": "Cât la sută din femeile de 18–24 de ani au cel mult gimnaziul și nu urmează nicio formă de educație sau formare."
       },
       "unit": "%",
       "aggregation": "none",

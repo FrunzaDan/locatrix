@@ -35,7 +35,7 @@ const DATASETS: Record<string, DatasetInfo> = {
   }),
 };
 
-function value(id: string, v: number, percentile?: number) {
+function value(id: string, v: number, percentile?: number, tied = 0) {
   return {
     id,
     values: [v],
@@ -43,6 +43,7 @@ function value(id: string, v: number, percentile?: number) {
       period: '2024',
       value: v,
       of: 100,
+      tied,
       ...(percentile === undefined ? {} : { percentile }),
     },
   };
@@ -84,6 +85,18 @@ describe('previewFacts', () => {
     expect(facts.ranked).toBe(3);
     expect(facts.top).toBe(1);
     expect(facts.bottom).toBe(1);
+  });
+
+  it('does not count a value more than a quarter of the places hold as the bottom', () => {
+    const at = (tied: number) =>
+      previewFacts(
+        {
+          datasets: [{ id: 'mix', indicators: [value('plain', 0, 0, tied)] }],
+        } as unknown as PlaceArtifact,
+        (id) => DATASETS[id],
+      ).bottom;
+    expect(at(24)).toBe(1);
+    expect(at(25)).toBe(0);
   });
 
   it('has no population when no indicator names the concept', () => {

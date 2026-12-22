@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Shown for comparison, from</source>
-        <target>Indicată pentru comparație, conform</target>
+        <target>Arătată pentru comparație, conform</target>
       </segment>
     </unit>
     <unit id="references.colorScale.at">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="comparison" disp="text"/> (<ph id="1" equiv="value" disp="value"/>), shown for comparison</source>
-        <target><ph id="0" equiv="comparison"/> (<ph id="1" equiv="value"/>), indicată pentru comparație</target>
+        <target><ph id="0" equiv="comparison"/> (<ph id="1" equiv="value"/>), arătată pentru comparație</target>
       </segment>
     </unit>
     <unit id="references.colorScale.ahead">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Applies from <ph id="0" equiv="year" disp="year"/>; short of it is shown in orange, not red.</source>
-        <target>Se aplică din <ph id="0" equiv="year"/>; locurile care nu o ating sunt colorate în portocaliu, nu în roșu.</target>
+        <target>Se aplică din <ph id="0" equiv="year"/>; valorile care nu o ating apar cu portocaliu, nu cu roșu.</target>
       </segment>
     </unit>
   </file>

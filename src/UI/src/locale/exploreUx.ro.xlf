@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Place page</source>
-        <target>Pagina localității</target>
+        <target>Pagina locului</target>
       </segment>
     </unit>
     <unit id="exploreUx.openIn.label">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Open in:</source>
-        <target>Deschide în:</target>
+        <target>Deschideți în:</target>
       </segment>
     </unit>
     <unit id="exploreUx.openIn.godsEye">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Place page</source>
-        <target>Pagina localității</target>
+        <target>Pagina locului</target>
       </segment>
     </unit>
     <unit id="exploreUx.entityPanel.noValue">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Show <ph id="0" equiv="OTHER"/></source>
-        <target>Arată <ph id="0" equiv="OTHER"/></target>
+        <target>Afișați <ph id="0" equiv="OTHER"/></target>
       </segment>
     </unit>
   </file>

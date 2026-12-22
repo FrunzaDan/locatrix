@@ -5,25 +5,25 @@
       "id": "waters-edge",
       "title": { "en": "Water's edge", "ro": "La marginea apei" },
       "question": {
-        "en": "Where do the 10-year flood zones cross the places and 1 km cells where many people live?",
-        "ro": "Unde se întâlnesc zonele inundabile la 10 ani cu locurile și celulele de 1 km în care trăiesc mulți oameni?"
+        "en": "Where do the zones of a once-in-10-years flood cross the places and 1 km squares where many people live?",
+        "ro": "Unde se suprapun zonele inundabile (la inundații care apar cam o dată la 10 ani) cu localitățile și pătratele de 1 km în care trăiesc mulți oameni?"
       },
       "lookFor": {
         "en": "Dark red places (a large share in the flood zone and many people per km²), and the flood zones drawn over the denser grid cells when you zoom in.",
-        "ro": "Locurile roșu închis (o parte mare în zona inundabilă și mulți oameni pe km²) și zonele inundabile desenate peste celulele mai dense ale grilei, când măriți harta."
+        "ro": "Localitățile colorate în roșu închis (o parte mare în zona inundabilă și mulți oameni pe km²) și, când măriți harta, zonele inundabile desenate peste pătratele în care locuiesc cei mai mulți oameni."
       },
       "caveats": [
         {
           "en": "The flood zones are IGSU's 2016–2017 edition (published 2017); the population density is for 1 January 2017, by domicile; the 1 km grid counts the residents of the 2021 census.",
-          "ro": "Zonele inundabile sunt ediția IGSU 2016–2017 (publicată în 2017); densitatea populației este la 1 ianuarie 2017, după domiciliu; grila de 1 km numără rezidenții recensământului din 2021."
+          "ro": "Zonele inundabile sunt din ediția IGSU 2016–2017 (publicată în 2017). Densitatea populației este la 1 ianuarie 2017, după domiciliu. Pătratele de 1 km numără rezidenții de la recensământul din 2021."
         },
         {
           "en": "The population by domicile includes people living abroad, so it can be higher than the number of people who live there.",
-          "ro": "Populația după domiciliu include persoanele care locuiesc în străinătate, deci poate fi mai mare decât numărul celor care locuiesc acolo."
+          "ro": "Populația după domiciliu îi cuprinde și pe cei care locuiesc în străinătate, deci poate fi mai mare decât numărul celor care locuiesc acolo."
         },
         {
           "en": "A share of the area in a flood zone is not a share of the people in it.",
-          "ro": "O pondere din suprafață aflată în zona inundabilă nu este o pondere din populația aflată în ea."
+          "ro": "Partea din suprafață aflată în zona inundabilă nu arată cât din populație locuiește acolo."
         }
       ],
       "view": {
@@ -40,23 +40,23 @@
     },
     {
       "id": "how-far-to-care",
-      "title": { "en": "How far to care", "ro": "Cât de departe e îngrijirea" },
+      "title": { "en": "How far to care", "ro": "Cât de departe este spitalul" },
       "question": {
         "en": "Which places are both far from a hospital and older than the country as a whole?",
-        "ro": "Care locuri sunt în același timp departe de un spital și mai îmbătrânite decât țara în ansamblu?"
+        "ro": "Ce localități sunt și departe de un spital, și mai îmbătrânite decât țara în ansamblu?"
       },
       "lookFor": {
         "en": "Places in the legend's corner of long distances and high shares aged 65 and over, and where the hospital points thin out around them.",
-        "ro": "Locurile din colțul legendei cu distanțe mari și ponderi mari ale persoanelor de 65 de ani și peste, și unde punctele spitalelor se răresc în jurul lor."
+        "ro": "Localitățile din colțul legendei cu distanțe mari și cu multe persoane de 65 de ani și peste și zonele din jurul lor în care punctele spitalelor se răresc."
       },
       "caveats": [
         {
           "en": "The distances are from the hospitals mapped in OpenStreetMap as of 2026; the shares aged 65 and over are from the 2021 census.",
-          "ro": "Distanțele sunt față de spitalele cartografiate în OpenStreetMap în 2026; ponderile persoanelor de 65 de ani și peste provin din recensământul din 2021."
+          "ro": "Distanțele sunt până la spitalele puse pe hartă în OpenStreetMap în 2026. Ponderile persoanelor de 65 de ani și peste sunt de la recensământul din 2021."
         },
         {
-          "en": "Straight-line distance, not travel time by road; a hospital in OpenStreetMap may be missing or no longer open.",
-          "ro": "Distanță în linie dreaptă, nu timp de deplasare pe drum; un spital poate lipsi din OpenStreetMap sau poate să nu mai funcționeze."
+          "en": "Straight-line distance, not travel time by road; a hospital may be missing from OpenStreetMap, or one shown there may no longer be open.",
+          "ro": "Distanța este în linie dreaptă, nu timp de drum. Un spital poate lipsi din OpenStreetMap sau poate să nu mai funcționeze."
         }
       ],
       "view": {
@@ -76,20 +76,20 @@
       "title": { "en": "The register and the map", "ro": "Registrul și harta" },
       "question": {
         "en": "Where does the map show schools that the ministry's list does not, and where the other way round?",
-        "ro": "Unde arată harta școli pe care lista ministerului nu le are și unde invers?"
+        "ro": "Unde arată harta școli pe care lista ministerului nu le are și unde este invers?"
       },
       "lookFor": {
         "en": "Places in the legend's high third for one count and its low third for the other, and the school points there: a school may have closed or merged, or not be mapped yet.",
-        "ro": "Locurile din treimea ridicată a legendei la un număr și din cea scăzută la celălalt, și punctele școlilor de acolo: o școală poate fi închisă sau comasată ori încă necartografiată."
+        "ro": "Localitățile aflate în treimea de sus a legendei la un număr și în cea de jos la celălalt, împreună cu punctele școlilor de acolo: o școală poate fi închisă sau comasată ori poate să nu fie încă pe hartă."
       },
       "caveats": [
         {
           "en": "The ministry's school network is for the 2025–2026 school year; the OpenStreetMap schools are as mapped in 2026.",
-          "ro": "Rețeaua școlară a ministerului este pentru anul școlar 2025–2026; școlile din OpenStreetMap sunt cele cartografiate în 2026."
+          "ro": "Rețeaua școlară a ministerului este pentru anul școlar 2025–2026. Școlile din OpenStreetMap sunt cele puse pe hartă în 2026."
         },
         {
           "en": "A check of two sources, not a count of schools: the ministry's units include structures attached to another school, and OpenStreetMap counts what volunteers have mapped.",
-          "ro": "O verificare a două surse, nu o numărătoare a școlilor: unitățile ministerului includ structurile arondate altei școli, iar OpenStreetMap numără ce au cartografiat voluntarii."
+          "ro": "Comparăm două surse, nu numărăm școlile: unitățile ministerului includ și structurile arondate altei școli, iar OpenStreetMap numără ce au pus voluntarii pe hartă."
         }
       ],
       "view": {
@@ -108,21 +108,21 @@
       "id": "air-we-breathe",
       "title": { "en": "Air we breathe", "ro": "Aerul pe care îl respirăm" },
       "question": {
-        "en": "How many dense places and 1 km cells have no air quality station near them?",
-        "ro": "Câte locuri dense și celule de 1 km nu au nicio stație de calitate a aerului în apropiere?"
+        "en": "How many places and 1 km squares where many people live have no air quality station near them?",
+        "ro": "Câte localități și pătrate de 1 km cu mulți locuitori nu au nicio stație de calitate a aerului în apropiere?"
       },
       "lookFor": {
-        "en": "Dense places and grid cells far from every station, and the stations' colours against the EU limits named in their legend.",
-        "ro": "Locurile și celulele grilei dense aflate departe de orice stație, și culorile stațiilor față de limitele UE numite în legenda lor."
+        "en": "Densely populated places and squares far from every station, and the stations' colours against the EU limits named in their legend.",
+        "ro": "Localitățile și pătratele cu mulți locuitori aflate departe de orice stație și culorile stațiilor față de limitele UE din legenda lor."
       },
       "caveats": [
         {
           "en": "The stations show their 2024 annual means; the population density is for 1 January 2024, by domicile; the 1 km grid counts the residents of the 2021 census.",
-          "ro": "Stațiile arată mediile anuale din 2024; densitatea populației este la 1 ianuarie 2024, după domiciliu; grila de 1 km numără rezidenții recensământului din 2021."
+          "ro": "Stațiile arată mediile anuale din 2024. Densitatea populației este la 1 ianuarie 2024, după domiciliu. Pătratele de 1 km numără rezidenții de la recensământul din 2021."
         },
         {
-          "en": "Station coverage, not exposure: a station measures the air where it stands, and a place without one is not known to have clean air.",
-          "ro": "Acoperirea cu stații, nu expunerea: o stație măsoară aerul acolo unde se află, iar despre un loc fără stație nu se știe că are aer curat."
+          "en": "This shows where the stations are, not what people breathe: a station measures the air where it stands, and a place without one is not known to have clean air.",
+          "ro": "Harta arată unde sunt stații, nu ce aer respiră oamenii: o stație măsoară aerul acolo unde se află, iar faptul că o localitate nu are stație nu înseamnă că are aer curat."
         }
       ],
       "view": {
@@ -134,23 +134,23 @@
     },
     {
       "id": "public-money-per-person",
-      "title": { "en": "Public money, per person", "ro": "Bani publici, pe persoană" },
+      "title": { "en": "Public money, per person", "ro": "Bani publici pe locuitor" },
       "question": {
         "en": "Where does the local budget spend much more or much less per inhabitant than in the places around?",
-        "ro": "Unde cheltuiește bugetul local mult mai mult sau mult mai puțin pe locuitor decât în locurile din jur?"
+        "ro": "Unde cheltuiește bugetul local mult mai mult sau mult mai puțin pe locuitor decât în localitățile din jur?"
       },
       "lookFor": {
         "en": "Places that stand apart in colour from their neighbours, and whether they stay apart when you play the years back.",
-        "ro": "Locurile care se deosebesc ca nuanță de vecinii lor și dacă rămân diferite când redați anii anteriori."
+        "ro": "Localitățile care au altă culoare decât vecinele lor și dacă rămân diferite când derulați anii anteriori."
       },
       "caveats": [
         {
           "en": "Expenditure is for 2024 and is divided by the population by domicile, which includes people living abroad; the scatter's own revenue share is also for 2024.",
-          "ro": "Cheltuielile sunt pentru 2024 și sunt împărțite la populația după domiciliu, care include persoanele ce locuiesc în străinătate; ponderea veniturilor proprii din graficul de dispersie este tot pentru 2024."
+          "ro": "Cheltuielile sunt din 2024 și se împart la populația după domiciliu, care îi cuprinde și pe cei care locuiesc în străinătate. Ponderea veniturilor proprii din graficul cu puncte este tot din 2024."
         },
         {
           "en": "Spending in one year can reflect a single large investment; county values cover the municipalities of the county, not the county council.",
-          "ro": "Cheltuielile dintr-un an pot reflecta o singură investiție mare; valorile județelor cuprind localitățile județului, nu consiliul județean."
+          "ro": "Cheltuielile dintr-un an pot arăta o singură investiție mare. Valorile județelor cuprind localitățile județului, nu și consiliul județean."
         }
       ],
       "view": {
@@ -168,24 +168,24 @@
       "title": { "en": "Roads being built", "ro": "Drumuri în construcție" },
       "question": {
         "en": "Where are motorways and expressways in use, being built or planned, and how many cars per person do those counties already have?",
-        "ro": "Unde sunt autostrăzile și drumurile expres în folosință, în construcție sau planificate și câte autoturisme pe persoană au deja acele județe?"
+        "ro": "Unde sunt autostrăzile și drumurile expres în folosință, în construcție sau planificate și câte autoturisme pe locuitor au deja județele respective?"
       },
       "lookFor": {
         "en": "The lines coloured by stage across the counties, and counties with many cars per person far from any road in use or being built.",
-        "ro": "Liniile colorate după stadiu peste județe și județele cu multe autoturisme pe persoană departe de orice drum în folosință sau în construcție."
+        "ro": "Liniile colorate după stadiu și județele cu multe autoturisme pe locuitor aflate departe de orice drum în folosință sau în construcție."
       },
       "caveats": [
         {
-          "en": "The road programme is CESTRIN's snapshot of 2026 (downloaded with each build); the cars are those registered on 31 December 2025 per 1,000 residents.",
-          "ro": "Programul de drumuri este instantaneul CESTRIN din 2026 (descărcat la fiecare construire); autoturismele sunt cele înmatriculate la 31 decembrie 2025 la 1.000 de rezidenți."
+          "en": "The road programme is CESTRIN's snapshot of 2026 (downloaded at each data update); the cars are those registered on 31 December 2025 per 1,000 residents.",
+          "ro": "Programul de drumuri este situația CESTRIN din 2026 (descărcată la fiecare actualizare a datelor). Autoturismele sunt cele înmatriculate la 31 decembrie 2025, la 1.000 de rezidenți."
         },
         {
           "en": "Lines of roads not yet built are often schematic routes, not the final alignment; stages are read from the programme's categories.",
-          "ro": "Liniile drumurilor neconstruite încă sunt adesea trasee schematice, nu traseul final; stadiile sunt citite din categoriile programului."
+          "ro": "Liniile drumurilor neconstruite încă sunt adesea trasee schematice, nu traseul final. Stadiile sunt luate din categoriile programului."
         },
         {
           "en": "Cars are counted in their county of registration, which for company fleets can be far from where they are driven.",
-          "ro": "Autoturismele sunt numărate în județul de înmatriculare, care pentru flotele firmelor poate fi departe de locul unde circulă."
+          "ro": "Autoturismele se numără în județul în care sunt înmatriculate. La flotele firmelor, el poate fi departe de locul în care circulă mașinile."
         }
       ],
       "view": {
@@ -201,31 +201,31 @@
     },
     {
       "id": "where-firms-are-born",
-      "title": { "en": "Where firms are born", "ro": "Unde se nasc firmele" },
+      "title": { "en": "Where firms are born", "ro": "Unde apar firmele noi" },
       "question": {
         "en": "Where were the most firms registered per 1,000 inhabitants in 2025, and are those the places that already hold many firms in operation?",
-        "ro": "Unde s-au înregistrat cele mai multe firme la 1.000 de locuitori în 2025 și sunt acestea locurile care au deja multe firme în funcțiune?"
+        "ro": "Unde s-au înregistrat cele mai multe firme la 1.000 de locuitori în 2025 și sunt aceleași localități care au deja multe firme în funcțiune?"
       },
       "lookFor": {
         "en": "Dark green places (many firms both registered and in operation), the rings around the large cities, places that register many new firms but hold few in operation (or the reverse), and how the map changes when you play the years back.",
-        "ro": "Locurile verde închis (multe firme și înregistrate, și în funcțiune), inelele din jurul orașelor mari, locurile care înregistrează multe firme noi, dar au puține în funcțiune (sau invers), și cum se schimbă harta când redați anii anteriori."
+        "ro": "Localitățile colorate în verde închis (multe firme și înregistrate, și în funcțiune), inelele din jurul orașelor mari, localitățile cu multe firme noi, dar puține în funcțiune (sau invers) și cum se schimbă harta când derulați anii anteriori."
       },
       "caveats": [
         {
           "en": "Registrations are the firms registered in the trade register in 2025; firms in operation are those on the register's date in 2026; both are divided by the population by domicile.",
-          "ro": "Înregistrările sunt firmele înregistrate în registrul comerțului în 2025; firmele în funcțiune sunt cele de la data registrului din 2026; ambele sunt împărțite la populația după domiciliu."
+          "ro": "Firmele noi sunt cele înregistrate în registrul comerțului în 2025, iar firmele în funcțiune sunt cele de la data registrului din 2026. Ambele se împart la populația după domiciliu."
         },
         {
           "en": "Firms are counted at their seat, not where they work: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere, and a sole trader's seat is often the owner's home.",
-          "ro": "Firmele sunt numărate la sediul lor, nu acolo unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în alte locuri, iar sediul unei persoane fizice autorizate este adesea locuința titularului."
+          "ro": "Firmele sunt numărate acolo unde au sediul, nu acolo unde lucrează. Bucureștiul, Ilfovul și reședințele de județ găzduiesc sediile unor firme active în altă parte, iar sediul unei persoane fizice autorizate este adesea locuința titularului."
         },
         {
           "en": "Every past year uses today's seat: a firm that moved is counted where it is now, and the firms removed since are still counted in the year they were registered.",
-          "ro": "Fiecare an trecut folosește sediul de azi: o firmă care s-a mutat este numărată acolo unde este acum, iar firmele radiate între timp sunt numărate în anul în care au fost înregistrate."
+          "ro": "Pentru fiecare an trecut se folosește sediul de azi: o firmă care s-a mutat este numărată acolo unde este acum. Firmele radiate între timp rămân numărate în anul în care au fost înregistrate."
         },
         {
           "en": "In a small commune a handful of registrations makes a high rate.",
-          "ro": "Într-o comună mică, câteva înregistrări dau o rată mare."
+          "ro": "Într-o comună mică, câteva înregistrări sunt de ajuns pentru o rată mare."
         }
       ],
       "view": {

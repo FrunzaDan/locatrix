@@ -1,0 +1,29 @@
+@if (concepts().length > 0) {
+  <section class="section" aria-labelledby="category-concepts" data-testid="category-concepts">
+    <h2 id="category-concepts" tabindex="-1">
+      <lx-icon class="lx-head-icon" name="hub" />
+      {{ heading }}
+      <span class="count lx-num">{{ count() }}</span>
+    </h2>
+    <ul class="concepts">
+      @for (c of shown(); track c.id) {
+        <li class="concept">
+          <a [routerLink]="c.link.commands" [fragment]="c.link.fragment">{{ c.name }}</a>
+          <span class="about">{{ c.description }}</span>
+          <span class="counts">{{ counts(c.indicators.length, c.datasets) }}</span>
+        </li>
+      }
+    </ul>
+    @if (shown().length < concepts().length) {
+      <button
+        matButton
+        type="button"
+        class="all"
+        [attr.aria-label]="showAllName()"
+        (click)="all.set(true)"
+      >
+        {{ showAllText() }}
+      </button>
+    }
+  </section>
+}

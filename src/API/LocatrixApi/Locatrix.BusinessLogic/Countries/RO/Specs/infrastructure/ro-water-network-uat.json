@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Length of the public drinking-water distribution network in every municipality, town and commune (UAT) that INS lists, from 1990, with INS's county and national totals.",
-    "ro": "Lungimea rețelei publice de distribuție a apei potabile în fiecare municipiu, oraș și comună (UAT) listat de INS, din 1990, cu totalurile INS pe județe și pe țară."
+    "ro": "Câți km are rețeaua publică de distribuție a apei potabile în fiecare municipiu, oraș și comună (UAT) din tabelul INS, din 1990, cu totalurile INS pe județe și pe țară."
   },
   "category": "infrastructure",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Total simple length of the pipes that carry drinking water from the supply mains or pumping stations to the consumers' connection points: service pipes and main and secondary distribution pipes; two pipes on one street both count. House connections and supply mains are not included (INS definition).",
-        "ro": "Lungimea totală simplă a conductelor care transportă apa potabilă de la aducțiuni sau stațiile de pompare până la punctele de racord ale consumatorilor: conducte de serviciu și conducte de distribuție principale și secundare; două conducte pe aceeași stradă se numără amândouă. Branșamentele și aducțiunile nu sunt incluse (definiția INS)."
+        "ro": "Lungimea tuturor conductelor care duc apa potabilă de la aducțiuni sau de la stațiile de pompare până la punctele de racord ale consumatorilor: conducte de serviciu și conducte de distribuție principale și secundare. Două conducte pe aceeași stradă se numără amândouă. Branșamentele și aducțiunile nu sunt incluse (lungimea simplă, după definiția INS)."
       },
       "unit": {
         "en": "km",
@@ -46,7 +46,7 @@
     },
     {
       "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
-      "ro": "INS listează în această matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+      "ro": "INS dă în această matrice doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
     }
   ],
   "checks": {

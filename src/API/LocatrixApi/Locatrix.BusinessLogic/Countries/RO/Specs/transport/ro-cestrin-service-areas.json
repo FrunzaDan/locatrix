@@ -4,11 +4,11 @@
   "id": "ro-cestrin-service-areas",
   "title": {
     "en": "Service areas on motorways (CESTRIN, 2020 snapshot)",
-    "ro": "Spații de servicii pe autostrăzi (CESTRIN, instantaneu 2020)"
+    "ro": "Spații de servicii pe autostrăzi (CESTRIN, situația din 2020)"
   },
   "description": {
     "en": "Service areas along Romanian motorways with their kilometre position and what each offers (parking, fuel, toilets, restaurant, toll), as CESTRIN published them for CNAIR. 74 points, not updated since March 2020.",
-    "ro": "Spațiile de servicii de pe autostrăzile din România, cu poziția kilometrică și ce oferă fiecare (parcare, carburant, toalete, restaurant, taxă), așa cum le-a publicat CESTRIN pentru CNAIR. 74 de puncte, neactualizate din martie 2020."
+    "ro": "Spațiile de servicii de pe autostrăzile din România, cu poziția kilometrică și cu ce oferă fiecare (parcare, carburant, toalete, restaurant, taxă), așa cum le-a publicat CESTRIN pentru CNAIR. 74 de puncte, neactualizate din martie 2020."
   },
   "category": "transport",
   "source": "cestrin-roadside",
@@ -149,16 +149,16 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'SpatiiServiciiPublic' last edited 2020-03-24 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Instantaneu: stratul „SpatiiServiciiPublic” editat ultima dată la 2020-03-24 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'SpatiiServiciiPublic' last edited 2020-03-24 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „SpatiiServiciiPublic” a fost modificat ultima dată la 2020-03-24 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
       "en": "Name = the motorway's designation. The facility columns are published as 1/0 text; the layer has no legend, so 1 is read as present and 0 as absent; every row says 'NU' for electric charging. 'Remark' holds the published text: 'IN CONSTRUCTIE' (5 rows, under construction), 'VAMA', 'PLATA PEAJ', one restaurant name, or '0' for none.",
-      "ro": "Numele = denumirea autostrăzii. Coloanele de facilități sunt publicate ca text 1/0; stratul nu are legendă, deci 1 este citit ca există și 0 ca nu există; toate rândurile spun „NU” la încărcarea electrică. „Observații” conține textul publicat: „IN CONSTRUCTIE” (5 rânduri, în construcție), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0” pentru nimic."
+      "ro": "Numele punctului este denumirea autostrăzii. Facilitățile sunt publicate ca 1 sau 0, iar stratul nu are legendă: Clar citește 1 ca „există” și 0 ca „nu există”. La încărcarea electrică, toate rândurile spun „NU”. „Observații” este textul publicat: „IN CONSTRUCTIE” (5 rânduri), „VAMA”, „PLATA PEAJ”, un nume de restaurant sau „0”, adică nimic."
     },
     {
       "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
-      "ro": "Localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+      "ro": "Clar află localitatea (UAT) fiecărui punct din poligoanele UAT ale ANCPI, deci un punct aflat lângă o limită poate cădea în localitatea vecină. Județul și localitatea din strat sunt afișate așa cum au fost publicate."
     }
   ]
 }

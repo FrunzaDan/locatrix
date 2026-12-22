@@ -7,8 +7,8 @@
     "ro": "Rata riscului de sărăcie pe regiuni de dezvoltare"
   },
   "description": {
-    "en": "Share of people whose equivalised disposable income is below 60 % of the national median, by development region (NUTS 2), from the EU survey on income and living conditions (EU-SILC, Eurostat).",
-    "ro": "Ponderea persoanelor al căror venit disponibil echivalent este sub 60 % din mediana națională, pe regiuni de dezvoltare (NUTS 2), din ancheta UE privind veniturile și condițiile de viață (EU-SILC, Eurostat)."
+    "en": "Share of people whose disposable income, adjusted for the size and make-up of their household (equivalised), is below 60 % of the national median, by development region (NUTS 2), from the EU survey on income and living conditions (EU-SILC, Eurostat).",
+    "ro": "Cât la sută dintre oameni au un venit sub 60 % din mediana națională (venitul de la jumătatea clasamentului țării). Venitul disponibil este cel „echivalent”: ajustat după mărimea și componența gospodăriei. Pe regiuni de dezvoltare (NUTS 2), din ancheta UE privind veniturile și condițiile de viață (EU-SILC, Eurostat)."
   },
   "category": "economy",
   "tags": [
@@ -36,8 +36,8 @@
         "ro": "Rata riscului de sărăcie"
       },
       "description": {
-        "en": "People with an equivalised disposable income below 60 % of the national median, as a share of the population.",
-        "ro": "Persoanele cu un venit disponibil echivalent sub 60 % din mediana națională, ca pondere în populație."
+        "en": "People whose disposable income, adjusted for the size and make-up of their household (equivalised), is below 60 % of the national median, as a share of the population.",
+        "ro": "Cât la sută dintre oameni au un venit sub 60 % din mediana națională (venitul de la jumătatea clasamentului țării). Venitul disponibil este cel „echivalent”: ajustat după mărimea și componența gospodăriei."
       },
       "unit": "%",
       "aggregation": "none",

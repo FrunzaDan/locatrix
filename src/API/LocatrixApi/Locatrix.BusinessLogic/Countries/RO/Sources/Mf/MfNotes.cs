@@ -5,7 +5,7 @@ public static class MfNotes
 {
     private const string Seat = "Seat is not place of activity: a firm counts where ANAF lists its seat today, so Bucharest, Ilfov and county seats carry firms that work across the country (their turnover and employees too).";
 
-    private const string Today = "Today's seat for every year: ANAF's identification file of June 2026 (updated July) places firms of every year; a firm that moved counts at its last seat, and a firm ANAF's file no longer lists counts in the national value only (the build report gives their number and turnover per year).";
+    private const string Today = "Today's seat for every year: ANAF's identification file of June 2026 (updated July) places firms of every year; a firm that moved counts at its last seat, and a firm ANAF's file no longer lists counts in the national value only (the update report gives their number and turnover per year).";
 
     private const string Types = "Filers: economic operators filing abbreviated, full (long and short balance sheets, annual reports) or IFRS statements, one per tax code. Left out: NGOs, banks, credit cooperatives, insurers and insurance brokers, private pension funds, investment and financial-instrument firms, non-bank financial and payment institutions and the bank-loan guarantee fund (other statement layouts).";
 
@@ -28,7 +28,7 @@ public static class MfNotes
 
     public static readonly IReadOnlyList<string> Sections =
     [
-        "The section is that of the main activity (CAEN Rev.2 class) a firm wrote in its statement; codes whose division is in no CAEN Rev.2 section count in no section (the build report gives their number). The 2025 statements mix CAEN Rev.2 and Rev.3 codes, and a code alone does not say its revision: each is read both ways, the CAEN Rev.3 reading through INS's correspondence table CAEN Rev.2 - CAEN Rev.3 (September 2026), and counts in a section only when both readings name the same CAEN Rev.2 section. Firms whose code could mean two sections (online and intermediated trade, agents, couriers, among others) count in none, so 2025 is a break in series: its sections hold fewer firms than the year's total, and most firms left out have a code that could mean trade (G) or support services (N) (the build report lists every code left out with its firms, employees and turnover).",
+        "The section is that of the main activity (CAEN Rev.2 class) a firm wrote in its statement; codes whose division is in no CAEN Rev.2 section count in no section (the update report gives their number). The 2025 statements mix CAEN Rev.2 and Rev.3 codes, and a code alone does not say its revision: each is read both ways, the CAEN Rev.3 reading through INS's correspondence table CAEN Rev.2 - CAEN Rev.3 (September 2026), and counts in a section only when both readings name the same CAEN Rev.2 section. Firms whose code could mean two sections (online and intermediated trade, agents, couriers, among others) count in none, so 2025 is a break in series: its sections hold fewer firms than the year's total, and most firms left out have a code that could mean trade (G) or support services (N) (the update report lists every code left out with its firms, employees and turnover).",
         "A municipality without a filing firm of a section has no value for it; counties and the country have every section.",
         Seat, Today, Types, Files, Money, Private, NoDirection,
     ];

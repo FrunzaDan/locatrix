@@ -4,11 +4,11 @@
   "id": "ro-cestrin-fuel",
   "title": {
     "en": "Fuel stations along national roads and motorways (CESTRIN, 2020 snapshot)",
-    "ro": "Benzinării de pe drumurile naționale și autostrăzi (CESTRIN, instantaneu 2020)"
+    "ro": "Benzinării de pe drumurile naționale și autostrăzi (CESTRIN, situația din 2020)"
   },
   "description": {
     "en": "Fuel stations beside national roads with the road, kilometre position, the brand group, whether they sell LPG, offer electric charging and whether a vignette or toll payment point is there, as CESTRIN published them for CNAIR. 493 points, not updated since April 2020.",
-    "ro": "Benzinăriile de lângă drumurile naționale, cu drumul, poziția kilometrică, grupul de marcă, dacă vând GPL, oferă încărcare electrică și dacă există punct de plată a rovinietei sau a peajului, așa cum le-a publicat CESTRIN pentru CNAIR. 493 de puncte, neactualizate din aprilie 2020."
+    "ro": "Benzinăriile de lângă drumurile naționale, cu drumul, poziția kilometrică și grupul de marcă. Pentru fiecare se arată și dacă vinde GPL, dacă are încărcare electrică și dacă la ea se pot plăti rovinieta sau peajul, așa cum le-a publicat CESTRIN pentru CNAIR. 493 de puncte, neactualizate din aprilie 2020."
   },
   "category": "transport",
   "source": "cestrin-roadside",
@@ -149,16 +149,16 @@
   },
   "notes": [
     {
-      "en": "Snapshot: layer 'BezinariiPublic' last edited 2020-04-23 (the layer's editing information on CESTRIN's ArcGIS server). the layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
-      "ro": "Instantaneu: stratul „BezinariiPublic” editat ultima dată la 2020-04-23 (informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). stratul nu a mai fost editat de atunci, deci drumurile și facilitățile deschise sau închise după această dată lipsesc sau sunt încă afișate. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
+      "en": "Snapshot: layer 'BezinariiPublic' last edited 2020-04-23 (the layer's editing information on CESTRIN's ArcGIS server). The layer has not been edited since, so roads and facilities opened or closed after that date are missing or still shown. Values are as published; texts are in capitals without diacritics.",
+      "ro": "Date dintr-un singur moment: stratul „BezinariiPublic” a fost modificat ultima dată la 2020-04-23 (după informațiile de editare ale stratului de pe serverul ArcGIS al CESTRIN). De atunci nu s-a mai schimbat, deci drumurile și facilitățile deschise ulterior lipsesc, iar cele închise apar încă. Valorile sunt cele publicate; textele sunt cu majuscule, fără diacritice."
     },
     {
       "en": "Name = the road's designation; the brand group is 'Brand group' (ALTE CATEGORII = other). The layer was published as 'BezinariiPublic' (a misspelling that the search by owner finds; 'BenzinariiPublic' answers 'Invalid URL'). 'Remark' is the published text and marks 22 rows 'DEZAFECTATA' (decommissioned), 37 'DOAR GPL' (LPG only) and 12 'DOAR DIESEL' (diesel only); the decommissioned ones are still shown. Not published: the station's trade name and operator company (some are people's names), and the permit references.",
-      "ro": "Numele = denumirea drumului; grupul de marcă este „Grupul de marcă” (ALTE CATEGORII = altele). Stratul a fost publicat ca „BezinariiPublic” (o greșeală de scriere pe care o găsește căutarea după proprietar; „BenzinariiPublic” răspunde „Invalid URL”). „Observații” este textul publicat și marchează 22 de rânduri „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; cele dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma operatoare (unele sunt nume de persoane) și referințele autorizațiilor."
+      "ro": "Numele punctului este denumirea drumului; marca este în „Grupul de marcă” (ALTE CATEGORII = altele). Stratul a fost publicat cu numele „BezinariiPublic”, o greșeală de scriere: îl găsește căutarea după proprietar, iar „BenzinariiPublic” răspunde „Invalid URL”. „Observații” este textul publicat: 22 de rânduri sunt marcate „DEZAFECTATA”, 37 „DOAR GPL” și 12 „DOAR DIESEL”; benzinăriile dezafectate sunt totuși afișate. Nu sunt publicate: denumirea comercială a stației și firma care o administrează (unele sunt nume de persoane), nici numerele autorizațiilor."
     },
     {
       "en": "Each point's municipality (UAT) is found by Clar in ANCPI's UAT polygons, so a point near a boundary can fall in the neighbouring municipality; the layer's own county and locality names are shown as published.",
-      "ro": "Localitatea (UAT) fiecărui punct este găsită de Clar în poligoanele UAT ale ANCPI, deci un punct de lângă o limită poate cădea în localitatea vecină; județul și localitatea din strat sunt afișate așa cum au fost publicate."
+      "ro": "Clar află localitatea (UAT) fiecărui punct din poligoanele UAT ale ANCPI, deci un punct aflat lângă o limită poate cădea în localitatea vecină. Județul și localitatea din strat sunt afișate așa cum au fost publicate."
     }
   ]
 }

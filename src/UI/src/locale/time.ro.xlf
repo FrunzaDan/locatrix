@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Colours fixed over <ph id="0" equiv="range" disp="range"/></source>
-        <target>Culori fixate pe intervalul <ph id="0" equiv="range"/></target>
+        <target>Aceleași culori pe tot intervalul <ph id="0" equiv="range"/></target>
       </segment>
     </unit>
     <unit id="time.player.reducedMotion">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>Played to <ph id="0" equiv="period" disp="last"/>. Colours stay fixed over the range until you choose a period.</source>
-        <target>Redat până la <ph id="0" equiv="period"/>. Culorile rămân fixate pe interval până când alegeți o perioadă.</target>
+        <target>Redat până la <ph id="0" equiv="period"/>. Culorile rămân aceleași pe tot intervalul până când alegeți o perioadă.</target>
       </segment>
     </unit>
     <unit id="time.player.capped">
@@ -206,7 +206,7 @@
       </notes>
       <segment>
         <source>colours fixed over <ph id="0" equiv="range" disp="range"/></source>
-        <target>culori fixate pe intervalul <ph id="0" equiv="range"/></target>
+        <target>aceleași culori pe tot intervalul <ph id="0" equiv="range"/></target>
       </segment>
     </unit>
     <unit id="time.periodRange.fixedScaleMean">
@@ -215,7 +215,7 @@
       </notes>
       <segment>
         <source>colours fixed over <ph id="0" equiv="range" disp="range"/>, average of every year played</source>
-        <target>culori fixate pe intervalul <ph id="0" equiv="range"/>, media tuturor anilor redați</target>
+        <target>aceleași culori pe tot intervalul <ph id="0" equiv="range"/>, media tuturor anilor redați</target>
       </segment>
     </unit>
     <unit id="time.periodRange.reference">

@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source> Nothing found. Try a place, an indicator, a dataset or a page. </source>
-        <target> Nu s-a găsit nimic. Încercați un loc, un indicator, un set de date sau o pagină. </target>
+        <target> Nu s-a găsit nimic. Încercați o localitate, un județ, un indicator, un set de date sau o pagină. </target>
       </segment>
     </unit>
     <unit id="commandPalette.keys.move">
@@ -93,7 +93,7 @@
       </notes>
       <segment>
         <source> Unit </source>
-        <target> Unitate </target>
+        <target> Unitate de măsură </target>
       </segment>
     </unit>
     <unit id="commandPalette.preview.openIndicator">
@@ -139,7 +139,7 @@
       </notes>
       <segment>
         <source>Search places, data and pages</source>
-        <target>Căutați locuri, date și pagini</target>
+        <target>Căutați localități, județe, date și pagini</target>
       </segment>
     </unit>
     <unit id="commandPalette.results.label">
@@ -247,7 +247,7 @@
       </notes>
       <segment>
         <source>Search places, data and pages</source>
-        <target>Căutați locuri, date și pagini</target>
+        <target>Căutați localități, județe, date și pagini</target>
       </segment>
     </unit>
   </file>

@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Self-declared at the census; shown in full, not ranked.</source>
-        <target>Declarat la recensământ; afișat integral, fără clasament.</target>
+        <target>Declarat chiar de oameni la recensământ; afișat integral, fără clasament.</target>
       </segment>
     </unit>
     <unit id="traits.note.civic">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Counts recorded by the police and courts measure their activity, not how much crime there is. Not ranked.</source>
-        <target>Numărul faptelor înregistrate de poliție și instanțe arată activitatea acestora, nu cât de multă infracționalitate există. Fără clasament.</target>
+        <target>Cifrele înregistrate de poliție și instanțe arată activitatea lor, nu câtă infracționalitate există. Fără clasament.</target>
       </segment>
     </unit>
     <unit id="traits.money.allocated">

@@ -9,7 +9,7 @@
       </notes>
       <segment>
         <source>Among the best or highest</source>
-        <target>Printre cele mai bune sau mai mari</target>
+        <target>Printre cele mai bune sau cele mai mari</target>
       </segment>
     </unit>
     <unit id="placeTabs.standOut.bottom">
@@ -19,7 +19,7 @@
       </notes>
       <segment>
         <source>Among the worst or lowest</source>
-        <target>Printre cele mai slabe sau mai mici</target>
+        <target>Printre cele mai slabe sau cele mai mici</target>
       </segment>
     </unit>
     <unit id="placeTabs.category.keyValues">
@@ -38,7 +38,7 @@
       </notes>
       <segment>
         <source>Parts of this place’s page</source>
-        <target>Părțile paginii acestui loc</target>
+        <target>Părțile acestei pagini</target>
       </segment>
     </unit>
     <unit id="placeTabs.category.jump">

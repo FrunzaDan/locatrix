@@ -53,7 +53,7 @@ public static class OnrcHistoryDatasets
         "A closed firm is counted at the seat it had in the later snapshot; firms not removed at the seat of that snapshot. The seat is not where a firm works: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.";
 
     public const string CodeNote =
-        "Firms are followed by their registration code; the two forms ONRC writes (J13/1572/2014 and, since 2024, J2014001572130, into which it rewrote many older firms' codes) count as one code (same letter, year, number and county). A firm that moved to another county got a new code, so the old code's removal counts as a closure; codes missing from a snapshot although registered before it, and codes that leave the register without a removal, are not counted (their numbers per year are in the build report).";
+        "Firms are followed by their registration code; the two forms ONRC writes (J13/1572/2014 and, since 2024, J2014001572130, into which it rewrote many older firms' codes) count as one code (same letter, year, number and county). A firm that moved to another county got a new code, so the old code's removal counts as a closure; codes missing from a snapshot although registered before it, and codes that leave the register without a removal, are not counted (their numbers per year are in the update report).";
 
     public const string LayoutNote =
         "Snapshots up to March 2025 are files of removed (radiate) and not removed (neradiate) firms with and without a seat, and give the state codes and the seat as county and locality (2014–2017, 2021–2024) or as one address text (2018–2020: the locality and the county are read from its start and its \"Județ\" part); since May 2025 the packages are OD_FIRME and OD_STARE_FIRMA.";

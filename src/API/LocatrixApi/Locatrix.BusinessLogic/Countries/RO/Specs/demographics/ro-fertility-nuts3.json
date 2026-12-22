@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Total fertility rate and the mean and median age of women at childbirth by development region (NUTS 2) and county (NUTS 3), from Eurostat.",
-    "ro": "Rata fertilității totale și vârsta medie și mediană a femeilor la naștere pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din Eurostat."
+    "ro": "Câți copii are în medie o femeie și la ce vârstă nasc femeile (vârsta medie și cea mediană), pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3), din datele Eurostat."
   },
   "category": "demographics",
   "tags": [
@@ -38,8 +38,8 @@
         "ro": "Rata fertilității totale"
       },
       "description": {
-        "en": "Mean number of children a woman would have over her life at the age-specific fertility rates of the year.",
-        "ro": "Numărul mediu de copii pe care i-ar avea o femeie de-a lungul vieții la ratele de fertilitate pe vârste ale anului."
+        "en": "Mean number of children a woman would have over her life if, at each age, she had children at the rate of the women of that year.",
+        "ro": "Câți copii ar avea, în medie, o femeie de-a lungul vieții dacă la fiecare vârstă ar naște la fel de des ca femeile din acel an."
       },
       "unit": {
         "en": "children per woman",
@@ -80,8 +80,8 @@
         "ro": "Vârsta mediană a femeilor la naștere"
       },
       "description": {
-        "en": "Median age of women when their children are born.",
-        "ro": "Vârsta mediană a femeilor la nașterea copiilor."
+        "en": "Median age of women when their children are born: half of the births are to younger women, half to older ones.",
+        "ro": "Vârsta mediană a femeilor la nașterea copiilor: jumătate dintre nașteri sunt ale unor femei mai tinere, jumătate ale unor femei mai în vârstă."
       },
       "unit": {
         "en": "years",

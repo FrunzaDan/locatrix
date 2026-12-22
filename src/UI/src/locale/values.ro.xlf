@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="link" disp="written"/>” is not a values setting; showing <ph id="1" equiv="shown" disp="showing"/>.</source>
-        <target>„<ph id="0" equiv="link"/>” nu este o setare de valori; se afișează <ph id="1" equiv="shown"/>.</target>
+        <target>„<ph id="0" equiv="link"/>” nu este un mod de afișare a valorilor; se afișează <ph id="1" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="values.link.notOffered">

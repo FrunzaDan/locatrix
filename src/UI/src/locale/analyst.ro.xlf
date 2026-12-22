@@ -99,7 +99,7 @@
       </notes>
       <segment>
         <source>Counted inside the bounding box of <ph id="0" equiv="place" disp="where.name"/>: its outline is drawn from map tiles, so points just outside it may count.</source>
-        <target>Numărate în dreptunghiul care încadrează <ph id="0" equiv="place"/>: conturul său este desenat din dale de hartă, deci pot fi numărate și puncte aflate puțin în afara lui.</target>
+        <target>Am numărat în dreptunghiul care încadrează <ph id="0" equiv="place"/>: conturul lui este desenat din fragmente de hartă, așa că pot intra și puncte aflate puțin în afara lui.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.viewBox">
@@ -108,7 +108,7 @@
       </notes>
       <segment>
         <source>Counted inside the rectangle the map shows.</source>
-        <target>Numărate în dreptunghiul afișat de hartă.</target>
+        <target>Am numărat în dreptunghiul de hartă de pe ecran.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.year">
@@ -135,7 +135,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count"/> without coordinates left out.</source>
-        <target><ph id="0" equiv="count"/> fără coordonate, lăsate deoparte.</target>
+        <target>Lăsate deoparte, fără coordonate: <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.switchedOn">
@@ -144,7 +144,7 @@
       </notes>
       <segment>
         <source>The layer <ph id="0" equiv="layer" disp="title"/> was switched on to load it.</source>
-        <target>Stratul <ph id="0" equiv="layer"/> a fost pornit pentru a-l încărca.</target>
+        <target>Am pornit stratul „<ph id="0" equiv="layer"/>” pentru a-l încărca.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.tiles">
@@ -153,7 +153,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="layer.title"/>: not counted (map tiles). The browser does not download a tiled layer&apos;s features.</source>
-        <target><ph id="0" equiv="layer"/>: nenumărat (dale de hartă). Browserul nu descarcă elementele unui strat desenat din dale.</target>
+        <target>„<ph id="0" equiv="layer"/>” nu poate fi numărat: harta îl desenează din fragmente, iar browserul nu descarcă elementele lui.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.notPoints">
@@ -162,7 +162,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="layer.title"/> has lines or areas: only point layers are counted and measured.</source>
-        <target><ph id="0" equiv="layer"/> are linii sau suprafețe: se numără și se măsoară doar straturile de puncte.</target>
+        <target>„<ph id="0" equiv="layer"/>” are linii sau suprafețe: numărăm și măsurăm doar straturile cu puncte.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noValues">
@@ -216,7 +216,7 @@
       </notes>
       <segment>
         <source>Ranked among <ph id="0" equiv="count" disp="formatNumber(input.values.size)"/> <ph id="1" equiv="places" disp="input.places"/> with a value, ties sharing the better rank.</source>
-        <target>Clasament între <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> cu o valoare; la egalitate se acordă locul mai bun.</target>
+        <target>Clasament între <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> cu o valoare; la egalitate, locurile primesc poziția mai bună.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.rank">
@@ -233,8 +233,8 @@
         <note category="description">Note of an answer; count is how many places hold a coverage gap, why the gap&apos;s label (none mapped in OpenStreetMap)</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="count"/> coverage gaps left out (<ph id="1" equiv="why" disp="why"/>).</source>
-        <target>Lipsuri de acoperire lăsate deoparte: <ph id="0" equiv="count"/> (<ph id="1" equiv="why"/>).</target>
+        <source>Left out, data missing at the source: <ph id="0" equiv="count" disp="count"/> (<ph id="1" equiv="why" disp="why"/>).</source>
+        <target>Lăsate deoparte, cu date lipsă la sursă: <ph id="0" equiv="count"/> (<ph id="1" equiv="why"/>).</target>
       </segment>
     </unit>
     <unit id="analyst.answer.gaps">
@@ -242,8 +242,8 @@
         <note category="description">Note of an answer; count is how many places hold a coverage gap</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="count"/> coverage gaps left out.</source>
-        <target>Lipsuri de acoperire lăsate deoparte: <ph id="0" equiv="count"/>.</target>
+        <source>Left out, data missing at the source: <ph id="0" equiv="count" disp="count"/>.</source>
+        <target>Lăsate deoparte, cu date lipsă la sursă: <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.notRanked">
@@ -252,7 +252,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator.name"/> is not ranked.</source>
-        <target><ph id="0" equiv="indicator"/> nu se clasează.</target>
+        <target>Pentru „<ph id="0" equiv="indicator"/>” nu facem un clasament.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noValue">
@@ -342,7 +342,7 @@
       </notes>
       <segment>
         <source>Straight-line distances from the centroid of <ph id="0" equiv="place" disp="from.name"/>.</source>
-        <target>Distanțe în linie dreaptă de la centrul geometric al <ph id="0" equiv="place"/>.</target>
+        <target>Distanțe în linie dreaptă de la centrul geometric al locului <ph id="0" equiv="place"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.straightBox">
@@ -351,7 +351,7 @@
       </notes>
       <segment>
         <source>Straight-line distances from the centre of the bounding box of <ph id="0" equiv="place" disp="from.name"/> (its outline is drawn from map tiles).</source>
-        <target>Distanțe în linie dreaptă de la centrul dreptunghiului care încadrează <ph id="0" equiv="place"/> (conturul este desenat din dale de hartă).</target>
+        <target>Distanțe în linie dreaptă de la centrul dreptunghiului care încadrează <ph id="0" equiv="place"/> (conturul lui este desenat din fragmente de hartă).</target>
       </segment>
     </unit>
     <unit id="analyst.answer.nearestYear">
@@ -396,7 +396,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator"/> is not published by <ph id="1" equiv="level" disp="lowerFirst(level)"/>; it is published by <ph id="2" equiv="levels" disp="published"/>.</source>
-        <target><ph id="0" equiv="indicator"/> nu este publicat la nivel de <ph id="1" equiv="level"/>; este publicat la nivel de <ph id="2" equiv="levels"/>.</target>
+        <target><ph id="0" equiv="indicator"/> nu este publicat la nivel de <ph id="1" equiv="level"/>; îl găsiți la nivel de <ph id="2" equiv="levels"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.noView">
@@ -404,8 +404,8 @@
         <note category="description">Answer of the command box when the map has not reported what it shows yet</note>
       </notes>
       <segment>
-        <source>The map has not reported its view yet; try again in a moment.</source>
-        <target>Harta nu a raportat încă zona afișată; încercați din nou peste câteva clipe.</target>
+        <source>The map is not ready yet; try again in a moment.</source>
+        <target>Harta nu este gata încă; încercați din nou peste câteva clipe.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.failed">
@@ -639,7 +639,7 @@
       </notes>
       <segment>
         <source>No layer named “<ph id="0" equiv="text" disp="text"/>”.</source>
-        <target>Niciun strat numit „<ph id="0" equiv="text"/>”.</target>
+        <target>Nu există un strat numit „<ph id="0" equiv="text"/>”.</target>
       </segment>
     </unit>
     <unit id="analyst.problem.indicator">
@@ -648,7 +648,7 @@
       </notes>
       <segment>
         <source>No indicator named “<ph id="0" equiv="text" disp="text"/>”.</source>
-        <target>Niciun indicator numit „<ph id="0" equiv="text"/>”.</target>
+        <target>Nu există un indicator numit „<ph id="0" equiv="text"/>”.</target>
       </segment>
     </unit>
     <unit id="analyst.problem.place">
@@ -657,7 +657,7 @@
       </notes>
       <segment>
         <source>No place named “<ph id="0" equiv="text" disp="text"/>”.</source>
-        <target>Niciun loc numit „<ph id="0" equiv="text"/>”.</target>
+        <target>Nu există un loc numit „<ph id="0" equiv="text"/>”.</target>
       </segment>
     </unit>
     <unit id="analyst.problem.level">
@@ -666,7 +666,7 @@
       </notes>
       <segment>
         <source>No level named “<ph id="0" equiv="text" disp="text"/>”.</source>
-        <target>Niciun nivel numit „<ph id="0" equiv="text"/>”.</target>
+        <target>Nu există un nivel numit „<ph id="0" equiv="text"/>”.</target>
       </segment>
     </unit>
     <unit id="analyst.problem.noCount">
@@ -684,7 +684,7 @@
       </notes>
       <segment>
         <source>Closest: <ph id="0" equiv="names" disp="closest"/>.</source>
-        <target>Cele mai apropiate: <ph id="0" equiv="names"/>.</target>
+        <target>Cele mai apropiate nume: <ph id="0" equiv="names"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.words.count">
@@ -1008,7 +1008,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="name"/> has no outline on this map to count or measure in.</source>
-        <target><ph id="0" equiv="place"/> nu are pe această hartă un contur în care să se numere sau să se măsoare.</target>
+        <target><ph id="0" equiv="place"/> nu are un contur pe această hartă, deci nu putem număra sau măsura în interiorul lui.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.categorical">
@@ -1016,8 +1016,8 @@
         <note category="description">Why a categorical indicator (the mayor&apos;s party) is not ranked</note>
       </notes>
       <segment>
-        <source>Its values are categories.</source>
-        <target>Valorile sale sunt categorii.</target>
+        <source>Its values are categories, not numbers.</source>
+        <target>Valorile lui sunt categorii, nu numere.</target>
       </segment>
     </unit>
     <unit id="analyst.placesAfterCount">

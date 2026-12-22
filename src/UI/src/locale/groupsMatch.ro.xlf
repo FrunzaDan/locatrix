@@ -16,8 +16,8 @@
         <note category="description">Why the similar-places comparison is off; the groups are the places&apos; parents already</note>
       </notes>
       <segment>
-        <source>The groups are the larger places already, so no other group shares a parent.</source>
-        <target>Grupurile sunt deja unitățile mai mari, deci nicio altă grupă nu are același părinte.</target>
+        <source>The groups are the larger places already, so no larger place holds places of another group.</source>
+        <target>Grupurile sunt chiar zonele mai mari, deci într-o zonă nu există locuri din alt grup.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.offPopulation">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>No population is published by <ph id="0" equiv="level" disp="level"/>.</source>
-        <target>Nu se publică nicio populație la nivel de <ph id="0" equiv="level"/>.</target>
+        <target>La nivel de <ph id="0" equiv="level"/> nu este publicată populația.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.noun">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Each place is compared with the median of the places in the same <ph id="0" equiv="parent" disp="parent"/> and the same population fifth that are in other groups; with fewer than 3 such places it has no difference.</source>
-        <target>Fiecare loc este comparat cu mediana locurilor din același <ph id="0" equiv="parent"/> și din aceeași cincime de populație care sunt în alte grupe; cu mai puțin de 3 astfel de locuri nu are diferență.</target>
+        <target>Fiecare loc este comparat cu mediana locurilor asemănătoare din alte grupuri: cele din aceeași zonă (la nivel de <ph id="0" equiv="parent"/>) și din aceeași clasă de populație (una din cinci clase egale). Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.howNoParents">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Each place is compared with the median of the places in the same population fifth that are in other groups (this level has no larger place to match within); with fewer than 3 such places it has no difference.</source>
-        <target>Fiecare loc este comparat cu mediana locurilor din aceeași cincime de populație care sunt în alte grupe (acest nivel nu are o unitate mai mare în care să se potrivească); cu mai puțin de 3 astfel de locuri nu are diferență.</target>
+        <target>Fiecare loc este comparat cu mediana locurilor din alte grupuri aflate în aceeași clasă de populație (una din cinci clase egale); la acest nivel nu există o zonă mai mare în care să căutăm. Dacă sunt mai puțin de 3 astfel de locuri, nu calculăm o diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.places">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>The differences describe places, not the people in them, and do not show that the grouping causes them: other things differ between neighbouring places too.</source>
-        <target>Diferențele descriu locuri, nu oamenii din ele, și nu arată că gruparea le provoacă: și alte lucruri diferă între locurile învecinate.</target>
+        <target>Diferențele descriu locuri, nu oamenii din ele, și nu arată că vin din felul în care sunt grupate: și locurile vecine diferă prin multe altele.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.without">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>No difference for lack of at least 3 similar places or of a population: <ph id="0" equiv="places" disp="places"/>.</source>
-        <target>Fără diferență, din lipsa a cel puțin 3 locuri asemănătoare sau a unei populații: <ph id="0" equiv="places"/>.</target>
+        <target>Fără diferență calculată, pentru că nu au cel puțin 3 locuri asemănătoare sau populația publicată: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.heading">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Compared with similar places nearby</source>
-        <target>Comparat cu locuri asemănătoare din apropiere</target>
+        <target>Față de locuri asemănătoare din apropiere</target>
       </segment>
     </unit>
     <unit id="groupsMatch.intro">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Each place&apos;s value minus the median of the places like it (same larger place, same population fifth) in other groups. A line at 0 marks no difference.</source>
-        <target>Valoarea fiecărui loc minus mediana locurilor asemănătoare lui (aceeași unitate mai mare, aceeași cincime de populație) din alte grupe. O linie la 0 arată lipsa diferenței.</target>
+        <target>Valoarea fiecărui loc minus mediana locurilor asemănătoare din alte grupuri (din aceeași zonă mai mare și din aceeași clasă de populație). Linia de la 0 înseamnă nicio diferență.</target>
       </segment>
     </unit>
     <unit id="groupsMatch.switch">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>Compare with similar places nearby</source>
-        <target>Compară cu locuri asemănătoare din apropiere</target>
+        <target>Comparați cu locuri asemănătoare din apropiere</target>
       </segment>
     </unit>
     <unit id="groupsMatch.zero">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>0 = same as similar places</source>
-        <target>0 = ca locurile asemănătoare</target>
+        <target>0 = la fel ca locurile asemănătoare</target>
       </segment>
     </unit>
     <unit id="groupsMatch.share">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Places with a difference (n)</source>
-        <target>Locuri cu diferență (n)</target>
+        <target>Locuri comparate (n)</target>
       </segment>
     </unit>
     <unit id="groupsMatch.colMedian">
@@ -179,7 +179,7 @@
       </notes>
       <segment>
         <source>Group</source>
-        <target>Grupă</target>
+        <target>Grup</target>
       </segment>
     </unit>
     <unit id="groupsMatch.colChart">
@@ -188,7 +188,7 @@
       </notes>
       <segment>
         <source>Median difference, drawn</source>
-        <target>Diferența mediană, desenată</target>
+        <target>Diferența mediană, pe grafic</target>
       </segment>
     </unit>
   </file>

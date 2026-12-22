@@ -1,13 +1,14 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { PageTabsService } from '../../../core/stores/page-tabs.service';
 import { GeoEntity, GeographyArtifact } from '../../../interfaces/geography';
 import { FakeDataSource, TEST_CONFIG, testDataset } from '../../../testing/fake-data-source';
 import { placeCatalog } from '../../../testing/place-fixture';
+import { TEST_KNOWLEDGE } from '../../../testing/test-knowledge';
 import { CommandPaletteComponent } from './command-palette.component';
 
 @Component({ template: '' })
@@ -112,7 +113,7 @@ describe('CommandPaletteComponent', () => {
   let router: Router;
   let matchMedia: typeof window.matchMedia;
 
-  async function render(wide = false): Promise<void> {
+  async function render(wide = false, source = new PaletteDataSource()): Promise<void> {
     window.matchMedia = ((query: string) => ({
       matches: wide,
       media: query,
@@ -124,7 +125,7 @@ describe('CommandPaletteComponent', () => {
       providers: [
         provideRouter([{ path: '**', component: StubPageComponent }]),
         { provide: APP_CONFIG, useValue: TEST_CONFIG },
-        { provide: LocatrixDataSource, useValue: new PaletteDataSource() },
+        { provide: LocatrixDataSource, useValue: source },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(CommandPaletteComponent);
@@ -357,5 +358,29 @@ describe('CommandPaletteComponent', () => {
     expect(preview.textContent).toContain('Open in Explore');
     await key('ArrowDown');
     expect(el.querySelector('lx-palette-preview')).toBeNull();
+  });
+
+  it('finds a thing measured once, and shows its figures (ADR-0100)', async () => {
+    const source = new PaletteDataSource();
+    source.knowledgeValue = TEST_KNOWLEDGE;
+    const catalog = source.catalog.bind(source);
+    source.catalog = () =>
+      catalog().pipe(
+        map((c) => ({
+          ...c,
+          countries: c.countries.map((k) => ({ ...k, knowledge: 'knowledge/XX.json' })),
+        })),
+      );
+    await render(true, source);
+    await type('income');
+    const group = shown().find((g) => g.label === 'What is measured')!;
+    expect(group.options).toEqual(['Income Figures: 1 · Datasets: 1']);
+    expect(shown()[0].label).toBe('What is measured');
+    expect(el.querySelector('lx-palette-preview')?.textContent).toContain('What people earn.');
+    expect(el.querySelector('lx-palette-preview a')?.getAttribute('href')).toBe(
+      '/datasets/xx-income#indicator-income',
+    );
+    await key('Enter');
+    expect(router.url).toBe('/datasets/xx-income#connected-income');
   });
 });

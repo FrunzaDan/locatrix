@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Theatres, philharmonics, orchestras and ensembles that worked in the year, by the municipality of the institution, from 1990, for the municipalities INS lists, with INS's county and national totals.",
-    "ro": "Teatre, filarmonici, orchestre și ansambluri care au funcționat în an, după localitatea instituției, din 1990, pentru localitățile pe care le listează INS, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte teatre, filarmonici, orchestre și ansambluri au funcționat într-un an, după localitatea instituției, din 1990, pentru localitățile din tabelul INS, cu totalurile INS pe județe și pe țară."
   },
   "category": "heritage",
   "tags": [
@@ -21,11 +21,11 @@
   "notes": [
     {
       "en": "Source: INS TEMPO, matrices ART103B (1990-2017; INS retired it after 2017) and ART103D (from 2018, with a breakdown into basic units). The two series are separate indicators: INS does not join them.",
-      "ro": "Sursa: INS TEMPO, matricele ART103B (1990-2017; INS a oprit-o după 2017) și ART103D (din 2018, cu defalcare pe unități de bază). Cele două serii sunt indicatori separați: INS nu le leagă."
+      "ro": "Sursa: INS TEMPO, matricele ART103B (1990-2017; INS a oprit-o după 2017) și ART103D (din 2018, cu detalii pe unități de bază). Cele două serii sunt indicatori separați: INS nu le leagă."
     },
     {
       "en": "Sparse: INS lists only the localities that have a performing institution (67 in ART103B, 95 in ART103D). An unlisted locality has no value, which is not a zero. The total counts administrative units including branches.",
-      "ro": "Date rare: INS listează doar localitățile cu instituții de spectacole (67 în ART103B, 95 în ART103D). O localitate nelistată nu are valoare, iar lipsa nu înseamnă zero. Totalul reprezintă unități administrative, inclusiv secții."
+      "ro": "INS cuprinde doar UAT-urile care au instituții de spectacole (67 în ART103B, 95 în ART103D). O localitate care nu apare nu are valoare, ceea ce nu înseamnă zero. Totalul numără unități administrative, inclusiv secțiile."
     }
   ],
   "indicators": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Performing institutions and companies (theatres, philharmonics, orchestras, ensembles) that worked in the year, including their branches, counted where the institution is (INS).",
-        "ro": "Instituții și companii de spectacole sau concerte (teatre, filarmonici, orchestre, ansambluri) care au funcționat în anul de referință, inclusiv secțiile, numărate unde se află instituția (INS)."
+        "ro": "Instituțiile și companiile de spectacole sau concerte (teatre, filarmonici, orchestre, ansambluri) care au funcționat în acel an, inclusiv secțiile lor, numărate acolo unde se află instituția (INS)."
       },
       "unit": {
         "en": "institutions",
@@ -58,7 +58,7 @@
       },
       "description": {
         "en": "Performing institutions and companies of all kinds that worked in the year, counted where the institution is (INS; the series that continues matrix ART103B from 2018).",
-        "ro": "Instituții și companii de spectacole sau concerte de toate felurile care au funcționat în anul de referință, numărate unde se află instituția (INS; seria care continuă matricea ART103B din 2018)."
+        "ro": "Instituțiile și companiile de spectacole sau concerte de toate felurile care au funcționat în acel an, numărate acolo unde se află instituția (INS; seria care continuă matricea ART103B din 2018)."
       },
       "unit": {
         "en": "institutions",
@@ -78,7 +78,7 @@
       },
       "description": {
         "en": "The basic units among the performing institutions and companies of the year, counted where the unit is (INS; matrix ART103D, from 2018).",
-        "ro": "Unitățile de bază dintre instituțiile și companiile de spectacole sau concerte ale anului, numărate unde se află unitatea (INS; matricea ART103D, din 2018)."
+        "ro": "Unitățile de bază dintre instituțiile și companiile de spectacole sau concerte din acel an, numărate acolo unde se află unitatea (INS; matricea ART103D, din 2018)."
       },
       "unit": {
         "en": "institutions",

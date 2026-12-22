@@ -1,9 +1,9 @@
 <lx-page-header
   eyebrow="Overview"
   i18n-eyebrow="Small heading above the dashboard's title@@places.dashboard.eyebrow"
-  title="Location intelligence for {{
+  title="{{
     country()?.name ?? '…' // i18n(ph='country')
-  }}"
+  }} in public data, place by place"
   i18n-title="Title of the dashboard; the placeholder is the country's name@@places.dashboard.title"
   [subtitle]="subtitle()"
 >
@@ -197,8 +197,9 @@
         class="lx-card-subtitle"
         i18n="Under Biggest movers: what is compared and how@@dashboard.movers.intro"
       >
-        The featured indicators at the coarsest map level, between their last two published periods.
-        Percentages are computed by Clar from the published values.
+        The indicators featured here, for the largest areas on the map, between the latest period
+        and the one before it (for monthly or quarterly data, the same month or quarter a year
+        earlier, where published). Percentages are computed by Clar from the published values.
       </p>
       @if (moversLoading() && movers().length === 0) {
         <lx-view-state
@@ -376,8 +377,8 @@
       >
     </h2>
     <p class="lx-card-subtitle" i18n="Under Data freshness@@places.dashboard.freshnessIntro">
-      Every figure on this platform comes from these datasets. Open a dataset for its full
-      provenance.
+      Every figure on this site comes from these datasets. Open a dataset to see exactly where it
+      comes from.
     </p>
     <div class="table-wrap" lxScrollHint>
       <table>

@@ -155,9 +155,9 @@ describe('Correlation evidence and its files', () => {
       throwError(() => new DataVersionError('relations/XX/lau.context.json', 9, true));
     const { block, row } = await open(URL_OF('doctors', 'nurses'), data);
     const problems = [...block.querySelectorAll('.evidence-problem')].map((p) => p.textContent);
-    expect(problems[0]).toContain('the relations file of this level could not be loaded');
+    expect(problems[0]).toContain('the data they need could not be loaded');
     expect(problems[1]).toContain('newer than this version of the app');
-    expect(block.textContent).not.toContain('which this build did not publish');
+    expect(block.textContent).not.toContain('were not published for this level');
     expect(row('Earlier period')?.getAttribute('data-status')).toBe('na');
     expect(block.querySelector('.grade')?.getAttribute('data-grade')).not.toBe('robust');
   });

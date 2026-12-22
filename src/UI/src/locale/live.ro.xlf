@@ -19,7 +19,7 @@
       </notes>
       <segment>
         <source>Time shown on the map</source>
-        <target>Timpul arătat pe hartă</target>
+        <target>Momentul arătat pe hartă</target>
       </segment>
     </unit>
     <unit id="live.mode.history">
@@ -55,7 +55,7 @@
       </notes>
       <segment>
         <source> Live layers are paused while the map shows history; choose Now to resume them. </source>
-        <target> Straturile live sunt oprite cât timp harta arată istoricul; alegeți Acum pentru a le reporni. </target>
+        <target> Straturile live sunt oprite cât timp harta arată istoricul; alegeți Acum ca să le reporniți. </target>
       </segment>
     </unit>
     <unit id="live.chip.badge">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ view.adapter.count(events.length) }}"/> in <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> in the area of the map</source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ view.adapter.count(events.length) }}"/> în <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/> în zona hărții</target>
+        <target><ph id="0" equiv="INTERPOLATION" disp="{{ view.adapter.count(events.length) }}"/> în <ph id="1" equiv="INTERPOLATION_1" disp="{{ windowText(view.window) }}"/>, în zona vizibilă a hărții</target>
       </segment>
     </unit>
     <unit id="live.panel.key">
@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source> Rings: larger for a stronger earthquake, fainter when older. Not Clar data: never ranked, coloured by rating or stored. </source>
-        <target> Cercuri: mai mari pentru un cutremur mai puternic, mai estompate când sunt mai vechi. Nu sunt date Clar: niciodată clasate, colorate după evaluare sau stocate. </target>
+        <target> Cercurile sunt mai mari la cutremurele mai puternice și mai șterse la cele mai vechi. Nu sunt date Clar: nu intră în clasamente, nu primesc culori după evaluare și nu sunt stocate. </target>
       </segment>
     </unit>
     <unit id="live.kind.unknown">
@@ -118,7 +118,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is not shown: this version of Clar cannot read its feed (kind &quot;<ph id="1" equiv="kind" disp="kind"/>&quot;).</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Clar nu îi poate citi fluxul (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
+        <target><ph id="0" equiv="layer" disp="title"/> nu este afișat: această versiune Clar nu îi poate citi datele live (tipul „<ph id="1" equiv="kind" disp="kind"/>”).</target>
       </segment>
     </unit>
     <unit id="live.panel.summary">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source> Waiting for the live feed… </source>
-        <target> Se așteaptă fluxul live… </target>
+        <target> Se așteaptă datele live… </target>
       </segment>
     </unit>
     <unit id="live.nearby.label">
@@ -199,7 +199,7 @@
       </notes>
       <segment>
         <source> Live · not checked by Clar. Rows change as the feed updates. </source>
-        <target> Live · neverificat de Clar. Rândurile se schimbă când se actualizează fluxul. </target>
+        <target> Live · neverificat de Clar. Rândurile se schimbă pe măsură ce sosesc date noi. </target>
       </segment>
     </unit>
     <unit id="live.table.magnitude">
@@ -235,7 +235,7 @@
       </notes>
       <segment>
         <source>Place (as published)</source>
-        <target>Locul (cum este publicat)</target>
+        <target>Locul (așa cum apare la sursă)</target>
       </segment>
     </unit>
     <unit id="live.summary.off">
@@ -289,7 +289,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> d ago</source>
-        <target>acum <ph id="0" equiv="count" disp="n"/> z</target>
+        <target>acum <ph id="0" equiv="count" disp="n"/> zile</target>
       </segment>
     </unit>
     <unit id="live.chip.updated">
@@ -361,7 +361,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is not updated automatically because your browser asks to save data.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu se actualizează automat, deoarece browserul dumneavoastră cere economisirea datelor.</target>
+        <target><ph id="0" equiv="layer" disp="title"/> nu se actualizează automat, deoarece în browser este pornită economisirea de date.</target>
       </segment>
     </unit>
     <unit id="live.state.history">
@@ -370,7 +370,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> is paused while the map shows history. Choose Now to resume.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp harta arată istoricul. Alegeți Acum pentru a-l relua.</target>
+        <target><ph id="0" equiv="layer" disp="title"/> este oprit cât timp harta arată istoricul. Alegeți Acum ca să îl reporniți.</target>
       </segment>
     </unit>
     <unit id="live.state.hidden">
@@ -388,7 +388,7 @@
       </notes>
       <segment>
         <source>Live paused: <ph id="0" equiv="layer" disp="title"/> stopped updating after 10 minutes without use.</source>
-        <target>Live oprit: <ph id="0" equiv="layer" disp="title"/> nu se mai actualizează după 10 minute fără activitate.</target>
+        <target>Live oprit: după 10 minute fără activitate, <ph id="0" equiv="layer" disp="title"/> nu se mai actualizează.</target>
       </segment>
     </unit>
     <unit id="live.state.loading">
@@ -415,7 +415,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/> has not been updated for a while; the last answer is shown.</source>
-        <target><ph id="0" equiv="layer" disp="title"/> nu a mai fost actualizat de ceva vreme; este afișat ultimul răspuns.</target>
+        <target><ph id="0" equiv="layer" disp="title"/> nu a mai fost actualizat de ceva vreme; se afișează ultimele date primite.</target>
       </segment>
     </unit>
     <unit id="live.state.failed">
@@ -478,7 +478,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/>: no earthquakes in <ph id="1" equiv="window" disp="span"/> in the area of the map.</source>
-        <target><ph id="0" equiv="layer" disp="title"/>: niciun cutremur în <ph id="1" equiv="window" disp="span"/> în zona hărții.</target>
+        <target><ph id="0" equiv="layer" disp="title"/>: niciun cutremur în <ph id="1" equiv="window" disp="span"/>, în zona vizibilă a hărții.</target>
       </segment>
     </unit>
     <unit id="live.summary.some">
@@ -487,7 +487,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="layer" disp="title"/>: <ph id="1" equiv="count" disp="count"/> in <ph id="2" equiv="window" disp="span"/> in the area of the map. The strongest: <ph id="3" equiv="what" disp="what"/>, <ph id="4" equiv="where" disp="where"/>, at <ph id="5" equiv="when" disp="when"/>.</source>
-        <target><ph id="0" equiv="layer" disp="title"/>: <ph id="1" equiv="count" disp="count"/> în <ph id="2" equiv="window" disp="span"/> în zona hărții. Cel mai puternic: <ph id="3" equiv="what" disp="what"/>, <ph id="4" equiv="where" disp="where"/>, la <ph id="5" equiv="when" disp="when"/>.</target>
+        <target><ph id="0" equiv="layer" disp="title"/>: <ph id="1" equiv="count" disp="count"/> în <ph id="2" equiv="window" disp="span"/>, în zona vizibilă a hărții. Cel mai puternic: <ph id="3" equiv="what" disp="what"/>, <ph id="4" equiv="where" disp="where"/>, la <ph id="5" equiv="when" disp="when"/>.</target>
       </segment>
     </unit>
     <unit id="live.key.does">
@@ -496,7 +496,7 @@
       </notes>
       <segment>
         <source>Read the live summary</source>
-        <target>Citește rezumatul live</target>
+        <target>Afișați rezumatul live</target>
       </segment>
     </unit>
     <unit id="live.key.sentence">

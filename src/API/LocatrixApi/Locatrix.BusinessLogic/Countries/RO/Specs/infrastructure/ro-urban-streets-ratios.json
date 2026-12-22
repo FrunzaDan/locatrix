@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Modernised town streets as a percentage of all town streets for every municipality and town, county and the country, and town street length per 1,000 inhabitants by domicile for every municipality and town. Computed by Clar from published INS datasets.",
-    "ro": "Străzile orășenești modernizate ca procent din toate străzile orășenești pentru fiecare municipiu și oraș, județ și pentru țară, și lungimea străzilor orășenești la 1.000 de locuitori după domiciliu pentru fiecare municipiu și oraș. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Cât la sută din străzile orășenești sunt modernizate, pentru fiecare municipiu și oraș, județ și pentru țară, și câți km de străzi sunt la 1.000 de locuitori după domiciliu, pentru fiecare municipiu și oraș. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Length of the town streets surfaced with dressed stone, asphalt or concrete as a percentage of the length of all town streets in the same year (towns only).",
-        "ro": "Lungimea străzilor orășenești cu îmbrăcăminte din piatră fasonată, asfalt sau beton ca procent din lungimea tuturor străzilor orășenești în același an (doar orașele)."
+        "ro": "Cât la sută din lungimea străzilor orășenești are îmbrăcăminte din piatră fasonată, asfalt sau beton, în același an (doar orașele)."
       },
       "unit": "%",
       "decimals": 1,
@@ -52,8 +52,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both lengths are for the same year Y (from 1990).",
-        "ro": "Ambele lungimi sunt pentru același an A (din 1990)."
+        "en": "Both lengths are for the same year (from 1990).",
+        "ro": "Ambele lungimi sunt din același an (din 1990)."
       }
     },
     {
@@ -64,7 +64,7 @@
       },
       "description": {
         "en": "Length of the town streets per 1,000 inhabitants by domicile on 1 January. Only municipalities and towns: the streets are the town's, the inhabitants those of the whole UAT, villages included; counties and the country have no value, because their totals cover towns only.",
-        "ro": "Lungimea străzilor orășenești la 1.000 de locuitori după domiciliu de la 1 ianuarie. Doar municipiile și orașele: străzile sunt ale orașului, locuitorii cei ai întregului UAT, inclusiv satele; județele și țara nu au valoare, deoarece totalurile lor acoperă doar orașele."
+        "ro": "Câți km de străzi orășenești sunt la 1.000 de locuitori cu domiciliul în localitate, la 1 ianuarie. Doar municipiile și orașele au valoare. Străzile sunt ale orașului, iar locuitorii sunt cei ai întregului UAT, inclusiv din sate. Județele și țara nu au valoare, pentru că totalurile lor cuprind doar orașele."
       },
       "unit": {
         "en": "km per 1,000 inhabitants",
@@ -87,8 +87,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Lengths in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       },
       "excludePlaces": [
         "RO",

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Marriages and divorces in every municipality, town and commune (UAT), from 1990, with INS's county and national totals.",
-    "ro": "Căsătoriile și divorțurile din fiecare municipiu, oraș și comună (UAT), din 1990, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte căsătorii și câte divorțuri au fost în fiecare municipiu, oraș și comună (UAT), din 1990, cu totalurile INS pe județe și pe țară."
   },
   "category": "demographics",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "Marriages concluded during the year, counted where the marriage was registered. A marriage is the freely consented union of a man and a woman concluded under the law (INS definition).",
-        "ro": "Căsătoriile încheiate în cursul anului, după locul înregistrării căsătoriei. Căsătoria reprezintă uniunea liber consimțită între un bărbat și o femeie, încheiată în condițiile legii (definiția INS)."
+        "ro": "Căsătoriile încheiate în cursul anului, numărate acolo unde au fost înregistrate. Căsătoria este uniunea liber consimțită între un bărbat și o femeie, încheiată în condițiile legii (definiția INS)."
       },
       "unit": {
         "en": "marriages",
@@ -46,7 +46,7 @@
       },
       "description": {
         "en": "Marriages legally dissolved during the year by a final court ruling, a civil registrar or a notary, counted at the spouses' last common domicile (for 2025, where that is unknown, at the place of the ruling) (INS definition).",
-        "ro": "Căsătoriile desfăcute în cursul anului printr-o hotărâre definitivă a instanței judecătorești, a ofițerului de stare civilă sau a unui notar public, după ultimul domiciliu comun al soților (pentru 2025, dacă acesta nu este cunoscut, după locul pronunțării) (definiția INS)."
+        "ro": "Căsătoriile desfăcute legal în cursul anului, printr-o hotărâre definitivă a instanței, de ofițerul de stare civilă sau de un notar public, numărate la ultimul domiciliu comun al soților (pentru 2025, dacă acesta nu este cunoscut, la locul pronunțării) (definiția INS)."
       },
       "unit": {
         "en": "divorces",
@@ -60,7 +60,7 @@
   "notes": [
     {
       "en": "Source: INS's statistical surveys of marriages (survey 5163) and divorces (survey 5164).",
-      "ro": "Sursa: cercetările statistice ale INS privind nupțialitatea (cercetarea 5163) și divorțialitatea (cercetarea 5164)."
+      "ro": "Sursa: cercetările statistice ale INS privind căsătoriile (nupțialitatea, cercetarea 5163) și divorțurile (divorțialitatea, cercetarea 5164)."
     }
   ],
   "checks": {

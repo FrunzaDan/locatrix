@@ -152,14 +152,14 @@ public sealed partial class AepMayorPartyBuilder : IDatasetBuilder, IRomaniaSpec
             [SourceRegistry.AepOgl.Id, SourceRegistry.AepCcBy.Id, SourceRegistry.AepPrezenta.Id], TemporalResolution.Annual, "After each local election",
             [Indicator(categories)], urls, retrieved, null,
             [
-                "2012: local elections of 10 June 2012 (data.gov.ro, OGL-ROU-1.0): the candidate AEP's file marks as elected mayor on each circumscription's mayor ballot, the circumscription matched to its UAT by name; Bucharest's general mayor from the general-mayor ballot. Circumscriptions whose name matches no UAT are in the build report.",
+                "2012: local elections of 10 June 2012 (data.gov.ro, OGL-ROU-1.0): the candidate AEP's file marks as elected mayor on each circumscription's mayor ballot, the circumscription matched to its UAT by name; Bucharest's general mayor from the general-mayor ballot. Circumscriptions whose name matches no UAT are in the update report.",
                 "2016: local elections of 5 June 2016 (data.gov.ro, OGL-ROU-1.0): the mayor AEP's list of the competitors who won a mandate gives for each circumscription, placed by the UAT's SIRUTA code; Bucharest's general mayor from the general-mayor ballot. Independents are read from the competitor's type, never from the name.",
                 "2020: local elections of 27 September 2020 (data.gov.ro, CC BY 4.0): valid votes per polling station and competitor on the mayor ballot, added up per UAT by SIRUTA code; Bucharest's general mayor from the general-mayor ballot of its six sectors.",
                 "2024: local elections of 9 June 2024 (prezenta.roaep.ro, licence not stated): the final count per UAT of each county's mayor file. Bucharest's general mayor is not in these files: no value for 2024.",
                 "The party is the one the winning candidate stood for, as AEP writes it (alliances by their own name); \"independent\" for independent candidates. Mayors who changed party later are not followed. Candidates' names are not shown.",
-                "A tie for first place, the rounds run again on later dates (24 June 2012, 19 June 2016, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the build report names it.",
+                "A tie for first place, the rounds run again on later dates (24 June 2012, 19 June 2016, 11 October 2020, 23 June and 7 July 2024) and by-elections are not merged: the UAT has no value for that year and the update report names it.",
                 "Bucharest's sector mayors are not UATs and are not shown.",
-                "Codes follow the number of mayors per party in 2024, then the alphabet; parties that won no mayoralty in 2024 come after. PSD, PNL, USR, AUR and UDMR are drawn in their own colours (red, blue, cyan, yellow, green); alliances and other parties in neutral colours (ADR-0048 amendment).",
+                "Codes follow the number of mayors per party in 2024, then the alphabet; parties that won no mayoralty in 2024 come after. PSD, PNL, USR, AUR and UDMR are drawn in their own colours (red, blue, cyan, yellow, green); alliances and other parties in neutral colours.",
             ]);
         return new DatasetBuildOutput(draft, observations);
     }

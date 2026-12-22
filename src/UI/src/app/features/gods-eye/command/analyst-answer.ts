@@ -283,8 +283,8 @@ function gapsNote(n: number, labels: readonly string[]): string {
   const count = formatNumber(n);
   const why = labels.join('; ');
   return why
-    ? $localize`:Note of an answer; count is how many places hold a coverage gap, why the gap's label (none mapped in OpenStreetMap)@@analyst.answer.gapsWhy:${count}:count: coverage gaps left out (${why}:why:).`
-    : $localize`:Note of an answer; count is how many places hold a coverage gap@@analyst.answer.gaps:${count}:count: coverage gaps left out.`;
+    ? $localize`:Note of an answer; count is how many places hold a coverage gap, why the gap's label (none mapped in OpenStreetMap)@@analyst.answer.gapsWhy:Left out, data missing at the source: ${count}:count: (${why}:why:).`
+    : $localize`:Note of an answer; count is how many places hold a coverage gap@@analyst.answer.gaps:Left out, data missing at the source: ${count}:count:.`;
 }
 
 /** An indicator places are never ranked by (sensitive or categorical, ADR-0048): why. */
@@ -479,7 +479,7 @@ export function notAtLevel(
 /** The map has not reported its view yet (a question about the view, before the map loaded). */
 export function noView(): AnalystAnswer {
   return unanswered(
-    $localize`:Answer of the command box when the map has not reported what it shows yet@@analyst.answer.noView:The map has not reported its view yet; try again in a moment.`,
+    $localize`:Answer of the command box when the map has not reported what it shows yet@@analyst.answer.noView:The map is not ready yet; try again in a moment.`,
   );
 }
 

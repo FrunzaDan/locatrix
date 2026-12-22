@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Nights spent in tourist accommodation divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT) with tourist accommodation, every county and the country. Computed by Clar from two published INS datasets.",
-    "ro": "Înnoptările în structurile de primire turistică împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT) cu structuri de primire turistică, fiecare județ și pentru țară. Calculat de Clar din două seturi de date INS publicate."
+    "ro": "Câte nopți petrec turiștii în structurile de cazare, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT) care are structuri de cazare turistică, fiecare județ și pentru țară. Calculat de Clar din două seturi de date publicate de INS."
   },
   "category": "tourism",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Nights spent in tourist accommodation (at least 5 bed places) per 1,000 inhabitants by domicile.",
-        "ro": "Înnoptările în structurile de primire turistică (cu cel puțin 5 locuri de cazare) la 1.000 de locuitori după domiciliu."
+        "ro": "Câte nopți petrec turiștii în structurile de cazare (cu cel puțin 5 locuri), la 1.000 de locuitori după domiciliu."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -54,8 +54,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Nights spent in year Y are divided by the population on 1 January of Y.",
-        "ro": "Înnoptările din anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+        "en": "Nights spent in a year are divided by the population on 1 January of that year.",
+        "ro": "Înnoptările dintr-un an sunt împărțite la populația de la 1 ianuarie a aceluiași an."
       }
     }
   ],

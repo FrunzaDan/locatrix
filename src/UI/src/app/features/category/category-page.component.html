@@ -151,6 +151,8 @@
     </section>
   }
 
+  <lx-category-concepts [scope]="scope()" />
+
   <section class="section" aria-labelledby="category-datasets">
     <div class="section-head">
       <h2 id="category-datasets" tabindex="-1">
@@ -193,8 +195,8 @@
         class="lx-muted"
         i18n="Under the heading of the links on a category's page@@categoryPage.links.subtitle"
       >
-        Where the places that score high on one value also score high, or low, on another. Worth a
-        look, not an answer.
+        Where places with high values on one indicator also tend to have high, or low, values on
+        another. Worth a look, not an answer.
       </p>
     </div>
     @if (linksLoading()) {
@@ -207,7 +209,7 @@
     } @else if (linksFailed()) {
       <lx-view-state
         kind="error"
-        message="The links found by the build could not be loaded."
+        message="The links found in the data could not be loaded."
         i18n-message="
           Error on a category's page when the links file failed to load@@categoryPage.links.failed"
       />
@@ -216,7 +218,7 @@
     } @else {
       <lx-view-state
         kind="empty"
-        message="The build found no strong link between this category and another."
+        message="No strong link was found between this category and another."
         i18n-message="On a category's page when no link involves it@@categoryPage.links.none"
       />
     }

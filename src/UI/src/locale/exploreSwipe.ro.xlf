@@ -19,7 +19,7 @@
       </notes>
       <segment>
         <source>Stop comparing to download the map as an image.</source>
-        <target>Opriți comparația pentru a descărca harta ca imagine.</target>
+        <target>Pentru a descărca harta ca imagine, opriți mai întâi comparația.</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.legend.shared">

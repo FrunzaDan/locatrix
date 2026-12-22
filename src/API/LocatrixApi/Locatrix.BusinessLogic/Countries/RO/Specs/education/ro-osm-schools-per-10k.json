@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Schools and kindergartens mapped in OpenStreetMap divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Școlile și grădinițele cartografiate în OpenStreetMap împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte școli și grădinițe cartografiate în OpenStreetMap revin la 10.000 de locuitori (populația după domiciliu), pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "education",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Schools mapped in OpenStreetMap per 10,000 inhabitants by domicile (all ages). Low values can mean schools that are not mapped yet.",
-        "ro": "Școlile cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu (toate vârstele). Valorile mici pot însemna școli care nu sunt încă cartografiate."
+        "ro": "Câte școli cartografiate în OpenStreetMap revin la 10.000 de locuitori (populația după domiciliu, toate vârstele). O valoare mică poate însemna că unele școli nu sunt încă pe hartă."
       },
       "unit": {
         "en": "per 10,000 inhabitants",
@@ -56,7 +56,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Schools mapped in the extract of year Y (its date is in the notes of ro-osm-schools) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Școlile cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-schools) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+        "ro": "Școlile cartografiate în extrasul din anul A (data lui este în notele setului ro-osm-schools) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
       },
       "carriedFlags": [
         "unmapped"
@@ -70,7 +70,7 @@
       },
       "description": {
         "en": "Kindergartens mapped in OpenStreetMap per 10,000 inhabitants by domicile (all ages). Low values can mean kindergartens that are not mapped yet.",
-        "ro": "Grădinițele cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu (toate vârstele). Valorile mici pot însemna grădinițe care nu sunt încă cartografiate."
+        "ro": "Câte grădinițe cartografiate în OpenStreetMap revin la 10.000 de locuitori (populația după domiciliu, toate vârstele). O valoare mică poate însemna că unele grădinițe nu sunt încă pe hartă."
       },
       "unit": {
         "en": "per 10,000 inhabitants",
@@ -93,7 +93,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Kindergartens mapped in the extract of year Y (its date is in the notes of ro-osm-schools) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Grădinițele cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-schools) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+        "ro": "Grădinițele cartografiate în extrasul din anul A (data lui este în notele setului ro-osm-schools) se împart la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă publicată de INS pe UAT-uri."
       },
       "carriedFlags": [
         "unmapped"

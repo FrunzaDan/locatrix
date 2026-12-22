@@ -72,8 +72,8 @@ export class GodsEyeOverlayListComponent {
   protected readonly otherColor = OTHER_COLOR;
   protected readonly partialFileNote = partialFileNote;
   /** What a status other than "published" means, next to the overlay's status tag. */
-  protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest build failed; the previous version is shown.`;
-  protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the build report.`;
+  protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest update failed; the previous version is shown.`;
+  protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the update report.`;
 
   /** An overlay's notes, once its "Notes" were opened (they come with the catalog's details, ADR-0044). */
   protected notes(info: OverlayInfo): readonly string[] {

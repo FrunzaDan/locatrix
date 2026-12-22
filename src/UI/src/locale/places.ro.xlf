@@ -27,10 +27,10 @@
         <note category="description">Title of the dashboard; the placeholder is the country&apos;s name</note>
       </notes>
       <segment>
-        <source>Location intelligence for <ph id="0" equiv="COUNTRY" disp="{{
+        <source><ph id="0" equiv="COUNTRY" disp="{{
     country()?.name ?? &apos;…&apos; // i18n(ph=&apos;country&apos;)
-  }}"/></source>
-        <target>Analiză teritorială pentru <ph id="0" equiv="COUNTRY"/></target>
+  }}"/> in public data, place by place</source>
+        <target><ph id="0" equiv="COUNTRY"/> în date publice, loc cu loc</target>
       </segment>
     </unit>
     <unit id="places.dashboard.openExplorer">
@@ -39,7 +39,7 @@
       </notes>
       <segment>
         <source>Open map explorer</source>
-        <target>Deschideți exploratorul de hărți</target>
+        <target>Explorați harta</target>
       </segment>
     </unit>
     <unit id="places.dashboard.catalogError">
@@ -102,7 +102,7 @@
       </notes>
       <segment>
         <source> Data freshness </source>
-        <target>Actualitatea datelor</target>
+        <target>Cât de recente sunt datele</target>
       </segment>
     </unit>
     <unit id="places.dashboard.freshnessIntro">
@@ -110,8 +110,8 @@
         <note category="description">Under Data freshness</note>
       </notes>
       <segment>
-        <source> Every figure on this platform comes from these datasets. Open a dataset for its full provenance. </source>
-        <target>Fiecare cifră de pe această platformă provine din aceste seturi de date. Deschideți un set de date pentru a-i vedea proveniența completă.</target>
+        <source> Every figure on this site comes from these datasets. Open a dataset to see exactly where it comes from. </source>
+        <target>Toate cifrele de pe acest site provin din aceste seturi de date. Deschideți un set de date pentru a vedea exact de unde provine.</target>
       </segment>
     </unit>
     <unit id="places.dashboard.dataset">
@@ -165,8 +165,8 @@
         <note category="description">Subtitle of the dashboard; places is e.g. counties and municipalities</note>
       </notes>
       <segment>
-        <source>Official statistics harmonised to a single geographic reference: explore <ph id="0" equiv="places" disp="places"/>, compare trends, and combine indicators.</source>
-        <target>Statistici oficiale armonizate la o singură referință geografică: explorați <ph id="0" equiv="places"/>, comparați evoluții și combinați indicatori.</target>
+        <source>Official statistics matched to the same places: explore <ph id="0" equiv="places" disp="places"/>, compare trends, and combine indicators.</source>
+        <target>Statistici oficiale, puse pe aceeași hartă: explorați <ph id="0" equiv="places"/>, comparați evoluții și combinați indicatori.</target>
       </segment>
     </unit>
     <unit id="places.dashboard.mapLinkLabel">
@@ -450,7 +450,7 @@
         <source>Select a <ph id="0" equiv="LEVEL" disp="{{
             levelNoun() // i18n(ph=&quot;level&quot;)
           }}"/> on the map or in the table to see its trend.</source>
-        <target>Selectați un loc pe hartă sau în tabel (nivel: <ph id="0" equiv="LEVEL"/>) pentru a-i vedea evoluția.</target>
+        <target>Alegeți pe hartă sau în tabel (nivel: <ph id="0" equiv="LEVEL"/>) pentru a vedea evoluția.</target>
       </segment>
     </unit>
     <unit id="places.explore.computedFormula">
@@ -473,7 +473,7 @@
         <source> <ph id="0" equiv="LEVEL" disp="{{
             levelName(mapLevel()) // i18n(ph=&quot;level&quot;)
           }}"/> values are computed by Clar as sums of smaller areas. </source>
-        <target>Valorile la nivelul „<ph id="0" equiv="LEVEL"/>” sunt calculate de Clar ca sume ale unităților teritoriale mai mici.</target>
+        <target>Valorile la nivelul „<ph id="0" equiv="LEVEL"/>” sunt calculate de Clar ca sume din unități teritoriale mai mici.</target>
       </segment>
     </unit>
     <unit id="places.explore.tableView">
@@ -554,7 +554,7 @@
       </notes>
       <segment>
         <source>The drill-down tab needs a selected place; showing the ranking.</source>
-        <target>Fila de detaliere are nevoie de o localitate selectată; se afișează clasamentul.</target>
+        <target>Pentru fila cu ce se află în interior trebuie o selecție pe hartă; se afișează clasamentul.</target>
       </segment>
     </unit>
     <unit id="places.explore.noticeBadPeriodNone">
@@ -572,7 +572,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="entity.name"/> is not on the map by <ph id="1" equiv="level" disp="levelNoun"/>; no place is selected.</source>
-        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat niciun loc.</target>
+        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat nimic.</target>
       </segment>
     </unit>
     <unit id="places.explore.noticeBadPlace">
@@ -680,7 +680,7 @@
       </notes>
       <segment>
         <source>Choose an indicator and a period to map it <ph id="0" equiv="where" disp="where"/>. Select a place for its trend.</source>
-        <target>Alegeți un indicator și o perioadă pentru a-l reprezenta pe hartă <ph id="0" equiv="where"/>. Selectați un loc pentru a-i vedea evoluția.</target>
+        <target>Alegeți un indicator și o perioadă pentru a le vedea pe hartă <ph id="0" equiv="where"/>. Selectați o localitate sau un județ pentru a vedea evoluția.</target>
       </segment>
     </unit>
     <unit id="places.explore.mapLabelIndicator">
@@ -880,7 +880,7 @@
         <source> Values flagged <ph id="0" equiv="FLAGS" disp="{{
       note // i18n(ph=&quot;flags&quot;)
     }}"/> are not measurements: they have no rank and are left out of the map&apos;s colour classes. </source>
-        <target>Valorile marcate <ph id="0" equiv="FLAGS"/> nu sunt măsurători: nu au loc în clasament și sunt excluse din clasele de culori ale hărții.</target>
+        <target>Valorile marcate <ph id="0" equiv="FLAGS"/> nu sunt măsurători: nu au loc în clasament și nu contează la împărțirea culorilor de pe hartă.</target>
       </segment>
     </unit>
     <unit id="places.geoValueTable.entities">
@@ -889,7 +889,7 @@
       </notes>
       <segment>
         <source>entities</source>
-        <target>entități</target>
+        <target>locuri</target>
       </segment>
     </unit>
     <unit id="places.geoValueTable.value">
@@ -1033,7 +1033,7 @@
       </notes>
       <segment>
         <source>Open place page</source>
-        <target>Deschideți pagina locului</target>
+        <target>Deschideți pagina completă</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.openParent">
@@ -1065,7 +1065,7 @@
         <source><ph id="0" equiv="TITLE" disp="{{
         title // i18n(ph=&quot;title&quot;)
       }}"/> could not be loaded.</source>
-        <target>Eroare la încărcarea datelor: <ph id="0" equiv="TITLE"/>.</target>
+        <target>Nu s-a putut încărca <ph id="0" equiv="TITLE"/>.</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.noValue">
@@ -1074,7 +1074,7 @@
       </notes>
       <segment>
         <source>No published value for this place</source>
-        <target>Nicio valoare publicată pentru acest loc</target>
+        <target>Nicio valoare publicată aici</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.computedFormula">
@@ -1095,7 +1095,7 @@
       </notes>
       <segment>
         <source>· computed by Clar as a sum of smaller areas</source>
-        <target>· calculat de Clar ca sumă a unităților teritoriale mai mici</target>
+        <target>· calculat de Clar ca sumă din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.showOnMap">
@@ -1104,7 +1104,7 @@
       </notes>
       <segment>
         <source>Show on the map</source>
-        <target>Afișați pe hartă</target>
+        <target>Arătați pe hartă</target>
       </segment>
     </unit>
     <unit id="places.placeDossier.flagLegend">
@@ -1134,7 +1134,7 @@
       </notes>
       <segment>
         <source>Show <ph id="0" equiv="indicator" disp="name"/> on the map</source>
-        <target>Afișați <ph id="0" equiv="indicator"/> pe hartă</target>
+        <target>Arătați <ph id="0" equiv="indicator"/> pe hartă</target>
       </segment>
     </unit>
     <unit id="places.insights.rankBest">
@@ -1170,7 +1170,7 @@
       </notes>
       <segment>
         <source>Break in series (<ph id="0" equiv="flag" disp="label"/>)<ph id="1" equiv="series" disp="series"/></source>
-        <target>Întrerupere a seriei (<ph id="0" equiv="flag"/>)<ph id="1" equiv="series"/></target>
+        <target>Metoda s-a schimbat (<ph id="0" equiv="flag"/>)<ph id="1" equiv="series"/></target>
       </segment>
     </unit>
     <unit id="places.trendChart.breakLineNamed">
@@ -1179,7 +1179,7 @@
       </notes>
       <segment>
         <source>Break in series: <ph id="0" equiv="names" disp="names"/></source>
-        <target>Întrerupere a seriei: <ph id="0" equiv="names"/></target>
+        <target>Metoda s-a schimbat: <ph id="0" equiv="names"/></target>
       </segment>
     </unit>
     <unit id="places.trendChart.breakLine">
@@ -1188,7 +1188,7 @@
       </notes>
       <segment>
         <source>Break in series</source>
-        <target>Întrerupere a seriei</target>
+        <target>Metoda s-a schimbat</target>
       </segment>
     </unit>
     <unit id="places.trendChart.breakNote">
@@ -1197,7 +1197,7 @@
       </notes>
       <segment>
         <source>Break in series (<ph id="0" equiv="flag" disp="label"/>) in <ph id="1" equiv="period" disp="period"/><ph id="2" equiv="series" disp="series"/></source>
-        <target>Întrerupere a seriei (<ph id="0" equiv="flag"/>) în <ph id="1" equiv="period"/><ph id="2" equiv="series"/></target>
+        <target>Metoda s-a schimbat (<ph id="0" equiv="flag"/>) în <ph id="1" equiv="period"/><ph id="2" equiv="series"/></target>
       </segment>
     </unit>
     <unit id="places.valueBands.upTo">

@@ -7,14 +7,16 @@
     </ng-container>
   </h3>
   <p class="lx-muted intro" i18n="Introduction of the Clusters tab@@clusters.panel.intro">
-    Moran's I compares each place's value with the mean of its neighbours' values. The chips give
-    the computed numbers; the map shows where places sit among similar or different neighbours.
+    Moran's I compares each place's value with the mean of its neighbours' values. Above the
+    expected I, neighbours tend to be alike; below it, to differ. The z-score says how far the
+    result is from what chance would give, and p how often chance alone would give one at least as
+    far. The map shows where places sit among similar or different neighbours.
   </p>
 
   @if (noLevel()) {
     <lx-view-state
       kind="empty"
-      message="No level of places has boundaries and enough places for neighbours."
+      message="No level has the boundaries and enough places to compare neighbours."
       i18n-message="Empty state of the Clusters tab; no level@@clusters.panel.noLevel"
     />
   } @else {
@@ -102,8 +104,9 @@
           i18n="
             Hint under the significance switch of the Clusters tab@@clusters.panel.significanceHint"
         >
-          A place is drawn as part of a cluster or as an outlier when its pseudo p is at or below
-          this level; the others are “not significant”.
+          Pseudo p says how often neighbours drawn at random would stand out at least as much as the
+          real ones. A place is drawn as part of a cluster or as an outlier when its pseudo p is at
+          or below this level; the others are “not significant”.
         </p>
       </fieldset>
     </div>
@@ -111,7 +114,7 @@
     @if (fileMissing()) {
       <lx-view-state
         kind="empty"
-        message="No neighbours were published for this level in this build."
+        message="No neighbours were published for this level."
         i18n-message="
           Shown when the build published no clusters file for the level@@clusters.panel.noFile"
       />
@@ -181,7 +184,7 @@
               i18n="
                 Statistic of the Clusters tab: places of the level touching no
                 other@@clusters.panel.statIslands"
-              >Islands</ng-container
+              >Places touching no other</ng-container
             ></lx-correlation-stat
           >
           <lx-correlation-stat icon="target" [value]="c.expected"
@@ -189,7 +192,7 @@
               i18n="
                 Statistic of the Clusters tab: the I expected with no pattern,
                 −1/(n−1)@@clusters.panel.statExpected"
-              >Expected I</ng-container
+              >I expected by chance</ng-container
             ></lx-correlation-stat
           >
         </div>

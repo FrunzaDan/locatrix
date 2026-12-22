@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Doctors and family doctors divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets. Staff are counted where they work, so towns with hospitals have high values and the communes around them low ones.",
-    "ro": "Medicii și medicii de familie împărțiți la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate. Personalul este numărat acolo unde lucrează, deci orașele cu spitale au valori mari, iar comunele din jur valori mici."
+    "ro": "Câți medici și câți medici de familie lucrează la 1.000 de locuitori după domiciliu, în fiecare localitate (UAT), județ și în toată țara. Personalul este numărat acolo unde lucrează, deci orașele cu spitale au valori mari, iar comunele din jur, valori mici. Calculat de Clar din două seturi de date INS publicate."
   },
   "category": "health",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Doctors (all specialties, family doctors included) working in the place per 1,000 inhabitants by domicile.",
-        "ro": "Medicii (toate specialitățile, inclusiv medicii de familie) care lucrează în loc, la 1.000 de locuitori după domiciliu."
+        "ro": "Câți medici (din toate specialitățile, inclusiv medicii de familie) lucrează în localitate sau în județ la 1.000 de locuitori cu domiciliul acolo."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -54,8 +54,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Staff in year Y are divided by the population on 1 January of Y.",
-        "ro": "Personalul din anul A este împărțit la populația de la 1 ianuarie a anului A."
+        "en": "Staff in a year are divided by the population on 1 January of that year.",
+        "ro": "Personalul dintr-un an se împarte la populația de la 1 ianuarie a aceluiași an."
       }
     },
     {
@@ -66,7 +66,7 @@
       },
       "description": {
         "en": "Family doctors working in the place per 1,000 inhabitants by domicile.",
-        "ro": "Medicii de familie care lucrează în loc, la 1.000 de locuitori după domiciliu."
+        "ro": "Câți medici de familie lucrează în localitate sau în județ la 1.000 de locuitori cu domiciliul acolo."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -88,8 +88,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Staff in year Y are divided by the population on 1 January of Y.",
-        "ro": "Personalul din anul A este împărțit la populația de la 1 ianuarie a anului A."
+        "en": "Staff in a year are divided by the population on 1 January of that year.",
+        "ro": "Personalul dintr-un an se împarte la populația de la 1 ianuarie a aceluiași an."
       }
     }
   ],

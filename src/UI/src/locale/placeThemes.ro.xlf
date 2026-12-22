@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeThemes" area (ADR-0026, ai_docs/i18n.md): ids start with "placeThemes.". Understand this place, the themes on the Overview (ADR-0100). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeThemes.section.failed">
+      <notes>
+        <note category="description">In place of a place&apos;s themes when their file could not be read</note>
+      </notes>
+      <segment>
+        <source>The themes of this place could not be loaded.</source>
+        <target>Temele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.section.retry">
+      <notes>
+        <note category="description">Button that loads the themes of a place again</note>
+      </notes>
+      <segment>
+        <source> Try again </source>
+        <target> Încercați din nou </target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.section.heading">
+      <notes>
+        <note category="description">Heading of the questions about a place answered step by step with its
+          values</note>
+      </notes>
+      <segment>
+        <source> Understand this place </source>
+        <target> Cum este aici, pe teme </target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.section.pick">
+      <notes>
+        <note category="description">Accessible name of the buttons that pick a theme on a place&apos;s
+          page</note>
+      </notes>
+      <segment>
+        <source>Theme</source>
+        <target>Temă</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.step.from">
+      <notes>
+        <note category="description">Under a value on a place&apos;s page that belongs to the place it lies in; PLACE
+                    links to that place, e.g. Cluj</note>
+      </notes>
+      <segment>
+        <source>Published only for a larger area: this is the value of <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot; [lxPlacePreview]=&quot;from.id&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE" disp="{{
+                    from.name // i18n(ph=&quot;place&quot;)
+                  }}"/></pc>.</source>
+        <target>Publicată doar pentru o zonă mai mare: aceasta este valoarea pentru <pc id="0" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a [routerLink]=&quot;[&apos;/places&apos;, from.id]&quot; [lxPlacePreview]=&quot;from.id&quot;&gt;" dispEnd="&lt;/a&gt;"><ph id="1" equiv="PLACE"/></pc>.</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.step.none">
+      <notes>
+        <note category="description">A theme&apos;s step on a place&apos;s page when no source publishes a value for the
+                place</note>
+      </notes>
+      <segment>
+        <source> No source here publishes this for the place. </source>
+        <target> Nicio sursă folosită pe acest site nu are această cifră aici. </target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.note.questions">
+      <notes>
+        <note category="description">Caveat under the questions in a place&apos;s themes</note>
+      </notes>
+      <segment>
+        <source> A question opens the chart of every place. What goes together across places does not show that one thing causes the other, and says nothing about individual people. </source>
+        <target> Apăsați pe o întrebare pentru a vedea graficul cu toate localitățile sau județele. Dacă două lucruri merg împreună de la un loc la altul, nu înseamnă că unul îl provoacă pe celălalt și nu spune nimic despre fiecare om în parte. </target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.note.years">
+      <notes>
+        <note category="description">Under a theme&apos;s values on a place&apos;s page when their years lie 3 or more apart; FROM and TO are years</note>
+      </notes>
+      <segment>
+        <source>These figures are from different years (<ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/>), so they do not describe one moment.</source>
+        <target>Aceste cifre sunt din ani diferiți (de la <ph id="0" equiv="from"/> la <ph id="1" equiv="to"/>), așa că nu descriu același moment.</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.since.higher">
+      <notes>
+        <note category="description">In a theme on a place&apos;s page, the latest value is higher than an earlier one; PERIOD e.g. 2016, VALUE the earlier value with its unit</note>
+      </notes>
+      <segment>
+        <source>Higher than in <ph id="0" equiv="period" disp="period"/> (<ph id="1" equiv="value" disp="value"/>)</source>
+        <target>Mai mare decât în <ph id="0" equiv="period"/> (<ph id="1" equiv="value"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.since.lower">
+      <notes>
+        <note category="description">In a theme on a place&apos;s page, the latest value is lower than an earlier one; PERIOD e.g. 2016, VALUE the earlier value with its unit</note>
+      </notes>
+      <segment>
+        <source>Lower than in <ph id="0" equiv="period" disp="period"/> (<ph id="1" equiv="value" disp="value"/>)</source>
+        <target>Mai mică decât în <ph id="0" equiv="period"/> (<ph id="1" equiv="value"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.since.same">
+      <notes>
+        <note category="description">In a theme on a place&apos;s page, the latest value reads the same as an earlier one; PERIOD e.g. 2016</note>
+      </notes>
+      <segment>
+        <source>About the same as in <ph id="0" equiv="period" disp="period"/></source>
+        <target>Aproximativ la fel ca în <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="placeThemes.question.here">
+      <notes>
+        <note category="description">In a theme on a place&apos;s page, under a question that names a second figure, that figure&apos;s value for the place; NAME the indicator, VALUE with its unit, PERIOD e.g. 2025</note>
+      </notes>
+      <segment>
+        <source>The other figure here is <ph id="0" equiv="value" disp="value"/> (<ph id="1" equiv="name" disp="name"/>, <ph id="2" equiv="period" disp="period"/>)</source>
+        <target>Cealaltă cifră de aici este <ph id="0" equiv="value"/> (<ph id="1" equiv="name"/>, <ph id="2" equiv="period"/>)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

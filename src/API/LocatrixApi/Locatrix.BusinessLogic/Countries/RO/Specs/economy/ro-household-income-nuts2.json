@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Income of private households from Eurostat regional accounts (ESA 2010): disposable and primary income, per inhabitant (EUR and PPS) and in total, with the incomes received and paid, by development region (NUTS 2).",
-    "ro": "Veniturile gospodăriilor populației din conturile regionale Eurostat (SEC 2010): venitul disponibil și cel primar, pe locuitor (EUR și SPC) și în total, cu veniturile primite și plătite, pe regiuni de dezvoltare (NUTS 2)."
+    "ro": "Câți bani câștigă gospodăriile populației și câți le rămân: venitul primar și venitul disponibil, pe locuitor (EUR și SPC) și în total, cu veniturile primite și plătite, pe regiuni de dezvoltare (NUTS 2). Din conturile regionale Eurostat (SEC 2010)."
   },
   "category": "economy",
   "tags": [
@@ -36,8 +36,8 @@
         "ro": "Gospodării: venitul disponibil net (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane EUR."
+        "en": "What households have left to spend or save after taxes, social contributions and transfers (disposable income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B6N, in million EUR.",
+        "ro": "Banii care le rămân gospodăriilor pentru cheltuieli și economii, după impozite, contribuții sociale și transferuri (venitul disponibil net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B6N, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -58,8 +58,8 @@
         "ro": "Gospodării: soldul veniturilor primare, net (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane EUR."
+        "en": "What households earn from work, from their own businesses and from property, before taxes, contributions and benefits (balance of primary incomes, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B5N, in million EUR.",
+        "ro": "Ce câștigă gospodăriile din muncă, din activitatea proprie și din proprietate, înainte de impozite, contribuții și prestații sociale (soldul veniturilor primare, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B5N, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -80,8 +80,8 @@
         "ro": "Gospodării: excedentul de exploatare și venitul mixt, net (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), operating surplus and mixed income, net, ESA 2010 code B2A3N, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), excedentul de exploatare și venitul mixt, net, cod SEC 2010 B2A3N, milioane EUR."
+        "en": "What households earn from self-employment and from the dwellings they own (operating surplus and mixed income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B2A3N, in million EUR.",
+        "ro": "Ce câștigă gospodăriile din munca pe cont propriu și din locuințele pe care le dețin (excedentul de exploatare și venitul mixt, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B2A3N, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -102,8 +102,8 @@
         "ro": "Gospodării: remunerarea salariaților primită (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), compensation of employees received, ESA 2010 code D1, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), remunerarea salariaților primită, cod SEC 2010 D1, milioane EUR."
+        "en": "Wages and salaries, with the social contributions employers pay (compensation of employees received). All private households, with the non-profit institutions that serve them; ESA 2010 code D1, in million EUR.",
+        "ro": "Salariile primite, împreună cu contribuțiile sociale plătite de angajatori (remunerarea salariaților). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D1, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -124,8 +124,8 @@
         "ro": "Gospodării: venituri din proprietate primite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), property income received, ESA 2010 code D4, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate primite, cod SEC 2010 D4, milioane EUR."
+        "en": "Interest, dividends, rent of land and other property income received. All private households, with the non-profit institutions that serve them; ESA 2010 code D4, in million EUR.",
+        "ro": "Dobânzile, dividendele, arenda și alte venituri din proprietate primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D4, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -146,8 +146,8 @@
         "ro": "Gospodării: venituri din proprietate plătite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), property income paid, ESA 2010 code D4, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate plătite, cod SEC 2010 D4, milioane EUR."
+        "en": "Interest, rent of land and other property income paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D4, in million EUR.",
+        "ro": "Dobânzile, arenda și alte venituri din proprietate plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D4, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -168,8 +168,8 @@
         "ro": "Gospodării: impozite curente pe venit, avere etc. plătite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), current taxes on income, wealth, etc. paid, ESA 2010 code D5, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), impozite curente pe venit, avere etc. plătite, cod SEC 2010 D5, milioane EUR."
+        "en": "Taxes on income and wealth and other current taxes paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D5, in million EUR.",
+        "ro": "Impozitele pe venit și pe avere și alte impozite curente plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D5, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -190,8 +190,8 @@
         "ro": "Gospodării: contribuții sociale nete plătite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), net social contributions paid, ESA 2010 code D61, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete plătite, cod SEC 2010 D61, milioane EUR."
+        "en": "Net social contributions paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D61, in million EUR.",
+        "ro": "Contribuțiile sociale nete plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D61, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -212,8 +212,8 @@
         "ro": "Gospodării: contribuții sociale nete primite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), net social contributions received, ESA 2010 code D61, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete primite, cod SEC 2010 D61, milioane EUR."
+        "en": "Net social contributions received. All private households, with the non-profit institutions that serve them; ESA 2010 code D61, in million EUR.",
+        "ro": "Contribuțiile sociale nete primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D61, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -234,8 +234,8 @@
         "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, primite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind received, ESA 2010 code D62, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, primite, cod SEC 2010 D62, milioane EUR."
+        "en": "Pensions, allowances and other social benefits received, without social transfers in kind. All private households, with the non-profit institutions that serve them; ESA 2010 code D62, in million EUR.",
+        "ro": "Pensiile, ajutoarele și alte prestații sociale primite, fără transferurile sociale în natură. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D62, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -256,8 +256,8 @@
         "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, plătite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind paid, ESA 2010 code D62, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, plătite, cod SEC 2010 D62, milioane EUR."
+        "en": "Social benefits paid, without social transfers in kind. All private households, with the non-profit institutions that serve them; ESA 2010 code D62, in million EUR.",
+        "ro": "Prestațiile sociale plătite, fără transferurile sociale în natură. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D62, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -278,8 +278,8 @@
         "ro": "Gospodării: alte transferuri curente primite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), other current transfers received, ESA 2010 code D7, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente primite, cod SEC 2010 D7, milioane EUR."
+        "en": "Other current transfers received. All private households, with the non-profit institutions that serve them; ESA 2010 code D7, in million EUR.",
+        "ro": "Alte transferuri curente primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D7, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -300,8 +300,8 @@
         "ro": "Gospodării: alte transferuri curente plătite (milioane EUR)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), other current transfers paid, ESA 2010 code D7, million EUR.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente plătite, cod SEC 2010 D7, milioane EUR."
+        "en": "Other current transfers paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D7, in million EUR.",
+        "ro": "Alte transferuri curente plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D7, în milioane EUR."
       },
       "unit": {
         "en": "million EUR",
@@ -322,8 +322,8 @@
         "ro": "Gospodării: venitul disponibil net (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane lei."
+        "en": "What households have left to spend or save after taxes, social contributions and transfers (disposable income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B6N, in million lei.",
+        "ro": "Banii care le rămân gospodăriilor pentru cheltuieli și economii, după impozite, contribuții sociale și transferuri (venitul disponibil net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B6N, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -344,8 +344,8 @@
         "ro": "Gospodării: soldul veniturilor primare, net (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane lei."
+        "en": "What households earn from work, from their own businesses and from property, before taxes, contributions and benefits (balance of primary incomes, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B5N, in million lei.",
+        "ro": "Ce câștigă gospodăriile din muncă, din activitatea proprie și din proprietate, înainte de impozite, contribuții și prestații sociale (soldul veniturilor primare, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B5N, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -366,8 +366,8 @@
         "ro": "Gospodării: excedentul de exploatare și venitul mixt, net (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), operating surplus and mixed income, net, ESA 2010 code B2A3N, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), excedentul de exploatare și venitul mixt, net, cod SEC 2010 B2A3N, milioane lei."
+        "en": "What households earn from self-employment and from the dwellings they own (operating surplus and mixed income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B2A3N, in million lei.",
+        "ro": "Ce câștigă gospodăriile din munca pe cont propriu și din locuințele pe care le dețin (excedentul de exploatare și venitul mixt, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B2A3N, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -388,8 +388,8 @@
         "ro": "Gospodării: remunerarea salariaților primită (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), compensation of employees received, ESA 2010 code D1, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), remunerarea salariaților primită, cod SEC 2010 D1, milioane lei."
+        "en": "Wages and salaries, with the social contributions employers pay (compensation of employees received). All private households, with the non-profit institutions that serve them; ESA 2010 code D1, in million lei.",
+        "ro": "Salariile primite, împreună cu contribuțiile sociale plătite de angajatori (remunerarea salariaților). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D1, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -410,8 +410,8 @@
         "ro": "Gospodării: venituri din proprietate primite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), property income received, ESA 2010 code D4, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate primite, cod SEC 2010 D4, milioane lei."
+        "en": "Interest, dividends, rent of land and other property income received. All private households, with the non-profit institutions that serve them; ESA 2010 code D4, in million lei.",
+        "ro": "Dobânzile, dividendele, arenda și alte venituri din proprietate primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D4, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -432,8 +432,8 @@
         "ro": "Gospodării: venituri din proprietate plătite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), property income paid, ESA 2010 code D4, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venituri din proprietate plătite, cod SEC 2010 D4, milioane lei."
+        "en": "Interest, rent of land and other property income paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D4, in million lei.",
+        "ro": "Dobânzile, arenda și alte venituri din proprietate plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D4, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -454,8 +454,8 @@
         "ro": "Gospodării: impozite curente pe venit, avere etc. plătite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), current taxes on income, wealth, etc. paid, ESA 2010 code D5, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), impozite curente pe venit, avere etc. plătite, cod SEC 2010 D5, milioane lei."
+        "en": "Taxes on income and wealth and other current taxes paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D5, in million lei.",
+        "ro": "Impozitele pe venit și pe avere și alte impozite curente plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D5, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -476,8 +476,8 @@
         "ro": "Gospodării: contribuții sociale nete plătite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), net social contributions paid, ESA 2010 code D61, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete plătite, cod SEC 2010 D61, milioane lei."
+        "en": "Net social contributions paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D61, in million lei.",
+        "ro": "Contribuțiile sociale nete plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D61, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -498,8 +498,8 @@
         "ro": "Gospodării: contribuții sociale nete primite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), net social contributions received, ESA 2010 code D61, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), contribuții sociale nete primite, cod SEC 2010 D61, milioane lei."
+        "en": "Net social contributions received. All private households, with the non-profit institutions that serve them; ESA 2010 code D61, in million lei.",
+        "ro": "Contribuțiile sociale nete primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D61, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -520,8 +520,8 @@
         "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, primite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind received, ESA 2010 code D62, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, primite, cod SEC 2010 D62, milioane lei."
+        "en": "Pensions, allowances and other social benefits received, without social transfers in kind. All private households, with the non-profit institutions that serve them; ESA 2010 code D62, in million lei.",
+        "ro": "Pensiile, ajutoarele și alte prestații sociale primite, fără transferurile sociale în natură. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D62, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -542,8 +542,8 @@
         "ro": "Gospodării: prestații sociale, altele decât transferurile sociale în natură, plătite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), social benefits other than social transfers in kind paid, ESA 2010 code D62, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), prestații sociale, altele decât transferurile sociale în natură, plătite, cod SEC 2010 D62, milioane lei."
+        "en": "Social benefits paid, without social transfers in kind. All private households, with the non-profit institutions that serve them; ESA 2010 code D62, in million lei.",
+        "ro": "Prestațiile sociale plătite, fără transferurile sociale în natură. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D62, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -564,8 +564,8 @@
         "ro": "Gospodării: alte transferuri curente primite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), other current transfers received, ESA 2010 code D7, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente primite, cod SEC 2010 D7, milioane lei."
+        "en": "Other current transfers received. All private households, with the non-profit institutions that serve them; ESA 2010 code D7, in million lei.",
+        "ro": "Alte transferuri curente primite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D7, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -586,8 +586,8 @@
         "ro": "Gospodării: alte transferuri curente plătite (milioane lei)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), other current transfers paid, ESA 2010 code D7, million lei.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), alte transferuri curente plătite, cod SEC 2010 D7, milioane lei."
+        "en": "Other current transfers paid. All private households, with the non-profit institutions that serve them; ESA 2010 code D7, in million lei.",
+        "ro": "Alte transferuri curente plătite. Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 D7, în milioane lei."
       },
       "unit": {
         "en": "million lei",
@@ -608,8 +608,8 @@
         "ro": "Gospodării: venitul disponibil net (milioane SPC)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, million PPS.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, milioane SPC."
+        "en": "What households have left to spend or save after taxes, social contributions and transfers (disposable income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B6N, in million PPS. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Banii care le rămân gospodăriilor pentru cheltuieli și economii, după impozite, contribuții sociale și transferuri (venitul disponibil net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B6N, în milioane SPC. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "million PPS",
@@ -630,8 +630,8 @@
         "ro": "Gospodării: soldul veniturilor primare, net (milioane SPC)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, million PPS.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, milioane SPC."
+        "en": "What households earn from work, from their own businesses and from property, before taxes, contributions and benefits (balance of primary incomes, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B5N, in million PPS. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Ce câștigă gospodăriile din muncă, din activitatea proprie și din proprietate, înainte de impozite, contribuții și prestații sociale (soldul veniturilor primare, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B5N, în milioane SPC. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "million PPS",
@@ -652,8 +652,8 @@
         "ro": "Gospodării: venitul disponibil net (EUR pe locuitor)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, EUR per inhabitant.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, EUR pe locuitor."
+        "en": "What households have left to spend or save after taxes, social contributions and transfers (disposable income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B6N, in EUR per inhabitant.",
+        "ro": "Banii care le rămân gospodăriilor pentru cheltuieli și economii, după impozite, contribuții sociale și transferuri (venitul disponibil net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B6N, în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -675,8 +675,8 @@
         "ro": "Gospodării: soldul veniturilor primare, net (EUR pe locuitor)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, EUR per inhabitant.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, EUR pe locuitor."
+        "en": "What households earn from work, from their own businesses and from property, before taxes, contributions and benefits (balance of primary incomes, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B5N, in EUR per inhabitant.",
+        "ro": "Ce câștigă gospodăriile din muncă, din activitatea proprie și din proprietate, înainte de impozite, contribuții și prestații sociale (soldul veniturilor primare, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B5N, în EUR pe locuitor."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -698,8 +698,8 @@
         "ro": "Gospodării: venitul disponibil net (SPC pe locuitor)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), disposable income, net, ESA 2010 code B6N, PPS per inhabitant.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), venitul disponibil net, cod SEC 2010 B6N, SPC pe locuitor."
+        "en": "What households have left to spend or save after taxes, social contributions and transfers (disposable income, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B6N, in PPS per inhabitant. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Banii care le rămân gospodăriilor pentru cheltuieli și economii, după impozite, contribuții sociale și transferuri (venitul disponibil net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B6N, în SPC pe locuitor. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant",
@@ -721,8 +721,8 @@
         "ro": "Gospodării: soldul veniturilor primare, net (SPC pe locuitor)"
       },
       "description": {
-        "en": "Private households (incl. non-profit institutions serving households), balance of primary incomes, net, ESA 2010 code B5N, PPS per inhabitant.",
-        "ro": "Gospodăriile populației (inclusiv instituțiile fără scop lucrativ în serviciul gospodăriilor), soldul veniturilor primare, net, cod SEC 2010 B5N, SPC pe locuitor."
+        "en": "What households earn from work, from their own businesses and from property, before taxes, contributions and benefits (balance of primary incomes, net). All private households, with the non-profit institutions that serve them; ESA 2010 code B5N, in PPS per inhabitant. PPS (purchasing power standard) is a common unit that removes the differences in price levels between countries.",
+        "ro": "Ce câștigă gospodăriile din muncă, din activitatea proprie și din proprietate, înainte de impozite, contribuții și prestații sociale (soldul veniturilor primare, net). Cuprinde toate gospodăriile populației, împreună cu instituțiile fără scop lucrativ care le deservesc; cod SEC 2010 B5N, în SPC pe locuitor. SPC (standardul puterii de cumpărare) este o unitate comună care elimină diferențele de prețuri dintre țări."
       },
       "unit": {
         "en": "PPS per inhabitant",

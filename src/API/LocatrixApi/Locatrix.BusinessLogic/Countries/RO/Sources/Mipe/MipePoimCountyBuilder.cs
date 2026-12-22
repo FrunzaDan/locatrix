@@ -83,7 +83,7 @@ public sealed class MipePoimCountyBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 $"One snapshot, the POIM list of {pick.CutOff.Text} (the latest cut-off file; the lists are cumulative, so older files are not used).",
                 "The county is the list's \"Județ\" (\"County\") column, given next to the project's development region: the county where the project is carried out. National companies based in Bucharest are listed in the county of the work (a motorway in Timiș is Timiș's); the beneficiary's seat is not in the list. The list names no locality, so a municipality's page shows its county's value, never a share of it.",
-                "Projects in several counties (a motorway through two counties), in a development region and national projects are on no county; the build report lists their counts and sums, and counties plus those add up to the programme's total. The national value is the sum of the counties, so it leaves them out.",
+                "Projects in several counties (a motorway through two counties), in a development region and national projects are on no county; the update report lists their counts and sums, and counties plus those add up to the programme's total. The national value is the sum of the counties, so it leaves them out.",
                 "Money, nominal lei: EU funds are the contract value of the EU part (what was signed for the project, over several years); payments are what the beneficiaries had received by the cut-off. The two are never added; neither is budget execution of the county, and a project's money says nothing about need or about wrongdoing.",
                 "Counts and money, neither better nor worse.",
             ]);

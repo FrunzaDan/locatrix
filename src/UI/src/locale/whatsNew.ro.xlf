@@ -18,7 +18,7 @@
       </notes>
       <segment>
         <source> The newest changes to the published datasets and map layers, from the data changelog. </source>
-        <target> Cele mai noi modificări ale seturilor de date și ale straturilor de hartă publicate, din jurnalul de modificări al datelor. </target>
+        <target> Cele mai noi modificări ale seturilor de date și ale straturilor de hartă, din jurnalul de modificări. </target>
       </segment>
     </unit>
     <unit id="whatsNew.dashboard.introVersions">
@@ -28,7 +28,7 @@
       </notes>
       <segment>
         <source> No changelog is published: these are the dates of the current versions. </source>
-        <target> Nu este publicat niciun jurnal de modificări: acestea sunt datele versiunilor curente. </target>
+        <target> Nu este publicat un jurnal de modificări: mai jos sunt datele la care au apărut versiunile curente. </target>
       </segment>
     </unit>
     <unit id="whatsNew.dashboard.empty">

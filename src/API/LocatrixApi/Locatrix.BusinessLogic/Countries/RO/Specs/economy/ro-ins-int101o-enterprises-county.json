@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Active enterprises by CAEN Rev.2 section (all size classes) per county, development region and for the country, from 2008 (INS).",
-    "ro": "Întreprinderi active pe secțiuni CAEN Rev.2 (toate clasele de mărime), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
+    "ro": "Câte întreprinderi sunt active în fiecare domeniu (secțiuni CAEN Rev.2, toate clasele de mărime), pe județe, regiuni de dezvoltare și pe țară, din 2008 (INS)."
   },
   "category": "economy",
   "tags": [
@@ -31,7 +31,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: All sections.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Toate secțiunile."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Toate secțiunile."
       },
       "unit": {
         "en": "enterprises",
@@ -51,7 +51,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Agriculture, forestry and fishing.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Agricultură, silvicultură și pescuit."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Agricultură, silvicultură și pescuit."
       },
       "unit": {
         "en": "enterprises",
@@ -71,7 +71,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Mining and quarrying.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria extractivă."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Industria extractivă."
       },
       "unit": {
         "en": "enterprises",
@@ -91,7 +91,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Manufacturing.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Industria prelucrătoare."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Industria prelucrătoare."
       },
       "unit": {
         "en": "enterprises",
@@ -111,7 +111,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Electricity, gas, steam and air conditioning supply.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Producția și furnizarea de energie electrică și termică, gaze, apă caldă și aer condiționat."
       },
       "unit": {
         "en": "enterprises",
@@ -131,7 +131,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Water supply; sewerage, waste management.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Distribuția apei; salubritate, gestionarea deșeurilor, activități de decontaminare."
       },
       "unit": {
         "en": "enterprises",
@@ -151,7 +151,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Construction.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Construcții."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Construcții."
       },
       "unit": {
         "en": "enterprises",
@@ -171,7 +171,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Wholesale and retail trade; repair of motor vehicles.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Comerț cu ridicata și cu amănuntul; repararea autovehiculelor și motocicletelor."
       },
       "unit": {
         "en": "enterprises",
@@ -191,7 +191,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Transportation and storage.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Transport și depozitare."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Transport și depozitare."
       },
       "unit": {
         "en": "enterprises",
@@ -211,7 +211,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Accommodation and food service.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Hoteluri și restaurante."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Hoteluri și restaurante."
       },
       "unit": {
         "en": "enterprises",
@@ -231,7 +231,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Information and communication.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Informații și comunicații."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Informații și comunicații."
       },
       "unit": {
         "en": "enterprises",
@@ -251,7 +251,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Financial and insurance activities.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Intermedieri financiare și asigurări."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Intermedieri financiare și asigurări."
       },
       "unit": {
         "en": "enterprises",
@@ -271,7 +271,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Real estate activities.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Tranzacții imobiliare."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Tranzacții imobiliare."
       },
       "unit": {
         "en": "enterprises",
@@ -291,7 +291,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Professional, scientific and technical activities.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități profesionale, științifice și tehnice."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Activități profesionale, științifice și tehnice."
       },
       "unit": {
         "en": "enterprises",
@@ -311,7 +311,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Administrative and support service activities.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități de servicii administrative și activități de servicii suport."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Activități de servicii administrative și activități de servicii suport."
       },
       "unit": {
         "en": "enterprises",
@@ -331,7 +331,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Education.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Învățământ."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Învățământ."
       },
       "unit": {
         "en": "enterprises",
@@ -351,7 +351,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Human health and social work.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Sănătate și asistență socială."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Sănătate și asistență socială."
       },
       "unit": {
         "en": "enterprises",
@@ -371,7 +371,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Arts, entertainment and recreation.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Activități de spectacole, culturale și recreative."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Activități de spectacole, culturale și recreative."
       },
       "unit": {
         "en": "enterprises",
@@ -391,7 +391,7 @@
       },
       "description": {
         "en": "Number of active enterprises in the year (INS), all size classes. Activity: Other service activities.",
-        "ro": "Numărul întreprinderilor active în cursul anului (INS), toate clasele de mărime. Activitatea: Alte activități de servicii."
+        "ro": "Câte întreprinderi, de orice mărime, au fost active în cursul anului (INS). Activitatea: Alte activități de servicii."
       },
       "unit": {
         "en": "enterprises",
@@ -405,7 +405,7 @@
   "notes": [
     {
       "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101O; data unaltered. Where INS gives no value for a county and year the cell stays empty. The size classes are in ro-ins-int101o-size-county.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT101O; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală. Clasele de mărime sunt în ro-ins-int101o-size-county."
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101O; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici. Clasele de mărime sunt în setul de date ro-ins-int101o-size-county."
     }
   ],
   "checks": {

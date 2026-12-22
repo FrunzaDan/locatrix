@@ -125,7 +125,7 @@ export function findingText(finding: PairFinding, a: string, b: string): string 
     case 'unranked':
       return $localize`:Under two places' sensitive or categorical values, which are shown but never compared@@placeVersus.finding.unranked:Shown as published, not ranked or compared.`;
     case 'gap':
-      return $localize`:Under two places' values when one is a coverage gap, so they are not compared@@placeVersus.finding.gap:One value is a coverage gap, so they are not compared.`;
+      return $localize`:Under two places' values when one is a coverage gap, so they are not compared@@placeVersus.finding.gap:The source has no data for one of the values, so they are not compared.`;
     case 'periods': {
       const pa = finding.a;
       const pb = finding.b;

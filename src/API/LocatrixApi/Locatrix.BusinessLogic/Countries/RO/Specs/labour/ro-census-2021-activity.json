@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Usually resident population on 1 December 2021 by economic activity: active (employed and unemployed) and inactive (pupils and students, pensioners, homemakers, dependants and others), for every municipality, town and commune (UAT), with INS's county and national figures. From the final results of the 2021 Population and Housing Census.",
-    "ro": "Populația rezidentă la 1 decembrie 2021 după activitatea economică: activă (ocupată și șomeri) și inactivă (elevi și studenți, pensionari, casnice, întreținuți și alții), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Din rezultatele definitive ale Recensământului Populației și Locuințelor din 2021."
+    "ro": "Câți rezidenți erau activi (ocupați sau șomeri) și câți inactivi (elevi și studenți, pensionari, casnice, întreținuți și alții) la 1 decembrie 2021, pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Din rezultatele definitive ale Recensământului Populației și Locuințelor din 2021."
   },
   "category": "labour",
   "tags": [
@@ -55,7 +55,7 @@
       },
       "description": {
         "en": "Economically active residents on 1 December 2021: the employed and the unemployed (INS: populația activă).",
-        "ro": "Rezidenții activi economic la 1 decembrie 2021: populația ocupată și șomerii (INS: populația activă)."
+        "ro": "Rezidenții care lucrau sau erau șomeri la 1 decembrie 2021 (INS: populația activă)."
       }
     },
     {
@@ -89,7 +89,7 @@
       },
       "description": {
         "en": "Residents neither employed nor unemployed on 1 December 2021, children included (INS: populația inactivă).",
-        "ro": "Rezidenții care la 1 decembrie 2021 nu erau nici ocupați, nici șomeri, inclusiv copiii (INS: populația inactivă)."
+        "ro": "Rezidenții care la 1 decembrie 2021 nici nu lucrau, nici nu erau șomeri, inclusiv copiii (INS: populația inactivă)."
       }
     },
     {
@@ -100,7 +100,7 @@
       },
       "description": {
         "en": "Inactive residents in education on 1 December 2021 (INS: elevi/studenți).",
-        "ro": "Rezidenții inactivi aflați în educație la 1 decembrie 2021 (INS: elevi/studenți)."
+        "ro": "Rezidenții inactivi care erau elevi sau studenți la 1 decembrie 2021 (INS: elevi/studenți)."
       }
     },
     {
@@ -206,11 +206,11 @@
     },
     {
       "en": "The census's unemployed are not the unemployed registered with ANOFM (dataset ro-registered-unemployment).",
-      "ro": "Șomerii din recensământ nu sunt șomerii înregistrați la ANOFM (setul de date ro-registered-unemployment)."
+      "ro": "Șomerii numărați la recensământ nu sunt aceiași cu șomerii înregistrați la ANOFM (setul de date ro-registered-unemployment)."
     },
     {
       "en": "Clar also checks INS's urban and rural rows: the towns add up to the urban row and the communes to the rural row of each county.",
-      "ro": "Clar verifică și rândurile INS pentru mediul urban și rural: orașele se adună la rândul urban, iar comunele la rândul rural al fiecărui județ."
+      "ro": "Clar verifică și rândurile INS pentru mediul urban și cel rural: în fiecare județ, suma orașelor dă rândul urban, iar suma comunelor dă rândul rural."
     }
   ]
 }

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Residents born in the municipality where they were enumerated, in another county and in another country, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's census table 1.06.",
-    "ro": "Rezidenții născuți în localitatea în care au fost recenzați, în alt județ și în altă țară, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 1.06 al recensământului INS."
+    "ro": "Cât la sută dintre rezidenți s-au născut în localitatea în care au fost recenzați, în alt județ și în altă țară, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 1.06 al recensământului INS."
   },
   "category": "demographics",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Residents born in the municipality where the census enumerated them, as a percentage of all residents (census, 1 December 2021). For a county or the country: residents enumerated in the municipality where they were born.",
-        "ro": "Rezidenții născuți în localitatea în care au fost recenzați, ca procent din toți rezidenții (recensământ, 1 decembrie 2021). Pentru un județ sau pentru țară: rezidenții recenzați în localitatea în care s-au născut."
+        "ro": "Cât la sută dintre rezidenți s-au născut chiar în localitatea în care au fost recenzați (recensământ, 1 decembrie 2021). Pentru un județ sau pentru țară: rezidenții recenzați în localitatea în care s-au născut."
       },
       "unit": "%",
       "decimals": 1,
@@ -63,7 +63,7 @@
       },
       "description": {
         "en": "Residents born in another county of Romania, as a percentage of all residents (census, 1 December 2021).",
-        "ro": "Rezidenții născuți în alt județ al României, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre rezidenți s-au născut în alt județ al României (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,
@@ -94,7 +94,7 @@
       },
       "description": {
         "en": "Residents born in another country, as a percentage of all residents (census, 1 December 2021).",
-        "ro": "Rezidenții născuți în altă țară, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre rezidenți s-au născut în altă țară (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,

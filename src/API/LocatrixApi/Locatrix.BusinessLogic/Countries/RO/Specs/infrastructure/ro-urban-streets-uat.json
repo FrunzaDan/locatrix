@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Length of the streets of every municipality and town (urban UAT), and of those modernised, from 1990, with INS's county and national totals of the towns. Communes are not covered.",
-    "ro": "Lungimea străzilor fiecărui municipiu și oraș (UAT urban) și a celor modernizate, din 1990, cu totalurile INS ale orașelor pe județe și pe țară. Comunele nu sunt acoperite."
+    "ro": "Câți km de străzi are fiecare municipiu și oraș (UAT urban) și câți sunt modernizați, din 1990, cu totalurile INS ale orașelor pe județe și pe țară. Comunele nu sunt incluse."
   },
   "category": "infrastructure",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Total length of the laid-out streets inside the municipality or town that carry traffic between its parts, surfaced or not, including the named roadways of new housing estates (INS definition).",
-        "ro": "Lungimea totală a străzilor amenajate din cuprinsul municipiului sau orașului care asigură circulația între diverse părți ale acestuia, indiferent dacă au sau nu îmbrăcăminte, inclusiv căile carosabile din ansamblurile noi de locuit, dacă au denumire (definiția INS)."
+        "ro": "Lungimea tuturor străzilor amenajate din municipiu sau oraș pe care se circulă între diversele lui părți, cu sau fără îmbrăcăminte, inclusiv drumurile din ansamblurile noi de locuințe, dacă au nume (definiția INS)."
       },
       "unit": {
         "en": "km",
@@ -47,7 +47,7 @@
       },
       "description": {
         "en": "Length of the town streets surfaced with dressed stone, asphalt or concrete; dressed-stone paving includes cube, block and other regular stones (INS definition).",
-        "ro": "Lungimea străzilor orășenești cu îmbrăcăminte din piatră fasonată, asfalt sau beton; porțiunile pavate cu piatră fasonată cuprind îmbrăcămințile din piatră cubică, paralelipipedică sau de alte forme regulate (definiția INS)."
+        "ro": "Lungimea străzilor orășenești cu îmbrăcăminte din piatră fasonată, asfalt sau beton. Piatra fasonată cuprinde piatra cubică, paralelipipedică sau de alte forme regulate (definiția INS)."
       },
       "unit": {
         "en": "km",
@@ -64,11 +64,11 @@
     },
     {
       "en": "These matrices cover municipalities and towns only: communes have no value, and the county and national values are the totals of their towns.",
-      "ro": "Aceste matrice acoperă doar municipiile și orașele: comunele nu au valoare, iar valorile pe județe și pe țară sunt totalurile orașelor lor."
+      "ro": "Aceste matrice cuprind doar municipiile și orașele: comunele nu au valoare, iar valorile pe județe și pe țară sunt totalurile orașelor lor."
     },
     {
       "en": "A place INS still lists in these matrices that is no town in the SIRUTA edition gets no value, not 0, for the years without a row (Băneasa, Constanța: rows until 2018).",
-      "ro": "O localitate pe care INS o listează încă în aceste matrice, dar care nu este oraș în ediția SIRUTA, nu primește valoare, nu 0, pentru anii fără rând (Băneasa, Constanța: rânduri până în 2018)."
+      "ro": "O localitate pe care INS o dă încă în aceste matrice, dar care nu este oraș în ediția SIRUTA, nu are valoare pentru anii fără rând, ceea ce nu înseamnă 0 (Băneasa, Constanța: rânduri până în 2018)."
     }
   ],
   "checks": {

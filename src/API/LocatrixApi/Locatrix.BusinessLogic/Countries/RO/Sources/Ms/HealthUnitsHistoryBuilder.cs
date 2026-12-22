@@ -97,7 +97,7 @@ public sealed class HealthUnitsHistoryBuilder : IDatasetBuilder, IRomaniaSpecifi
                 "The tables say their source is the National Institute of Statistics (INS) and CNSISP-INSP (the crèches table: INS only).",
                 "Hospitals and beds here are the whole public sector (territorial and enterprise hospitals; beds of health centres with hospital beds included), so they are higher than the Ministry of Health's own table (dataset ro-ms-hospital-beds-county): 366 against 329 hospitals in 2014.",
                 "Years 1970, 1980, 1989 and 1990, then every year 1995–2014. Ilfov has no value before 1997 (\"...\" in the source) and crèches have none for 2014 (INS stopped collecting them).",
-                "Signs are read as INS's Romanian Statistical Yearbook defines them (\"Simboluri folosite\"): \"...\" = data not available, \"-\" = not applicable (crèches of Ialomița, Sălaj and Tulcea in 1970). Neither becomes a value, not even 0; every such cell is listed in the build report.",
+                "Signs are read as INS's Romanian Statistical Yearbook defines them (\"Simboluri folosite\"): \"...\" = data not available, \"-\" = not applicable (crèches of Ialomița, Sălaj and Tulcea in 1970). Neither becomes a value, not even 0; every such cell is listed in the update report.",
                 "The national value is the table's TOTAL row; for counts it is checked against the sum of the counties.",
                 "Beds per 1,000 inhabitants are published as the yearbook gives them; Clar does not recompute them (its population series start in 2014).",
             ]);

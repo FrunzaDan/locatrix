@@ -104,7 +104,7 @@ public sealed class UatAreaBuilder(UatBoundaryBuilder uats) : IDatasetBuilder, I
                 "ANCPI's UAT polygons (feature service \"AU Unități administrative\", full resolution, served as WGS 84 with 6 decimals) are projected to ETRS89-LAEA (EPSG:3035), an equal-area projection, and measured there; the six Bucharest sectors are merged into Bucharest. Polygons ANCPI publishes as invalid geometries are repaired first (listed under boundaries-lau).",
                 "The period is the year ANCPI last edited the polygons (the layer's data edit date); areas describe today's boundaries, also when read with the population of earlier years.",
                 "County and national values are sums of the UAT areas (computed by Clar); a county gets a value only when every one of its UATs has a polygon.",
-                "For comparison, INS's land fund (TEMPO AGR101B, all land by use, 2014: the last year INS publishes until the national cadastre is finished) totals 23,839,071 ha (238,390.71 km²) for Romania; the build report gives the difference from the national sum.",
+                "For comparison, INS's land fund (TEMPO AGR101B, all land by use, 2014: the last year INS publishes until the national cadastre is finished) totals 23,839,071 ha (238,390.71 km²) for Romania; the update report gives the difference from the national sum.",
                 "Neither better nor worse: an area has no direction.",
             ]);
 

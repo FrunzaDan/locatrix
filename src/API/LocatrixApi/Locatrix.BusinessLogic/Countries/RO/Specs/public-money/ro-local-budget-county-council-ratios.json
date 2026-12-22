@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Capital, EU-funded and PNRR project shares of each county council's expenditure, and its health spending and transfers received per resident (Eurostat) and per inhabitant by domicile (INS), for every county, in nominal lei; the shares also for the 41 county councils together. Computed by Clar from MDLPA's local budget execution and the two population series.",
-    "ro": "Ponderile cheltuielilor de capital, ale proiectelor cu finanțare UE și ale proiectelor PNRR în cheltuielile fiecărui consiliu județean, precum și cheltuielile sale cu sănătatea și transferurile primite pe rezident (Eurostat) și pe locuitor după domiciliu (INS), pentru fiecare județ, în lei nominali; ponderile și pentru cele 41 de consilii județene la un loc. Calculat de Clar din execuția bugetelor locale a MDLPA și din cele două serii de populație."
+    "ro": "Cât la sută din cheltuielile fiecărui consiliu județean merg la investiții (cheltuieli de capital), la proiecte cu finanțare UE și la proiecte PNRR. Arată și cât cheltuiește consiliul pentru sănătate și ce transferuri primește, pe rezident (Eurostat) și pe locuitor după domiciliu (INS), în lei la prețurile din fiecare an. Valorile sunt pentru fiecare județ, iar ponderile și pentru cele 41 de consilii județene la un loc. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din cele două serii de populație."
   },
   "category": "public-money",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Capital expenditure (title 70) as a percentage of total expenditure. From 2009 investments in EU-funded projects (title 56, and from 2016 title 58) and from 2022 in PNRR projects (titles 60 and 61) are reported under those titles, not as capital expenditure, so the share is lower where such projects are large. 1999–2025. The county council's own budget (section A of the Ministry's county sheet); the national value divides the sums over the 41 county councils (Bucharest has none).",
-        "ro": "Cheltuielile de capital (titlul 70) ca procent din cheltuielile totale. Din 2009 investițiile din proiectele cu finanțare UE (titlul 56 și, din 2016, titlul 58), iar din 2022 cele din proiectele PNRR (titlurile 60 și 61) sunt raportate la aceste titluri, nu drept cheltuieli de capital, așa că ponderea este mai mică acolo unde astfel de proiecte sunt mari. 1999–2025. Bugetul propriu al consiliului județean (secțiunea A din foaia județului a ministerului); valoarea națională împarte sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
+        "ro": "Cât la sută din cheltuielile totale sunt cheltuieli de capital (titlul 70), adică investiții. Investițiile din proiectele cu finanțare UE (din 2009, titlul 56 și, din 2016, titlul 58) și cele din proiectele PNRR (din 2022, titlurile 60 și 61) sunt raportate la titlurile lor, nu aici, așa că ponderea este mai mică acolo unde astfel de proiecte sunt mari. 1999–2025. Este bugetul propriu al consiliului județean (secțiunea A din foaia județului publicată de minister). Valoarea națională se calculează din sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
       },
       "unit": "%",
       "decimals": 1,
@@ -64,7 +64,7 @@
       },
       "description": {
         "en": "Expenditure on projects with non-reimbursable external (EU) funds (title 56 and, from 2016, title 58) as a percentage of total expenditure. 2009–2025. The county council's own budget (section A of the Ministry's county sheet); the national value divides the sums over the 41 county councils (Bucharest has none).",
-        "ro": "Cheltuielile cu proiectele cu finanțare din fonduri externe nerambursabile (UE) (titlul 56 și, din 2016, titlul 58) ca procent din cheltuielile totale. 2009–2025. Bugetul propriu al consiliului județean (secțiunea A din foaia județului a ministerului); valoarea națională împarte sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
+        "ro": "Cât la sută din cheltuielile totale merg la proiecte cu finanțare din fonduri externe nerambursabile (UE) (titlul 56 și, din 2016, titlul 58). 2009–2025. Este bugetul propriu al consiliului județean (secțiunea A din foaia județului publicată de minister). Valoarea națională se calculează din sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
       },
       "unit": "%",
       "decimals": 1,
@@ -95,7 +95,7 @@
       },
       "description": {
         "en": "Expenditure on projects financed from Romania's Recovery and Resilience Plan (PNRR; titles 60 and 61) as a percentage of total expenditure. 2022–2025. The county council's own budget (section A of the Ministry's county sheet); the national value divides the sums over the 41 county councils (Bucharest has none).",
-        "ro": "Cheltuielile cu proiectele finanțate din Planul Național de Redresare și Reziliență (PNRR; titlurile 60 și 61) ca procent din cheltuielile totale. 2022–2025. Bugetul propriu al consiliului județean (secțiunea A din foaia județului a ministerului); valoarea națională împarte sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
+        "ro": "Cât la sută din cheltuielile totale merg la proiecte finanțate din Planul Național de Redresare și Reziliență (PNRR; titlurile 60 și 61). 2022–2025. Este bugetul propriu al consiliului județean (secțiunea A din foaia județului publicată de minister). Valoarea națională se calculează din sumele celor 41 de consilii județene (Bucureștiul nu are unul)."
       },
       "unit": "%",
       "decimals": 1,
@@ -126,7 +126,7 @@
       },
       "description": {
         "en": "The county council's health spending (chapter 66.02) (its own budget, section A of the Ministry's county sheet) per resident on 1 January (Eurostat). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
-        "ro": "Cheltuielile cu sănătatea (capitolul 66.02) ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe rezident la 1 ianuarie (Eurostat). Fără valoare națională: totalul consiliilor lasă deoparte Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl include."
+        "ro": "Câți lei cheltuiește consiliul județean pentru sănătate (capitolul 66.02), pe rezident. Sumele sunt din bugetul propriu al consiliului (secțiunea A din foaia județului publicată de minister). Rezidenții sunt cei de la 1 ianuarie (Eurostat). Nu există o valoare națională: Bucureștiul nu are consiliu județean, deci lipsește din totalul consiliilor, dar este cuprins în populația țării."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -148,8 +148,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Amounts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
-        "ro": "Sumele din anul Y sunt împărțite la populația rezidentă la 1 ianuarie a anului Y (Eurostat demo_r_pjanaggr3, din 2014): persoanele care locuiesc de obicei în județ, pe care le deservește consiliul județean."
+        "en": "Amounts of a year are divided by the resident population on 1 January of that year (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
+        "ro": "Sumele dintr-un an sunt împărțite la populația rezidentă de la 1 ianuarie a aceluiași an (Eurostat demo_r_pjanaggr3, din 2014): oamenii care locuiesc de obicei în județ și pe care îi deservește consiliul județean."
       },
       "excludePlaces": [
         "RO"
@@ -163,7 +163,7 @@
       },
       "description": {
         "en": "The county council's health spending (chapter 66.02) (its own budget, section A of the Ministry's county sheet) per inhabitant by domicile on 1 January (INS POP107D, summed over the county's UATs). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
-        "ro": "Cheltuielile cu sănătatea (capitolul 66.02) ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe locuitor după domiciliu la 1 ianuarie (INS POP107D, însumat pe UAT-urile județului). Fără valoare națională: totalul consiliilor lasă deoparte Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl include."
+        "ro": "Câți lei cheltuiește consiliul județean pentru sănătate (capitolul 66.02), pe locuitor după domiciliu. Sumele sunt din bugetul propriu al consiliului (secțiunea A din foaia județului publicată de minister). Locuitorii sunt cei cu domiciliul în județ la 1 ianuarie (INS POP107D, suma UAT-urilor din județ). Nu există o valoare națională: Bucureștiul nu are consiliu județean, deci lipsește din totalul consiliilor, dar este cuprins în populația țării."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -185,8 +185,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
-        "ro": "Sumele din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992), la fel ca indicatorii pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+        "en": "Amounts of a year are divided by the population by domicile on 1 January of that year (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D, din 1992), ca la indicatorii pe UAT-uri. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       },
       "excludePlaces": [
         "RO"
@@ -200,7 +200,7 @@
       },
       "description": {
         "en": "The county council's amounts shared from VAT (chapter 11.02) plus subsidies received (42.02, and 43.02 where listed; 2007–2025) (its own budget, section A of the Ministry's county sheet) per resident on 1 January (Eurostat). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
-        "ro": "Sumele defalcate din TVA (capitolul 11.02) plus subvențiile primite (42.02 și, unde este listat, 43.02; 2007–2025) ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe rezident la 1 ianuarie (Eurostat). Fără valoare națională: totalul consiliilor lasă deoparte Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl include."
+        "ro": "Câți lei primește consiliul județean din sume defalcate din TVA (capitolul 11.02) și din subvenții (42.02 și, unde apare, 43.02; 2007–2025), pe rezident. Sumele sunt din bugetul propriu al consiliului (secțiunea A din foaia județului publicată de minister). Rezidenții sunt cei de la 1 ianuarie (Eurostat). Nu există o valoare națională: Bucureștiul nu are consiliu județean, deci lipsește din totalul consiliilor, dar este cuprins în populația țării."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -233,8 +233,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Amounts of year Y are divided by the resident population on 1 January of Y (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
-        "ro": "Sumele din anul Y sunt împărțite la populația rezidentă la 1 ianuarie a anului Y (Eurostat demo_r_pjanaggr3, din 2014): persoanele care locuiesc de obicei în județ, pe care le deservește consiliul județean."
+        "en": "Amounts of a year are divided by the resident population on 1 January of that year (Eurostat demo_r_pjanaggr3, from 2014): the people who usually live in the county, whom the county council serves.",
+        "ro": "Sumele dintr-un an sunt împărțite la populația rezidentă de la 1 ianuarie a aceluiași an (Eurostat demo_r_pjanaggr3, din 2014): oamenii care locuiesc de obicei în județ și pe care îi deservește consiliul județean."
       },
       "excludePlaces": [
         "RO"
@@ -248,7 +248,7 @@
       },
       "description": {
         "en": "The county council's amounts shared from VAT (chapter 11.02) plus subsidies received (42.02, and 43.02 where listed; 2007–2025) (its own budget, section A of the Ministry's county sheet) per inhabitant by domicile on 1 January (INS POP107D, summed over the county's UATs). No national value: the councils' total leaves out Bucharest, which has no county council, while the country's population includes it.",
-        "ro": "Sumele defalcate din TVA (capitolul 11.02) plus subvențiile primite (42.02 și, unde este listat, 43.02; 2007–2025) ale consiliului județean (bugetul său propriu, secțiunea A din foaia județului a ministerului) pe locuitor după domiciliu la 1 ianuarie (INS POP107D, însumat pe UAT-urile județului). Fără valoare națională: totalul consiliilor lasă deoparte Bucureștiul, care nu are consiliu județean, în timp ce populația țării îl include."
+        "ro": "Câți lei primește consiliul județean din sume defalcate din TVA (capitolul 11.02) și din subvenții (42.02 și, unde apare, 43.02; 2007–2025), pe locuitor după domiciliu. Sumele sunt din bugetul propriu al consiliului (secțiunea A din foaia județului publicată de minister). Locuitorii sunt cei cu domiciliul în județ la 1 ianuarie (INS POP107D, suma UAT-urilor din județ). Nu există o valoare națională: Bucureștiul nu are consiliu județean, deci lipsește din totalul consiliilor, dar este cuprins în populația țării."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -281,8 +281,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Amounts of year Y are divided by the population by domicile on 1 January of Y (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
-        "ro": "Sumele din anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D, din 1992), la fel ca indicatorii pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+        "en": "Amounts of a year are divided by the population by domicile on 1 January of that year (INS POP107D, from 1992), as the UAT ratios are; it counts legal residents, including people living abroad.",
+        "ro": "Sumele dintr-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D, din 1992), ca la indicatorii pe UAT-uri. Populația după domiciliu numără toți oamenii care au domiciliul în acte acolo, inclusiv pe cei care locuiesc în străinătate."
       },
       "excludePlaces": [
         "RO"

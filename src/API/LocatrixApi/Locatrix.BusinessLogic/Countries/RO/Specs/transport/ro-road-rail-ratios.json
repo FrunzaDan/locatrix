@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Public roads, motorways and railway lines relative to the area, the share of public roads that are modernised and the share of railway lines that are electrified, per county and for the country (the two shares also per development region). Computed by Clar from published INS datasets and the area of ANCPI's UAT polygons.",
-    "ro": "Drumurile publice, autostrăzile și căile ferate raportate la suprafață, ponderea drumurilor publice modernizate și ponderea căilor ferate electrificate, pe județe și pe țară (cele două ponderi și pe regiuni de dezvoltare). Calculat de Clar din seturi de date INS publicate și din suprafața poligoanelor UAT ale ANCPI."
+    "ro": "Câți km de drumuri publice, de autostrăzi și de cale ferată sunt raportat la suprafață, cât la sută din drumurile publice sunt modernizate și cât la sută din căile ferate sunt electrificate, pe județe și pe țară (ultimele două și pe regiuni de dezvoltare). Calculat de Clar din seturi de date INS publicate și din suprafața poligoanelor UAT ale ANCPI."
   },
   "category": "transport",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Km of public roads per 100 km² of area.",
-        "ro": "Km de drumuri publice la 100 km² de suprafață."
+        "ro": "Câți km de drumuri publice sunt la 100 km² de suprafață."
       },
       "unit": {
         "en": "km per 100 km²",
@@ -54,8 +54,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -68,7 +68,7 @@
       },
       "description": {
         "en": "Km of motorways at the end of the year per 1,000 km² of area.",
-        "ro": "Km de autostrăzi la sfârșitul anului la 1.000 km² de suprafață."
+        "ro": "Câți km de autostrăzi sunt la 1.000 km² de suprafață, la sfârșitul anului."
       },
       "unit": {
         "en": "km per 1,000 km²",
@@ -90,8 +90,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -104,7 +104,7 @@
       },
       "description": {
         "en": "Modernised public roads, motorways included, as a percentage of all public roads.",
-        "ro": "Drumurile publice modernizate, inclusiv autostrăzile, ca procent din toate drumurile publice."
+        "ro": "Cât la sută din drumurile publice, inclusiv autostrăzile, sunt modernizate."
       },
       "unit": "%",
       "decimals": 1,
@@ -123,8 +123,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both lengths are for the end of the same year Y.",
-        "ro": "Ambele lungimi sunt pentru sfârșitul aceluiași an A."
+        "en": "Both lengths are for the end of the same year.",
+        "ro": "Ambele lungimi sunt de la sfârșitul aceluiași an."
       }
     },
     {
@@ -135,7 +135,7 @@
       },
       "description": {
         "en": "Km of railway lines in use per 1,000 km² of area.",
-        "ro": "Km de cale ferată în exploatare la 1.000 km² de suprafață."
+        "ro": "Câți km de cale ferată în exploatare sunt la 1.000 km² de suprafață."
       },
       "unit": {
         "en": "km per 1,000 km²",
@@ -157,8 +157,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "The length at the end of year Y is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Lungimea de la sfârșitul anului A este împărțită la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The length at the end of each year is divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Lungimea de la sfârșitul fiecărui an se împarte la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true,
@@ -174,7 +174,7 @@
       },
       "description": {
         "en": "Electrified railway lines as a percentage of the railway lines in use.",
-        "ro": "Căile ferate electrificate ca procent din căile ferate în exploatare."
+        "ro": "Cât la sută din căile ferate în exploatare sunt electrificate."
       },
       "unit": "%",
       "decimals": 1,
@@ -193,8 +193,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both lengths are for the end of the same year Y.",
-        "ro": "Ambele lungimi sunt pentru sfârșitul aceluiași an A."
+        "en": "Both lengths are for the end of the same year.",
+        "ro": "Ambele lungimi sunt de la sfârșitul aceluiași an."
       },
       "carriedFlags": [
         "source_changed"

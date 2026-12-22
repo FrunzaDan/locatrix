@@ -1,0 +1,165 @@
+:host {
+  display: block;
+}
+h2 {
+  margin: 0;
+}
+.placeholder {
+  height: 240px;
+}
+.failed {
+  margin: 0;
+}
+.link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--lx-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  font: inherit;
+  font-size: var(--lx-fs-md);
+  cursor: pointer;
+  &[aria-pressed='true'] {
+    border-color: var(--lx-accent);
+    color: var(--lx-accent);
+    font-weight: 600;
+  }
+}
+.theme-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: var(--lx-fs-lg);
+}
+// The chain: a line down the left, a dot per step; the question, then the value beside how to read it.
+.steps {
+  position: relative;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 5px;
+    width: 2px;
+    background: var(--lx-border);
+  }
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) 3fr;
+  gap: 4px 24px;
+  padding: 8px 0 16px 28px;
+  &::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--lx-accent);
+  }
+  &.empty::before {
+    border: 2px solid var(--lx-border);
+    background: var(--lx-surface);
+    box-sizing: border-box;
+  }
+}
+.ask {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--lx-fs-md);
+  font-weight: 600;
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.number {
+  font-size: var(--lx-fs-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.what,
+.from {
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+  overflow-wrap: anywhere;
+}
+.reading {
+  min-width: 0;
+  font-size: var(--lx-fs-md);
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+}
+.question {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--lx-border);
+  a {
+    font-weight: 600;
+  }
+  span {
+    font-size: var(--lx-fs-sm);
+    color: var(--lx-text-secondary);
+  }
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+.none {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.note {
+  margin: 4px 0 0;
+  font-size: var(--lx-fs-sm);
+}
+@media (max-width: 700px) {
+  .step {
+    grid-template-columns: 1fr;
+  }
+}

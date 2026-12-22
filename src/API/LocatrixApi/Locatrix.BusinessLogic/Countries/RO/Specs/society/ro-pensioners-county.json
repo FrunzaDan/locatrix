@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Average number of pensioners in payment during the year, of state social insurance and of the farmers' scheme, per county, development region and for the country, from 1990 (INS).",
-    "ro": "Numărul mediu al pensionarilor aflați în plată în cursul anului, de asigurări sociale de stat și agricultori, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+    "ro": "Câți pensionari de asigurări sociale de stat și câți pensionari agricultori au fost în plată în cursul anului, în medie, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
   },
   "category": "society",
   "tags": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Average number of state social insurance pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
-        "ro": "Numărul mediu al pensionarilor de asigurări sociale de stat aflați în plată: pensionarii în plată din fiecare lună, însumați și împărțiți la numărul de luni ale anului (definiția INS)."
+        "ro": "Câți pensionari de asigurări sociale de stat au fost în plată, în medie: pensionarii aflați în plată în fiecare lună, adunați și împărțiți la numărul de luni ale anului (definiția INS)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -54,7 +54,7 @@
       },
       "description": {
         "en": "Average number of farmers' pensioners in payment: the pensioners in payment each month added up and divided by the number of months of the year (INS definition).",
-        "ro": "Numărul mediu al pensionarilor agricultori aflați în plată: pensionarii în plată din fiecare lună, însumați și împărțiți la numărul de luni ale anului (definiția INS)."
+        "ro": "Câți pensionari agricultori au fost în plată, în medie: pensionarii aflați în plată în fiecare lună, adunați și împărțiți la numărul de luni ale anului (definiția INS)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -64,7 +64,7 @@
   "notes": [
     {
       "en": "Source: INS's statistical survey of the average number of pensioners and the average monthly pension (survey 3150). Annual averages only; INS's quarterly values are not published here.",
-      "ro": "Sursa: cercetarea statistică a INS privind numărul mediu de pensionari și pensia medie lunară (cercetarea 3150). Doar mediile anuale; valorile trimestriale ale INS nu sunt publicate aici."
+      "ro": "Sursa: cercetarea statistică a INS privind numărul mediu de pensionari și pensia medie lunară (cercetarea 3150). Aici sunt doar mediile anuale, nu și valorile trimestriale ale INS."
     }
   ],
   "checks": {

@@ -96,6 +96,6 @@ describe('status strip texts', () => {
   });
 
   it('writes when the data was built', () => {
-    expect(builtText('4 Dec 2026')).toBe('Data built 4 Dec 2026');
+    expect(builtText('4 Dec 2026')).toBe('Data updated 4 Dec 2026');
   });
 });

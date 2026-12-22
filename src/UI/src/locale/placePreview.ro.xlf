@@ -35,25 +35,27 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 ranked value} other {<ph id="0" equiv="INTERPOLATION" disp="{{ count(f.ranked) }}"/> ranked values}}</source>
-        <target>{VAR_PLURAL, plural, =1 {1 valoare clasificată} few {<ph id="0" equiv="INTERPOLATION" disp="{{ count(f.ranked) }}"/> valori clasificate} other {<ph id="0" equiv="INTERPOLATION" disp="{{ count(f.ranked) }}"/> de valori clasificate}}</target>
+        <target>{VAR_PLURAL, plural, =1 {1 valoare comparată} few {<ph id="0" equiv="INTERPOLATION" disp="{{ count(f.ranked) }}"/> valori comparate} other {<ph id="0" equiv="INTERPOLATION" disp="{{ count(f.ranked) }}"/> de valori comparate}}</target>
       </segment>
     </unit>
     <unit id="placePreview.card.top">
       <notes>
-        <note category="description">How many of a place's ranked values are in the top tenth of places, in a place preview card</note>
+        <note category="description">How many of a place&apos;s ranked values are in the top tenth of places, in a place preview
+          card</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.top) }}"/> in the top tenth</source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.top) }}"/> în primul decil</target>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.top) }}"/> in the top 10%</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> în primele 10 %</target>
       </segment>
     </unit>
     <unit id="placePreview.card.bottom">
       <notes>
-        <note category="description">How many of a place's ranked values are in the bottom tenth of places, in a place preview card</note>
+        <note category="description">How many of a place&apos;s ranked values are in the bottom tenth of places, in a place preview
+          card</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.bottom) }}"/> in the bottom tenth</source>
-        <target><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.bottom) }}"/> în ultimul decil</target>
+        <source><ph id="0" equiv="INTERPOLATION" disp="{{ count(f.bottom) }}"/> in the bottom 10%</source>
+        <target><ph id="0" equiv="INTERPOLATION"/> în ultimele 10 %</target>
       </segment>
     </unit>
     <unit id="placePreview.card.open">
@@ -62,7 +64,7 @@
       </notes>
       <segment>
         <source>Open place</source>
-        <target>Deschideți locul</target>
+        <target>Deschideți pagina</target>
       </segment>
     </unit>
   </file>

@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Closing the report keeps the area on the map and in the link; Report in the layer panel opens it again.</source>
-        <target>Închiderea raportului păstrează zona pe hartă și în link; butonul Raport din panoul de straturi îl redeschide.</target>
+        <target>Dacă închideți raportul, zona rămâne pe hartă și în link; îl redeschideți cu butonul Raport din panoul de straturi.</target>
       </segment>
     </unit>
     <unit id="area.report.layers">
@@ -163,7 +163,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(row.count) }}"/> in or crossing</source>
-        <target><ph id="0" equiv="INTERPOLATION"/> în interior sau care o traversează</target>
+        <target><ph id="0" equiv="INTERPOLATION"/> în interior sau peste margine</target>
       </segment>
     </unit>
     <unit id="area.report.tiled">
@@ -173,7 +173,7 @@
       </notes>
       <segment>
         <source>not counted (map tiles)</source>
-        <target>nenumărate (dale de hartă)</target>
+        <target>nu se numără (strat încărcat pe bucăți)</target>
       </segment>
     </unit>
     <unit id="area.report.failed">
@@ -183,7 +183,7 @@
       </notes>
       <segment>
         <source>not loaded</source>
-        <target>neîncărcat</target>
+        <target>nu s-a încărcat</target>
       </segment>
     </unit>
     <unit id="area.report.loading">
@@ -201,7 +201,7 @@
       </notes>
       <segment>
         <source>Points inside the area; lines and areas whose box meets it.</source>
-        <target>Punctele din interiorul zonei; liniile și suprafețele al căror dreptunghi de încadrare o atinge.</target>
+        <target>Se numără punctele din interiorul zonei, precum și liniile și suprafețele al căror dreptunghi de încadrare atinge zona.</target>
       </segment>
     </unit>
     <unit id="area.report.byBounds">
@@ -211,7 +211,7 @@
       </notes>
       <segment>
         <source>By bounds: these outlines come from map tiles, so each place is judged by its box.</source>
-        <target>După încadrare: aceste contururi vin din dale de hartă, așa că fiecare loc este judecat după dreptunghiul său de încadrare.</target>
+        <target>Aproximativ: contururile acestea se încarcă pe bucăți, așa că fiecare localitate este verificată după dreptunghiul care o încadrează, nu după conturul exact.</target>
       </segment>
     </unit>
     <unit id="area.report.placesUnknown">
@@ -221,7 +221,7 @@
       </notes>
       <segment>
         <source>Not counted: the places&apos; boxes are not loaded.</source>
-        <target>Nenumărate: dreptunghiurile de încadrare ale locurilor nu sunt încărcate.</target>
+        <target>Nu se numără: dreptunghiurile care încadrează localitățile nu sunt încărcate.</target>
       </segment>
     </unit>
     <unit id="area.report.total">
@@ -231,7 +231,7 @@
       </notes>
       <segment>
         <source>Total, places wholly inside</source>
-        <target>Total, locurile aflate în întregime în interior</target>
+        <target>Total, doar pentru ce se află în întregime în zonă</target>
       </segment>
     </unit>
     <unit id="area.report.totalMissing">
@@ -241,7 +241,7 @@
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 place without a value is not in the total.} other {<ph id="0" equiv="INTERPOLATION"/> places without a value are not in the total.}}</source>
-        <target>{VAR_PLURAL, plural, =1 {1 loc fără valoare nu este inclus în total.} one {<ph id="0" equiv="INTERPOLATION"/> loc fără valoare nu este inclus în total.} few {<ph id="0" equiv="INTERPOLATION"/> locuri fără valoare nu sunt incluse în total.} other {<ph id="0" equiv="INTERPOLATION"/> de locuri fără valoare nu sunt incluse în total.}}</target>
+        <target>{VAR_PLURAL, plural, =1 {Fără valoare, deci neinclus în total: 1.} few {Fără valoare, deci neincluse în total: <ph id="0" equiv="INTERPOLATION"/>.} other {Fără valoare, deci neincluse în total: <ph id="0" equiv="INTERPOLATION"/>.}}</target>
       </segment>
     </unit>
     <unit id="area.report.highest">
@@ -269,7 +269,7 @@
       </notes>
       <segment>
         <source>No highest or lowest list: this indicator is sensitive data and is not ranked.</source>
-        <target>Nicio listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu este clasat.</target>
+        <target>Fără listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu intră în clasamente.</target>
       </segment>
     </unit>
     <unit id="area.report.insideHeading">
@@ -279,7 +279,7 @@
       </notes>
       <segment>
         <source>Wholly inside (<ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(inside().length) }}"/>)</source>
-        <target>În întregime în interior (<ph id="0" equiv="INTERPOLATION"/>)</target>
+        <target>În întregime în zonă (<ph id="0" equiv="INTERPOLATION"/>)</target>
       </segment>
     </unit>
     <unit id="area.report.moreInside">
@@ -298,7 +298,7 @@
       </notes>
       <segment>
         <source>Partly inside (<ph id="0" equiv="INTERPOLATION" disp="{{ formatCount(partly().length) }}"/>)</source>
-        <target>Parțial în interior (<ph id="0" equiv="INTERPOLATION"/>)</target>
+        <target>Parțial în zonă (<ph id="0" equiv="INTERPOLATION"/>)</target>
       </segment>
     </unit>
     <unit id="area.report.morePartly">
@@ -318,7 +318,7 @@
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 place has no known outline and is left out.} other {<ph id="0" equiv="INTERPOLATION"/> places have no known outline and are left out.
               }}</source>
-        <target>{VAR_PLURAL, plural, =1 {1 loc nu are un contur cunoscut și este omis.} one {<ph id="0" equiv="INTERPOLATION"/> loc nu are un contur cunoscut și este omis.} few {<ph id="0" equiv="INTERPOLATION"/> locuri nu au un contur cunoscut și sunt omise.} other {<ph id="0" equiv="INTERPOLATION"/> de locuri nu au un contur cunoscut și sunt omise.}}</target>
+        <target>{VAR_PLURAL, plural, =1 {Fără contur cunoscut, deci omis: 1.} few {Fără contur cunoscut, deci omise: <ph id="0" equiv="INTERPOLATION"/>.} other {Fără contur cunoscut, deci omise: <ph id="0" equiv="INTERPOLATION"/>.}}</target>
       </segment>
     </unit>
     <unit id="area.report.live">
@@ -345,7 +345,7 @@
       </notes>
       <segment>
         <source>Polygon, <ph id="0" equiv="corners" disp="formatNumber(shape.ring.length)"/> corners</source>
-        <target>Poligon, <ph id="0" equiv="corners"/> colțuri</target>
+        <target>Poligon, colțuri: <ph id="0" equiv="corners"/></target>
       </segment>
     </unit>
     <unit id="area.report.totalNote">
@@ -354,7 +354,7 @@
       </notes>
       <segment>
         <source>Computed in the browser from <ph id="0" equiv="source" disp="names"/>, places wholly inside.</source>
-        <target>Calculat în browser din <ph id="0" equiv="source"/>, locurile aflate în întregime în interior.</target>
+        <target>Calculat în browser din <ph id="0" equiv="source"/>, doar pentru ce se află în întregime în zonă.</target>
       </segment>
     </unit>
     <unit id="area.report.noValue">
@@ -403,7 +403,7 @@
       </notes>
       <segment>
         <source>On the focused map, A adds its centre as a point and Esc stops.</source>
-        <target>Pe harta selectată cu tastatura, A adaugă centrul ei ca punct, iar Esc oprește desenarea.</target>
+        <target>Când harta este selectată cu tastatura, A adaugă centrul ei ca punct, iar Esc oprește desenarea.</target>
       </segment>
     </unit>
     <unit id="area.tools.addCentre">
@@ -477,7 +477,7 @@
       </notes>
       <segment>
         <source>Straight-line (great-circle) distance, not by road.</source>
-        <target>Distanță în linie dreaptă (pe arc de cerc mare), nu pe drum.</target>
+        <target>Distanță în linie dreaptă (pe suprafața Pământului, pe arc de cerc mare), nu pe drum.</target>
       </segment>
     </unit>
     <unit id="area.tools.report">
@@ -523,7 +523,7 @@
       </notes>
       <segment>
         <source>Click the centre, then a point on the edge.</source>
-        <target>Faceți clic pe centru, apoi pe un punct de pe margine.</target>
+        <target>Apăsați pe centru, apoi pe un punct de pe margine.</target>
       </segment>
     </unit>
     <unit id="area.hint.circleEdge">
@@ -532,7 +532,7 @@
       </notes>
       <segment>
         <source>Click a point on the edge to set the radius.</source>
-        <target>Faceți clic pe un punct de pe margine pentru a stabili raza.</target>
+        <target>Apăsați pe un punct de pe margine pentru a stabili raza.</target>
       </segment>
     </unit>
     <unit id="area.hint.polygon">
@@ -541,7 +541,7 @@
       </notes>
       <segment>
         <source>Click each corner; click the first corner, double-click or press Enter to finish (3 corners at least). Backspace removes the last.</source>
-        <target>Faceți clic pe fiecare colț; faceți clic pe primul colț, dublu clic sau apăsați Enter pentru a termina (cel puțin 3 colțuri). Backspace elimină ultimul colț.</target>
+        <target>Apăsați pe fiecare colț (cel puțin 3). Pentru a termina, apăsați pe primul colț, apăsați de două ori sau folosiți tasta Enter. Backspace elimină ultimul colț.</target>
       </segment>
     </unit>
     <unit id="area.hint.measure">
@@ -550,7 +550,7 @@
       </notes>
       <segment>
         <source>Click each point; double-click or press Enter to finish.</source>
-        <target>Faceți clic pe fiecare punct; dublu clic sau Enter pentru a termina.</target>
+        <target>Apăsați pe fiecare punct. Pentru a termina, apăsați de două ori sau folosiți tasta Enter.</target>
       </segment>
     </unit>
     <unit id="area.tools.circleDrawn">
@@ -568,7 +568,7 @@
       </notes>
       <segment>
         <source>Polygon, <ph id="0" equiv="corners" disp="formatNumber(shape.ring.length)"/> corners · <ph id="1" equiv="area" disp="size"/></source>
-        <target>Poligon, <ph id="0" equiv="corners"/> colțuri · <ph id="1" equiv="area"/></target>
+        <target>Poligon, colțuri: <ph id="0" equiv="corners"/> · <ph id="1" equiv="area"/></target>
       </segment>
     </unit>
     <unit id="area.said.drawn">

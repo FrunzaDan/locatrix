@@ -39,6 +39,7 @@ import {
   saveRecentIndicators,
   searchIndicators,
 } from '../indicator-search';
+import { KnowledgeService } from '../../knowledge/knowledge.service';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 import { categoryIcon } from '../data-icons';
@@ -72,14 +73,14 @@ function matchCount(n: number): string {
 
 /**
  * Indicator picker: a searchable combobox (Material autocomplete on a text field) over the groups a page passes.
- * Typing filters by indicator name, dataset, category (and its parent), unit and tags, folded for diacritics, ranked
+ * Typing filters by indicator name, dataset, category (and its parent), unit, tags and concept (ADR-0100), folded for diacritics, ranked
  * name first (`shared/indicators/indicator-search.ts`), the matched words marked. The field shows the chosen indicator; Escape
  * or leaving the field without choosing puts it back. When the field is focused and nothing is typed, the indicators
  * chosen last (`localStorage` `lx-recent-indicators`, keys only) come first, if the page still offers them.
  *
  * The page decides what is offered (traits rules, forbidden pairs): only the `groups` input is listed. Exception to
- * "shared components inject no services" (like `lx-indicator-description`): it reads `CatalogStore`, only to find an
- * indicator by its dataset, category, unit and tags, so the pages' inputs stay as they were.
+ * "shared components inject no services" (like `lx-indicator-description`): it reads `CatalogStore` and
+ * `KnowledgeService`, only to find an indicator by its dataset, category, unit, tags and concept, so the pages' inputs stay as they were.
  */
 @Component({
   selector: 'lx-indicator-select',
@@ -92,6 +93,7 @@ function matchCount(n: number): string {
 export class IndicatorSelectComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly injector = inject(Injector);
+  private readonly knowledge = inject(KnowledgeService);
 
   readonly groups = input.required<readonly SelectGroup[]>();
   readonly value = input<string | null>(null);
@@ -225,6 +227,8 @@ export class IndicatorSelectComponent {
   }
 
   protected onFocus(field: HTMLInputElement): void {
+    // What each indicator measures is searched too (ADR-0100), once the small file is read.
+    this.knowledge.load();
     // The whole text is selected, so typing replaces the chosen name; a click keeps the caret where it lands after.
     requestAnimationFrame(() => {
       if (document.activeElement === field && this.query() === null) {
@@ -417,12 +421,17 @@ export class IndicatorSelectComponent {
     const category = option.dataset.category;
     const parent = this.parents().get(category);
     const unit = option.indicator.unit;
+    const concept = this.knowledge.concept(option.ref);
     return {
       dataset: option.dataset.title,
       categories: [category, ...(parent ? [parent] : [])].map((id) =>
         this.catalog.categoryName(id),
       ),
-      others: [...new Set([unit, unitLabel(unit)])].concat(option.dataset.tags),
+      others: [
+        ...new Set([unit, unitLabel(unit)]),
+        ...option.dataset.tags,
+        ...(concept ? [this.knowledge.text(concept.name)] : []),
+      ],
     };
   }
 

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: themes (ADR-0100)",
+  "description": "A country's Countries/<CC>/Content/themes.json: questions about a place, each answered by a chain of concepts (concepts.json) in reading order. The place page takes, for each step, the concept's first leading indicator that has a value for the place. A theme names concepts, never datasets, so a new source of a concept joins its themes without an edit here. Texts ask, they never state a result. Read strictly by ContentFiles; a theme or step with a problem (an unknown concept, a missing text) is left out and reported as an error (knowledge.invalid). KnowledgeStepTests keeps this schema and the records in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "themes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "themes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/theme"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "icon",
+        "title",
+        "question",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "Stable kebab-case id, the page's address names it (topic=<id>)."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A Material Symbols name the web app knows (its icon tables)."
+        },
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "Two to four words."
+        },
+        "question": {
+          "$ref": "#/$defs/text",
+          "description": "The question the chain answers about a place."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "description": "In reading order: what comes first in life or explains the next step."
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept",
+        "ask"
+      ],
+      "properties": {
+        "concept": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The id of a concept in concepts.json."
+        },
+        "ask": {
+          "$ref": "#/$defs/text",
+          "description": "The step's own short question; it must fit every form the concept's leading indicators have (a rate or a total)."
+        }
+      }
+    }
+  }
+}

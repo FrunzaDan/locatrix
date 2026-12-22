@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source> Points nearby are not listed: this feature&apos;s position is not available (it is drawn from map tiles). </source>
-        <target> Punctele din apropiere nu sunt listate: poziția acestui element nu este disponibilă (este desenat din plăcile hărții). </target>
+        <target> Punctele din apropiere nu pot fi listate: poziția acestui element nu este disponibilă (el este doar desenat pe hartă). </target>
       </segment>
     </unit>
   </file>

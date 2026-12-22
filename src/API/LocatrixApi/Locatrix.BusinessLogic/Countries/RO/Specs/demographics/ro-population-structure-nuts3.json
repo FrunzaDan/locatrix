@@ -7,8 +7,8 @@
     "ro": "Structura populației, regiuni și județe"
   },
   "description": {
-    "en": "Population structure indicators on 1 January by development region (NUTS 2) and county (NUTS 3): median age, dependency ratios, women per 100 men and the share of each age group, from Eurostat.",
-    "ro": "Indicatori ai structurii populației la 1 ianuarie pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): vârsta mediană, rapoarte de dependență, femei la 100 de bărbați și ponderea fiecărei grupe de vârstă, din Eurostat."
+    "en": "Population structure indicators on 1 January by development region (NUTS 2) and county (NUTS 3): median age, dependency ratios (children and older people per 100 people of working age), women per 100 men and the share of each age group, from Eurostat.",
+    "ro": "Cum arată populația la 1 ianuarie, pe regiuni de dezvoltare (NUTS 2) și județe (NUTS 3): vârsta mediană, rapoartele de dependență (câți copii și vârstnici sunt la 100 de adulți în vârstă de muncă), numărul de femei la 100 de bărbați și ponderea fiecărei grupe de vârstă, din datele Eurostat."
   },
   "category": "demographics",
   "tags": [
@@ -39,7 +39,7 @@
       },
       "description": {
         "en": "Population aged 0 to 14 and 65 or over per 100 people aged 15 to 64.",
-        "ro": "Populația de 0–14 ani și de 65 de ani și peste la 100 de persoane de 15–64 de ani."
+        "ro": "Câte persoane de 0–14 ani sau de 65 de ani și peste sunt la 100 de persoane de 15–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -57,7 +57,7 @@
       },
       "description": {
         "en": "Population aged 65 or over per 100 people aged 15 to 64.",
-        "ro": "Populația de 65 de ani și peste la 100 de persoane de 15–64 de ani."
+        "ro": "Câte persoane de 65 de ani și peste sunt la 100 de persoane de 15–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -75,7 +75,7 @@
       },
       "description": {
         "en": "Population aged 0 to 14 per 100 people aged 15 to 64.",
-        "ro": "Populația de 0–14 ani la 100 de persoane de 15–64 de ani."
+        "ro": "Câte persoane de 0–14 ani sunt la 100 de persoane de 15–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -93,7 +93,7 @@
       },
       "description": {
         "en": "Population aged 0 to 19 and 60 or over per 100 people aged 20 to 59.",
-        "ro": "Populația de 0–19 ani și de 60 de ani și peste la 100 de persoane de 20–59 de ani."
+        "ro": "Câte persoane de 0–19 ani sau de 60 de ani și peste sunt la 100 de persoane de 20–59 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -111,7 +111,7 @@
       },
       "description": {
         "en": "Population aged 60 or over per 100 people aged 20 to 59.",
-        "ro": "Populația de 60 de ani și peste la 100 de persoane de 20–59 de ani."
+        "ro": "Câte persoane de 60 de ani și peste sunt la 100 de persoane de 20–59 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -129,7 +129,7 @@
       },
       "description": {
         "en": "Population aged 0 to 19 per 100 people aged 20 to 59.",
-        "ro": "Populația de 0–19 ani la 100 de persoane de 20–59 de ani."
+        "ro": "Câte persoane de 0–19 ani sunt la 100 de persoane de 20–59 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -147,7 +147,7 @@
       },
       "description": {
         "en": "Population aged 0 to 19 and 65 or over per 100 people aged 20 to 64.",
-        "ro": "Populația de 0–19 ani și de 65 de ani și peste la 100 de persoane de 20–64 de ani."
+        "ro": "Câte persoane de 0–19 ani sau de 65 de ani și peste sunt la 100 de persoane de 20–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -165,7 +165,7 @@
       },
       "description": {
         "en": "Population aged 65 or over per 100 people aged 20 to 64.",
-        "ro": "Populația de 65 de ani și peste la 100 de persoane de 20–64 de ani."
+        "ro": "Câte persoane de 65 de ani și peste sunt la 100 de persoane de 20–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -183,7 +183,7 @@
       },
       "description": {
         "en": "Population aged 0 to 19 per 100 people aged 20 to 64.",
-        "ro": "Populația de 0–19 ani la 100 de persoane de 20–64 de ani."
+        "ro": "Câte persoane de 0–19 ani sunt la 100 de persoane de 20–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -201,7 +201,7 @@
       },
       "description": {
         "en": "Population aged 0 to 24 and 65 or over per 100 people aged 25 to 64.",
-        "ro": "Populația de 0–24 de ani și de 65 de ani și peste la 100 de persoane de 25–64 de ani."
+        "ro": "Câte persoane de 0–24 de ani sau de 65 de ani și peste sunt la 100 de persoane de 25–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -219,7 +219,7 @@
       },
       "description": {
         "en": "Population aged 65 or over per 100 people aged 25 to 64.",
-        "ro": "Populația de 65 de ani și peste la 100 de persoane de 25–64 de ani."
+        "ro": "Câte persoane de 65 de ani și peste sunt la 100 de persoane de 25–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -237,7 +237,7 @@
       },
       "description": {
         "en": "Population aged 0 to 24 per 100 people aged 25 to 64.",
-        "ro": "Populația de 0–24 de ani la 100 de persoane de 25–64 de ani."
+        "ro": "Câte persoane de 0–24 de ani sunt la 100 de persoane de 25–64 de ani."
       },
       "unit": "%",
       "aggregation": "none",
@@ -254,8 +254,8 @@
         "ro": "Vârsta mediană"
       },
       "description": {
-        "en": "Median age of the population on 1 January.",
-        "ro": "Vârsta mediană a populației la 1 ianuarie."
+        "en": "Median age of the population on 1 January: half of the people are younger, half older.",
+        "ro": "Vârsta mediană a populației la 1 ianuarie: jumătate dintre locuitori sunt mai tineri, jumătate mai în vârstă."
       },
       "unit": {
         "en": "years",
@@ -275,8 +275,8 @@
         "ro": "Vârsta mediană, bărbați"
       },
       "description": {
-        "en": "Median age, men of the population on 1 January.",
-        "ro": "Vârsta mediană, bărbați a populației la 1 ianuarie."
+        "en": "Median age of the men on 1 January: half of them are younger, half older.",
+        "ro": "Vârsta mediană a bărbaților la 1 ianuarie: jumătate dintre ei sunt mai tineri, jumătate mai în vârstă."
       },
       "unit": {
         "en": "years",
@@ -296,8 +296,8 @@
         "ro": "Vârsta mediană, femei"
       },
       "description": {
-        "en": "Median age, women of the population on 1 January.",
-        "ro": "Vârsta mediană, femei a populației la 1 ianuarie."
+        "en": "Median age of the women on 1 January: half of them are younger, half older.",
+        "ro": "Vârsta mediană a femeilor la 1 ianuarie: jumătate dintre ele sunt mai tinere, jumătate mai în vârstă."
       },
       "unit": {
         "en": "years",
@@ -318,7 +318,7 @@
       },
       "description": {
         "en": "Women per 100 men in the population on 1 January.",
-        "ro": "Femei la 100 de bărbați în populația la 1 ianuarie."
+        "ro": "Câte femei sunt la 100 de bărbați la 1 ianuarie."
       },
       "unit": {
         "en": "women per 100 men",
@@ -339,7 +339,7 @@
       },
       "description": {
         "en": "People aged 0–4 as a share of the population on 1 January.",
-        "ro": "Persoanele de 0–4 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 0–4 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -357,7 +357,7 @@
       },
       "description": {
         "en": "People aged 5–9 as a share of the population on 1 January.",
-        "ro": "Persoanele de 5–9 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 5–9 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -375,7 +375,7 @@
       },
       "description": {
         "en": "People aged 10–14 as a share of the population on 1 January.",
-        "ro": "Persoanele de 10–14 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 10–14 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -393,7 +393,7 @@
       },
       "description": {
         "en": "People aged 15–19 as a share of the population on 1 January.",
-        "ro": "Persoanele de 15–19 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 15–19 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -411,7 +411,7 @@
       },
       "description": {
         "en": "People aged 20–24 as a share of the population on 1 January.",
-        "ro": "Persoanele de 20–24 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 20–24 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -429,7 +429,7 @@
       },
       "description": {
         "en": "People aged 25–29 as a share of the population on 1 January.",
-        "ro": "Persoanele de 25–29 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 25–29 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -447,7 +447,7 @@
       },
       "description": {
         "en": "People aged 30–34 as a share of the population on 1 January.",
-        "ro": "Persoanele de 30–34 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 30–34 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -465,7 +465,7 @@
       },
       "description": {
         "en": "People aged 35–39 as a share of the population on 1 January.",
-        "ro": "Persoanele de 35–39 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 35–39 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -483,7 +483,7 @@
       },
       "description": {
         "en": "People aged 40–44 as a share of the population on 1 January.",
-        "ro": "Persoanele de 40–44 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 40–44 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -501,7 +501,7 @@
       },
       "description": {
         "en": "People aged 45–49 as a share of the population on 1 January.",
-        "ro": "Persoanele de 45–49 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 45–49 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -519,7 +519,7 @@
       },
       "description": {
         "en": "People aged 50–54 as a share of the population on 1 January.",
-        "ro": "Persoanele de 50–54 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 50–54 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -537,7 +537,7 @@
       },
       "description": {
         "en": "People aged 55–59 as a share of the population on 1 January.",
-        "ro": "Persoanele de 55–59 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 55–59 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -555,7 +555,7 @@
       },
       "description": {
         "en": "People aged 60–64 as a share of the population on 1 January.",
-        "ro": "Persoanele de 60–64 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 60–64 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -573,7 +573,7 @@
       },
       "description": {
         "en": "People aged 65–69 as a share of the population on 1 January.",
-        "ro": "Persoanele de 65–69 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 65–69 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -591,7 +591,7 @@
       },
       "description": {
         "en": "People aged 70–74 as a share of the population on 1 January.",
-        "ro": "Persoanele de 70–74 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 70–74 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -609,7 +609,7 @@
       },
       "description": {
         "en": "People aged 75–79 as a share of the population on 1 January.",
-        "ro": "Persoanele de 75–79 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 75–79 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -627,7 +627,7 @@
       },
       "description": {
         "en": "People aged 80–84 as a share of the population on 1 January.",
-        "ro": "Persoanele de 80–84 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 80–84 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -645,7 +645,7 @@
       },
       "description": {
         "en": "People aged 0–14 as a share of the population on 1 January.",
-        "ro": "Persoanele de 0–14 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 0–14 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -663,7 +663,7 @@
       },
       "description": {
         "en": "People aged 0–18 as a share of the population on 1 January.",
-        "ro": "Persoanele de 0–18 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 0–18 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -681,7 +681,7 @@
       },
       "description": {
         "en": "People aged 0–19 as a share of the population on 1 January.",
-        "ro": "Persoanele de 0–19 ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 0–19 ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -699,7 +699,7 @@
       },
       "description": {
         "en": "People aged 15–24 as a share of the population on 1 January.",
-        "ro": "Persoanele de 15–24 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 15–24 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -717,7 +717,7 @@
       },
       "description": {
         "en": "People aged 15–29 as a share of the population on 1 January.",
-        "ro": "Persoanele de 15–29 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 15–29 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -735,7 +735,7 @@
       },
       "description": {
         "en": "People aged 15–74 as a share of the population on 1 January.",
-        "ro": "Persoanele de 15–74 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 15–74 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -753,7 +753,7 @@
       },
       "description": {
         "en": "People aged 20–39 as a share of the population on 1 January.",
-        "ro": "Persoanele de 20–39 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 20–39 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -771,7 +771,7 @@
       },
       "description": {
         "en": "People aged 20–64 as a share of the population on 1 January.",
-        "ro": "Persoanele de 20–64 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 20–64 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -789,7 +789,7 @@
       },
       "description": {
         "en": "People aged 25–44 as a share of the population on 1 January.",
-        "ro": "Persoanele de 25–44 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 25–44 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -807,7 +807,7 @@
       },
       "description": {
         "en": "People aged 25–49 as a share of the population on 1 January.",
-        "ro": "Persoanele de 25–49 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 25–49 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -825,7 +825,7 @@
       },
       "description": {
         "en": "People aged 40–59 as a share of the population on 1 January.",
-        "ro": "Persoanele de 40–59 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 40–59 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -843,7 +843,7 @@
       },
       "description": {
         "en": "People aged 45–64 as a share of the population on 1 January.",
-        "ro": "Persoanele de 45–64 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 45–64 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -861,7 +861,7 @@
       },
       "description": {
         "en": "People aged 50–64 as a share of the population on 1 January.",
-        "ro": "Persoanele de 50–64 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 50–64 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -879,7 +879,7 @@
       },
       "description": {
         "en": "People aged 60–79 as a share of the population on 1 January.",
-        "ro": "Persoanele de 60–79 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 60–79 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -897,7 +897,7 @@
       },
       "description": {
         "en": "People aged 65–79 as a share of the population on 1 January.",
-        "ro": "Persoanele de 65–79 de ani ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 65–79 de ani la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -915,7 +915,7 @@
       },
       "description": {
         "en": "People aged 60 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 60 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 60 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -933,7 +933,7 @@
       },
       "description": {
         "en": "People aged 65 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 65 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 65 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -951,7 +951,7 @@
       },
       "description": {
         "en": "People aged 75 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 75 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 75 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -969,7 +969,7 @@
       },
       "description": {
         "en": "People aged 80 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 80 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 80 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -987,7 +987,7 @@
       },
       "description": {
         "en": "People aged 85 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 85 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 85 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",
@@ -1005,7 +1005,7 @@
       },
       "description": {
         "en": "People aged 100 and over as a share of the population on 1 January.",
-        "ro": "Persoanele de 100 de ani și peste ca pondere în populația la 1 ianuarie."
+        "ro": "Cât la sută din populație avea 100 de ani și peste la 1 ianuarie."
       },
       "unit": "%",
       "aggregation": "none",

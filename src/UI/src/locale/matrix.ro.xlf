@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>level of places</source>
-        <target>nivel de localități</target>
+        <target>nivel al locurilor</target>
       </segment>
     </unit>
     <unit id="matrix.model.indicatorNoun">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>indicator of these categories</source>
-        <target>indicator al acestor categorii</target>
+        <target>indicator din aceste categorii</target>
       </segment>
     </unit>
     <unit id="matrix.model.yearNoun">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source> Matrix of correlations </source>
-        <target>Matricea corelațiilor</target>
+        <target>Tabelul corelațiilor</target>
       </segment>
     </unit>
     <unit id="matrix.panel.intro">
@@ -52,8 +52,8 @@
         <note category="description">Under the matrix heading; what to do here</note>
       </notes>
       <segment>
-        <source> Pick categories, a level and a year: every pair of up to 12 indicators across the places, as Spearman&apos;s ρ with n. Open a cell for the chart of that pair. </source>
-        <target>Alegeți categorii, un nivel și un an: fiecare pereche de cel mult 12 indicatori, pe locuri, ca ρ Spearman cu n. Deschideți o celulă pentru graficul perechii.</target>
+        <source> Pick categories, a level and a year. For every pair of up to 12 indicators, the table shows how alike the order of the places is on the two: Spearman's ρ, from −1 to 1, with the number of places (n). Open a cell for the chart of that pair. </source>
+        <target>Alegeți categorii, un nivel și un an. Tabelul arată, pentru fiecare pereche dintre cel mult 12 indicatori, cât de mult seamănă ordinea locurilor la unul cu ordinea lor la celălalt: ρ Spearman, de la −1 la 1, și numărul de locuri (n). Apăsați pe o celulă pentru graficul perechii.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.indicatorLegend">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>Latest of each indicator</source>
-        <target>Cea mai recentă a fiecărui indicator</target>
+        <target>Cel mai recent pentru fiecare</target>
       </segment>
     </unit>
     <unit id="matrix.panel.loadError">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>Observations could not be loaded.</source>
-        <target>Observațiile nu au putut fi încărcate.</target>
+        <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.tooFew">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="matrix.panel.counts">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ indicators().length }}"/> indicators across <ph id="1" equiv="INTERPOLATION_1" disp="{{ placeCount() }}"/> places</source>
-        <target><ph id="0" equiv="INTERPOLATION"/> indicatori pe <ph id="1" equiv="INTERPOLATION_1"/> locuri</target>
+        <target>Indicatori: <ph id="0" equiv="INTERPOLATION"/> · locuri: <ph id="1" equiv="INTERPOLATION_1"/></target>
       </segment>
     </unit>
     <unit id="matrix.panel.caption">
@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source> Spearman&apos;s ρ and number of places for every pair of the chosen indicators; each row and column is numbered as in the table of indicators </source>
-        <target>ρ Spearman și numărul de locuri pentru fiecare pereche dintre indicatorii aleși; fiecare rând și coloană are numărul din tabelul indicatorilor</target>
+        <target>ρ Spearman și numărul de locuri pentru fiecare pereche dintre indicatorii aleși; rândurile și coloanele au numerele din tabelul indicatorilor</target>
       </segment>
     </unit>
     <unit id="matrix.panel.keyAria">
@@ -178,8 +178,8 @@
         <note category="description">Words of the colour key of the matrix</note>
       </notes>
       <segment>
-        <source> Green: the ranks rise together (ρ above 0). Yellow: one rises as the other falls (ρ below 0). The darker, the larger |ρ|; under 0.2 a cell has no colour. Colour never says better or worse. </source>
-        <target>Verde: rangurile cresc împreună (ρ peste 0). Galben: unul crește când celălalt scade (ρ sub 0). Cu cât mai închis, cu atât |ρ| e mai mare; sub 0,2 celula nu are culoare. Culoarea nu spune niciodată mai bine sau mai rău.</target>
+        <source> Green: places high on one tend to be high on the other (ρ above 0). Yellow: places high on one tend to be low on the other (ρ below 0). The darker, the stronger the link (larger |ρ|); under 0.2 a cell has no colour. Colour never says better or worse. </source>
+        <target>Verde: locurile cu valori mari la un indicator tind să aibă valori mari și la celălalt (ρ peste 0). Galben: când unul crește, celălalt tinde să scadă (ρ sub 0). Cu cât culoarea e mai închisă, cu atât legătura e mai puternică (|ρ| mai mare); sub 0,2 celula nu are culoare. Culoarea nu spune ce e mai bine sau mai rău.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.foundKey">
@@ -187,8 +187,8 @@
         <note category="description">Key of the mark on matrix cells the build also found</note>
       </notes>
       <segment>
-        <source>Marked cells are also in the links found by the build (period of the build&apos;s own scan).</source>
-        <target>Celulele marcate se află și printre legăturile găsite de construcție (perioada propriei ei analize).</target>
+        <source>Marked cells are also in “Links found”, the list computed when the data were updated, for the periods chosen then.</source>
+        <target>Celulele marcate apar și în lista „Legături găsite”, calculată la actualizarea datelor pentru perioadele alese atunci.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.indicatorsHeading">
@@ -206,7 +206,7 @@
       </notes>
       <segment>
         <source> The indicators of the matrix with the period and the number of places of each </source>
-        <target>Indicatorii matricei, cu perioada și numărul de locuri ale fiecăruia</target>
+        <target>Indicatorii din tabelul corelațiilor, cu perioada și numărul de locuri ale fiecăruia</target>
       </segment>
     </unit>
     <unit id="matrix.panel.colIndicator">
@@ -251,7 +251,7 @@
       </notes>
       <segment>
         <source>Each cell is Spearman&apos;s ρ: the places are ranked on each indicator and the ranks compared, so it follows any steady rise or fall. It is computed in the browser from the published values; n is the places that have both.</source>
-        <target>Fiecare celulă este ρ Spearman: locurile sunt ordonate după fiecare indicator și se compară rangurile, deci urmărește orice creștere sau scădere constantă. Se calculează în browser din valorile publicate; n este numărul de locuri care le au pe amândouă.</target>
+        <target>Fiecare celulă este ρ Spearman: locurile sunt puse în ordine după fiecare indicator și se compară cele două ordini, deci contează orice creștere sau scădere constantă, nu doar cea în linie dreaptă. Se calculează în browser din valorile publicate; n este numărul de locuri care au ambele valori.</target>
       </segment>
     </unit>
     <unit id="matrix.notes.ecological">
@@ -260,7 +260,7 @@
       </notes>
       <segment>
         <source>Cells describe places, not the people in them: a link across places says nothing about individuals (the ecological fallacy), and no cell says one indicator causes another.</source>
-        <target>Celulele descriu locuri, nu oamenii din ele: o legătură între locuri nu spune nimic despre indivizi (eroarea ecologică), iar nicio celulă nu spune că un indicator îl provoacă pe altul.</target>
+        <target>Celulele descriu locuri, nu oamenii din ele: o legătură între locuri nu spune nimic despre persoane (altfel am face o „eroare ecologică”), iar nicio celulă nu spune că un indicator îl cauzează pe altul.</target>
       </segment>
     </unit>
     <unit id="matrix.notes.limits">
@@ -269,7 +269,7 @@
       </notes>
       <segment>
         <source>Each indicator is shown at the period named in the table of indicators; at most <ph id="0" equiv="max" disp="max"/> indicators are compared at once, and a pair needs <ph id="1" equiv="min" disp="min"/> places with both values.</source>
-        <target>Fiecare indicator apare la perioada din tabelul indicatorilor; se compară cel mult <ph id="0" equiv="max"/> indicatori deodată, iar o pereche are nevoie de <ph id="1" equiv="min"/> locuri cu ambele valori.</target>
+        <target>Fiecare indicator apare la perioada din tabelul indicatorilor. Se compară cel mult <ph id="0" equiv="max"/> indicatori deodată, iar o pereche are nevoie de cel puțin <ph id="1" equiv="min"/> locuri cu ambele valori.</target>
       </segment>
     </unit>
     <unit id="matrix.notes.forbidden">
@@ -278,7 +278,7 @@
       </notes>
       <segment>
         <source>Cells marked × are left empty: justice indicators are never set against civic or identity ones, in either order.</source>
-        <target>Celulele marcate × sunt lăsate goale: indicatorii de justiție nu sunt niciodată puși față în față cu cei civici sau de identitate, în niciuna dintre ordini.</target>
+        <target>Celulele marcate × sunt lăsate goale: indicatorii din justiție nu sunt puși niciodată față în față cu cei civici sau de identitate, în nicio ordine.</target>
       </segment>
     </unit>
     <unit id="matrix.cell.forbidden">
@@ -287,7 +287,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: never combined (a justice indicator with a civic or identity one)</source>
-        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: nu se combină niciodată (un indicator de justiție cu unul civic sau de identitate)</target>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: nu se compară niciodată (un indicator din justiție cu unul civic sau de identitate)</target>
       </segment>
     </unit>
     <unit id="matrix.cell.few">
@@ -304,8 +304,8 @@
         <note category="description">Cell of the correlation matrix without a value; one indicator has one value only</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: no variation in one of them (<ph id="2" equiv="n" disp="n"/> places)</source>
-        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: unul dintre ei nu variază (<ph id="2" equiv="n"/> locuri)</target>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: one of them has the same value everywhere (<ph id="2" equiv="n" disp="n"/> places)</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: unul dintre ei are aceeași valoare peste tot (locuri: <ph id="2" equiv="n"/>)</target>
       </segment>
     </unit>
     <unit id="matrix.cell.rhoFound">
@@ -313,8 +313,8 @@
         <note category="description">Cell of the correlation matrix; found by the build too</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: ρ <ph id="2" equiv="rho" disp="rho"/>, <ph id="3" equiv="n" disp="n"/> places, found by the build. Opens the chart</source>
-        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, <ph id="3" equiv="n"/> locuri, găsită și de construcție. Deschide graficul</target>
+        <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: ρ <ph id="2" equiv="rho" disp="rho"/>, <ph id="3" equiv="n" disp="n"/> places, also in “Links found”. Opens the chart</source>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, locuri: <ph id="3" equiv="n"/>, apare și în „Legături găsite”. Deschide graficul</target>
       </segment>
     </unit>
     <unit id="matrix.cell.rho">
@@ -323,7 +323,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="x" disp="x"/> and <ph id="1" equiv="y" disp="y"/>: ρ <ph id="2" equiv="rho" disp="rho"/>, <ph id="3" equiv="n" disp="n"/> places. Opens the chart</source>
-        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, <ph id="3" equiv="n"/> locuri. Deschide graficul</target>
+        <target><ph id="0" equiv="x"/> și <ph id="1" equiv="y"/>: ρ <ph id="2" equiv="rho"/>, locuri: <ph id="3" equiv="n"/>. Deschide graficul</target>
       </segment>
     </unit>
     <unit id="matrix.switch.aria">
@@ -333,7 +333,7 @@
       </notes>
       <segment>
         <source>Correlation view</source>
-        <target>Vizualizarea corelației</target>
+        <target>Felul în care vedeți corelațiile</target>
       </segment>
     </unit>
     <unit id="matrix.switch.pair">
@@ -351,7 +351,7 @@
       </notes>
       <segment>
         <source>Matrix of many</source>
-        <target>Matrice cu mai mulți</target>
+        <target>Tabel cu mai mulți</target>
       </segment>
     </unit>
     <unit id="matrix.groups.imageTitle">
@@ -360,7 +360,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="label"/>, by <ph id="1" equiv="grouping" disp="grouping"/>, <ph id="2" equiv="level" disp="noun"/> places</source>
-        <target><ph id="0" equiv="indicator"/>, după <ph id="1" equiv="grouping"/>, locuri de tip <ph id="2" equiv="level"/></target>
+        <target><ph id="0" equiv="indicator"/>, pe grupuri: <ph id="1" equiv="grouping"/>, la nivel de <ph id="2" equiv="level"/></target>
       </segment>
     </unit>
   </file>

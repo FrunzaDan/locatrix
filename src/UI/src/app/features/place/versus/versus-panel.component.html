@@ -119,7 +119,12 @@
       />
     } @else if (categories().length > 0 || fingerprints().length > 0) {
       @if (fingerprints().length > 0) {
-        <lx-versus-fingerprint [rows]="fingerprints()" [nameA]="headA().label" [nameB]="b.label" />
+        <lx-versus-fingerprint
+          [rows]="fingerprints()"
+          [nameA]="headA().label"
+          [nameB]="b.label"
+          [places]="levelNoun()"
+        />
       }
       <h3 class="values-head">
         <lx-icon class="lx-head-icon" name="numbers" /><ng-container

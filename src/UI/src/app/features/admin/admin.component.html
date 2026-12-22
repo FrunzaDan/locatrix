@@ -2,9 +2,9 @@
   [icon]="headerIcon"
   eyebrow="Data operations"
   i18n-eyebrow="Small heading above the title of the data operations page@@datasets.admin.eyebrow"
-  title="Pipeline and sources"
+  title="Data update and sources"
   i18n-title="Title of the data operations page@@datasets.admin.title"
-  subtitle="Result of the last data pipeline build and the licence of every source. Read-only: imports run from the command line in Milestone 1."
+  subtitle="The result of the last data update and the licence of every source. This page only shows results; updates run outside the site."
   i18n-subtitle="Subtitle of the data operations page@@datasets.admin.subtitle"
 />
 
@@ -13,7 +13,7 @@
     <h2>
       <lx-icon class="lx-head-icon" name="science" /><ng-container
         i18n="Heading of the pipeline build report@@datasets.admin.lastBuild"
-        >Last build</ng-container
+        >Last update</ng-container
       >
     </h2>
     @if (reportValue(); as r) {
@@ -29,7 +29,7 @@
   @if (report.error()) {
     <lx-view-state
       kind="error"
-      message="build-report.json could not be loaded. Run the pipeline to generate it."
+      message="The update report (build-report.json) could not be loaded. Run the data update to create it."
       i18n-message="
         Error when the build report file is missing; keep the file name@@datasets.admin.reportError"
     />
@@ -37,7 +37,7 @@
     <lx-view-state
       kind="loading"
       skeleton="table"
-      message="Loading build report…"
+      message="Loading the update report…"
       i18n-message="Shown while the build report loads@@datasets.admin.reportLoading"
     />
   } @else {

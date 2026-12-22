@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Similar size, population <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> (<ph id="2" equiv="period" disp="period"/>)</source>
-        <target>Dimensiune similară, populație <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (<ph id="2" equiv="period"/>)</target>
+        <target>Mărime apropiată: populație <ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> (<ph id="2" equiv="period"/>)</target>
       </segment>
     </unit>
   </file>

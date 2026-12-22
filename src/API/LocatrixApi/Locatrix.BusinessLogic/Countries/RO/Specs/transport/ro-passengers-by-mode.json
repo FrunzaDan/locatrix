@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Passengers carried between towns and abroad by rail, bus and coach, inland waterway, air and sea, and the distance they travelled (passenger-km), for the country, from 1990. INS. City transport and private cars are not included.",
-    "ro": "Pasagerii transportați interurban și internațional pe calea ferată, cu autobuze și microbuze, pe căi navigabile interioare, pe calea aerului și pe mare și distanța parcursă (pasageri-km), pe țară, din 1990. INS. Transportul urban și autoturismele nu sunt incluse."
+    "ro": "Câți pasageri călătoresc între localități și în străinătate cu trenul, cu autobuzul sau microbuzul, pe căi navigabile interioare, cu avionul și pe mare, și ce distanță parcurg (pasageri-km), pe țară, din 1990. INS. Transportul urban și autoturismele nu sunt incluse."
   },
   "category": "transport",
   "tags": [
@@ -31,7 +31,7 @@
       },
       "description": {
         "en": "Passengers who left from stations of the national railway network, whatever their destination, and those who entered through border stations.",
-        "ro": "Pasagerii plecați din stațiile rețelei naționale de cale ferată, indiferent de destinație, și cei intrați prin stațiile de frontieră."
+        "ro": "Pasagerii plecați din stațiile rețelei naționale de cale ferată, oriunde ar merge, și cei intrați prin stațiile de frontieră."
       },
       "unit": {
         "en": "thousand passengers",
@@ -45,7 +45,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         }
       ]
@@ -62,7 +62,7 @@
       },
       "description": {
         "en": "Passengers carried by buses, coaches and minibuses between towns and abroad; no city transport, no private cars.",
-        "ro": "Pasagerii transportați interurban și internațional cu autobuze și microbuze; fără transport urban și fără autoturisme."
+        "ro": "Pasagerii transportați între localități și în străinătate cu autobuze și microbuze, fără transportul urban și fără autoturisme."
       },
       "unit": {
         "en": "thousand passengers",
@@ -76,7 +76,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         },
         {
@@ -84,7 +84,7 @@
           "code": "road_method_changed",
           "label": {
             "en": "break in series: from 2008 INS surveys the licensed vehicles with more than nine seats",
-            "ro": "serie întreruptă: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
+            "ro": "metoda s-a schimbat: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
           }
         }
       ]
@@ -136,7 +136,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         },
         {
@@ -144,7 +144,7 @@
           "code": "all_vessels_counted",
           "label": {
             "en": "break in series: from 2024 all vessels count, ferries included",
-            "ro": "serie întreruptă: din 2024 se numără toate navele, inclusiv bacurile"
+            "ro": "metoda s-a schimbat: din 2024 se numără toate navele, inclusiv bacurile"
           }
         }
       ]
@@ -161,7 +161,7 @@
       },
       "description": {
         "en": "Cruise passengers on excursion, arrivals, in the years INS gives them.",
-        "ro": "Pasagerii de croazieră în excursie, intrări, în anii pentru care îi dă INS."
+        "ro": "Pasagerii de croazieră aflați în excursie (intrările), în anii pentru care INS dă cifre."
       },
       "unit": {
         "en": "thousand passengers",
@@ -182,7 +182,7 @@
       },
       "description": {
         "en": "Distance travelled by rail passengers: one passenger over one km is one passenger-km.",
-        "ro": "Distanța parcursă de pasagerii căii ferate: un pasager pe un km înseamnă un pasager-km."
+        "ro": "Distanța parcursă de pasagerii trenurilor: un pasager dus pe un km înseamnă un pasager-km."
       },
       "unit": {
         "en": "million passenger-km",
@@ -196,7 +196,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         }
       ]
@@ -213,7 +213,7 @@
       },
       "description": {
         "en": "Distance travelled by bus, coach and minibus passengers between towns and abroad.",
-        "ro": "Distanța parcursă de pasagerii autobuzelor și microbuzelor în transport interurban și internațional."
+        "ro": "Distanța parcursă de pasagerii autobuzelor și microbuzelor, între localități și în străinătate."
       },
       "unit": {
         "en": "million passenger-km",
@@ -227,7 +227,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         },
         {
@@ -235,7 +235,7 @@
           "code": "road_method_changed",
           "label": {
             "en": "break in series: from 2008 INS surveys the licensed vehicles with more than nine seats",
-            "ro": "serie întreruptă: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
+            "ro": "metoda s-a schimbat: din 2008 INS cercetează vehiculele licențiate cu mai mult de nouă locuri"
           }
         }
       ]
@@ -266,7 +266,7 @@
           "code": "private_operators_added",
           "label": {
             "en": "break in series: private operators are not counted for 1990–1993",
-            "ro": "serie întreruptă: operatorii privați nu sunt numărați pentru 1990–1993"
+            "ro": "metoda s-a schimbat: pentru 1990–1993 operatorii privați nu sunt numărați"
           }
         },
         {
@@ -274,7 +274,7 @@
           "code": "all_vessels_counted",
           "label": {
             "en": "break in series: from 2024 all vessels count, ferries included",
-            "ro": "serie întreruptă: din 2024 se numără toate navele, inclusiv bacurile"
+            "ro": "metoda s-a schimbat: din 2024 se numără toate navele, inclusiv bacurile"
           }
         }
       ]
@@ -283,11 +283,11 @@
   "notes": [
     {
       "en": "From 2021 a value of 0 means fewer than 500 passengers (INS note).",
-      "ro": "Din 2021, valoarea 0 înseamnă sub 500 de pasageri (nota INS)."
+      "ro": "Din 2021, valoarea 0 înseamnă mai puțin de 500 de pasageri (nota INS)."
     },
     {
       "en": "Inland waterway passengers fall from 1,654 thousand in 1999 to 133 thousand in 2000; INS gives no reason.",
-      "ro": "Pasagerii pe căi navigabile interioare scad de la 1.654 mii în 1999 la 133 mii în 2000; INS nu dă un motiv."
+      "ro": "Pasagerii de pe căile navigabile interioare scad de la 1.654 de mii în 1999 la 133 de mii în 2000; INS nu explică de ce."
     }
   ],
   "checks": {

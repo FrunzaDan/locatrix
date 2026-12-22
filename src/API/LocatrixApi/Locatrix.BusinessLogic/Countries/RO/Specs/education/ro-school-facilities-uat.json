@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Sports fields, swimming pools and PCs and other IT equipment of schools, by level of education, from 2007, per municipality of the school, with INS's county and national totals.",
-    "ro": "Terenurile de sport, bazinele de înot și calculatoarele și alte echipamente IT ale școlilor, pe niveluri de educație, din 2007, pe localitatea școlii, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte terenuri de sport, bazine de înot, calculatoare și alte echipamente IT au școlile, pe niveluri de educație, din 2007, în localitatea școlii, cu totalurile INS pe județe și pe țară."
   },
   "category": "education",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Sports fields of schools (INS), counted where the school is.",
-        "ro": "Terenuri de sport ale școlilor (INS), numărate unde se află școala."
+        "ro": "Terenurile de sport ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "fields",
@@ -49,7 +49,7 @@
       },
       "description": {
         "en": "Sports fields of schools (INS), counted where the school is.",
-        "ro": "Terenuri de sport ale școlilor (INS), numărate unde se află școala."
+        "ro": "Terenurile de sport ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "fields",
@@ -69,7 +69,7 @@
       },
       "description": {
         "en": "Sports fields of schools (INS), counted where the school is.",
-        "ro": "Terenuri de sport ale școlilor (INS), numărate unde se află școala."
+        "ro": "Terenurile de sport ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "fields",
@@ -89,7 +89,7 @@
       },
       "description": {
         "en": "Swimming pools for pupils and students, covered or not (INS), counted where the school is.",
-        "ro": "Bazine de apă destinate elevilor și studenților pentru înot, acoperite sau neacoperite (INS), numărate unde se află școala."
+        "ro": "Bazinele de înot pentru elevi și studenți, acoperite sau neacoperite (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "pools",
@@ -109,7 +109,7 @@
       },
       "description": {
         "en": "PCs and other IT equipment of schools (INS), counted where the school is.",
-        "ro": "Calculatoare și alte echipamente IT ale școlilor (INS), numărate unde se află școala."
+        "ro": "Calculatoarele și alte echipamente IT ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "pieces",
@@ -128,7 +128,7 @@
       },
       "description": {
         "en": "PCs and other IT equipment of schools (INS), counted where the school is.",
-        "ro": "Calculatoare și alte echipamente IT ale școlilor (INS), numărate unde se află școala."
+        "ro": "Calculatoarele și alte echipamente IT ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "pieces",
@@ -147,7 +147,7 @@
       },
       "description": {
         "en": "PCs and other IT equipment of schools (INS), counted where the school is.",
-        "ro": "Calculatoare și alte echipamente IT ale școlilor (INS), numărate unde se află școala."
+        "ro": "Calculatoarele și alte echipamente IT ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "pieces",
@@ -166,7 +166,7 @@
       },
       "description": {
         "en": "PCs and other IT equipment of schools (INS), counted where the school is.",
-        "ro": "Calculatoare și alte echipamente IT ale școlilor (INS), numărate unde se află școala."
+        "ro": "Calculatoarele și alte echipamente IT ale școlilor (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "pieces",
@@ -179,11 +179,11 @@
   "notes": [
     {
       "en": "Source: INS TEMPO, matrices SCL110B, SCL111B and SCL112B. Few localities have a school swimming pool (SCL111B lists 51); the others have no value, not 0.",
-      "ro": "Sursa: INS TEMPO, matricele SCL110B, SCL111B și SCL112B. Puține localități au bazin de înot școlar (SCL111B listează 51); celelalte nu au valoare, nu 0."
+      "ro": "Sursa: INS TEMPO, matricele SCL110B, SCL111B și SCL112B. Puține UAT-uri au bazin de înot școlar (în SCL111B apar 51); pentru celelalte valoarea lipsește, nu este 0."
     },
     {
       "en": "Counted where the school is; levels not shown are in the total only.",
-      "ro": "Numărate unde se află școala; nivelurile neafișate sunt incluse doar în total."
+      "ro": "Numărate acolo unde se află școala; nivelurile neafișate sunt incluse doar în total."
     }
   ],
   "checks": {

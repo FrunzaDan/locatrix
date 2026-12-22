@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Marriages and divorces during the year per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets; INS's own rates use the population on 1 July and differ slightly.",
-    "ro": "Căsătoriile și divorțurile din cursul anului la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate; ratele proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+    "ro": "Câte căsătorii și câte divorțuri au fost într-un an la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate; ratele calculate de INS folosesc populația de la 1 iulie și diferă puțin."
   },
   "category": "demographics",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Marriages, counted where they were registered, during the year per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Căsătoriile, după locul înregistrării, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte căsătorii s-au înregistrat în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Căsătoriile sunt numărate acolo unde au fost înregistrate."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -67,7 +67,7 @@
       },
       "description": {
         "en": "Divorces, counted at the spouses' last common domicile, during the year per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Divorțurile, după ultimul domiciliu comun al soților, în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte divorțuri au fost în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Divorțurile sunt numărate la ultimul domiciliu comun al soților."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -91,8 +91,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

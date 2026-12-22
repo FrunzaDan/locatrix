@@ -14,16 +14,19 @@
         What the twins section holds; YEAR is the start year, COUNT the number of published
         indicators compared@@twins.intro"
     >
-      The places of the same level whose position in
+      The
       {{
-        startYear() // i18n(ph="year")
+        levelPlural() // i18n(ph="places")
       }}
-      was nearest to this one’s on
+      that were most like this one in
+      {{
+        startYear()  // i18n(ph="year")
+      }}, by their positions on
       {{
         basisCount() // i18n(ph="count")
       }}
-      published indicators. The distance is measured over the places’ percentile ranks: 0 is the
-      same start on every indicator. Where they went from there is below.
+      published indicators. The distance compares their positions in the rankings (percentile
+      ranks): 0 is the same start on every indicator. Below is how they have moved since.
     </p>
 
     @if (v.kind === 'missing') {

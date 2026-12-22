@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>The population needed to divide by is not available here.</source>
-        <target>Populația cu care se împarte nu este disponibilă aici.</target>
+        <target>Populația la care se împarte nu este disponibilă aici.</target>
       </segment>
     </unit>
     <unit id="perCapita.why.noPopulationYear">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>No population is published for <ph id="0" equiv="period" disp="formatPeriod(inputs.period)"/> or any earlier year.</source>
-        <target>Nu este publicată nicio populație pentru <ph id="0" equiv="period"/> sau pentru un an anterior.</target>
+        <target>Populația nu este publicată nici pentru <ph id="0" equiv="period"/>, nici pentru vreun an anterior.</target>
       </segment>
     </unit>
     <unit id="perCapita.why.noArea">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>The area needed to divide by is not available here.</source>
-        <target>Suprafața cu care se împarte nu este disponibilă aici.</target>
+        <target>Suprafața la care se împarte nu este disponibilă aici.</target>
       </segment>
     </unit>
     <unit id="perCapita.why.noAreaValue">
@@ -115,8 +115,8 @@
         <note category="description">Note of values per inhabitant; SCALE is the multiplier, SOURCE the population and its period</note>
       </notes>
       <segment>
-        <source>Computed by the app (ADR-0030): value ÷ population × <ph id="0" equiv="scale" disp="formatNumber(scale)"/>, population <ph id="1" equiv="source" disp="denominator.source"/>.</source>
-        <target>Calculat de aplicație (ADR-0030): valoare ÷ populație × <ph id="0" equiv="scale"/>, populația: <ph id="1" equiv="source"/>.</target>
+        <source>Computed by the app: value ÷ population × <ph id="0" equiv="scale" disp="formatNumber(scale)"/>, population <ph id="1" equiv="source" disp="denominator.source"/>.</source>
+        <target>Calculat de aplicație: valoare ÷ populație × <ph id="0" equiv="scale"/>, populația: <ph id="1" equiv="source"/>.</target>
       </segment>
     </unit>
     <unit id="perCapita.note.area">
@@ -124,8 +124,8 @@
         <note category="description">Note of values per km²; SOURCE the area and its period</note>
       </notes>
       <segment>
-        <source>Computed by the app (ADR-0030): value ÷ area in km², area <ph id="0" equiv="source" disp="denominator.source"/> (the latest period).</source>
-        <target>Calculat de aplicație (ADR-0030): valoare ÷ suprafața în km², suprafața: <ph id="0" equiv="source"/> (cea mai recentă perioadă).</target>
+        <source>Computed by the app: value ÷ area in km², area <ph id="0" equiv="source" disp="denominator.source"/> (the latest period).</source>
+        <target>Calculat de aplicație: valoare ÷ suprafața în km², suprafața: <ph id="0" equiv="source"/> (cea mai recentă perioadă).</target>
       </segment>
     </unit>
     <unit id="perCapita.note.earlier">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>No population for <ph id="0" equiv="v" disp="formatPeriod(period)"/>; the latest earlier one (<ph id="1" equiv="p" disp="formatPeriod(denominator.period)"/>) is used.</source>
-        <target>Nu există populație pentru <ph id="0" equiv="v"/>; se folosește cea mai recentă populație anterioară (<ph id="1" equiv="p"/>).</target>
+        <target>Pentru <ph id="0" equiv="v"/> nu există date despre populație; se folosesc cele mai recente dinainte (<ph id="1" equiv="p"/>).</target>
       </segment>
     </unit>
     <unit id="perCapita.note.placeEarlier">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Places with no value for <ph id="0" equiv="p" disp="formatPeriod(denominator.period)"/>, divided by their own latest earlier one (the oldest <ph id="1" equiv="oldest" disp="formatPeriod([...earlier].sort()[0])"/>): <ph id="2" equiv="n" disp="formatNumber(earlier.length)"/>.</source>
-        <target>Locuri fără valoare pentru <ph id="0" equiv="p"/>, împărțite la propria lor valoare anterioară cea mai recentă (cea mai veche: <ph id="1" equiv="oldest"/>): <ph id="2" equiv="n"/>.</target>
+        <target>Fără valoare pentru <ph id="0" equiv="p"/>, împărțite la propria valoare anterioară cea mai recentă (cea mai veche: <ph id="1" equiv="oldest"/>): <ph id="2" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="perCapita.values.inputs">
@@ -160,8 +160,8 @@
         <note category="description">Note of places left out of a per inhabitant or per km² view; N is the count</note>
       </notes>
       <segment>
-        <source>Places left out, no denominator published: <ph id="0" equiv="n" disp="formatNumber(missing)"/>.</source>
-        <target>Localități omise, fără numitor publicat: <ph id="0" equiv="n"/>.</target>
+        <source>Places left out, no population or area published: <ph id="0" equiv="n" disp="formatNumber(missing)"/>.</source>
+        <target>Lăsate deoparte, fără populație sau suprafață publicată: <ph id="0" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="perCapita.note.zero">
@@ -169,8 +169,8 @@
         <note category="description">Note of places left out of a per inhabitant or per km² view; N is the count</note>
       </notes>
       <segment>
-        <source>Places left out, the denominator is 0: <ph id="0" equiv="n" disp="formatNumber(zero)"/>.</source>
-        <target>Localități omise, numitorul este 0: <ph id="0" equiv="n"/>.</target>
+        <source>Places left out, the population or area is 0: <ph id="0" equiv="n" disp="formatNumber(zero)"/>.</source>
+        <target>Lăsate deoparte, cu populația sau suprafața 0: <ph id="0" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="perCapita.about.browser">
@@ -179,8 +179,8 @@
           APP is the app&apos;s name</note>
       </notes>
       <segment>
-        <source> On the maps, an indicator that is a total can also be shown per inhabitant or per km². <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes these in your browser from published values only: the value divided by the population of the level&apos;s population year (the year of the value, else the latest earlier one; a place without it takes its own latest earlier year, said in its tooltip and in its CSV row) multiplied by 1, 1,000 or 100,000 so the numbers read well, or the value divided by the place&apos;s area in km². They are marked “(computed)” in the legend, the table and the CSV, keep the source flags of the value and of the population, and leave out the places without a population or area, or with 0, saying how many. </source>
-        <target>Pe hărți, un indicator care este un total poate fi afișat și pe locuitor sau pe km². <ph id="0" equiv="INTERPOLATION"/> le calculează în browserul dumneavoastră numai din valori publicate: valoarea împărțită la populația din anul de populație al nivelului (anul valorii, altfel cel mai recent an anterior; o localitate care nu o are folosește propriul său cel mai recent an anterior, precizat în sugestia afișată la trecerea cursorului și în rândul ei din CSV) și înmulțită cu 1, 1.000 sau 100.000, ca numerele să se citească ușor, sau valoarea împărțită la suprafața localității în km². Sunt marcate „(calculate)” în legendă, în tabel și în CSV, păstrează marcajele sursei pentru valoare și pentru populație și lasă deoparte localitățile fără populație sau suprafață, ori cu 0, precizând câte sunt.</target>
+        <source> On the maps, an indicator that is a total can also be shown per inhabitant or per km². <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> computes these in your browser from published values only. Per inhabitant: the value divided by the population, multiplied by 1, 1,000 or 100,000 so the numbers read well. The population is that of the value&apos;s year, else of the latest earlier year published for the level; a place without it takes its own latest earlier year, said in its tooltip and in its CSV row. Per km²: the value divided by the place&apos;s area. These values are marked “(computed)” in the legend, the table and the CSV, and keep the source flags of the value and of the population. Places without a population or area, or with 0, are left out, and their number is said. </source>
+        <target>Pe hărți, un indicator care este un total poate fi afișat și pe locuitor sau pe km². <ph id="0" equiv="INTERPOLATION"/> face calculul în browser, numai din valori publicate. Pe locuitor: valoarea se împarte la populație și se înmulțește cu 1, 1.000 sau 100.000, ca numerele să fie ușor de citit. Populația este cea din anul valorii sau, dacă lipsește, din cel mai recent an anterior publicat pentru acel nivel. O localitate sau un județ fără populație în acel an folosește propriul cel mai recent an anterior, menționat când treceți cu cursorul peste hartă și în rândul din CSV. Pe km²: valoarea se împarte la suprafața localității sau a județului. Aceste valori sunt marcate „(calculate)” în legendă, în tabel și în CSV și păstrează marcajele sursei pentru valoare și pentru populație. Localitățile sau județele fără populație sau suprafață, ori cu 0, sunt lăsate deoparte, iar numărul lor este afișat.</target>
       </segment>
     </unit>
   </file>

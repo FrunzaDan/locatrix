@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Dwellings existing at the end of the year divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets.",
-    "ro": "Locuințele existente la sfârșitul anului împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate."
+    "ro": "Câte locuințe existau la sfârșitul anului la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date publicate de INS."
   },
   "category": "housing",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Dwellings existing on 31 December per 1,000 inhabitants by domicile on the next day (1 January). The population by domicile includes people living abroad, so places with much emigration have more dwellings per inhabitant than per resident.",
-        "ro": "Locuințele existente la 31 decembrie la 1.000 de locuitori după domiciliu din ziua următoare (1 ianuarie). Populația după domiciliu include persoanele care locuiesc în străinătate, așa că localitățile cu emigrație mare au mai multe locuințe pe locuitor decât pe rezident."
+        "ro": "Câte locuințe existau la 31 decembrie, la 1.000 de locuitori după domiciliu din ziua următoare (1 ianuarie). Populația după domiciliu îi numără și pe cei plecați în străinătate. De aceea, unde au plecat mulți, ies mai multe locuințe pe locuitor decât pe rezident."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "period": "next-year",
       "fromYear": 1991,
       "periodRule": {
-        "en": "The stock on 31 December of year Y is divided by the population on 1 January of Y+1, the next day; the ratio is published for year Y.",
-        "ro": "Fondul de la 31 decembrie al anului A este împărțit la populația de la 1 ianuarie a anului A+1, ziua următoare; raportul este publicat pentru anul A."
+        "en": "The stock on 31 December is divided by the population of the next day, 1 January of the new year; the ratio is published for the year that ended.",
+        "ro": "Locuințele existente la 31 decembrie sunt împărțite la populația din ziua următoare, 1 ianuarie a anului nou; valoarea este publicată pentru anul care s-a încheiat."
       },
       "carriedFlags": [
         "census_rebased"

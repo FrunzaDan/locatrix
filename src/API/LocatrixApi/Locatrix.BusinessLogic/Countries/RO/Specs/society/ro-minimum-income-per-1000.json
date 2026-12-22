@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Beneficiaries of the minimum guaranteed income (families and single persons, the year's monthly average) per 1,000 residents, for every county and the country. Computed by Clar from ANPIS's monthly reports and Eurostat's resident population.",
-    "ro": "Beneficiarii de venit minim garantat (familii și persoane singure, media lunară a anului) la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANPIS și populația rezidentă Eurostat."
+    "ro": "Câți beneficiari de venit minim garantat (familii și persoane singure, media lunară a anului) revin la 1.000 de rezidenți, pentru fiecare județ și pentru țară. Calculat de Clar din rapoartele lunare ANPIS și din populația rezidentă Eurostat."
   },
   "category": "society",
   "tags": [
@@ -31,7 +31,7 @@
       },
       "description": {
         "en": "Families and single persons paid the minimum guaranteed income, the average of the year's 12 months (ANPIS), per 1,000 residents. A beneficiary is a household, not a person, so this is not the share of people receiving it. Lower is better: fewer households need the support.",
-        "ro": "Familiile și persoanele singure cărora li s-a plătit venitul minim garantat, media celor 12 luni ale anului (ANPIS), la 1.000 de rezidenți. Un beneficiar este o gospodărie, nu o persoană, deci valoarea nu este ponderea persoanelor care îl primesc. Mai puțin este mai bine: mai puține gospodării au nevoie de sprijin."
+        "ro": "Câte familii și persoane singure au primit venitul minim garantat, la 1.000 de rezidenți (media celor 12 luni ale anului, ANPIS). Un beneficiar este o gospodărie, nu o persoană, deci valoarea nu arată câți oameni îl primesc. Mai puțin înseamnă mai bine: mai puține gospodării au nevoie de sprijin."
       },
       "unit": {
         "en": "per 1,000 residents",
@@ -55,7 +55,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "The monthly average of year Y is divided by the resident population on 1 January of Y (Eurostat); years whose population is not published yet get no value.",
-        "ro": "Media lunară a anului A este împărțită la populația rezidentă de la 1 ianuarie a anului A (Eurostat); anii a căror populație nu este încă publicată nu primesc valoare."
+        "ro": "Media lunară a anului A se împarte la populația rezidentă de la 1 ianuarie a anului A (Eurostat). Anii pentru care populația nu este încă publicată nu au valoare."
       }
     }
   ],

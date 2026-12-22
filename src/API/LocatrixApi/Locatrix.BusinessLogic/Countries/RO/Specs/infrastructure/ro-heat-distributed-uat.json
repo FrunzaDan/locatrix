@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Heat distributed by the local public heating systems in every municipality, town and commune (UAT) that INS lists, from 1993, with INS's county and national totals.",
-    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire în fiecare municipiu, oraș și comună (UAT) listat de INS, din 1993, cu totalurile INS pe județe și pe țară."
+    "ro": "Câtă energie termică distribuie sistemele publice locale de încălzire în fiecare municipiu, oraș și comună (UAT) din tabelul INS, din 1993, cu totalurile INS pe județe și pe țară."
   },
   "category": "infrastructure",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "Heat distributed after being bought from the combined heat and power plants and heating plants in the area, plus the heat distributed by the block or district micro-plants of the local administration units (INS definition).",
-        "ro": "Energia termică distribuită prin cumpărare de la centralele electrice de termoficare și centralele termice din zonă, precum și energia termică distribuită de microcentralele termice de bloc sau de cvartal aparținând unităților administrației locale (definiția INS)."
+        "ro": "Energia termică cumpărată de la centralele electrice de termoficare și de la centralele termice din zonă și apoi distribuită, plus cea distribuită de microcentralele de bloc sau de cvartal ale administrației locale (definiția INS)."
       },
       "unit": {
         "en": "Gcal",
@@ -45,15 +45,15 @@
     },
     {
       "en": "INS has no data for 1990–1992.",
-      "ro": "INS nu dispune de date pentru 1990–1992."
+      "ro": "INS nu are date pentru 1990–1992."
     },
     {
       "en": "INS lists only some municipalities in this matrix; the others have no value here (no row at all, which is not the same as a recorded 0).",
-      "ro": "INS listează în această matrice doar o parte din localități; celelalte nu au valoare aici (niciun rând, ceea ce nu înseamnă un 0 înregistrat)."
+      "ro": "INS dă în această matrice doar o parte dintre UAT-uri. Celelalte nu au valoare aici: lipsește rândul cu totul, ceea ce nu este același lucru cu un 0 înregistrat."
     },
     {
-      "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities; it is not part of INS's national total, so Clar publishes Bucharest's own row and reports that one.",
-      "ro": "Pentru 1993 INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități; acesta nu intră în totalul național al INS, deci Clar publică rândul propriu al Bucureștiului și îl raportează pe acela."
+      "en": "For 1993 INS also gives a total for \"Mun. Bucuresti -incl. SAI\" (Bucharest with the Ilfov agricultural sector) with no localities. It is not part of INS's national total, so Clar publishes Bucharest's own row and lists the joint total in the update report.",
+      "ro": "Pentru 1993, INS dă și un total pentru „Mun. București - incl. SAI” (Bucureștiul împreună cu Sectorul Agricol Ilfov), fără localități. Acest total nu intră în cel național al INS, așa că Clar publică rândul propriu al Bucureștiului și trece totalul comun în raportul de actualizare."
     }
   ],
   "checks": {

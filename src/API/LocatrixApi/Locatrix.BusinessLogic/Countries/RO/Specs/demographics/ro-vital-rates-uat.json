@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Live births and deaths during the year divided by the population by domicile on 1 January, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published INS datasets; INS's own crude rates use the population on 1 July and differ slightly.",
-    "ro": "Născuții vii și decedații din cursul anului împărțiți la populația după domiciliu de la 1 ianuarie, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate; ratele brute proprii ale INS folosesc populația de la 1 iulie și diferă ușor."
+    "ro": "Câți copii s-au născut vii și câte persoane au murit într-un an la 1.000 de locuitori după domiciliu de la 1 ianuarie, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date INS publicate; ratele brute calculate de INS folosesc populația de la 1 iulie și diferă puțin."
   },
   "category": "demographics",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Live births during the year per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Născuții vii din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câți copii s-au născut vii în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -54,8 +54,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Births in year Y are divided by the population on 1 January of Y.",
-        "ro": "Nașterile din anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+        "en": "Births in a year are divided by the population on 1 January of that year.",
+        "ro": "Nașterile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an."
       }
     },
     {
@@ -66,7 +66,7 @@
       },
       "description": {
         "en": "Deaths during the year per 1,000 inhabitants by domicile on 1 January. It reflects the age structure as much as health: older places have more deaths.",
-        "ro": "Decesele din cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie. Reflectă structura pe vârste la fel de mult ca starea de sănătate: localitățile cu populație mai în vârstă au mai multe decese."
+        "ro": "Câte persoane au murit în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Valoarea depinde de vârsta populației la fel de mult ca de starea de sănătate: unde populația este mai în vârstă, sunt mai multe decese."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -89,8 +89,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Deaths in year Y are divided by the population on 1 January of Y.",
-        "ro": "Decesele din anul A sunt împărțite la populația de la 1 ianuarie a anului A."
+        "en": "Deaths in a year are divided by the population on 1 January of that year.",
+        "ro": "Decesele dintr-un an se împart la populația de la 1 ianuarie a aceluiași an."
       }
     }
   ],

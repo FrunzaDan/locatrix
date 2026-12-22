@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source> Places where two published sources count the same thing differently, with the period of each source. Findings about the sources, not values of the places. </source>
-        <target> Locuri în care două surse publicate numără diferit același lucru, cu perioada fiecărei surse. Constatări despre surse, nu valori ale locurilor. </target>
+        <target> Localități sau județe în care două surse publicate numără diferit același lucru, cu perioada fiecărei surse. Sunt constatări despre surse, nu valori ale localităților sau ale județelor. </target>
       </segment>
     </unit>
     <unit id="checks.section.heading">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source> Some things are counted by two published sources: an official one (A) and a second one (B). Where the two differ, the places are listed here with both values. These are findings about the sources, not values of the places: neither source is called wrong, and the places are listed by name. </source>
-        <target> Unele lucruri sunt numărate de două surse publicate: una oficială (A) și una a doua (B). Unde cele două diferă, locurile sunt enumerate aici cu ambele valori. Acestea sunt constatări despre surse, nu valori ale locurilor: niciuna dintre surse nu este numită greșită, iar locurile sunt enumerate după nume. </target>
+        <target> Unele lucruri sunt numărate de două surse publicate: una oficială (A) și a doua (B). Localitățile sau județele în care cele două diferă sunt enumerate aici, cu ambele valori. Sunt constatări despre surse, nu valori ale localităților sau ale județelor: nu spunem că vreuna dintre surse greșește, iar lista este în ordine alfabetică. </target>
       </segment>
     </unit>
     <unit id="checks.section.error">
@@ -53,8 +53,8 @@
         name</note>
       </notes>
       <segment>
-        <source>checks.json could not be loaded, so the two-source checks are not shown. Run the pipeline to generate it.</source>
-        <target>checks.json nu a putut fi încărcat, așa că verificările cu două surse nu sunt afișate. Rulați fluxul de date pentru a-l genera.</target>
+        <source>checks.json could not be loaded, so the two-source checks are not shown. Run the data update to create it.</source>
+        <target>Fișierul checks.json nu a putut fi încărcat, așa că verificările cu două surse nu sunt afișate. Rulați actualizarea datelor pentru a-l crea.</target>
       </segment>
     </unit>
     <unit id="checks.section.loading">
@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source> Places with both values </source>
-        <target> Locuri cu ambele valori </target>
+        <target> Cu valori în ambele surse </target>
       </segment>
     </unit>
     <unit id="checks.section.agreeing">
@@ -119,7 +119,7 @@
       </notes>
       <segment>
         <source> Of those, the same on both </source>
-        <target> Dintre acestea, identice în ambele </target>
+        <target> Dintre acestea, cu aceeași valoare în ambele </target>
       </segment>
     </unit>
     <unit id="checks.section.totalA">
@@ -147,7 +147,7 @@
       </notes>
       <segment>
         <source> Correlation r (for information only) </source>
-        <target> Corelația r (doar cu titlu informativ) </target>
+        <target> Corelația r: cât de strâns merg împreună (doar informativ) </target>
       </segment>
     </unit>
     <unit id="checks.section.placeCount">
@@ -194,7 +194,7 @@
       </notes>
       <segment>
         <source>Show fewer places</source>
-        <target>Afișați mai puține locuri</target>
+        <target>Afișați mai puține</target>
       </segment>
     </unit>
     <unit id="checks.section.showAll">
@@ -203,7 +203,7 @@
       </notes>
       <segment>
         <source>Show all <ph id="0" equiv="INTERPOLATION" disp="{{ number(t.count) }}"/> places</source>
-        <target>Afișați toate cele <ph id="0" equiv="INTERPOLATION" disp="{{ number(t.count) }}"/> de locuri</target>
+        <target>Afișați toate (<ph id="0" equiv="INTERPOLATION" disp="{{ number(t.count) }}"/>)</target>
       </segment>
     </unit>
     <unit id="checks.section.empty">
@@ -212,7 +212,7 @@
       </notes>
       <segment>
         <source>No two-source checks are published for this country.</source>
-        <target>Nu sunt publicate verificări cu două surse pentru această țară.</target>
+        <target>Pentru această țară nu sunt publicate verificări cu două surse.</target>
       </segment>
     </unit>
     <unit id="checks.section.credits">
@@ -230,7 +230,7 @@
       </notes>
       <segment>
         <source>Places where source B counts more than source A</source>
-        <target>Locuri în care sursa B numără mai mult decât sursa A</target>
+        <target>Unde sursa B numără mai mult decât sursa A</target>
       </segment>
     </unit>
     <unit id="checks.test.aOnly">
@@ -239,7 +239,7 @@
       </notes>
       <segment>
         <source>Places where source A counts some and source B none</source>
-        <target>Locuri în care sursa A numără ceva, iar sursa B nimic</target>
+        <target>Unde sursa A numără ceva, iar sursa B nimic</target>
       </segment>
     </unit>
     <unit id="checks.test.bOnly">
@@ -248,7 +248,7 @@
       </notes>
       <segment>
         <source>Places where source B counts some and source A none</source>
-        <target>Locuri în care sursa B numără ceva, iar sursa A nimic</target>
+        <target>Unde sursa B numără ceva, iar sursa A nimic</target>
       </segment>
     </unit>
     <unit id="checks.count.listedOne">

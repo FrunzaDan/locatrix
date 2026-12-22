@@ -11,7 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { firstValueFrom } from 'rxjs';
@@ -65,6 +66,7 @@ import { pluralCategory } from '../../../core/i18n/locale';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import {
   compareLink,
+  connectedAnchor,
   exploreLink,
   godsEyeLink,
   indicatorAnchor,
@@ -73,6 +75,7 @@ import {
 import { IndicatorDescriptionComponent } from '../../../shared/indicators/indicator-description/indicator-description.component';
 import { PageTabsService } from '../../../core/stores/page-tabs.service';
 import { DatasetOverviewComponent } from '../dataset-overview/dataset-overview.component';
+import { DatasetConnectedComponent } from './connected/dataset-connected.component';
 import { followTabChanges, openTabOfFragment } from './dataset-tab-effects';
 import {
   activeTab,
@@ -80,6 +83,7 @@ import {
   datasetTabs,
   DETAILS_TAB,
   INDICATORS_TAB,
+  indicatorOfFragment,
   OVERVIEW_TAB,
   SOURCES_TAB,
 } from './dataset-tabs';
@@ -120,6 +124,7 @@ const CSV_HEADER = [
     IndicatorDescriptionComponent,
     SourceChipComponent,
     TabBarComponent,
+    DatasetConnectedComponent,
     DatasetOverviewComponent,
     SourceLogoComponent,
   ],
@@ -151,6 +156,16 @@ export class DatasetDetailComponent {
   protected readonly indicatorsTab = INDICATORS_TAB;
   protected readonly sourcesTab = SOURCES_TAB;
   protected readonly detailsTab = DETAILS_TAB;
+  private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
+  /** The indicator the address points at (`#indicator-<id>`, `#connected-<id>`), when the dataset has it. */
+  protected readonly askedIndicator = computed(() => {
+    const id = indicatorOfFragment(this.fragment());
+    return this.dataset()?.indicators.some((i) => i.id === id) ? id : null;
+  });
+  /** The id of the connected data in the page: the asked indicator's, so a link to it is scrolled to. */
+  protected readonly connectedAnchor = computed(() =>
+    connectedAnchor(this.askedIndicator() ?? 'data'),
+  );
   private readonly tabPanels = viewChild<ElementRef<HTMLElement>>('tabPanels');
 
   /** The date of the current version: when the published content last changed (ADR-0009 version). */

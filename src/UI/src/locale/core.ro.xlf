@@ -116,8 +116,8 @@
         <note category="description">Boundaries edition, then the date the data was built</note>
       </notes>
       <segment>
-        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ c.geographyEdition }}" /> · data built <ph id="1" equiv="INTERPOLATION_1" disp="{{ dataUpdated() }}" /> </source>
-        <target><ph id="0" equiv="INTERPOLATION"/> · date generate la <ph id="1" equiv="INTERPOLATION_1"/></target>
+        <source> <ph id="0" equiv="INTERPOLATION" disp="{{ c.geographyEdition }}" /> · data updated <ph id="1" equiv="INTERPOLATION_1" disp="{{ dataUpdated() }}" /> </source>
+        <target><ph id="0" equiv="INTERPOLATION"/> · date actualizate la <ph id="1" equiv="INTERPOLATION_1"/></target>
       </segment>
     </unit>
     <unit id="core.shell.toggleNavigation">
@@ -126,7 +126,7 @@
       </notes>
       <segment>
         <source>Toggle navigation</source>
-        <target>Afișează sau ascunde navigarea</target>
+        <target>Afișați sau ascundeți navigarea</target>
       </segment>
     </unit>
     <unit id="core.shell.openDataCatalog">
@@ -243,7 +243,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="found" disp="found" /> of <ph id="1" equiv="all" disp="all" /> <ph id="2" equiv="noun" disp="noun" /> match “<ph id="3" equiv="query" disp="query" />”</source>
-        <target><ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> <ph id="2" equiv="noun"/> corespund căutării „<ph id="3" equiv="query"/>”</target>
+        <target>Căutare „<ph id="3" equiv="query"/>”: <ph id="0" equiv="found"/> din <ph id="1" equiv="all"/> (<ph id="2" equiv="noun"/>)</target>
       </segment>
     </unit>
     <unit id="core.paginator.announceCleared">
@@ -252,7 +252,7 @@
       </notes>
       <segment>
         <source>Filter cleared: <ph id="0" equiv="all" disp="all" /> <ph id="1" equiv="noun" disp="noun" /></source>
-        <target>Filtru șters: <ph id="0" equiv="all"/> <ph id="1" equiv="noun"/></target>
+        <target>Filtrul a fost șters. Total <ph id="1" equiv="noun"/>: <ph id="0" equiv="all"/></target>
       </segment>
     </unit>
     <unit id="core.paginator.table">
@@ -351,7 +351,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="app" disp="appName" /> is not affiliated with or endorsed by the data publishers. Data are provided as is by their publishers, without warranty; values computed by <ph id="1" equiv="app" disp="appName" /> are marked as such.</source>
-        <target><ph id="1" equiv="app"/> nu este afiliat cu instituțiile care publică datele și nu este aprobat de acestea. Datele sunt furnizate ca atare de cei care le publică, fără nicio garanție; valorile calculate de <ph id="1" equiv="app"/> sunt marcate ca atare.</target>
+        <target><ph id="1" equiv="app"/> nu este afiliat instituțiilor care publică datele și nu este aprobat de ele. Datele sunt oferite așa cum sunt de cei care le publică, fără nicio garanție; valorile calculate de <ph id="1" equiv="app"/> sunt marcate.</target>
       </segment>
     </unit>
     <unit id="core.credits.computedFormula">
@@ -369,7 +369,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="i.name" />: <ph id="1" equiv="levels" disp="levelList" /> values computed by <ph id="2" equiv="app" disp="appName" /> as sums of smaller areas</source>
-        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> ca sume ale unităților teritoriale mai mici</target>
+        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> ca sume din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="core.credits.computedFromSmaller">
@@ -378,7 +378,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="i.name" />: <ph id="1" equiv="levels" disp="levelList" /> values computed by <ph id="2" equiv="app" disp="appName" /> from smaller areas</source>
-        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> din unitățile teritoriale mai mici</target>
+        <target><ph id="0" equiv="indicator"/>: valorile pentru <ph id="1" equiv="levels"/> sunt calculate de <ph id="2" equiv="app"/> din unități teritoriale mai mici</target>
       </segment>
     </unit>
     <unit id="core.credits.boundariesTitle">
@@ -486,7 +486,7 @@
       </notes>
       <segment>
         <source>Source flag “<ph id="0" equiv="code" disp="flag.code" />”, not described by the source</source>
-        <target>Marcajul sursei „<ph id="0" equiv="code"/>”, nedescris de sursă</target>
+        <target>Marcajul sursei „<ph id="0" equiv="code"/>”, neexplicat de sursă</target>
       </segment>
     </unit>
     <unit id="core.flags.undescribed">
@@ -495,7 +495,7 @@
       </notes>
       <segment>
         <source>not described by the source</source>
-        <target>nedescris de sursă</target>
+        <target>neexplicat de sursă</target>
       </segment>
     </unit>
     <unit id="core.format.peopleOne">
@@ -648,7 +648,7 @@
       </notes>
       <segment>
         <source>Zoom in past street level and tilt the map (right-drag or Ctrl+drag) to see 3D buildings.</source>
-        <target>Măriți harta dincolo de nivelul străzilor și înclinați-o (glisare cu butonul drept sau Ctrl+glisare) pentru a vedea clădirile 3D.</target>
+        <target>Măriți harta dincolo de nivelul străzilor și înclinați-o (trageți cu butonul drept al mouse-ului sau ținând apăsat Ctrl) ca să vedeți clădirile 3D.</target>
       </segment>
     </unit>
     <unit id="core.colorScale.average">
@@ -666,7 +666,7 @@
       </notes>
       <segment>
         <source>Average of the places shown</source>
-        <target>Media locurilor afișate</target>
+        <target>Media valorilor afișate</target>
       </segment>
     </unit>
     <unit id="core.colorScale.higher">
@@ -693,7 +693,7 @@
       </notes>
       <segment>
         <source>The published data is newer than this version of the app. Reload the page to get the latest app.</source>
-        <target>Datele publicate sunt mai noi decât această versiune a aplicației. Reîncărcați pagina pentru a obține cea mai recentă versiune a aplicației.</target>
+        <target>Datele publicate sunt mai noi decât această versiune a aplicației. Reîncărcați pagina ca să primiți cea mai nouă versiune.</target>
       </segment>
     </unit>
     <unit id="core.dataVersion.older">

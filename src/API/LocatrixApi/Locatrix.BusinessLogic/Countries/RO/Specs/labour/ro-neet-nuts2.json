@@ -7,8 +7,8 @@
     "ro": "Tineri care nu au un loc de muncă și nu urmează studii sau cursuri de formare (NEET), pe regiuni de dezvoltare"
   },
   "description": {
-    "en": "NEET rates by age group and sex, by development region (NUTS 2), from the EU labour force survey (Eurostat).",
-    "ro": "Ratele NEET pe grupe de vârstă și sexe, pe regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
+    "en": "Share of young people neither in employment nor in education or training (NEET rate) by age group and sex, by development region (NUTS 2), from the EU labour force survey (Eurostat).",
+    "ro": "Cât la sută dintre tineri nu au un loc de muncă și nici nu urmează o formă de educație sau de formare (rata NEET), pe grupe de vârstă și sexe, pe regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (Eurostat)."
   },
   "category": "labour",
   "tags": [
@@ -41,7 +41,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–24 years neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–24 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii de 15–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -60,7 +60,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–24 years (men) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–24 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii bărbați de 15–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -79,7 +79,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–24 years (women) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–24 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerele de 15–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -98,7 +98,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–29 years neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–29 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii de 15–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -130,7 +130,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–29 years (men) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–29 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii bărbați de 15–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -149,7 +149,7 @@
       },
       "description": {
         "en": "Share of young people aged 15–29 years (women) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 15–29 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerele de 15–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -168,7 +168,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–24 years neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–24 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii de 18–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -187,7 +187,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–24 years (men) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–24 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii bărbați de 18–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -206,7 +206,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–24 years (women) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–24 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerele de 18–24 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -225,7 +225,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–29 years neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–29 de ani care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii de 18–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -244,7 +244,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–29 years (men) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–29 de ani (bărbați) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerii bărbați de 18–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",
@@ -263,7 +263,7 @@
       },
       "description": {
         "en": "Share of young people aged 18–29 years (women) neither in employment nor in education or training.",
-        "ro": "Ponderea tinerilor de 18–29 de ani (femei) care nu au un loc de muncă și nu urmează nicio formă de educație sau formare."
+        "ro": "Cât la sută dintre tinerele de 18–29 de ani nu au un loc de muncă și nici nu urmează o formă de educație sau de formare."
       },
       "unit": "%",
       "aggregation": "none",

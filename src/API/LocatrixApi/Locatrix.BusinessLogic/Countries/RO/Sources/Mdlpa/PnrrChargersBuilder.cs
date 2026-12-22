@@ -68,8 +68,8 @@ public sealed class PnrrChargersBuilder : IDatasetBuilder, IRomaniaSpecific
             [
                 $"Stations funded by PNRR as listed in MDLPA's file of {package.MetadataModified?[..10]} (the period {period} is the year of that file); not stations installed or in use, and not all stations in Romania (OSM's charging points are a separate dataset).",
                 "A municipality's value is the stations funded to the municipality itself; county councils, which are not UATs, have their own county-level indicator. A UAT in the list with 0 stations is shown with 0, as listed.",
-                "The six Bucharest sectors, listed separately, are added up into Bucharest. A beneficiary that matches no UAT and is no county council is not shown; the build report lists each with its stations.",
-                "County and national values of the UAT indicator are sums of the matched UATs (computed by Clar); the build report compares them with the file's own county totals and grand total.",
+                "The six Bucharest sectors, listed separately, are added up into Bucharest. A beneficiary that matches no UAT and is no county council is not shown; the update report lists each with its stations.",
+                "County and national values of the UAT indicator are sums of the matched UATs (computed by Clar); the update report compares them with the file's own county totals and grand total.",
                 "Counts, neither better nor worse.",
             ]);
 

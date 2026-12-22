@@ -37,7 +37,7 @@
         <source>View on <ph id="0" equiv="APP" disp="{{
         appName // i18n(ph=&quot;app&quot;)
       }}"/> (opens in a new tab)</source>
-        <target>Vezi pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
+        <target>Vedeți pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
       </segment>
     </unit>
     <unit id="embed.map.label">
@@ -46,7 +46,7 @@
       </notes>
       <segment>
         <source>Choropleth map of <ph id="0" equiv="indicator" disp="name"/> by <ph id="1" equiv="level" disp="level"/></source>
-        <target>Hartă coropletă a indicatorului <ph id="0" equiv="indicator"/>, pe <ph id="1" equiv="level"/></target>
+        <target>Hartă coropletă: <ph id="0" equiv="indicator"/>, la nivel de <ph id="1" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="embed.notice.indicator">
@@ -55,7 +55,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="key" disp="asked"/>” cannot be mapped; showing <ph id="1" equiv="name" disp="name"/>.</source>
-        <target>„<ph id="0" equiv="key"/>” nu poate fi cartografiat; se afișează <ph id="1" equiv="name"/>.</target>
+        <target>„<ph id="0" equiv="key"/>” nu poate fi arătat pe hartă; se afișează <ph id="1" equiv="name"/>.</target>
       </segment>
     </unit>
     <unit id="embed.notice.partial">
@@ -64,7 +64,7 @@
       </notes>
       <segment>
         <source>The link needs both a dataset and an indicator; showing <ph id="0" equiv="name" disp="name"/>.</source>
-        <target>Linkul necesită atât un set de date, cât și un indicator; se afișează <ph id="0" equiv="name"/>.</target>
+        <target>Linkul trebuie să cuprindă atât un set de date, cât și un indicator; se afișează <ph id="0" equiv="name"/>.</target>
       </segment>
     </unit>
     <unit id="embed.notice.level">
@@ -73,7 +73,7 @@
       </notes>
       <segment>
         <source>No values by “<ph id="0" equiv="level" disp="level"/>”; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
-        <target>Nu există valori pe nivelul „<ph id="0" equiv="level"/>”; se afișează <ph id="1" equiv="shown"/>.</target>
+        <target>Nu există valori la nivelul „<ph id="0" equiv="level"/>”; se afișează <ph id="1" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="embed.notice.period">
@@ -91,7 +91,7 @@
       </notes>
       <segment>
         <source> Embed a map </source>
-        <target>Încorporează o hartă</target>
+        <target>Puneți o hartă pe alt site</target>
       </segment>
     </unit>
     <unit id="embed.about.intro">
@@ -102,7 +102,7 @@
         <source> Any map of <ph id="0" equiv="APP" disp="{{
           appName // i18n(ph=&quot;app&quot;)
         }}"/> can be shown on another page. The frame holds the map, its legend and its credits, and a link back to the same view; it sets no cookies and sends nothing to an analytics service. Paste this where the map should appear: </source>
-        <target> Orice hartă din <ph id="0" equiv="APP"/> poate fi afișată pe altă pagină. Cadrul conține harta, legenda și creditele ei, plus un link către aceeași vedere; nu setează cookie-uri și nu trimite nimic către un serviciu de analiză. Lipiți codul acolo unde trebuie să apară harta: </target>
+        <target> Orice hartă din <ph id="0" equiv="APP"/> poate fi afișată pe altă pagină. Cadrul conține harta, legenda, mențiunile despre surse și un link către aceeași vedere; nu setează cookie-uri și nu trimite nimic către un serviciu de analiză a traficului. Lipiți acest cod acolo unde trebuie să apară harta: </target>
       </segment>
     </unit>
     <unit id="embed.about.copy">
@@ -111,7 +111,7 @@
       </notes>
       <segment>
         <source>Copy the code</source>
-        <target>Copiază codul</target>
+        <target>Copiați codul</target>
       </segment>
     </unit>
     <unit id="embed.about.parameters">
@@ -131,7 +131,7 @@
       </notes>
       <segment>
         <source> The site that serves the map must allow it to be framed; if the frame stays empty, the web server forbids framing. </source>
-        <target> Site-ul care servește harta trebuie să permită încadrarea ei; dacă cadrul rămâne gol, serverul web interzice încadrarea. </target>
+        <target> Site-ul care găzduiește harta trebuie să permită afișarea ei în alte pagini; dacă cadrul rămâne gol, serverul web nu permite acest lucru. </target>
       </segment>
     </unit>
     <unit id="embed.about.frameTitle">
@@ -167,7 +167,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="entity.name"/> is not on the map by <ph id="1" equiv="level" disp="shown"/>; no place is selected.</source>
-        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat niciun loc.</target>
+        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat nimic.</target>
       </segment>
     </unit>
     <unit id="embed.notice.place">

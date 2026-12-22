@@ -84,7 +84,7 @@ describe("God's Eye overlays", () => {
     expect(text).toContain('1973–2026 · 2 points');
     expect(text).toContain('Partial');
     // The status says what it means in words, not in a hover-only title.
-    expect(text).toContain('Some source records could not be used; see the build report.');
+    expect(text).toContain('Some source records could not be used; see the update report.');
     expect(panel(el).querySelector('lx-status-tag[title]')).toBeNull();
     // Size legend: sample magnitudes 3, 5 and 8 → formatted with the property's decimals.
     expect(text).toContain('3.0');

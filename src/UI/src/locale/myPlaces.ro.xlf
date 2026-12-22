@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Pin a place with the Pin button on its page and it appears here, on this device only. To find one:</source>
-        <target>Fixați un loc cu butonul Fixează de pe pagina lui și va apărea aici, doar pe acest dispozitiv. Pentru a găsi unul:</target>
+        <target>Fixați o localitate sau un județ cu butonul „Fixați” de pe pagina sa și va apărea aici, doar pe acest dispozitiv. Pentru început:</target>
       </segment>
     </unit>
     <unit id="myPlaces.section.search">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source> search for a place </source>
-        <target> căutați un loc </target>
+        <target> căutați o localitate sau un județ </target>
       </segment>
     </unit>
     <unit id="myPlaces.section.changed">
@@ -36,7 +36,7 @@
       </notes>
       <segment>
         <source>New data since your last visit:</source>
-        <target>Date noi de la ultima dvs. vizită:</target>
+        <target>Date noi de la ultima vizită:</target>
       </segment>
     </unit>
     <unit id="myPlaces.section.unpin">
@@ -45,7 +45,7 @@
       </notes>
       <segment>
         <source>Unpin</source>
-        <target>Anulează fixarea</target>
+        <target>Anulați fixarea</target>
       </segment>
     </unit>
     <unit id="myPlaces.section.movedSaid">
@@ -54,7 +54,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="cards[from].name"/> moved to position <ph id="1" equiv="position" disp="to + 1"/> of <ph id="2" equiv="count" disp="cards.length"/></source>
-        <target><ph id="0" equiv="name"/> a fost mutat pe poziția <ph id="1" equiv="position"/> din <ph id="2" equiv="count"/></target>
+        <target><ph id="0" equiv="name"/> este acum pe poziția <ph id="1" equiv="position"/> din <ph id="2" equiv="count"/></target>
       </segment>
     </unit>
     <unit id="myPlaces.section.moveUp">
@@ -63,7 +63,7 @@
       </notes>
       <segment>
         <source>Move <ph id="0" equiv="name" disp="name"/> up</source>
-        <target>Mută <ph id="0" equiv="name"/> mai sus</target>
+        <target>Mutați <ph id="0" equiv="name"/> mai sus</target>
       </segment>
     </unit>
     <unit id="myPlaces.section.moveDown">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source>Move <ph id="0" equiv="name" disp="name"/> down</source>
-        <target>Mută <ph id="0" equiv="name"/> mai jos</target>
+        <target>Mutați <ph id="0" equiv="name"/> mai jos</target>
       </segment>
     </unit>
     <unit id="myPlaces.pin.pinned">
@@ -90,7 +90,7 @@
       </notes>
       <segment>
         <source>Pin</source>
-        <target>Fixează</target>
+        <target>Fixați</target>
       </segment>
     </unit>
     <unit id="myPlaces.pin.full">
@@ -99,7 +99,7 @@
       </notes>
       <segment>
         <source>You can pin up to <ph id="0" equiv="limit" disp="MY_PLACES_LIMIT"/> places. Unpin one to add this place.</source>
-        <target>Puteți fixa cel mult <ph id="0" equiv="limit"/> locuri. Eliberați unul pentru a adăuga acest loc.</target>
+        <target>Puteți fixa cel mult <ph id="0" equiv="limit"/> pagini. Anulați fixarea uneia pentru a o adăuga pe aceasta.</target>
       </segment>
     </unit>
     <unit id="myPlaces.section.more">

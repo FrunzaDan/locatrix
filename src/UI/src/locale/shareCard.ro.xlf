@@ -28,7 +28,7 @@
         <source>View on <ph id="0" equiv="APP" disp="{{
         appName // i18n(ph=&quot;app&quot;)
       }}"/> (opens in a new tab)</source>
-        <target>Vezi pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
+        <target>Vedeți pe <ph id="0" equiv="APP"/> (se deschide într-o filă nouă)</target>
       </segment>
     </unit>
     <unit id="shareCard.embed.noParams">
@@ -37,7 +37,7 @@
       </notes>
       <segment>
         <source>This chart needs a place, a dataset and an indicator in its address.</source>
-        <target>Acest grafic are nevoie în adresă de o localitate, un set de date și un indicator.</target>
+        <target>Adresa acestui grafic trebuie să conțină o localitate sau un județ, un set de date și un indicator.</target>
       </segment>
     </unit>
     <unit id="shareCard.embed.noPlace">
@@ -46,7 +46,7 @@
       </notes>
       <segment>
         <source>There is no such place.</source>
-        <target>Nu există o asemenea localitate.</target>
+        <target>Localitatea sau județul din adresă nu există.</target>
       </segment>
     </unit>
     <unit id="shareCard.embed.failed">
@@ -64,7 +64,7 @@
       </notes>
       <segment>
         <source>This place has no values of that indicator.</source>
-        <target>Această localitate nu are valori pentru acest indicator.</target>
+        <target>Localitatea sau județul nu are valori pentru acest indicator.</target>
       </segment>
     </unit>
     <unit id="shareCard.embed.noLine">
@@ -72,8 +72,8 @@
         <note category="description">Message in the embedded chart when the indicator has fewer than two values to draw</note>
       </notes>
       <segment>
-        <source>This indicator has no series of values to draw for this place.</source>
-        <target>Acest indicator nu are o serie de valori de desenat pentru această localitate.</target>
+        <source>This indicator has too few values for this place to draw a line.</source>
+        <target>Sunt prea puține valori ale acestui indicator pentru a desena o linie.</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.title">
@@ -82,7 +82,7 @@
       </notes>
       <segment>
         <source>Share this place</source>
-        <target>Distribuie această localitate</target>
+        <target>Distribuiți această fișă</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.close">
@@ -91,7 +91,7 @@
       </notes>
       <segment>
         <source>Close</source>
-        <target>Închide</target>
+        <target>Închideți</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.loading">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source>Making the card…</source>
-        <target>Se pregătește cardul…</target>
+        <target>Se pregătește imaginea…</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.failed">
@@ -109,7 +109,7 @@
       </notes>
       <segment>
         <source>The place's values could not be loaded, so there is no card to make.</source>
-        <target>Valorile localității nu au putut fi încărcate, deci nu se poate face un card.</target>
+        <target>Valorile nu au putut fi încărcate, deci imaginea nu poate fi creată.</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.empty">
@@ -118,7 +118,7 @@
       </notes>
       <segment>
         <source>This place has no values to put on a card. You can still copy its link.</source>
-        <target>Această localitate nu are valori de pus pe un card. Îi poți totuși copia linkul.</target>
+        <target>Nu există valori de pus într-o imagine. Puteți totuși copia linkul.</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.cardHeading">
@@ -127,7 +127,7 @@
       </notes>
       <segment>
         <source>Card image</source>
-        <target>Imaginea cardului</target>
+        <target>Imagine de distribuit</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.download">
@@ -136,7 +136,7 @@
       </notes>
       <segment>
         <source>Download PNG</source>
-        <target>Descarcă PNG</target>
+        <target>Descărcați PNG</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.shareSheet">
@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source>Share…</source>
-        <target>Distribuie…</target>
+        <target>Distribuiți…</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.linkHeading">
@@ -163,7 +163,7 @@
       </notes>
       <segment>
         <source>Embed the trend chart</source>
-        <target>Încorporează graficul de evoluție</target>
+        <target>Puneți graficul pe alt site</target>
       </segment>
     </unit>
     <unit id="shareCard.dialog.indicator">
@@ -190,7 +190,7 @@
       </notes>
       <segment>
         <source>Copy embed code</source>
-        <target>Copiază codul de încorporare</target>
+        <target>Copiați codul</target>
       </segment>
     </unit>
     <unit id="shareCard.card.subtitle">
@@ -208,7 +208,7 @@
       </notes>
       <segment>
         <source>Sources: <ph id="0" equiv="list" disp="list"/>. Not affiliated with the data publishers.</source>
-        <target>Surse: <ph id="0" equiv="list"/>. Fără afiliere cu editorii datelor.</target>
+        <target>Surse: <ph id="0" equiv="list"/>. Fără legătură oficială cu cei care publică datele.</target>
       </segment>
     </unit>
     <unit id="shareCard.embed.frameTitle">
@@ -217,7 +217,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator"/> in <ph id="1" equiv="place" disp="place"/>, a chart from <ph id="2" equiv="app" disp="app"/></source>
-        <target><ph id="0" equiv="indicator"/> în <ph id="1" equiv="place"/>, un grafic de la <ph id="2" equiv="app"/></target>
+        <target><ph id="0" equiv="indicator"/>, <ph id="1" equiv="place"/>: grafic de la <ph id="2" equiv="app"/></target>
       </segment>
     </unit>
     <unit id="shareCard.said.noImage">
@@ -235,7 +235,7 @@
       </notes>
       <segment>
         <source>Image downloaded.</source>
-        <target>Imagine descărcată.</target>
+        <target>Imaginea a fost descărcată.</target>
       </segment>
     </unit>
     <unit id="shareCard.said.shareFailed">
@@ -244,7 +244,7 @@
       </notes>
       <segment>
         <source>Sharing did not work. Download the image instead.</source>
-        <target>Distribuirea nu a funcționat. Descarcă imaginea.</target>
+        <target>Distribuirea nu a funcționat. Puteți descărca imaginea.</target>
       </segment>
     </unit>
     <unit id="shareCard.said.embedCopied">
@@ -253,7 +253,7 @@
       </notes>
       <segment>
         <source>Embed code copied</source>
-        <target>Cod de încorporare copiat</target>
+        <target>Codul a fost copiat</target>
       </segment>
     </unit>
     <unit id="shareCard.said.embedNotCopied">
@@ -262,7 +262,7 @@
       </notes>
       <segment>
         <source>The code could not be copied. Select it in the box and copy it by hand.</source>
-        <target>Codul nu a putut fi copiat. Selectează-l în casetă și copiază-l manual.</target>
+        <target>Codul nu a putut fi copiat. Selectați-l în casetă și copiați-l manual.</target>
       </segment>
     </unit>
     <unit id="shareCard.button.share">
@@ -271,7 +271,7 @@
       </notes>
       <segment>
         <source>Share</source>
-        <target>Distribuie</target>
+        <target>Distribuiți</target>
       </segment>
     </unit>
   </file>

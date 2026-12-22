@@ -34,8 +34,8 @@
         <note category="description">Shown when the build published no links file</note>
       </notes>
       <segment>
-        <source>No links were computed in this build.</source>
-        <target>Nu s-au calculat legături în această versiune de date.</target>
+        <source>No links were computed in this update of the data.</source>
+        <target>La această actualizare a datelor nu s-au calculat legături.</target>
       </segment>
     </unit>
     <unit id="links.panel.loading">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Sort by</source>
-        <target>Sortare după</target>
+        <target>Ordonați după</target>
       </segment>
     </unit>
     <unit id="links.panel.survive">
@@ -71,8 +71,8 @@
             the same sign under the size, wealth and age controls</note>
       </notes>
       <segment>
-        <source>Holds under the size, wealth and age controls</source>
-        <target>Se păstrează după controalele pentru mărime, avere și vârstă</target>
+        <source>Holds with size, wealth and age held equal</source>
+        <target>Se menține cu mărimea, nivelul economic și vârsta ținute egale</target>
       </segment>
     </unit>
     <unit id="links.panel.withinFilter">
@@ -81,8 +81,8 @@
             places</note>
       </notes>
       <segment>
-        <source>Same sign in most parent places</source>
-        <target>Același semn în majoritatea locurilor-părinte</target>
+        <source>Same direction in most larger areas</source>
+        <target>Același sens în majoritatea zonelor mai mari</target>
       </segment>
     </unit>
     <unit id="links.panel.categories">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source>No links match these choices.</source>
-        <target>Nicio legătură nu corespunde alegerilor.</target>
+        <target>Nicio legătură nu corespunde alegerilor dvs.</target>
       </segment>
     </unit>
     <unit id="links.panel.and">
@@ -144,8 +144,8 @@
         <note category="description">Accessible name of the chips of a found link</note>
       </notes>
       <segment>
-        <source>Controls, parent places and changes</source>
-        <target>Controale, locuri-părinte și schimbări</target>
+        <source>Factors held equal, larger areas and changes</source>
+        <target>Factori ținuți egali, zone mai mari și schimbări</target>
       </segment>
     </unit>
     <unit id="links.panel.open2d">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source>Open in Correlation (2D)</source>
-        <target>Deschide în Corelație (2D)</target>
+        <target>Deschideți în Corelație (2D)</target>
       </segment>
     </unit>
     <unit id="links.panel.showMore">
@@ -172,7 +172,7 @@
       </notes>
       <segment>
         <source>CSV, all <ph id="0" equiv="INTERPOLATION" disp="{{ number(filteredCount()) }}"/> links</source>
-        <target>CSV, toate cele <ph id="0" equiv="INTERPOLATION"/> legături</target>
+        <target>CSV cu toate legăturile (<ph id="0" equiv="INTERPOLATION"/>)</target>
       </segment>
     </unit>
     <unit id="links.panel.sources">
@@ -199,7 +199,7 @@
       </notes>
       <segment>
         <source>level of places</source>
-        <target>nivel de locuri</target>
+        <target>nivel al locurilor</target>
       </segment>
     </unit>
     <unit id="links.panel.categoryNoun">
@@ -225,8 +225,8 @@
         <note category="description">Sort option of the links list</note>
       </notes>
       <segment>
-        <source>Weakest partial ρ under the controls</source>
-        <target>Cel mai slab ρ parțial sub controale</target>
+        <source>Weakest ρ with a factor held equal</source>
+        <target>Cel mai slab ρ cu alt factor ținut egal</target>
       </segment>
     </unit>
     <unit id="links.panel.sortN">
@@ -235,7 +235,7 @@
       </notes>
       <segment>
         <source>Places counted (n)</source>
-        <target>Locuri numărate (n)</target>
+        <target>Numărul de locuri (n)</target>
       </segment>
     </unit>
     <unit id="links.panel.sortRho">
@@ -253,7 +253,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicators" disp="this.number(level.indicatorsTested)"/> indicators tested · <ph id="1" equiv="pairs" disp="this.number(level.pairsTested)"/> pairs tested · <ph id="2" equiv="strong" disp="this.number(level.pairsStrong)"/> strong pairs · <ph id="3" equiv="kept" disp="this.number(level.links.length)"/> kept in the file · <ph id="4" equiv="shown" disp="this.number(this.filteredCount())"/> shown</source>
-        <target><ph id="0" equiv="indicators"/> indicatori testați · <ph id="1" equiv="pairs"/> perechi testate · <ph id="2" equiv="strong"/> perechi puternice · <ph id="3" equiv="kept"/> păstrate în fișier · <ph id="4" equiv="shown"/> afișate</target>
+        <target>Indicatori testați: <ph id="0" equiv="indicators"/> · perechi testate: <ph id="1" equiv="pairs"/> · perechi puternice: <ph id="2" equiv="strong"/> · păstrate în fișier: <ph id="3" equiv="kept"/> · afișate: <ph id="4" equiv="shown"/></target>
       </segment>
     </unit>
     <unit id="links.panel.controlSize">
@@ -261,8 +261,8 @@
         <note category="description">Name of the size control of a link</note>
       </notes>
       <segment>
-        <source>Size</source>
-        <target>Mărime</target>
+        <source>Size (population density)</source>
+        <target>Mărime (densitatea populației)</target>
       </segment>
     </unit>
     <unit id="links.panel.controlWealth">
@@ -271,7 +271,7 @@
       </notes>
       <segment>
         <source>Wealth</source>
-        <target>Avere</target>
+        <target>Nivel economic</target>
       </segment>
     </unit>
     <unit id="links.panel.controlAge">
@@ -307,7 +307,7 @@
       </notes>
       <segment>
         <source>vanishes</source>
-        <target>dispare</target>
+        <target>aproape dispare</target>
       </segment>
     </unit>
     <unit id="links.panel.flips">
@@ -316,7 +316,7 @@
       </notes>
       <segment>
         <source>flips</source>
-        <target>își schimbă semnul</target>
+        <target>se inversează</target>
       </segment>
     </unit>
     <unit id="links.panel.open3d">
@@ -325,7 +325,7 @@
       </notes>
       <segment>
         <source>Open in 3D with <ph id="0" equiv="control" disp="name"/></source>
-        <target>Deschide în 3D cu <ph id="0" equiv="control"/></target>
+        <target>Deschideți în 3D cu <ph id="0" equiv="control"/></target>
       </segment>
     </unit>
     <unit id="links.panel.within">
@@ -334,7 +334,7 @@
       </notes>
       <segment>
         <source>Same sign in <ph id="0" equiv="same" disp="within.sameSign"/> of <ph id="1" equiv="groups" disp="within.groups"/> <ph id="2" equiv="places" disp="parentPlural"/></source>
-        <target>Același semn în <ph id="0" equiv="same"/> din <ph id="1" equiv="groups"/> <ph id="2" equiv="places"/></target>
+        <target>Același sens în <ph id="2" equiv="places"/>: <ph id="0" equiv="same"/> din <ph id="1" equiv="groups"/></target>
       </segment>
     </unit>
     <unit id="links.panel.csv.what">
@@ -342,8 +342,8 @@
         <note category="description">CSV note, what the list holds; LEVEL is a level name such as county</note>
       </notes>
       <segment>
-        <source>Links found by the build between published indicators, per <ph id="0" equiv="level" disp="this.catalog.levelName(level.level as GeoLevel)"/>; ρ is Spearman&apos;s rank correlation, r Pearson&apos;s, n the places with a value on both sides; computed by <ph id="1" equiv="app" disp="this.appName"/> from the published values, not published by the sources.</source>
-        <target>Legături găsite la construirea datelor între indicatori publicați, pe <ph id="0" equiv="level"/>; ρ este corelația de rang Spearman, r cea Pearson, n numărul de locuri cu valoare de ambele părți; calculate de <ph id="1" equiv="app"/> din valorile publicate, nepublicate de surse.</target>
+        <source>Links found between published indicators, per <ph id="0" equiv="level" disp="this.catalog.levelName(level.level as GeoLevel)"/>; ρ is Spearman&apos;s rank correlation, r Pearson&apos;s, n the places with a value on both sides; computed by <ph id="1" equiv="app" disp="this.appName"/> from the published values, not published by the sources.</source>
+        <target>Legături între indicatorii publicați, găsite la actualizarea datelor, la nivel de <ph id="0" equiv="level"/>; ρ este corelația de rang Spearman (compară ordinea UAT-urilor sau a județelor), r cea Pearson (linie dreaptă), n numărul de UAT-uri sau județe cu ambele valori; calculate de <ph id="1" equiv="app"/> din valorile publicate, nu publicate de surse.</target>
       </segment>
     </unit>
     <unit id="links.panel.csv.verdicts">
@@ -352,7 +352,7 @@
       </notes>
       <segment>
         <source>Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).</source>
-        <target>Verdictele controalelor din ρ parțial dat controlul: se menține (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), slăbește (același semn, cel puțin 0,3, sub jumătate din ρ), dispare (sub 0,3), își schimbă semnul (semn opus, cel puțin 0,3).</target>
+        <target>Ce arată ρ parțial când factorul este ținut egal: holds (același semn, cel puțin 0,3 și cel puțin jumătate din ρ), weakens (același semn, cel puțin 0,3, sub jumătate din ρ), vanishes (sub 0,3), flips (semn opus, cel puțin 0,3).</target>
       </segment>
     </unit>
     <unit id="links.panel.csv.control">
@@ -361,7 +361,7 @@
       </notes>
       <segment>
         <source>Control <ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="dataset" disp="c.indicator.datasetId"/>/<ph id="2" equiv="indicator" disp="c.indicator.indicatorId"/> (<ph id="3" equiv="period" disp="c.indicator.period"/>)</source>
-        <target>Control <ph id="0" equiv="name"/>: <ph id="1" equiv="dataset"/>/<ph id="2" equiv="indicator"/> (<ph id="3" equiv="period"/>)</target>
+        <target>Factor ținut egal, <ph id="0" equiv="name"/>: <ph id="1" equiv="dataset"/>/<ph id="2" equiv="indicator"/> (<ph id="3" equiv="period"/>)</target>
       </segment>
     </unit>
     <unit id="links.panel.caveat">
@@ -369,8 +369,8 @@
         <note category="description">Caveat above the links list and in its download</note>
       </notes>
       <segment>
-        <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size, wealth and age controls and the parent places say.</source>
-        <target>Acestea sunt asocieri între locuri, nu cauze, și nu spun nimic despre persoane. O legătură între locuri poate diferi în interiorul fiecărei regiuni; etichetele arată ce spun controalele pentru mărime, avere și vârstă și locurile-părinte.</target>
+        <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each larger area; the chips show what is left of it with size, wealth and age held equal, and in how many larger areas it goes the same way.</source>
+        <target>Acestea sunt legături între UAT-uri sau între județe, nu cauze, și nu spun nimic despre o persoană anume. O legătură poate arăta altfel în interiorul fiecărei zone mai mari; etichetele arată ce rămâne din ea când mărimea, nivelul economic și vârsta sunt ținute egale și în câte zone mai mari merge în același sens.</target>
       </segment>
     </unit>
     <unit id="links.panel.changeFilter">
@@ -379,8 +379,8 @@
             years (ρ of the % changes at least 0.2 with the link&apos;s sign)</note>
       </notes>
       <segment>
-        <source>Moves together in changes</source>
-        <target>Se schimbă împreună</target>
+        <source>The two also change together over time</source>
+        <target>Cei doi indicatori se și schimbă împreună în timp</target>
       </segment>
     </unit>
     <unit id="links.panel.openChanges">
@@ -390,7 +390,7 @@
       </notes>
       <segment>
         <source>Open the changes</source>
-        <target>Deschide schimbările</target>
+        <target>Vedeți schimbările</target>
       </segment>
     </unit>
     <unit id="links.panel.changeTogether">
@@ -407,8 +407,8 @@
         <note category="description">Chip, the changes of the two indicators go the other way than the link</note>
       </notes>
       <segment>
-        <source>opposite in changes</source>
-        <target>opus în schimbări</target>
+        <source>change in opposite ways</source>
+        <target>se schimbă în sens opus</target>
       </segment>
     </unit>
     <unit id="links.panel.changeNone">
@@ -416,8 +416,8 @@
         <note category="description">Chip, the link does not show in the changes of the two indicators</note>
       </notes>
       <segment>
-        <source>not in changes</source>
-        <target>nu apare în schimbări</target>
+        <source>do not change together</source>
+        <target>nu se schimbă împreună</target>
       </segment>
     </unit>
     <unit id="links.panel.change">
@@ -426,7 +426,7 @@
       </notes>
       <segment>
         <source>Changes <ph id="0" equiv="span" disp="from"/>: ρ = <ph id="1" equiv="rho" disp="rho"/>, n = <ph id="2" equiv="n" disp="n"/></source>
-        <target>Schimbări <ph id="0" equiv="span"/>: ρ = <ph id="1" equiv="rho"/>, n = <ph id="2" equiv="n"/></target>
+        <target>Schimbări în <ph id="0" equiv="span"/>: ρ = <ph id="1" equiv="rho"/>, n = <ph id="2" equiv="n"/></target>
       </segment>
     </unit>
     <unit id="links.panel.csv.change">
@@ -435,7 +435,7 @@
       </notes>
       <segment>
         <source>Change test: each side&apos;s % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link&apos;s year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman&apos;s ρ of the two changes, computed by <ph id="0" equiv="app" disp="this.appName"/>. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.</source>
-        <target>Testul schimbărilor: schimbarea % a fiecărei părți, (b − a) / a × 100, din anul din change_x_from sau change_y_from până la anul legăturii, pe cel mai lung interval de 3 până la 10 ani cu cel puțin 30 de locuri care au toate cele patru valori și fiecare valoare anterioară peste 0; change_spearman_rho este ρ Spearman al celor două schimbări, calculat de <ph id="0" equiv="app"/>. Verdicte: together (același semn ca ρ, cel puțin 0,2), none (sub 0,2), opposite (semnul celălalt, cel puțin 0,2). Gol: niciun interval nu s-a calificat.</target>
+        <target>Testul schimbărilor: variația în % a fiecărui indicator, (b − a) / a × 100, din anul din change_x_from sau change_y_from până în anul legăturii, pe cel mai lung interval de 3 până la 10 ani în care cel puțin 30 de UAT-uri sau de județe au toate cele patru valori și fiecare valoare anterioară este peste 0; change_spearman_rho este ρ Spearman dintre cele două variații, calculat de <ph id="0" equiv="app"/>. Verdicte: together (același semn ca ρ, cel puțin 0,2), none (sub 0,2), opposite (semnul opus, cel puțin 0,2). Gol: niciun interval nu îndeplinește condițiile.</target>
       </segment>
     </unit>
   </file>

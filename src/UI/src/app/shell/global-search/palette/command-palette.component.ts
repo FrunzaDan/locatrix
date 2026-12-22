@@ -27,6 +27,9 @@ import { categoryIcon } from '../../../shared/indicators/data-icons';
 import { populationsAt } from '../../../shared/indicators/indicator-concepts';
 import { markMatches, queryWords } from '../../../shared/indicators/indicator-search';
 import { searchEntry, SearchEntry } from '../../../shared/indicators/search';
+import { ConceptSummary, conceptSummaries } from '../../../shared/knowledge/concepts';
+import { KnowledgeService } from '../../../shared/knowledge/knowledge.service';
+import { conceptCounts, CONCEPTS_LABEL } from '../../../shared/ui/connected-data/connected-texts';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { GO_KEY } from '../../shortcuts-sheet/shortcuts';
 import { loadRecent, pushRecent, RecentItem, saveRecent } from '../recent-items';
@@ -34,6 +37,7 @@ import { IdleLoader } from './idle-loader';
 import {
   categoryHit,
   clearHit,
+  conceptHit,
   datasetHit,
   indicatorHit,
   PALETTE_ICONS,
@@ -78,7 +82,7 @@ const WIDE_QUERY = '(min-width: 840px)';
 
 /**
  * The command palette (UX wave 3, ADR-0079), shown in a CDK dialog (`open-palette.ts`): one field that finds places,
- * indicators, datasets, categories, pages and the tabs of the page shown now, in groups ranked by their best match,
+ * things measured (ADR-0100), indicators, datasets, categories, pages and the tabs of the page shown now, in groups ranked by their best match,
  * with the recent choices while the field is empty. The field is a combobox over a listbox (`aria-activedescendant`);
  * ↑ ↓ move, Page Up / Page Down jump between groups, Enter opens, Shift+Enter opens an indicator in Explore, Escape
  * closes (the dialog gives the focus back). On wide screens a preview of the active result sits beside the list.
@@ -95,6 +99,7 @@ export class CommandPaletteComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly places = inject(PlaceStore);
+  private readonly knowledge = inject(KnowledgeService);
   private readonly pageTabs = inject(PageTabsService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -146,6 +151,18 @@ export class CommandPaletteComponent {
       ),
   );
 
+  /** The things measured (ADR-0100), each once whatever its versions and sources; none until the file is read. */
+  protected readonly concepts = computed(() =>
+    conceptSummaries(
+      this.knowledge.index()?.artifact.concepts ?? [],
+      this.catalog.indicatorOptions(),
+      (text) => this.knowledge.text(text),
+    ),
+  );
+  private readonly conceptEntries = computed(() =>
+    this.concepts().map((c) => searchEntry(this.conceptHit(c), c.name)),
+  );
+
   private readonly categoryEntries = computed(() =>
     this.catalog.categoryOptions().map((o) => {
       const hit = this.categoryHit(o.id);
@@ -194,6 +211,7 @@ export class CommandPaletteComponent {
     return orderGroups([
       find('tab', TABS_LABEL, this.tabEntries()),
       find('place', PLACES_LABEL, this.placeEntries()),
+      find('concept', CONCEPTS_LABEL, this.conceptEntries()),
       find('indicator', INDICATORS_LABEL, this.indicatorEntries()),
       find('dataset', DATASETS_LABEL, this.datasetEntries()),
       find('category', CATEGORIES_LABEL, this.categoryEntries()),
@@ -260,7 +278,16 @@ export class CommandPaletteComponent {
     return hit?.kind === 'place' ? this.population.state(hit.id) : undefined;
   });
 
+  /** The active concept with its figures, for the preview. */
+  protected readonly activeConcept = computed(() => {
+    const hit = this.active();
+    return hit?.kind === 'concept' ? this.concepts().find((c) => c.id === hit.id) : undefined;
+  });
+
   constructor() {
+    if (this.recent().some((r) => r.kind === 'concept')) {
+      this.knowledge.load();
+    }
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(() => this.population.destroy());
     effect(() => {
@@ -296,6 +323,7 @@ export class CommandPaletteComponent {
   }
 
   protected onInput(value: string): void {
+    this.knowledge.load();
     this.query.set(value);
     this.activeIndex.set(0);
   }
@@ -373,6 +401,10 @@ export class CommandPaletteComponent {
     return hit.kind === 'category' ? categoryIcon(hit.id) : PALETTE_ICONS[hit.kind];
   }
 
+  private conceptHit(c: ConceptSummary): PaletteHit {
+    return conceptHit(c, conceptCounts(c.indicators.length, c.datasets));
+  }
+
   private categoryHit(id: string): PaletteHit {
     const info = this.catalog.categoryInfos().find((c) => c.id === id);
     const parent = info?.parent ? this.catalog.categoryName(info.parent) : '';
@@ -390,6 +422,10 @@ export class CommandPaletteComponent {
       case 'place': {
         const e = this.geography.entity(item.id);
         return e ? placeHit(e, this.catalog.levelName(e.level), this.shownParent(e)) : null;
+      }
+      case 'concept': {
+        const c = this.concepts().find((x) => x.id === item.id);
+        return c ? this.conceptHit(c) : null;
       }
       case 'dataset': {
         const d = this.catalog.dataset(item.id);

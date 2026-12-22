@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Classrooms (rooms and lecture halls) and school workshops, by level of education, from 1993, per municipality of the school, with INS's county and national totals.",
-    "ro": "Sălile de clasă (cabinete școlare, amfiteatre) și atelierele școlare, pe niveluri de educație, din 1993, pe localitatea școlii, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte săli de clasă (cabinete școlare, amfiteatre) și ateliere școlare sunt, pe niveluri de educație, din 1993, în localitatea școlii, cu totalurile INS pe județe și pe țară."
   },
   "category": "education",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -49,7 +49,7 @@
       },
       "description": {
         "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -69,7 +69,7 @@
       },
       "description": {
         "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -89,7 +89,7 @@
       },
       "description": {
         "en": "Classrooms (school rooms and lecture halls) at the end of the year (INS), counted where the school is.",
-        "ro": "Săli de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate unde se află școala."
+        "ro": "Sălile de clasă (cabinete școlare, amfiteatre) la sfârșitul anului (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "classrooms",
@@ -109,7 +109,7 @@
       },
       "description": {
         "en": "School workshops (INS), counted where the school is.",
-        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+        "ro": "Atelierele școlare (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "workshops",
@@ -129,7 +129,7 @@
       },
       "description": {
         "en": "School workshops (INS), counted where the school is.",
-        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+        "ro": "Atelierele școlare (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "workshops",
@@ -149,7 +149,7 @@
       },
       "description": {
         "en": "School workshops (INS), counted where the school is.",
-        "ro": "Ateliere școlare (INS), numărate unde se află școala."
+        "ro": "Atelierele școlare (INS), numărate acolo unde se află școala."
       },
       "unit": {
         "en": "workshops",
@@ -163,11 +163,11 @@
   "notes": [
     {
       "en": "Source: INS TEMPO, matrices SCL105B and SCL108B. Counted where the school is. Higher-education levels and some other levels are in the total only.",
-      "ro": "Sursa: INS TEMPO, matricele SCL105B și SCL108B. Numărate unde se află școala. Nivelurile universitar și altele sunt incluse doar în total."
+      "ro": "Sursa: INS TEMPO, matricele SCL105B și SCL108B. Numărate acolo unde se află școala. Învățământul superior și alte câteva niveluri sunt incluse doar în total."
     },
     {
       "en": "The matrices have no breakdown for every level; the levels shown are not summed to the total here.",
-      "ro": "Matricele nu au defalcare pentru fiecare nivel; nivelurile afișate nu sunt însumate aici la total."
+      "ro": "Matricele nu dau date separate pentru fiecare nivel, iar nivelurile afișate nu se adună aici la total."
     }
   ],
   "checks": {

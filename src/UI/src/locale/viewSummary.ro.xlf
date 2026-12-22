@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>In view</source>
-        <target>Zona vizibilă</target>
+        <target>În zona vizibilă</target>
       </segment>
     </unit>
     <unit id="viewSummary.panel.heading">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source> In view </source>
-        <target> Zona vizibilă </target>
+        <target> În zona vizibilă </target>
       </segment>
     </unit>
     <unit id="viewSummary.panel.fold">
@@ -36,7 +36,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="INTERPOLATION" disp="{{ fillPlural() }}"/> in view: not counted (map tiles)</source>
-        <target><ph id="0" equiv="INTERPOLATION"/> din zona vizibilă: nenumărate (dale de hartă)</target>
+        <target><ph id="0" equiv="INTERPOLATION"/> din zona vizibilă: nu se numără (strat încărcat pe bucăți)</target>
       </segment>
     </unit>
     <unit id="viewSummary.places.unboxed">
@@ -56,7 +56,7 @@
       </notes>
       <segment>
         <source>No highest or lowest list: this indicator is sensitive data and is not ranked.</source>
-        <target>Nicio listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu este clasificat.</target>
+        <target>Fără listă a celor mai mari sau mai mici valori: acest indicator conține date sensibile și nu intră în clasamente.</target>
       </segment>
     </unit>
     <unit id="viewSummary.ranked.categorical">
@@ -66,7 +66,7 @@
       </notes>
       <segment>
         <source>No highest or lowest list: this indicator&apos;s values are categories.</source>
-        <target>Nicio listă a celor mai mari sau mai mici valori: valorile acestui indicator sunt categorii.</target>
+        <target>Fără listă a celor mai mari sau mai mici valori: valorile acestui indicator sunt categorii.</target>
       </segment>
     </unit>
     <unit id="viewSummary.ranked.highest">
@@ -96,7 +96,7 @@
       </notes>
       <segment>
         <source>Places whose value is a coverage gap are left out.</source>
-        <target>Locurile a căror valoare este o lacună de acoperire sunt omise.</target>
+        <target>Valorile care înseamnă date lipsă la sursă sunt lăsate deoparte.</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.heading">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>not counted (map tiles)</source>
-        <target>nenumărat (dale de hartă)</target>
+        <target>nu se numără (strat încărcat pe bucăți)</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.note">
@@ -135,7 +135,7 @@
       </notes>
       <segment>
         <source>Points inside the view; lines and areas in or crossing it. Counted in your browser from the files loaded.</source>
-        <target>Punctele din zona vizibilă; liniile și suprafețele din ea sau care o traversează. Numărate în browserul dumneavoastră din fișierele încărcate.</target>
+        <target>Se numără punctele din zona vizibilă, precum și liniile și suprafețele care se află în ea sau o traversează. Numărarea se face în browser, din fișierele încărcate.</target>
       </segment>
     </unit>
     <unit id="viewSummary.live.heading">
@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source> Live in view </source>
-        <target> În timp real în zona vizibilă </target>
+        <target> În direct, în zona vizibilă </target>
       </segment>
     </unit>
     <unit id="viewSummary.live.note">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source>Live feed, not checked by Clar.</source>
-        <target>Flux în timp real, neverificat de Clar.</target>
+        <target>Flux în direct, neverificat de Clar.</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.trains">
@@ -181,7 +181,7 @@
       </notes>
       <segment>
         <source>No indicator, places by <ph id="0" equiv="level" disp="level"/></source>
-        <target>Niciun indicator, locuri la nivel de <ph id="0" equiv="level"/></target>
+        <target>Niciun indicator, hartă la nivel de <ph id="0" equiv="level"/></target>
       </segment>
     </unit>
     <unit id="viewSummary.places.count">
@@ -208,7 +208,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count"/> in view, newest at <ph id="1" equiv="time" disp="clock"/> (<ph id="2" equiv="age" disp="age"/>)</source>
-        <target><ph id="0" equiv="count"/> în zona vizibilă, cel mai recent la <ph id="1" equiv="time"/> (<ph id="2" equiv="age"/>)</target>
+        <target><ph id="0" equiv="count"/> în zona vizibilă, cel mai recent la ora <ph id="1" equiv="time"/> (<ph id="2" equiv="age"/>)</target>
       </segment>
     </unit>
     <unit id="viewSummary.layers.transit">

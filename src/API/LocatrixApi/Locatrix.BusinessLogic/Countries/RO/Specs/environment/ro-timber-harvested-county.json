@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Gross volume of standing timber harvested, by species group, in thousand cubic metres, per county, development region and for the country, from 1990 (INS).",
-    "ro": "Volumul brut de masă lemnoasă pe picior recoltat, pe grupe de specii, în mii metri cubi, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+    "ro": "Cât lemn s-a recoltat, pe grupe de specii, în mii de metri cubi (volum brut de masă lemnoasă pe picior), pe județe, pe regiuni de dezvoltare și pe țară, din 1990 (INS)."
   },
   "category": "environment",
   "tags": [
@@ -27,7 +27,7 @@
       },
       "description": {
         "en": "Gross volume of standing timber from the cutting areas of the production year, harvested by 31 December; timber left standing is not counted (INS definition).",
-        "ro": "Volumul brut de masă lemnoasă pe picior din partizile aferente anului de producție, recoltat până la 31 decembrie; masa lemnoasă rămasă pe picior nu este numărată (definiția INS)."
+        "ro": "Volumul brut de lemn pe picior din partizile anului de producție, recoltat până la 31 decembrie; lemnul rămas netăiat nu este numărat (definiția INS)."
       },
       "unit": {
         "en": "thousand m³",
@@ -46,7 +46,7 @@
       },
       "description": {
         "en": "Timber harvested of coniferous species (INS).",
-        "ro": "Lemnul recoltat din specii rășinoase (INS)."
+        "ro": "Lemnul recoltat din specii de rășinoase (INS)."
       },
       "unit": {
         "en": "thousand m³",
@@ -139,7 +139,7 @@
     },
     {
       "en": "INS gives the volumes rounded to 0.1 thousand m³, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
-      "ro": "INS dă volumele rotunjite la 0,1 mii m³, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
+      "ro": "INS dă volumele rotunjite la 0,1 mii de m³, deci suma județelor poate să difere puțin de valoarea regiunii sau a țării. Un județ fără rând în tabel nu are valoare."
     }
   ],
   "checks": {

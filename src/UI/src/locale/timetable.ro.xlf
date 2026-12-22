@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Where the published railway timetables place each passenger train at a chosen date and time.</source>
-        <target>Unde plasează mersul de tren publicat fiecare tren de călători, la o dată și o oră alese.</target>
+        <target>Unde ar trebui să fie fiecare tren de călători la data și ora alese, după mersul de tren publicat.</target>
       </segment>
     </unit>
     <unit id="timetable.panel.chip">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Scheduled positions from the timetable, not live</source>
-        <target>Poziții programate din mersul de tren, nu în timp real</target>
+        <target>Poziții după mersul de tren, nu în timp real</target>
       </segment>
     </unit>
     <unit id="timetable.panel.loading">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source> Today is outside the timetable&apos;s validity: the date starts at its nearest day. </source>
-        <target> Data de azi este în afara perioadei de valabilitate a mersului de tren: data pornește de la cea mai apropiată zi. </target>
+        <target> Data de azi este în afara perioadei de valabilitate a mersului de tren: se pornește de la cea mai apropiată zi valabilă. </target>
       </segment>
     </unit>
     <unit id="timetable.panel.date">
@@ -81,7 +81,7 @@
       </notes>
       <segment>
         <source>Train, where the timetable places it</source>
-        <target>Tren, unde îl plasează mersul de tren</target>
+        <target>Tren, unde ar trebui să fie după mersul de tren</target>
       </segment>
     </unit>
     <unit id="timetable.panel.legendSegment">
@@ -107,8 +107,8 @@
         <note category="description">Note on stations whose position may be off</note>
       </notes>
       <segment>
-        <source> A few station positions disagree with the railway length; they are drawn where the source places them (see the build report). </source>
-        <target> Pozițiile câtorva stații nu se potrivesc cu lungimea căii ferate; sunt desenate unde le plasează sursa (vedeți raportul de build). </target>
+        <source> A few station positions disagree with the railway length; they are drawn where the source places them (see the update report). </source>
+        <target> Pozițiile câtorva stații nu se potrivesc cu lungimea căii ferate; sunt desenate unde le plasează sursa (vedeți raportul de actualizare). </target>
       </segment>
     </unit>
     <unit id="timetable.panel.validity">
@@ -126,7 +126,7 @@
       </notes>
       <segment>
         <source>Trains scheduled under way: <ph id="0" equiv="count" disp="formatNumber(all)"/>, on the map: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></source>
-        <target>Trenuri programate în mers: <ph id="0" equiv="count" disp="formatNumber(all)"/>, pe hartă: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></target>
+        <target>Trenuri în mers, după mersul de tren: <ph id="0" equiv="count" disp="formatNumber(all)"/>; pe hartă: <ph id="1" equiv="drawn" disp="formatNumber(drawn)"/></target>
       </segment>
     </unit>
     <unit id="timetable.panel.timeLabel">
@@ -135,7 +135,7 @@
       </notes>
       <segment>
         <source>Time of day of the scheduled trains</source>
-        <target>Ora din zi a trenurilor programate</target>
+        <target>Ora la care sunt arătate trenurile programate</target>
       </segment>
     </unit>
     <unit id="timetable.table.heading">
@@ -207,7 +207,7 @@
       </notes>
       <segment>
         <source>Scheduled under way on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> at <ph id="1" equiv="time" disp="this.clock.timeText()"/>, from the timetable, not live.</source>
-        <target>Programate în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> la <ph id="1" equiv="time" disp="this.clock.timeText()"/>, din mersul de tren, nu în timp real.</target>
+        <target>Trenuri în mers pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/>, la ora <ph id="1" equiv="time" disp="this.clock.timeText()"/>, după mersul de tren, nu în timp real.</target>
       </segment>
     </unit>
     <unit id="timetable.table.countOne">
@@ -261,7 +261,7 @@
       </notes>
       <segment>
         <source>Show departures</source>
-        <target>Arată plecările</target>
+        <target>Afișați plecările</target>
       </segment>
     </unit>
     <unit id="timetable.departures.noStation">
@@ -270,7 +270,7 @@
       </notes>
       <segment>
         <source> No station of this place is in the timetable. </source>
-        <target> Nicio stație a acestei localități nu este în mersul de tren. </target>
+        <target> Mersul de tren nu cuprinde nicio stație de aici. </target>
       </segment>
     </unit>
     <unit id="timetable.departures.when">
@@ -279,7 +279,7 @@
       </notes>
       <segment>
         <source>Scheduled (timetable) on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> from <ph id="1" equiv="time" disp="this.clock.timeText()"/>, not live.</source>
-        <target>Programate (mersul de tren) pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/> de la <ph id="1" equiv="time" disp="this.clock.timeText()"/>, nu în timp real.</target>
+        <target>Plecări programate pe <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/>, de la ora <ph id="1" equiv="time" disp="this.clock.timeText()"/>, după mersul de tren, nu în timp real.</target>
       </segment>
     </unit>
     <unit id="timetable.clock.notLive">
@@ -288,7 +288,7 @@
       </notes>
       <segment>
         <source>Scheduled position from the timetable, not live</source>
-        <target>Poziție programată din mersul de tren, nu în timp real</target>
+        <target>Poziție după orar, nu în timp real</target>
       </segment>
     </unit>
     <unit id="timetable.clock.suspect">
@@ -296,8 +296,8 @@
         <note category="description">Map tooltip, a station position may be off</note>
       </notes>
       <segment>
-        <source>A station position here may be off (see the build report)</source>
-        <target>Poziția unei stații de aici poate fi greșită (vedeți raportul de build)</target>
+        <source>A station position here may be off (see the update report)</source>
+        <target>Poziția unei stații de aici poate fi greșită (vedeți raportul de actualizare)</target>
       </segment>
     </unit>
     <unit id="timetable.clock.atStop">
@@ -387,7 +387,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="date" disp="quoted(date)"/> is not a date (year-month-day); the scheduled clock starts from today.</source>
-        <target><ph id="0" equiv="date"/> nu este o dată (an-lună-zi); ceasul programat pornește de la ziua de azi.</target>
+        <target><ph id="0" equiv="date"/> nu este o dată (an-lună-zi); ceasul trenurilor pornește de la ziua de azi.</target>
       </segment>
     </unit>
     <unit id="timetable.link.dateOutside">
@@ -396,7 +396,7 @@
       </notes>
       <segment>
         <source>The timetable does not cover <ph id="0" equiv="date" disp="formatUtcDate(asked)"/> (it is valid <ph id="1" equiv="from" disp="formatUtcDate(timetable.validFrom)"/> – <ph id="2" equiv="to" disp="formatUtcDate(timetable.validTo)"/>); the scheduled clock shows <ph id="3" equiv="shown" disp="formatUtcDate(shown)"/>.</source>
-        <target>Mersul de tren nu acoperă data de <ph id="0" equiv="date"/> (este valabil <ph id="1" equiv="from"/> – <ph id="2" equiv="to"/>); ceasul programat arată <ph id="3" equiv="shown"/>.</target>
+        <target>Mersul de tren nu acoperă data de <ph id="0" equiv="date"/> (este valabil <ph id="1" equiv="from"/> – <ph id="2" equiv="to"/>); ceasul trenurilor arată <ph id="3" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="timetable.link.badTime">
@@ -405,7 +405,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="time" disp="quoted(time)"/> is not a time of day (such as 0930); the scheduled clock starts from now.</source>
-        <target><ph id="0" equiv="time"/> nu este o oră din zi (de exemplu 0930); ceasul programat pornește de la ora actuală.</target>
+        <target><ph id="0" equiv="time"/> nu este o oră din zi (de exemplu 0930); ceasul trenurilor pornește de la ora actuală.</target>
       </segment>
     </unit>
   </file>

@@ -124,6 +124,7 @@
               "src/locale/myPlaces.ro.xlf",
               "src/locale/placeDistribution.ro.xlf",
               "src/locale/placeChanges.ro.xlf",
+              "src/locale/placeThemes.ro.xlf",
               "src/locale/exploreSwipe.ro.xlf",
               "src/locale/exploreRace.ro.xlf",
               "src/locale/savedViews.ro.xlf",
@@ -134,7 +135,8 @@
               "src/locale/hoverCard.ro.xlf",
               "src/locale/comparePage.ro.xlf",
               "src/locale/items.ro.xlf",
-              "src/locale/valueDetails.ro.xlf"
+              "src/locale/valueDetails.ro.xlf",
+              "src/locale/connectedData.ro.xlf"
             ]
           }
         }

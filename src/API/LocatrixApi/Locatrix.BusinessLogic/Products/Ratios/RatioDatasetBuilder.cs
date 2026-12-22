@@ -135,7 +135,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                     issues.Warning("derived.input-stale", $"Input {id} failed to build this time; its previous version {input.Info.Version} is used.", id);
                     break;
                 case DatasetStatus.Partial:
-                    issues.Info("derived.input-partial", $"Input {id} is partial; see its build report for the gaps.", id);
+                    issues.Info("derived.input-partial", $"Input {id} is partial; see its update report for the gaps.", id);
                     break;
             }
         }

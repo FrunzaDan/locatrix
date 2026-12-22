@@ -27,7 +27,7 @@ export interface IndicatorFacts {
   readonly dataset?: string;
   /** The category's name and its parent category's name. */
   readonly categories?: readonly string[];
-  /** The unit (code and word) and the dataset's tags. */
+  /** The unit (code and word), the dataset's tags and what the indicator measures (its concept, ADR-0100). */
   readonly others?: readonly string[];
 }
 

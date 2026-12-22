@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Click for its details</source>
-        <target>Clic pentru detalii</target>
+        <target>Apăsați pentru detalii</target>
       </segment>
     </unit>
     <unit id="hoverCard.legend.count">

@@ -146,14 +146,13 @@ export class PlaceDistributionComponent {
   protected readonly shown = computed(
     () => isRanked(this.view().row.indicator) && this.values().size >= MIN_PLACES,
   );
-  protected readonly count = computed(() => formatNumber(this.values().size));
   protected readonly inPeriod = computed(() => {
     const period = formatPeriod(this.period());
     return $localize`:Beside the heading of the strip of every place; period is the map's period, e.g. 2023@@placeDistribution.inPeriod:in ${period}:period:`;
   });
   protected readonly hint = computed(() => {
-    const count = this.count();
-    return $localize`:After the indicator's name above the strip of every place; count is how many places have a dot@@placeDistribution.hint: — one dot for each of ${count}:count: places, on the value the map shows.`;
+    const places = this.catalog.levelCount(this.place().level, this.values().size);
+    return $localize`:After the indicator's name above the strip of every place; PLACES is how many places have a dot, a counted level in words, e.g. 42 counties@@placeDistribution.hint: — one dot for each of ${places}:places:, on the value the map shows.`;
   });
 
   private format(value: number): string {
@@ -277,7 +276,7 @@ export class PlaceDistributionComponent {
     }
     const below = formatNumber(strip.below);
     const above = formatNumber(strip.above);
-    return $localize`:Under the strip of every place when far-out values are squeezed at its ends; below and above are counts of places@@placeDistribution.squeezed:Far-out values are squeezed at the ends of the strip (below: ${below}:below:, above: ${above}:above:).`;
+    return $localize`:Under the strip of every place when far-out values are squeezed at its ends; below and above are counts of places@@placeDistribution.squeezed:Values far from the rest are squeezed at the ends of the strip (below: ${below}:below:, above: ${above}:above:).`;
   });
 
   /** Said when so many places share a value that dots must overlap even at the smallest size. */

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Number of libraries, all and public, by the municipality of the library, from 1995, with INS's county and national totals.",
-    "ro": "Numărul bibliotecilor, în total și publice, după localitatea bibliotecii, din 1995, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte biblioteci sunt în fiecare localitate, în total și publice, din 1995, cu totalurile INS pe județe și pe țară."
   },
   "category": "heritage",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "Libraries of the category that worked in the year (INS): only base units, public or private; counted where the library is.",
-        "ro": "Bibliotecile din categoria respectivă care au funcționat în anul de referință (INS): doar unitățile de bază, de proprietate publică sau privată; numărate unde se află biblioteca."
+        "ro": "Bibliotecile din categoria respectivă care au funcționat în acel an (INS): doar unitățile de bază, publice sau private, numărate acolo unde se află biblioteca."
       },
       "unit": {
         "en": "libraries",
@@ -48,7 +48,7 @@
       },
       "description": {
         "en": "Libraries of the category that worked in the year (INS): only base units, public or private; counted where the library is.",
-        "ro": "Bibliotecile din categoria respectivă care au funcționat în anul de referință (INS): doar unitățile de bază, de proprietate publică sau privată; numărate unde se află biblioteca."
+        "ro": "Bibliotecile din categoria respectivă care au funcționat în acel an (INS): doar unitățile de bază, publice sau private, numărate acolo unde se află biblioteca."
       },
       "unit": {
         "en": "libraries",
@@ -65,8 +65,8 @@
       "ro": "Sursa: INS TEMPO, matricea ART101B (biblioteci pe categorii, județe și localități). La nivel de localitate există doar categoriile „total” și „publice”."
     },
     {
-      "en": "A municipality without a library, or one INS gives no value for, can show 0. Data for 1990-1994 is county-only and not included.",
-      "ro": "O localitate fără bibliotecă sau pentru care INS nu dă valoare poate apărea cu 0. Datele din 1990-1994 sunt doar pe județe și nu sunt incluse."
+      "en": "A 0 can mean that the municipality has no library or that INS gives no value for it. Data for 1990-1994 is county-only and not included.",
+      "ro": "Valoarea 0 poate însemna că localitatea nu are bibliotecă sau că INS nu dă o cifră pentru ea. Datele din 1990-1994 sunt doar pe județe și nu sunt incluse."
     }
   ],
   "checks": {

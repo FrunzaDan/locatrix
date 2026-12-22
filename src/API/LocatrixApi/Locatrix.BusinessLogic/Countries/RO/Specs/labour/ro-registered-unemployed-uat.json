@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "People registered as unemployed with the employment agencies at the end of December of each year, by sex, in every municipality, town and commune (UAT), from 2010, with INS's county and national totals.",
-    "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul lunii decembrie a fiecărui an, pe sexe, în fiecare municipiu, oraș și comună (UAT), din 2010, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte persoane erau înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă la sfârșitul lunii decembrie a fiecărui an, pe sexe, în fiecare municipiu, oraș și comună (UAT), din 2010, cu totalurile INS pe județe și pe țară."
   },
   "category": "labour",
   "tags": [
@@ -30,7 +30,7 @@
       },
       "description": {
         "en": "People registered as unemployed with the employment agencies (ANOFM) at the end of December: aged 16 or more and below pension conditions, able to work, without a job or with an income below the reference level, and available to start work (Law 76/2002, as INS defines it). Graduates who found no job within 60 days are counted with them.",
-        "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă (ANOFM) la sfârșitul lunii decembrie: cu vârsta de cel puțin 16 ani și fără condițiile de pensionare îndeplinite, apte de muncă, fără loc de muncă sau cu venituri sub nivelul de referință și disponibile să înceapă lucrul (Legea 76/2002, după definiția INS). Absolvenții care nu s-au încadrat în muncă în 60 de zile sunt numărați împreună cu ei."
+        "ro": "Persoanele înregistrate ca șomeri la agențiile pentru ocuparea forței de muncă (ANOFM) la sfârșitul lunii decembrie. Au cel puțin 16 ani, nu îndeplinesc condițiile de pensionare, sunt apte de muncă, nu au loc de muncă sau au venituri sub nivelul de referință și pot începe lucrul (Legea 76/2002, după definiția INS). Sunt numărați și absolvenții care nu și-au găsit un loc de muncă în 60 de zile."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -75,11 +75,11 @@
   "notes": [
     {
       "en": "SOM101E is monthly. Each year is INS's own yearly value, which is December's (INS: \"Datele de an sunt cele de la luna decembrie\"); the other months are not read.",
-      "ro": "SOM101E este lunară. Fiecare an este valoarea anuală dată de INS, care este cea din luna decembrie (INS: „Datele de an sunt cele de la luna decembrie”); celelalte luni nu sunt citite."
+      "ro": "Tabelul INS SOM101E este lunar. Pentru fiecare an este preluată valoarea anuală dată de INS, care este cea din luna decembrie (INS: „Datele de an sunt cele de la luna decembrie”); celelalte luni nu sunt preluate."
     },
     {
       "en": "Counts recorded by the employment agencies: people who are out of work but not registered are not counted, so this is not the unemployment of the labour force survey.",
-      "ro": "Numărători înregistrate de agențiile pentru ocuparea forței de muncă: persoanele fără loc de muncă neînregistrate nu sunt numărate, deci nu este șomajul din ancheta forței de muncă."
+      "ro": "Cifrele vin din evidențele agențiilor pentru ocuparea forței de muncă. Cine nu are loc de muncă, dar nu s-a înregistrat, nu este numărat, așa că nu este șomajul din ancheta forței de muncă."
     },
     {
       "en": "Source: INS's statistical survey of registered unemployed and the registered unemployment rate (survey 1914); data from 2010.",

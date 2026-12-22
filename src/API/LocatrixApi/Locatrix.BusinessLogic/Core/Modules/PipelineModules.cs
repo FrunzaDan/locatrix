@@ -32,6 +32,7 @@ using Locatrix.BusinessLogic.Products.Checks;
 using Locatrix.BusinessLogic.Products.Clusters;
 using Locatrix.BusinessLogic.Products.Content;
 using Locatrix.BusinessLogic.Products.GapsSeries;
+using Locatrix.BusinessLogic.Products.Knowledge;
 using Locatrix.BusinessLogic.Products.Links;
 using Locatrix.BusinessLogic.Products.Logos;
 using Locatrix.BusinessLogic.Products.Places;
@@ -89,6 +90,7 @@ public static class PipelineModules
         new IgsuModule(),
         new InfoferModule(),
         new InpModule(),
+        new KnowledgeModule(),
         new LinksModule(),
         new LocalBudgetsModule(),
         new LogosModule(),

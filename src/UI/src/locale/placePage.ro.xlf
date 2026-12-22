@@ -45,7 +45,7 @@
       </notes>
       <segment>
         <source>Show on map</source>
-        <target>Arată pe hartă</target>
+        <target>Arătați pe hartă</target>
       </segment>
     </unit>
     <unit id="placePage.page.explore">
@@ -63,7 +63,7 @@
       </notes>
       <segment>
         <source>Loading the place’s values…</source>
-        <target>Se încarcă valorile locului…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="placePage.page.fileError">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source>The values of this place could not be loaded. Open it on the map or in Explore instead.</source>
-        <target>Valorile acestui loc nu au putut fi încărcate. Deschideți-l pe hartă sau în Explorare.</target>
+        <target>Valorile de pe această pagină nu au putut fi încărcate. Le găsiți pe hartă sau în Explorare.</target>
       </segment>
     </unit>
     <unit id="placePage.page.noFileHeading">
@@ -81,7 +81,7 @@
       </notes>
       <segment>
         <source> Values not summarised here yet </source>
-        <target>Valorile nu sunt încă rezumate aici</target>
+        <target>Valorile nu sunt încă adunate aici</target>
       </segment>
     </unit>
     <unit id="placePage.page.noFile">
@@ -90,7 +90,7 @@
       </notes>
       <segment>
         <source> The values of this place are not yet published in one file, so this page does not list them. They are all on the maps: </source>
-        <target>Valorile acestui loc nu sunt încă publicate într-un singur fișier, așa că această pagină nu le listează. Toate se află pe hărți:</target>
+        <target>Valorile nu sunt încă publicate într-un singur fișier, așa că nu apar pe această pagină. Le găsiți pe toate pe hărți:</target>
       </segment>
     </unit>
     <unit id="placePage.page.noFileMap">
@@ -132,7 +132,7 @@
       </notes>
       <segment>
         <source> Where it stands out </source>
-        <target>Unde se remarcă</target>
+        <target>Prin ce se remarcă</target>
       </segment>
     </unit>
     <unit id="placePage.page.standOutIntro">
@@ -145,8 +145,8 @@
           standOutShare // i18n(ph=&quot;share&quot;)
         }}"/> of at least <ph id="1" equiv="PEERS" disp="{{
           standOutPeers // i18n(ph=&quot;peers&quot;)
-        }}"/> places of the same level. </source>
-        <target>Valori recente aflate în primele sau ultimele <ph id="0" equiv="SHARE"/> dintre cel puțin <ph id="1" equiv="PEERS"/> de locuri de același nivel.</target>
+        }}"/> <ph id="2" equiv="PLACES" disp="{{ levelNoun() // i18n(ph=&quot;places&quot;) }}"/>. </source>
+        <target>Cele mai recente valori care se află în primele sau în ultimele <ph id="0" equiv="SHARE"/> dintre cel puțin <ph id="1" equiv="PEERS"/> de <ph id="2" equiv="PLACES" disp="{{ levelNoun() // i18n(ph=&quot;places&quot;) }}"/>.</target>
       </segment>
     </unit>
     <unit id="placePage.page.noStandOut">
@@ -265,7 +265,7 @@
       </notes>
       <segment>
         <source> No place of the same level shares a published border with this one. </source>
-        <target>Niciun loc de același nivel nu are o graniță publicată comună cu acesta.</target>
+        <target>În limitele publicate nu apare niciun vecin de același nivel.</target>
       </segment>
     </unit>
     <unit id="placePage.page.children">
@@ -274,7 +274,7 @@
       </notes>
       <segment>
         <source> Places inside </source>
-        <target>Locuri componente</target>
+        <target>Ce cuprinde</target>
       </segment>
     </unit>
     <unit id="placePage.page.gaps">
@@ -293,7 +293,7 @@
       </notes>
       <segment>
         <source> These datasets are published for this level but have no value for this place: </source>
-        <target>Aceste seturi de date sunt publicate pentru acest nivel, dar nu au nicio valoare pentru acest loc:</target>
+        <target>Aceste seturi de date sunt publicate pentru acest nivel, dar nu au valori aici:</target>
       </segment>
     </unit>
     <unit id="placePage.page.noGaps">
@@ -302,7 +302,7 @@
       </notes>
       <segment>
         <source> Every dataset published for this level has a value for this place. </source>
-        <target>Fiecare set de date publicat pentru acest nivel are o valoare pentru acest loc.</target>
+        <target>Toate seturile de date publicate pentru acest nivel au valori aici.</target>
       </segment>
     </unit>
     <unit id="placePage.page.sources">
@@ -329,7 +329,7 @@
       </notes>
       <segment>
         <source> Every value of this place in every period, with its sources, licences and flags. </source>
-        <target>Fiecare valoare a acestui loc, în fiecare perioadă, cu sursele, licențele și marcajele sale.</target>
+        <target>Toate valorile de aici, din toate perioadele, cu sursele, licențele și marcajele lor.</target>
       </segment>
     </unit>
     <unit id="placePage.jsonExport.failed">
@@ -356,7 +356,7 @@
       </notes>
       <segment>
         <source>The list of places could not be loaded.</source>
-        <target>Lista locurilor nu a putut fi încărcată.</target>
+        <target>Lista localităților și a județelor nu a putut fi încărcată.</target>
       </segment>
     </unit>
     <unit id="placePage.page.notFoundTitle">
@@ -365,7 +365,7 @@
       </notes>
       <segment>
         <source>Place not found</source>
-        <target>Locul nu a fost găsit</target>
+        <target>Nu am găsit localitatea sau județul</target>
       </segment>
     </unit>
     <unit id="placePage.page.notFound">
@@ -375,8 +375,8 @@
       <segment>
         <source> “<ph id="0" equiv="ID" disp="{{
         id()  // i18n(ph=&quot;id&quot;)
-      }}"/>” is not a place in the published geography. Find it on <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explore</pc> or <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>. </source>
-        <target>„<ph id="0" equiv="ID"/>” nu este un loc din geografia publicată. Căutați-l în <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explorare</pc> sau în <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>.</target>
+      }}"/>” is not one of the published places. Find it on <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explore</pc> or <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>. </source>
+        <target>„<ph id="0" equiv="ID"/>” nu se află printre localitățile și județele publicate. Căutați în <pc id="1" equivStart="START_LINK" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/explore&quot;&gt;" dispEnd="&lt;/a&gt;">Explorare</pc> sau în <pc id="2" equivStart="START_LINK_1" equivEnd="CLOSE_LINK" type="link" dispStart="&lt;a routerLink=&quot;/gods-eye&quot;&gt;" dispEnd="&lt;/a&gt;">God’s Eye</pc>.</target>
       </segment>
     </unit>
     <unit id="placePage.page.geographyLoading">
@@ -385,7 +385,7 @@
       </notes>
       <segment>
         <source>Loading the place…</source>
-        <target>Se încarcă locul…</target>
+        <target>Se încarcă pagina…</target>
       </segment>
     </unit>
     <unit id="placePage.page.childrenCaption">
@@ -412,7 +412,7 @@
       </notes>
       <segment>
         <source>Show <ph id="0" equiv="indicator" disp="name"/> on the map</source>
-        <target>Arată <ph id="0" equiv="indicator"/> pe hartă</target>
+        <target>Arătați <ph id="0" equiv="indicator"/> pe hartă</target>
       </segment>
     </unit>
     <unit id="placePage.sparkline.summary">

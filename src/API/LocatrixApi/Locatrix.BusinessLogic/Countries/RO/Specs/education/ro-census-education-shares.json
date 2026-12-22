@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Residents with higher, post-secondary, upper secondary and at most lower secondary education, and illiterate residents, as a share of the residents aged 10 and over, at the censuses of 2011 (every municipality, county and the country) and 2021 (counties and the country only). Computed by Clar from INS's census tables.",
-    "ro": "Rezidenții cu studii superioare, postliceale, liceale sau profesionale și cu cel mult gimnaziul, și rezidenții analfabeți, ca pondere în rezidenții de 10 ani și peste, la recensămintele din 2011 (fiecare localitate, județ și țara) și 2021 (doar județele și țara). Calculat de Clar din tabelele recensămintelor INS."
+    "ro": "Ponderea rezidenților de 10 ani și peste cu studii superioare, postliceale, liceale sau profesionale ori cel mult gimnaziale, precum și a celor analfabeți, la recensămintele din 2011 (fiecare localitate, județ și țara) și 2021 (doar județele și țara). Calculat de Clar din tabelele INS ale recensămintelor."
   },
   "category": "education",
   "tags": [
@@ -30,11 +30,11 @@
     },
     {
       "en": "The four levels (higher, post-secondary, upper secondary, at most lower secondary) add up to 100 % of the residents aged 10 and over. INS's own published 2021 shares (16.0 % with higher education) are of all residents, small children included, so they are lower.",
-      "ro": "Cele patru niveluri (superior, postliceal, liceal sau profesional, cel mult gimnazial) însumează 100 % din rezidenții de 10 ani și peste. Ponderile publicate de INS pentru 2021 (16,0 % cu studii superioare) sunt din toți rezidenții, inclusiv copiii mici, deci sunt mai mici."
+      "ro": "Împreună, cele patru niveluri (superior, postliceal, liceal sau profesional, cel mult gimnazial) fac 100 % din rezidenții de 10 ani și peste. Ponderile publicate de INS pentru 2021 (16,0 % cu studii superioare) sunt mai mici, pentru că sunt calculate din toți rezidenții, inclusiv copiii mici."
     },
     {
       "en": "The two censuses were taken differently, so the 2021 values are marked as a break in the series.",
-      "ro": "Cele două recensăminte s-au făcut diferit, așa că valorile din 2021 sunt marcate ca o întrerupere a seriei."
+      "ro": "Cele două recensăminte s-au făcut diferit, așa că valorile din 2021 sunt marcate: metoda s-a schimbat."
     }
   ],
   "ratios": [
@@ -46,7 +46,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is university (short or long degree courses, bachelor's, master's, doctorate) as a percentage of the residents aged 10 and over (census). Post-secondary schools are not included.",
-        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este universitar (studii de scurtă sau lungă durată, licență, masterat, doctorat), ca procent din rezidenții de 10 ani și peste (recensământ). Școlile postliceale nu sunt incluse."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit unul universitar: studii de scurtă sau lungă durată, licență, masterat ori doctorat (recensământ). Școlile postliceale nu sunt incluse."
       },
       "unit": "%",
       "decimals": 1,
@@ -81,7 +81,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is a post-secondary or foremen's school as a percentage of the residents aged 10 and over (census).",
-        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este școala postliceală sau de maiștri, ca procent din rezidenții de 10 ani și peste (recensământ)."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit o școală postliceală sau de maiștri (recensământ)."
       },
       "unit": "%",
       "decimals": 1,
@@ -115,7 +115,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is high school or a vocational or apprentice school as a percentage of the residents aged 10 and over (census). Post-secondary schools and universities are not included.",
-        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este liceul sau școala profesională ori de ucenici, ca procent din rezidenții de 10 ani și peste (recensământ). Școlile postliceale și universitățile nu sunt incluse."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit liceul, școala profesională sau școala de ucenici (recensământ). Școlile postliceale și universitățile nu sunt incluse."
       },
       "unit": "%",
       "decimals": 1,
@@ -149,7 +149,7 @@
       },
       "description": {
         "en": "Residents whose highest completed level is lower secondary school (gimnaziu), primary school or less than that as a percentage of the residents aged 10 and over (census). Children aged 10 to 14, who are still at school, are included, so places with many children have a higher share.",
-        "ro": "Rezidenții al căror cel mai înalt nivel absolvit este gimnaziul, școala primară sau mai puțin, ca procent din rezidenții de 10 ani și peste (recensământ). Copiii de 10–14 ani, care sunt încă la școală, sunt incluși, așa că localitățile cu mulți copii au o pondere mai mare."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste au drept cel mai înalt nivel absolvit gimnaziul, școala primară sau mai puțin (recensământ). Sunt incluși și copiii de 10–14 ani, care sunt încă la școală, așa că localitățile și județele cu mulți copii au o pondere mai mare."
       },
       "unit": "%",
       "decimals": 1,
@@ -184,7 +184,7 @@
       },
       "description": {
         "en": "Residents who cannot read and write, or can only read, as a percentage of the residents aged 10 and over. Only from the 2011 census: INS's 2021 count looks incomplete for women.",
-        "ro": "Rezidenții care nu știu să scrie și să citească sau știu numai să citească, ca procent din rezidenții de 10 ani și peste. Doar din recensământul din 2011: numărul INS din 2021 pare incomplet pentru femei."
+        "ro": "Cât la sută din rezidenții de 10 ani și peste nu știu să scrie și să citească sau știu doar să citească. Doar din recensământul din 2011: numărul INS din 2021 pare incomplet pentru femei."
       },
       "unit": "%",
       "decimals": 1,

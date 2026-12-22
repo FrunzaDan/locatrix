@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Education units in the school network divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from two published datasets.",
-    "ro": "Unitățile de învățământ din rețeaua școlară împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date publicate."
+    "ro": "Câte unități de învățământ din rețeaua școlară revin la 1.000 de locuitori (populația după domiciliu), pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din două seturi de date publicate."
   },
   "category": "education",
   "tags": [
@@ -31,7 +31,7 @@
       },
       "description": {
         "en": "Education units (schools, kindergartens, high schools and attached structures) per 1,000 inhabitants by domicile.",
-        "ro": "Unitățile de învățământ (școli, grădinițe, licee și structuri arondate) la 1.000 de locuitori după domiciliu."
+        "ro": "Câte unități de învățământ (școli, grădinițe, licee și structuri arondate) revin la 1.000 de locuitori (populația după domiciliu)."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -54,7 +54,7 @@
       "period": "school-year-population",
       "periodRule": {
         "en": "School year Y–Y+1 is divided by the population on 1 January of Y+1, the date that falls inside the school year.",
-        "ro": "Anul școlar A–A+1 este împărțit la populația de la 1 ianuarie a anului A+1, dată care cade în interiorul anului școlar."
+        "ro": "Unitățile din anul școlar A–A+1 se împart la populația de la 1 ianuarie a anului A+1, dată care cade în timpul anului școlar."
       }
     }
   ],

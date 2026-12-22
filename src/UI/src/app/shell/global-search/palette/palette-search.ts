@@ -8,13 +8,15 @@ import { PaletteHit } from './palette-hits';
  */
 
 /** A group of results; `recent` is shown only while the query is empty. */
-export type GroupKind = 'recent' | 'tab' | 'place' | 'indicator' | 'dataset' | 'category' | 'page';
+export type GroupKind =
+  'recent' | 'tab' | 'place' | 'concept' | 'indicator' | 'dataset' | 'category' | 'page';
 
 /** The groups' order when their best matches tie (and with an empty query). */
 export const GROUP_ORDER: readonly GroupKind[] = [
   'recent',
   'tab',
   'place',
+  'concept',
   'indicator',
   'dataset',
   'category',
@@ -25,6 +27,7 @@ export const GROUP_ORDER: readonly GroupKind[] = [
 export const GROUP_LIMITS: Readonly<Record<Exclude<GroupKind, 'recent'>, number>> = {
   tab: 6,
   place: 6,
+  concept: 3,
   indicator: 6,
   dataset: 5,
   category: 4,

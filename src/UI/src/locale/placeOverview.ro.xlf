@@ -42,7 +42,7 @@
       </notes>
       <segment>
         <source> Where it ranks </source>
-        <target> Unde se situează </target>
+        <target> Ce loc ocupă </target>
       </segment>
     </unit>
     <unit id="placeOverview.rank.intro">
@@ -50,8 +50,8 @@
         <note category="description">What the chart of where a place&apos;s key values sit shows</note>
       </notes>
       <segment>
-        <source> One key value per category and its position among places of the same level: further right is better, or higher for totals and where neither side is better. The dot takes the colour of the value’s comparison with its reference. Pick the map button to colour the map with a value. </source>
-        <target> O valoare-cheie pe categorie și poziția ei între locurile de același nivel: mai la dreapta înseamnă mai bine sau mai mult la totaluri și acolo unde nicio parte nu este mai bună. Punctul ia culoarea comparației valorii cu referința ei. Apăsați butonul hărții pentru a colora harta după o valoare. </target>
+        <source> One key value per category and its position among all <ph id="0" equiv="PLACES" disp="{{ levelNoun() // i18n(ph=&quot;places&quot;) }}"/>. Further right is better, or simply higher for totals and where neither more nor less is better. The colour of the dot shows how the value compares with its reference: the country’s value, the average, or a cited target or limit. Pick the map button to colour the map with a value. </source>
+        <target> Câte o valoare-cheie din fiecare categorie și poziția ei față de celelalte <ph id="0" equiv="PLACES" disp="{{ levelNoun() // i18n(ph=&quot;places&quot;) }}"/>. Mai la dreapta înseamnă mai bine; la totaluri și acolo unde nu există „mai bine”, înseamnă doar mai mult. Culoarea punctului arată cum stă valoarea față de reperul ei: valoarea țării, media sau o țintă ori o limită citată. Apăsați butonul hărții pentru a colora harta după acea valoare. </target>
       </segment>
     </unit>
     <unit id="placeOverview.trend.explore">
@@ -61,7 +61,7 @@
       </notes>
       <segment>
         <source>Every place on the map</source>
-        <target>Toate locurile pe hartă</target>
+        <target>Vedeți toată harta</target>
       </segment>
     </unit>
     <unit id="placeOverview.trend.compare">
@@ -91,7 +91,7 @@
       </notes>
       <segment>
         <source>More in this category</source>
-        <target>Mai mult în această categorie</target>
+        <target>Mai multe în această categorie</target>
       </segment>
     </unit>
     <unit id="placeOverview.card.heading">
@@ -121,7 +121,7 @@
       </notes>
       <segment>
         <source> No ranked value here; the tab lists every value. </source>
-        <target> Nicio valoare clasificată aici; fila listează toate valorile. </target>
+        <target> Aici nicio valoare nu are un loc în clasament. În fila categoriei găsiți toate valorile. </target>
       </segment>
     </unit>
     <unit id="placeOverview.card.how">
@@ -129,8 +129,8 @@
         <note category="description">How a place&apos;s overview picks the key values it shows</note>
       </notes>
       <segment>
-        <source> Up to three values per category, one per dataset: a population first, then values with a better side, rates and shares, and long, recent series. Each category’s tab lists every value with its sources. </source>
-        <target> Cel mult trei valori pe categorie, una pe set de date: întâi o populație, apoi valorile cu o parte mai bună, ratele și ponderile și seriile lungi și recente. Fila fiecărei categorii listează toate valorile, cu sursele lor. </target>
+        <source> Up to three values per category, one per dataset: a population first, then values where it is known which side is better, rates and shares, and long, recent series. Each category’s tab lists every value with its sources. </source>
+        <target> Cel mult trei valori pe categorie, câte una din fiecare set de date: întâi o populație, apoi valorile la care se știe ce înseamnă „mai bine”, ratele, ponderile și seriile lungi și recente. În fila fiecărei categorii găsiți toate valorile, cu sursele lor. </target>
       </segment>
     </unit>
     <unit id="placeOverview.card.valuesOne">
@@ -165,8 +165,8 @@
         <note category="description">Beside a place&apos;s map, how many places of its level its values are ranked among, e.g. Ranked among 3,181 municipalities</note>
       </notes>
       <segment>
-        <source>Ranked among <ph id="0" equiv="count" disp="count"/> <ph id="1" equiv="places" disp="noun"/></source>
-        <target>Clasat între <ph id="0" equiv="count" disp="count"/> <ph id="1" equiv="places" disp="noun"/></target>
+        <source>Ranked among <ph id="0" equiv="places" disp="places"/></source>
+        <target>Clasament între <ph id="0" equiv="places" disp="places"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.glance.moreNeighbours">
@@ -178,31 +178,13 @@
         <target>încă <ph id="0" equiv="count" disp="count"/></target>
       </segment>
     </unit>
-    <unit id="placeOverview.glance.insideOne">
+    <unit id="placeOverview.glance.inside">
       <notes>
-        <note category="description">Link to the places inside a place, on its Around tab; exactly one</note>
+        <note category="description">Link to the places inside a place, on its Around tab; PLACES is one or more counted levels in words, e.g. 55 municipalities</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="count"/> place inside</source>
-        <target><ph id="0" equiv="count" disp="count"/> loc în interior</target>
-      </segment>
-    </unit>
-    <unit id="placeOverview.glance.insideFew">
-      <notes>
-        <note category="description">Link to the places inside a place, on its Around tab; a few (Romanian 2–19)</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="count" disp="count"/> places inside</source>
-        <target><ph id="0" equiv="count" disp="count"/> locuri în interior</target>
-      </segment>
-    </unit>
-    <unit id="placeOverview.glance.insideOther">
-      <notes>
-        <note category="description">Link to the places inside a place, on its Around tab; many</note>
-      </notes>
-      <segment>
-        <source><ph id="0" equiv="count" disp="count"/> places inside</source>
-        <target><ph id="0" equiv="count" disp="count"/> de locuri în interior</target>
+        <source><ph id="0" equiv="places" disp="places"/> inside</source>
+        <target>Cuprinde <ph id="0" equiv="places" disp="places"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.standOut.countOne">
@@ -248,7 +230,7 @@
       </notes>
       <segment>
         <source>Middle</source>
-        <target>Mijloc</target>
+        <target>La mijloc</target>
       </segment>
     </unit>
     <unit id="placeOverview.rank.high">
@@ -276,8 +258,8 @@
         fingerprint</note>
       </notes>
       <segment>
-        <source> Fingerprint </source>
-        <target> Amprenta </target>
+        <source> Profile by category </source>
+        <target> Profil pe categorii </target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.intro">
@@ -285,8 +267,8 @@
         <note category="description">What a place&apos;s fingerprint chart shows</note>
       </notes>
       <segment>
-        <source> Every ranked value of this place, one dot each, by category: further right is better, or higher for totals and where neither side is better. The shaded ends are the top and bottom tenth. Point at a dot to see its value, click it to open it; open a category for all its values. </source>
-        <target> Fiecare valoare clasificată a acestui loc, câte un punct, pe categorii: mai la dreapta înseamnă mai bine sau mai mult la totaluri și acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un punct pentru a-i vedea valoarea, faceți clic pe el pentru a o deschide; deschideți o categorie pentru toate valorile ei. </target>
+        <source> Every value of this place that is compared with other places, one dot each, by category. Further right is better, or simply higher for totals and where neither more nor less is better. The shaded ends are the top and bottom 10% of <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Point at a dot to see its value, click it to open it; open a category for all its values. </source>
+        <target> Toate valorile care se compară cu ale celorlalte <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>, pe categorii, câte un punct pentru fiecare. Mai la dreapta înseamnă mai bine; la totaluri și acolo unde nu există „mai bine”, înseamnă doar mai mult. Zonele umbrite de la capete sunt primele și ultimele 10 % dintre <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Treceți cu cursorul peste un punct pentru a-i vedea valoarea și apăsați pe el pentru a o deschide. Deschideți o categorie pentru toate valorile ei. </target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.low">
@@ -309,11 +291,11 @@
     </unit>
     <unit id="placeOverview.fingerprint.rowLabel">
       <notes>
-        <note category="description">Accessible text of one category&apos;s row of a place&apos;s fingerprint chart; NAME is the category, then how many ranked values, how many in the top tenth and in the bottom tenth</note>
+        <note category="description">Accessible text of one category&apos;s row of a place&apos;s fingerprint chart; NAME is the category, then how many ranked values, how many in the top 10% and in the bottom 10%</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> ranked values, <ph id="2" equiv="top" disp="t"/> in the top tenth, <ph id="3" equiv="bottom" disp="b"/> in the bottom tenth</source>
-        <target><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="count" disp="n"/> valori clasificate, <ph id="2" equiv="top" disp="t"/> în zecimea de sus, <ph id="3" equiv="bottom" disp="b"/> în zecimea de jos</target>
+        <source><ph id="0" equiv="name" disp="name"/>. Ranked values: <ph id="1" equiv="count" disp="n"/>; in the top 10%: <ph id="2" equiv="top" disp="t"/>; in the bottom 10%: <ph id="3" equiv="bottom" disp="b"/></source>
+        <target><ph id="0" equiv="name"/>. Valori în clasament: <ph id="1" equiv="count"/>; în primele 10 %: <ph id="2" equiv="top"/>; în ultimele 10 %: <ph id="3" equiv="bottom"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.fingerprint.dotHint">
@@ -322,7 +304,7 @@
       </notes>
       <segment>
         <source> Click to open this value </source>
-        <target> Faceți clic pentru a deschide această valoare </target>
+        <target> Apăsați pentru a deschide această valoare </target>
       </segment>
     </unit>
     <unit id="placeOverview.neighbours.heading">
@@ -332,7 +314,7 @@
       </notes>
       <segment>
         <source> Next to its neighbours </source>
-        <target> Alături de vecinii săi </target>
+        <target> Față de vecini </target>
       </segment>
     </unit>
     <unit id="placeOverview.neighbours.hint">
@@ -342,7 +324,7 @@
       </notes>
       <segment>
         <source> — the value on the map; pick another with a map button.</source>
-        <target> — valoarea de pe hartă; alegeți alta cu un buton al hărții.</target>
+        <target> — valoarea arătată pe hartă; pentru alta, apăsați un buton al hărții.</target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.heading">
@@ -381,20 +363,38 @@
     </unit>
     <unit id="placeOverview.stats.topTenth">
       <notes>
-        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the top tenth of places of its level</note>
+        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the top 10% of places of its level; PLACES e.g. counties</note>
       </notes>
       <segment>
-        <source>in the top tenth</source>
-        <target>în zecimea de sus</target>
+        <source>values in the top 10% of <ph id="0" equiv="places" disp="places"/></source>
+        <target>valori în primele 10 % dintre <ph id="0" equiv="places"/></target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.bottomTenth">
       <notes>
-        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the bottom tenth of places of its level</note>
+        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the bottom 10% of places of its level; PLACES e.g. counties</note>
       </notes>
       <segment>
-        <source>in the bottom tenth</source>
-        <target>în zecimea de jos</target>
+        <source>values in the bottom 10% of <ph id="0" equiv="places" disp="places"/></source>
+        <target>valori în ultimele 10 % dintre <ph id="0" equiv="places"/></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.bottomHint">
+      <notes>
+        <note category="description">Tooltip of how many of a place&apos;s values are in the bottom 10%; PLACES e.g. counties</note>
+      </notes>
+      <segment>
+        <source>Values where at most 10% of <ph id="0" equiv="places" disp="places"/> do worse (or have less, when there is no better side, such as population). Values that many places share are not counted. Click to see what stands out.</source>
+        <target>Valori la care cel mult 10 % dintre <ph id="0" equiv="places"/> stau mai slab (sau au mai puțin, când nu există „mai bine”, de exemplu la populație). Valorile pe care le au multe <ph id="0" equiv="places"/> nu se numără. Apăsați pentru a vedea ce se remarcă.</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.stats.topHint">
+      <notes>
+        <note category="description">Tooltip of how many of a place&apos;s values are in the top 10%; PLACES e.g. counties</note>
+      </notes>
+      <segment>
+        <source>Values better than in at least 90% of <ph id="0" equiv="places" disp="places"/> (or higher, when there is no better side, such as population). Values that many places share are not counted. Click to see what stands out.</source>
+        <target>Valori mai bune decât în cel puțin 90 % dintre <ph id="0" equiv="places"/> (sau mai mari, când nu există „mai bine”, de exemplu la populație). Valorile pe care le au multe <ph id="0" equiv="places"/> nu se numără. Apăsați pentru a vedea ce se remarcă.</target>
       </segment>
     </unit>
     <unit id="placeOverview.trends.heading">
@@ -412,7 +412,7 @@
       </notes>
       <segment>
         <source> Key values with the longest series: the first and the latest published value, and the line between them. The arrow says only which way the value went. </source>
-        <target> Valorile-cheie cu seriile cele mai lungi: prima și cea mai recentă valoare publicată și linia dintre ele. Săgeata arată doar în ce direcție a mers valoarea. </target>
+        <target> Valorile-cheie cu cele mai lungi serii: prima și cea mai recentă valoare publicată, cu linia dintre ele. Săgeata arată doar dacă valoarea a crescut sau a scăzut. </target>
       </segment>
     </unit>
   </file>

@@ -219,6 +219,10 @@
         "codesPath": {
           "description": "Path of the country's `geo/<CC>/codes.json`: its places' codes in other registers (GeoCodesArtifact); absent in catalogs of the contract before, whose `entities.json` has them.",
           "type": "string"
+        },
+        "knowledge": {
+          "description": "Path of the country's `knowledge/<CC>.json` (ADR-0100: its indicators' concepts, how they connect, its themes); absent when none is published (an additive optional member, ADR-0070).",
+          "type": "string"
         }
       },
       "required": [

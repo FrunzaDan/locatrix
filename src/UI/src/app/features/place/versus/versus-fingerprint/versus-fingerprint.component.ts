@@ -32,6 +32,8 @@ export class VersusFingerprintComponent {
   readonly rows = input.required<readonly VersusFingerprintRow[]>();
   readonly nameA = input.required<string>();
   readonly nameB = input.required<string>();
+  /** The places of the level in the plural, e.g. "counties". */
+  readonly places = input('');
 
   protected readonly tabQuery = tabQuery;
   protected readonly count = (n: number): string => formatNumber(n);
@@ -61,6 +63,6 @@ export class VersusFingerprintComponent {
     const ab = formatNumber(row.counts.a.bottom);
     const bt = formatNumber(row.counts.b.top);
     const bb = formatNumber(row.counts.b.bottom);
-    return $localize`:Accessible text of one category's row of two places' fingerprints; NAME is the category, then for each place how many values sit in the top and bottom tenth@@placeVersus.fingerprint.rowLabel:${name}:name:: ${a}:placeA: ${at}:topA: in the top tenth and ${ab}:bottomA: in the bottom tenth; ${b}:placeB: ${bt}:topB: in the top tenth and ${bb}:bottomB: in the bottom tenth`;
+    return $localize`:Accessible text of one category's row of two places' fingerprints; NAME is the category, then for each place how many values sit in the top and bottom 10%@@placeVersus.fingerprint.rowLabel:${name}:name:: ${a}:placeA: ${at}:topA: in the top 10% and ${ab}:bottomA: in the bottom 10%; ${b}:placeB: ${bt}:topB: in the top 10% and ${bb}:bottomB: in the bottom 10%`;
   }
 }

@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>Computed in the browser from published values: <ph id="0" equiv="formula" disp="formula"/>, for each place.</source>
-        <target>Calculat în browser din valori publicate: <ph id="0" equiv="formula"/>, pentru fiecare loc.</target>
+        <target>Calculat în browser din valorile publicate: <ph id="0" equiv="formula"/>, pentru fiecare loc.</target>
       </segment>
     </unit>
     <unit id="axisMaths.hover.inputs">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="n" disp="m"/> places with only one of the two values.</source>
-        <target>Lăsate deoparte: <ph id="0" equiv="n"/> locuri cu doar una dintre cele două valori.</target>
+        <target>Locuri lăsate deoparte pentru că au doar una dintre cele două valori: <ph id="0" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="axisMaths.leftOut.zero">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="n" disp="z"/> places where B is 0.</source>
-        <target>Lăsate deoparte: <ph id="0" equiv="n"/> locuri unde B este 0.</target>
+        <target>Locuri lăsate deoparte pentru că B este 0: <ph id="0" equiv="n"/>.</target>
       </segment>
     </unit>
     <unit id="axisMaths.leftOut.both">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Left out: <ph id="0" equiv="missing" disp="m"/> places with only one of the two values, <ph id="1" equiv="zero" disp="z"/> places where B is 0.</source>
-        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> locuri cu doar una dintre cele două valori, <ph id="1" equiv="zero"/> locuri unde B este 0.</target>
+        <target>Locuri lăsate deoparte: <ph id="0" equiv="missing"/> cu doar una dintre cele două valori, <ph id="1" equiv="zero"/> unde B este 0.</target>
       </segment>
     </unit>
     <unit id="axisMaths.control.opLabel">
@@ -100,7 +100,7 @@
       </notes>
       <segment>
         <source>No: its own values</source>
-        <target>Nu: valorile proprii</target>
+        <target>Nu: doar valorile lui</target>
       </segment>
     </unit>
     <unit id="axisMaths.control.withPeriod">
@@ -155,7 +155,7 @@
       </notes>
       <segment>
         <source>A difference needs both indicators in one unit.</source>
-        <target>O diferență cere ca ambii indicatori să aibă aceeași unitate.</target>
+        <target>Pentru o diferență, ambii indicatori trebuie să aibă aceeași unitate.</target>
       </segment>
     </unit>
     <unit id="axisMaths.csv.combined">
@@ -164,7 +164,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="axis" disp="axis"/> axis: <ph id="1" equiv="formula" disp="formula"/> (<ph id="2" equiv="symbols" disp="symbols"/>; A = <ph id="3" equiv="a" disp="aKey"/>, B = <ph id="4" equiv="b" disp="bKey"/>); left out: <ph id="5" equiv="missing" disp="missing"/> places with only one of the two values, <ph id="6" equiv="zero" disp="zero"/> places where B is 0</source>
-        <target>Axa <ph id="0" equiv="axis"/>: <ph id="1" equiv="formula"/> (<ph id="2" equiv="symbols"/>; A = <ph id="3" equiv="a"/>, B = <ph id="4" equiv="b"/>); lăsate deoparte: <ph id="5" equiv="missing"/> locuri cu doar una dintre cele două valori, <ph id="6" equiv="zero"/> locuri unde B este 0</target>
+        <target>Axa <ph id="0" equiv="axis"/>: <ph id="1" equiv="formula"/> (<ph id="2" equiv="symbols"/>; A = <ph id="3" equiv="a"/>, B = <ph id="4" equiv="b"/>); locuri lăsate deoparte: <ph id="5" equiv="missing"/> cu doar una dintre cele două valori, <ph id="6" equiv="zero"/> unde B este 0</target>
       </segment>
     </unit>
     <unit id="axisMaths.notice.op">
@@ -173,7 +173,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="rejected" disp="rejected"/>” is not an operation the <ph id="1" equiv="axis" disp="axis"/> axis can compute (minus, over or share); it shows its own indicator.</source>
-        <target>„<ph id="0" equiv="rejected"/>” nu este o operație pe care axa <ph id="1" equiv="axis"/> o poate calcula (minus, over sau share); axa arată propriul indicator.</target>
+        <target>„<ph id="0" equiv="rejected"/>” nu este un calcul pe care îl poate face axa <ph id="1" equiv="axis"/> (minus, over sau share); axa arată propriul indicator.</target>
       </segment>
     </unit>
     <unit id="axisMaths.notice.withNoun">
@@ -191,7 +191,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="a" disp="a"/> and <ph id="1" equiv="b" disp="b"/> are in different units, so the <ph id="2" equiv="axis" disp="axis"/> axis cannot show their difference; it shows <ph id="3" equiv="a" disp="a"/>.</source>
-        <target><ph id="3" equiv="a"/> și <ph id="1" equiv="b"/> au unități diferite, deci axa <ph id="2" equiv="axis"/> nu poate arăta diferența lor; arată <ph id="3" equiv="a"/>.</target>
+        <target><ph id="3" equiv="a"/> și <ph id="1" equiv="b"/> au unități diferite, deci axa <ph id="2" equiv="axis"/> nu poate arăta diferența lor și arată doar <ph id="3" equiv="a"/>.</target>
       </segment>
     </unit>
     <unit id="axisMaths.notice.clash">
@@ -200,7 +200,7 @@
       </notes>
       <segment>
         <source>The <ph id="0" equiv="axis" disp="axis"/> axis&apos;s second indicator cannot be shown with another axis&apos;s (justice data are never set against civic or identity data); it shows its own indicator.</source>
-        <target>Al doilea indicator al axei <ph id="0" equiv="axis"/> nu poate fi arătat împreună cu al altei axe (datele din justiție nu sunt puse niciodată față în față cu date electorale sau de identitate); axa arată propriul indicator.</target>
+        <target>Al doilea indicator al axei <ph id="0" equiv="axis"/> nu poate fi arătat împreună cu cel al altei axe (datele din justiție nu sunt puse niciodată față în față cu cele civice sau de identitate); axa arată propriul indicator.</target>
       </segment>
     </unit>
     <unit id="axisMaths.lagCombined">
@@ -209,7 +209,7 @@
       </notes>
       <segment>
         <source>A lag is not available while an axis is computed from two indicators.</source>
-        <target>Un decalaj nu este disponibil cât timp o axă este calculată din doi indicatori.</target>
+        <target>Decalajul nu este disponibil cât timp o axă este calculată din doi indicatori.</target>
       </segment>
     </unit>
   </file>

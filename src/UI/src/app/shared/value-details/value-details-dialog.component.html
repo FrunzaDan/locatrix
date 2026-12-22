@@ -242,6 +242,8 @@
     </section>
   }
 
+  <lx-connected-data look="part" [indicator]="data" [placeId]="data.placeId" (followed)="close()" />
+
   <section class="part" aria-labelledby="lx-value-details-sources">
     <h3 id="lx-value-details-sources">
       <lx-icon name="database" [size]="18" /><span

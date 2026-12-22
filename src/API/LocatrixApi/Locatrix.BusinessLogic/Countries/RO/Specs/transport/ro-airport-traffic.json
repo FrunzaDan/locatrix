@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Passengers boarded and disembarked, freight and mail loaded and unloaded and aircraft movements at Romania's airports together, from 1999 (INS, airport transport). For regions see ro-air-passengers-nuts2.",
-    "ro": "Pasageri îmbarcați și debarcați, mărfuri și poștă încărcate și descărcate și mișcări de aeronave pe toate aeroporturile din România, din 1999 (INS, transportul aeroportuar). Pentru regiuni vezi ro-air-passengers-nuts2."
+    "ro": "Câți pasageri s-au îmbarcat și au debarcat, câte mărfuri și câtă poștă s-au încărcat și s-au descărcat și câte decolări și aterizări au fost pe toate aeroporturile din România, din 1999 (INS, transportul aeroportuar). Pentru regiuni vezi ro-air-passengers-nuts2."
   },
   "category": "transport",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Passengers of commercial flights whose journey starts or ends at a Romanian airport, connecting passengers included, direct transit not. A passenger on a domestic flight counts at both airports.",
-        "ro": "Pasagerii curselor comerciale a căror călătorie începe sau se termină pe un aeroport din România, inclusiv cei în corespondență, fără tranzitul direct. Un pasager al unei curse interne se numără pe ambele aeroporturi."
+        "ro": "Pasagerii curselor comerciale care își încep sau își termină călătoria pe un aeroport din România, inclusiv cei în corespondență, fără cei în tranzit direct. Un pasager al unei curse interne se numără pe ambele aeroporturi."
       },
       "unit": {
         "en": "passengers",
@@ -102,7 +102,7 @@
       },
       "description": {
         "en": "Passengers of flights run to a published timetable or as a regular series.",
-        "ro": "Pasagerii zborurilor după un orar publicat sau într-o serie regulată."
+        "ro": "Pasagerii zborurilor care au un orar publicat sau se repetă cu regularitate."
       },
       "unit": {
         "en": "passengers",
@@ -253,7 +253,7 @@
   "notes": [
     {
       "en": "From 2023 the parts may not add up exactly to the totals, because of rounding (INS note).",
-      "ro": "Din 2023 părțile pot să nu se adune exact la total, din cauza rotunjirilor (nota INS)."
+      "ro": "Din 2023, suma părților poate să difere puțin de total, din cauza rotunjirilor (nota INS)."
     }
   ],
   "checks": {

@@ -186,8 +186,8 @@ public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPo
             string.Create(CultureInfo.InvariantCulture,
                 $"Train calls per weekday: for each train, the share of the {network.Weekdays} Monday–Friday dates of the timetable on which its calendar says it runs, summed over the trains stopping at the station. It is an average weekday: seasonal trains count for the part of the year they run, and public holidays are not treated apart."),
             "The calendar's weekdays are read as Monday to Sunday from the lowest bit (Monday) upward; the timetables' own entries of single dates confirm it (Sundays for the Sunday bit, Fridays for the Friday bit). Its other bits are not documented and not used.",
-            "Road vehicles replacing trains (services numbered \"Auto…\") and trains without a usable calendar are not counted; see the build report.",
-            "Station positions come from the data.gov.ro GTFS exporter by Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, MIT License), matched by station code. Stations it does not place, and stretches whose positions disagree with the railway length, are listed in the build report.",
+            "Road vehicles replacing trains (services numbered \"Auto…\") and trains without a usable calendar are not counted; see the update report.",
+            "Station positions come from the data.gov.ro GTFS exporter by Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, MIT License), matched by station code. Stations it does not place, and stretches whose positions disagree with the railway length, are listed in the update report.",
         ];
     }
 }

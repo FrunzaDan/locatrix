@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Heat distributed by the local public heating systems per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Energia termică distribuită prin sistemele publice locale de încălzire pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câtă energie termică distribuie sistemele publice locale de încălzire pe locuitor după domiciliu, în fiecare localitate (UAT) din tabelul INS, în fiecare județ și în toată țara. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Heat distributed during the year per inhabitant by domicile on 1 January. Every inhabitant counts, connected to the heating network or not, so it also shows how far the network reaches.",
-        "ro": "Energia termică distribuită în cursul anului pe locuitor după domiciliu de la 1 ianuarie. Se numără toți locuitorii, racordați sau nu la rețeaua de termoficare, deci arată și cât de departe ajunge rețeaua."
+        "ro": "Câtă energie termică s-a distribuit în cursul anului pe locuitor cu domiciliul în localitate sau în județ, la 1 ianuarie. Sunt numărați toți locuitorii, racordați sau nu la rețeaua de termoficare, deci valoarea arată și cât de departe ajunge rețeaua."
       },
       "unit": {
         "en": "Gcal per inhabitant",
@@ -54,8 +54,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

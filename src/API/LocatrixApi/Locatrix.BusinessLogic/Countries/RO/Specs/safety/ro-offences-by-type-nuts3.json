@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Seven types of offence recorded by the police (homicide, assault, robbery, burglary, burglary of homes, theft, theft of motor vehicles), as numbers and per 100,000 inhabitants, per county (NUTS 3), development region and for the country, from 2015 (Eurostat crim_gen_reg; for Romania the offences solved by the police or passed to prosecutors).",
-    "ro": "Șapte tipuri de infracțiuni înregistrate de poliție (omor, agresiune, tâlhărie, spargere, spargere de locuințe, furt, furt de autovehicule), ca numere și la 100.000 de locuitori, pe județe (NUTS 3), regiuni de dezvoltare și pe țară, din 2015 (Eurostat crim_gen_reg; pentru România, infracțiunile soluționate de poliție sau declinate parchetului)."
+    "ro": "Câte infracțiuni de șapte tipuri a înregistrat poliția (omor, agresiune, tâlhărie, spargere, spargere de locuințe, furt, furt de autovehicule), în numere și la 100.000 de locuitori, pe județe (NUTS 3), pe regiuni de dezvoltare și pe țară, din 2015 (Eurostat crim_gen_reg). Pentru România, sunt infracțiunile soluționate de poliție sau declinate (trimise) parchetului."
   },
   "category": "safety",
   "tags": [
@@ -287,7 +287,7 @@
           "code": "definition_changed",
           "label": {
             "en": "break in series: theft no longer includes burglary from 2019 (Eurostat metadata)",
-            "ro": "serie întreruptă: furtul nu mai cuprinde spargerile din 2019 (metadatele Eurostat)"
+            "ro": "metoda s-a schimbat: din 2019 furtul nu mai cuprinde spargerile (metadatele Eurostat)"
           }
         }
       ]
@@ -320,7 +320,7 @@
           "code": "definition_changed",
           "label": {
             "en": "break in series: theft no longer includes burglary from 2019 (Eurostat metadata)",
-            "ro": "serie întreruptă: furtul nu mai cuprinde spargerile din 2019 (metadatele Eurostat)"
+            "ro": "metoda s-a schimbat: din 2019 furtul nu mai cuprinde spargerile (metadatele Eurostat)"
           }
         }
       ]
@@ -374,20 +374,20 @@
   ],
   "notes": [
     {
-      "en": "Counts recorded by the police, not how much crime there is: offences nobody reports are not counted. Fewer is coloured better all the same.",
-      "ro": "Numărători înregistrate de poliție, nu câtă infracționalitate există: infracțiunile pe care nu le raportează nimeni nu sunt numărate. Mai puține sunt totuși colorate ca mai bine."
+      "en": "Counts recorded by the police, not how much crime there is: offences nobody reports are not counted. Lower values are still coloured as better.",
+      "ro": "Cifrele arată ce a înregistrat poliția, nu câtă infracționalitate există: infracțiunile pe care nu le raportează nimeni nu sunt numărate. Valorile mai mici sunt totuși colorate ca fiind mai bune."
     },
     {
       "en": "For Romania the figures are offences solved by the police or passed to the prosecutors' office (Eurostat metadata, source: General Inspectorate of the Romanian Police), the same stage as INS's JUS109A, broken down by type; Romania reports all seven types from 2015.",
-      "ro": "Pentru România cifrele sunt infracțiunile soluționate de poliție sau declinate parchetului (metadatele Eurostat, sursa: Inspectoratul General al Poliției Române), aceeași etapă ca JUS109A al INS, defalcată pe tipuri; România raportează toate cele șapte tipuri din 2015."
+      "ro": "Pentru România, cifrele sunt infracțiunile soluționate de poliție sau declinate parchetului (metadatele Eurostat, sursa: Inspectoratul General al Poliției Române). Este aceeași etapă ca în tabelul JUS109A al INS, dar pe tipuri. România raportează toate cele șapte tipuri din 2015."
     },
     {
       "en": "Since 2019 Romania's theft covers theft, aggravated theft and theft for use (Criminal Code art. 228–230); earlier years also included burglary (Eurostat metadata), so theft values of 2019 carry a break flag and earlier years are not comparable.",
-      "ro": "Din 2019 furtul raportat de România cuprinde furtul, furtul calificat și furtul în scop de folosință (Codul penal art. 228–230); anii anteriori cuprindeau și spargerile (metadatele Eurostat), deci valorile furtului din 2019 au semnul de serie întreruptă, iar anii anteriori nu sunt comparabili."
+      "ro": "Din 2019, furtul raportat de România cuprinde furtul, furtul calificat și furtul în scop de folosință (Codul penal, art. 228–230). În anii anteriori cuprindea și spargerile (metadatele Eurostat). De aceea, valorile furtului din 2019 sunt marcate, iar anii anteriori nu se pot compara cu cei de după."
     },
     {
       "en": "The types overlap (burglary of homes is part of burglary; theft of motor vehicles is part of theft) and are not a full list of offences: never add them up.",
-      "ro": "Tipurile se suprapun (spargerea de locuințe face parte din spargeri; furtul de autovehicule face parte din furturi) și nu sunt o listă completă a infracțiunilor: nu le adunați niciodată."
+      "ro": "Tipurile se suprapun: spargerile de locuințe fac parte din spargeri, iar furturile de autovehicule, din furturi. Lista nu cuprinde toate infracțiunile, așa că nu adunați niciodată tipurile între ele."
     }
   ],
   "checks": {

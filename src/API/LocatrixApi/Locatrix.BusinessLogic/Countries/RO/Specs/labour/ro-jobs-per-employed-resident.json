@@ -4,11 +4,11 @@
   "id": "ro-jobs-per-employed-resident",
   "title": {
     "en": "Employees working in a place per employed resident (2021)",
-    "ro": "Salariați care lucrează într-o localitate la o persoană ocupată rezidentă (2021)"
+    "ro": "Salariați care lucrează în localitate sau în județ la o persoană ocupată care locuiește acolo (2021)"
   },
   "description": {
     "en": "The average number of employees counted where they work in 2021, divided by the employed residents counted by the 2021 census, for every municipality (UAT), county and the country. Above 1 a place has more employees working in it than employed people living in it (people commute in); well below 1 most working residents work elsewhere or are not employees. Computed by Clar from two published INS datasets.",
-    "ro": "Numărul mediu de salariați numărați acolo unde lucrează în 2021, împărțit la persoanele ocupate rezidente numărate la recensământul din 2021, pentru fiecare localitate (UAT), județ și pentru țară. Peste 1 o localitate are mai mulți salariați care lucrează în ea decât persoane ocupate care locuiesc în ea (oamenii fac naveta spre ea); mult sub 1 cei mai mulți rezidenți ocupați lucrează în altă parte sau nu sunt salariați. Calculat de Clar din două seturi de date INS publicate."
+    "ro": "Câți salariați lucrează într-o localitate sau într-un județ la fiecare persoană ocupată care locuiește acolo, în 2021, pentru fiecare UAT, județ și pentru țară. Peste 1 înseamnă mai mulți salariați care lucrează acolo decât persoane ocupate care locuiesc acolo: oamenii vin la lucru din alte părți. Mult sub 1 înseamnă că cei mai mulți dintre rezidenții care lucrează o fac în altă parte sau nu sunt salariați. Clar împarte numărul mediu de salariați la persoanele ocupate numărate la recensământul din 2021, din două seturi de date publicate de INS."
   },
   "category": "labour",
   "tags": [
@@ -26,11 +26,11 @@
   "notes": [
     {
       "en": "Two measures of 2021: employees are INS's average over the year 2021 (ro-employees-uat); employed residents are the census count on 1 December 2021 (ro-census-2021-activity).",
-      "ro": "Două măsuri din 2021: salariații sunt media INS pe anul 2021 (ro-employees-uat); persoanele ocupate rezidente sunt cele recenzate la 1 decembrie 2021 (ro-census-2021-activity)."
+      "ro": "Cele două cifre sunt din 2021, dar nu din același moment: salariații sunt media INS pe tot anul 2021 (ro-employees-uat), iar persoanele ocupate rezidente sunt cele numărate la recensământ, la 1 decembrie 2021 (ro-census-2021-activity)."
     },
     {
-      "en": "The numerator counts employees only; the census's employed also include the self-employed, family workers and farmers, so the ratio is lower where these are many. INS recalculated employees per locality from administrative sources, so a company's employees may be counted where it is registered rather than where they work.",
-      "ro": "Numărătorul numără doar salariații; persoanele ocupate de la recensământ includ și lucrătorii pe cont propriu, lucrătorii familiali și agricultorii, deci raportul este mai mic acolo unde aceștia sunt mulți. INS a recalculat salariații pe localități din surse administrative, așa că salariații unei firme pot fi numărați acolo unde este înregistrată firma, nu acolo unde lucrează."
+      "en": "Only employees are counted as working in a place; the census's employed also include the self-employed, family workers and farmers, so the ratio is lower where these are many. INS recalculated employees per locality from administrative sources, so a company's employees may be counted where it is registered rather than where they work.",
+      "ro": "Dintre cei care lucrează acolo sunt numărați doar salariații, dar printre persoanele ocupate de la recensământ sunt și lucrătorii pe cont propriu, lucrătorii familiali și agricultorii; unde aceștia sunt mulți, valoarea este mai mică. INS a recalculat salariații pe localități din surse administrative, așa că salariații unei firme pot fi numărați acolo unde este înregistrată firma, nu acolo unde lucrează."
     }
   ],
   "ratios": [
@@ -42,7 +42,7 @@
       },
       "description": {
         "en": "Average number of employees working in the place in 2021 per employed resident counted by the 2021 census.",
-        "ro": "Numărul mediu de salariați care lucrează în localitate în 2021 la o persoană ocupată rezidentă recenzată în 2021."
+        "ro": "Câți salariați au lucrat în localitate sau în județ în 2021, în medie, la fiecare persoană ocupată care locuia acolo la recensământul din 2021."
       },
       "unit": {
         "en": "employees per employed resident",
@@ -67,7 +67,7 @@
       "toYear": 2021,
       "periodRule": {
         "en": "Only 2021: the employees of 2021 are divided by the employed residents of the 2021 census; other years have no census to divide by.",
-        "ro": "Doar 2021: salariații din 2021 sunt împărțiți la persoanele ocupate rezidente de la recensământul din 2021; ceilalți ani nu au un recensământ la care să fie împărțiți."
+        "ro": "Doar pentru 2021: salariații din 2021 sunt împărțiți la persoanele ocupate rezidente de la recensământul din 2021. Pentru ceilalți ani nu există un recensământ la care să se împartă."
       }
     }
   ],

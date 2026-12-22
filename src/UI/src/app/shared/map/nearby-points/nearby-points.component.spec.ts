@@ -117,7 +117,7 @@ describe('NearbyPointsComponent', () => {
       tiles: { path: 'f.pmtiles', layer: 'f', minZoom: 0, maxZoom: 9 },
     });
     const { el } = await render([layer(), layer({ info: tiled, state: undefined })]);
-    expect(el.textContent).toContain('Not listed (drawn from map tiles only): Fire detections.');
+    expect(el.textContent).toContain('Shown only on the map, not listed: Fire detections.');
   });
 
   it('says when a layer is loading or could not be loaded', async () => {

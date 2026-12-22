@@ -9,7 +9,7 @@
       </notes>
       <segment>
         <source> Includes modelled data </source>
-        <target> Include date modelate </target>
+        <target> Include date estimate cu un model </target>
       </segment>
     </unit>
     <unit id="kinds.datasetList.kind">
@@ -28,7 +28,7 @@
       </notes>
       <segment>
         <source>Observed and modelled</source>
-        <target>Observate și modelate</target>
+        <target>Observate și estimate cu un model</target>
       </segment>
     </unit>
     <unit id="kinds.indicatorKind.modelledScenario">
@@ -37,7 +37,7 @@
       </notes>
       <segment>
         <source>Modelled (<ph id="0" equiv="scenario" disp="scenario"/>)</source>
-        <target>Modelat (<ph id="0" equiv="scenario"/>)</target>
+        <target>Estimat cu un model (<ph id="0" equiv="scenario"/>)</target>
       </segment>
     </unit>
     <unit id="kinds.indicatorKind.modelled">
@@ -46,7 +46,7 @@
       </notes>
       <segment>
         <source>Modelled</source>
-        <target>Modelat</target>
+        <target>Estimat cu un model</target>
       </segment>
     </unit>
     <unit id="kinds.datasetList.modelled">
@@ -55,7 +55,7 @@
       </notes>
       <segment>
         <source>Modelled</source>
-        <target>Modelate</target>
+        <target>Estimate cu un model</target>
       </segment>
     </unit>
     <unit id="kinds.datasetList.observed">
@@ -73,7 +73,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator.name"/>: <ph id="1" equiv="label" disp="label"/>, values from a model, not measurements</source>
-        <target><ph id="0" equiv="indicator"/>: <ph id="1" equiv="label"/>, valori dintr-un model, nu măsurători</target>
+        <target><ph id="0" equiv="indicator"/>: <ph id="1" equiv="label"/>, valori calculate de un model, nu măsurători</target>
       </segment>
     </unit>
   </file>

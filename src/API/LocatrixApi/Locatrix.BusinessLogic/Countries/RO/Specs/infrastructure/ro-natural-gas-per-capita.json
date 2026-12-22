@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Gas distribution network length per 1,000 inhabitants and natural gas supplied (total and for household use) per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Lungimea rețelei de distribuție a gazelor la 1.000 de locuitori și gazele naturale distribuite (total și pentru uz casnic) pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți km de rețea de gaze sunt la 1.000 de locuitori și câte gaze naturale se distribuie pe locuitor după domiciliu (în total și pentru uz casnic), în fiecare localitate (UAT) din tabelul INS, în fiecare județ și în toată țara. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Length of the gas distribution pipes per 1,000 inhabitants by domicile on 1 January. Spread-out places need longer networks for the same service.",
-        "ro": "Lungimea conductelor de distribuție a gazelor la 1.000 de locuitori după domiciliu de la 1 ianuarie. Localitățile risipite au nevoie de rețele mai lungi pentru același serviciu."
+        "ro": "Câți km de conducte de distribuție a gazelor sunt la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie. Localitățile cu case răsfirate au nevoie de rețele mai lungi pentru același serviciu."
       },
       "unit": {
         "en": "km per 1,000 inhabitants",
@@ -56,8 +56,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Lengths in year Y are divided by the population on 1 January of Y, as for medical staff; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Lungimile din anul A sunt împărțite la populația de la 1 ianuarie a anului A, ca pentru personalul medical; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Lengths in a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Lungimile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -68,7 +68,7 @@
       },
       "description": {
         "en": "Natural gas supplied to all consumers through the distribution networks during the year per inhabitant by domicile on 1 January; large industrial users raise it. Every inhabitant counts, connected to the network or not.",
-        "ro": "Gazele naturale distribuite tuturor consumatorilor prin rețelele de distribuție în cursul anului pe locuitor după domiciliu de la 1 ianuarie; marii consumatori industriali o măresc. Se numără toți locuitorii, racordați sau nu la rețea."
+        "ro": "Câte gaze naturale s-au distribuit prin rețea tuturor consumatorilor, în cursul anului, pe locuitor cu domiciliul în localitate sau în județ, la 1 ianuarie. Marii consumatori industriali ridică valoarea. Sunt numărați toți locuitorii, racordați sau nu la rețea."
       },
       "unit": {
         "en": "m³ per inhabitant",
@@ -90,8 +90,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -102,7 +102,7 @@
       },
       "description": {
         "en": "Natural gas supplied for household use during the year per inhabitant by domicile on 1 January. Every inhabitant counts, connected to the network or not.",
-        "ro": "Gazele naturale distribuite pentru uz casnic în cursul anului pe locuitor după domiciliu de la 1 ianuarie. Se numără toți locuitorii, racordați sau nu la rețea."
+        "ro": "Câte gaze naturale pentru uz casnic s-au distribuit în cursul anului pe locuitor cu domiciliul în localitate sau în județ, la 1 ianuarie. Sunt numărați toți locuitorii, racordați sau nu la rețea."
       },
       "unit": {
         "en": "m³ per inhabitant",
@@ -124,8 +124,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

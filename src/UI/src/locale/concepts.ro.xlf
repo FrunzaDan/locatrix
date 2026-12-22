@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>No population is published for these places, so they cannot be divided by <ph id="0" equiv="name" disp="populationName(view.population, inputs)"/> or any other population.</source>
-        <target>Pentru aceste locuri nu este publicată nicio populație, deci nu pot fi împărțite la <ph id="0" equiv="name"/> sau la altă populație.</target>
+        <target>La acest nivel nu este publicată nicio populație, așa că valorile nu pot fi împărțite la <ph id="0" equiv="name"/> sau la altă populație.</target>
       </segment>
     </unit>
     <unit id="concepts.perCapita.levelPopulation">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="chosen" disp="populationName(population.replaced, inputs)"/> is not published for these places; they are divided by their own <ph id="1" equiv="used" disp="populationName(ref, inputs)"/>.</source>
-        <target>Indicatorul <ph id="0" equiv="chosen"/> nu este publicat pentru aceste locuri; acestea sunt împărțite la propriul indicator <ph id="1" equiv="used"/>.</target>
+        <target>Indicatorul <ph id="0" equiv="chosen"/> nu este publicat la acest nivel; valorile sunt împărțite la indicatorul propriu al nivelului, <ph id="1" equiv="used"/>.</target>
       </segment>
     </unit>
   </file>

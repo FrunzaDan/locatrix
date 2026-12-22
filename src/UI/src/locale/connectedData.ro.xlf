@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "connectedData" area (ADR-0026, ai_docs/i18n.md): ids start with "connectedData.". How a figure connects to the others: the panel, the search and the category pages (ADR-0100). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="connectedData.dataset.picker">
+      <notes>
+        <note category="description">Label of the picker of the indicator whose connected data a dataset&apos;s page shows</note>
+      </notes>
+      <segment>
+        <source>Indicator</source>
+        <target>Indicator</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.heading">
+      <notes>
+        <note category="description">Heading of the data connected to a figure</note>
+      </notes>
+      <segment>
+        <source>Connected data</source>
+        <target>Legături cu alte date</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.failed">
+      <notes>
+        <note category="description">Error when the file that says which figures belong together failed to load</note>
+      </notes>
+      <segment>
+        <source>The connected data could not be loaded.</source>
+        <target>Legăturile cu alte date nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.retry">
+      <notes>
+        <note category="description">Button that loads the connected data again after an error</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+        <target>Încercați din nou</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.loading">
+      <notes>
+        <note category="description">Said while the data connected to a figure loads</note>
+      </notes>
+      <segment>
+        <source>Loading the connected data…</source>
+        <target>Se încarcă legăturile cu alte date…</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.patternsFailed">
+      <notes>
+        <note category="description">In the connected data of a figure, when the file of the patterns across places failed to load</note>
+      </notes>
+      <segment>
+        <source> The patterns across places could not be loaded. </source>
+        <target> Tiparele nu au putut fi încărcate. </target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.valuesFailed">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, when the place&apos;s own values failed to load</note>
+      </notes>
+      <segment>
+        <source> This place&apos;s own values could not be loaded. </source>
+        <target> Valorile de aici nu au putut fi încărcate. </target>
+      </segment>
+    </unit>
+    <unit id="connectedData.row.noValue">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, the place has no value of the figure listed</note>
+      </notes>
+      <segment>
+        <source>No value here</source>
+        <target>Fără valoare aici</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.caveat">
+      <notes>
+        <note category="description">Once under the connected data of a figure, when patterns are shown</note>
+      </notes>
+      <segment>
+        <source>A pattern means that two figures go together across places. Patterns are found automatically when the data is updated; they are not causes, and they say nothing about individuals. ρ, between −1 and 1, says how closely they go together: the further from 0, the more closely.</source>
+        <target>Un tipar arată că două cifre merg împreună de la un loc la altul. Tiparele sunt găsite automat la actualizarea datelor; nu arată cauze și nu spun nimic despre persoane. ρ, între −1 și 1, arată cât de strâns merg împreună: cu cât este mai departe de 0, cu atât mai strâns.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.panel.fitRule">
+      <notes>
+        <note category="description">After the caveat on patterns, how a place is said to fit one or not</note>
+      </notes>
+      <segment>
+        <source>A place fits a pattern when both of its values are on the side of the middle where the pattern would put them.</source>
+        <target>Tiparul se confirmă când ambele valori de aici sunt de partea așteptată a mijlocului, peste el sau sub el.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.otherSource">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the same thing measured by other sources</note>
+      </notes>
+      <segment>
+        <source>The same thing from other sources</source>
+        <target>Același lucru, din alte surse</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.goesWith">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the figures that move together with it, or the opposite way, across places</note>
+      </notes>
+      <segment>
+        <source>Follows a pattern with</source>
+        <target>Merge împreună cu</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.madeFrom">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the figures it is calculated from</note>
+      </notes>
+      <segment>
+        <source>Worked out from</source>
+        <target>Calculat din</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.partOf">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the total it is a part of</note>
+      </notes>
+      <segment>
+        <source>Part of</source>
+        <target>Face parte din</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.parts">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the parts it is made up of</note>
+      </notes>
+      <segment>
+        <source>Made up of</source>
+        <target>Alcătuit din</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.usedIn">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the figures calculated from it</note>
+      </notes>
+      <segment>
+        <source>Used to work out</source>
+        <target>Folosit pentru a calcula</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.sameConcept">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the other figures of the same source about the same thing</note>
+      </notes>
+      <segment>
+        <source>More figures on the same thing</source>
+        <target>Mai multe cifre despre același lucru</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.kind.askedWith">
+      <notes>
+        <note category="description">Heading in the connected data of a figure, the figures an example question sets beside it</note>
+      </notes>
+      <segment>
+        <source>Worth looking at together with</source>
+        <target>Merită privit împreună cu</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.fit.follows">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, the place sits where the pattern would put it</note>
+      </notes>
+      <segment>
+        <source>This place fits the pattern.</source>
+        <target>Aici tiparul se confirmă.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.fit.differs">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, the place does not sit where the pattern would put it</note>
+      </notes>
+      <segment>
+        <source>This place does not fit the pattern.</source>
+        <target>Aici tiparul nu se confirmă.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.fit.middle">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, one of the place&apos;s two values is close to the middle of all places</note>
+      </notes>
+      <segment>
+        <source>This place is close to the middle on at least one of the two, so it does not show the pattern.</source>
+        <target>Aici cel puțin una dintre cele două valori este aproape de mijloc, așa că nu se poate spune dacă tiparul se confirmă.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.together">
+      <notes>
+        <note category="description">A pattern between two figures that rise together across places; places is a count such as 42 counties, rho Spearman&apos;s rank correlation</note>
+      </notes>
+      <segment>
+        <source>Across <ph id="0" equiv="places"/>, where one is higher the other tends to be higher too (ρ <ph id="1" equiv="rho"/>).</source>
+        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.opposite">
+      <notes>
+        <note category="description">A pattern between two figures that go opposite ways across places; places is a count such as 42 counties, rho Spearman&apos;s rank correlation</note>
+      </notes>
+      <segment>
+        <source>Across <ph id="0" equiv="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho"/>).</source>
+        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.years">
+      <notes>
+        <note category="description">Under a pattern between two figures of different years; OWN the period of the figure shown, OTHER that of the figure listed</note>
+      </notes>
+      <segment>
+        <source>The years differ: <ph id="0" equiv="own"/> for this figure, <ph id="1" equiv="other"/> for the other.</source>
+        <target>Anii diferă: <ph id="0" equiv="own"/> pentru această cifră, <ph id="1" equiv="other"/> pentru cealaltă.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.list.showAll">
+      <notes>
+        <note category="description">Button that lists every connected figure of a group; COUNT how many in all</note>
+      </notes>
+      <segment>
+        <source>Show all <ph id="0" equiv="count"/></source>
+        <target>Afișați toate (<ph id="0" equiv="count"/>)</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.list.showAllName">
+      <notes>
+        <note category="description">Accessible name of the button that lists every connected figure of a group; COUNT how many in all, GROUP the group&apos;s heading</note>
+      </notes>
+      <segment>
+        <source>Show all <ph id="0" equiv="count"/>: <ph id="1" equiv="group"/></source>
+        <target>Afișați toate (<ph id="0" equiv="count"/>): <ph id="1" equiv="group"/></target>
+      </segment>
+    </unit>
+    <unit id="connectedData.category.heading">
+      <notes>
+        <note category="description">Heading of the things a category&apos;s figures measure, on its page</note>
+      </notes>
+      <segment>
+        <source>What is measured here</source>
+        <target>Ce se măsoară aici</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.search.group">
+      <notes>
+        <note category="description">Heading of the search results that are things measured (hospital beds, teachers), each found once with its versions and sources</note>
+      </notes>
+      <segment>
+        <source>What is measured</source>
+        <target>Ce se măsoară</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.concept.counts">
+      <notes>
+        <note category="description">How many published figures measure a thing and in how many datasets; both are counts</note>
+      </notes>
+      <segment>
+        <source>Figures: <ph id="0" equiv="figures"/> · Datasets: <ph id="1" equiv="datasets"/></source>
+        <target>Cifre: <ph id="0" equiv="figures"/> · Seturi de date: <ph id="1" equiv="datasets"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="overlay" disp="problem.overlay.title"/> has no year <ph id="1" equiv="year" disp="problem.year"/> (it covers <ph id="2" equiv="period" disp="problem.overlay.period"/>); showing <ph id="3" equiv="shown" disp="problem.shown"/>.</source>
-        <target>Stratul „<ph id="0" equiv="overlay"/>” nu are anul <ph id="1" equiv="year"/> (acoperă <ph id="2" equiv="period"/>); se arată <ph id="3" equiv="shown"/>.</target>
+        <target>Stratul „<ph id="0" equiv="overlay"/>” nu are anul <ph id="1" equiv="year"/> (acoperă <ph id="2" equiv="period"/>); se afișează <ph id="3" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="overlayPick.link.badPart">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="part" disp="quoted(problem.text)"/> is not an overlay shown one year at a time with one of its years; ignored.</source>
-        <target><ph id="0" equiv="part"/> nu este un strat arătat câte un an, cu unul dintre anii lui; ignorat.</target>
+        <target><ph id="0" equiv="part"/> nu este un strat afișat an cu an, urmat de unul dintre anii lui; a fost omis.</target>
       </segment>
     </unit>
   </file>

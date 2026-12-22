@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "New dwellings completed during the year in every municipality, town and commune (UAT), with INS's county and national totals.",
-    "ro": "Locuințele noi terminate în cursul anului în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
+    "ro": "Câte locuințe noi s-au terminat în cursul anului în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
   },
   "category": "housing",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "New dwellings completed and accepted by their owners during the year, all sources of funding (public and private).",
-        "ro": "Locuințele noi terminate și recepționate de proprietari în cursul anului, din toate sursele de finanțare (publice și private)."
+        "ro": "Câte locuințe noi au fost terminate și recepționate de proprietari în cursul anului, din orice sursă de finanțare (publică sau privată)."
       },
       "unit": {
         "en": "dwellings",
@@ -41,11 +41,11 @@
   "notes": [
     {
       "en": "INS definition: a dwelling completed in a year is one built entirely in that year (foundation included), not existing before, with all planned works done and accepted by its owner.",
-      "ro": "Definiția INS: o locuință terminată într-un an este una construită integral în acel an (inclusiv fundația), care nu exista înainte, cu toate lucrările prevăzute executate și recepționată de proprietar."
+      "ro": "Definiția INS: o locuință terminată într-un an este construită în întregime în acel an (inclusiv fundația), nu exista înainte, are toate lucrările prevăzute executate și a fost recepționată de proprietar."
     },
     {
       "en": "Source: INS's exhaustive annual survey of dwelling construction, which also counts dwellings that people build themselves, as reported by the local councils.",
-      "ro": "Sursa: cercetarea statistică anuală exhaustivă a INS privind construcția de locuințe, care numără și locuințele construite de populație, așa cum sunt raportate de consiliile locale."
+      "ro": "Sursa: cercetarea statistică anuală exhaustivă a INS despre construcția de locuințe. Sunt numărate și locuințele pe care oamenii și le construiesc singuri, așa cum le raportează consiliile locale."
     }
   ],
   "checks": {

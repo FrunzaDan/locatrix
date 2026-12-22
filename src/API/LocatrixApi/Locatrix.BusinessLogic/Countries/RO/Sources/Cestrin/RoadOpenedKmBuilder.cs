@@ -127,7 +127,7 @@ public sealed class RoadOpenedKmBuilder : IDatasetBuilder, IDeclaresChecks, IRom
         [
             "The year is the one the section's opening text states (CESTRIN's free text): a year (\"ANUL 2013\", \"2024\"), a month and year (\"IUNIE 2024\") or a full date (\"30.07.2018\"). A text with several years or stages (for example one date per stage) is not read. Years in which no read section opened are not published.",
             string.Create(CultureInfo.InvariantCulture,
-                $"Sections in use whose text states no year are in no year: {unknown.Km:0.0} km in {unknown.Sections.Count} sections ({unknown.Blank} blank, {unknown.Planned} with an estimate, {unknown.Other} with another text), listed in the build report. The series is therefore not the whole of the programme roads in use."),
+                $"Sections in use whose text states no year are in no year: {unknown.Km:0.0} km in {unknown.Sections.Count} sections ({unknown.Blank} blank, {unknown.Planned} with an estimate, {unknown.Other} with another text), listed in the update report. The series is therefore not the whole of the programme roads in use."),
             "Each section's line is clipped by the full-resolution UAT polygons of ANCPI and measured on the GRS 80 ellipsoid; a road drawn twice in the same stage counts once. County and national values are the sums of their UATs.",
             "Neither better nor worse: a length of road has no direction here.",
         ];

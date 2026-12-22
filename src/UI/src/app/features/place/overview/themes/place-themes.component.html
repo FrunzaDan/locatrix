@@ -1,0 +1,169 @@
+@if (loading()) {
+  <div class="lx-card"><div class="placeholder lx-skeleton" aria-hidden="true"></div></div>
+} @else if (failed()) {
+  <section class="lx-card" data-testid="place-themes-failed">
+    <p class="failed">
+      <span
+        i18n="
+          In place of a place's themes when their file could not be read@@placeThemes.section.failed"
+        >The themes of this place could not be loaded.</span
+      >
+      <button
+        type="button"
+        class="link-button"
+        (click)="retry()"
+        i18n="Button that loads the themes of a place again@@placeThemes.section.retry"
+      >
+        Try again
+      </button>
+    </p>
+  </section>
+} @else if (theme(); as t) {
+  <section class="lx-card" aria-labelledby="place-overview-themes" data-testid="place-themes">
+    <h2 id="place-overview-themes">
+      <lx-icon class="lx-head-icon" name="hub" /><ng-container
+        i18n="
+          Heading of the questions about a place answered step by step with its
+          values@@placeThemes.section.heading"
+      >
+        Understand this place
+      </ng-container>
+    </h2>
+    @if (themes().length > 1) {
+      <div
+        class="themes"
+        role="group"
+        i18n-aria-label="
+          Accessible name of the buttons that pick a theme on a place's
+          page@@placeThemes.section.pick"
+        aria-label="Theme"
+      >
+        @for (x of themes(); track x.id) {
+          <button type="button" class="theme" [attr.aria-pressed]="x.id === t.id" (click)="pick(x)">
+            <lx-icon [name]="iconOf(x)" [size]="18" />{{ x.title }}
+          </button>
+        }
+      </div>
+    } @else {
+      <h3 class="theme-title"><lx-icon [name]="iconOf(t)" [size]="18" />{{ t.title }}</h3>
+    }
+    <p class="lx-card-subtitle">{{ t.question }}</p>
+
+    <ol class="steps">
+      @for (s of steps(); track s.step.concept.id) {
+        <li class="step" [class.empty]="!s.view" data-testid="place-theme-step">
+          <h4 class="ask">{{ s.step.ask }}</h4>
+          @if (s.view; as v) {
+            <div class="answer">
+              <span class="value">
+                <span class="number lx-num">{{ v.value }}</span>
+                @if (v.place; as p) {
+                  <lx-value-details
+                    [datasetId]="v.row.dataset.id"
+                    [indicatorId]="v.row.indicator.id"
+                    [placeId]="p.id"
+                    [placeName]="p.name"
+                    [period]="v.latest?.period"
+                    [value]="v.latest?.value"
+                    [flag]="v.latest?.flag"
+                  />
+                }
+              </span>
+              <span class="what">
+                <a [routerLink]="v.indicatorLink.commands" [fragment]="v.indicatorLink.fragment">{{
+                  v.row.indicator.name
+                }}</a>, {{ v.period }}
+              </span>
+              @if (v.flag; as flag) {
+                <lx-value-flag [flag]="flag" />
+              }
+              @if (v.from; as from) {
+                <span
+                  class="from"
+                  i18n="
+                    Under a value on a place's page that belongs to the place it lies in; PLACE
+                    links to that place, e.g. Cluj@@placeThemes.step.from"
+                  >Published only for a larger area: this is the value of
+                  <a [routerLink]="['/places', from.id]" [lxPlacePreview]="from.id">{{
+                    from.name // i18n(ph="place")
+                  }}</a>.</span
+                >
+              }
+            </div>
+            <div class="reading">
+              <ul>
+                @if (v.percentile || v.rank) {
+                  <li>
+                    @if (v.percentile) {
+                      {{ v.percentile }}
+                      @if (v.rank) {
+                        <span class="lx-muted">({{ v.rank }})</span>
+                      }
+                    } @else {
+                      {{ v.rank }}
+                    }
+                  </li>
+                }
+                @if (v.bandRank) {
+                  <li>{{ v.bandRank }}</li>
+                }
+                @if (s.comparison) {
+                  <li>{{ s.comparison }}</li>
+                }
+                @if (s.since) {
+                  <li>{{ s.since }}</li>
+                }
+              </ul>
+              @if (s.question; as q) {
+                <p class="question">
+                  <a [routerLink]="q.open.commands" [queryParams]="q.open.queryParams">{{
+                    q.title
+                  }}</a>
+                  <span>{{ q.here }}</span>
+                </p>
+              }
+              <div class="foot">
+                @if (v.row.series.length > 1) {
+                  <lx-sparkline
+                    [points]="v.row.series"
+                    [dataset]="v.row.dataset"
+                    [unit]="v.row.indicator.unit"
+                    [decimals]="v.row.indicator.decimals"
+                  />
+                }
+                <lx-source-chip
+                  [compact]="true"
+                  [sources]="s.sources"
+                  [datasetId]="v.row.dataset.id"
+                  [indicatorId]="v.row.indicator.id"
+                />
+              </div>
+            </div>
+          } @else {
+            <p
+              class="none lx-muted"
+              i18n="
+                A theme's step on a place's page when no source publishes a value for the
+                place@@placeThemes.step.none"
+            >
+              No source here publishes this for the place.
+            </p>
+          }
+        </li>
+      }
+    </ol>
+
+    @if (yearsText(); as text) {
+      <p class="note lx-muted">{{ text }}</p>
+    }
+    @if (hasQuestion()) {
+      <p
+        class="note lx-muted"
+        i18n="Caveat under the questions in a place's themes@@placeThemes.note.questions"
+      >
+        A question opens the chart of every place. What goes together across places does not show
+        that one thing causes the other, and says nothing about individual people.
+      </p>
+    }
+  </section>
+}

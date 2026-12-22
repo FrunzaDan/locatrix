@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Number of graduates by level of education (all forms of education), per county, development region and for the country, from 1990, at the end of the school or university year (INS).",
-    "ro": "Numărul absolvenților pe niveluri de educație (toate formele de învățământ), pe județe, regiuni de dezvoltare și pe țară, din 1990, la sfârșitul anului școlar sau universitar (INS)."
+    "ro": "Câți absolvenți au fost pe fiecare nivel de educație (toate formele de învățământ) la sfârșitul anului școlar sau universitar, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
   },
   "category": "education",
   "tags": [
@@ -25,22 +25,22 @@
       "geoId": "RO32",
       "note": {
         "en": "For the early years INS may give Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\"); that row is published for the București-Ilfov development region.",
-        "ro": "Pentru primii ani INS poate da municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”); acest rând este publicat pentru regiunea de dezvoltare București-Ilfov."
+        "ro": "Pentru primii ani, INS poate da o singură cifră pentru municipiul București și județul Ilfov („Mun. Bucuresti -incl. SAI”); acest rând este publicat pentru regiunea de dezvoltare București-Ilfov."
       }
     }
   ],
   "notes": [
     {
       "en": "Source: INS TEMPO, matrix SCL109B (graduates by level of education, form of education, macroregions, development regions and counties), read for all forms of education together (form \"Total\"); graduates by form are in ro-graduates-form-county.",
-      "ro": "Sursa: INS TEMPO, matricea SCL109B (absolvenți pe niveluri de educație, forme de învățământ, macroregiuni, regiuni de dezvoltare și județe), citită pentru toate formele de învățământ împreună (forma „Total”); absolvenții pe forme sunt în ro-graduates-form-county."
+      "ro": "Sursa: INS TEMPO, matricea SCL109B (absolvenți pe niveluri de educație, forme de învățământ, macroregiuni, regiuni de dezvoltare și județe), citită pentru toate formele de învățământ la un loc (forma „Total”). Absolvenții pe forme de învățământ sunt în ro-graduates-form-county."
     },
     {
       "en": "INS's year Y is the school or university year Y/Y+1 (INS: \"from the year 2011 (the university year 2011/2012)\"); graduates are counted at its end, after the autumn re-sit exams.",
-      "ro": "Anul Y al INS este anul școlar sau universitar Y/Y+1 (INS: „începând din anul 2011 (anul universitar 2011/2012)”); absolvenții sunt numărați la sfârșitul lui, după examenele de corigență."
+      "ro": "Anul A din tabelele INS este anul școlar sau universitar A/A+1 (INS: „începând din anul 2011 (anul universitar 2011/2012)”). Absolvenții sunt numărați la sfârșitul lui, după examenele de corigență."
     },
     {
       "en": "The levels overlap and change over time (for example high schools are grouped both by type and by profile; university levels were redefined in 2013/2014, with diploma holders counted from 2014/2015), so the levels are not summed to the total. Levels INS no longer collects keep their past years only.",
-      "ro": "Nivelurile se suprapun și se schimbă în timp (de exemplu liceele sunt grupate și pe tipuri și pe profiluri; nivelurile universitare au fost redefinite în 2013/2014, cu absolvenții cu diplomă numărați din 2014/2015), deci nivelurile nu se însumează la total. Nivelurile pe care INS nu le mai colectează își păstrează doar anii trecuți."
+      "ro": "Nivelurile se suprapun și se schimbă în timp, deci nu se adună la total. De exemplu, liceele sunt grupate și pe tipuri, și pe profiluri, iar nivelurile universitare au fost redefinite în 2013/2014, cu absolvenții cu diplomă numărați din 2014/2015. Pentru nivelurile pe care INS nu le mai urmărește rămân doar anii trecuți."
     }
   ],
   "indicators": [
@@ -54,7 +54,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -73,7 +73,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -92,7 +92,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -111,7 +111,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -130,7 +130,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -149,7 +149,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -168,7 +168,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -187,7 +187,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -206,7 +206,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -225,7 +225,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -244,7 +244,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -263,7 +263,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -282,7 +282,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -301,7 +301,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -320,7 +320,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -339,7 +339,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -358,7 +358,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -377,7 +377,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -396,7 +396,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -415,7 +415,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -434,7 +434,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -453,7 +453,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -472,7 +472,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -491,7 +491,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -510,7 +510,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -529,7 +529,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -548,7 +548,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -567,7 +567,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -586,7 +586,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -605,7 +605,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -624,7 +624,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -643,7 +643,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -662,7 +662,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -681,7 +681,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -700,7 +700,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -719,7 +719,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -738,7 +738,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -757,7 +757,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -776,7 +776,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -795,7 +795,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -814,7 +814,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -833,7 +833,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -852,7 +852,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -871,7 +871,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -890,7 +890,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -909,7 +909,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -928,7 +928,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -947,7 +947,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -966,7 +966,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -985,7 +985,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1004,7 +1004,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1023,7 +1023,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1042,7 +1042,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1061,7 +1061,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1080,7 +1080,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1099,7 +1099,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1118,7 +1118,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1137,7 +1137,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1156,7 +1156,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1175,7 +1175,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1194,7 +1194,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1213,7 +1213,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1232,7 +1232,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1251,7 +1251,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1270,7 +1270,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1289,7 +1289,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1308,7 +1308,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1327,7 +1327,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",
@@ -1346,7 +1346,7 @@
       },
       "description": {
         "en": "Graduates of the level at the end of the school or university year (INS): pupils and students who passed the last year of study, whether or not they passed the final exam; from 2014/2015, university graduates are those with a diploma. Counted where the school is; higher education by the location of the faculty.",
-        "ro": "Absolvenții nivelului la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au promovat sau nu examenul de absolvire; din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Numărați unde se află școala; învățământul superior după localitatea facultății."
+        "ro": "Absolvenții acestui nivel la sfârșitul anului școlar sau universitar (INS): elevii și studenții care au promovat ultimul an de studiu, indiferent dacă au trecut sau nu examenul de absolvire. Din 2014/2015, absolvenții învățământului superior sunt cei cu diplomă. Sunt numărați acolo unde se află școala, iar cei din învățământul superior, în localitatea facultății."
       },
       "unit": {
         "en": "graduates",

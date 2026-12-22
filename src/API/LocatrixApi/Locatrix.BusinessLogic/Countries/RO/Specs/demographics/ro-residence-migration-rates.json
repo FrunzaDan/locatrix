@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Arrivals and departures with a change of residence per 1,000 inhabitants by domicile, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Stabilirile și plecările cu reședința la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câte persoane și-au stabilit reședința într-o localitate și câte au plecat cu reședința, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "demographics",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Arrivals with a change of residence during the year per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Stabilirile de reședință în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte persoane s-au stabilit cu reședința în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -55,8 +55,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       },
       "carriedFlags": [
         "reference_date_changed"
@@ -70,7 +70,7 @@
       },
       "description": {
         "en": "Departures with a change of residence during the year per 1,000 inhabitants by domicile on 1 January.",
-        "ro": "Plecările cu reședința în cursul anului la 1.000 de locuitori după domiciliu de la 1 ianuarie."
+        "ro": "Câte persoane au plecat cu reședința în altă localitate în cursul anului la 1.000 de locuitori cu domiciliul în localitate sau în județ, la 1 ianuarie."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -94,8 +94,8 @@
       "period": "same-year",
       "fromYear": 1992,
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       },
       "carriedFlags": [
         "reference_date_changed"

@@ -17,7 +17,13 @@ import {
 function row(
   dataset: string,
   indicator: Partial<IndicatorDefinition> & { id: string },
-  options: { period?: string; points?: number; meter?: number | null; from?: boolean } = {},
+  options: {
+    period?: string;
+    points?: number;
+    meter?: number | null;
+    tied?: number;
+    from?: boolean;
+  } = {},
 ): RowView {
   const definition: IndicatorDefinition = {
     name: indicator.id,
@@ -38,7 +44,13 @@ function row(
       indicator: definition,
       series,
     },
-    latest: { period: options.period ?? '2025', value: 1, of: 10 },
+    latest: {
+      period: options.period ?? '2025',
+      value: 1,
+      of: 40,
+      percentile: options.meter === null ? null : (options.meter ?? 0.5) * 100,
+      tied: options.tied,
+    },
     meter: options.meter === undefined ? 0.5 : options.meter,
     from: options.from ? { id: 'P', name: 'Parent', level: 'nuts3' } : null,
   } as unknown as RowView;
@@ -119,18 +131,21 @@ describe('the Overview’s choices', () => {
     expect(featuredTrend(categoryHighlights([section('h', [unranked])], 2026))).toBeNull();
   });
 
-  it('draws every ranked value of a category on its fingerprint and counts the tenths', () => {
+  it('draws every ranked value of a category on its fingerprint and counts the top and bottom 10 %, shared values left out', () => {
     const rows = fingerprint([
       section('economy', [
         row('a', { id: 'top' }, { meter: 0.95 }),
         row('b', { id: 'bottom' }, { meter: 0.05 }),
         row('c', { id: 'middle' }, { meter: 0.5 }),
+        // Lowest, with 10 others of 40: the place is not at the bottom. With 9 others it is.
+        row('g', { id: 'shared' }, { meter: 0, tied: 10 }),
+        row('h', { id: 'few' }, { meter: 0, tied: 9 }),
         row('d', { id: 'unranked' }, { meter: null }),
         row('e', { id: 'parent' }, { meter: 0.99, from: true }),
       ]),
       section('health', [row('f', { id: 'none' }, { meter: null })]),
     ]);
-    expect(rows.map((r) => [r.id, r.dots.length, r.top, r.bottom])).toEqual([['economy', 3, 1, 1]]);
+    expect(rows.map((r) => [r.id, r.dots.length, r.top, r.bottom])).toEqual([['economy', 5, 1, 2]]);
   });
 
   it('draws the longest series over time, with their first and latest published values', () => {

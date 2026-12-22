@@ -155,9 +155,9 @@ public sealed class RoadProgrammeKmBuilder : IDatasetBuilder, IDeclaresChecks, I
     public static IReadOnlyList<string> Notes(DateTimeOffset retrievedAt) =>
     [
         $"A snapshot of the programme as downloaded on {retrievedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}: the period is that year. CESTRIN edits the programme continuously and states no date per section; the layer's last edit is shown as the source's update.",
-        "Each section's line, as CESTRIN draws it, is clipped by the full-resolution UAT polygons of ANCPI and measured on the GRS 80 ellipsoid; a section crossing several places counts in each for the part inside it. County and national values are the sums of their UATs; km outside every UAT (beyond the border) are left out and listed in the build report.",
+        "Each section's line, as CESTRIN draws it, is clipped by the full-resolution UAT polygons of ANCPI and measured on the GRS 80 ellipsoid; a section crossing several places counts in each for the part inside it. County and national values are the sums of their UATs; km outside every UAT (beyond the border) are left out and listed in the update report.",
         "The stage is read from the programme category (in use, being built, in tender for the works, being prepared, with local authorities, rehabilitation or modernisation) and the road class from the road rank, as the overlay \"Road construction programme\" explains. Lines of projects not yet built are often schematic: their km show where a route is planned, not a measured road.",
-        "Km are measured on the drawn lines, not taken from the published lengths. Where two sections of the same stage are drawn over each other (within 15 m; CESTRIN keeps older whole-road lines beside newer per-section lines), the road counts once in that stage; both are listed in the build report.",
+        "Km are measured on the drawn lines, not taken from the published lengths. Where two sections of the same stage are drawn over each other (within 15 m; CESTRIN keeps older whole-road lines beside newer per-section lines), the road counts once in that stage; both are listed in the update report.",
         "Neither better nor worse: a length of road has no direction here.",
     ];
 

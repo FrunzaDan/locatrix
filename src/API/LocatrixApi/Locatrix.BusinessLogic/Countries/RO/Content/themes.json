@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../Products/Knowledge/themes.schema.json",
+  "themes": [
+    {
+      "id": "children-and-schools",
+      "icon": "school",
+      "title": { "en": "Children and schools", "ro": "Copii și școli" },
+      "question": {
+        "en": "How many children live here, how many schools and teachers there are, and how pupils do at exams: what does school look like in this place?",
+        "ro": "Câți copii locuiesc aici, câte școli și câți profesori sunt, ce rezultate au elevii la examene: cum arată școala aici?"
+      },
+      "steps": [
+        { "concept": "children", "ask": { "en": "How many of the people here are children?", "ro": "Câți dintre oamenii de aici sunt copii?" } },
+        { "concept": "births", "ask": { "en": "How many children are born here?", "ro": "Câți copii se nasc aici?" } },
+        { "concept": "pupils", "ask": { "en": "How many children go to school here?", "ro": "Câți copii merg la școală aici?" } },
+        { "concept": "kindergartens-and-schools", "ask": { "en": "How many kindergartens and schools are there?", "ro": "Câte grădinițe și școli sunt?" } },
+        { "concept": "teachers", "ask": { "en": "How many teachers do the schools have?", "ro": "Câți profesori au școlile?" } },
+        { "concept": "exam-results", "ask": { "en": "How do pupils do at exams?", "ro": "Ce rezultate au elevii la examene?" } },
+        { "concept": "education-spending", "ask": { "en": "How much does the local budget spend on education?", "ro": "Câți bani din bugetul local merg la educație?" } }
+      ]
+    },
+    {
+      "id": "health-and-care",
+      "icon": "medical_services",
+      "title": { "en": "Health and care", "ro": "Sănătate și îngrijire" },
+      "question": {
+        "en": "How old the people here are, and which doctors, pharmacies and hospitals are within reach: what does health care look like in this place?",
+        "ro": "Cât de îmbătrânită este populația și ce medici, farmacii și spitale are la îndemână: cum arată îngrijirea sănătății aici?"
+      },
+      "steps": [
+        { "concept": "ageing", "ask": { "en": "How old is the population?", "ro": "Cât de îmbătrânită este populația?" } },
+        { "concept": "family-doctors", "ask": { "en": "How many family doctors are there?", "ro": "Câți medici de familie sunt aici?" } },
+        { "concept": "doctors-and-nurses", "ask": { "en": "How many doctors and nurses work here?", "ro": "Câți medici și asistenți medicali lucrează aici?" } },
+        { "concept": "pharmacies", "ask": { "en": "How many pharmacies are there?", "ro": "Câte farmacii sunt?" } },
+        { "concept": "distance-to-care", "ask": { "en": "How far away are the hospital and the pharmacy?", "ro": "Cât de departe sunt spitalul și farmacia?" } },
+        { "concept": "hospital-beds", "ask": { "en": "How many hospital beds are there?", "ro": "Câte paturi de spital sunt?" } },
+        { "concept": "health-spending", "ask": { "en": "How much does the local budget spend on health?", "ro": "Câți bani din bugetul local merg la sănătate?" } },
+        { "concept": "deaths", "ask": { "en": "How many people die in a year?", "ro": "Câți oameni mor într-un an?" } }
+      ]
+    },
+    {
+      "id": "jobs-and-money",
+      "icon": "domain",
+      "title": { "en": "Jobs and money", "ro": "Locuri de muncă și bani" },
+      "question": {
+        "en": "How many people are of working age, how many work, how many firms there are and how much the local budget collects: what does this place live on?",
+        "ro": "Câți oameni sunt în vârstă de muncă, câți lucrează, câte firme sunt și cât strânge bugetul local: din ce se trăiește aici?"
+      },
+      "steps": [
+        { "concept": "working-age", "ask": { "en": "How many people are of working age?", "ro": "Câți oameni sunt în vârstă de muncă?" } },
+        { "concept": "employment-rate", "ask": { "en": "How many people work?", "ro": "Câți oameni lucrează?" } },
+        { "concept": "unemployment", "ask": { "en": "How many people are unemployed?", "ro": "Câți oameni sunt șomeri?" } },
+        { "concept": "employees", "ask": { "en": "How many employees are there?", "ro": "Câți salariați sunt aici?" } },
+        { "concept": "firms", "ask": { "en": "How many firms are there?", "ro": "Câte firme sunt aici?" } },
+        { "concept": "new-firms", "ask": { "en": "How many new firms open?", "ro": "Câte firme noi se deschid?" } },
+        { "concept": "output-per-inhabitant", "ask": { "en": "How much does the economy here produce?", "ro": "Cât produce economia de aici?" } },
+        { "concept": "local-own-income", "ask": { "en": "How large is the local budget's own revenue?", "ro": "Cât de mari sunt veniturile proprii ale bugetului local?" } }
+      ]
+    },
+    {
+      "id": "people-and-homes",
+      "icon": "apartment",
+      "title": { "en": "People and homes", "ro": "Oameni și locuințe" },
+      "question": {
+        "en": "How many people this place has, who comes and who leaves, and what homes, water pipes and sewers there are: what is it like to live in this place?",
+        "ro": "Câți oameni sunt, cine vine și cine pleacă, ce locuințe și ce rețele de apă și canalizare există: cum se trăiește aici?"
+      },
+      "steps": [
+        { "concept": "population", "ask": { "en": "How many people does this place have?", "ro": "Câți locuitori sunt aici?" } },
+        { "concept": "migration", "ask": { "en": "Do people move here or leave?", "ro": "Se mută oameni aici sau pleacă?" } },
+        { "concept": "absent-population", "ask": { "en": "How many people registered here live elsewhere?", "ro": "Câți oameni cu domiciliul aici locuiesc în altă parte?" } },
+        { "concept": "dwellings", "ask": { "en": "How many homes are there?", "ro": "Câte locuințe sunt?" } },
+        { "concept": "new-dwellings", "ask": { "en": "How many new homes were built?", "ro": "Câte locuințe noi s-au construit?" } },
+        { "concept": "living-space", "ask": { "en": "How much living space do people have?", "ro": "Cât spațiu de locuit au oamenii?" } },
+        { "concept": "water-network", "ask": { "en": "How long is the water network?", "ro": "Cât de lungă este rețeaua de apă?" } },
+        { "concept": "sewer-network", "ask": { "en": "And the sewer network?", "ro": "Dar rețeaua de canalizare?" } }
+      ]
+    }
+  ]
+}

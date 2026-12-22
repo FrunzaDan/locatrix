@@ -18,7 +18,7 @@
       </notes>
       <segment>
         <source> Each check below is computed from the published values of these places; the grade follows from the checks by fixed rules. It says how sure the pattern between places is, not what causes it or what it means for the people living there. </source>
-        <target>Fiecare verificare de mai jos este calculată din valorile publicate ale acestor locuri; nota rezultă din verificări după reguli fixe. Ea spune cât de sigur este tiparul dintre locuri, nu ce îl cauzează și nici ce înseamnă pentru oamenii care locuiesc acolo.</target>
+        <target>Verificările de mai jos sunt calculate din valorile publicate ale acestor locuri, iar verdictul rezultă din ele după reguli fixe. Verdictul spune cât de sigur este tiparul dintre locuri, nu ce îl cauzează și nici ce înseamnă pentru oamenii care locuiesc acolo.</target>
       </segment>
     </unit>
     <unit id="evidence.reading.noRelations">
@@ -26,8 +26,8 @@
         <note category="description">When a level has no relations file</note>
       </notes>
       <segment>
-        <source> The controls, the shared-population, the registered-population and the earlier-period checks need the relations file of this level, which this build did not publish. </source>
-        <target>Verificările cu controale, cea a populației comune, cea a populației înregistrate și cea a unei perioade anterioare au nevoie de fișierul de relații al acestui nivel, pe care această versiune de date nu l-a publicat.</target>
+        <source> Some checks could not be made, because the data they need were not published for this level in this update: those that hold another factor equal, those on the shared and the registered population, and the one at an earlier period. </source>
+        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au fost publicate pentru acest nivel la această actualizare: cele cu un alt factor ținut egal, cele despre populația comună și populația înregistrată și cea pentru o perioadă anterioară.</target>
       </segment>
     </unit>
     <unit id="evidence.reading.relationsNotLoaded">
@@ -36,8 +36,8 @@
             read</note>
       </notes>
       <segment>
-        <source> The controls, the shared-population, the registered-population and the earlier-period checks could not be made: the relations file of this level could not be loaded. Reload the page to try again. </source>
-        <target>Verificările cu controale, cea a populației comune, cea a populației înregistrate și cea a unei perioade anterioare nu au putut fi făcute: fișierul de relații al acestui nivel nu a putut fi încărcat. Reîncărcați pagina pentru a încerca din nou.</target>
+        <source> Some checks could not be made, because the data they need could not be loaded: those that hold another factor equal, those on the shared and the registered population, and the one at an earlier period. Reload the page to try again. </source>
+        <target>Unele verificări nu au putut fi făcute, pentru că datele de care au nevoie nu au putut fi încărcate: cele cu un alt factor ținut egal, cele despre populația comună și populația înregistrată și cea pentru o perioadă anterioară. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="evidence.reading.earlierNotLoaded">
@@ -47,7 +47,7 @@
       </notes>
       <segment>
         <source> Whether the pattern held at an earlier period could not be checked: the earlier values could not be loaded. Reload the page to try again. </source>
-        <target>Nu s-a putut verifica dacă tiparul exista și într-o perioadă anterioară: valorile anterioare nu au putut fi încărcate. Reîncărcați pagina pentru a încerca din nou.</target>
+        <target>Nu am putut verifica dacă tiparul exista și într-o perioadă anterioară: valorile de atunci nu au putut fi încărcate. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
     <unit id="evidence.ladder.notMade">
@@ -101,7 +101,7 @@
       </notes>
       <segment>
         <source>Note</source>
-        <target>Notă</target>
+        <target>De știut</target>
       </segment>
     </unit>
     <unit id="evidence.status.na">
@@ -119,7 +119,7 @@
       </notes>
       <segment>
         <source>Holds up</source>
-        <target>Rezistă</target>
+        <target>Se confirmă</target>
       </segment>
     </unit>
     <unit id="evidence.grade.partly">
@@ -128,7 +128,7 @@
       </notes>
       <segment>
         <source>Partly holds</source>
-        <target>Rezistă parțial</target>
+        <target>Se confirmă parțial</target>
       </segment>
     </unit>
     <unit id="evidence.grade.explained">
@@ -136,8 +136,8 @@
         <note category="description">Grade of a pattern, it vanishes or flips once a control is held fixed</note>
       </notes>
       <segment>
-        <source>Goes with a control</source>
-        <target>Merge cu un control</target>
+        <source>Goes with another factor</source>
+        <target>Ține de alt factor</target>
       </segment>
     </unit>
     <unit id="evidence.grade.fragile">
@@ -146,7 +146,7 @@
       </notes>
       <segment>
         <source>Fragile</source>
-        <target>Fragil</target>
+        <target>Nesigur</target>
       </segment>
     </unit>
     <unit id="evidence.grade.definition">
@@ -154,8 +154,8 @@
         <note category="description">Grade of a pattern, true by how the two indicators are built</note>
       </notes>
       <segment>
-        <source>True by construction</source>
-        <target>Adevărat prin construcție</target>
+        <source>True by definition</source>
+        <target>Rezultă din definiție</target>
       </segment>
     </unit>
     <unit id="evidence.grade.tooFew">
@@ -181,8 +181,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>One of the two sides does not vary across these places.</source>
-        <target>Una dintre cele două laturi nu variază între aceste locuri.</target>
+        <source>One of the two indicators has the same value in all these places.</source>
+        <target>Unul dintre cei doi indicatori are aceeași valoare în toate aceste locuri.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.byDefinition">
@@ -191,7 +191,7 @@
       </notes>
       <segment>
         <source>The two indicators share how they are built, so they go together whatever the places are like.</source>
-        <target>Cei doi indicatori sunt construiți în parte la fel, deci merg împreună oricum ar fi locurile.</target>
+        <target>Cei doi indicatori sunt calculați, în parte, din aceleași lucruri, deci merg împreună oricum ar fi locurile.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.sharedDenominator">
@@ -200,7 +200,7 @@
       </notes>
       <segment>
         <source>Dividing both by the same population alone gives a pattern this strong.</source>
-        <target>Doar împărțirea ambilor la aceeași populație dă un tipar atât de puternic.</target>
+        <target>Un tipar la fel de puternic apare și numai din faptul că ambii indicatori se împart la aceeași populație.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.interval">
@@ -208,8 +208,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>The 95 % interval of ρ includes 0.</source>
-        <target>Intervalul de 95 % al lui ρ include 0.</target>
+        <source>Even its direction is not certain: the 95 % interval of ρ includes 0.</source>
+        <target>Nu se poate spune sigur nici măcar în ce sens merge: intervalul de 95 % al lui ρ include 0.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.chance">
@@ -217,8 +217,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>Among the pairs tested, chance alone would give at least one this strong.</source>
-        <target>Printre perechile testate, doar întâmplarea ar da cel puțin una atât de puternică.</target>
+        <source>So many pairs were tested that chance alone would give at least one this strong.</source>
+        <target>Am testat atât de multe perechi, încât cel puțin una ar fi ieșit la fel de puternică doar din întâmplare.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.controlFlips">
@@ -227,7 +227,7 @@
       </notes>
       <segment>
         <source>It turns the other way among places with the same <ph id="0" equiv="control" disp="control"/>.</source>
-        <target>Se inversează între locurile cu același <ph id="0" equiv="control"/>.</target>
+        <target>Se inversează când comparăm locuri cu aceeași valoare la „<ph id="0" equiv="control"/>”.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.controlVanishes">
@@ -236,7 +236,7 @@
       </notes>
       <segment>
         <source>It almost disappears among places with the same <ph id="0" equiv="control" disp="control"/>.</source>
-        <target>Aproape dispare între locurile cu același <ph id="0" equiv="control"/>.</target>
+        <target>Aproape dispare când comparăm locuri cu aceeași valoare la „<ph id="0" equiv="control"/>”.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.onePlace">
@@ -244,8 +244,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>Without a single place it loses its sign or its interval reaches 0.</source>
-        <target>Fără un singur loc își pierde semnul sau intervalul ajunge la 0.</target>
+        <source>It rests on a single place: without it, the direction changes or the interval of ρ reaches 0.</source>
+        <target>Depinde de un singur loc: fără el, tiparul își schimbă sensul sau intervalul lui ρ ajunge la 0.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.withinFlips">
@@ -254,7 +254,7 @@
       </notes>
       <segment>
         <source>Inside most larger areas it goes the other way.</source>
-        <target>În interiorul majorității zonelor mai mari merge în sens opus.</target>
+        <target>În interiorul celor mai multe zone mai mari merge în sens opus.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.earlierFlipped">
@@ -262,8 +262,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>At the earlier period it had the other sign.</source>
-        <target>În perioada anterioară avea semnul opus.</target>
+        <source>At the earlier period it went the other way.</source>
+        <target>Într-o perioadă anterioară mergea în sens opus.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.controlWeakens">
@@ -272,7 +272,7 @@
       </notes>
       <segment>
         <source>It weakens to under half among places with the same <ph id="0" equiv="control" disp="control"/>.</source>
-        <target>Scade sub jumătate între locurile cu același <ph id="0" equiv="control"/>.</target>
+        <target>Scade la mai puțin de jumătate când comparăm locuri cu aceeași valoare la „<ph id="0" equiv="control"/>”.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.withinMixed">
@@ -280,8 +280,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>It keeps its sign in only some of the larger areas.</source>
-        <target>Își păstrează semnul doar în unele dintre zonele mai mari.</target>
+        <source>It goes the same way in only some of the larger areas.</source>
+        <target>Merge în același sens doar în unele dintre zonele mai mari.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.onePlaceMoves">
@@ -290,7 +290,7 @@
       </notes>
       <segment>
         <source>One place moves ρ by 0.1 or more.</source>
-        <target>Un singur loc mută ρ cu 0,1 sau mai mult.</target>
+        <target>Un singur loc îl schimbă pe ρ cu 0,1 sau mai mult.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.registerMoves">
@@ -299,7 +299,7 @@
       </notes>
       <segment>
         <source>Places whose registered population is far above their residents move ρ by 0.1 or more.</source>
-        <target>Locurile cu populația înregistrată mult peste cea rezidentă mută ρ cu 0,1 sau mai mult.</target>
+        <target>Locurile cu mult mai mulți oameni înregistrați decât locuitori îl schimbă pe ρ cu 0,1 sau mai mult.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.denominatorPart">
@@ -308,7 +308,7 @@
       </notes>
       <segment>
         <source>At least half of its strength comes from dividing both by the same population.</source>
-        <target>Cel puțin jumătate din tărie vine din împărțirea ambilor la aceeași populație.</target>
+        <target>Cel puțin jumătate din puterea lui vine din faptul că ambii indicatori se împart la aceeași populație.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.mostlyOneValue">
@@ -316,8 +316,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>Most places share one value on a side.</source>
-        <target>Majoritatea locurilor au aceeași valoare pe una dintre laturi.</target>
+        <source>On one of the indicators, most places have the same value.</source>
+        <target>La unul dintre indicatori, cele mai multe locuri au aceeași valoare.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.noControl">
@@ -325,8 +325,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>It is there, but no control could be tested at this level.</source>
-        <target>Tiparul există, dar niciun control nu a putut fi testat la acest nivel.</target>
+        <source>It is there, but at this level no other factor could be held equal to test it.</source>
+        <target>Tiparul există, dar la acest nivel nu am putut verifica dacă ține de alt factor.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.earlierNotLoaded">
@@ -335,7 +335,7 @@
       </notes>
       <segment>
         <source>The checks made hold, but the one at an earlier period could not be made: its values could not be loaded.</source>
-        <target>Verificările făcute se confirmă, dar cea pentru o perioadă anterioară nu a putut fi făcută: valorile ei nu au putut fi încărcate.</target>
+        <target>Verificările făcute îl confirmă, dar cea pentru o perioadă anterioară nu a putut fi făcută: valorile de atunci nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="evidence.reason.allHold">
@@ -343,8 +343,8 @@
         <note category="description">Why a pattern got its grade</note>
       </notes>
       <segment>
-        <source>It holds under every control tested, inside the larger areas and without its most influential place.</source>
-        <target>Rezistă la fiecare control testat, în interiorul zonelor mai mari și fără locul cu cea mai mare influență.</target>
+        <source>It holds with every factor tested held equal, inside the larger areas and without its most influential place.</source>
+        <target>Se menține cu fiecare factor ținut egal, în interiorul zonelor mai mari și fără locul care îl influențează cel mai mult.</target>
       </segment>
     </unit>
     <unit id="evidence.check.strength">
@@ -353,7 +353,7 @@
       </notes>
       <segment>
         <source>Strength</source>
-        <target>Tărie</target>
+        <target>Cât de puternic este</target>
       </segment>
     </unit>
     <unit id="evidence.check.chance">
@@ -362,7 +362,7 @@
       </notes>
       <segment>
         <source>Chance</source>
-        <target>Întâmplare</target>
+        <target>Rolul întâmplării</target>
       </segment>
     </unit>
     <unit id="evidence.check.linear">
@@ -370,8 +370,8 @@
         <note category="description">Label of the evidence check comparing r and ρ</note>
       </notes>
       <segment>
-        <source>Straight line or ranks</source>
-        <target>Linie dreaptă sau ranguri</target>
+        <source>Straight line or not</source>
+        <target>Linie dreaptă sau nu</target>
       </segment>
     </unit>
     <unit id="evidence.check.onePlace">
@@ -380,7 +380,7 @@
       </notes>
       <segment>
         <source>One place</source>
-        <target>Un singur loc</target>
+        <target>Influența unui singur loc</target>
       </segment>
     </unit>
     <unit id="evidence.check.control">
@@ -389,7 +389,7 @@
       </notes>
       <segment>
         <source>Holding <ph id="0" equiv="control" disp="control"/> fixed</source>
-        <target>Cu <ph id="0" equiv="control"/> fixat</target>
+        <target>Aceeași valoare la „<ph id="0" equiv="control"/>”</target>
       </segment>
     </unit>
     <unit id="evidence.check.within">
@@ -407,7 +407,7 @@
       </notes>
       <segment>
         <source>Shared population</source>
-        <target>Populație comună</target>
+        <target>Aceeași populație la împărțire</target>
       </segment>
     </unit>
     <unit id="evidence.check.definition">
@@ -416,7 +416,7 @@
       </notes>
       <segment>
         <source>How they are built</source>
-        <target>Cum sunt construiți</target>
+        <target>Cum sunt calculați indicatorii</target>
       </segment>
     </unit>
     <unit id="evidence.check.register">
@@ -425,7 +425,7 @@
       </notes>
       <segment>
         <source>Registered vs resident</source>
-        <target>Înregistrați față de rezidenți</target>
+        <target>Oameni înregistrați și locuitori</target>
       </segment>
     </unit>
     <unit id="evidence.check.earlier">
@@ -434,7 +434,7 @@
       </notes>
       <segment>
         <source>Earlier period</source>
-        <target>Perioadă anterioară</target>
+        <target>Într-o perioadă anterioară</target>
       </segment>
     </unit>
     <unit id="evidence.check.coverage">
@@ -442,8 +442,8 @@
         <note category="description">Label of the evidence check of how many places have both values</note>
       </notes>
       <segment>
-        <source>Coverage</source>
-        <target>Acoperire</target>
+        <source>Places with data</source>
+        <target>Locuri cu date</target>
       </segment>
     </unit>
     <unit id="evidence.check.zeros">
@@ -452,7 +452,7 @@
       </notes>
       <segment>
         <source>Zeros and ties</source>
-        <target>Zerouri și egalități</target>
+        <target>Zerouri și valori egale</target>
       </segment>
     </unit>
     <unit id="evidence.verdict.holds">
@@ -461,7 +461,7 @@
       </notes>
       <segment>
         <source>holds</source>
-        <target>rezistă</target>
+        <target>se menține</target>
       </segment>
     </unit>
     <unit id="evidence.verdict.strengthens">
@@ -515,7 +515,7 @@
       </notes>
       <segment>
         <source>much weaker then</source>
-        <target>mult mai slab atunci</target>
+        <target>mult mai slab</target>
       </segment>
     </unit>
     <unit id="evidence.earlier.stronger">
@@ -524,7 +524,7 @@
       </notes>
       <segment>
         <source>much stronger then</source>
-        <target>mult mai puternic atunci</target>
+        <target>mult mai puternic</target>
       </segment>
     </unit>
     <unit id="evidence.earlier.flipped">
@@ -532,8 +532,8 @@
         <note category="description">The pattern at an earlier period compared with now</note>
       </notes>
       <segment>
-        <source>the other sign then</source>
-        <target>cu semn opus atunci</target>
+        <source>the other way then</source>
+        <target>în sens opus</target>
       </segment>
     </unit>
     <unit id="evidence.definition.family">
@@ -541,8 +541,8 @@
         <note category="description">Why a pair is true by construction</note>
       </notes>
       <segment>
-        <source>Both measure the same thing (one family of indicators).</source>
-        <target>Amândoi măsoară același lucru (o familie de indicatori).</target>
+        <source>Both measure the same thing.</source>
+        <target>Ambii indicatori măsoară același lucru.</target>
       </segment>
     </unit>
     <unit id="evidence.definition.input">
@@ -551,7 +551,7 @@
       </notes>
       <segment>
         <source>Both are computed from a shared published indicator.</source>
-        <target>Amândoi sunt calculați dintr-un indicator publicat comun.</target>
+        <target>Ambii sunt calculați pornind de la un același indicator publicat.</target>
       </segment>
     </unit>
     <unit id="evidence.definition.dataset">
@@ -560,7 +560,7 @@
       </notes>
       <segment>
         <source>Both come from one dataset and may share parts of how they are counted.</source>
-        <target>Amândoi provin din același set de date și pot avea părți comune în felul în care sunt numărați.</target>
+        <target>Ambii vin din același set de date, deci pot număra, în parte, aceleași lucruri.</target>
       </segment>
     </unit>
     <unit id="evidence.na.chance">
@@ -569,7 +569,7 @@
       </notes>
       <segment>
         <source>Only for a pair found by scanning many pairs; this one was chosen.</source>
-        <target>Doar pentru o pereche găsită prin scanarea multor perechi; aceasta a fost aleasă.</target>
+        <target>Se verifică doar la perechile găsite căutând printre foarte multe; aceasta a fost aleasă direct.</target>
       </segment>
     </unit>
     <unit id="evidence.na.controlFew">
@@ -577,8 +577,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>Too few places have this control.</source>
-        <target>Prea puține locuri au acest control.</target>
+        <source>Too few places have data for this factor.</source>
+        <target>Prea puține locuri au date pentru acest factor.</target>
       </segment>
     </unit>
     <unit id="evidence.na.control">
@@ -586,8 +586,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>Not applied: a side is this control or measures the same thing.</source>
-        <target>Neaplicat: o latură este chiar acest control sau măsoară același lucru.</target>
+        <source>Not applied: one of the indicators is this factor or measures the same thing.</source>
+        <target>Nu se aplică: unul dintre indicatori este chiar acest factor sau măsoară același lucru.</target>
       </segment>
     </unit>
     <unit id="evidence.na.within">
@@ -596,7 +596,7 @@
       </notes>
       <segment>
         <source>These places have no larger areas to compare inside.</source>
-        <target>Aceste locuri nu au zone mai mari în care să fie comparate.</target>
+        <target>Aceste locuri nu fac parte din zone mai mari în care să le putem compara.</target>
       </segment>
     </unit>
     <unit id="evidence.na.denominator">
@@ -604,8 +604,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>Applies only when both sides are per inhabitant with a known population.</source>
-        <target>Se aplică doar când ambele laturi sunt pe locuitor, cu populația cunoscută.</target>
+        <source>Applies only when both indicators are per inhabitant and the population is known.</source>
+        <target>Se aplică doar când ambii indicatori sunt pe locuitor și populația este cunoscută.</target>
       </segment>
     </unit>
     <unit id="evidence.na.definition">
@@ -613,8 +613,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>Not known: a side is not among the indicators tested at this level.</source>
-        <target>Necunoscut: o latură nu este printre indicatorii testați la acest nivel.</target>
+        <source>Not known: one of the indicators is not among those tested at this level.</source>
+        <target>Nu știm: unul dintre indicatori nu se află printre cei testați la acest nivel.</target>
       </segment>
     </unit>
     <unit id="evidence.na.register">
@@ -622,8 +622,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>Applies only to a per-inhabitant side where census residents are known.</source>
-        <target>Se aplică doar unei laturi pe locuitor, unde rezidenții de la recensământ sunt cunoscuți.</target>
+        <source>Applies only when an indicator is per inhabitant and the census residents are known.</source>
+        <target>Se aplică doar când un indicator este pe locuitor și știm câți locuitori a numărat recensământul.</target>
       </segment>
     </unit>
     <unit id="evidence.na.earlier">
@@ -631,8 +631,8 @@
         <note category="description">An evidence check not made</note>
       </notes>
       <segment>
-        <source>No earlier period of both sides in the data loaded.</source>
-        <target>Nicio perioadă anterioară a ambelor laturi în datele încărcate.</target>
+        <source>The data loaded have no earlier period for both indicators.</source>
+        <target>Datele încărcate nu au o perioadă anterioară pentru ambii indicatori.</target>
       </segment>
     </unit>
     <unit id="evidence.na.earlierNotLoaded">
@@ -641,7 +641,7 @@
       </notes>
       <segment>
         <source>Could not be made: the values of the earlier period could not be loaded.</source>
-        <target>Nu a putut fi făcută: valorile perioadei anterioare nu au putut fi încărcate.</target>
+        <target>Nu a putut fi făcută: valorile din perioada anterioară nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="evidence.na.coverage">
@@ -650,7 +650,7 @@
       </notes>
       <segment>
         <source>The number of places at this level is not known.</source>
-        <target>Numărul locurilor de la acest nivel nu este cunoscut.</target>
+        <target>Nu știm câte locuri sunt la acest nivel.</target>
       </segment>
     </unit>
     <unit id="evidence.na.default">
@@ -659,7 +659,7 @@
       </notes>
       <segment>
         <source>Not computed for these places.</source>
-        <target>Necalculat pentru aceste locuri.</target>
+        <target>Nu a fost calculat pentru aceste locuri.</target>
       </segment>
     </unit>
     <unit id="evidence.text.strength">
@@ -667,8 +667,8 @@
         <note category="description">What the strength check measured</note>
       </notes>
       <segment>
-        <source>ρ = <ph id="0" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/> across <ph id="1" equiv="n" disp="count(v[&apos;n&apos;])"/> places; 95 % interval <ph id="2" equiv="low" disp="rho2(v[&apos;low&apos;])"/> to <ph id="3" equiv="high" disp="rho2(v[&apos;high&apos;])"/>.</source>
-        <target>ρ = <ph id="0" equiv="rho"/> în <ph id="1" equiv="n"/> locuri; interval de 95 % de la <ph id="2" equiv="low"/> la <ph id="3" equiv="high"/>.</target>
+        <source>ρ = <ph id="0" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/> across <ph id="1" equiv="n" disp="count(v[&apos;n&apos;])"/> places (0 is no link, 1 or −1 the strongest); 95 % interval <ph id="2" equiv="low" disp="rho2(v[&apos;low&apos;])"/> to <ph id="3" equiv="high" disp="rho2(v[&apos;high&apos;])"/>.</source>
+        <target>ρ = <ph id="0" equiv="rho"/> (0 înseamnă nicio legătură, 1 sau −1 cea mai puternică); locuri comparate: <ph id="1" equiv="n"/>. Interval de 95 %: de la <ph id="2" equiv="low"/> la <ph id="3" equiv="high"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.chance">
@@ -677,7 +677,7 @@
       </notes>
       <segment>
         <source>Among <ph id="0" equiv="scanned" disp="count(v[&apos;scanned&apos;])"/> pairs tested, chance alone would give about <ph id="1" equiv="expected" disp="formatNumber(Number(v[&apos;expected&apos;]), 1)"/> at least this strong.</source>
-        <target>Printre <ph id="0" equiv="scanned"/> perechi testate, doar întâmplarea ar da cam <ph id="1" equiv="expected"/> cel puțin atât de puternice.</target>
+        <target>Perechi testate: <ph id="0" equiv="scanned"/>. Doar din întâmplare, cam <ph id="1" equiv="expected"/> ar fi cel puțin la fel de puternice.</target>
       </segment>
     </unit>
     <unit id="evidence.text.linear">
@@ -685,8 +685,8 @@
         <note category="description">What the linear check measured</note>
       </notes>
       <segment>
-        <source>Pearson r = <ph id="0" equiv="r" disp="rho2(v[&apos;r&apos;])"/> against ρ = <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>; a gap of <ph id="2" equiv="gap" disp="formatNumber(LINEAR_GAP, 1)"/> or more means a curve or a few extreme places drive r.</source>
-        <target>r Pearson = <ph id="0" equiv="r"/> față de ρ = <ph id="1" equiv="rho"/>; o diferență de <ph id="2" equiv="gap"/> sau mai mult înseamnă că o curbă sau câteva locuri extreme trag r.</target>
+        <source>Pearson r (straight line) = <ph id="0" equiv="r" disp="rho2(v[&apos;r&apos;])"/> against ρ (order of the places) = <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>; a gap of <ph id="2" equiv="gap" disp="formatNumber(LINEAR_GAP, 1)"/> or more means a curve or a few extreme places drive r.</source>
+        <target>r Pearson (linie dreaptă) = <ph id="0" equiv="r"/>, față de ρ = <ph id="1" equiv="rho"/> (ordinea locurilor). O diferență de <ph id="2" equiv="gap"/> sau mai mult arată că legătura e curbată sau că r este tras de câteva locuri extreme.</target>
       </segment>
     </unit>
     <unit id="evidence.text.onePlace">
@@ -695,7 +695,7 @@
       </notes>
       <segment>
         <source>Without <ph id="0" equiv="place" disp="place"/>, the place that moves it most, ρ = <ph id="1" equiv="without" disp="rho2(v[&apos;rhoWithout&apos;])"/> (from <ph id="2" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>).</source>
-        <target>Fără <ph id="0" equiv="place"/>, locul care îl mută cel mai mult, ρ = <ph id="1" equiv="without"/> (de la <ph id="2" equiv="rho"/>).</target>
+        <target>Fără <ph id="0" equiv="place"/>, locul care îl schimbă cel mai mult, ρ = <ph id="1" equiv="without"/> (cu el, <ph id="2" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="evidence.text.onePlaceUnnamed">
@@ -704,7 +704,7 @@
       </notes>
       <segment>
         <source>Without the place that moves it most, ρ = <ph id="0" equiv="without" disp="rho2(v[&apos;rhoWithout&apos;])"/> (from <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>).</source>
-        <target>Fără locul care îl mută cel mai mult, ρ = <ph id="0" equiv="without"/> (de la <ph id="1" equiv="rho"/>).</target>
+        <target>Fără locul care îl schimbă cel mai mult, ρ = <ph id="0" equiv="without"/> (cu el, <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="evidence.text.control">
@@ -712,8 +712,8 @@
         <note category="description">What a control check measured; verdict such as &quot;holds&quot;</note>
       </notes>
       <segment>
-        <source>Partial ρ = <ph id="0" equiv="partial" disp="rho2(v[&apos;partial&apos;])"/> against ρ = <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/> over <ph id="2" equiv="n" disp="count(v[&apos;n&apos;])"/> places with it: <ph id="3" equiv="verdict" disp="controlVerdictWord(v[&apos;verdict&apos;])"/>.</source>
-        <target>ρ parțial = <ph id="0" equiv="partial"/> față de ρ = <ph id="1" equiv="rho"/> în <ph id="2" equiv="n"/> locuri care îl au: <ph id="3" equiv="verdict"/>.</target>
+        <source>With this factor held equal ρ = <ph id="0" equiv="partial" disp="rho2(v[&apos;partial&apos;])"/> (partial ρ), against ρ = <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/> without it, over <ph id="2" equiv="n" disp="count(v[&apos;n&apos;])"/> places: the pattern <ph id="3" equiv="verdict" disp="controlVerdictWord(v[&apos;verdict&apos;])"/>.</source>
+        <target>Cu acest factor ținut egal, ρ = <ph id="0" equiv="partial"/> (ρ parțial); fără a-l ține egal, ρ = <ph id="1" equiv="rho"/>. Locuri: <ph id="2" equiv="n"/>. Tiparul <ph id="3" equiv="verdict"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.within">
@@ -721,8 +721,8 @@
         <note category="description">What the within check measured</note>
       </notes>
       <segment>
-        <source>Same sign in <ph id="0" equiv="same" disp="count(v[&apos;same&apos;])"/> of <ph id="1" equiv="groups" disp="count(v[&apos;groups&apos;])"/> larger areas (median ρ <ph id="2" equiv="median" disp="rho2(v[&apos;medianRho&apos;])"/>); <ph id="3" equiv="betweenX" disp="share(v[&apos;betweenX&apos;])"/> of the differences on X and <ph id="4" equiv="betweenY" disp="share(v[&apos;betweenY&apos;])"/> on Y lie between them.</source>
-        <target>Același semn în <ph id="0" equiv="same"/> din <ph id="1" equiv="groups"/> zone mai mari (ρ median <ph id="2" equiv="median"/>); <ph id="3" equiv="betweenX"/> din diferențele pe X și <ph id="4" equiv="betweenY"/> pe Y sunt între ele.</target>
+        <source>Same direction in <ph id="0" equiv="same" disp="count(v[&apos;same&apos;])"/> of <ph id="1" equiv="groups" disp="count(v[&apos;groups&apos;])"/> larger areas (median ρ <ph id="2" equiv="median" disp="rho2(v[&apos;medianRho&apos;])"/>); <ph id="3" equiv="betweenX" disp="share(v[&apos;betweenX&apos;])"/> of the differences on X and <ph id="4" equiv="betweenY" disp="share(v[&apos;betweenY&apos;])"/> on Y are between these areas, not inside them.</source>
+        <target>Zone mai mari în care merge în același sens: <ph id="0" equiv="same"/> din <ph id="1" equiv="groups"/> (ρ median: <ph id="2" equiv="median"/>). La X, <ph id="3" equiv="betweenX"/> din diferențe sunt între zone, nu în interiorul lor; la Y, <ph id="4" equiv="betweenY"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.withinFew">
@@ -730,8 +730,8 @@
         <note category="description">What the within check measured when too few larger areas have enough places</note>
       </notes>
       <segment>
-        <source>Fewer than two larger areas have <ph id="0" equiv="min" disp="MIN_PARENT_PLACES"/> places or more; <ph id="1" equiv="betweenX" disp="share(v[&apos;betweenX&apos;])"/> of the differences on X and <ph id="2" equiv="betweenY" disp="share(v[&apos;betweenY&apos;])"/> on Y lie between them.</source>
-        <target>Mai puțin de două zone mai mari au <ph id="0" equiv="min"/> locuri sau mai multe; <ph id="1" equiv="betweenX"/> din diferențele pe X și <ph id="2" equiv="betweenY"/> pe Y sunt între ele.</target>
+        <source>Fewer than two larger areas have <ph id="0" equiv="min" disp="MIN_PARENT_PLACES"/> places or more; <ph id="1" equiv="betweenX" disp="share(v[&apos;betweenX&apos;])"/> of the differences on X and <ph id="2" equiv="betweenY" disp="share(v[&apos;betweenY&apos;])"/> on Y are between these areas, not inside them.</source>
+        <target>Mai puțin de două zone mai mari au cel puțin <ph id="0" equiv="min"/> locuri. La X, <ph id="1" equiv="betweenX"/> din diferențe sunt între zone, nu în interiorul lor; la Y, <ph id="2" equiv="betweenY"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.denominator">
@@ -739,8 +739,8 @@
         <note category="description">What the shared-population check measured</note>
       </notes>
       <segment>
-        <source>Both divide by the population. Shuffling what is divided while keeping the populations gives ρ from <ph id="0" equiv="low" disp="rho2(v[&apos;nullLow&apos;])"/> to <ph id="1" equiv="high" disp="rho2(v[&apos;nullHigh&apos;])"/> (median <ph id="2" equiv="median" disp="rho2(v[&apos;nullMedian&apos;])"/>); here ρ = <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>.</source>
-        <target>Ambele se împart la populație. Amestecarea a ceea ce se împarte, păstrând populațiile, dă ρ de la <ph id="0" equiv="low"/> la <ph id="1" equiv="high"/> (median <ph id="2" equiv="median"/>); aici ρ = <ph id="3" equiv="rho"/>.</target>
+        <source>Both divide by the population. Shuffling at random what is divided, with the populations kept, gives ρ from <ph id="0" equiv="low" disp="rho2(v[&apos;nullLow&apos;])"/> to <ph id="1" equiv="high" disp="rho2(v[&apos;nullHigh&apos;])"/> (median <ph id="2" equiv="median" disp="rho2(v[&apos;nullMedian&apos;])"/>); here ρ = <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>.</source>
+        <target>Ambii indicatori se împart la populație. Dacă păstrăm populațiile și amestecăm la întâmplare ce se împarte la ele, ρ iese între <ph id="0" equiv="low"/> și <ph id="1" equiv="high"/> (median: <ph id="2" equiv="median"/>); aici ρ = <ph id="3" equiv="rho"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.definitionNone">
@@ -748,8 +748,8 @@
         <note category="description">What the definition check found</note>
       </notes>
       <segment>
-        <source>Different datasets, no shared family or input.</source>
-        <target>Seturi de date diferite, fără familie sau intrare comună.</target>
+        <source>They come from different datasets, do not measure the same thing and are not computed from the same indicator.</source>
+        <target>Vin din seturi de date diferite, nu măsoară același lucru și nu sunt calculați din același indicator.</target>
       </segment>
     </unit>
     <unit id="evidence.text.registerNone">
@@ -758,7 +758,7 @@
       </notes>
       <segment>
         <source>No place has a registered population <ph id="0" equiv="ratio" disp="ratio(v[&apos;ratio&apos;])"/>× its census residents or more.</source>
-        <target>Niciun loc nu are populația înregistrată de <ph id="0" equiv="ratio"/>× rezidenții de la recensământ sau mai mult.</target>
+        <target>Niciun loc nu are o populație înregistrată de cel puțin <ph id="0" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ.</target>
       </segment>
     </unit>
     <unit id="evidence.text.register">
@@ -767,7 +767,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count(v[&apos;count&apos;])"/> places have a registered population <ph id="1" equiv="ratio" disp="ratio(v[&apos;ratio&apos;])"/>× their census residents or more; without them ρ = <ph id="2" equiv="without" disp="rho2(v[&apos;rhoWithout&apos;])"/> (from <ph id="3" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/>).</source>
-        <target><ph id="0" equiv="count"/> locuri au populația înregistrată de <ph id="1" equiv="ratio"/>× rezidenții de la recensământ sau mai mult; fără ele ρ = <ph id="2" equiv="without"/> (de la <ph id="3" equiv="rho"/>).</target>
+        <target>Locuri cu o populație înregistrată de cel puțin <ph id="1" equiv="ratio"/> ori cât numărul locuitorilor de la recensământ: <ph id="0" equiv="count"/>. Fără ele, ρ = <ph id="2" equiv="without"/> (cu ele, <ph id="3" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="evidence.text.earlier">
@@ -776,7 +776,7 @@
       </notes>
       <segment>
         <source>In <ph id="0" equiv="period" disp="periods(v[&apos;period&apos;])"/>: ρ = <ph id="1" equiv="rho" disp="rho2(v[&apos;rho&apos;])"/> over <ph id="2" equiv="n" disp="count(v[&apos;n&apos;])"/> places (now <ph id="3" equiv="now" disp="rho2(v[&apos;rhoNow&apos;])"/>), <ph id="4" equiv="verdict" disp="earlierVerdictWord(v[&apos;verdict&apos;])"/>.</source>
-        <target>În <ph id="0" equiv="period"/>: ρ = <ph id="1" equiv="rho"/> în <ph id="2" equiv="n"/> locuri (acum <ph id="3" equiv="now"/>), <ph id="4" equiv="verdict"/>.</target>
+        <target>În <ph id="0" equiv="period"/>: ρ = <ph id="1" equiv="rho"/> (locuri: <ph id="2" equiv="n"/>); acum: <ph id="3" equiv="now"/>. Atunci tiparul era <ph id="4" equiv="verdict"/>.</target>
       </segment>
     </unit>
     <unit id="evidence.text.coveragePopulation">
@@ -785,7 +785,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="n" disp="count(v[&apos;n&apos;])"/> of <ph id="1" equiv="places" disp="count(v[&apos;levelPlaces&apos;])"/> places (<ph id="2" equiv="share" disp="share(v[&apos;share&apos;])"/>) have both values; median population <ph id="3" equiv="present" disp="count(v[&apos;presentPopulation&apos;])"/> of those with both, <ph id="4" equiv="missing" disp="count(v[&apos;missingPopulation&apos;])"/> of the others.</source>
-        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="places"/> locuri (<ph id="2" equiv="share"/>) au ambele valori; populația mediană este <ph id="3" equiv="present"/> la cele cu ambele valori și <ph id="4" equiv="missing"/> la celelalte.</target>
+        <target>Locuri cu ambele valori: <ph id="0" equiv="n"/> din <ph id="1" equiv="places"/> (<ph id="2" equiv="share"/>). Populația mediană este <ph id="3" equiv="present"/> la acestea și <ph id="4" equiv="missing"/> la celelalte.</target>
       </segment>
     </unit>
     <unit id="evidence.text.coverage">
@@ -794,7 +794,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="n" disp="count(v[&apos;n&apos;])"/> of <ph id="1" equiv="places" disp="count(v[&apos;levelPlaces&apos;])"/> places (<ph id="2" equiv="share" disp="share(v[&apos;share&apos;])"/>) have both values.</source>
-        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="places"/> locuri (<ph id="2" equiv="share"/>) au ambele valori.</target>
+        <target>Locuri cu ambele valori: <ph id="0" equiv="n"/> din <ph id="1" equiv="places"/> (<ph id="2" equiv="share"/>).</target>
       </segment>
     </unit>
     <unit id="evidence.text.zeros">
@@ -803,7 +803,7 @@
       </notes>
       <segment>
         <source>Most common value: <ph id="0" equiv="x" disp="share(v[&apos;oneValueX&apos;])"/> of places on <ph id="1" equiv="xName" disp="names.x"/>, <ph id="2" equiv="y" disp="share(v[&apos;oneValueY&apos;])"/> on <ph id="3" equiv="yName" disp="names.y"/> (zeros: <ph id="4" equiv="zerosX" disp="share(v[&apos;zerosX&apos;])"/> and <ph id="5" equiv="zerosY" disp="share(v[&apos;zerosY&apos;])"/>).</source>
-        <target>Cea mai frecventă valoare: <ph id="0" equiv="x"/> din locuri pe <ph id="1" equiv="xName"/>, <ph id="2" equiv="y"/> pe <ph id="3" equiv="yName"/> (zerouri: <ph id="4" equiv="zerosX"/> și <ph id="5" equiv="zerosY"/>).</target>
+        <target>Cea mai frecventă valoare apare la <ph id="0" equiv="x"/> dintre locuri pentru „<ph id="1" equiv="xName"/>” și la <ph id="2" equiv="y"/> pentru „<ph id="3" equiv="yName"/>” (valori zero: <ph id="4" equiv="zerosX"/> și <ph id="5" equiv="zerosY"/>).</target>
       </segment>
     </unit>
   </file>

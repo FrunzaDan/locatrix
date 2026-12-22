@@ -189,6 +189,7 @@ export interface CountryInfo {
   readonly searchIndex?: string; // Path of `search/<CC>/features.json` (ADR-0075, overlay feature names), if published.
   /** Path of the country's `content/<CC>.json` (ADR-0063: dashboard, level words, examples); absent when none is published. */
   readonly content?: string;
+  readonly knowledge?: string; // Path of `knowledge/<CC>.json` (ADR-0100: concepts, relations, themes), if published.
   readonly timetableStops?: string; // Path of `timetable-stops/<CC>.json` (places with a timetable stop), if published.
 }
 

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Sole traders and family businesses (PFA, II, IF, PF, AF) as a percentage of the firms in operation in the trade register, for every municipality (UAT), county, development region and the country. Computed by Clar from ONRC's open data.",
-    "ro": "Comercianții persoane fizice și întreprinderile familiale (PFA, II, IF, PF, AF) ca procent din firmele în funcțiune în registrul comerțului, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC."
+    "ro": "Cât la sută dintre firmele în funcțiune din registrul comerțului sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF), pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC."
   },
   "category": "economy",
   "tags": [
@@ -23,7 +23,7 @@
   "temporalResolution": "snapshot",
   "updateFrequency": {
     "en": "With each ONRC package (about monthly)",
-    "ro": "La fiecare pachet ONRC (aproximativ lunar)"
+    "ro": "La fiecare publicare de date ONRC (cam o dată pe lună)"
   },
   "ratios": [
     {
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Firms in operation that are sole traders or family businesses (PFA, II, IF, PF, AF) as a percentage of all firms in operation, at their seat. Neither better nor worse.",
-        "ro": "Firmele în funcțiune care sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF) ca procent din toate firmele în funcțiune, la sediul lor. Nici mai bine, nici mai rău."
+        "ro": "Cât la sută dintre firmele în funcțiune sunt comercianți persoane fizice sau întreprinderi familiale (PFA, II, IF, PF, AF), după sediu. Nici mai mult, nici mai puțin nu înseamnă mai bine."
       },
       "unit": "%",
       "decimals": 1,
@@ -53,8 +53,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both counts are from the same ONRC package.",
-        "ro": "Ambele numărători provin din același pachet ONRC."
+        "en": "Both counts are from the same ONRC publication.",
+        "ro": "Ambele cifre sunt din aceleași date publicate de ONRC."
       }
     }
   ],

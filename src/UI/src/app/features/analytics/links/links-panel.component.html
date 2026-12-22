@@ -22,7 +22,7 @@
   } @else if (links.error() && !links.isLoading()) {
     <lx-view-state
       kind="empty"
-      message="No links were computed in this build."
+      message="No links were computed in this update of the data."
       i18n-message="Shown when the build published no links file@@links.panel.none"
     />
   } @else if (!links.hasValue() || !level()) {
@@ -69,7 +69,7 @@
           i18n="
             Checkbox of the Links tab: keep links whose partial correlation stays at least 0.3 with
             the same sign under the size, wealth and age controls@@links.panel.survive"
-          >Holds under the size, wealth and age controls</ng-container
+          >Holds with size, wealth and age held equal</ng-container
         >
       </mat-checkbox>
       <mat-checkbox [checked]="withinChoice()" (change)="setWithin($event.checked)">
@@ -77,7 +77,7 @@
           i18n="
             Checkbox of the Links tab: keep links whose sign is the same in most parent
             places@@links.panel.withinFilter"
-          >Same sign in most parent places</ng-container
+          >Same direction in most larger areas</ng-container
         >
       </mat-checkbox>
       <mat-checkbox [checked]="changeChoice()" (change)="setChange($event.checked)">
@@ -86,7 +86,7 @@
             Checkbox of the Links tab: keep links whose two indicators also changed together over
             the years (ρ of the % changes at least 0.2 with the link's
             sign)@@links.panel.changeFilter"
-          >Moves together in changes</ng-container
+          >The two also change together over time</ng-container
         >
       </mat-checkbox>
     </div>
@@ -160,7 +160,7 @@
             </div>
             <ul
               class="chips"
-              aria-label="Controls, parent places and changes"
+              aria-label="Factors held equal, larger areas and changes"
               i18n-aria-label="Accessible name of the chips of a found link@@links.panel.chipsLabel"
             >
               @for (c of row.controls; track c.id) {

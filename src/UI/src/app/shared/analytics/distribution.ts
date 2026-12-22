@@ -58,6 +58,24 @@ export function isWidelyShared(position: Pick<Position, 'of' | 'tied'>): boolean
   return ((position.tied ?? 0) + 1) * 100 > SHARED_VALUE_SHARE * position.of;
 }
 
+/** The share of the places (percent) at each end of an indicator that counts as its top or bottom. */
+export const END_SHARE = 10;
+
+/**
+ * The end of its indicator a published position sits at: `top` when at least 90 % of the places are strictly worse (or
+ * lower, without a better side), `bottom` when at most 10 % are; null between, and for a value more than a quarter of
+ * the places hold (`isWidelyShared`): 40 counties at 0 are not each at the bottom.
+ */
+export function endOf(
+  position: Pick<Position, 'of' | 'tied'> & { readonly percentile?: number | null },
+): 'top' | 'bottom' | null {
+  const { percentile } = position;
+  if (percentile === undefined || percentile === null || isWidelyShared(position)) {
+    return null;
+  }
+  return percentile >= 100 - END_SHARE ? 'top' : percentile <= END_SHARE ? 'bottom' : null;
+}
+
 /**
  * The rank of `id` among `values` (place id → value), coverage gaps (`gaps`) left out; null when the place has no
  * measured value.

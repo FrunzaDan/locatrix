@@ -18,7 +18,7 @@
       </notes>
       <segment>
         <source> Most alike neighbours </source>
-        <target>Vecinii cei mai asemănători</target>
+        <target>Unde seamănă cel mai mult vecinii</target>
       </segment>
     </unit>
     <unit id="clusters.list.intro">
@@ -26,8 +26,8 @@
         <note category="description">Introduction of the list of most alike neighbours</note>
       </notes>
       <segment>
-        <source> Every indicator the build tested at this level, by how much neighbouring places are alike (Moran&apos;s I and its z-score), highest z first. Choose one to see its map. </source>
-        <target>Fiecare indicator testat la construirea datelor la acest nivel, după cât de asemănătoare sunt locurile vecine (I Moran și scorul său z), cu z cel mai mare întâi. Alegeți unul pentru a-i vedea harta.</target>
+        <source> Every indicator tested at this level, by how much neighbouring places are alike (Moran&apos;s I and its z-score), highest z first. Choose one to see its map. </source>
+        <target>Toți indicatorii testați la acest nivel, după cât de mult seamănă localitățile sau județele vecine (indicele Moran și scorul z), începând cu cel mai mare z. Alegeți unul pentru a-i vedea harta.</target>
       </segment>
     </unit>
     <unit id="clusters.list.search">
@@ -66,7 +66,7 @@
       </notes>
       <segment>
         <source>Sensitive: neutral colours</source>
-        <target>Sensibil: culori neutre</target>
+        <target>Date sensibile: culori neutre</target>
       </segment>
     </unit>
     <unit id="clusters.list.showMore">
@@ -75,7 +75,7 @@
       </notes>
       <segment>
         <source>Show more</source>
-        <target>Afișează mai multe</target>
+        <target>Afișați mai multe</target>
       </segment>
     </unit>
     <unit id="clusters.list.counts">
@@ -84,7 +84,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="tested" disp="formatNumber(this.entries().length)"/> indicators tested · <ph id="1" equiv="shown" disp="formatNumber(this.filteredCount())"/> shown</source>
-        <target><ph id="0" equiv="tested"/> indicatori testați · <ph id="1" equiv="shown"/> afișați</target>
+        <target>Indicatori testați: <ph id="0" equiv="tested"/> · afișați: <ph id="1" equiv="shown"/></target>
       </segment>
     </unit>
     <unit id="clusters.panel.mapHeading">
@@ -93,7 +93,7 @@
       </notes>
       <segment>
         <source> Local clusters at <ph id="0" equiv="INTERPOLATION" disp="{{ significance() }}"/> </source>
-        <target>Grupări locale la <ph id="0" equiv="INTERPOLATION"/></target>
+        <target>Grupări locale, la pragul <ph id="0" equiv="INTERPOLATION"/></target>
       </segment>
     </unit>
     <unit id="clusters.panel.legendLabel">
@@ -130,7 +130,7 @@
       </notes>
       <segment>
         <source>Coverage gap: not counted</source>
-        <target>Lacună de acoperire: neluat în calcul</target>
+        <target>Date lipsă la sursă: neluat în calcul</target>
       </segment>
     </unit>
     <unit id="clusters.panel.tooltipNotCounted">
@@ -157,7 +157,7 @@
       </notes>
       <segment>
         <source> Are neighbouring places alike? </source>
-        <target>Seamănă locurile vecine între ele?</target>
+        <target>Seamănă localitățile sau județele vecine?</target>
       </segment>
     </unit>
     <unit id="clusters.panel.intro">
@@ -165,8 +165,8 @@
         <note category="description">Introduction of the Clusters tab</note>
       </notes>
       <segment>
-        <source> Moran&apos;s I compares each place&apos;s value with the mean of its neighbours&apos; values. The chips give the computed numbers; the map shows where places sit among similar or different neighbours. </source>
-        <target>I Moran compară valoarea fiecărui loc cu media valorilor vecinilor săi. Casetele dau numerele calculate; harta arată unde se află locurile printre vecini asemănători sau diferiți.</target>
+        <source> Moran&apos;s I compares each place&apos;s value with the mean of its neighbours&apos; values. Above the expected I, neighbours tend to be alike; below it, to differ. The z-score says how far the result is from what chance would give, and p how often chance alone would give one at least as far. The map shows where places sit among similar or different neighbours. </source>
+        <target>Indicele Moran (I) compară valoarea fiecărei localități sau a fiecărui județ cu media vecinilor. Dacă I este mai mare decât valoarea așteptată, vecinii tind să semene; dacă este mai mic, tind să difere. Scorul z arată cât de departe este rezultatul de ce ar da întâmplarea, iar p, cât de des ar da întâmplarea unul cel puțin la fel de îndepărtat. Harta arată cine are vecini asemănători și cine are vecini diferiți.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.noLevel">
@@ -174,8 +174,8 @@
         <note category="description">Empty state of the Clusters tab; no level</note>
       </notes>
       <segment>
-        <source>No level of places has boundaries and enough places for neighbours.</source>
-        <target>Niciun nivel de locuri nu are limite și suficiente locuri pentru vecini.</target>
+        <source>No level has the boundaries and enough places to compare neighbours.</source>
+        <target>Niciun nivel nu are și limite, și destule localități sau județe pentru a compara vecinii.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.indicatorLegend">
@@ -203,7 +203,7 @@
       </notes>
       <segment>
         <source> Places and significance </source>
-        <target>Locuri și prag de semnificație</target>
+        <target>Nivel și prag statistic</target>
       </segment>
     </unit>
     <unit id="clusters.panel.levelAria">
@@ -223,7 +223,7 @@
       </notes>
       <segment>
         <source>Significance of the local clusters</source>
-        <target>Pragul de semnificație al grupărilor locale</target>
+        <target>Pragul statistic al grupărilor locale</target>
       </segment>
     </unit>
     <unit id="clusters.panel.significanceHint">
@@ -231,8 +231,8 @@
         <note category="description">Hint under the significance switch of the Clusters tab</note>
       </notes>
       <segment>
-        <source> A place is drawn as part of a cluster or as an outlier when its pseudo p is at or below this level; the others are “not significant”. </source>
-        <target>Un loc este desenat ca parte a unei grupări sau ca excepție când pseudo p al său este cel mult acest prag; celelalte sunt „nesemnificative”.</target>
+        <source> Pseudo p says how often neighbours drawn at random would stand out at least as much as the real ones. A place is drawn as part of a cluster or as an outlier when its pseudo p is at or below this level; the others are “not significant”. </source>
+        <target>Pseudo p arată cât de des ar ieși în evidență cel puțin la fel de mult niște vecini aleși la întâmplare. O localitate sau un județ apare ca parte dintr-o grupare sau ca excepție doar dacă pseudo p este cel mult egal cu acest prag; celelalte sunt „nesemnificative”.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.noFile">
@@ -240,8 +240,8 @@
         <note category="description">Shown when the build published no clusters file for the level</note>
       </notes>
       <segment>
-        <source>No neighbours were published for this level in this build.</source>
-        <target>Nu s-au publicat vecini pentru acest nivel în această versiune de date.</target>
+        <source>No neighbours were published for this level.</source>
+        <target>Pentru acest nivel nu sunt publicate date despre vecini.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.loadingFile">
@@ -268,7 +268,7 @@
       </notes>
       <segment>
         <source>Observations could not be loaded.</source>
-        <target>Observațiile nu au putut fi încărcate.</target>
+        <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.empty">
@@ -277,7 +277,7 @@
       </notes>
       <segment>
         <source>No place has a value of this indicator at this level.</source>
-        <target>Niciun loc nu are o valoare a acestui indicator la acest nivel.</target>
+        <target>La acest nivel nu există nicio valoare pentru acest indicator.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.loading">
@@ -286,7 +286,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="clusters.panel.tooFew">
@@ -295,7 +295,7 @@
       </notes>
       <segment>
         <source>Too few places have a value and a neighbour with a value, or every value is the same.</source>
-        <target>Prea puține locuri au o valoare și un vecin cu valoare, sau toate valorile sunt egale.</target>
+        <target>Prea puține localități sau județe au și valoare, și un vecin cu valoare ori toate valorile sunt egale.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.statI">
@@ -304,7 +304,7 @@
       </notes>
       <segment>
         <source>Moran&apos;s I</source>
-        <target>I Moran</target>
+        <target>Indicele Moran (I)</target>
       </segment>
     </unit>
     <unit id="clusters.panel.statZ">
@@ -340,8 +340,8 @@
                 other</note>
       </notes>
       <segment>
-        <source>Islands</source>
-        <target>Insule</target>
+        <source>Places touching no other</source>
+        <target>Fără vecini</target>
       </segment>
     </unit>
     <unit id="clusters.panel.statExpected">
@@ -350,8 +350,8 @@
                 −1/(n−1)</note>
       </notes>
       <segment>
-        <source>Expected I</source>
-        <target>I așteptat</target>
+        <source>I expected by chance</source>
+        <target>I așteptat din întâmplare</target>
       </segment>
     </unit>
     <unit id="clusters.panel.scatterHeading">
@@ -360,7 +360,7 @@
       </notes>
       <segment>
         <source> Each place against its neighbours </source>
-        <target>Fiecare loc față de vecinii săi</target>
+        <target>Fiecare valoare față de media vecinilor</target>
       </segment>
     </unit>
     <unit id="clusters.panel.quadrantsLabel">
@@ -416,7 +416,7 @@
       </notes>
       <segment>
         <source>Table of the <ph id="0" equiv="INTERPOLATION" disp="{{ rowCount() }}"/> places counted</source>
-        <target>Tabelul locurilor luate în calcul (<ph id="0" equiv="INTERPOLATION"/>)</target>
+        <target>Tabelul valorilor luate în calcul (<ph id="0" equiv="INTERPOLATION"/>)</target>
       </segment>
     </unit>
     <unit id="clusters.panel.tableOrder">
@@ -435,7 +435,7 @@
       </notes>
       <segment>
         <source>Places and their clusters</source>
-        <target>Locurile și grupările lor</target>
+        <target>Localitățile sau județele și grupările lor</target>
       </segment>
     </unit>
     <unit id="clusters.panel.valueColumn">
@@ -491,7 +491,7 @@
       </notes>
       <segment>
         <source>Neighbours and Moran&apos;s I computed by <ph id="0" equiv="INTERPOLATION" disp="{{ appName }}"/> from the published values and boundaries.</source>
-        <target>Vecinii și I Moran sunt calculați de <ph id="0" equiv="INTERPOLATION"/> din valorile și limitele publicate.</target>
+        <target>Vecinii și indicele Moran sunt calculați de <ph id="0" equiv="INTERPOLATION"/> din valorile și limitele publicate.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.scatterX">
@@ -518,7 +518,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count(m.n)"/> tested at once: if the values were shuffled at random, about <ph id="1" equiv="expected" disp="formatNumber(expectedByChance(m.n, alpha))"/> of them would still come out at p ≤ <ph id="2" equiv="alpha" disp="formatNumber(alpha, 2)"/>.</source>
-        <target><ph id="0" equiv="count"/> testate deodată: dacă valorile ar fi amestecate la întâmplare, aproximativ <ph id="1" equiv="expected"/> dintre ele ar ieși tot la p ≤ <ph id="2" equiv="alpha"/>.</target>
+        <target>Sunt testate deodată <ph id="0" equiv="count"/>: dacă valorile ar fi amestecate la întâmplare, aproximativ <ph id="1" equiv="expected"/> ar ieși totuși la p ≤ <ph id="2" equiv="alpha"/>.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.leftOut">
@@ -526,8 +526,8 @@
         <note category="description">Note of the Clusters tab on places left out; counts of places</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="noValue" disp="count(m.noValue)"/> without a value, <ph id="1" equiv="noNeighbour" disp="count(m.noNeighbour)"/> without a neighbour with a value (islands among them).</source>
-        <target>Lăsate deoparte: <ph id="0" equiv="noValue"/> fără valoare, <ph id="1" equiv="noNeighbour"/> fără vecin cu valoare (printre ele, insulele).</target>
+        <source>Left out: <ph id="0" equiv="noValue" disp="count(m.noValue)"/> without a value, <ph id="1" equiv="noNeighbour" disp="count(m.noNeighbour)"/> without a neighbour with a value (including those touching no other).</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="noValue"/> fără valoare, <ph id="1" equiv="noNeighbour"/> fără niciun vecin cu valoare (inclusiv cele care nu au deloc vecini).</target>
       </segment>
     </unit>
     <unit id="clusters.panel.gaps">
@@ -536,7 +536,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="count(split.gaps.size)"/> with a coverage gap (<ph id="1" equiv="labels" disp="split.labels.join(&apos;, &apos;)"/>) left out.</source>
-        <target><ph id="0" equiv="count"/> cu lacună de acoperire (<ph id="1" equiv="labels"/>) lăsate deoparte.</target>
+        <target>Lăsate deoparte, cu date lipsă la sursă (<ph id="1" equiv="labels"/>): <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.method">
@@ -545,7 +545,7 @@
       </notes>
       <segment>
         <source>Local clusters: Anselin&apos;s local Moran&apos;s I; each place&apos;s neighbours drawn <ph id="0" equiv="permutations" disp="formatNumber(PERMUTATIONS)"/> times at random from the other places (seed from “<ph id="1" equiv="seed" disp="this.selection.seedKey()"/>”, so the same view always draws the same); pseudo p = (k + 1) / <ph id="2" equiv="total" disp="formatNumber(PERMUTATIONS + 1)"/>, k the draws at least as far out as the place on its side.</source>
-        <target>Grupări locale: I Moran local al lui Anselin; vecinii fiecărui loc sunt extrași de <ph id="0" equiv="permutations"/> ori la întâmplare dintre celelalte locuri (sămânță din „<ph id="1" equiv="seed"/>”, deci aceeași vedere extrage mereu la fel); pseudo p = (k + 1) / <ph id="2" equiv="total"/>, k fiind extragerile cel puțin la fel de departe ca locul, de partea sa.</target>
+        <target>Cum se află grupările locale: indicele Moran local (Anselin). Vecinii din realitate sunt înlocuiți de <ph id="0" equiv="permutations"/> ori cu alții, aleși la întâmplare (pornind de la „<ph id="1" equiv="seed"/>”, deci aceeași afișare dă mereu aceleași extrageri). Pseudo p = (k + 1) / <ph id="2" equiv="total"/>, unde k este numărul extragerilor cel puțin la fel de îndepărtate ca rezultatul real, de aceeași parte.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.lineNote">
@@ -554,7 +554,7 @@
       </notes>
       <segment>
         <source>Each dot is a place: across, its value; up, the mean of its neighbours&apos; values, both in standard deviations from the mean. The dashed line&apos;s slope is Moran&apos;s I.</source>
-        <target>Fiecare punct este un loc: pe orizontală, valoarea sa; pe verticală, media valorilor vecinilor săi, ambele în abateri standard față de medie. Panta liniei punctate este I Moran.</target>
+        <target>Fiecare punct este o localitate sau un județ: pe orizontală, valoarea sa; pe verticală, media vecinilor, ambele în abateri standard față de medie. Panta liniei întrerupte este indicele Moran.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.tooltipValue">
@@ -590,7 +590,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="o.indicator.name"/>, <ph id="1" equiv="period" disp="formatPeriod(period)"/>: each place against its neighbours, by <ph id="2" equiv="places" disp="lowerFirst(this.catalog.levelPlural(this.level()))"/></source>
-        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="period"/>: fiecare loc față de vecinii săi, pe <ph id="2" equiv="places"/></target>
+        <target><ph id="0" equiv="name"/>, <ph id="1" equiv="period"/>: fiecare valoare față de media vecinilor, pe <ph id="2" equiv="places"/></target>
       </segment>
     </unit>
     <unit id="clusters.text.highHigh">
@@ -599,7 +599,7 @@
       </notes>
       <segment>
         <source>High among high</source>
-        <target>Ridicat între ridicate</target>
+        <target>Valoare mare între valori mari</target>
       </segment>
     </unit>
     <unit id="clusters.text.lowLow">
@@ -608,7 +608,7 @@
       </notes>
       <segment>
         <source>Low among low</source>
-        <target>Scăzut între scăzute</target>
+        <target>Valoare mică între valori mici</target>
       </segment>
     </unit>
     <unit id="clusters.text.highLow">
@@ -617,7 +617,7 @@
       </notes>
       <segment>
         <source>High among low</source>
-        <target>Ridicat între scăzute</target>
+        <target>Valoare mare între valori mici</target>
       </segment>
     </unit>
     <unit id="clusters.text.lowHigh">
@@ -626,7 +626,7 @@
       </notes>
       <segment>
         <source>Low among high</source>
-        <target>Scăzut între ridicate</target>
+        <target>Valoare mică între valori mari</target>
       </segment>
     </unit>
     <unit id="clusters.text.notSignificant">
@@ -644,7 +644,7 @@
       </notes>
       <segment>
         <source>better side</source>
-        <target>partea mai bună</target>
+        <target>mai bine</target>
       </segment>
     </unit>
     <unit id="clusters.text.worse">
@@ -653,7 +653,7 @@
       </notes>
       <segment>
         <source>worse side</source>
-        <target>partea mai rea</target>
+        <target>mai rău</target>
       </segment>
     </unit>
     <unit id="clusters.text.indicatorNoun">
@@ -689,7 +689,7 @@
       </notes>
       <segment>
         <source>significance level</source>
-        <target>prag de semnificație</target>
+        <target>prag statistic</target>
       </segment>
     </unit>
     <unit id="clusters.text.neighboursNote">
@@ -698,7 +698,7 @@
       </notes>
       <segment>
         <source>Neighbouring places share borders, history and landscape: being alike says nothing about why.</source>
-        <target>Locurile vecine au în comun granițe, istorie și relief: faptul că seamănă nu spune nimic despre motiv.</target>
+        <target>Localitățile sau județele vecine au în comun hotare, istorie și relief: faptul că seamănă nu spune și de ce.</target>
       </segment>
     </unit>
     <unit id="clusters.text.placesNote">
@@ -707,7 +707,7 @@
       </notes>
       <segment>
         <source>These are places, not people: a cluster of places says nothing about any person living there.</source>
-        <target>Acestea sunt locuri, nu persoane: o grupare de locuri nu spune nimic despre vreo persoană care locuiește acolo.</target>
+        <target>Este vorba despre localități sau județe, nu despre oameni: o grupare nu spune nimic despre vreo persoană care locuiește acolo.</target>
       </segment>
     </unit>
     <unit id="clusters.text.queenNote">
@@ -716,7 +716,7 @@
       </notes>
       <segment>
         <source>Neighbours are places whose boundaries touch, even at one point; each place&apos;s neighbours weigh the same and add up to 1.</source>
-        <target>Vecinii sunt locurile ale căror limite se ating, chiar și într-un singur punct; vecinii fiecărui loc au aceeași pondere, cu suma 1.</target>
+        <target>Vecine sunt localitățile sau județele ale căror limite se ating, fie și într-un singur punct. Vecinii contează toți la fel, iar ponderile lor însumează 1.</target>
       </segment>
     </unit>
   </file>

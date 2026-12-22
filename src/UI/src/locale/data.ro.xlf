@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Start from a ready-made pair of indicators</source>
-        <target>Porniți de la o pereche de indicatori pregătită</target>
+        <target>Porniți de la doi indicatori aleși de noi</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.exampleLabel">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source> This browser cannot draw 3D charts (WebGL is off or not supported). The table below lists every value. </source>
-        <target>Acest browser nu poate desena grafice 3D (WebGL este oprit sau nu este acceptat). Tabelul de mai jos conține toate valorile.</target>
+        <target>Acest browser nu poate desena grafice 3D (WebGL este oprit sau lipsește). Toate valorile sunt în tabelul de mai jos.</target>
       </segment>
     </unit>
     <unit id="data.scatter3d.failed">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source> The 3D chart could not be loaded. The table below lists every value. </source>
-        <target>Graficul 3D nu a putut fi încărcat. Tabelul de mai jos conține toate valorile.</target>
+        <target>Graficul 3D nu a putut fi încărcat. Toate valorile sunt în tabelul de mai jos.</target>
       </segment>
     </unit>
     <unit id="data.scatter3d.keyAcross">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source> Drag to turn the chart, scroll to zoom, hover a dot for its place and values. </source>
-        <target>Trageți pentru a roti graficul, derulați pentru zoom, treceți cu mouse-ul peste un punct pentru a vedea locul și valorile.</target>
+        <target>Trageți pentru a roti graficul, derulați pentru a mări sau micșora și treceți cu cursorul peste un punct pentru a vedea locul și valorile lui.</target>
       </segment>
     </unit>
     <unit id="data.scatter3d.loading">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>Start from a ready-made set of three indicators</source>
-        <target>Porniți de la un set pregătit de trei indicatori</target>
+        <target>Porniți de la trei indicatori aleși de noi</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.rXY">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Partial r (X, Y with Z fixed)</source>
-        <target>r parțial (X, Y cu Z fixat)</target>
+        <target>r parțial (X și Y, cu Z ținut egal)</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.rSquaredX">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source>R² from X</source>
-        <target>R² pe baza lui X</target>
+        <target>R² doar cu X</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.rSquaredXZ">
@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source>R² from X and Z</source>
-        <target>R² pe baza lui X și Z</target>
+        <target>R² cu X și Z</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.spearmanLabel">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>Spearman ρ (ranks)</source>
-        <target>ρ Spearman (ranguri)</target>
+        <target>ρ Spearman (ordinea locurilor)</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.caveat3d">
@@ -179,7 +179,7 @@
       </notes>
       <segment>
         <source> Holding one factor fixed does not hold the others fixed: a fourth factor can still drive all three. </source>
-        <target>Fixarea unui factor nu îi fixează și pe ceilalți: un al patrulea factor le poate influența în continuare pe toate trei.</target>
+        <target>Dacă un factor este ținut egal, ceilalți rămân liberi: un al patrulea factor îi poate influența în continuare pe toți trei.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.readingHeading">
@@ -207,7 +207,7 @@
       </notes>
       <segment>
         <source> Each dot is a place with three values: X across, Z in depth and Y up. Drag to turn the chart and look at it from the front (X and Y) or from the side (Z and Y). </source>
-        <target>Fiecare punct este un loc cu trei valori: X pe orizontală, Z în adâncime și Y pe verticală. Trageți pentru a roti graficul și priviți-l din față (X și Y) sau din lateral (Z și Y).</target>
+        <target>Fiecare punct este un loc (o localitate, un județ sau o regiune) cu trei valori: X pe orizontală, Z în adâncime și Y pe verticală. Trageți pentru a roti graficul și priviți-l din față (X și Y) sau din lateral (Z și Y).</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer3d.partial">
@@ -216,7 +216,7 @@
       </notes>
       <segment>
         <source> The partial correlation is the association between X and Y among places with the same Z: what is left of r once Z is held fixed. Close to r: Z does not explain the link. Much closer to 0: part of the link goes with Z. </source>
-        <target>Corelația parțială este asocierea dintre X și Y între locurile cu același Z: ce rămâne din r după ce Z este fixat. Aproape de r: Z nu explică legătura. Mult mai aproape de 0: o parte din legătură merge împreună cu Z.</target>
+        <target>Corelația parțială arată legătura dintre X și Y între locuri cu aceeași valoare la Z: ce rămâne din r după ce Z este ținut egal. Dacă este aproape de r, Z nu explică legătura. Dacă este mult mai aproape de 0, o parte din legătură ține de Z.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer3d.rSquared">
@@ -225,7 +225,7 @@
       </notes>
       <segment>
         <source> R² from X and Z is the share of the differences in Y that X and Z account for together; compare it with X alone to see what Z adds. </source>
-        <target>R² pe baza lui X și Z este partea din diferențele de Y pe care X și Z o explică împreună; comparați-o cu R² pe baza lui X singur pentru a vedea ce adaugă Z.</target>
+        <target>R² cu X și Z arată cât din diferențele de la Y explică X și Z împreună; comparați-l cu R² doar cu X pentru a vedea ce adaugă Z.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.causes">
@@ -234,7 +234,7 @@
       </notes>
       <segment>
         <source> A correlation describes places, not the people in them, and does not show what causes what. </source>
-        <target>O corelație descrie locuri, nu oamenii care trăiesc în ele, și nu arată ce cauzează ce.</target>
+        <target>O corelație descrie locuri, nu oamenii din ele, și nu arată ce este cauza și ce este efectul.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.dots">
@@ -243,7 +243,7 @@
       </notes>
       <segment>
         <source> Each dot is a place. Its position across is its value on the X axis, its height its value on the Y axis. </source>
-        <target>Fiecare punct este un loc. Poziția pe orizontală este valoarea lui pe axa X, înălțimea este valoarea lui pe axa Y.</target>
+        <target>Fiecare punct este un loc: o localitate, un județ sau o regiune. Cu cât este mai la dreapta, cu atât valoarea lui pe axa X este mai mare; cu cât este mai sus, cu atât valoarea lui pe axa Y este mai mare.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.line">
@@ -252,7 +252,7 @@
       </notes>
       <segment>
         <source> The dashed line is the trend: the straight line that comes closest to all the dots. </source>
-        <target>Linia întreruptă este tendința: dreapta care trece cel mai aproape de toate punctele.</target>
+        <target>Linia întreruptă este tendința: linia dreaptă care trece cel mai aproape de toate punctele.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.r">
@@ -261,7 +261,7 @@
       </notes>
       <segment>
         <source> Pearson r runs from −1 to 1. Near 1, places with more X tend to have more Y; near −1, places with more X tend to have less Y; near 0, there is no straight-line pattern. </source>
-        <target>r Pearson ia valori între −1 și 1. Aproape de 1, locurile cu mai mult X tind să aibă mai mult Y; aproape de −1, locurile cu mai mult X tind să aibă mai puțin Y; aproape de 0, nu există un tipar în linie dreaptă.</target>
+        <target>r Pearson arată cât de bine se așază punctele pe o linie dreaptă și ia valori între −1 și 1. Aproape de 1, locurile cu X mai mare tind să aibă și Y mai mare; aproape de −1, locurile cu X mai mare tind să aibă Y mai mic; aproape de 0, nu există un tipar în linie dreaptă.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.rSquared">
@@ -270,7 +270,7 @@
       </notes>
       <segment>
         <source> R² is the share of the differences in Y between places that the trend line accounts for. </source>
-        <target>R² este partea din diferențele de Y dintre locuri pe care o explică linia de tendință.</target>
+        <target>R² arată cât din diferențele dintre locuri la Y explică linia de tendință.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.rho">
@@ -279,7 +279,7 @@
       </notes>
       <segment>
         <source> Spearman ρ compares the order of the places instead of their values. It is not pulled by a few extreme places and also follows a curved rise or fall. When r and ρ differ a lot, look at the extreme places. </source>
-        <target>ρ Spearman compară ordinea locurilor, nu valorile lor. Nu este influențat de câteva locuri extreme și urmărește și o creștere sau o scădere curbată. Când r și ρ diferă mult, priviți locurile extreme.</target>
+        <target>ρ Spearman compară ordinea locurilor, nu valorile lor. Câteva locuri extreme nu îl trag după ele și prinde și o creștere sau o scădere în curbă. Când r și ρ diferă mult, uitați-vă la locurile extreme.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.outliers">
@@ -288,7 +288,7 @@
       </notes>
       <segment>
         <source> Places far from the line are where something else matters most; their names are written on the chart. </source>
-        <target>Locurile aflate departe de linie sunt cele în care altceva contează cel mai mult; numele lor sunt scrise pe grafic.</target>
+        <target>La locurile aflate departe de linie, altceva contează cel mai mult; numele lor sunt scrise pe grafic.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.partial">
@@ -297,7 +297,7 @@
       </notes>
       <segment>
         <source>With <ph id="0" equiv="zName" disp="zName"/> held fixed, the association between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/> is <ph id="3" equiv="partial" disp="partial"/> (partial correlation), against r = <ph id="4" equiv="r" disp="r"/> when <ph id="5" equiv="zName" disp="zName"/> is ignored.</source>
-        <target>La valori fixe ale indicatorului <ph id="0" equiv="zName"/>, asocierea dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/> este <ph id="3" equiv="partial"/> (corelație parțială), față de r = <ph id="4" equiv="r"/> fără a ține seama de <ph id="5" equiv="zName"/>.</target>
+        <target>Când „<ph id="0" equiv="zName"/>” este ținut egal, legătura dintre „<ph id="1" equiv="xName"/>” și „<ph id="2" equiv="yName"/>” este <ph id="3" equiv="partial"/> (corelație parțială), față de r = <ph id="4" equiv="r"/> când nu ținem seama de „<ph id="0" equiv="zName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.explains">
@@ -306,7 +306,7 @@
       </notes>
       <segment>
         <source>Part of the link between <ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="yName" disp="yName"/> goes with <ph id="2" equiv="zName" disp="zName"/>, because places that differ in <ph id="3" equiv="zName" disp="zName"/> tend to differ in both.</source>
-        <target>O parte din legătura dintre <ph id="0" equiv="xName"/> și <ph id="1" equiv="yName"/> merge împreună cu <ph id="2" equiv="zName"/>, pentru că locurile care diferă prin <ph id="3" equiv="zName"/> tind să difere prin ambii indicatori.</target>
+        <target>O parte din legătura dintre „<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="yName"/>” ține de „<ph id="2" equiv="zName"/>”: locurile care diferă la „<ph id="2" equiv="zName"/>” tind să difere și la ceilalți doi indicatori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.hides">
@@ -315,7 +315,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="zName" disp="zName"/> hides part of the link: among places with similar <ph id="1" equiv="zName" disp="zName"/>, <ph id="2" equiv="xName" disp="xName"/> and <ph id="3" equiv="yName" disp="yName"/> go together more closely.</source>
-        <target><ph id="0" equiv="zName"/> ascunde o parte din legătură: între locurile cu valori asemănătoare pentru <ph id="1" equiv="zName"/>, <ph id="2" equiv="xName"/> și <ph id="3" equiv="yName"/> merg mai strâns împreună.</target>
+        <target>„<ph id="0" equiv="zName"/>” ascunde o parte din legătură: între locurile cu valori asemănătoare la „<ph id="0" equiv="zName"/>”, „<ph id="2" equiv="xName"/>” și „<ph id="3" equiv="yName"/>” merg mai strâns împreună.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.reverses">
@@ -324,7 +324,7 @@
       </notes>
       <segment>
         <source>Holding <ph id="0" equiv="zName" disp="zName"/> fixed reverses the direction of the link between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/>.</source>
-        <target>Fixarea indicatorului <ph id="0" equiv="zName"/> inversează sensul legăturii dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/>.</target>
+        <target>Când „<ph id="0" equiv="zName"/>” este ținut egal, legătura dintre „<ph id="1" equiv="xName"/>” și „<ph id="2" equiv="yName"/>” își schimbă sensul.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.little">
@@ -333,7 +333,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="zName" disp="zName"/> changes little in the link between <ph id="1" equiv="xName" disp="xName"/> and <ph id="2" equiv="yName" disp="yName"/>.</source>
-        <target><ph id="0" equiv="zName"/> schimbă puțin legătura dintre <ph id="1" equiv="xName"/> și <ph id="2" equiv="yName"/>.</target>
+        <target>„<ph id="0" equiv="zName"/>” schimbă puțin legătura dintre „<ph id="1" equiv="xName"/>” și „<ph id="2" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading3d.rSquared">
@@ -342,7 +342,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="xName" disp="xName"/> and <ph id="1" equiv="zName" disp="zName"/> together account for <ph id="2" equiv="both" disp="both"/> of the differences in <ph id="3" equiv="yName" disp="yName"/> between these places (R²), against <ph id="4" equiv="alone" disp="alone"/> for <ph id="5" equiv="xName" disp="xName"/> alone.</source>
-        <target><ph id="0" equiv="xName"/> și <ph id="1" equiv="zName"/> explică împreună <ph id="2" equiv="both"/> din diferențele de <ph id="3" equiv="yName"/> dintre aceste locuri (R²), față de <ph id="4" equiv="alone"/> doar pentru <ph id="5" equiv="xName"/>.</target>
+        <target>„<ph id="0" equiv="xName"/>” și „<ph id="1" equiv="zName"/>” explică împreună <ph id="2" equiv="both"/> din diferențele dintre aceste locuri la „<ph id="3" equiv="yName"/>” (R²), față de <ph id="4" equiv="alone"/> numai cu „<ph id="0" equiv="xName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.trendUp">
@@ -351,7 +351,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="step"/> goes with <ph id="2" equiv="yName" disp="yName"/> higher by <ph id="3" equiv="change" disp="change"/> on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mare cu <ph id="3" equiv="change"/> pentru <ph id="2" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu <ph id="1" equiv="step"/> în plus la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="3" equiv="change"/> mai mult la „<ph id="2" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.trendDown">
@@ -360,7 +360,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="step"/> goes with <ph id="2" equiv="yName" disp="yName"/> lower by <ph id="3" equiv="change" disp="change"/> on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mică cu <ph id="3" equiv="change"/> pentru <ph id="2" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu <ph id="1" equiv="step"/> în plus la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="3" equiv="change"/> mai puțin la „<ph id="2" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.flat">
@@ -369,7 +369,7 @@
       </notes>
       <segment>
         <source>The trend line is almost flat: knowing a place&apos;s <ph id="0" equiv="xName" disp="xName"/> says little about its <ph id="1" equiv="yName" disp="yName"/> on a straight line.</source>
-        <target>Linia de tendință este aproape orizontală: valoarea unui loc pentru <ph id="0" equiv="xName"/> spune puțin, în linie dreaptă, despre valoarea lui pentru <ph id="1" equiv="yName"/>.</target>
+        <target>Linia de tendință este aproape orizontală: dacă știm valoarea unui loc la „<ph id="0" equiv="xName"/>”, aflăm puțin, în linie dreaptă, despre valoarea lui la „<ph id="1" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.rSquared">
@@ -378,7 +378,7 @@
       </notes>
       <segment>
         <source>The trend line accounts for <ph id="0" equiv="share" disp="share"/> of the differences in <ph id="1" equiv="yName" disp="yName"/> between these places (R²); other factors account for the rest.</source>
-        <target>Linia de tendință explică <ph id="0" equiv="share"/> din diferențele de <ph id="1" equiv="yName"/> dintre aceste locuri (R²); restul se datorează altor factori.</target>
+        <target>Linia de tendință explică <ph id="0" equiv="share"/> din diferențele dintre aceste locuri la „<ph id="1" equiv="yName"/>” (R²); restul ține de alți factori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.rankDiffers">
@@ -387,7 +387,7 @@
       </notes>
       <segment>
         <source>The rank correlation (Spearman ρ = <ph id="0" equiv="rho" disp="rho"/>) tells another story than r (<ph id="1" equiv="r" disp="pearsonR"/>): the pattern is curved, or a few places with extreme values pull r. Look at the places named below and sort the table.</source>
-        <target>Corelația de rang (ρ Spearman = <ph id="0" equiv="rho"/>) spune altceva decât r (<ph id="1" equiv="r"/>): tiparul este curbat sau câteva locuri cu valori extreme trag de r. Priviți locurile numite mai jos și sortați tabelul.</target>
+        <target>Ordinea locurilor (ρ Spearman = <ph id="0" equiv="rho"/>) spune altceva decât r (<ph id="1" equiv="r"/>): fie legătura este curbată, fie câteva locuri cu valori extreme îl trag pe r. Uitați-vă la locurile numite mai jos și sortați tabelul.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.influential">
@@ -405,7 +405,7 @@
       </notes>
       <segment>
         <source>Well above the trend line (more <ph id="0" equiv="yName" disp="yName"/> than their <ph id="1" equiv="xName" disp="xName"/> suggests): <ph id="2" equiv="places" disp="places"/>.</source>
-        <target>Mult deasupra liniei de tendință (valori mai mari pentru <ph id="0" equiv="yName"/> decât sugerează valorile lor pentru <ph id="1" equiv="xName"/>): <ph id="2" equiv="places"/>.</target>
+        <target>Mult peste linia de tendință (mai mult la „<ph id="0" equiv="yName"/>” decât ne-am aștepta după „<ph id="1" equiv="xName"/>”): <ph id="2" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.below">
@@ -414,7 +414,7 @@
       </notes>
       <segment>
         <source>Well below the trend line (less <ph id="0" equiv="yName" disp="yName"/> than their <ph id="1" equiv="xName" disp="xName"/> suggests): <ph id="2" equiv="places" disp="places"/>.</source>
-        <target>Mult sub linia de tendință (valori mai mici pentru <ph id="0" equiv="yName"/> decât sugerează valorile lor pentru <ph id="1" equiv="xName"/>): <ph id="2" equiv="places"/>.</target>
+        <target>Mult sub linia de tendință (mai puțin la „<ph id="0" equiv="yName"/>” decât ne-am aștepta după „<ph id="1" equiv="xName"/>”): <ph id="2" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.crowded">
@@ -423,7 +423,7 @@
       </notes>
       <segment>
         <source>Most places (<ph id="0" equiv="share" disp="share"/>) sit in the lowest tenth of the range of <ph id="1" equiv="indicator" disp="axis"/>, because a few large values stretch the axis. Sort the table to see them.</source>
-        <target>Majoritatea locurilor (<ph id="0" equiv="share"/>) se află în cea mai de jos zecime a intervalului pentru <ph id="1" equiv="indicator"/>, pentru că câteva valori mari întind axa. Sortați tabelul pentru a le vedea.</target>
+        <target>Cele mai multe locuri (<ph id="0" equiv="share"/>) sunt înghesuite în primii 10 % din lungimea axei „<ph id="1" equiv="indicator"/>”, fiindcă o întind câteva valori foarte mari. Sortați tabelul pentru a le vedea.</target>
       </segment>
     </unit>
     <unit id="data.analytics.eyebrow">
@@ -450,7 +450,7 @@
       </notes>
       <segment>
         <source>Compare an indicator over time across places, or test how two or three indicators move together across places. Every view has a table and CSV export.</source>
-        <target>Comparați un indicator în timp între locuri sau verificați cum variază împreună doi sau trei indicatori de la un loc la altul. Fiecare vizualizare are un tabel și export CSV.</target>
+        <target>Comparați în timp un indicator în mai multe locuri sau vedeți dacă doi sau trei indicatori merg împreună de la un loc la altul. Fiecare grafic are un tabel și se poate descărca în format CSV.</target>
       </segment>
     </unit>
     <unit id="data.analytics.tabCompare">
@@ -468,7 +468,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="requested" disp="requested"/>” is not a tab of this page; showing <ph id="1" equiv="shown" disp="shown"/>.</source>
-        <target>„<ph id="0" equiv="requested"/>” nu este o filă a acestei pagini; se afișează <ph id="1" equiv="shown"/>.</target>
+        <target>Pagina nu are o filă „<ph id="0" equiv="requested"/>”; se afișează <ph id="1" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.placesLabel">
@@ -495,7 +495,7 @@
       </notes>
       <segment>
         <source>Observations for this dataset could not be loaded.</source>
-        <target>Observațiile pentru acest set de date nu au putut fi încărcate.</target>
+        <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.loading">
@@ -504,7 +504,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.empty">
@@ -513,7 +513,7 @@
       </notes>
       <segment>
         <source>Select one or more places to compare.</source>
-        <target>Selectați unul sau mai multe locuri pentru comparație.</target>
+        <target>Alegeți unul sau mai multe locuri.</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.tableView">
@@ -522,7 +522,7 @@
       </notes>
       <segment>
         <source> Table view </source>
-        <target>Vizualizare ca tabel</target>
+        <target>Vizualizare tabelară</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.period">
@@ -541,7 +541,7 @@
       </notes>
       <segment>
         <source> Flags set by the source: <ph id="0" equiv="INTERPOLATION" disp="{{ legend }}"/>. </source>
-        <target>Marcajele sursei: <ph id="0" equiv="INTERPOLATION"/>.</target>
+        <target>Marcaje puse de sursă: <ph id="0" equiv="INTERPOLATION"/>.</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.maximumReached">
@@ -550,7 +550,7 @@
       </notes>
       <segment>
         <source>Maximum reached</source>
-        <target>S-a atins numărul maxim</target>
+        <target>Ați ales numărul maxim</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.typeToAdd">
@@ -559,7 +559,7 @@
       </notes>
       <segment>
         <source>Type to add a place…</source>
-        <target>Tastați pentru a adăuga un loc…</target>
+        <target>Scrieți numele unui loc…</target>
       </segment>
     </unit>
     <unit id="data.comparePanel.indicatorNoun">
@@ -577,7 +577,7 @@
       </notes>
       <segment>
         <source>Remove <ph id="0" equiv="place" disp="name"/></source>
-        <target>Eliminați <ph id="0" equiv="place"/></target>
+        <target>Scoateți <ph id="0" equiv="place"/></target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.period">
@@ -613,7 +613,7 @@
       </notes>
       <segment>
         <source>Observations could not be loaded.</source>
-        <target>Observațiile nu au putut fi încărcate.</target>
+        <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.loading">
@@ -622,7 +622,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.placesN">
@@ -650,7 +650,7 @@
       </notes>
       <segment>
         <source> A <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION" disp="{{ strengthLabel() }}"/></pc> linear association across <ph id="2" equiv="INTERPOLATION_1" disp="{{ placeCount(c.n) }}"/>, by <ph id="3" equiv="INTERPOLATION_2" disp="{{ levelNoun() }}"/>. </source>
-        <target>O asociere liniară <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION"/></pc>, calculată pe <ph id="2" equiv="INTERPOLATION_1"/>, la nivel de <ph id="3" equiv="INTERPOLATION_2"/>.</target>
+        <target>O legătură liniară <pc id="0" equivStart="START_TAG_STRONG" equivEnd="CLOSE_TAG_STRONG" type="other" dispStart="&lt;strong&gt;" dispEnd="&lt;/strong&gt;"><ph id="1" equiv="INTERPOLATION"/></pc>, calculată pe <ph id="2" equiv="INTERPOLATION_1"/>, la nivel de <ph id="3" equiv="INTERPOLATION_2"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.undefined">
@@ -660,7 +660,7 @@
       </notes>
       <segment>
         <source> Correlation is undefined because one of the indicators does not vary across these places. </source>
-        <target>Corelația nu este definită, deoarece unul dintre indicatori nu variază între aceste locuri.</target>
+        <target>Corelația nu poate fi calculată, pentru că unul dintre indicatori are aceeași valoare în toate aceste locuri.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.caveat2d">
@@ -669,7 +669,7 @@
       </notes>
       <segment>
         <source> Correlation is not causation; both indicators may be driven by a third factor. </source>
-        <target>Corelația nu înseamnă cauzalitate; ambii indicatori pot fi influențați de un al treilea factor.</target>
+        <target>O corelație nu înseamnă că un indicator îl cauzează pe celălalt; amândoi pot fi influențați de un al treilea factor.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.ecological">
@@ -678,7 +678,7 @@
       </notes>
       <segment>
         <source> Relationships between places (by <ph id="0" equiv="INTERPOLATION" disp="{{ levelNoun() }}"/>) do not necessarily hold for individuals or smaller areas (ecological fallacy). </source>
-        <target>Relațiile dintre locuri (la nivel de <ph id="0" equiv="INTERPOLATION"/>) nu sunt neapărat valabile pentru persoane sau pentru zone mai mici (eroare ecologică).</target>
+        <target>Ce este valabil între locuri (la nivel de <ph id="0" equiv="INTERPOLATION"/>) nu este neapărat valabil pentru oameni sau pentru zone mai mici (eroare ecologică).</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.bothTotals">
@@ -687,7 +687,7 @@
       </notes>
       <segment>
         <source><pc id="0" equivStart="START_TAG_LX_ICON" equivEnd="CLOSE_TAG_LX_ICON" type="other" dispStart="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;" dispEnd="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;"></pc> Both indicators are totals, so the correlation mostly reflects the size of each place. Prefer rates or per-capita indicators. </source>
-        <target><pc id="0" equivStart="START_TAG_LX_ICON" equivEnd="CLOSE_TAG_LX_ICON" type="other" dispStart="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;" dispEnd="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;"></pc> Ambii indicatori sunt totaluri, așa că corelația reflectă mai ales mărimea fiecărui loc. Preferați rate sau indicatori pe locuitor.</target>
+        <target><pc id="0" equivStart="START_TAG_LX_ICON" equivEnd="CLOSE_TAG_LX_ICON" type="other" dispStart="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;" dispEnd="&lt;lx-icon name=&quot;warning&quot; [size]=&quot;14&quot; /&gt;"></pc> Ambii indicatori sunt totaluri, așa că în corelație se vede mai ales cât de mare este fiecare loc. Alegeți mai bine rate sau indicatori pe locuitor.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.tableView">
@@ -696,7 +696,7 @@
       </notes>
       <segment>
         <source> Table view </source>
-        <target>Vizualizare ca tabel</target>
+        <target>Vizualizare tabelară</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.strength.veryWeak">
@@ -809,7 +809,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> place is left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
-        <target><ph id="0" equiv="count"/> loc este omis: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+        <target><ph id="0" equiv="count"/> loc este lăsat deoparte: una dintre valori are marcajul <ph id="1" equiv="labels"/>, deci nu este măsurată.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.gapsFew">
@@ -818,7 +818,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> places are left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
-        <target><ph id="0" equiv="count"/> locuri sunt omise: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+        <target><ph id="0" equiv="count"/> locuri sunt lăsate deoparte: una dintre valori are marcajul <ph id="1" equiv="labels"/>, deci nu este măsurată.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.gapsOther">
@@ -827,7 +827,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> places are left out: a value is flagged <ph id="1" equiv="labels" disp="labels"/>, which is not a measured value.</source>
-        <target><ph id="0" equiv="count"/> de locuri sunt omise: o valoare are marcajul <ph id="1" equiv="labels"/>, care nu este o valoare măsurată.</target>
+        <target><ph id="0" equiv="count"/> de locuri sunt lăsate deoparte: una dintre valori are marcajul <ph id="1" equiv="labels"/>, deci nu este măsurată.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.quoted">
@@ -863,7 +863,7 @@
       </notes>
       <segment>
         <source>The three indicators are not all published by <ph id="0" equiv="levels" disp="levels"/>; showing <ph id="1" equiv="shown" disp="shown"/> instead.</source>
-        <target>Cei trei indicatori nu sunt publicați toți la nivel de <ph id="0" equiv="levels"/>; se afișează în schimb la nivel de <ph id="1" equiv="shown"/>.</target>
+        <target>Nu toți cei trei indicatori sunt publicați la nivel de <ph id="0" equiv="levels"/>; îi vedeți la nivel de <ph id="1" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.notSharedShowing">
@@ -872,7 +872,7 @@
       </notes>
       <segment>
         <source>The two indicators are not both published by <ph id="0" equiv="levels" disp="levels"/>; showing <ph id="1" equiv="shown" disp="shown"/> instead.</source>
-        <target>Cei doi indicatori nu sunt publicați amândoi la nivel de <ph id="0" equiv="levels"/>; se afișează în schimb la nivel de <ph id="1" equiv="shown"/>.</target>
+        <target>Nu amândoi indicatorii sunt publicați la nivel de <ph id="0" equiv="levels"/>; îi vedeți la nivel de <ph id="1" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.notShared3d">
@@ -881,7 +881,7 @@
       </notes>
       <segment>
         <source>The three indicators are not all published by <ph id="0" equiv="levels" disp="levels"/>.</source>
-        <target>Cei trei indicatori nu sunt publicați toți la nivel de <ph id="0" equiv="levels"/>.</target>
+        <target>Nu toți cei trei indicatori sunt publicați la nivel de <ph id="0" equiv="levels"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.notShared">
@@ -890,7 +890,7 @@
       </notes>
       <segment>
         <source>The two indicators are not both published by <ph id="0" equiv="levels" disp="levels"/>.</source>
-        <target>Cei doi indicatori nu sunt publicați amândoi la nivel de <ph id="0" equiv="levels"/>.</target>
+        <target>Nu amândoi indicatorii sunt publicați la nivel de <ph id="0" equiv="levels"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.theIndicator">
@@ -908,7 +908,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”; showing <ph id="3" equiv="shown" disp="period"/> instead.</source>
-        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; se afișează în schimb <ph id="3" equiv="shown"/>.</target>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; vedeți valorile pentru <ph id="3" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.periodMissing">
@@ -926,7 +926,7 @@
       </notes>
       <segment>
         <source>The three indicators have no level of places in common.</source>
-        <target>Cei trei indicatori nu au în comun niciun nivel al locurilor.</target>
+        <target>Cei trei indicatori nu sunt publicați pentru același nivel de locuri.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.noSharedLevel">
@@ -935,7 +935,7 @@
       </notes>
       <segment>
         <source>The two indicators have no level of places in common.</source>
-        <target>Cei doi indicatori nu au în comun niciun nivel al locurilor.</target>
+        <target>Cei doi indicatori nu sunt publicați pentru același nivel de locuri.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.tooFew3d">
@@ -944,7 +944,7 @@
       </notes>
       <segment>
         <source>Fewer than three places (by <ph id="0" equiv="level" disp="level"/>) have values for all three selections.</source>
-        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru toate cele trei selecții.</target>
+        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru toți cei trei indicatori aleși.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.tooFew">
@@ -953,7 +953,7 @@
       </notes>
       <segment>
         <source>Fewer than three places (by <ph id="0" equiv="level" disp="level"/>) have values for both selections.</source>
-        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru ambele selecții.</target>
+        <target>Mai puțin de trei locuri (la nivel de <ph id="0" equiv="level"/>) au valori pentru ambii indicatori aleși.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.csv.undefined">
@@ -1016,7 +1016,7 @@
       </notes>
       <segment>
         <source>Unknown place id left out: <ph id="0" equiv="ids" disp="ids"/>.</source>
-        <target>Identificator de loc necunoscut, omis: <ph id="0" equiv="ids"/>.</target>
+        <target>Un cod de loc din link nu este cunoscut și a fost lăsat deoparte: <ph id="0" equiv="ids"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.unknownPlaceMany">
@@ -1025,7 +1025,7 @@
       </notes>
       <segment>
         <source>Unknown place ids left out: <ph id="0" equiv="ids" disp="ids"/>.</source>
-        <target>Identificatori de locuri necunoscuți, omiși: <ph id="0" equiv="ids"/>.</target>
+        <target>Câteva coduri de locuri din link nu sunt cunoscute și au fost lăsate deoparte: <ph id="0" equiv="ids"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.unavailablePlaces">
@@ -1034,7 +1034,7 @@
       </notes>
       <segment>
         <source>No data for this indicator, left out: <ph id="0" equiv="places" disp="names"/>.</source>
-        <target>Fără date pentru acest indicator, omise: <ph id="0" equiv="places"/>.</target>
+        <target>Locuri lăsate deoparte, fără date pentru acest indicator: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.overflowOne">
@@ -1043,7 +1043,7 @@
       </notes>
       <segment>
         <source>At most <ph id="0" equiv="max" disp="n"/> place can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
-        <target>Se poate compara cel mult <ph id="0" equiv="max"/> loc; omise: <ph id="1" equiv="places"/>.</target>
+        <target>Se poate compara cel mult <ph id="0" equiv="max"/> loc; lăsate deoparte: <ph id="1" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.overflowFew">
@@ -1052,7 +1052,7 @@
       </notes>
       <segment>
         <source>At most <ph id="0" equiv="max" disp="n"/> places can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
-        <target>Se pot compara cel mult <ph id="0" equiv="max"/> locuri; omise: <ph id="1" equiv="places"/>.</target>
+        <target>Se pot compara cel mult <ph id="0" equiv="max"/> locuri; lăsate deoparte: <ph id="1" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.overflowOther">
@@ -1061,7 +1061,7 @@
       </notes>
       <segment>
         <source>At most <ph id="0" equiv="max" disp="n"/> places can be compared; left out: <ph id="1" equiv="places" disp="places"/>.</source>
-        <target>Se pot compara cel mult <ph id="0" equiv="max"/> de locuri; omise: <ph id="1" equiv="places"/>.</target>
+        <target>Se pot compara cel mult <ph id="0" equiv="max"/> de locuri; lăsate deoparte: <ph id="1" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.choiceShowing">
@@ -1070,7 +1070,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="rejected" disp="rejected"/>” is not an available <ph id="1" equiv="what" disp="what"/>; showing <ph id="2" equiv="shown" disp="shown"/> instead.</source>
-        <target>„<ph id="0" equiv="rejected"/>” nu este disponibil ca <ph id="1" equiv="what"/>; se afișează în schimb <ph id="2" equiv="shown"/>.</target>
+        <target>„<ph id="0" equiv="rejected"/>” nu este disponibil ca <ph id="1" equiv="what"/>; se afișează <ph id="2" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.analyticsUrlState.choice">
@@ -1095,7 +1095,7 @@
             }}"/> (<ph id="2" equiv="VALUE" disp="{{
               rating.value  // i18n(ph=&quot;value&quot;)
             }}"/>). Green is better, yellow about the same, red worse; the darker, the further from it. </source>
-        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai bine, galben aproximativ la fel, roșu mai rău; cu cât mai închis, cu atât mai departe de aceasta. </target>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> față de <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai bine, galben cam la fel, roșu mai rău; cu cât culoarea e mai închisă, cu atât diferența e mai mare. </target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.bubbleKeyAbove">
@@ -1112,7 +1112,7 @@
             }}"/> (<ph id="2" equiv="VALUE" disp="{{
               rating.value  // i18n(ph=&quot;value&quot;)
             }}"/>). Green is higher, yellow lower; the deeper the colour, the further from it. </source>
-        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai mare, galben mai mic; cu cât culoarea e mai intensă, cu atât mai departe de aceasta. </target>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> față de <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Verde înseamnă mai mare, galben mai mic; cu cât culoarea e mai intensă, cu atât diferența e mai mare. </target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.bubbleKeyBurden">
@@ -1129,7 +1129,7 @@
             }}"/> (<ph id="2" equiv="VALUE" disp="{{
               rating.value  // i18n(ph=&quot;value&quot;)
             }}"/>). Red is higher, green lower; the darker, the further from it. </source>
-        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> comparat cu <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Roșu înseamnă mai mare, verde mai mic; cu cât culoarea e mai închisă, cu atât mai departe de aceasta. </target>
+        <target> Culoarea punctelor: <ph id="0" equiv="INDICATOR"/> față de <ph id="1" equiv="REFERENCE"/> (<ph id="2" equiv="VALUE"/>). Roșu înseamnă mai mare, verde mai mic; cu cât culoarea e mai închisă, cu atât diferența e mai mare. </target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.toPeriod">
@@ -1205,7 +1205,7 @@
       </notes>
       <segment>
         <source>Lag (Y&apos;s period = X&apos;s + k years)</source>
-        <target>Decalaj (perioada lui Y = perioada lui X + k ani)</target>
+        <target>Decalaj (anul lui Y = anul lui X + k ani)</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagOff">
@@ -1214,7 +1214,7 @@
       </notes>
       <segment>
         <source>Off: Y has its own period</source>
-        <target>Fără: Y are propria perioadă</target>
+        <target>Fără: Y are perioada lui</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.sizeLabel">
@@ -1223,7 +1223,7 @@
       </notes>
       <segment>
         <source>Dot size by population</source>
-        <target>Mărimea punctelor după populație</target>
+        <target>Puncte mai mari pentru populație mai mare</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.options2dOnly">
@@ -1232,7 +1232,7 @@
       </notes>
       <segment>
         <source> The lag between periods and the dot size by population are on the Correlation (2D) tab only. </source>
-        <target>Decalajul dintre perioade și mărimea punctelor după populație sunt disponibile doar în fila Corelație (2D).</target>
+        <target>Decalajul dintre perioade și mărimea punctelor după populație se găsesc doar în fila Corelație (2D).</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.sizeError">
@@ -1242,7 +1242,7 @@
       </notes>
       <segment>
         <source> The population could not be loaded: the dots keep their default size. </source>
-        <target>Populația nu a putut fi încărcată: punctele își păstrează mărimea implicită.</target>
+        <target>Populația nu a putut fi încărcată: punctele rămân toate la mărimea obișnuită.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.sizeKey">
@@ -1253,7 +1253,7 @@
         <source>Dot area: <ph id="0" equiv="INDICATOR" disp="{{
               key.name // i18n(ph=&quot;indicator&quot;)
             }}"/></source>
-        <target>Aria punctului: <ph id="0" equiv="INDICATOR"/></target>
+        <target>Mărimea punctului (aria): <ph id="0" equiv="INDICATOR"/></target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagHeading">
@@ -1271,7 +1271,7 @@
       </notes>
       <segment>
         <source> X keeps its period; Y is taken k years later (or earlier, for a negative k). Pick a row to show it on the chart. A lag shows when two things go together, not that one causes the other. </source>
-        <target>X își păstrează perioada; Y este luat cu k ani mai târziu (sau mai devreme, pentru un k negativ). Alegeți un rând pentru a-l afișa pe grafic. Un decalaj arată când două lucruri merg împreună, nu că unul îl cauzează pe celălalt.</target>
+        <target>X își păstrează perioada, iar Y este luat cu k ani mai târziu (sau mai devreme, dacă k este negativ). Alegeți un rând pentru a-l vedea pe grafic. Decalajul arată când merg două lucruri împreună, nu că unul îl cauzează pe celălalt.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagColumn">
@@ -1307,7 +1307,7 @@
       </notes>
       <segment>
         <source> A log scale spaces values by their ratio: equal steps are equal multiples (10, 100, 1,000). It helps when a few large places squeeze the others; it is offered only when every value on the axis is above 0. </source>
-        <target>O scară logaritmică așază valorile după raportul dintre ele: pași egali înseamnă multipli egali (10, 100, 1.000). Ajută când câteva locuri mari le înghesuie pe celelalte; este disponibilă doar când toate valorile de pe axă sunt peste 0.</target>
+        <target>Pe o scară logaritmică, pași egali înseamnă înmulțiri egale (10, 100, 1.000). Ajută când câteva locuri mari le înghesuie pe celelalte; o puteți alege doar când toate valorile de pe axă sunt peste 0.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.explainer.computed">
@@ -1316,7 +1316,7 @@
       </notes>
       <segment>
         <source> A % change between two periods is computed by Clar from the published values of both periods; it is marked &quot;(computed)&quot; wherever it appears, and the download lists both values. </source>
-        <target>O variație procentuală între două perioade este calculată de Clar din valorile publicate ale ambelor perioade; este marcată „(calculată)” oriunde apare, iar descărcarea conține ambele valori.</target>
+        <target>Variația în % dintre două perioade este calculată de Clar din valorile publicate pentru fiecare; apare peste tot cu mențiunea „(calculată)”, iar fișierul descărcat conține ambele valori.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagNotAnnual">
@@ -1325,7 +1325,7 @@
       </notes>
       <segment>
         <source>A lag needs both indicators published per year.</source>
-        <target>Un decalaj necesită ca ambii indicatori să fie publicați anual.</target>
+        <target>Pentru un decalaj, ambii indicatori trebuie să fie publicați pe ani.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagChange">
@@ -1334,7 +1334,7 @@
       </notes>
       <segment>
         <source>A lag is not available while an axis shows a % change.</source>
-        <target>Un decalaj nu este disponibil cât timp o axă arată o variație procentuală.</target>
+        <target>Decalajul nu este disponibil cât timp o axă arată o variație în %.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagNone">
@@ -1343,7 +1343,7 @@
       </notes>
       <segment>
         <source>Y has no period within <ph id="0" equiv="max" disp="max"/> years of X&apos;s.</source>
-        <target>Y nu are nicio perioadă la cel mult <ph id="0" equiv="max"/> ani de perioada lui X.</target>
+        <target>Y nu are nicio perioadă la cel mult <ph id="0" equiv="max"/> ani distanță de perioada lui X.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.sizeNone">
@@ -1352,7 +1352,7 @@
       </notes>
       <segment>
         <source>No population indicator is published by <ph id="0" equiv="level" disp="level"/>.</source>
-        <target>Niciun indicator de populație nu este publicat la nivel de <ph id="0" equiv="level"/>.</target>
+        <target>La nivel de <ph id="0" equiv="level"/> nu este publicat niciun indicator de populație.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.periodByLag">
@@ -1370,7 +1370,7 @@
       </notes>
       <segment>
         <source>Only one period by <ph id="0" equiv="level" disp="level"/>, so there is no change to compute.</source>
-        <target>O singură perioadă la nivel de <ph id="0" equiv="level"/>, deci nu există nicio variație de calculat.</target>
+        <target>La nivel de <ph id="0" equiv="level"/> există o singură perioadă, deci nu putem calcula o variație.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.unsized">
@@ -1379,7 +1379,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="places" disp="places"/> without a value of <ph id="1" equiv="indicator" disp="name"/>: drawn at the default size, with a dashed ring.</source>
-        <target><ph id="0" equiv="places"/> fără valoare pentru <ph id="1" equiv="indicator"/>: punct de mărime implicită, cu contur punctat.</target>
+        <target><ph id="0" equiv="places"/> fără valoare la „<ph id="1" equiv="indicator"/>”: puncte de mărime obișnuită, cu contur întrerupt.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.logNoun">
@@ -1415,7 +1415,7 @@
       </notes>
       <segment>
         <source>Dots cannot be sized by population. <ph id="0" equiv="reason" disp="this.sizeReason()"/></source>
-        <target>Punctele nu pot fi dimensionate după populație. <ph id="0" equiv="reason"/></target>
+        <target>Mărimea punctelor nu poate arăta populația. <ph id="0" equiv="reason"/></target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.sizeNoun">
@@ -1433,7 +1433,7 @@
       </notes>
       <segment>
         <source>The % change of <ph id="0" equiv="indicator" disp="name"/> needs a start period before <ph id="1" equiv="to" disp="to"/> with <ph id="2" equiv="level" disp="level"/> values; “<ph id="3" equiv="rejected" disp="rejected"/>” is not one, showing the change from <ph id="4" equiv="shown" disp="from"/> instead.</source>
-        <target>Variația procentuală pentru <ph id="0" equiv="indicator"/> necesită o perioadă de început anterioară lui <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>; „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că se afișează variația de la <ph id="4" equiv="shown"/>.</target>
+        <target>Variația în % pentru „<ph id="0" equiv="indicator"/>” trebuie să pornească de la o perioadă dinainte de <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>. „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că vedeți variația de la <ph id="4" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.fromMissing">
@@ -1442,7 +1442,7 @@
       </notes>
       <segment>
         <source>The % change of <ph id="0" equiv="indicator" disp="name"/> needs a start period before <ph id="1" equiv="to" disp="to"/> with <ph id="2" equiv="level" disp="level"/> values; “<ph id="3" equiv="rejected" disp="rejected"/>” is not one, showing the value of <ph id="4" equiv="to" disp="to"/> instead.</source>
-        <target>Variația procentuală pentru <ph id="0" equiv="indicator"/> necesită o perioadă de început anterioară lui <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>; „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că se afișează valoarea din <ph id="4" equiv="to"/>.</target>
+        <target>Variația în % pentru „<ph id="0" equiv="indicator"/>” trebuie să pornească de la o perioadă dinainte de <ph id="1" equiv="to"/>, cu valori la nivel de <ph id="2" equiv="level"/>. „<ph id="3" equiv="rejected"/>” nu este una dintre ele, așa că vedeți valoarea din <ph id="1" equiv="to"/>.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.csv.log">
@@ -1451,7 +1451,7 @@
       </notes>
       <segment>
         <source>Log scale on <ph id="0" equiv="axes" disp="andList(logAxes)"/>: r, R², the trend line and the reading are computed on log10 of those values, as plotted; the columns keep the values.</source>
-        <target>Scară logaritmică pe <ph id="0" equiv="axes"/>: r, R², linia de tendință și interpretarea sunt calculate pe log10 al acestor valori, așa cum sunt reprezentate; coloanele păstrează valorile.</target>
+        <target>Scară logaritmică pe <ph id="0" equiv="axes"/>: r, R², linia de tendință și explicațiile sunt calculate din log10 al acestor valori, așa cum apar pe grafic; coloanele păstrează valorile.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.csv.lag">
@@ -1478,7 +1478,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="axis" disp="name"/> axis: computed by Clar from published values, not published by the source: % change of <ph id="1" equiv="indicator" disp="indicator"/> (<ph id="2" equiv="key" disp="key"/>) from <ph id="3" equiv="from" disp="change.from"/> (a) to <ph id="4" equiv="to" disp="change.to"/> (b) = <ph id="5" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/>; left out: <ph id="6" equiv="missing" disp="missing"/> places with a value in only one period, <ph id="7" equiv="base" disp="base"/> places with a <ph id="8" equiv="from" disp="change.from"/> value of 0 or below</source>
-        <target>Axa <ph id="0" equiv="axis"/>: calculată de Clar din valori publicate, nu publicată de sursă: variația procentuală pentru <ph id="1" equiv="indicator"/> (<ph id="2" equiv="key"/>) de la <ph id="3" equiv="from"/> (a) la <ph id="4" equiv="to"/> (b) = <ph id="5" equiv="formula"/>; omise: <ph id="6" equiv="missing"/> locuri cu valoare într-o singură perioadă, <ph id="7" equiv="base"/> locuri cu valoarea din <ph id="8" equiv="from"/> egală cu 0 sau mai mică</target>
+        <target>Axa <ph id="0" equiv="axis"/>: calculată de Clar din valori publicate, nu publicată de sursă: variația în % pentru <ph id="1" equiv="indicator"/> (<ph id="2" equiv="key"/>) de la <ph id="3" equiv="from"/> (a) la <ph id="4" equiv="to"/> (b) = <ph id="5" equiv="formula"/>; locuri lăsate deoparte: <ph id="6" equiv="missing"/> cu valoare într-o singură perioadă, <ph id="7" equiv="base"/> cu valoarea din <ph id="3" equiv="from"/> egală cu 0 sau mai mică</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.and">
@@ -1532,7 +1532,7 @@
       </notes>
       <segment>
         <source>Showing a linear axis instead.</source>
-        <target>Se afișează în schimb o axă liniară.</target>
+        <target>În schimb, axa este liniară.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.doubleUp">
@@ -1541,7 +1541,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> higher by <ph id="2" equiv="change" disp="change"/> on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mare cu <ph id="2" equiv="change"/> pentru <ph id="1" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu o valoare dublă la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="2" equiv="change"/> mai mult la „<ph id="1" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.doubleDown">
@@ -1550,7 +1550,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> lower by <ph id="2" equiv="change" disp="change"/> on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare mai mică cu <ph id="2" equiv="change"/> pentru <ph id="1" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu o valoare dublă la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="2" equiv="change"/> mai puțin la „<ph id="1" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.doublePercentUp">
@@ -1559,7 +1559,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> <ph id="2" equiv="change" disp="change"/> higher on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="2" equiv="change"/> mai mare pentru <ph id="1" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu o valoare dublă la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="2" equiv="change"/> mai mult la „<ph id="1" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.doublePercentDown">
@@ -1568,7 +1568,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> twice as large goes with <ph id="1" equiv="yName" disp="yName"/> <ph id="2" equiv="change" disp="change"/> lower on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare de două ori mai mare pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="2" equiv="change"/> mai mică pentru <ph id="1" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu o valoare dublă la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="2" equiv="change"/> mai puțin la „<ph id="1" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.trendPercentUp">
@@ -1577,7 +1577,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="stepText"/> goes with <ph id="2" equiv="yName" disp="yName"/> <ph id="3" equiv="change" disp="change"/> higher on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="3" equiv="change"/> mai mare pentru <ph id="2" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu <ph id="1" equiv="step"/> în plus la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="3" equiv="change"/> mai mult la „<ph id="2" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.trendPercentDown">
@@ -1586,7 +1586,7 @@
       </notes>
       <segment>
         <source>Along the trend line, <ph id="0" equiv="xName" disp="xName"/> higher by <ph id="1" equiv="step" disp="stepText"/> goes with <ph id="2" equiv="yName" disp="yName"/> <ph id="3" equiv="change" disp="change"/> lower on average.</source>
-        <target>De-a lungul liniei de tendință, o valoare mai mare cu <ph id="1" equiv="step"/> pentru <ph id="0" equiv="xName"/> merge, în medie, cu o valoare cu <ph id="3" equiv="change"/> mai mică pentru <ph id="2" equiv="yName"/>.</target>
+        <target>După linia de tendință, locurile cu <ph id="1" equiv="step"/> în plus la „<ph id="0" equiv="xName"/>” au, în medie, cu <ph id="3" equiv="change"/> mai puțin la „<ph id="2" equiv="yName"/>”.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.changeLabel">
@@ -1604,7 +1604,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="axis" disp="axis"/> axis: the % change of <ph id="1" equiv="indicator" disp="name"/> from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/>, computed by Clar from the published values of both periods as <ph id="4" equiv="formula" disp="PERCENT_CHANGE_FORMULA"/> (a = <ph id="5" equiv="from" disp="from"/>, b = <ph id="6" equiv="to" disp="to"/>). It is not a value the source publishes.</source>
-        <target>Axa <ph id="0" equiv="axis"/>: variația procentuală pentru <ph id="1" equiv="indicator"/> de la <ph id="2" equiv="from"/> la <ph id="3" equiv="to"/>, calculată de Clar din valorile publicate ale ambelor perioade ca <ph id="4" equiv="formula"/> (a = <ph id="5" equiv="from"/>, b = <ph id="6" equiv="to"/>). Nu este o valoare publicată de sursă.</target>
+        <target>Axa <ph id="0" equiv="axis"/>: variația în % pentru „<ph id="1" equiv="indicator"/>” de la <ph id="2" equiv="from"/> la <ph id="3" equiv="to"/>, calculată de Clar din valorile publicate pentru ambele perioade, cu formula <ph id="4" equiv="formula"/> (a = <ph id="2" equiv="from"/>, b = <ph id="3" equiv="to"/>). Nu este o valoare publicată de sursă.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.changeMissing">
@@ -1613,7 +1613,7 @@
       </notes>
       <segment>
         <source>Left out of the % change of <ph id="0" equiv="indicator" disp="name"/>: <ph id="1" equiv="places" disp="places"/> with a value in only one of the two periods.</source>
-        <target>Omise din variația procentuală pentru <ph id="0" equiv="indicator"/>: <ph id="1" equiv="places"/> cu valoare într-o singură perioadă din cele două.</target>
+        <target>Lăsate deoparte la variația în % pentru „<ph id="0" equiv="indicator"/>”: <ph id="1" equiv="places"/> cu valoare doar într-una dintre cele două perioade.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.changeBase">
@@ -1622,7 +1622,7 @@
       </notes>
       <segment>
         <source>Left out of the % change of <ph id="0" equiv="indicator" disp="name"/>: <ph id="1" equiv="places" disp="places"/> whose <ph id="2" equiv="from" disp="from"/> value is 0 or below (a % change needs a base above 0).</source>
-        <target>Omise din variația procentuală pentru <ph id="0" equiv="indicator"/>: <ph id="1" equiv="places"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică (o variație procentuală necesită o bază peste 0).</target>
+        <target>Lăsate deoparte la variația în % pentru „<ph id="0" equiv="indicator"/>”: <ph id="1" equiv="places"/> cu valoarea din <ph id="2" equiv="from"/> egală cu 0 sau mai mică (o variație în % se poate calcula doar de la o valoare peste 0).</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.changeInputs">
@@ -1640,7 +1640,7 @@
       </notes>
       <segment>
         <source>Source flags of the inputs: <ph id="0" equiv="flags" disp="labels"/></source>
-        <target>Marcajele sursei pentru valorile de intrare: <ph id="0" equiv="flags"/></target>
+        <target>Marcaje puse de sursă valorilor folosite: <ph id="0" equiv="flags"/></target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.reading.log">
@@ -1649,7 +1649,7 @@
       </notes>
       <segment>
         <source>On the log scale of <ph id="0" equiv="axes" disp="axes"/>, r, R², the trend line and the places named are computed on the logarithms of the values, as plotted; Spearman ρ is the same on either scale.</source>
-        <target>Pe scara logaritmică (<ph id="0" equiv="axes"/>), r, R², linia de tendință și locurile numite sunt calculate pe logaritmii valorilor, așa cum sunt reprezentate; ρ Spearman este același pe oricare scară.</target>
+        <target>Pe scara logaritmică (<ph id="0" equiv="axes"/>), r, R², linia de tendință și locurile numite sunt calculate din logaritmii valorilor, așa cum apar pe grafic; ρ Spearman este același pe orice scară.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.lagOne">
@@ -1685,7 +1685,7 @@
       </notes>
       <segment>
         <source>A log scale on the <ph id="0" equiv="axis" disp="axis"/> axis needs every value above 0 (0 or less at <ph id="1" equiv="places" disp="places"/>).</source>
-        <target>O scară logaritmică pe axa <ph id="0" equiv="axis"/> necesită ca toate valorile să fie peste 0 (0 sau mai puțin la <ph id="1" equiv="places"/>).</target>
+        <target>Pentru o scară logaritmică pe axa <ph id="0" equiv="axis"/>, toate valorile trebuie să fie peste 0 (0 sau mai puțin la <ph id="1" equiv="places"/>).</target>
       </segment>
     </unit>
   </file>

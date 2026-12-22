@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Average number of employees in every municipality, town and commune (UAT), counted where they work, from 1991, with INS's county and national totals.",
-    "ro": "Numărul mediu al salariaților din fiecare municipiu, oraș și comună (UAT), după localitatea în care lucrează, din 1991, cu totalurile INS pe județe și pe țară."
+    "ro": "Câți salariați lucrează, în medie pe an, în fiecare municipiu, oraș și comună (UAT), numărați acolo unde lucrează, din 1991, cu totalurile INS pe județe și pe țară."
   },
   "category": "labour",
   "tags": [
@@ -28,7 +28,7 @@
       },
       "description": {
         "en": "People employed under a fixed-term or permanent employment contract or service relationship (including seasonal workers, managers and administrators) whose contract was not suspended: the simple mean of the daily headcounts over every calendar day of the year, rest days and holidays included. Counted in the locality where they work (INS definition).",
-        "ro": "Persoanele angajate cu contract de muncă sau raport de serviciu pe durată determinată sau nedeterminată (inclusiv lucrătorii sezonieri, managerul sau administratorul) al căror contract nu a fost suspendat: media aritmetică simplă a efectivelor zilnice de salariați din toate zilele calendaristice ale anului, inclusiv zilele de repaus și sărbătorile legale. Repartizați după localitatea în care își desfășoară activitatea (definiția INS)."
+        "ro": "Persoanele angajate cu contract de muncă sau raport de serviciu pe durată determinată sau nedeterminată (inclusiv lucrătorii sezonieri, managerul sau administratorul) al căror contract nu a fost suspendat. Este media aritmetică simplă a efectivelor zilnice de salariați din toate zilele calendaristice ale anului, inclusiv zilele de repaus și sărbătorile legale. Salariații sunt numărați în localitatea în care lucrează (definiția INS)."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -38,11 +38,11 @@
   "notes": [
     {
       "en": "Source: INS's statistical survey of labour costs (survey 6263); INS recalculated the values per locality from administrative sources available per county.",
-      "ro": "Sursa: cercetarea statistică a INS privind costul forței de muncă (cercetarea 6263); INS a recalculat valorile pe localități pe baza datelor din surse administrative disponibile la nivelul județului."
+      "ro": "Sursa: cercetarea statistică a INS privind costul forței de muncă (cercetarea 6263). INS a recalculat valorile pe localități din datele administrative disponibile pe județe."
     },
     {
       "en": "INS gives 1990 per county only, so this series per municipality starts in 1991.",
-      "ro": "INS dă anul 1990 doar pe județe, deci această serie pe localități începe în 1991."
+      "ro": "Pentru 1990 INS are date doar pe județe, așa că seria pe localități începe în 1991."
     }
   ],
   "checks": {

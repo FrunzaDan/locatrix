@@ -85,8 +85,8 @@ public sealed class AepVotersAgeSexBuilder(string type) : IDatasetBuilder, IRoma
             "Voters by age group and sex as AEP's presence files count them at each polling station (the electronic check-in of voters, SIMPV), in the five age groups and two sexes the files give. The files' counts per single year of age are not read or published.",
             "These are voters, not turnout: AEP gives no count of registered voters by age group or sex per polling station, so no turnout per age group is computed.",
             "Each place's values are sums of its polling stations, matched to the UAT by SIRUTA code (a village's code to its UAT; Bucharest's sectors to Bucharest); the total is the sum of the ten groups and each group's share is its count ÷ the total × 100 (computed by Clar); county and national values are sums of the UATs.",
-            "Stations abroad and postal votes belong to no UAT: they are not in any value here, and the build report gives their counts.",
-            "Civic data: shown in full, in neutral colours, never ranked or called better or worse (ADR-0048).",
+            "Stations abroad and postal votes belong to no UAT: they are not in any value here, and the update report gives their counts.",
+            "Civic data: shown in full, in neutral colours, never ranked or called better or worse.",
         };
         foreach (var file in _files)
         {

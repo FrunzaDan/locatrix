@@ -158,7 +158,7 @@ export class EmbedChartComponent {
       return $localize`:Message in the embedded chart when the place has no values of that indicator@@shareCard.embed.noIndicator:This place has no values of that indicator.`;
     }
     return this.series().length === 0
-      ? $localize`:Message in the embedded chart when the indicator has fewer than two values to draw@@shareCard.embed.noLine:This indicator has no series of values to draw for this place.`
+      ? $localize`:Message in the embedded chart when the indicator has fewer than two values to draw@@shareCard.embed.noLine:This indicator has too few values for this place to draw a line.`
       : null;
   });
 }

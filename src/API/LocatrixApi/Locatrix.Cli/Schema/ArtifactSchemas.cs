@@ -47,6 +47,7 @@ public static partial class ArtifactSchemas
     public const string BuildStepIssuesFile = "build-report-issues.schema.json";
     public const string Changelog = "changelog.schema.json";
     public const string Checks = "checks.schema.json";
+    public const string KnowledgeFile = "knowledge.schema.json";
     public const string LinksFile = "links.schema.json";
     public const string TwinsFile = "twins.schema.json";
     public const string ClustersFile = "clusters.schema.json";
@@ -129,6 +130,9 @@ public static partial class ArtifactSchemas
             Document(Checks, "Locatrix two-source checks (checks.json)",
                 "Each declared check of an official count against a second source, per place, with both periods (ADR-0042). Findings, never values of a place. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(ChecksArtifact))),
+            Document(KnowledgeFile, "Locatrix knowledge (knowledge/<CC>.json)",
+                "How a country's published indicators connect: the concepts they measure, the relations between them, one group per kind (a reader skips a kind it does not know), and the themes, each a chain of concepts (ADR-0100). Names only, no values or coefficients; never a cause. Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(KnowledgeArtifact))),
             Document(LinksFile, "Locatrix links (links.json)",
                 "The strongest associations between published indicators across the places of each level, with both coefficients, the places counted, partial ρ given each control and the within-group sign check (ADR-0058). Findings about places, never causes. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(LinksArtifact))),
@@ -206,6 +210,11 @@ public static partial class ArtifactSchemas
         [(typeof(BuildStepIssues), nameof(BuildStepIssues.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(ChangelogArtifact), nameof(ChangelogArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(ChecksArtifact), nameof(ChecksArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(KnowledgeArtifact), nameof(KnowledgeArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(KnowledgeArtifact), nameof(KnowledgeArtifact.Version))] = Value(Version),
+        [(typeof(KnowledgeRelation), nameof(KnowledgeRelation.Level))] = Value(GeoLevel),
+        [(typeof(KnowledgeRelation), nameof(KnowledgeRelation.FromPeriod))] = Value(Period),
+        [(typeof(KnowledgeRelation), nameof(KnowledgeRelation.ToPeriod))] = Value(Period),
         [(typeof(LinksArtifact), nameof(LinksArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TwinsArtifact), nameof(TwinsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TwinsArtifact), nameof(TwinsArtifact.Level))] = Value(GeoLevel),

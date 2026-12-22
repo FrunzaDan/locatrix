@@ -7,8 +7,8 @@
     "ro": "Recensământ 2021: limba maternă pe localități (UAT)"
   },
   "description": {
-    "en": "Usually resident population on 1 December 2021 by declared mother tongue: the total and every language INS lists (Romanian, Hungarian, Romani, Ukrainian … other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared. From the final results of the 2021 Population and Housing Census. A confidential cell (\"*\") is not zero: INS hides a small count and a second cell (often \"information not available\") so that the first cannot be worked out; such a place's groups add up to less than its total, and the build report counts the residents hidden.",
-    "ro": "Populația rezidentă obișnuită la 1 decembrie 2021 după limba maternă declarată: totalul și fiecare limbă listată de INS (română, maghiară, romani, ucraineană … altă limbă și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numărări ale celor declarate de rezidenți. Din rezultatele definitive ale Recensământului populației și locuințelor din 2021. O celulă confidențială („*”) nu este zero: INS ascunde un număr mic și o a doua celulă (adesea „informație nedisponibilă”), pentru ca primul să nu poată fi dedus; grupurile unei astfel de localități însumează mai puțin decât totalul ei, iar raportul de construire numără rezidenții ascunși."
+    "en": "Usually resident population on 1 December 2021 by declared mother tongue: the total and every language INS lists (Romanian, Hungarian, Romani, Ukrainian … other, and information not available), for every municipality, town and commune (UAT), with INS's county and national figures. Counts of what residents declared. From the final results of the 2021 Population and Housing Census. A confidential cell (\"*\") is not zero: INS hides a small count and a second cell (often \"information not available\") so that the first cannot be worked out; such a place's groups add up to less than its total, and the update report counts the residents hidden.",
+    "ro": "Populația rezidentă la 1 decembrie 2021, după limba maternă declarată: totalul și fiecare limbă din tabelul INS (română, maghiară, romani, ucraineană … altă limbă și informație nedisponibilă), pentru fiecare municipiu, oraș și comună (UAT), cu cifrele INS pe județe și pe țară. Numerele arată ce au declarat rezidenții. Provin din rezultatele definitive ale Recensământului populației și locuințelor din 2021. O celulă confidențială („*”) nu este zero: INS ascunde un număr mic și încă o celulă (adesea „informație nedisponibilă”), pentru ca primul să nu poată fi dedus. De aceea, în astfel de localități grupurile adunate dau mai puțin decât totalul, iar raportul de actualizare spune câți rezidenți sunt în celulele ascunse."
   },
   "category": "society",
   "tags": [
@@ -39,7 +39,7 @@
       },
       "description": {
         "en": "Usually resident population on 1 December 2021, the total of the mother-tongue table: every resident is in exactly one of its groups, including those with no information (INS: populația rezidentă total).",
-        "ro": "Populația rezidentă obișnuită la 1 decembrie 2021, totalul tabelului pe limba maternă: fiecare rezident se află într-un singur grup al său, inclusiv cei fără informații (INS: populația rezidentă total)."
+        "ro": "Populația rezidentă la 1 decembrie 2021, adică totalul tabelului pe limba maternă. Fiecare rezident se află într-un singur grup, inclusiv cei fără informații (INS: populația rezidentă total)."
       },
       "sensitivity": "identity"
     },
@@ -324,7 +324,7 @@
       },
       "description": {
         "en": "Residents whose declared mother tongue is not one of the languages the table lists (INS: altă limbă maternă).",
-        "ro": "Rezidenți a căror limbă maternă declarată nu este printre limbile listate în tabel (INS: altă limbă maternă)."
+        "ro": "Rezidenți care au declarat o limbă maternă care nu apare separat în tabel (INS: altă limbă maternă)."
       },
       "sensitivity": "identity",
       "partOf": "mother_tongue_total"
@@ -379,16 +379,16 @@
       "ro": "INS, Recensământul populației și locuințelor din anul 2021 (RPL2021), date definitive: tabelul 2.03, „Populația rezidentă după limba maternă” (foaia 2.3.2, pe județe și municipii, orașe, comune; foaia 2.3.1 are doar regiunile și județele)."
     },
     {
-      "en": "Sensitive data (ADR-0048): counts of what residents declared, shown in neutral colours with no better or worse side and no ranking. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts and published as shares of the table total in ro-census-2021-identity-shares.",
-      "ro": "Date sensibile (ADR-0048): numărări ale celor declarate de rezidenți, afișate în culori neutre, fără o parte mai bună sau mai rea și fără clasament. Fiecare grup listat de INS este păstrat, inclusiv „altă” categorie și „informație nedisponibilă”; ponderile sunt calculate în browser din aceste numărări și publicate ca ponderi în totalul tabelului în ro-census-2021-identity-shares."
+      "en": "Sensitive data: counts of what residents declared, shown in neutral colours with no ranking: neither more nor less is better. Every group INS lists is kept, including \"other\" and \"information not available\"; the shares are computed in the browser from these counts and published as shares of the table total in ro-census-2021-identity-shares.",
+      "ro": "Date sensibile: numerele arată ce au declarat rezidenții. Sunt afișate în culori neutre și fără clasament: nici mai mult, nici mai puțin nu înseamnă mai bine. Fiecare grup din tabelul INS este păstrat, inclusiv categoria „altă” și „informație nedisponibilă”. Ponderile sunt calculate în browser din aceste numere și publicate, ca ponderi în totalul tabelului, în ro-census-2021-identity-shares."
     },
     {
       "en": "The census records what a person declared on 1 December 2021; \"information not available\" are residents with no recorded answer, not a group of their own.",
-      "ro": "Recensământul consemnează ce a declarat o persoană la 1 decembrie 2021; „informație nedisponibilă” sunt rezidenții fără un răspuns înregistrat, nu un grup aparte."
+      "ro": "Recensământul consemnează ce a declarat fiecare persoană la 1 decembrie 2021. „Informație nedisponibilă” înseamnă rezidenți fără un răspuns înregistrat, nu un grup aparte."
     },
     {
       "en": "In table 2.03 one cell (Țăndărei, Czech) reads \"**\" instead of \"*\"; it is read as confidential like the others.",
-      "ro": "În tabelul 2.03 o celulă (Țăndărei, cehă) are „**” în loc de „*”; este citită ca fiind confidențială, ca celelalte."
+      "ro": "În tabelul 2.03, o celulă (Țăndărei, limba cehă) are „**” în loc de „*”; este citită ca fiind confidențială, ca celelalte."
     }
   ]
 }

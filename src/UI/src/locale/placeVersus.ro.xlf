@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Side by side</source>
-        <target>Comparație alăturată</target>
+        <target>Față în față</target>
       </segment>
     </unit>
     <unit id="placeVersus.fingerprint.heading">
@@ -25,9 +25,8 @@
         <note category="description">Heading of two places&apos; fingerprints drawn on the same lanes</note>
       </notes>
       <segment>
-        <source> Fingerprints
-</source>
-        <target> Amprente </target>
+        <source> Profiles by category </source>
+        <target> Profiluri pe categorii </target>
       </segment>
     </unit>
     <unit id="placeVersus.fingerprint.dotHint">
@@ -36,7 +35,7 @@
       </notes>
       <segment>
         <source> Click to open this value </source>
-        <target> Faceți clic pentru a deschide această valoare </target>
+        <target> Apăsați pentru a deschide această valoare </target>
       </segment>
     </unit>
     <unit id="placeVersus.fingerprint.intro">
@@ -44,17 +43,17 @@
         <note category="description">What the two fingerprints show</note>
       </notes>
       <segment>
-        <source> Every ranked value of each place, one mark each, by category: further right is better, or higher for totals and where neither side is better. The shaded ends are the top and bottom tenth. Point at a mark to see both places&apos; values, click it to open it. </source>
-        <target> Fiecare valoare clasificată a fiecărui loc, câte un semn, pe categorii: mai la dreapta înseamnă mai bine sau mai mult la totaluri și acolo unde nicio parte nu este mai bună. Capetele umbrite sunt zecimea de sus și cea de jos. Indicați un semn pentru a vedea valorile ambelor locuri, faceți clic pe el pentru a o deschide. </target>
+        <source> Every value of the two places that is compared with other places, one mark each, by category. Further right is better, or simply higher for totals and where neither more nor less is better. The shaded ends are the top and bottom 10% of <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Point at a mark to see both places' values, click it to open it. </source>
+        <target> Toate valorile care se compară cu ale celorlalte <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>, pe categorii, câte un semn pentru fiecare. Mai la dreapta înseamnă mai bine; la totaluri și acolo unde nu există „mai bine”, înseamnă doar mai mult. Zonele umbrite de la capete sunt primele și ultimele 10 % dintre <ph id="0" equiv="PLACES" disp="{{ places() // i18n(ph=&quot;places&quot;) }}"/>. Treceți cu cursorul peste un semn pentru a vedea ambele valori și apăsați pe el pentru a deschide valoarea. </target>
       </segment>
     </unit>
     <unit id="placeVersus.fingerprint.rowLabel">
       <notes>
-        <note category="description">Accessible text of one category&apos;s row of two places&apos; fingerprints; NAME is the category, then for each place how many values sit in the top and bottom tenth</note>
+        <note category="description">Accessible text of one category&apos;s row of two places&apos; fingerprints; NAME is the category, then for each place how many values sit in the top and bottom 10%</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="placeA" disp="a"/> <ph id="2" equiv="topA" disp="at"/> in the top tenth and <ph id="3" equiv="bottomA" disp="ab"/> in the bottom tenth; <ph id="4" equiv="placeB" disp="b"/> <ph id="5" equiv="topB" disp="bt"/> in the top tenth and <ph id="6" equiv="bottomB" disp="bb"/> in the bottom tenth</source>
-        <target><ph id="0" equiv="name"/>: <ph id="1" equiv="placeA"/> – <ph id="2" equiv="topA"/> în zecimea de sus și <ph id="3" equiv="bottomA"/> în zecimea de jos; <ph id="4" equiv="placeB"/> – <ph id="5" equiv="topB"/> în zecimea de sus și <ph id="6" equiv="bottomB"/> în zecimea de jos</target>
+        <source><ph id="0" equiv="name" disp="name"/>: <ph id="1" equiv="placeA" disp="a"/> <ph id="2" equiv="topA" disp="at"/> in the top 10% and <ph id="3" equiv="bottomA" disp="ab"/> in the bottom 10%; <ph id="4" equiv="placeB" disp="b"/> <ph id="5" equiv="topB" disp="bt"/> in the top 10% and <ph id="6" equiv="bottomB" disp="bb"/> in the bottom 10%</source>
+        <target><ph id="0" equiv="name"/>. <ph id="1" equiv="placeA"/>, valori în primele 10 %: <ph id="2" equiv="topA"/>, în ultimele 10 %: <ph id="3" equiv="bottomA"/>. <ph id="4" equiv="placeB"/>, valori în primele 10 %: <ph id="5" equiv="topB"/>, în ultimele 10 %: <ph id="6" equiv="bottomB"/></target>
       </segment>
     </unit>
     <unit id="placeVersus.link.text">
@@ -73,7 +72,7 @@
       </notes>
       <segment>
         <source>Compare with <ph id="0" equiv="name" disp="name"/> side by side</source>
-        <target>Comparați alăturat cu <ph id="0" equiv="name"/></target>
+        <target>Comparați cu <ph id="0" equiv="name"/>, față în față</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.heading">
@@ -83,7 +82,7 @@
       </notes>
       <segment>
         <source> Side by side </source>
-        <target> Comparație alăturată </target>
+        <target> Față în față </target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.intro">
@@ -92,7 +91,7 @@
       </notes>
       <segment>
         <source> Two places of the same level, each with the same key values as published, with their periods. Where both have a value for the same period, the words say which is higher and, where a better side is cited, which ranks better. No difference is worked out. </source>
-        <target> Două locuri de același nivel, fiecare cu aceleași valori-cheie așa cum au fost publicate, cu perioadele lor. Acolo unde ambele au o valoare pentru aceeași perioadă, textul spune care este mai mare și, acolo unde este citată o parte mai bună, care se clasează mai bine. Nu se calculează nicio diferență. </target>
+        <target> Două localități sau două județe, cu aceleași valori-cheie, așa cum au fost publicate, și cu perioadele lor. Când ambele au o valoare pentru aceeași perioadă, textul spune care este mai mare. Dacă există o referință citată pentru ce înseamnă „mai bine”, spune și care stă mai bine în clasament. Diferența dintre valori nu este calculată. </target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.swap">
@@ -120,7 +119,7 @@
       </notes>
       <segment>
         <source> Pick another place </source>
-        <target> Alegeți alt loc </target>
+        <target> Schimbați comparația </target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.loading">
@@ -129,7 +128,7 @@
       </notes>
       <segment>
         <source>Loading the other place’s values…</source>
-        <target>Se încarcă valorile celuilalt loc…</target>
+        <target>Se încarcă valorile pentru comparație…</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.error">
@@ -138,7 +137,7 @@
       </notes>
       <segment>
         <source>The other place’s values could not be loaded.</source>
-        <target>Valorile celuilalt loc nu au putut fi încărcate.</target>
+        <target>Valorile pentru comparație nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.values">
@@ -166,7 +165,7 @@
       </notes>
       <segment>
         <source>Close side by side</source>
-        <target>Închideți comparația alăturată</target>
+        <target>Închideți comparația față în față</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.unknown">
@@ -174,8 +173,8 @@
         <note category="description">The address names no known place to show beside this one; ID is what it names</note>
       </notes>
       <segment>
-        <source>“<ph id="0" equiv="id" disp="id"/>” is not a place in the published geography. Pick a place of the same level to show beside this one.</source>
-        <target>„<ph id="0" equiv="id"/>” nu este un loc din geografia publicată. Alegeți un loc de același nivel pentru a-l afișa alături.</target>
+        <source>“<ph id="0" equiv="id" disp="id"/>” is not one of the published places. Pick a place of the same level to show beside this one.</source>
+        <target>„<ph id="0" equiv="id"/>” nu se află printre localitățile și județele publicate. Alegeți mai jos o altă comparație, la același nivel.</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.self">
@@ -184,7 +183,7 @@
       </notes>
       <segment>
         <source>That is this place itself. Pick another place of the same level to show beside it.</source>
-        <target>Acesta este chiar locul paginii. Alegeți alt loc de același nivel pentru a-l afișa alături.</target>
+        <target>Este chiar pagina deschisă acum. Alegeți mai jos o altă comparație, la același nivel.</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.level">
@@ -193,7 +192,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="name"/> is a <ph id="1" equiv="other" disp="otherLevel"/>, not a <ph id="2" equiv="level" disp="level"/>: only places of the same level are shown side by side. Pick one below.</source>
-        <target><ph id="0" equiv="name"/> este <ph id="1" equiv="other"/>, nu <ph id="2" equiv="level"/>: alăturat se afișează doar locuri de același nivel. Alegeți unul mai jos.</target>
+        <target><ph id="0" equiv="name"/> este <ph id="1" equiv="other"/>, nu <ph id="2" equiv="level"/>. Se compară doar la același nivel; alegeți mai jos.</target>
       </segment>
     </unit>
     <unit id="placeVersus.picker.label">
@@ -202,7 +201,7 @@
       </notes>
       <segment>
         <source>Compare with another place of this level</source>
-        <target>Comparați cu alt loc de același nivel</target>
+        <target>Căutați cu ce să comparați, la același nivel</target>
       </segment>
     </unit>
     <unit id="placeVersus.picker.placeholder">
@@ -221,7 +220,7 @@
       </notes>
       <segment>
         <source>No place of this level matches.</source>
-        <target>Niciun loc de acest nivel nu corespunde.</target>
+        <target>Niciun nume de la acest nivel nu se potrivește.</target>
       </segment>
     </unit>
     <unit id="placeVersus.picker.some">
@@ -267,7 +266,7 @@
       </notes>
       <segment>
         <source>Shown as published, not ranked or compared.</source>
-        <target>Afișate așa cum au fost publicate, fără clasare sau comparație.</target>
+        <target>Afișate așa cum au fost publicate, fără clasament sau comparație.</target>
       </segment>
     </unit>
     <unit id="placeVersus.finding.gap">
@@ -275,8 +274,8 @@
         <note category="description">Under two places&apos; values when one is a coverage gap, so they are not compared</note>
       </notes>
       <segment>
-        <source>One value is a coverage gap, so they are not compared.</source>
-        <target>Una dintre valori este o lipsă de acoperire, așa că nu sunt comparate.</target>
+        <source>The source has no data for one of the values, so they are not compared.</source>
+        <target>Pentru una dintre valori datele lipsesc la sursă, așa că nu sunt comparate.</target>
       </segment>
     </unit>
     <unit id="placeVersus.finding.periods">
@@ -312,7 +311,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="high"/> is higher and ranks better.</source>
-        <target><ph id="0" equiv="name"/> are valoarea mai mare și se clasează mai bine.</target>
+        <target><ph id="0" equiv="name"/> are valoarea mai mare și stă mai bine în clasament.</target>
       </segment>
     </unit>
     <unit id="placeVersus.finding.higherSameRank">
@@ -330,7 +329,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="high" disp="high"/> is higher; <ph id="1" equiv="better" disp="good"/> ranks better.</source>
-        <target><ph id="0" equiv="high"/> are valoarea mai mare; <ph id="1" equiv="better"/> se clasează mai bine.</target>
+        <target><ph id="0" equiv="high"/> are valoarea mai mare; <ph id="1" equiv="better"/> stă mai bine în clasament.</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.comparePage">
@@ -340,7 +339,7 @@
       </notes>
       <segment>
         <source>Add a third place</source>
-        <target>Adăugați un al treilea loc</target>
+        <target>Comparați trei deodată</target>
       </segment>
     </unit>
   </file>

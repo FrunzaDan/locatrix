@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
@@ -29,18 +30,34 @@ export interface OverviewTenths {
 @Component({
   selector: 'lx-place-stat-strip',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink],
+  imports: [IconComponent, MatTooltip, RouterLink],
   templateUrl: './place-stat-strip.component.html',
   styleUrl: './place-stat-strip.component.scss',
 })
 export class PlaceStatStripComponent {
   readonly coverage = input.required<OverviewCoverage>();
   readonly tenths = input.required<OverviewTenths>();
+  /** The places of the level in the plural, e.g. "counties". */
+  readonly places = input.required<string>();
 
   protected readonly standOutTab = STAND_OUT_TAB;
   protected readonly dataTab = DATA_TAB;
   protected readonly formatCount = (n: number): string => formatNumber(n);
 
-  protected readonly topText = $localize`:Caption under a big number on a place's overview, how many of its values are among the top tenth of places of its level@@placeOverview.stats.topTenth:in the top tenth`;
-  protected readonly bottomText = $localize`:Caption under a big number on a place's overview, how many of its values are among the bottom tenth of places of its level@@placeOverview.stats.bottomTenth:in the bottom tenth`;
+  protected readonly topText = computed(() => {
+    const places = this.places();
+    return $localize`:Caption under a big number on a place's overview, how many of its values are among the top 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.topTenth:values in the top 10% of ${places}:places:`;
+  });
+  protected readonly bottomText = computed(() => {
+    const places = this.places();
+    return $localize`:Caption under a big number on a place's overview, how many of its values are among the bottom 10% of places of its level; PLACES e.g. counties@@placeOverview.stats.bottomTenth:values in the bottom 10% of ${places}:places:`;
+  });
+  protected readonly topHint = computed(() => {
+    const places = this.places();
+    return $localize`:Tooltip of how many of a place's values are in the top 10%; PLACES e.g. counties@@placeOverview.stats.topHint:Values better than in at least 90% of ${places}:places: (or higher, when there is no better side, such as population). Values that many places share are not counted. Click to see what stands out.`;
+  });
+  protected readonly bottomHint = computed(() => {
+    const places = this.places();
+    return $localize`:Tooltip of how many of a place's values are in the bottom 10%; PLACES e.g. counties@@placeOverview.stats.bottomHint:Values where at most 10% of ${places}:places: do worse (or have less, when there is no better side, such as population). Values that many places share are not counted. Click to see what stands out.`;
+  });
 }

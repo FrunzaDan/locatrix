@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Passenger cars over 20 and over 12 years old, and diesel passenger cars, as a share of all passenger cars on 31 December, for every county and the country. Computed by Clar from DRPCIV's yearly summary tables (2012–2023).",
-    "ro": "Autoturismele mai vechi de 20 și de 12 ani și autoturismele diesel, ca pondere în totalul autoturismelor la 31 decembrie, pentru fiecare județ și pentru țară. Calculat de Clar din tabelele anuale centralizatoare ale DRPCIV (2012–2023)."
+    "ro": "Cât la sută dintre autoturisme au peste 20 de ani, peste 12 ani sau motor diesel, la 31 decembrie, pentru fiecare județ și pentru țară. Calculat de Clar din tabelele centralizatoare anuale ale DRPCIV (2012–2023)."
   },
   "category": "transport",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Passenger cars over 20 years old as a percentage of all passenger cars on 31 December (DRPCIV's summary table).",
-        "ro": "Autoturismele mai vechi de 20 de ani, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV)."
+        "ro": "Cât la sută dintre autoturisme au peste 20 de ani, la 31 decembrie (tabelul centralizator DRPCIV)."
       },
       "unit": "%",
       "decimals": 1,
@@ -53,7 +53,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
-        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+        "ro": "Ambele numere provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
       }
     },
     {
@@ -64,7 +64,7 @@
       },
       "description": {
         "en": "Passenger cars over 12 years old as a percentage of all passenger cars on 31 December (DRPCIV's summary table, from 2013).",
-        "ro": "Autoturismele mai vechi de 12 ani, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV, din 2013)."
+        "ro": "Cât la sută dintre autoturisme au peste 12 ani, la 31 decembrie (tabelul centralizator DRPCIV, din 2013)."
       },
       "unit": "%",
       "decimals": 1,
@@ -85,7 +85,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
-        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+        "ro": "Ambele numere provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
       }
     },
     {
@@ -96,7 +96,7 @@
       },
       "description": {
         "en": "Diesel passenger cars as a percentage of all passenger cars on 31 December (DRPCIV's summary table).",
-        "ro": "Autoturismele diesel, ca procent din toate autoturismele la 31 decembrie (tabelul centralizator DRPCIV)."
+        "ro": "Cât la sută dintre autoturisme au motor diesel, la 31 decembrie (tabelul centralizator DRPCIV)."
       },
       "unit": "%",
       "decimals": 1,
@@ -116,7 +116,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Both counts are from the same year's DRPCIV summary table (31 December).",
-        "ro": "Ambele numărători provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
+        "ro": "Ambele numere provin din tabelul centralizator DRPCIV al aceluiași an (31 decembrie)."
       }
     }
   ],

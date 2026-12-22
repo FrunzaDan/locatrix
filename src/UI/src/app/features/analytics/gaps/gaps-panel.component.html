@@ -217,8 +217,8 @@
     class="unit-line lx-muted"
     i18n="Above the table of the Gaps tab; the unit of the means@@gaps.panel.unitLine"
   >
-    Means and differences in {{ unitText() }}; Gini, the coefficient of variation and the ratio have
-    no unit.
+    Means and differences are in {{ unitText() }}; Gini, the coefficient of variation and the ratio
+    have no unit.
   </p>
   <div class="table-scroll" lxScrollHint>
     <table class="lx-table gaps-table">
@@ -373,19 +373,19 @@
               Under the heading of the Lorenz curve weighted by
               population@@gaps.panel.lorenzKeyWeighted"
           >
-            The population, by its place's value from the smallest to the largest, across; the share
-            of the total (value × population) it holds, up. The further the curve bends below the
-            diagonal, the larger Gini by population ({{ ratioText(lorenzGini(), 3) }}).
+            Shows how unevenly the total (value × population) is spread over the people. Across: the
+            population, by its place's value from the smallest to the largest. Up: the share of the
+            total it holds. The further the curve bends below the diagonal, the larger Gini by
+            population ({{ ratioText(lorenzGini(), 3) }}).
           </p>
         } @else {
           <p
             class="lx-muted key"
             i18n="Under the heading of the Lorenz curve@@gaps.panel.lorenzKey"
           >
-            Places from the smallest value to the largest, across; the share of the total they hold,
-            up. The further the curve bends below the diagonal, the larger Gini ({{
-              ratioText(lorenzGini(), 3)
-            }}).
+            Shows how unevenly the total is spread over the places. Across: the places, from the
+            smallest value to the largest. Up: the share of the total they hold. The further the
+            curve bends below the diagonal, the larger Gini ({{ ratioText(lorenzGini(), 3) }}).
           </p>
         }
         <lx-lorenz-chart #lorenzChart [points]="points" [weighted]="weighted()" />

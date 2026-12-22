@@ -22,7 +22,9 @@ ADR-0084. Beside every value a small `lx-value-details` button (`shared/value-de
 3. Which ones (`whichOnes`): own records → `lx-items-list`; else `listing.related` → the other source's list, headed as
    that source's with both counts and periods; else `listing` → "Only the total for each place is published here" +
    table link; nothing for non-counts.
-4. Sources: sources, licences, `table` link, first 5 `sourceUrls`, retrieved / updated, version, dataset page, Over
+4. Connected data (`lx-connected-data`, [knowledge](knowledge.md)): what the value is made from, its other sources, what
+   it goes with, each with this place's own figure and period.
+5. Sources: sources, licences, `table` link, first 5 `sourceUrls`, retrieved / updated, version, dataset page, Over
    time (Analytics), CSV.
 
 ## Where

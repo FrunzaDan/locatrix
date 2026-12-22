@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Length of the railway lines in use: all lines, electrified lines, lines by number of tracks and by gauge, per county, development region and for the country, from 1990. INS, statistical survey on railway infrastructure.",
-    "ro": "Lungimea liniilor de cale ferată în exploatare: toate liniile, liniile electrificate, liniile după numărul de căi și după ecartament, pe județe, regiuni de dezvoltare și pe țară, din 1990. INS, cercetarea statistică privind infrastructura feroviară."
+    "ro": "Câți km de cale ferată sunt în exploatare: în total, electrificați, după numărul de căi și după ecartament, pe județe, pe regiuni de dezvoltare și pe țară, din 1990. INS, cercetarea statistică privind infrastructura feroviară."
   },
   "category": "transport",
   "tags": [
@@ -22,7 +22,7 @@
       "geoId": "RO32",
       "note": {
         "en": "Until 1993 INS gives Bucharest and Ilfov county together (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); those years are published for the București-Ilfov development region only, and the two counties have values from 1994.",
-        "ro": "Până în 1993 INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); acei ani sunt publicați doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
+        "ro": "Până în 1993, INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov). Valorile acelor ani sunt publicate doar pentru regiunea de dezvoltare București-Ilfov, iar cele două județe au valori din 1994."
       }
     }
   ],
@@ -32,7 +32,7 @@
       "code": "source_changed",
       "label": {
         "en": "break in series: from 2022 the railway manager reports lengths from the EU register of railway infrastructure (RINF)",
-        "ro": "serie întreruptă: din 2022 administratorul infrastructurii feroviare dă lungimile din registrul european al infrastructurii feroviare (RINF)"
+        "ro": "metoda s-a schimbat: din 2022 administratorul infrastructurii feroviare dă lungimile din registrul european al infrastructurii feroviare (RINF)"
       }
     }
   ],
@@ -161,7 +161,7 @@
       },
       "description": {
         "en": "Length of the broad-gauge lines in use, in the years INS gives them.",
-        "ro": "Lungimea liniilor cu ecartament larg în exploatare, în anii pentru care le dă INS."
+        "ro": "Lungimea liniilor cu ecartament larg în exploatare, în anii pentru care INS dă cifre."
       },
       "unit": {
         "en": "km",
@@ -173,12 +173,12 @@
   ],
   "notes": [
     {
-      "en": "From 2022 the lengths follow the EU register of railway infrastructure (INS note): counties change a lot from 2021 to 2022 (Constanța 776 to 348 km) while the national total changes by 1.4 %. Compare counties only within the years before or from 2022.",
-      "ro": "Din 2022 lungimile urmează registrul european al infrastructurii feroviare (nota INS): județele se schimbă mult din 2021 în 2022 (Constanța de la 776 la 348 km), iar totalul național cu 1,4 %. Comparați județele doar în anii dinainte sau de după 2022."
+      "en": "From 2022 the lengths follow the EU register of railway infrastructure (INS note): counties change a lot from 2021 to 2022 (Constanța 776 to 348 km) while the national total changes by 1.4 %. Compare counties either only before 2022 or only from 2022 on.",
+      "ro": "Din 2022, lungimile sunt cele din registrul european al infrastructurii feroviare (nota INS). Valorile județelor se schimbă mult din 2021 în 2022 (Constanța, de la 776 la 348 km), iar totalul pe țară se schimbă cu 1,4 %. Comparați județele fie numai în anii dinainte de 2022, fie numai începând cu 2022."
     },
     {
       "en": "Several counties also change a lot from 2004 to 2005 (Constanța 399 to 735 km, Prahova 347 to 163 km) while the national total changes by 1 %; INS gives no reason.",
-      "ro": "Mai multe județe se schimbă mult și din 2004 în 2005 (Constanța de la 399 la 735 km, Prahova de la 347 la 163 km), iar totalul național cu 1 %; INS nu dă un motiv."
+      "ro": "Valorile mai multor județe se schimbă mult și din 2004 în 2005 (Constanța, de la 399 la 735 km; Prahova, de la 347 la 163 km), iar totalul pe țară se schimbă cu 1 %. INS nu explică de ce."
     }
   ],
   "checks": {

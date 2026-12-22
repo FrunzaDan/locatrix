@@ -182,7 +182,7 @@
       </notes>
       <segment>
         <source>No name published</source>
-        <target>Niciun nume publicat</target>
+        <target>Nume nepublicat</target>
       </segment>
     </unit>
     <unit id="items.dialog.weight">
@@ -192,7 +192,7 @@
       </notes>
       <segment>
         <source>counts <ph id="0" equiv="INTERPOLATION" disp="{{ it.weight }}"/></source>
-        <target>contează <ph id="0" equiv="INTERPOLATION"/></target>
+        <target>adaugă <ph id="0" equiv="INTERPOLATION"/> la total</target>
       </segment>
     </unit>
     <unit id="items.dialog.ref">

@@ -4,11 +4,11 @@
   "id": "ro-onrc-closures-per-1000",
   "title": {
     "en": "Firms removed from the trade register per 1,000 inhabitants (ONRC snapshots)",
-    "ro": "Firme radiate din registrul comerțului la 1.000 de locuitori (instantanee ONRC)"
+    "ro": "Firme radiate din registrul comerțului la 1.000 de locuitori (comparație anuală, ONRC)"
   },
   "description": {
     "en": "Firms removed from the trade register in the year, found by comparing ONRC's yearly snapshots and counted at their last seat, divided by the population by domicile, per 1,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar from ONRC's open data and INS's population. Firms are counted at their seat (not where they work): Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.",
-    "ro": "Firmele radiate din registrul comerțului în an, aflate prin compararea instantaneelor anuale ONRC și numărate la ultimul sediu, împărțite la populația după domiciliu, la 1.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din datele deschise ale ONRC și populația INS. Firmele sunt numărate la sediul lor (nu acolo unde lucrează): Bucureștiul, Ilfovul și reședințele de județ au sediile unor firme active în altă parte."
+    "ro": "Câte firme au fost radiate din registrul comerțului în cursul anului, la 1.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Clar află radierile comparând datele deschise ale ONRC de la un an la altul, numără firmele la ultimul lor sediu și împarte la populația INS. Firmele sunt numărate acolo unde au sediul, nu unde lucrează: Bucureștiul, Ilfovul și reședințele de județ găzduiesc și sediile unor firme active în altă parte."
   },
   "category": "economy",
   "tags": [
@@ -23,7 +23,7 @@
   "temporalResolution": "annual",
   "updateFrequency": {
     "en": "Yearly, once ONRC publishes a package of the next January, and with each population update",
-    "ro": "Anual, după ce ONRC publică un pachet din ianuarie următor, și la fiecare actualizare a populației"
+    "ro": "Anual, după ce ONRC publică datele din luna ianuarie a anului următor, și la fiecare actualizare a populației"
   },
   "ratios": [
     {
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Firms removed from the trade register in the year per 1,000 inhabitants by domicile, at the seat the firm had when removed. Removal from the register is not the closure of an active business; firms are counted at their seat, not where they work.",
-        "ro": "Firmele radiate din registrul comerțului în an la 1.000 de locuitori după domiciliu, la sediul pe care firma îl avea la radiere. Radierea din registru nu este închiderea unei afaceri active; firmele sunt numărate la sediu, nu acolo unde lucrează."
+        "ro": "Câte firme au fost radiate din registrul comerțului în cursul anului, la 1.000 de locuitori după domiciliu. Firmele sunt numărate la sediul pe care îl aveau la radiere, nu unde lucrează. Radierea din registru nu înseamnă că s-a închis o afacere activă."
       },
       "unit": {
         "en": "per 1,000 inhabitants",
@@ -57,8 +57,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Firms removed in year Y are divided by the population by domicile on 1 January of Y.",
-        "ro": "Firmele radiate în anul A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A."
+        "en": "Firms removed in a year are divided by the population by domicile on 1 January of that year.",
+        "ro": "Firmele radiate într-un an sunt împărțite la populația după domiciliu de la 1 ianuarie a aceluiași an."
       }
     }
   ],

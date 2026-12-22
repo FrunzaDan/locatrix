@@ -277,6 +277,12 @@
           </table>
         </div>
       </section>
+      <!-- Loads when the tab is first shown; the anchor waits for it, so a link to it finds its place. -->
+      <div class="connected" [id]="connectedAnchor()">
+        @defer (when active() === indicatorsTab) {
+          <lx-dataset-connected [dataset]="d" [asked]="askedIndicator()" />
+        }
+      </div>
     </div>
     <div class="tab-panel" [hidden]="active() !== sourcesTab" data-tab-panel="sources">
       <section class="lx-card" id="dataset-sources">
@@ -417,7 +423,7 @@
             <dt
               i18n="Dataset metadata: how many places have values@@datasets.datasetDetail.entities"
             >
-              Entities
+              Places with a value
             </dt>
             <dd class="lx-num">{{ number(d.entityCount) }}</dd>
           </div>
@@ -427,7 +433,7 @@
                 Dataset metadata: how many values the dataset
                 has@@datasets.datasetDetail.observations"
             >
-              Observations
+              Values
             </dt>
             <dd class="lx-num">{{ number(d.observationCount) }}</dd>
           </div>

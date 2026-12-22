@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Registered passenger cars per 1,000 residents and per 1,000 inhabitants by domicile, and electric and hybrid cars as a share of all passenger cars, for every county and the country. Computed by Clar from DRPCIV's registered fleet, Eurostat's resident population and INS's population by domicile.",
-    "ro": "Autoturismele înmatriculate la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu și ponderea autoturismelor electrice și hibride în totalul autoturismelor, pentru fiecare județ și pentru țară. Calculat de Clar din parcul înmatriculat DRPCIV, populația rezidentă Eurostat și populația după domiciliu INS."
+    "ro": "Câte autoturisme înmatriculate sunt la 1.000 de rezidenți și la 1.000 de locuitori după domiciliu și cât la sută dintre ele sunt electrice sau hibride, pentru fiecare județ și pentru țară. Calculat de Clar din parcul înmatriculat DRPCIV, din populația rezidentă Eurostat și din populația după domiciliu INS."
   },
   "category": "transport",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Passenger cars registered on 31 December per 1,000 residents on 1 January of the same year. Cars are counted in their county of registration.",
-        "ro": "Autoturismele înmatriculate la 31 decembrie la 1.000 de rezidenți de la 1 ianuarie al aceluiași an. Autoturismele sunt numărate în județul de înmatriculare."
+        "ro": "Câte autoturisme înmatriculate la 31 decembrie sunt la 1.000 de rezidenți de la 1 ianuarie al aceluiași an. Fiecare autoturism este numărat în județul în care este înmatriculat."
       },
       "unit": {
         "en": "per 1,000 residents",
@@ -55,8 +55,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Cars registered on 31 December of year Y are divided by the resident population on 1 January of Y (Eurostat), the latest population published for every year of the series.",
-        "ro": "Autoturismele înmatriculate la 31 decembrie al anului A sunt împărțite la populația rezidentă de la 1 ianuarie a anului A (Eurostat), cea mai recentă populație publicată pentru fiecare an al seriei."
+        "en": "Cars registered on 31 December of a year are divided by the resident population on 1 January of that year (Eurostat), the latest population published for every year of the series.",
+        "ro": "Autoturismele înmatriculate la 31 decembrie se împart la populația rezidentă de la 1 ianuarie a aceluiași an (Eurostat), cea mai recentă populație publicată pentru fiecare an al seriei."
       }
     },
     {
@@ -67,7 +67,7 @@
       },
       "description": {
         "en": "Passenger cars registered on 31 December per 1,000 inhabitants by domicile (INS, legal address) on the next 1 January. The population by domicile includes many people living abroad, so this value is lower than the one per 1,000 residents.",
-        "ro": "Autoturismele înmatriculate la 31 decembrie la 1.000 de locuitori după domiciliu (INS, adresa legală) de la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, deci această valoare este mai mică decât cea la 1.000 de rezidenți."
+        "ro": "Câte autoturisme înmatriculate la 31 decembrie sunt la 1.000 de locuitori cu domiciliul în județ (INS, adresa din acte) la 1 ianuarie următor. Populația după domiciliu include multe persoane care locuiesc în străinătate, așa că această valoare este mai mică decât cea la 1.000 de rezidenți."
       },
       "unit": {
         "en": "per 1,000 inhabitants (domicile)",
@@ -89,8 +89,8 @@
       "scale": 1000,
       "period": "next-year",
       "periodRule": {
-        "en": "Per 1,000 inhabitants by domicile: cars registered on 31 December of year Y are divided by the population by domicile on 1 January of Y+1 (INS), the next day.",
-        "ro": "La 1.000 de locuitori după domiciliu: autoturismele înmatriculate la 31 decembrie al anului A sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A+1 (INS), ziua următoare."
+        "en": "Per 1,000 inhabitants by domicile: cars registered on 31 December are divided by the population by domicile on the next day, 1 January of the following year (INS).",
+        "ro": "La 1.000 de locuitori după domiciliu: autoturismele înmatriculate la 31 decembrie se împart la populația după domiciliu de a doua zi, 1 ianuarie a anului următor (INS)."
       }
     },
     {
@@ -101,7 +101,7 @@
       },
       "description": {
         "en": "Electric passenger cars as a percentage of all registered passenger cars on 31 December. Higher is better: Regulation (EU) 2023/851 sets a 100 % CO2 reduction target (0 g CO2/km) for new passenger cars from 2035.",
-        "ro": "Autoturismele electrice, ca procent din toate autoturismele înmatriculate la 31 decembrie. Mai mare este mai bine: Regulamentul (UE) 2023/851 stabilește o țintă de reducere a CO2 de 100 % (0 g CO2/km) pentru autoturismele noi din 2035."
+        "ro": "Cât la sută dintre autoturismele înmatriculate la 31 decembrie sunt electrice. O valoare mai mare este mai bună: Regulamentul (UE) 2023/851 stabilește ținta ca, din 2035, autoturismele noi să emită cu 100 % mai puțin CO2 (0 g CO2/km)."
       },
       "unit": "%",
       "decimals": 2,
@@ -121,8 +121,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both counts are DRPCIV's for 31 December of the same year. Direction higher-is-better (ADR-0015): Regulation (EU) 2023/851 amending Regulation (EU) 2019/631 on CO2 emission standards for new cars and vans sets a 100 % reduction target for new passenger cars from 2035 (https://eur-lex.europa.eu/eli/reg/2023/851/oj; European Commission summary: https://climate.ec.europa.eu/eu-action/transport/road-transport-reducing-co2-emissions-vehicles/co2-emission-performance-standards-cars-and-vans_en).",
-        "ro": "Ambele numărători sunt ale DRPCIV pentru 31 decembrie al aceluiași an. Sens de evaluare: mai mare este mai bine (ADR-0015): Regulamentul (UE) 2023/851 de modificare a Regulamentului (UE) 2019/631 privind standardele de emisii de CO2 pentru autoturismele și vehiculele utilitare ușoare noi stabilește o țintă de reducere de 100 % pentru autoturismele noi din 2035 (https://eur-lex.europa.eu/eli/reg/2023/851/oj; rezumatul Comisiei Europene: https://climate.ec.europa.eu/eu-action/transport/road-transport-reducing-co2-emissions-vehicles/co2-emission-performance-standards-cars-and-vans_en)."
+        "en": "Both counts are DRPCIV's for 31 December of the same year. Higher is better: Regulation (EU) 2023/851 amending Regulation (EU) 2019/631 on CO2 emission standards for new cars and vans sets a 100 % reduction target for new passenger cars from 2035 (https://eur-lex.europa.eu/eli/reg/2023/851/oj; European Commission summary: https://climate.ec.europa.eu/eu-action/transport/road-transport-reducing-co2-emissions-vehicles/co2-emission-performance-standards-cars-and-vans_en).",
+        "ro": "Ambele numere sunt ale DRPCIV, pentru 31 decembrie al aceluiași an. O valoare mai mare este mai bună: Regulamentul (UE) 2023/851 de modificare a Regulamentului (UE) 2019/631 privind standardele de emisii de CO2 pentru autoturismele și vehiculele utilitare ușoare noi stabilește o țintă de reducere de 100 % pentru autoturismele noi din 2035 (https://eur-lex.europa.eu/eli/reg/2023/851/oj; rezumatul Comisiei Europene: https://climate.ec.europa.eu/eu-action/transport/road-transport-reducing-co2-emissions-vehicles/co2-emission-performance-standards-cars-and-vans_en)."
       }
     },
     {
@@ -133,7 +133,7 @@
       },
       "description": {
         "en": "Hybrid passenger cars (DRPCIV's \"HIBRID\" fuel codes, plug-in or not) as a percentage of all registered passenger cars on 31 December.",
-        "ro": "Autoturismele hibride (codurile de combustibil „HIBRID” ale DRPCIV, reîncărcabile de la priză sau nu), ca procent din toate autoturismele înmatriculate la 31 decembrie."
+        "ro": "Cât la sută dintre autoturismele înmatriculate la 31 decembrie sunt hibride (codurile de combustibil „HIBRID” ale DRPCIV, cu sau fără încărcare de la priză)."
       },
       "unit": "%",
       "decimals": 2,
@@ -152,8 +152,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both counts are DRPCIV's for 31 December of the same year. No direction: hybrids still burn fuel, and DRPCIV's hybrid codes mix plug-in and non-plug-in cars.",
-        "ro": "Ambele numărători sunt ale DRPCIV pentru 31 decembrie al aceluiași an. Fără sens de evaluare: hibridele ard totuși combustibil, iar codurile de hibrid ale DRPCIV amestecă autoturismele reîncărcabile de la priză cu cele nereîncărcabile."
+        "en": "Both counts are DRPCIV's for 31 December of the same year. Neither side is better: hybrids still burn fuel, and DRPCIV's hybrid codes mix plug-in and non-plug-in cars.",
+        "ro": "Ambele numere sunt ale DRPCIV, pentru 31 decembrie al aceluiași an. Nici mai mult, nici mai puțin nu înseamnă mai bine: hibridele ard totuși combustibil, iar codurile DRPCIV nu deosebesc hibridele care se încarcă de la priză de celelalte."
       }
     }
   ],

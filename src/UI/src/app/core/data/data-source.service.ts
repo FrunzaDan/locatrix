@@ -28,6 +28,7 @@ import { RepresentationArtifact } from '../../interfaces/representation';
 import { TimetableArtifact } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeed, TransitIndexArtifact } from '../../interfaces/transit';
+import { KnowledgeArtifact } from '../../interfaces/knowledge';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { TwinsArtifact, TwinsPart } from '../../interfaces/twins';
 import { ClustersArtifact } from '../../interfaces/clusters';
@@ -206,6 +207,10 @@ export abstract class LocatrixDataSource {
   /** The named features of the country's point overlays (`search/<CC>/features.json`, ADR-0075); an error where none is published. */
   searchIndex(countryCode: string): Observable<SearchIndexArtifact> {
     return throwError(() => new Error(`${countryCode}: no search index published`));
+  }
+  /** What the country's indicators measure and how they connect (`knowledge/<CC>.json`, ADR-0100); an error where none is published. */
+  knowledge(countryCode: string): Observable<KnowledgeArtifact> {
+    return throwError(() => new Error(`${countryCode}: no knowledge published`));
   }
   /**
    * The country's dashboard and level words (`content/<CC>.json`, ADR-0063); an error where none is published, and the

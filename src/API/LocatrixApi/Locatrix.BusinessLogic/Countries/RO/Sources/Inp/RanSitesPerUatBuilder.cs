@@ -47,9 +47,9 @@ public sealed class RanSitesPerUatBuilder : IDatasetBuilder, IRomaniaSpecific
             [Sites],
             [resource.Url], file.RetrievedAt, package.MetadataModified,
             [
-                "From the Europeana EDM XML of the repertory published by the National Heritage Institute on data.gov.ro (package repertoriul-arheologic-national). How many records it holds and how many were placed is in the build report.",
+                "From the Europeana EDM XML of the repertory published by the National Heritage Institute on data.gov.ro (package repertoriul-arheologic-national). How many records it holds and how many were placed is in the update report.",
                 "Each record is one site by its RAN code. A site is counted in the municipality of the SIRUTA code of its record, whether or not the repertory gives it a position; the positions are in the layer of archaeological sites with coordinates.",
-                "Records without a SIRUTA code, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the build report.",
+                "Records without a SIRUTA code, or with a code that is no UAT's locality, are not counted anywhere, and are reported in the update report.",
                 "Each count lists its sites as the repertory names them, with the type of site, its period or culture and its locality, and the link to the site's RAN record; the repertory's descriptions, discoverers and contributors are not published.",
                 "A value of 0 means the repertory lists no site there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Clar), so they leave out the records no UAT was found for.",

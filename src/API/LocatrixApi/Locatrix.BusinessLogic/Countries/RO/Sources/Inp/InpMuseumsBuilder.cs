@@ -89,7 +89,7 @@ public sealed class InpMuseumsBuilder : IDatasetBuilder, IRomaniaSpecific
             [resource.Url], file.RetrievedAt, package.MetadataModified,
             [
                 $"data.gov.ro package {Package}, file {resource.Name} ({date}): {InpCounts.Count(museums.Count)} records, {InpCounts.Count(placed)} placed in a UAT.",
-                "A museum is placed in a UAT from the seat address in the guide: the commune named after \"com.\", else the locality before the county, matched by name within the county (Bucharest's sectors count for Bucharest). The guide has no coordinates and no SIRUTA code and Clar does not geocode; records whose address matches no UAT are not counted anywhere, and are listed in the build report.",
+                "A museum is placed in a UAT from the seat address in the guide: the commune named after \"com.\", else the locality before the county, matched by name within the county (Bucharest's sectors count for Bucharest). The guide has no coordinates and no SIRUTA code and Clar does not geocode; records whose address matches no UAT are not counted anywhere, and are listed in the update report.",
                 "A value of 0 means the guide lists no museum there, which is not proof that there is none; such values carry the flag 'unlisted' (none listed in the INP register) and are left out of map colour classes and ranks.",
                 "County and national values are sums of the UAT counts (derived by Clar), so they leave out the records no UAT was found for.",
                 "Each count lists its museums as the guide names them, with the guide's general profile, the body each reports to, its seat address and website; descriptions and contact details are not published.",

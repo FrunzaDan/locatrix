@@ -7,8 +7,8 @@
     "ro": "Monumente istorice pe Wikidata, pe localități (UAT)"
   },
   "description": {
-    "en": "Historic monuments (LMI) that Wikidata holds with coordinates, counted per municipality by Clar. A subset of the official list: not every listed monument is on Wikidata with coordinates.",
-    "ro": "Monumente istorice (LMI) pe care Wikidata le are cu coordonate, numărate pe localități de Clar. Un subset al listei oficiale: nu orice monument listat este pe Wikidata cu coordonate."
+    "en": "Historic monuments (LMI) that Wikidata holds with coordinates, counted per municipality by Clar. Only a part of the official list: not every listed monument is on Wikidata with coordinates.",
+    "ro": "Câte monumente istorice (LMI) au coordonate pe Wikidata, numărate pe localități de Clar. Este doar o parte din lista oficială: nu orice monument din listă apare pe Wikidata cu coordonate."
   },
   "category": "heritage",
   "tags": [
@@ -33,8 +33,8 @@
         "ro": "Monumente istorice pe Wikidata (cu coordonate)"
       },
       "description": {
-        "en": "Wikidata items with an LMI code and coordinates whose point lies in the municipality (UAT). A subset of the official list; counts what Wikidata records, not every monument.",
-        "ro": "Elemente Wikidata cu cod LMI și coordonate al căror punct se află în localitate (UAT). Un subset al listei oficiale; numără ce înregistrează Wikidata, nu toate monumentele."
+        "en": "Wikidata items with an LMI code and coordinates whose point lies in the municipality (UAT). Only a part of the official list: it counts what Wikidata records, not every monument.",
+        "ro": "Elementele Wikidata cu cod LMI și coordonate al căror punct se află în localitate (UAT). Este doar o parte din lista oficială: se numără ce este trecut pe Wikidata, nu toate monumentele."
       },
       "unit": {
         "en": "monuments",
@@ -49,7 +49,7 @@
   "notes": [
     {
       "en": "Wikidata is edited by volunteers; a value of 0 means none with coordinates is recorded there, not that there is none.",
-      "ro": "Wikidata este editat de voluntari; o valoare 0 înseamnă că nu este înregistrat niciun monument cu coordonate, nu că nu există."
+      "ro": "Wikidata este completată de voluntari. Valoarea 0 înseamnă că acolo nu este trecut niciun monument cu coordonate, nu că nu există niciunul."
     }
   ]
 }

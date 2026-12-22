@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Find places</source>
-        <target>Găsește locuri</target>
+        <target>Găsiți localități</target>
       </segment>
     </unit>
     <unit id="placeFinder.page.title">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Find places</source>
-        <target>Găsește locuri</target>
+        <target>Găsiți localități</target>
       </segment>
     </unit>
     <unit id="placeFinder.title.page">
@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source>Find places · Clar</source>
-        <target>Găsește locuri · Clar</target>
+        <target>Găsiți localități · Clar</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.remove">
@@ -58,11 +58,11 @@
     </unit>
     <unit id="placeFinder.condition.test">
       <notes>
-        <note category="description">Label of the test menu of a condition (above, below, in the highest tenth…)</note>
+        <note category="description">Label of the test menu of a condition (above, below, among the highest 10% of values…)</note>
       </notes>
       <segment>
         <source>Test</source>
-        <target>Test</target>
+        <target>Trebuie să fie</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.loading">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>Loading the latest values…</source>
-        <target>Se încarcă ultimele valori…</target>
+        <target>Se încarcă cele mai recente valori…</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.error">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>The values could not be loaded; no place can meet this condition.</source>
-        <target>Valorile nu au putut fi încărcate; niciun loc nu poate îndeplini această condiție.</target>
+        <target>Valorile nu au putut fi încărcate, așa că această condiție nu poate fi îndeplinită.</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.empty">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>No published value at this level; no place can meet this condition.</source>
-        <target>Nicio valoare publicată la acest nivel; niciun loc nu poate îndeplini această condiție.</target>
+        <target>La acest nivel nu este publicată nicio valoare, așa că această condiție nu poate fi îndeplinită.</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.latest">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>The value of <ph id="0" equiv="country" disp="country"/> is not published for <ph id="1" equiv="period" disp="period"/>; no place can meet this condition.</source>
-        <target>Valoarea pentru <ph id="0" equiv="country"/> nu este publicată pentru <ph id="1" equiv="period"/>; niciun loc nu poate îndeplini această condiție.</target>
+        <target>Valoarea pentru <ph id="0" equiv="country"/> nu este publicată pentru <ph id="1" equiv="period"/>, așa că această condiție nu poate fi îndeplinită.</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.countryValue">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>each place against its <ph id="0" equiv="level" disp="level"/>’s published value</source>
-        <target>fiecare loc față de valoarea publicată a locului din care face parte (<ph id="0" equiv="level"/>)</target>
+        <target>fiecare valoare se compară cu cea publicată pentru unitatea mai mare din care face parte (<ph id="0" equiv="level"/>)</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.topCut">
@@ -133,8 +133,8 @@
         <note category="description">Under a condition, where the highest tenth of the places&apos; values starts; count is how many places have a value</note>
       </notes>
       <segment>
-        <source>the highest tenth of <ph id="0" equiv="count" disp="count"/> values starts at <ph id="1" equiv="value" disp="shown"/></source>
-        <target>zecimea cea mai mare din <ph id="0" equiv="count"/> valori începe la <ph id="1" equiv="value"/></target>
+        <source>the highest 10% of <ph id="0" equiv="count" disp="count"/> values start at <ph id="1" equiv="value" disp="shown"/></source>
+        <target>cele mai mari 10 % dintre valori încep de la <ph id="1" equiv="value"/> (valori comparate: <ph id="0" equiv="count"/>)</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.bottomCut">
@@ -142,8 +142,8 @@
         <note category="description">Under a condition, where the lowest tenth of the places&apos; values ends; count is how many places have a value</note>
       </notes>
       <segment>
-        <source>the lowest tenth of <ph id="0" equiv="count" disp="count"/> values ends at <ph id="1" equiv="value" disp="shown"/></source>
-        <target>zecimea cea mai mică din <ph id="0" equiv="count"/> valori se termină la <ph id="1" equiv="value"/></target>
+        <source>the lowest 10% of <ph id="0" equiv="count" disp="count"/> values end at <ph id="1" equiv="value" disp="shown"/></source>
+        <target>cele mai mici 10 % dintre valori se opresc la <ph id="1" equiv="value"/> (valori comparate: <ph id="0" equiv="count"/>)</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.gaps">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="gaps"/> coverage gaps left out</source>
-        <target>lacune de acoperire omise: <ph id="0" equiv="count"/></target>
+        <target>lăsate deoparte, cu date lipsă la sursă: <ph id="0" equiv="count"/></target>
       </segment>
     </unit>
     <unit id="placeFinder.page.subtitle">
@@ -160,8 +160,8 @@
         <note category="description">Subtitle of the page that finds places by conditions on their values</note>
       </notes>
       <segment>
-        <source>Places that meet every condition on their published values, each at its latest period.</source>
-        <target>Locurile care îndeplinesc toate condițiile asupra valorilor publicate, fiecare la ultima sa perioadă.</target>
+        <source>Places whose published values meet all your conditions. Each value is from the indicator&apos;s latest period.</source>
+        <target>Localitățile, județele sau regiunile ale căror valori publicate îndeplinesc toate condițiile alese. Fiecare valoare este din ultima perioadă a indicatorului.</target>
       </segment>
     </unit>
     <unit id="placeFinder.page.failed">
@@ -206,8 +206,8 @@
         <note category="description">How to use the Find places page, shown before any condition</note>
       </notes>
       <segment>
-        <source> Add a condition: pick an indicator and a test (above or below a number, the country&apos;s value or each place&apos;s parent&apos;s value, or in the highest or lowest tenth). Add up to five; a place must meet all of them. </source>
-        <target>Adăugați o condiție: alegeți un indicator și un test (peste sau sub un număr, valoarea țării sau valoarea locului din care face parte fiecare loc, ori în zecimea cea mai mare sau cea mai mică). Puteți adăuga până la cinci; un loc trebuie să le îndeplinească pe toate.</target>
+        <source> Add a condition: pick an indicator and what its value must be: above or below a number, above or below the value of the country or of the larger place each one lies in, or among the highest or lowest 10%. Add up to five; a place must meet all of them. </source>
+        <target>Adăugați o condiție: alegeți un indicator și cum trebuie să fie valoarea lui: peste sau sub un număr, peste sau sub valoarea țării ori a unității mai mari (de exemplu, județul în care se află localitatea), printre cele mai mari sau printre cele mai mici 10 %. Puteți adăuga până la cinci condiții, care trebuie îndeplinite toate.</target>
       </segment>
     </unit>
     <unit id="placeFinder.empty.examples">
@@ -243,7 +243,7 @@
       </notes>
       <segment>
         <source>A search takes at most five conditions.</source>
-        <target>O căutare are cel mult cinci condiții.</target>
+        <target>O căutare poate avea cel mult cinci condiții.</target>
       </segment>
     </unit>
     <unit id="placeFinder.search.rule">
@@ -252,7 +252,7 @@
       </notes>
       <segment>
         <source> Sensitive values (census identity, elections, crime and justice), category codes and projections are not offered: they are never ranked or compared here. </source>
-        <target>Valorile sensibile (identitate la recensământ, alegeri, criminalitate și justiție), codurile de categorie și proiecțiile nu sunt oferite: aici nu sunt niciodată ierarhizate sau comparate.</target>
+        <target>Nu puteți căuta după date sensibile (identitatea la recensământ, alegeri, criminalitate și justiție), coduri de categorie și proiecții: aici ele nu sunt niciodată comparate sau puse în clasament.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.none">
@@ -261,7 +261,7 @@
       </notes>
       <segment>
         <source>No place meets every condition.</source>
-        <target>Niciun loc nu îndeplinește toate condițiile.</target>
+        <target>Niciun rezultat nu îndeplinește toate condițiile.</target>
       </segment>
     </unit>
     <unit id="placeFinder.page.noLevels">
@@ -271,7 +271,7 @@
       </notes>
       <segment>
         <source>No level of places has values to search.</source>
-        <target>Niciun nivel de locuri nu are valori în care să căutați.</target>
+        <target>Nu există niciun nivel cu valori în care să căutați.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.count">
@@ -298,7 +298,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="condition" disp="line"/>” leaves out the most places: <ph id="1" equiv="met" disp="met"/> of <ph id="2" equiv="total" disp="total"/> meet it.</source>
-        <target>„<ph id="0" equiv="condition"/>” exclude cele mai multe locuri: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinesc.</target>
+        <target>Condiția „<ph id="0" equiv="condition"/>” elimină cele mai multe rezultate: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinesc.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.worstOne">
@@ -307,7 +307,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="condition" disp="line"/>” leaves out the most places: <ph id="1" equiv="met" disp="met"/> of <ph id="2" equiv="total" disp="total"/> meets it.</source>
-        <target>„<ph id="0" equiv="condition"/>” exclude cele mai multe locuri: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinește.</target>
+        <target>Condiția „<ph id="0" equiv="condition"/>” elimină cele mai multe rezultate: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinește.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.without">
@@ -316,7 +316,7 @@
       </notes>
       <segment>
         <source>Without it, <ph id="0" equiv="count" disp="without"/> would meet the others.</source>
-        <target>Fără ea, <ph id="0" equiv="count"/> ar îndeplini celelalte condiții.</target>
+        <target>Fără ea, celelalte condiții ar fi îndeplinite de: <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="placeFinder.csv.search">
@@ -334,7 +334,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="places" disp="places"/> and whether each meets every condition</source>
-        <target><ph id="0" equiv="places"/> și dacă fiecare îndeplinește toate condițiile</target>
+        <target><ph id="0" equiv="places"/>: care îndeplinesc toate condițiile și care nu</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.gt">
@@ -379,7 +379,7 @@
       </notes>
       <segment>
         <source>above the value of its <ph id="0" equiv="level" disp="parentLevel"/></source>
-        <target>peste valoarea locului din care face parte (<ph id="0" equiv="level"/>)</target>
+        <target>peste valoarea unității din care face parte (<ph id="0" equiv="level"/>)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.ltParent">
@@ -388,7 +388,7 @@
       </notes>
       <segment>
         <source>below the value of its <ph id="0" equiv="level" disp="parentLevel"/></source>
-        <target>sub valoarea locului din care face parte (<ph id="0" equiv="level"/>)</target>
+        <target>sub valoarea unității din care face parte (<ph id="0" equiv="level"/>)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.topBest">
@@ -396,8 +396,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator where higher is better (cited)</note>
       </notes>
       <segment>
-        <source>in the best tenth (highest values)</source>
-        <target>în cea mai bună zecime (valorile cele mai mari)</target>
+        <source>among the best 10% (highest values)</source>
+        <target>printre cele mai bune 10 % (valorile cele mai mari)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.topWorst">
@@ -405,8 +405,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator where lower is better (cited)</note>
       </notes>
       <segment>
-        <source>in the worst tenth (highest values)</source>
-        <target>în cea mai slabă zecime (valorile cele mai mari)</target>
+        <source>among the worst 10% (highest values)</source>
+        <target>printre cele mai slabe 10 % (valorile cele mai mari)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.top">
@@ -414,8 +414,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator without a better side</note>
       </notes>
       <segment>
-        <source>in the highest tenth</source>
-        <target>în zecimea cu valorile cele mai mari</target>
+        <source>among the highest 10% of values</source>
+        <target>printre cele mai mari 10 % dintre valori</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.bottomBest">
@@ -423,8 +423,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator where lower is better (cited)</note>
       </notes>
       <segment>
-        <source>in the best tenth (lowest values)</source>
-        <target>în cea mai bună zecime (valorile cele mai mici)</target>
+        <source>among the best 10% (lowest values)</source>
+        <target>printre cele mai bune 10 % (valorile cele mai mici)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.bottomWorst">
@@ -432,8 +432,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator where higher is better (cited)</note>
       </notes>
       <segment>
-        <source>in the worst tenth (lowest values)</source>
-        <target>în cea mai slabă zecime (valorile cele mai mici)</target>
+        <source>among the worst 10% (lowest values)</source>
+        <target>printre cele mai slabe 10 % (valorile cele mai mici)</target>
       </segment>
     </unit>
     <unit id="placeFinder.op.bottom">
@@ -441,8 +441,8 @@
         <note category="description">Test of a condition on the Find places page for an indicator without a better side</note>
       </notes>
       <segment>
-        <source>in the lowest tenth</source>
-        <target>în zecimea cu valorile cele mai mici</target>
+        <source>among the lowest 10% of values</source>
+        <target>printre cele mai mici 10 % dintre valori</target>
       </segment>
     </unit>
     <unit id="placeFinder.condition.lineValue">
@@ -456,7 +456,7 @@
     </unit>
     <unit id="placeFinder.condition.line">
       <notes>
-        <note category="description">A condition of a search in one line; indicator is its name, test e.g. in the highest tenth</note>
+        <note category="description">A condition of a search in one line; indicator is its name, test e.g. among the highest 10% of values</note>
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="indicator"/> <ph id="1" equiv="test" disp="op"/></source>
@@ -478,7 +478,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>” is not a level with values; showing <ph id="1" equiv="level" disp="level"/>.</source>
-        <target>„<ph id="0" equiv="text"/>” nu este un nivel cu valori; se afișează <ph id="1" equiv="level"/>.</target>
+        <target>„<ph id="0" equiv="text"/>” nu este un nivel cu valori; se afișează: <ph id="1" equiv="level"/>.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.part">
@@ -487,7 +487,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>” is not a condition; it was left out.</source>
-        <target>„<ph id="0" equiv="text"/>” nu este o condiție; a fost omisă.</target>
+        <target>„<ph id="0" equiv="text"/>” nu este o condiție, așa că a fost lăsată deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.indicator">
@@ -496,7 +496,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>” is not an indicator of the catalog; it was left out.</source>
-        <target>„<ph id="0" equiv="text"/>” nu este un indicator din catalog; a fost omis.</target>
+        <target>„<ph id="0" equiv="text"/>” nu este un indicator din catalog, așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.notOffered">
@@ -504,8 +504,8 @@
         <note category="description">Notice of a Find places link naming an indicator that cannot be searched at the level; level is the level&apos;s plural in lower case</note>
       </notes>
       <segment>
-        <source>“<ph id="0" equiv="text" disp="text"/>” cannot be searched by <ph id="1" equiv="level" disp="level"/> (not published there, or sensitive, categorical or modelled); it was left out.</source>
-        <target>În „<ph id="0" equiv="text"/>” nu se poate căuta pe <ph id="1" equiv="level"/> (nu este publicat acolo sau este sensibil, categorial ori modelat); a fost omis.</target>
+        <source>“<ph id="0" equiv="text" disp="text"/>” cannot be searched by <ph id="1" equiv="level" disp="level"/> (it is not published there, or it is sensitive, a category or modelled); it was left out.</source>
+        <target>Nu se poate căuta după „<ph id="0" equiv="text"/>” pentru <ph id="1" equiv="level"/> (nu este publicat acolo, conține date sensibile sau categorii ori este estimat cu un model), așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.op">
@@ -514,7 +514,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>”: this test is unknown or cannot be made for this indicator; it was left out.</source>
-        <target>„<ph id="0" equiv="text"/>”: acest test este necunoscut sau nu se poate face pentru acest indicator; a fost omis.</target>
+        <target>„<ph id="0" equiv="text"/>”: această condiție este necunoscută sau nu se poate aplica acestui indicator, așa că a fost lăsată deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.value">
@@ -523,7 +523,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>” has no usable number; it was left out.</source>
-        <target>„<ph id="0" equiv="text"/>” nu are un număr utilizabil; a fost omisă.</target>
+        <target>În „<ph id="0" equiv="text"/>” lipsește un număr valid, așa că această condiție a fost lăsată deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.forbidden">
@@ -532,7 +532,7 @@
       </notes>
       <segment>
         <source>“<ph id="0" equiv="text" disp="text"/>” cannot be combined with the other conditions; it was left out.</source>
-        <target>„<ph id="0" equiv="text"/>” nu poate fi combinat cu celelalte condiții; a fost omis.</target>
+        <target>„<ph id="0" equiv="text"/>” nu poate fi combinat cu celelalte condiții, așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="placeFinder.notice.tooMany">
@@ -541,7 +541,7 @@
       </notes>
       <segment>
         <source>A search takes at most <ph id="0" equiv="max" disp="max"/> conditions; <ph id="1" equiv="count" disp="count"/> more were left out.</source>
-        <target>O căutare are cel mult <ph id="0" equiv="max"/> condiții; alte <ph id="1" equiv="count"/> au fost omise.</target>
+        <target>O căutare poate avea cel mult <ph id="0" equiv="max"/> condiții; lăsate deoparte: <ph id="1" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="placeFinder.map.heavy">
@@ -551,7 +551,7 @@
       </notes>
       <segment>
         <source> The boundaries of this level are a large file, so they load only when asked. </source>
-        <target>Limitele acestui nivel sunt un fișier mare, așa că se încarcă doar la cerere.</target>
+        <target>Limitele acestui nivel sunt un fișier mare, de aceea se încarcă doar la cerere.</target>
       </segment>
     </unit>
     <unit id="placeFinder.map.failed">
@@ -578,7 +578,7 @@
       </notes>
       <segment>
         <source>Does not</source>
-        <target>Nu le îndeplinește</target>
+        <target>Nu le îndeplinește pe toate</target>
       </segment>
     </unit>
     <unit id="placeFinder.map.keyNoData">
@@ -668,7 +668,7 @@
       </notes>
       <segment>
         <source>Places meeting every condition</source>
-        <target>Locuri care îndeplinesc toate condițiile</target>
+        <target>Rezultatele care îndeplinesc toate condițiile</target>
       </segment>
     </unit>
   </file>

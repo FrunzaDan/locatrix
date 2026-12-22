@@ -6,7 +6,7 @@
           Heading of the chart of every ranked value of a place by category, its
           fingerprint@@placeOverview.fingerprint.heading"
       >
-        Fingerprint
+        Profile by category
       </ng-container>
     </h2>
     <span class="lx-muted small">{{ formatCount(ranked()) }}</span>
@@ -15,9 +15,12 @@
     class="lx-card-subtitle"
     i18n="What a place's fingerprint chart shows@@placeOverview.fingerprint.intro"
   >
-    Every ranked value of this place, one dot each, by category: further right is better, or higher
-    for totals and where neither side is better. The shaded ends are the top and bottom tenth. Point
-    at a dot to see its value, click it to open it; open a category for all its values.
+    Every value of this place that is compared with other places, one dot each, by category. Further
+    right is better, or simply higher for totals and where neither more nor less is better. The
+    shaded ends are the top and bottom 10% of
+    {{
+      places()  // i18n(ph="places")
+    }}. Point at a dot to see its value, click it to open it; open a category for all its values.
   </p>
   <div class="fp-scale" aria-hidden="true">
     <span></span>

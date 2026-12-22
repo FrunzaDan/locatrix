@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Satellite fire detections (NASA FIRMS) per 100 square kilometres, for every municipality, county and the country. Computed by Clar from the published detections and ANCPI's UAT areas.",
-    "ro": "Detecțiile de incendii din satelit (NASA FIRMS) la 100 de kilometri pătrați, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din detecțiile publicate și din suprafețele UAT ale ANCPI."
+    "ro": "Câte detecții de incendii din satelit (NASA FIRMS) sunt la 100 de kilometri pătrați, pentru fiecare localitate, județ și pentru țară. Calculat de Clar din detecțiile publicate și din suprafețele UAT ale ANCPI."
   },
   "category": "hazards",
   "tags": [
@@ -21,12 +21,12 @@
   "temporalResolution": "annual",
   "updateFrequency": {
     "en": "Yearly (follows its inputs)",
-    "ro": "Anual (urmează seriile de intrare)"
+    "ro": "Anual (odată cu datele din care se calculează)"
   },
   "notes": [
     {
       "en": "A detection is a hot spot a satellite saw, so it counts burning agricultural stubble, industry and gas flares as well as wildfires; the detections depend on how often the satellites pass and on clouds, so years and instruments are not strictly comparable. The area is the polygon of today's boundaries, not INS's official area.",
-      "ro": "O detecție este un punct fierbinte văzut de un satelit, deci numără și miriștile arse, industria și flăcările de gaze, nu doar incendiile de vegetație; numărul detecțiilor depinde de frecvența trecerii sateliților și de nori, deci anii și instrumentele nu sunt strict comparabile. Suprafața este cea a poligonului limitelor de azi, nu suprafața oficială INS."
+      "ro": "O detecție este un punct fierbinte văzut de un satelit. Se numără deci și miriștile arse, industria și flăcările de gaze, nu doar incendiile de vegetație. Numărul depinde de cât de des trec sateliții și de nori, așa că anii și instrumentele nu se pot compara exact. Suprafața este cea din limitele de azi, nu suprafața oficială INS."
     }
   ],
   "ratios": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Fire detections seen by VIIRS in the year per 100 square kilometres of the place's boundary polygon (ANCPI). A detection is a hot pixel seen from space, not a confirmed fire.",
-        "ro": "Detecțiile de incendii văzute de VIIRS în an la 100 de kilometri pătrați din poligonul de limită al localității (ANCPI). O detecție este un pixel fierbinte văzut din spațiu, nu un incendiu confirmat."
+        "ro": "Câte detecții de incendii a văzut VIIRS într-un an la 100 de kilometri pătrați din suprafața localității sau a județului (poligoanele ANCPI). O detecție este un pixel fierbinte văzut din spațiu, nu un incendiu confirmat."
       },
       "unit": {
         "en": "detections per 100 km²",
@@ -62,7 +62,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Detecțiile fiecărui an sunt împărțite la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true
@@ -75,7 +75,7 @@
       },
       "description": {
         "en": "Fire detections seen by MODIS in the year per 100 square kilometres of the place's boundary polygon (ANCPI). A detection is a hot pixel seen from space, not a confirmed fire.",
-        "ro": "Detecțiile de incendii văzute de MODIS în an la 100 de kilometri pătrați din poligonul de limită al localității (ANCPI). O detecție este un pixel fierbinte văzut din spațiu, nu un incendiu confirmat."
+        "ro": "Câte detecții de incendii a văzut MODIS într-un an la 100 de kilometri pătrați din suprafața localității sau a județului (poligoanele ANCPI). O detecție este un pixel fierbinte văzut din spațiu, nu un incendiu confirmat."
       },
       "unit": {
         "en": "detections per 100 km²",
@@ -99,7 +99,7 @@
       "period": "same-year",
       "periodRule": {
         "en": "Each year's detections are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Detecțiile fiecărui an sunt împărțite la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "ro": "Detecțiile din fiecare an se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "denominatorPlacesOnly": true

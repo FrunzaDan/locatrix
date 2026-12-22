@@ -46,7 +46,7 @@ const titles = (el: HTMLElement) =>
 describe('LinksPanelComponent', () => {
   it('shows a calm empty state when no links are published', async () => {
     const { el, reports } = await setup({}, null);
-    expect(el.textContent).toContain('No links were computed in this build');
+    expect(el.textContent).toContain('No links were computed in this update of the data');
     expect(el.querySelector('.rows')).toBeNull();
     expect(reports.at(-1)?.notices).toEqual([]);
   });
@@ -102,7 +102,7 @@ describe('LinksPanelComponent', () => {
     const chips = [...first.querySelectorAll('.verdict')].map((c) =>
       c.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    expect(chips[0]).toContain('Size: holds');
+    expect(chips[0]).toContain('Size (population density): holds');
     expect(chips[1]).toContain('Wealth: holds');
     expect(chips[2]).toContain('Same sign in 3 of 3');
   });
@@ -114,9 +114,9 @@ describe('LinksPanelComponent', () => {
     const rows = [...el.querySelectorAll('li.row')];
     expect(chips(rows[0])).toContain('Changes 2014→2024: ρ = 0.41, n = 39');
     expect(chips(rows[0])).toContain('moves together');
-    expect(chips(rows[1])).toContain('not in changes');
+    expect(chips(rows[1])).toContain('do not change together');
     expect(chips(rows[2])).toContain(`Changes 2014→2024: ρ = ${formatNumber(-0.35, 2)}, n = 36`);
-    expect(chips(rows[2])).toContain('opposite in changes');
+    expect(chips(rows[2])).toContain('change in opposite ways');
     expect(chips(rows[3]).some((c) => c?.startsWith('Changes'))).toBe(false);
     expect(rows[3].textContent).not.toContain('Open the changes');
   });

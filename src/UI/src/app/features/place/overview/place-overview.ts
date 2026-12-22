@@ -1,5 +1,6 @@
 import { IconName } from '../../../core/config/icons.constants';
 import { isModelled } from '../../../core/data/indicator-kind';
+import { endOf } from '../../../shared/analytics/distribution';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import {
   isRanked,
@@ -196,9 +197,6 @@ export function overviewCompositions(
   return found;
 }
 
-/** The share of peers a value must beat (or trail) to count as a top (or bottom) tenth on the fingerprint. */
-export const TENTH = 0.1;
-
 /** One ranked value on the fingerprint: where it sits (0–1) and what it is. */
 export interface FingerprintDot {
   readonly key: string;
@@ -218,8 +216,8 @@ export interface FingerprintRow {
 
 /**
  * The place's profile: per category, every own ranked value at its percentile among the places of its level (the
- * published `percentile`, nothing computed), with the count of values in the top and bottom tenth. Categories with no
- * ranked value are left out.
+ * published `percentile`, nothing computed), with the count of values in the top and bottom 10 % (`endOf`: widely shared
+ * values left out). Categories with no ranked value are left out.
  */
 export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] {
   return sections.flatMap((s) => {
@@ -228,6 +226,7 @@ export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] 
         ? [{ key: `${view.row.dataset.id}/${view.row.indicator.id}`, view, meter: view.meter }]
         : [],
     );
+    const ends = dots.map((d) => (d.view.latest ? endOf(d.view.latest) : null));
     return dots.length > 0
       ? [
           {
@@ -235,8 +234,8 @@ export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] 
             name: s.name,
             icon: categoryIcon(s.id),
             dots,
-            top: dots.filter((d) => d.meter >= 1 - TENTH).length,
-            bottom: dots.filter((d) => d.meter <= TENTH).length,
+            top: ends.filter((e) => e === 'top').length,
+            bottom: ends.filter((e) => e === 'bottom').length,
           },
         ]
       : [];

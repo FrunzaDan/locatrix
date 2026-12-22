@@ -7,8 +7,8 @@
     "ro": "Produsul intern brut pe județe"
   },
   "description": {
-    "en": "GDP at current market prices by county (NUTS 3): total (million EUR) and per inhabitant (EUR).",
-    "ro": "PIB în prețurile curente ale pieței, pe județe (NUTS 3): total (milioane EUR) și pe locuitor (EUR)."
+    "en": "The value of all final goods and services produced in a year (GDP), at current market prices, by county (NUTS 3): total (million EUR) and per inhabitant (EUR).",
+    "ro": "Valoarea tuturor bunurilor și serviciilor finale produse într-un an (PIB), pe județe (NUTS 3): în total (milioane EUR) și pe locuitor (EUR), la prețurile de piață din anul respectiv."
   },
   "category": "economy",
   "tags": [
@@ -35,8 +35,8 @@
         "ro": "PIB pe locuitor"
       },
       "description": {
-        "en": "GDP at current market prices per inhabitant.",
-        "ro": "PIB în prețurile curente ale pieței, pe locuitor."
+        "en": "The value of the final goods and services produced in a year, divided by the number of inhabitants (GDP at current market prices).",
+        "ro": "Valoarea bunurilor și serviciilor finale produse într-un an, împărțită la numărul de locuitori (PIB pe locuitor, la prețurile de piață din anul respectiv)."
       },
       "unit": {
         "en": "EUR per inhabitant",
@@ -54,8 +54,8 @@
         "ro": "PIB"
       },
       "description": {
-        "en": "GDP at current market prices.",
-        "ro": "PIB în prețurile curente ale pieței."
+        "en": "The value of all final goods and services produced in a year (GDP at current market prices).",
+        "ro": "Valoarea tuturor bunurilor și serviciilor finale produse într-un an (PIB, la prețurile de piață din anul respectiv)."
       },
       "unit": {
         "en": "million EUR",

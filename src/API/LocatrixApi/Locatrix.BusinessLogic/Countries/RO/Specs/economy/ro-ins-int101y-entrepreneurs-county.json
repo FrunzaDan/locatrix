@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Family enterprises and authorised natural persons (private entrepreneurs) per county, development region and for the country, from 1993 (INS).",
-    "ro": "Întreprinderi familiale și persoane fizice autorizate (întreprinzători privați), pe județe, regiuni de dezvoltare și pe țară, din 1993 (INS)."
+    "ro": "Câte întreprinderi familiale și câte persoane fizice autorizate (întreprinzători privați) sunt pe județe, regiuni de dezvoltare și pe țară, din 1993 (INS)."
   },
   "category": "economy",
   "tags": [
@@ -36,8 +36,8 @@
         "ro": "Întreprinzători privați: Întreprinderi familiale"
       },
       "description": {
-        "en": "Number of private entrepreneurs of the type (INS), counted as units, not as people. Activity: Family enterprises.",
-        "ro": "Numărul întreprinzătorilor privați de tipul respectiv (INS), numărați ca unități, nu ca persoane. Activitatea: Întreprinderi familiale."
+        "en": "Number of private entrepreneurs of this type (INS), counted as units, not as people. Type: Family enterprises.",
+        "ro": "Câți întreprinzători privați de acest tip sunt (INS). Se numără unitățile, nu persoanele. Tipul: Întreprinderi familiale."
       },
       "unit": {
         "en": "entrepreneurs",
@@ -56,8 +56,8 @@
         "ro": "Întreprinzători privați: Persoane fizice autorizate"
       },
       "description": {
-        "en": "Number of private entrepreneurs of the type (INS), counted as units, not as people. Activity: Authorised natural persons.",
-        "ro": "Numărul întreprinzătorilor privați de tipul respectiv (INS), numărați ca unități, nu ca persoane. Activitatea: Persoane fizice autorizate."
+        "en": "Number of private entrepreneurs of this type (INS), counted as units, not as people. Type: Authorised natural persons.",
+        "ro": "Câți întreprinzători privați de acest tip sunt (INS). Se numără unitățile, nu persoanele. Tipul: Persoane fizice autorizate."
       },
       "unit": {
         "en": "entrepreneurs",
@@ -71,7 +71,7 @@
   "notes": [
     {
       "en": "Source: INS (www.insse.ro), TEMPO-Online, matrix INT101Y; data unaltered. Where INS gives no value for a county and year the cell stays empty.",
-      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, matricea INT101Y; date nemodificate. Unde INS nu dă valoare pentru un județ și un an, celula rămâne goală."
+      "ro": "Sursa: INS (www.insse.ro), TEMPO-Online, tabelul INT101Y; date nemodificate. Unde INS nu dă o valoare pentru un județ și un an, ea lipsește și aici."
     }
   ],
   "checks": {

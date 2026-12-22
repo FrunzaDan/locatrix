@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Active and employed residents and pensioners as a share of the resident population, and the unemployed as a share of the active population, on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's census table 5.29.",
-    "ro": "Rezidenții activi, ocupați și pensionarii, ca pondere în populația rezidentă, și șomerii, ca pondere în populația activă, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 5.29 al recensământului INS."
+    "ro": "Cât la sută dintre rezidenți sunt activi, ocupați sau pensionari și cât la sută dintre persoanele active sunt șomeri, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din tabelul 5.29 al recensământului INS."
   },
   "category": "labour",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Economically active residents (employed and unemployed) as a percentage of all residents, children and the elderly included (census, 1 December 2021).",
-        "ro": "Rezidenții activi economic (ocupați și șomeri), ca procent din toți rezidenții, inclusiv copiii și vârstnicii (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre toți rezidenții lucrează sau sunt șomeri (populația activă). Se împarte la toți rezidenții, inclusiv copiii și vârstnicii (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,
@@ -64,7 +64,7 @@
       },
       "description": {
         "en": "Employed residents as a percentage of all residents, children and the elderly included (census, 1 December 2021). Not the employment rate, which counts only ages 15–64.",
-        "ro": "Rezidenții ocupați, ca procent din toți rezidenții, inclusiv copiii și vârstnicii (recensământ, 1 decembrie 2021). Nu este rata de ocupare, care numără doar vârstele de 15–64 de ani."
+        "ro": "Cât la sută dintre toți rezidenții, inclusiv copiii și vârstnicii, lucrează (recensământ, 1 decembrie 2021). Nu este rata de ocupare, care ia în calcul doar vârstele de 15–64 de ani."
       },
       "unit": "%",
       "decimals": 1,
@@ -95,7 +95,7 @@
       },
       "description": {
         "en": "Unemployed residents as a percentage of the economically active residents (census, 1 December 2021). Not ANOFM's registered unemployment rate.",
-        "ro": "Șomerii rezidenți, ca procent din rezidenții activi economic (recensământ, 1 decembrie 2021). Nu este rata șomajului înregistrat a ANOFM."
+        "ro": "Cât la sută dintre rezidenții activi (cei care lucrează și șomerii) sunt șomeri (recensământ, 1 decembrie 2021). Nu este rata șomajului înregistrat calculată de ANOFM."
       },
       "unit": "%",
       "decimals": 1,
@@ -127,7 +127,7 @@
       },
       "description": {
         "en": "Inactive residents receiving a pension as a percentage of all residents (census, 1 December 2021).",
-        "ro": "Rezidenții inactivi care primesc pensie, ca procent din toți rezidenții (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre toți rezidenții sunt inactivi și primesc pensie (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,

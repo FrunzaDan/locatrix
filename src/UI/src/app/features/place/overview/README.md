@@ -7,6 +7,8 @@ full. Only the % change of "What changed" is computed, and the page says so.
 - `overviewScore` (`place-overview.ts`): null for an ancestor's, sensitive, categorical, modelled or band-bound value.
   Else: population +8, a direction +4, a rate or share +2, ≥ 5 points +1, latest within 3 years +1. The category page
   and Side by side reuse this rule.
+- Understand this place (`themes/`, ADR-0100): picks rows the tabs already show, by the rules in `place-themes.ts`; shown
+  only where the catalog names a knowledge file. Its question is a written correlation example, not the strongest link. The theme shown is the address's `topic`.
 - What changed (`changes/place-changes.ts`): pairs across a `seriesBreak`, another flag, non-consecutive periods or an
   earlier value ≤ 0 are left out and counted. With a better side green better / red worse; without, green higher /
   ochre lower, never red.

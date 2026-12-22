@@ -76,7 +76,7 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         "Modelled values, not measurements at a place: ANM interpolates and homogenises its weather stations' daily measurements into a grid of about 1 km (0.01°). Clar averages, for each year, the grid cells whose centre lies in the place; a municipality too small to hold a cell centre takes the cell nearest a point inside it.",
         "County and national values are the mean over all the cells of their municipalities (each cell counts once), not the mean of the municipalities' values.",
         "Temperatures are the year's mean of each cell's daily maximum or minimum; precipitation is each cell's total for the year. Hot days (maximum of 30 °C or more) and frost days (minimum below 0 °C) are counted in each cell and then averaged, so a value such as 12.4 days is the average over the place's cells.",
-        "ANM's files are not all on the same grid, and the window of the observation day differs between the older and the newer files (the build report lists both by year). Each year is averaged over the cells of its own grid; a cell with values on some days only is left out of that year and reported.",
+        "ANM's files are not all on the same grid, and the window of the observation day differs between the older and the newer files (the update report lists both by year). Each year is averaged over the cells of its own grid; a cell with values on some days only is left out of that year and reported.",
         "The year in progress is left out until it is complete.",
         "Fewer hot days are better; the other climate values have no better side.",
     ];

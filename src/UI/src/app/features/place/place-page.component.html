@@ -138,7 +138,7 @@
           [headlines]="headlines()"
           [standOuts]="standOuts()"
           [neighbours]="neighbours()"
-          [childCount]="childCount()"
+          [childrenText]="childrenText()"
           [parent]="parentCrumb()"
           [levelNoun]="levelNoun()"
           [peerCount]="peerCount()"
@@ -174,7 +174,9 @@
                 {{
                   standOutPeers // i18n(ph="peers")
                 }}
-                places of the same level.
+                {{
+                  levelNoun()  // i18n(ph="places")
+                }}.
               </p>
               @if (standOuts().length > 0) {
                 @if (standOutRows().top.length > 0) {
@@ -343,8 +345,8 @@
               i18n="
                 What the Two sources section of a place's page holds@@placeSections.checks.intro"
             >
-              Where two published sources count the same thing and differ for this place. A finding
-              about the sources, not a value of the place.
+              Two published sources count the same thing but give different figures for this place.
+              This is a finding about the sources, not a value of the place.
             </p>
             @for (c of checks(); track c.id) {
               <article class="check" [attr.aria-labelledby]="'place-check-' + c.id">
@@ -574,8 +576,8 @@
     <p i18n="The address names no known place, then links onward@@placePage.page.notFound">
       “{{
         id()  // i18n(ph="id")
-      }}” is not a place in the published geography. Find it on
-      <a routerLink="/explore">Explore</a> or <a routerLink="/gods-eye">God’s Eye</a>.
+      }}” is not one of the published places. Find it on <a routerLink="/explore">Explore</a> or
+      <a routerLink="/gods-eye">God’s Eye</a>.
     </p>
   </section>
 } @else {

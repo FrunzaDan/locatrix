@@ -33,13 +33,13 @@ export function cellWords(x: string, y: string, cell: MatrixCell, found: boolean
     }
     case 'flat': {
       const n = formatNumber(cell.n);
-      return $localize`:Cell of the correlation matrix without a value; one indicator has one value only@@matrix.cell.flat:${x}:x: and ${y}:y:: no variation in one of them (${n}:n: places)`;
+      return $localize`:Cell of the correlation matrix without a value; one indicator has one value only@@matrix.cell.flat:${x}:x: and ${y}:y:: one of them has the same value everywhere (${n}:n: places)`;
     }
     case 'rho': {
       const rho = formatNumber(cell.rho, 2);
       const n = formatNumber(cell.n);
       return found
-        ? $localize`:Cell of the correlation matrix; found by the build too@@matrix.cell.rhoFound:${x}:x: and ${y}:y:: ρ ${rho}:rho:, ${n}:n: places, found by the build. Opens the chart`
+        ? $localize`:Cell of the correlation matrix; found by the build too@@matrix.cell.rhoFound:${x}:x: and ${y}:y:: ρ ${rho}:rho:, ${n}:n: places, also in “Links found”. Opens the chart`
         : $localize`:Cell of the correlation matrix@@matrix.cell.rho:${x}:x: and ${y}:y:: ρ ${rho}:rho:, ${n}:n: places. Opens the chart`;
     }
   }

@@ -4,11 +4,11 @@
   "id": "ro-census-age-shares",
   "title": {
     "en": "Census 2021: share of residents aged 65+ and 0–14",
-    "ro": "Recensământul 2021: ponderea rezidenților de 65+ ani și de 0–14 ani"
+    "ro": "Recensământul 2021: ponderea rezidenților de 65 de ani și peste și de 0–14 ani"
   },
   "description": {
     "en": "Residents aged 65 and over, and aged 0–14, as a share of the resident population on 1 December 2021, for every municipality (UAT), county and the country. Computed by Clar from INS's 2021 census figures.",
-    "ro": "Rezidenții în vârstă de 65 de ani și peste și cei de 0–14 ani, ca pondere în populația rezidentă la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
+    "ro": "Cât la sută dintre rezidenți au 65 de ani și peste și cât la sută au 0–14 ani, la 1 decembrie 2021, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din cifrele INS ale recensământului din 2021."
   },
   "category": "demographics",
   "tags": [
@@ -32,13 +32,13 @@
       },
       "description": {
         "en": "Residents aged 65 and over as a percentage of the resident population (census, 1 December 2021).",
-        "ro": "Rezidenții în vârstă de 65 de ani și peste, ca procent din populația rezidentă (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre rezidenți au 65 de ani și peste (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,
       "formula": {
         "en": "residents aged 65+ ÷ resident population × 100",
-        "ro": "rezidenți de 65+ ani ÷ populația rezidentă × 100"
+        "ro": "rezidenți de 65 de ani și peste ÷ populația rezidentă × 100"
       },
       "numerator": {
         "dataset": "ro-census-2021-uat",
@@ -63,7 +63,7 @@
       },
       "description": {
         "en": "Residents aged 0 to 14 as a percentage of the resident population (census, 1 December 2021).",
-        "ro": "Rezidenții în vârstă de 0–14 ani, ca procent din populația rezidentă (recensământ, 1 decembrie 2021)."
+        "ro": "Cât la sută dintre rezidenți au 0–14 ani (recensământ, 1 decembrie 2021)."
       },
       "unit": "%",
       "decimals": 1,

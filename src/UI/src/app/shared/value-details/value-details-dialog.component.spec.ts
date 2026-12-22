@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
@@ -10,6 +10,7 @@ import { FakeDataSource, testDataset } from '../../testing/fake-data-source';
 import { placeCatalog } from '../../testing/place-fixture';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { TEST_CONFIG } from '../../testing/fake-data-source';
+import { TEST_KNOWLEDGE } from '../../testing/test-knowledge';
 import { ValueDetailsData } from './value-details';
 import { ValueDetailsDialogComponent } from './value-details-dialog.component';
 
@@ -84,13 +85,12 @@ function catalog(): Catalog {
   return { ...base, datasets: [...base.datasets, register, totals] };
 }
 
-async function open(data: ValueDetailsData) {
-  const cat = catalog();
+async function open(data: ValueDetailsData, source = new ItemsSource(catalog())) {
   TestBed.configureTestingModule({
     imports: [ValueDetailsDialogComponent],
     providers: [
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
-      { provide: LocatrixDataSource, useValue: new ItemsSource(cat) },
+      { provide: LocatrixDataSource, useValue: source },
       provideRouter([]),
       { provide: DIALOG_DATA, useValue: data },
       { provide: DialogRef, useValue: { close: vi.fn() } },
@@ -202,5 +202,29 @@ describe('ValueDetailsDialogComponent (ADR-0084)', () => {
       'Listed by the source here: 2; the value is 2 units.',
     );
     expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(2);
+  });
+
+  it('shows the connected data with the place’s own values, and closes when one is followed (ADR-0100)', async () => {
+    const source = new ItemsSource({
+      ...catalog(),
+      countries: catalog().countries.map((c) => ({ ...c, knowledge: 'knowledge/XX.json' })),
+    });
+    source.knowledgeValue = TEST_KNOWLEDGE;
+    const el = await open(
+      {
+        datasetId: 'xx-income',
+        indicatorId: 'income',
+        placeId: 'XX1',
+        period: '2024',
+        value: 100,
+      },
+      source,
+    );
+    const panel = testId(el, 'connected-data');
+    expect(text(panel?.querySelector('h3'))).toBe('Connected data');
+    expect(text(panel?.querySelector('[data-kind="made-from"]'))).toContain('100 people');
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    panel!.querySelector('a')!.click();
+    expect(TestBed.inject(DialogRef).close).toHaveBeenCalled();
   });
 });

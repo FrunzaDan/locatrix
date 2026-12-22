@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>This place cannot be shown on a map.</source>
-        <target>Acest loc nu poate fi afișat pe hartă.</target>
+        <target>Aici nu se poate afișa o hartă.</target>
       </segment>
     </unit>
     <unit id="placeMap.map.loading">

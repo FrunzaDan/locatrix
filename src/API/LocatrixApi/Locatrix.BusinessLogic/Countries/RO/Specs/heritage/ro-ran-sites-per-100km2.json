@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Archaeological sites listed in the National Archaeological Repertory per 100 km² of area for every municipality (UAT), county and the country. Computed by Clar from ro-ran-sites-uat and the area of ANCPI's UAT polygons (ro-uat-area).",
-    "ro": "Siturile arheologice din Repertoriul Arheologic Național la 100 km² de suprafață pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din ro-ran-sites-uat și suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
+    "ro": "Câte situri din Repertoriul Arheologic Național sunt la 100 km² în fiecare localitate (UAT), județ și în toată țara. Calculat de Clar din ro-ran-sites-uat și din suprafața poligoanelor UAT ale ANCPI (ro-uat-area)."
   },
   "category": "heritage",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Sites listed in the repertory per 100 km² of the place's area. Shows how many sites the repertory lists, which depends on how far an area has been surveyed, not how many there are.",
-        "ro": "Siturile listate în repertoriu la 100 km² din suprafața unității. Arată câte situri listează repertoriul, ceea ce depinde de cât de bine a fost cercetată o zonă, nu câte există."
+        "ro": "Câte situri din repertoriu sunt la 100 km² din suprafața localității sau a județului. Valoarea arată câte situri au fost trecute în repertoriu, nu câte există: depinde de cât de bine a fost cercetată zona."
       },
       "unit": {
         "en": "sites per 100 km²",
@@ -54,8 +54,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "The sites of the repertory edition of year Y are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
-        "ro": "Siturile din ediția repertoriului din anul A sunt împărțite la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
+        "en": "The sites of the repertory edition of a year are divided by the area of today's UAT polygons (the one period of ro-uat-area).",
+        "ro": "Siturile din ediția dintr-un an a repertoriului se împart la suprafața poligoanelor UAT de azi (singura perioadă din ro-uat-area)."
       },
       "snapshotDenominator": true,
       "carriedFlags": [

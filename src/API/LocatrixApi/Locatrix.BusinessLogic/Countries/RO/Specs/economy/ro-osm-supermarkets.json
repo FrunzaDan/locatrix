@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Supermarkets mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Supermarketurile cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte supermarketuri sunt cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "economy",
   "tags": [
@@ -27,8 +27,8 @@
         "ro": "Supermarketuri cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged shop=supermarket in OpenStreetMap whose point lies in the municipality (UAT): self-service food stores as volunteers tagged them, hypermarkets included. Convenience stores (shop=convenience) are not included. Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate shop=supermarket în OpenStreetMap al căror punct se află în localitate (UAT): magazine alimentare cu autoservire, așa cum le-au etichetat voluntarii, inclusiv hipermarketuri. Magazinele de proximitate (shop=convenience) nu sunt incluse. Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "Self-service food stores, hypermarkets included, that volunteers tagged as supermarkets in OpenStreetMap (shop=supermarket) and whose point lies in the municipality (UAT). Convenience stores (shop=convenience) are not included. Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte magazine alimentare cu autoservire, inclusiv hipermarketuri, au trecut voluntarii pe harta OpenStreetMap ca supermarketuri (eticheta shop=supermarket), cu punctul de pe hartă în localitate (UAT). Magazinele de proximitate (shop=convenience) nu sunt incluse. Cifra arată ce au cartografiat voluntarii; nu vine dintr-un registru oficial."
       },
       "unit": {
         "en": "supermarkets",
@@ -50,7 +50,7 @@
   "notes": [
     {
       "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
-      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+      "ro": "Valoarea 0 înseamnă că pe harta OpenStreetMap nu apare nicio unitate, ceea ce nu dovedește că nu există niciuna. Aceste valori au marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și nu intră nici în clasele de culoare ale hărții, nici în clasamente."
     }
   ],
   "mergeNested": true

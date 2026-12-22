@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: concepts (ADR-0100)",
+  "description": "A country's Countries/<CC>/Content/concepts.json: the things its indicators measure (hospital beds, births, unemployment), whoever measures them and in whatever form (total, rate, share). Each concept names its indicators by patterns, so a new dataset that fits one joins by itself. An indicator is in one concept: the closest pattern has it (an exact id beats a wildcard, then the longer pattern wins), and an indicator no pattern names takes the concept of the count it divides or of the total it is part of. Visitors see the names and descriptions in search and on pages. Read strictly (unknown members, missing required members and nulls fail the file, which is then not published and is reported); a concept with a problem (an id that is not kebab-case or is listed twice, a missing text, no leading indicator, indicators that may not be shown together) is left out and reported as an error; a pattern that matches no published indicator, and an indicator two concepts name equally closely, are warnings. This schema documents the same format for people and editors; KnowledgeStepTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "concepts"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "concepts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "In the order visitors see them: by topic, the most useful first.",
+      "items": {
+        "$ref": "#/$defs/concept"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Hospital beds\", \"ro\": \"Paturi de spital\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "idPattern": {
+      "description": "An exact id, prefix*, *suffix or * (one wildcard, at an end).",
+      "type": "string",
+      "pattern": "^(\\*|\\*?[a-z0-9][a-z0-9_-]*|[a-z0-9][a-z0-9_-]*\\*|\\*[_-][a-z0-9_-]+)$"
+    },
+    "pattern": {
+      "description": "Which indicators: those whose dataset id and indicator id both match.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset",
+        "indicator"
+      ],
+      "properties": {
+        "dataset": {
+          "$ref": "#/$defs/idPattern",
+          "description": "A dataset id of the catalog, or a pattern of them, e.g. ro-hospital-beds-*."
+        },
+        "indicator": {
+          "$ref": "#/$defs/idPattern",
+          "description": "An indicator id of those datasets, or a pattern of them, e.g. hospital_beds*."
+        }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "description",
+        "lead"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "Stable kebab-case id: themes name a concept by it."
+        },
+        "name": {
+          "$ref": "#/$defs/text",
+          "description": "What is measured, in the words people search for."
+        },
+        "description": {
+          "$ref": "#/$defs/text",
+          "description": "One plain sentence saying what it is; never a number or a finding."
+        },
+        "lead": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The indicators that show the concept best on the page of a place, best first: one that can be compared between places (a rate or a share) before a plain total, one published for municipalities before one for counties or regions only. They belong to the concept and need no repeating in indicators.",
+          "items": {
+            "$ref": "#/$defs/pattern"
+          }
+        },
+        "indicators": {
+          "type": "array",
+          "description": "Every other indicator of the concept, as patterns.",
+          "items": {
+            "$ref": "#/$defs/pattern"
+          }
+        }
+      }
+    }
+  }
+}

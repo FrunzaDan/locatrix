@@ -12,7 +12,7 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
   Downloads → JSON reads the datasets' credits entries when pressed and saves the whole place.
 - Place page (`features/place`): tabs in `?tab=` (ADR-0078: Overview, Stands out, each category, Around, Data and
   sources), shared `lx-tab-bar`; a panel is built on first open or print. Breadcrumbs from `GeographyStore` parents.
-- Overview (`features/place/overview/README.md`): map, key values, where it ranks, among all places, what changed
+- Overview (`features/place/overview/README.md`): map, "Understand this place" (themes, [knowledge](knowledge.md)), key values, where it ranks, among all places, what changed
   (the only computed figure, said so), time under the map.
 - Sections (`place-sections.ts`): values by top-level category (ADR-0047) with verdict, rank, percentile, band rank,
   sparkline; parts of a whole as one composition bar; unranked rows get no rank or comparison; an ancestor's value

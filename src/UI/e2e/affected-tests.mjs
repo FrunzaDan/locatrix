@@ -103,16 +103,18 @@ describe('data changes since the last passing run', () => {
   });
 
   it('select the pages that read another published file, or every spec when every page does', () => {
+    // The value details dialog shows the links too, so God's Eye and the place pages read them; the shell must not.
     const links = specsOf(dataAffected({ ids: new Map(), entries: ['links.json'] }, ctx));
     assert.ok(links.includes('e2e/analytics-links.spec.ts'));
-    assert.ok(!links.includes('e2e/timetable.spec.ts'));
+    assert.ok(links.includes('e2e/timetable.spec.ts'));
+    assert.ok(!links.includes('e2e/find.spec.ts'));
     const timetables = specsOf(dataAffected({ ids: new Map(), entries: ['timetables'] }, ctx));
     assert.ok(timetables.includes('e2e/timetable.spec.ts'));
     assert.ok(!timetables.includes('e2e/analytics-links.spec.ts'));
     const scenes = specsOf(dataAffected({ ids: new Map(), entries: ['catalog.json#scenes'] }, ctx));
     assert.ok(scenes.includes('e2e/scenes.spec.ts'));
     assert.ok(CATALOG_PARTS.scenes);
-    for (const all of ['catalog.json#countries', 'geo', 'something-new']) {
+    for (const all of ['catalog.json#countries', 'geo', 'knowledge', 'something-new']) {
       assert.ok(dataAffected({ ids: new Map(), entries: [all] }, ctx).all, all);
     }
   });

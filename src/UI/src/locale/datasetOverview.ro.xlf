@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Parts of this dataset’s page</source>
-        <target>Părțile paginii acestui set de date</target>
+        <target>Secțiunile paginii acestui set de date</target>
       </segment>
     </unit>
     <unit id="datasetOverview.tab.overview">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Darker: more of the level&apos;s places have a value.</source>
-        <target>Mai închis: mai multe locuri ale nivelului au o valoare.</target>
+        <target>Mai închis: o parte mai mare din nivel are valori.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.coverage.keyPresent">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source>Outlined: values published, not counted here.</source>
-        <target>Conturat: valori publicate, nenumărate aici.</target>
+        <target>Doar contur: există valori publicate, dar nu sunt numărate aici.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.coverage.present">
@@ -175,7 +175,7 @@
       </notes>
       <segment>
         <source> This dataset has no values at a level with boundaries, so it has no map. </source>
-        <target>Acest set de date nu are valori la un nivel cu limite, deci nu are hartă.</target>
+        <target>Acest set de date nu are valori la un nivel cu limite desenate, deci nu are hartă.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.glance.heading">
@@ -203,7 +203,7 @@
       </notes>
       <segment>
         <source> Places with a value </source>
-        <target>Locuri cu o valoare</target>
+        <target>Locuri cu valori</target>
       </segment>
     </unit>
     <unit id="datasetOverview.glance.periods">
@@ -248,7 +248,7 @@
       </notes>
       <segment>
         <source> Source updated </source>
-        <target>Sursa actualizată</target>
+        <target>Actualizat la sursă</target>
       </segment>
     </unit>
     <unit id="datasetOverview.glance.licence">
@@ -285,7 +285,7 @@
       </notes>
       <segment>
         <source> Places are not ranked by this indicator: its values are sensitive or categories. </source>
-        <target>Locurile nu sunt clasate după acest indicator: valorile sale sunt sensibile sau categorii.</target>
+        <target>Nu există clasament după acest indicator: valorile lui sunt sensibile sau reprezintă categorii.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.coverage.heading">
@@ -294,7 +294,7 @@
       </notes>
       <segment>
         <source> Coverage </source>
-        <target>Acoperire</target>
+        <target>Perioada acoperită</target>
       </segment>
     </unit>
     <unit id="datasetOverview.cards.heading">
@@ -312,7 +312,7 @@
       </notes>
       <segment>
         <source>Map of the <ph id="0" equiv="places" disp="places"/> coloured by <ph id="1" equiv="indicator" disp="indicator"/>, <ph id="2" equiv="period" disp="period"/></source>
-        <target>Harta: <ph id="0" equiv="places" disp="places"/>, colorate după <ph id="1" equiv="indicator" disp="indicator"/>, <ph id="2" equiv="period" disp="period"/></target>
+        <target>Hartă: <ph id="0" equiv="places" disp="places"/>, colorate după <ph id="1" equiv="indicator" disp="indicator"/>, <ph id="2" equiv="period" disp="period"/></target>
       </segment>
     </unit>
     <unit id="datasetOverview.map.caption">
@@ -397,7 +397,7 @@
       <segment>
         <source> Choose a column to list its places.
 </source>
-        <target>Alegeți o coloană pentru a-i lista locurile.</target>
+        <target>Alegeți o coloană ca să vedeți ce cuprinde.</target>
       </segment>
     </unit>
     <unit id="datasetOverview.spread.showAll">

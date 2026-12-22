@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Save view</source>
-        <target>Salvați vederea</target>
+        <target>Salvați vizualizarea</target>
       </segment>
     </unit>
     <unit id="savedViews.button.saved">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Saved view</source>
-        <target>Vedere salvată</target>
+        <target>Vizualizare salvată</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.cancel">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>You have saved <ph id="0" equiv="count" disp="SAVED_VIEWS_LIMIT"/> views, the most kept. Remove one on the dashboard first.</source>
-        <target>Ați salvat <ph id="0" equiv="count"/> de vederi, numărul maxim. Ștergeți mai întâi una din panoul principal.</target>
+        <target>Ați salvat <ph id="0" equiv="count"/> de vizualizări, numărul maxim. Ștergeți mai întâi una din tabloul de bord.</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.list">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source>See saved views</source>
-        <target>Vedeți vederile salvate</target>
+        <target>Vedeți vizualizările salvate</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.name">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Give the view a name.</source>
-        <target>Dați un nume vederii.</target>
+        <target>Dați un nume vizualizării.</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.refused">
@@ -70,8 +70,8 @@
         <note category="description">Error in the Save view dialog when this page cannot be saved</note>
       </notes>
       <segment>
-        <source>This page&apos;s view cannot be saved.</source>
-        <target>Vederea acestei pagini nu poate fi salvată.</target>
+        <source>This page cannot be saved as a view.</source>
+        <target>Această pagină nu poate fi salvată ca vizualizare.</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.renameTitle">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Rename saved view</source>
-        <target>Redenumiți vederea salvată</target>
+        <target>Redenumiți vizualizarea salvată</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.renamed">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source>Saved view renamed</source>
-        <target>Vederea salvată a fost redenumită</target>
+        <target>Vizualizarea salvată a fost redenumită</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.save">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>View saved. It is on the dashboard.</source>
-        <target>Vederea a fost salvată. O găsiți în panoul principal.</target>
+        <target>Vizualizarea a fost salvată. O găsiți în tabloul de bord.</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.title">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>Save view</source>
-        <target>Salvați vederea</target>
+        <target>Salvați vizualizarea</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.where">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source> Kept in this browser only and listed on the dashboard, under Saved views. </source>
-        <target>Păstrată doar în acest browser și listată în panoul principal, la Vederi salvate.</target>
+        <target>Se păstrează doar în acest browser. O găsiți în tabloul de bord, la „Vizualizări salvate”.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.add">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Add to my saved views</source>
-        <target>Adăugați la vederile mele salvate</target>
+        <target>Adăugați la vizualizările mele</target>
       </segment>
     </unit>
     <unit id="savedViews.section.added">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Added <ph id="0" equiv="count" disp="n"/> views.</source>
-        <target>Au fost adăugate <ph id="0" equiv="count"/> de vederi.</target>
+        <target>Au fost adăugate <ph id="0" equiv="count"/> de vizualizări.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.copied">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source>Link to your saved views copied</source>
-        <target>Linkul către vederile salvate a fost copiat</target>
+        <target>Linkul către vizualizările salvate a fost copiat</target>
       </segment>
     </unit>
     <unit id="savedViews.section.copyAll">
@@ -179,7 +179,7 @@
       </notes>
       <segment>
         <source> Saved views </source>
-        <target>Vederi salvate</target>
+        <target>Vizualizări salvate</target>
       </segment>
     </unit>
     <unit id="savedViews.section.incoming">
@@ -188,7 +188,7 @@
       </notes>
       <segment>
         <source>Saved views in this link: <ph id="0" equiv="INTERPOLATION" disp="{{ incomingNames() }}"/>.</source>
-        <target>Vederi salvate în acest link: <ph id="0" equiv="INTERPOLATION"/>.</target>
+        <target>Vizualizări salvate în acest link: <ph id="0" equiv="INTERPOLATION"/>.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.notCopied">
@@ -224,7 +224,7 @@
       </notes>
       <segment>
         <source>Removed <ph id="0" equiv="name" disp="row.name"/>.</source>
-        <target><ph id="0" equiv="name"/> a fost ștearsă.</target>
+        <target>Vizualizarea <ph id="0" equiv="name"/> a fost ștearsă.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.rename">
@@ -251,7 +251,7 @@
       </notes>
       <segment>
         <source>No view was added.</source>
-        <target>Nu a fost adăugată nicio vedere.</target>
+        <target>Nu a fost adăugată nicio vizualizare.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.addedOne">
@@ -260,7 +260,7 @@
       </notes>
       <segment>
         <source>Added <ph id="0" equiv="count" disp="n"/> view.</source>
-        <target>A fost adăugată <ph id="0" equiv="count"/> vedere.</target>
+        <target>A fost adăugată <ph id="0" equiv="count"/> vizualizare.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.addedFew">
@@ -269,7 +269,7 @@
       </notes>
       <segment>
         <source>Added <ph id="0" equiv="count" disp="n"/> views.</source>
-        <target>Au fost adăugate <ph id="0" equiv="count"/> vederi.</target>
+        <target>Au fost adăugate <ph id="0" equiv="count"/> vizualizări.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.full">
@@ -278,7 +278,7 @@
       </notes>
       <segment>
         <source>You have saved <ph id="0" equiv="count" disp="SAVED_VIEWS_LIMIT"/> views, the most kept. Remove some to add the rest.</source>
-        <target>Ați salvat <ph id="0" equiv="count"/> de vederi, numărul maxim. Ștergeți câteva pentru a le adăuga pe celelalte.</target>
+        <target>Ați salvat <ph id="0" equiv="count"/> de vizualizări, numărul maxim. Ștergeți câteva pentru a le adăuga pe celelalte.</target>
       </segment>
     </unit>
   </file>

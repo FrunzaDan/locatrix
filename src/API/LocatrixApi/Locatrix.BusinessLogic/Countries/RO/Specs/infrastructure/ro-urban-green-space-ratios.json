@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Green space per inhabitant by domicile for every municipality and town, and green space as a percentage of the area inside the buildable perimeter (intravilan) for every municipality and town, county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Spațiile verzi pe locuitor după domiciliu pentru fiecare municipiu și oraș, și spațiile verzi ca procent din suprafața din perimetrul construibil (intravilan) pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți m² de spațiu verde revin unui locuitor după domiciliu, pentru fiecare municipiu și oraș, și cât la sută din suprafața intravilană (perimetrul construibil) este spațiu verde, pentru fiecare municipiu și oraș, județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -33,7 +33,7 @@
       },
       "description": {
         "en": "Area of the green spaces inside the town's buildable perimeters per inhabitant by domicile on 1 January. Only municipalities and towns: the green spaces are the town's, the inhabitants those of the whole UAT, villages included; counties and the country have no value, because their totals cover towns only.",
-        "ro": "Suprafața spațiilor verzi din perimetrele construibile ale orașului pe locuitor după domiciliu de la 1 ianuarie. Doar municipiile și orașele: spațiile verzi sunt ale orașului, locuitorii cei ai întregului UAT, inclusiv satele; județele și țara nu au valoare, deoarece totalurile lor acoperă doar orașele."
+        "ro": "Câți m² de spațiu verde din intravilanul orașului (perimetrul construibil) revin unui locuitor cu domiciliul în localitate, la 1 ianuarie. Doar municipiile și orașele au valoare. Spațiile verzi sunt ale orașului, iar locuitorii sunt cei ai întregului UAT, inclusiv din sate. Județele și țara nu au valoare, pentru că totalurile lor cuprind doar orașele."
       },
       "unit": {
         "en": "m² per inhabitant",
@@ -55,8 +55,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       },
       "excludePlaces": [
         "RO",
@@ -112,7 +112,7 @@
       },
       "description": {
         "en": "Area of the green spaces as a percentage of the area inside the buildable perimeter (intravilan) in the same year (towns only).",
-        "ro": "Suprafața spațiilor verzi ca procent din suprafața din perimetrul construibil (intravilan) în același an (doar orașele)."
+        "ro": "Cât la sută din suprafața intravilană (perimetrul construibil) este spațiu verde, în același an (doar orașele)."
       },
       "unit": "%",
       "decimals": 1,
@@ -131,8 +131,8 @@
       "scale": 100,
       "period": "same-year",
       "periodRule": {
-        "en": "Both areas are for the same year Y (from 1993).",
-        "ro": "Ambele suprafețe sunt pentru același an A (din 1993)."
+        "en": "Both areas are for the same year (from 1993).",
+        "ro": "Ambele suprafețe sunt din același an (din 1993)."
       }
     }
   ],

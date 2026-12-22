@@ -172,7 +172,7 @@ describe("God's Eye command box: analyst questions", () => {
   it('counts in view from the box the map reports, and says when it has none yet', async () => {
     const box = await open(new AnalystDataSource());
     await box.ask('count weather stations in view');
-    expect(box.sentence()).toBe('The map has not reported its view yet; try again in a moment.');
+    expect(box.sentence()).toBe('The map is not ready yet; try again in a moment.');
     expect(box.rows()).toEqual([]);
 
     box.state(GodsEyeViewport).box.set([0, 0, 0.5, 1]);

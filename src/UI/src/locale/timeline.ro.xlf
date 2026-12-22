@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>Scheduled clock</source>
-        <target>Ceas programat</target>
+        <target>Ceasul orarului</target>
       </segment>
     </unit>
     <unit id="timeline.section.live">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>Speed of the scheduled clock</source>
-        <target>Viteza ceasului programat</target>
+        <target>Viteza ceasului orarului</target>
       </segment>
     </unit>
     <unit id="timeline.clock.speed60">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>One hour of the timetable each minute</source>
-        <target>O oră din mersul programat în fiecare minut</target>
+        <target>O oră din orar în fiecare minut</target>
       </segment>
     </unit>
     <unit id="timeline.clock.speed300">
@@ -80,7 +80,7 @@
       </notes>
       <segment>
         <source>Five hours of the timetable each minute</source>
-        <target>Cinci ore din mersul programat în fiecare minut</target>
+        <target>Cinci ore din orar în fiecare minut</target>
       </segment>
     </unit>
     <unit id="timeline.clock.reducedMotion">
@@ -98,7 +98,7 @@
       </notes>
       <segment>
         <source>Loading the timetable…</source>
-        <target>Se încarcă mersul programat…</target>
+        <target>Se încarcă orarul…</target>
       </segment>
     </unit>
     <unit id="timeline.clock.pause">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>Pause the scheduled clock</source>
-        <target>Opriți ceasul programat</target>
+        <target>Opriți ceasul orarului</target>
       </segment>
     </unit>
     <unit id="timeline.live.window">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source>Play the scheduled clock at <ph id="0" equiv="speed" disp="this.speedText(this.speed())"/></source>
-        <target>Porniți ceasul programat la <ph id="0" equiv="speed"/></target>
+        <target>Porniți ceasul orarului la <ph id="0" equiv="speed"/></target>
       </segment>
     </unit>
     <unit id="timeline.clock.started">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source>Scheduled clock playing at <ph id="0" equiv="speed" disp="this.speedText(this.clock.speed())"/></source>
-        <target>Ceasul programat rulează la <ph id="0" equiv="speed"/></target>
+        <target>Ceasul orarului merge la <ph id="0" equiv="speed"/></target>
       </segment>
     </unit>
     <unit id="timeline.clock.stopped">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>Scheduled clock paused at <ph id="0" equiv="date" disp="this.dateText()"/>, <ph id="1" equiv="time" disp="this.clock.timeText()"/></source>
-        <target>Ceasul programat oprit la <ph id="0" equiv="date"/>, <ph id="1" equiv="time"/></target>
+        <target>Ceasul orarului este oprit la <ph id="0" equiv="date"/>, <ph id="1" equiv="time"/></target>
       </segment>
     </unit>
     <unit id="timeline.panel.when">

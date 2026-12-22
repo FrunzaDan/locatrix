@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Health units of every category INS counts (hospitals, family-doctor and dental practices, pharmacies, policlinics, laboratories and more) in every municipality, town and commune (UAT), public and private sector, from 1995, with INS's county and national totals.",
-    "ro": "Unitățile sanitare din fiecare categorie numărată de INS (spitale, cabinete de medicină de familie și stomatologice, farmacii, policlinici, laboratoare și altele) în fiecare municipiu, oraș și comună (UAT), din sectorul public și privat, din 1995, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte unități sanitare din fiecare categorie urmărită de INS (spitale, cabinete de medicină de familie și stomatologice, farmacii, policlinici, laboratoare și altele) sunt în fiecare municipiu, oraș și comună (UAT), în sectorul public și privat, din 1995, cu totalurile INS pe județe și pe țară."
   },
   "category": "health",
   "tags": [
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Hospitals: health units with beds, with legal personality, that treat inpatients and outpatients. From 2022 INS also counts health centres with hospital beds as hospitals.",
-        "ro": "Spitale: unități sanitare cu paturi, cu personalitate juridică, care tratează pacienți internați și ambulatorii. Din 2022, INS numără ca spitale și centrele de sănătate cu paturi de spital."
+        "ro": "Spitale: unități sanitare cu paturi și cu personalitate juridică, care tratează atât pacienți internați, cât și pacienți veniți în ambulatoriu. Din 2022, INS numără ca spitale și centrele de sănătate cu paturi de spital."
       },
       "unit": {
         "en": "hospitals",
@@ -59,7 +59,7 @@
       },
       "description": {
         "en": "Health units, including units assimilated to hospitals, with day admission only. From 2022 they include diagnosis and treatment centres, specialist medical centres and health centres that have only day beds.",
-        "ro": "Unități sanitare, inclusiv cele asimilate spitalelor, numai cu internare de zi. Din 2022 includ centrele de diagnostic și tratament, centrele medicale de specialitate și centrele de sănătate care au doar paturi de zi."
+        "ro": "Unități sanitare unde internarea este doar de zi, inclusiv unitățile asimilate spitalelor. Din 2022 includ centrele de diagnostic și tratament, centrele medicale de specialitate și centrele de sănătate care au doar paturi de zi."
       },
       "unit": {
         "en": "units",
@@ -139,7 +139,7 @@
       },
       "description": {
         "en": "Medical dispensaries (general and specialist outpatient care).",
-        "ro": "Dispensarele medicale (asistență ambulatorie generală și de specialitate)."
+        "ro": "Dispensare medicale (asistență ambulatorie generală și de specialitate)."
       },
       "unit": {
         "en": "units",
@@ -159,7 +159,7 @@
       },
       "description": {
         "en": "Health centres. Until 2021 including those with hospital beds; from 2022 outpatient health centres only.",
-        "ro": "Centre de sănătate. Până în 2021 inclusiv cele cu paturi de spital; din 2022 doar centrele de sănătate ambulatorii."
+        "ro": "Centre de sănătate. Până în 2021 sunt incluse și cele cu paturi de spital; din 2022, doar centrele de sănătate ambulatorii."
       },
       "unit": {
         "en": "units",
@@ -239,7 +239,7 @@
       },
       "description": {
         "en": "Spa (balneary) sanatoriums; from 2007 including neurosis and neuropsychiatric sanatoriums.",
-        "ro": "Sanatorii balneare; din 2007 inclusiv sanatoriile de nevroze și neuropsihiatrice."
+        "ro": "Sanatorii balneare; din 2007 sunt incluse și sanatoriile de nevroze și neuropsihiatrice."
       },
       "unit": {
         "en": "units",
@@ -339,7 +339,7 @@
       },
       "description": {
         "en": "Diagnosis and treatment centres with hospital beds; from 2022 counted among the units with day admission only.",
-        "ro": "Centre de diagnostic și tratament cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+        "ro": "Centre de diagnostic și tratament cu paturi de spital; din 2022 sunt numărate la unitățile numai cu internare de zi."
       },
       "unit": {
         "en": "units",
@@ -359,7 +359,7 @@
       },
       "description": {
         "en": "Specialist medical centres with hospital beds; from 2022 counted among the units with day admission only.",
-        "ro": "Centre medicale de specialitate cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+        "ro": "Centre medicale de specialitate cu paturi de spital; din 2022 sunt numărate la unitățile numai cu internare de zi."
       },
       "unit": {
         "en": "units",
@@ -419,7 +419,7 @@
       },
       "description": {
         "en": "General-medicine practices, each led by a general practitioner. Practices inside other units are not included.",
-        "ro": "Cabinete de medicină generală, fiecare condus de un medic de medicină generală. Cabinetele din alte unități nu sunt incluse."
+        "ro": "Cabinete de medicină generală, fiecare condus de un medic de medicină generală. Cabinetele din cadrul altor unități nu sunt incluse."
       },
       "unit": {
         "en": "units",
@@ -479,7 +479,7 @@
       },
       "description": {
         "en": "Family-doctor practices (cabinete medicale de familie), each led by a family doctor. Practices inside other units (policlinics, civil medical societies, diagnosis and treatment centres) are not included.",
-        "ro": "Cabinetele medicale de familie, fiecare condus de un medic de familie. Cabinetele din alte unități (policlinici, societăți civile medicale, centre de diagnostic și tratament) nu sunt incluse."
+        "ro": "Cabinete medicale de familie, fiecare condus de un medic de familie. Cabinetele din cadrul altor unități (policlinici, societăți civile medicale, centre de diagnostic și tratament) nu sunt incluse."
       },
       "unit": {
         "en": "practices",
@@ -519,7 +519,7 @@
       },
       "description": {
         "en": "Dental practices (cabinete stomatologice). Practices inside other units (policlinics, civil medical societies) are not included.",
-        "ro": "Cabinetele stomatologice. Cabinetele din alte unități (policlinici, societăți civile medicale) nu sunt incluse."
+        "ro": "Cabinete stomatologice. Cabinetele din cadrul altor unități (policlinici, societăți civile medicale) nu sunt incluse."
       },
       "unit": {
         "en": "practices",
@@ -559,7 +559,7 @@
       },
       "description": {
         "en": "Specialist medical practices. Practices inside other units are not included.",
-        "ro": "Cabinete medicale de specialitate. Cabinetele din alte unități nu sunt incluse."
+        "ro": "Cabinete medicale de specialitate. Cabinetele din cadrul altor unități nu sunt incluse."
       },
       "unit": {
         "en": "units",
@@ -664,7 +664,7 @@
       },
       "description": {
         "en": "Crèches (care for children up to 4 years). INS stopped surveying crèches in its health survey in 2014.",
-        "ro": "Creșe (îngrijirea copiilor de până la 4 ani). INS a încetat să cerceteze creșele în ancheta sa privind sănătatea în 2014."
+        "ro": "Creșe (îngrijirea copiilor de până la 4 ani). Din 2014, INS nu mai cuprinde creșele în cercetarea sa privind sănătatea."
       },
       "unit": {
         "en": "units",
@@ -684,7 +684,7 @@
       },
       "description": {
         "en": "Medical laboratories; private only until 2005, public ones included from 2006.",
-        "ro": "Laboratoare medicale; până în 2005 doar cele private, din 2006 inclusiv cele publice."
+        "ro": "Laboratoare medicale; până în 2005 doar cele private, din 2006 și cele publice."
       },
       "unit": {
         "en": "units",
@@ -704,7 +704,7 @@
       },
       "description": {
         "en": "Dental technology laboratories; private only until 2005, public ones included from 2006.",
-        "ro": "Laboratoare de tehnică dentară; până în 2005 doar cele private, din 2006 inclusiv cele publice."
+        "ro": "Laboratoare de tehnică dentară; până în 2005 doar cele private, din 2006 și cele publice."
       },
       "unit": {
         "en": "units",
@@ -762,15 +762,15 @@
     },
     {
       "en": "SAN101B gives each category by form of ownership (public, mixed, private) with no total; Clar adds the three forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Clar does not add categories up.",
-      "ro": "SAN101B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Clar adună cele trei forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Clar nu adună categoriile."
+      "ro": "SAN101B dă fiecare categorie pe forme de proprietate (publică, mixtă, privată), fără total; Clar adună cele trei forme. La fel sunt adunate și rândurile INS pentru județe și pentru țară. INS nu dă un total al tuturor categoriilor, iar Clar nu le adună."
     },
     {
-      "en": "Until 2021 health centres with hospital beds were counted as health centres; from 2022 they are counted as hospitals, and centres with only day beds as units with day admission only: these series break between 2021 and 2022.",
-      "ro": "Până în 2021, centrele de sănătate cu paturi de spital erau numărate drept centre de sănătate; din 2022 sunt numărate drept spitale, iar centrele cu paturi doar de zi drept unități numai cu internare de zi: aceste serii au o întrerupere între 2021 și 2022."
+      "en": "Until 2021 health centres with hospital beds were counted as health centres; from 2022 they are counted as hospitals, and centres with only day beds as units with day admission only. So 2021 and 2022 cannot be compared directly in these series.",
+      "ro": "Până în 2021, centrele de sănătate cu paturi de spital erau numărate drept centre de sănătate. Din 2022 sunt numărate drept spitale, iar centrele care au doar paturi de zi, drept unități numai cu internare de zi. De aceea, valorile din 2021 și 2022 ale acestor serii nu se pot compara direct."
     },
     {
       "en": "INS has no locality data before 1995 (1990–1994 only by county, in SAN101A).",
-      "ro": "INS nu are date pe localități înainte de 1995 (1990–1994 doar pe județe, în SAN101A)."
+      "ro": "INS nu are date pe localități înainte de 1995 (pentru 1990–1994 are doar date pe județe, în SAN101A)."
     }
   ],
   "checks": {

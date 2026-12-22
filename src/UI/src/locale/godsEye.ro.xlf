@@ -26,7 +26,7 @@
       </notes>
       <segment>
         <source> <ph id="0" equiv="INTERPOLATION" disp="{{ legendTitle() }}"/>. Select a place to open its details and show it on the map. </source>
-        <target> <ph id="0" equiv="INTERPOLATION"/>. Selectați un loc pentru a-i deschide detaliile și a-l arăta pe hartă. </target>
+        <target> <ph id="0" equiv="INTERPOLATION"/>. Selectați un rând pentru a-i deschide detaliile și a-l vedea pe hartă. </target>
       </segment>
     </unit>
     <unit id="godsEye.table.bivariateHint">
@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source> The table lists both indicators; “Map colour” says which third of each a place is in, as the map&apos;s 3 × 3 colours do. Ranks follow <ph id="0" equiv="INTERPOLATION" disp="{{ bivariateLabels().x }}"/>. </source>
-        <target> Tabelul conține ambii indicatori; „Culoarea pe hartă” arată în ce treime a fiecăruia se află un loc, la fel ca cele 3 × 3 culori ale hărții. Clasamentul se face după <ph id="0" equiv="INTERPOLATION"/>. </target>
+        <target> Tabelul conține ambii indicatori; coloana „Culoarea pe hartă” arată în ce treime a fiecărui indicator se află rândul, la fel ca cele 3 × 3 culori ale hărții. Clasamentul se face după <ph id="0" equiv="INTERPOLATION"/>. </target>
       </segment>
     </unit>
     <unit id="godsEye.table.noIndicator">
@@ -44,7 +44,7 @@
       </notes>
       <segment>
         <source> No indicator is mapped; the table lists the places on the map. </source>
-        <target> Niciun indicator nu este afișat pe hartă; tabelul conține locurile de pe hartă. </target>
+        <target> Harta nu arată niciun indicator; tabelul conține localitățile sau județele de pe hartă. </target>
       </segment>
     </unit>
     <unit id="godsEye.table.places">
@@ -71,7 +71,7 @@
       </notes>
       <segment>
         <source>This layer is drawn from map tiles, so its features cannot be listed here.</source>
-        <target>Acest strat este desenat din dale de hartă, așa că elementele sale nu pot fi listate aici.</target>
+        <target>Acest strat se încarcă pe bucăți, așa că elementele lui nu pot fi enumerate aici.</target>
       </segment>
     </unit>
     <unit id="godsEye.overlay.download">
@@ -89,7 +89,7 @@
       </notes>
       <segment>
         <source> Every published indicator on one map. Select an area to see everything the datasets say about it. </source>
-        <target> Toți indicatorii publicați, pe o singură hartă. Selectați o zonă pentru a vedea tot ce spun seturile de date despre ea. </target>
+        <target> Toți indicatorii publicați, pe o singură hartă. Selectați o zonă ca să vedeți tot ce spun datele despre ea. </target>
       </segment>
     </unit>
     <unit id="godsEye.layers.hide">
@@ -107,7 +107,7 @@
       </notes>
       <segment>
         <source>Find a place</source>
-        <target>Căutați un loc</target>
+        <target>Localitate sau județ</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.showTable">
@@ -160,8 +160,8 @@
         <note category="description">Label of the second indicator choice of a bivariate map</note>
       </notes>
       <segment>
-        <source>Compare with (bivariate)</source>
-        <target>Comparați cu (bivariat)</target>
+        <source>Compare with a second indicator</source>
+        <target>Comparați cu un al doilea indicator</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.compareNone">
@@ -189,7 +189,7 @@
       </notes>
       <segment>
         <source>Fill opacity</source>
-        <target>Opacitatea umplerii</target>
+        <target>Opacitatea culorilor</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.loadingObservations">
@@ -198,7 +198,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.observationsFailed">
@@ -207,7 +207,7 @@
       </notes>
       <segment>
         <source>Observations for this dataset could not be loaded.</source>
-        <target>Observațiile pentru acest set de date nu au putut fi încărcate.</target>
+        <target>Valorile acestui set de date nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="godsEye.overlays.heading">
@@ -279,7 +279,7 @@
       </notes>
       <segment>
         <source> Worse values are drawn larger. Open a station for the limits and their sources. </source>
-        <target> Valorile mai rele sunt desenate mai mari. Deschideți o stație pentru limite și sursele lor. </target>
+        <target> Valorile mai rele apar mai mari pe hartă. Deschideți o stație ca să vedeți limitele și sursele lor. </target>
       </segment>
     </unit>
     <unit id="godsEye.basemap.heading">
@@ -404,8 +404,8 @@
         <note category="description">Overlay status explained, the latest build of the layer failed</note>
       </notes>
       <segment>
-        <source>The latest build failed; the previous version is shown.</source>
-        <target>Ultima generare a eșuat; se afișează versiunea anterioară.</target>
+        <source>The latest update failed; the previous version is shown.</source>
+        <target>Ultima actualizare nu a reușit; se afișează versiunea anterioară.</target>
       </segment>
     </unit>
     <unit id="godsEye.overlay.partial">
@@ -413,8 +413,8 @@
         <note category="description">Overlay status explained, some source records were left out</note>
       </notes>
       <segment>
-        <source>Some source records could not be used; see the build report.</source>
-        <target>Unele înregistrări ale sursei nu au putut fi folosite; vedeți raportul de generare.</target>
+        <source>Some source records could not be used; see the update report.</source>
+        <target>Unele înregistrări ale sursei nu au putut fi folosite; vedeți raportul de actualizare.</target>
       </segment>
     </unit>
     <unit id="godsEye.layers.loadingBoundaries">
@@ -459,7 +459,7 @@
       </notes>
       <segment>
         <source>Only a part or an overview of the layer, not each of its features (<ph id="0" equiv="count" disp="formatNumber(info.featureCount)"/>). The layer&apos;s notes say what the file holds.</source>
-        <target>Doar o parte sau o imagine de ansamblu a stratului, nu fiecare element al lui (<ph id="0" equiv="count"/>). Notele stratului spun ce conține fișierul.</target>
+        <target>Doar o parte a stratului sau o imagine de ansamblu, nu fiecare element al lui (<ph id="0" equiv="count"/>). Notele stratului spun ce conține fișierul.</target>
       </segment>
     </unit>
     <unit id="godsEye.overlay.notes">
@@ -522,7 +522,7 @@
       </notes>
       <segment>
         <source>Each colour holds about the same number of the <ph id="0" equiv="count" disp="count"/> values.</source>
-        <target>Fiecare culoare cuprinde aproximativ același număr din <ph id="0" equiv="count"/> valoare.</target>
+        <target>Fiecare culoare cuprinde aproximativ același număr de valori (în total: <ph id="0" equiv="count"/>).</target>
       </segment>
     </unit>
     <unit id="godsEye.overlay.quantileNoteFew">
@@ -711,7 +711,7 @@
       </notes>
       <segment>
         <source>no layer</source>
-        <target>niciun strat</target>
+        <target>harta fără strat</target>
       </segment>
     </unit>
     <unit id="godsEye.link.badLayer">
@@ -756,7 +756,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="place" disp="quoted(place)"/> is not a place on this map.</source>
-        <target><ph id="0" equiv="place"/> nu este un loc de pe această hartă.</target>
+        <target><ph id="0" equiv="place"/> nu se găsește pe această hartă.</target>
       </segment>
     </unit>
     <unit id="godsEye.link.noBasemap">
@@ -765,7 +765,7 @@
       </notes>
       <segment>
         <source>none</source>
-        <target>niciuna</target>
+        <target>harta fără fundal</target>
       </segment>
     </unit>
     <unit id="godsEye.link.badBasemap">
@@ -891,7 +891,7 @@
       </notes>
       <segment>
         <source>Choose an indicator to colour the areas by, to download the map as an image.</source>
-        <target>Alegeți un indicator după care să colorați zonele, ca să descărcați harta ca imagine.</target>
+        <target>Pentru a descărca harta ca imagine, alegeți un indicator după care să colorați zonele.</target>
       </segment>
     </unit>
     <unit id="godsEye.image.twoIndicators">
@@ -899,8 +899,8 @@
         <note category="description">Tooltip of God's Eye's disabled download-image button on a map of two indicators</note>
       </notes>
       <segment>
-        <source>A map of two indicators cannot be downloaded as an image; choose Nothing under “Compare with (bivariate)”.</source>
-        <target>O hartă cu doi indicatori nu poate fi descărcată ca imagine; alegeți Nimic la „Comparați cu (bivariat)”.</target>
+        <source>A map of two indicators cannot be downloaded as an image; choose Nothing under “Compare with a second indicator”.</source>
+        <target>O hartă cu doi indicatori nu poate fi descărcată ca imagine; alegeți Nimic la „Comparați cu un al doilea indicator”.</target>
       </segment>
     </unit>
     <unit id="godsEye.page.legend">

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Life expectancy at birth and at 65, for women, men and both, by development region (NUTS 2); Eurostat publishes it for regions, not counties.",
-    "ro": "Speranța de viață la naștere și la 65 de ani, pentru femei, bărbați și total, pe regiuni de dezvoltare (NUTS 2); Eurostat o publică pe regiuni, nu pe județe."
+    "ro": "Câți ani ar trăi, în medie, un nou-născut și câți ani ar mai trăi o persoană de 65 de ani: femei, bărbați și total, pe regiuni de dezvoltare (NUTS 2). Eurostat publică speranța de viață pe regiuni, nu pe județe."
   },
   "category": "health",
   "tags": [
@@ -37,8 +37,8 @@
         "ro": "Speranța de viață la naștere"
       },
       "description": {
-        "en": "Mean number of years still to be lived at birth, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la naștere, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a newborn would live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar trăi, în medie, un nou-născut dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",
@@ -59,8 +59,8 @@
         "ro": "Speranța de viață la naștere, bărbați"
       },
       "description": {
-        "en": "Mean number of years still to be lived at birth by men, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la naștere pentru bărbați, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a newborn boy would live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar trăi, în medie, un băiat nou-născut dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",
@@ -81,8 +81,8 @@
         "ro": "Speranța de viață la naștere, femei"
       },
       "description": {
-        "en": "Mean number of years still to be lived at birth by women, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la naștere pentru femei, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a newborn girl would live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar trăi, în medie, o fată nou-născută dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",
@@ -103,8 +103,8 @@
         "ro": "Speranța de viață la 65 de ani"
       },
       "description": {
-        "en": "Mean number of years still to be lived at 65, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la 65 de ani, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a person aged 65 would still live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar mai trăi, în medie, o persoană de 65 de ani dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",
@@ -125,8 +125,8 @@
         "ro": "Speranța de viață la 65 de ani, bărbați"
       },
       "description": {
-        "en": "Mean number of years still to be lived at 65 by men, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la 65 de ani pentru bărbați, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a man aged 65 would still live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar mai trăi, în medie, un bărbat de 65 de ani dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",
@@ -147,8 +147,8 @@
         "ro": "Speranța de viață la 65 de ani, femei"
       },
       "description": {
-        "en": "Mean number of years still to be lived at 65 by women, at the mortality rates of the year.",
-        "ro": "Numărul mediu de ani de trăit la 65 de ani pentru femei, la ratele de mortalitate ale anului."
+        "en": "Mean number of years a woman aged 65 would still live if the mortality rates of the year stayed the same.",
+        "ro": "Câți ani ar mai trăi, în medie, o femeie de 65 de ani dacă ratele de mortalitate ar rămâne cele din acel an."
       },
       "unit": {
         "en": "years",

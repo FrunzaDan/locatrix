@@ -191,7 +191,7 @@ export function changeLink(link: IndicatorLink, change: LinkChange, level: strin
 
 /** The fixed caveat above the list and in the download. */
 export function linksCaveat(): string {
-  return $localize`:Caveat above the links list and in its download@@links.panel.caveat:These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size, wealth and age controls and the parent places say.`;
+  return $localize`:Caveat above the links list and in its download@@links.panel.caveat:These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each larger area; the chips show what is left of it with size, wealth and age held equal, and in how many larger areas it goes the same way.`;
 }
 
 /** How the verdicts of the controls and of the change test are set, for the download. */

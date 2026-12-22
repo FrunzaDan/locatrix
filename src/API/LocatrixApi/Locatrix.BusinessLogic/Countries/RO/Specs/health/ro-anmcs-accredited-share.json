@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Hospitals accredited in the second accreditation cycle (categories II, III and IV) as a percentage of the hospitals with an accreditation category, for every county and the country, in December of each year. Computed by Clar from ANMCS's accreditation lists.",
-    "ro": "Spitalele acreditate în al doilea ciclu de acreditare (categoriile II, III și IV) ca procent din spitalele încadrate într-o categorie de acreditare, pentru fiecare județ și pentru țară, în decembrie al fiecărui an. Calculat de Clar din listele de acreditare ale ANMCS."
+    "ro": "Câte dintre spitalele încadrate într-o categorie au fost acreditate în al doilea ciclu de acreditare (categoriile II, III și IV), în procente, pentru fiecare județ și pentru țară, în decembrie al fiecărui an. Calculat de Clar din listele de acreditare ale ANMCS."
   },
   "category": "health",
   "tags": [
@@ -31,8 +31,8 @@
         "ro": "Ponderea spitalelor acreditate"
       },
       "description": {
-        "en": "Hospitals accredited with recommendations, with reservations or with reduced confidence (categories II–IV) as a percentage of all hospitals with a category (II–VI: the others have a decision to extend the process, V, or are not accredited, VI). Hospitals still being evaluated have no category and are not counted.",
-        "ro": "Spitalele acreditate cu recomandări, cu rezerve sau cu încredere redusă (categoriile II–IV) ca procent din toate spitalele încadrate într-o categorie (II–VI: celelalte au o decizie de prelungire a procesului, V, sau sunt neacreditate, VI). Spitalele aflate încă în evaluare nu au categorie și nu sunt numărate."
+        "en": "Hospitals accredited with recommendations, with reservations or with reduced confidence (categories II–IV) as a percentage of all hospitals with a category (II–VI). The others have a decision to extend the process (V) or are not accredited (VI). Hospitals still being evaluated have no category and are not counted.",
+        "ro": "Cât la sută din spitalele încadrate într-o categorie (II–VI) sunt acreditate: cu recomandări, cu rezerve sau cu încredere redusă (categoriile II–IV). Celelalte au o decizie de prelungire a procesului (V) sau nu sunt acreditate (VI). Spitalele aflate încă în evaluare nu au categorie și nu sunt numărate."
       },
       "unit": "%",
       "decimals": 1,
@@ -57,7 +57,7 @@
       "fromYear": 2020,
       "periodRule": {
         "en": "Both counts are from the same December list. From 2020: the 2018 list places only 24 hospitals in a category (22 of them in V, extended process), so its share would not be comparable.",
-        "ro": "Ambele numere provin din aceeași listă din decembrie. Din 2020: lista din 2018 încadrează doar 24 de spitale într-o categorie (22 dintre ele în V, proces prelungit), deci ponderea ei nu ar fi comparabilă."
+        "ro": "Ambele numere provin din aceeași listă din decembrie. Seria începe în 2020: lista din 2018 încadrează doar 24 de spitale într-o categorie (22 dintre ele în V, proces prelungit), deci ponderea ei nu s-ar putea compara cu celelalte."
       },
       "direction": "higher-is-better"
     }

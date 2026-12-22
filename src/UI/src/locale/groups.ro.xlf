@@ -74,7 +74,7 @@
       </notes>
       <segment>
         <source>Period of the grouping</source>
-        <target>Perioada grupării</target>
+        <target>Perioada după care grupăm</target>
       </segment>
     </unit>
     <unit id="groups.panel.within">
@@ -83,7 +83,7 @@
       </notes>
       <segment>
         <source>Compare within the same size band</source>
-        <target>Comparați în aceeași clasă de mărime</target>
+        <target>Comparați doar locuri de mărime asemănătoare</target>
       </segment>
     </unit>
     <unit id="groups.panel.places">
@@ -128,7 +128,7 @@
       </notes>
       <segment>
         <source>Observations could not be loaded.</source>
-        <target>Observațiile nu au putut fi încărcate.</target>
+        <target>Valorile nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="groups.panel.loading">
@@ -137,7 +137,7 @@
       </notes>
       <segment>
         <source>Loading observations…</source>
-        <target>Se încarcă observațiile…</target>
+        <target>Se încarcă valorile…</target>
       </segment>
     </unit>
     <unit id="groups.panel.noLevel">
@@ -146,7 +146,7 @@
       </notes>
       <segment>
         <source>This indicator is not published for a level with enough places.</source>
-        <target>Acest indicator nu este publicat pentru un nivel cu suficiente locuri.</target>
+        <target>Acest indicator nu este publicat pentru niciun nivel cu suficiente locuri.</target>
       </segment>
     </unit>
     <unit id="groups.panel.empty">
@@ -155,7 +155,7 @@
       </notes>
       <segment>
         <source>No place has both a value and a group.</source>
-        <target>Niciun loc nu are și o valoare, și un grup.</target>
+        <target>Niciun loc nu are atât o valoare, cât și un grup.</target>
       </segment>
     </unit>
     <unit id="groups.panel.placesN">
@@ -183,7 +183,7 @@
       </notes>
       <segment>
         <source>Boxes overlapping the largest group&apos;s</source>
-        <target>Casete care se suprapun cu cea a grupului cel mai mare</target>
+        <target>Casete suprapuse cu cea a celui mai mare grup</target>
       </segment>
     </unit>
     <unit id="groups.panel.key">
@@ -191,8 +191,8 @@
         <note category="description">Key under the strip chart of the Groups tab</note>
       </notes>
       <segment>
-        <source> Each dot is a place. The box spans the middle half of a group&apos;s places (first to third quartile); the thick line is the median. </source>
-        <target>Fiecare punct este un loc. Caseta cuprinde jumătatea din mijloc a locurilor unui grup (de la prima la a treia cuartilă); linia groasă este mediana.</target>
+        <source> Each dot is a place. The box spans the middle half of a group's places (first to third quartile). The thick line is the median: half of the places are above it, half below. </source>
+        <target>Fiecare punct este un loc (o localitate, un județ sau o regiune). Caseta cuprinde jumătatea din mijloc a locurilor unui grup (de la prima la a treia cuartilă). Linia groasă este mediana: jumătate dintre locuri au valori mai mari, jumătate mai mici.</target>
       </segment>
     </unit>
     <unit id="groups.panel.tableHeading">
@@ -247,7 +247,7 @@
       </notes>
       <segment>
         <source> Against the largest group </source>
-        <target>Față de grupul cel mai mare</target>
+        <target>Față de cel mai mare grup</target>
       </segment>
     </unit>
     <unit id="groups.panel.withinHeading">
@@ -256,7 +256,7 @@
       </notes>
       <segment>
         <source> Within the same size band </source>
-        <target>În aceeași clasă de mărime</target>
+        <target>Între locuri de mărime asemănătoare</target>
       </segment>
     </unit>
     <unit id="groups.panel.withinIntro">
@@ -265,7 +265,7 @@
       </notes>
       <segment>
         <source> Each group&apos;s median among places of similar population (fifths of the places shown), with the number of places in brackets. A gap between groups that shrinks inside the bands goes with size. </source>
-        <target>Mediana fiecărui grup printre locurile cu populație asemănătoare (cincimi ale locurilor afișate), cu numărul de locuri în paranteză. O diferență între grupuri care se micșorează în interiorul claselor ține de mărime.</target>
+        <target>Mediana fiecărui grup, calculată doar între locuri cu populație asemănătoare; în paranteză, numărul de locuri. Locurile afișate sunt împărțite după populație în cinci clase, cu câte 20 % dintre ele. Dacă diferența dintre grupuri se micșorează în interiorul claselor, ea ține de mărime.</target>
       </segment>
     </unit>
     <unit id="groups.panel.everyPlace">
@@ -283,7 +283,7 @@
       </notes>
       <segment>
         <source>Population size band (fifths)</source>
-        <target>Clasă de mărime după populație (cincimi)</target>
+        <target>Mărimea populației (cinci clase)</target>
       </segment>
     </unit>
     <unit id="groups.panel.byUrban">
@@ -301,7 +301,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="level" disp="level"/> (the one each place is in)</source>
-        <target><ph id="0" equiv="level"/> (cel în care se află fiecare loc)</target>
+        <target><ph id="0" equiv="level"/> (unde se află fiecare loc)</target>
       </segment>
     </unit>
     <unit id="groups.panel.urban">
@@ -355,7 +355,7 @@
       </notes>
       <segment>
         <source>Largest group</source>
-        <target>Grupul cel mai mare</target>
+        <target>Cel mai mare grup</target>
       </segment>
     </unit>
     <unit id="groups.panel.overlapYes">
@@ -373,7 +373,7 @@
       </notes>
       <segment>
         <source>Boxes apart: this one higher</source>
-        <target>Casete separate: aceasta mai sus</target>
+        <target>Casete separate: aceasta e mai sus</target>
       </segment>
     </unit>
     <unit id="groups.panel.overlapBelow">
@@ -382,7 +382,7 @@
       </notes>
       <segment>
         <source>Boxes apart: this one lower</source>
-        <target>Casete separate: aceasta mai jos</target>
+        <target>Casete separate: aceasta e mai jos</target>
       </segment>
     </unit>
     <unit id="groups.panel.bandColumn">
@@ -400,7 +400,7 @@
       </notes>
       <segment>
         <source>Each dot is a <ph id="0" equiv="level" disp="level"/>, not a person: the groups describe places, not the people who live or vote there (ecological fallacy).</source>
-        <target>Fiecare punct este un loc (la nivel de <ph id="0" equiv="level"/>), nu o persoană: grupurile descriu locuri, nu oamenii care locuiesc sau votează acolo (eroare ecologică).</target>
+        <target>Fiecare punct este un loc (la nivel de <ph id="0" equiv="level"/>), nu un om: grupurile descriu locuri, nu oamenii care locuiesc sau votează acolo (eroare ecologică).</target>
       </segment>
     </unit>
     <unit id="groups.panel.noEffect">
@@ -409,7 +409,7 @@
       </notes>
       <segment>
         <source>A difference between groups does not show that the grouping causes it: size, region and other things differ between the groups too.</source>
-        <target>O diferență între grupuri nu arată că gruparea o cauzează: mărimea, regiunea și alte lucruri diferă și ele între grupuri.</target>
+        <target>O diferență între grupuri nu înseamnă că vine din felul în care sunt împărțite locurile: grupurile diferă și prin mărime, regiune și alte lucruri.</target>
       </segment>
     </unit>
     <unit id="groups.panel.order">
@@ -418,7 +418,7 @@
       </notes>
       <segment>
         <source>Groups are listed by their number of places, largest first, never by their values.</source>
-        <target>Grupurile sunt ordonate după numărul de locuri, de la cel mai mare, niciodată după valori.</target>
+        <target>Grupurile sunt în ordinea numărului de locuri, de la cel mai mare la cel mai mic, niciodată după valori.</target>
       </segment>
     </unit>
     <unit id="groups.panel.orderSize">
@@ -427,7 +427,7 @@
       </notes>
       <segment>
         <source>Size bands are listed by population, from the smallest places to the largest, never by their values.</source>
-        <target>Clasele de mărime sunt ordonate după populație, de la cele mai mici locuri la cele mai mari, niciodată după valori.</target>
+        <target>Clasele de mărime sunt în ordinea populației, de la cele mai mici locuri la cele mai mari, niciodată după valori.</target>
       </segment>
     </unit>
     <unit id="groups.panel.folded">
@@ -436,7 +436,7 @@
       </notes>
       <segment>
         <source>Categories with fewer than 5 places each, shown together as “Other”: <ph id="0" equiv="n" disp="n"/> (<ph id="1" equiv="places" disp="places"/>).</source>
-        <target>Categorii cu mai puțin de 5 locuri fiecare, afișate împreună ca „Altele”: <ph id="0" equiv="n"/> (<ph id="1" equiv="places"/>).</target>
+        <target>Categoriile cu mai puțin de 5 locuri sunt adunate în „Altele”: <ph id="0" equiv="n"/> (<ph id="1" equiv="places"/>).</target>
       </segment>
     </unit>
     <unit id="groups.panel.ungrouped">
@@ -445,7 +445,7 @@
       </notes>
       <segment>
         <source>Left out, no group: <ph id="0" equiv="places" disp="places"/> (<ph id="1" equiv="why" disp="why"/>).</source>
-        <target>Lăsate deoparte, fără grup: <ph id="0" equiv="places"/> (<ph id="1" equiv="why"/>).</target>
+        <target>Lăsate deoparte pentru că nu au un grup: <ph id="0" equiv="places"/> (<ph id="1" equiv="why"/>).</target>
       </segment>
     </unit>
     <unit id="groups.panel.noParent">
@@ -454,7 +454,7 @@
       </notes>
       <segment>
         <source>in no larger place</source>
-        <target>nu se află într-un loc mai mare</target>
+        <target>nu se află într-o zonă mai mare</target>
       </segment>
     </unit>
     <unit id="groups.panel.noPopulation">
@@ -463,7 +463,7 @@
       </notes>
       <segment>
         <source>no population published</source>
-        <target>nicio populație publicată</target>
+        <target>fără populație publicată</target>
       </segment>
     </unit>
     <unit id="groups.panel.noUrban">
@@ -472,7 +472,7 @@
       </notes>
       <segment>
         <source>not marked urban or rural</source>
-        <target>nemarcate ca urbane sau rurale</target>
+        <target>fără mențiunea urban sau rural</target>
       </segment>
     </unit>
     <unit id="groups.panel.noCategory">
@@ -481,7 +481,7 @@
       </notes>
       <segment>
         <source>no value of <ph id="0" equiv="name" disp="name"/> for <ph id="1" equiv="period" disp="period"/></source>
-        <target>nicio valoare pentru <ph id="0" equiv="name"/> în <ph id="1" equiv="period"/></target>
+        <target>fără valoare la „<ph id="0" equiv="name"/>” pentru <ph id="1" equiv="period"/></target>
       </segment>
     </unit>
     <unit id="groups.panel.gaps">
@@ -490,7 +490,7 @@
       </notes>
       <segment>
         <source>Left out, not a measurement (<ph id="0" equiv="labels" disp="labels"/>): <ph id="1" equiv="places" disp="places"/>.</source>
-        <target>Lăsate deoparte, nu sunt măsurători (<ph id="0" equiv="labels"/>): <ph id="1" equiv="places"/>.</target>
+        <target>Lăsate deoparte pentru că valoarea lor nu este o măsurătoare (<ph id="0" equiv="labels"/>): <ph id="1" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="groups.panel.sizeLater">
@@ -499,7 +499,7 @@
       </notes>
       <segment>
         <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>, the earliest published: none for <ph id="2" equiv="v" disp="v"/> or before).</source>
-        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>, cea mai veche publicată: niciuna pentru <ph id="2" equiv="v"/> sau înainte).</target>
+        <target>Clase de mărime: locurile afișate, împărțite după „<ph id="0" equiv="name"/>” în cinci părți egale (<ph id="1" equiv="p"/>, prima perioadă publicată: nu există una pentru <ph id="2" equiv="v"/> sau mai devreme).</target>
       </segment>
     </unit>
     <unit id="groups.panel.sizeEarlier">
@@ -508,7 +508,7 @@
       </notes>
       <segment>
         <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>, the latest before <ph id="2" equiv="v" disp="v"/>).</source>
-        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>, cea mai recentă dinainte de <ph id="2" equiv="v"/>).</target>
+        <target>Clase de mărime: locurile afișate, împărțite după „<ph id="0" equiv="name"/>” în cinci părți egale (<ph id="1" equiv="p"/>, ultima perioadă dinainte de <ph id="2" equiv="v"/>).</target>
       </segment>
     </unit>
     <unit id="groups.panel.sizeSame">
@@ -517,7 +517,7 @@
       </notes>
       <segment>
         <source>Size bands: fifths of the places shown by <ph id="0" equiv="name" disp="name"/> (<ph id="1" equiv="p" disp="p"/>).</source>
-        <target>Clase de mărime: cincimi ale locurilor afișate după <ph id="0" equiv="name"/> (<ph id="1" equiv="p"/>).</target>
+        <target>Clase de mărime: locurile afișate, împărțite după „<ph id="0" equiv="name"/>” în cinci părți egale (<ph id="1" equiv="p"/>).</target>
       </segment>
     </unit>
     <unit id="groups.panel.noSize">
@@ -526,7 +526,7 @@
       </notes>
       <segment>
         <source>Left out of the size bands, no population: <ph id="0" equiv="places" disp="places"/>.</source>
-        <target>Lăsate în afara claselor de mărime, fără populație: <ph id="0" equiv="places"/>.</target>
+        <target>Lăsate în afara claselor de mărime pentru că nu au populația publicată: <ph id="0" equiv="places"/>.</target>
       </segment>
     </unit>
     <unit id="groups.panel.withinIsSize">
@@ -544,7 +544,7 @@
       </notes>
       <segment>
         <source>No population is published by <ph id="0" equiv="level" disp="level"/>.</source>
-        <target>Nu se publică nicio populație la nivel de <ph id="0" equiv="level"/>.</target>
+        <target>La nivel de <ph id="0" equiv="level"/> nu este publicată populația.</target>
       </segment>
     </unit>
     <unit id="groups.panel.capitaOff">
@@ -553,7 +553,7 @@
       </notes>
       <segment>
         <source>Per inhabitant is offered for totals that have a population by <ph id="0" equiv="level" disp="level"/>.</source>
-        <target>Valorile pe locuitor sunt oferite pentru totaluri care au o populație la nivel de <ph id="0" equiv="level"/>.</target>
+        <target>Valorile pe locuitor există doar pentru totaluri, dacă populația este publicată la nivel de <ph id="0" equiv="level"/>.</target>
       </segment>
     </unit>
     <unit id="groups.panel.periodShowing">
@@ -562,7 +562,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="indicator" disp="name"/> has no <ph id="1" equiv="level" disp="level"/> values for “<ph id="2" equiv="rejected" disp="rejected"/>”; showing <ph id="3" equiv="shown" disp="period"/> instead.</source>
-        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; se afișează în schimb <ph id="3" equiv="shown"/>.</target>
+        <target><ph id="0" equiv="indicator"/> nu are valori la nivel de <ph id="1" equiv="level"/> pentru „<ph id="2" equiv="rejected"/>”; vedeți valorile pentru <ph id="3" equiv="shown"/>.</target>
       </segment>
     </unit>
     <unit id="groups.panel.periodMissing">
@@ -607,7 +607,7 @@
       </notes>
       <segment>
         <source>period of the grouping</source>
-        <target>perioadă a grupării</target>
+        <target>perioadă după care grupăm</target>
       </segment>
     </unit>
     <unit id="groups.panel.valuesNoun">
@@ -625,7 +625,7 @@
       </notes>
       <segment>
         <source>within-size-band setting</source>
-        <target>setare a comparației în aceeași clasă de mărime</target>
+        <target>setare a comparației între locuri de mărime asemănătoare</target>
       </segment>
     </unit>
     <unit id="groups.panel.capitaNotice">
@@ -634,7 +634,7 @@
       </notes>
       <segment>
         <source>Values per inhabitant cannot be shown. <ph id="0" equiv="reason" disp="reason"/> Showing the values as published.</source>
-        <target>Valorile pe locuitor nu pot fi afișate. <ph id="0" equiv="reason"/> Se afișează valorile așa cum sunt publicate.</target>
+        <target>Valorile pe locuitor nu pot fi afișate. <ph id="0" equiv="reason"/> Vedeți valorile așa cum sunt publicate.</target>
       </segment>
     </unit>
     <unit id="groups.panel.withinNotice">
@@ -643,7 +643,7 @@
       </notes>
       <segment>
         <source>The comparison within the same size band is not shown. <ph id="0" equiv="reason" disp="reason"/></source>
-        <target>Comparația în aceeași clasă de mărime nu este afișată. <ph id="0" equiv="reason"/></target>
+        <target>Comparația între locuri de mărime asemănătoare nu este afișată. <ph id="0" equiv="reason"/></target>
       </segment>
     </unit>
     <unit id="groups.panel.overlapCount">

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Area of the national forest fund, of its forests (coniferous and broadleaved) and of its other land, in thousand hectares, per county, development region and for the country, from 1990 (INS).",
-    "ro": "Suprafața fondului forestier național, a pădurilor sale (rășinoase și foioase) și a celorlalte terenuri ale sale, în mii hectare, pe județe, regiuni de dezvoltare și pe țară, din 1990 (INS)."
+    "ro": "Ce suprafață au fondul forestier național, pădurile din el (de rășinoase și de foioase) și celelalte terenuri ale lui, în mii de hectare, pe județe, pe regiuni de dezvoltare și pe țară, din 1990 (INS)."
   },
   "category": "environment",
   "tags": [
@@ -27,7 +27,7 @@
       },
       "description": {
         "en": "All forests, land to be afforested, land serving forest culture, production or administration, ponds, stream beds and other land for forestry, unproductive land included, in the forest management plans, whatever the owner (INS definition).",
-        "ro": "Totalitatea pădurilor, a terenurilor destinate împăduririi, a celor care servesc nevoilor de cultură, producție sau administrație silvică, a iazurilor, a albiilor pâraielor și a altor terenuri cu destinație forestieră, inclusiv cele neproductive, cuprinse în amenajamentele silvice, indiferent de forma de proprietate (definiția INS)."
+        "ro": "Toate pădurile, terenurile care urmează să fie împădurite, cele folosite pentru cultura, producția sau administrația silvică, iazurile, albiile pâraielor și alte terenuri cu destinație forestieră, inclusiv cele neproductive, cuprinse în amenajamentele silvice, oricine ar fi proprietarul (definiția INS)."
       },
       "unit": {
         "en": "thousand hectares",
@@ -46,7 +46,7 @@
       },
       "description": {
         "en": "Land of at least 0.5 ha covered with trees that reach at least 5 m in height at maturity in normal conditions (INS definition).",
-        "ro": "Terenurile cu o suprafață de cel puțin 0,5 ha acoperite cu arbori care ating o înălțime de cel puțin 5 m la maturitate, în condiții normale de vegetație (definiția INS)."
+        "ro": "Terenurile de cel puțin 0,5 ha acoperite cu arbori care, la maturitate și în condiții normale, ating cel puțin 5 m înălțime (definiția INS)."
       },
       "unit": {
         "en": "thousand hectares",
@@ -103,7 +103,7 @@
       },
       "description": {
         "en": "Land of the forest fund without forest: land serving forest culture, production and administration, and other land (INS).",
-        "ro": "Terenurile din fondul forestier neacoperite cu pădure: cele care servesc nevoilor de cultură, producție și administrație silvică și alte terenuri (INS)."
+        "ro": "Terenurile din fondul forestier pe care nu este pădure: cele folosite pentru cultura, producția și administrația silvică și alte terenuri (INS)."
       },
       "unit": {
         "en": "thousand hectares",
@@ -120,7 +120,7 @@
     },
     {
       "en": "INS gives the areas rounded to 0.1 thousand hectares, so the counties may not add up exactly to the region or national value; a county without a row is left without a value.",
-      "ro": "INS dă suprafețele rotunjite la 0,1 mii hectare, deci județele pot să nu se adune exact la valoarea regiunii sau a țării; un județ fără rând rămâne fără valoare."
+      "ro": "INS dă suprafețele rotunjite la 0,1 mii de hectare, deci suma județelor poate să difere puțin de valoarea regiunii sau a țării. Un județ fără rând în tabel nu are valoare."
     }
   ],
   "checks": {

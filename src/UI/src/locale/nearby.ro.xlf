@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source> Straight-line distance from the place&apos;s bounding box, nearest first; not the distance by road. </source>
-        <target> Distanța în linie dreaptă de la dreptunghiul de încadrare al locului, cele mai apropiate primele; nu distanța pe drum. </target>
+        <target> Distanța în linie dreaptă, nu pe drum, măsurată de la dreptunghiul care încadrează localitatea sau județul; cele mai apropiate puncte sunt primele. </target>
       </segment>
     </unit>
     <unit id="nearby.points.loading">
@@ -53,7 +53,7 @@
       </notes>
       <segment>
         <source>Distance from the place (straight-line)</source>
-        <target>Distanța de la loc (în linie dreaptă)</target>
+        <target>Distanța de aici (în linie dreaptă)</target>
       </segment>
     </unit>
     <unit id="nearby.points.inside">
@@ -62,7 +62,7 @@
       </notes>
       <segment>
         <source>inside the place&apos;s bounding box</source>
-        <target>în dreptunghiul de încadrare al locului</target>
+        <target>în interiorul dreptunghiului care încadrează locul</target>
       </segment>
     </unit>
     <unit id="nearby.points.away">
@@ -116,7 +116,7 @@
       </notes>
       <segment>
         <source>Show more (<ph id="0" equiv="count" disp="n"/> not listed yet)</source>
-        <target>Afișați mai multe (<ph id="0" equiv="count"/> încă nelistate)</target>
+        <target>Afișați mai multe (rămase: <ph id="0" equiv="count"/>)</target>
       </segment>
     </unit>
     <unit id="nearby.points.unplaced">
@@ -125,7 +125,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="n"/> without a position, so not measured.</source>
-        <target><ph id="0" equiv="count"/> fără poziție, deci fără distanță măsurată.</target>
+        <target>Fără poziție cunoscută, deci fără distanță: <ph id="0" equiv="count"/>.</target>
       </segment>
     </unit>
     <unit id="nearby.points.tiled">
@@ -133,8 +133,8 @@
         <note category="description">Point layers drawn from map tiles, whose points the app does not list</note>
       </notes>
       <segment>
-        <source>Not listed (drawn from map tiles only): <ph id="0" equiv="layers" disp="list"/>.</source>
-        <target>Nelistate (desenate doar din dale de hartă): <ph id="0" equiv="layers"/>.</target>
+        <source>Shown only on the map, not listed: <ph id="0" equiv="layers" disp="list"/>.</source>
+        <target>Apar doar pe hartă, nu și în listă: <ph id="0" equiv="layers"/>.</target>
       </segment>
     </unit>
     <unit id="nearby.points.layerLabel">
@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source> Loading the place&apos;s extent… </source>
-        <target> Se încarcă limitele locului… </target>
+        <target> Se încarcă limitele… </target>
       </segment>
     </unit>
     <unit id="nearby.place.boxMissing">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source> The place&apos;s extent could not be loaded, so no distance can be measured. </source>
-        <target> Limitele locului nu au putut fi încărcate, deci nu se poate măsura nicio distanță. </target>
+        <target> Limitele nu au putut fi încărcate, așa că nu se poate măsura nicio distanță. </target>
       </segment>
     </unit>
     <unit id="nearby.place.size">

@@ -1,0 +1,21 @@
+@if (shown(); as s) {
+  <lx-connected-data [indicator]="ref()">
+    @if (choices().length > 1) {
+      <label class="picker">
+        <span
+          i18n="
+            Label of the picker of the indicator whose connected data a dataset's page
+            shows@@connectedData.dataset.picker"
+          >Indicator</span
+        >
+        <select (change)="choose($event)" data-testid="dataset-connected-indicator">
+          @for (i of choices(); track i.id) {
+            <option [value]="i.id" [selected]="i.id === s.id">{{ i.name }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <span class="lx-muted">{{ s.name }}</span>
+    }
+  </lx-connected-data>
+}

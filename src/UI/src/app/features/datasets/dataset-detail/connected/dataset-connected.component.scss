@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+
+  select {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    max-width: 320px;
+    padding: 0 8px;
+    font: inherit;
+    color: var(--lx-text);
+    background: var(--lx-surface);
+    border: 1px solid var(--lx-border);
+    border-radius: var(--lx-radius-md);
+  }
+}

@@ -116,7 +116,7 @@ describe('RelationsPanelComponent', () => {
     const chips = [
       ...element.querySelectorAll('[aria-labelledby="relations-grades-label"] button'),
     ].map((b) => b.textContent!.trim());
-    expect(chips).toEqual(['Holds up', 'Partly holds', 'Goes with a control', 'Fragile']);
+    expect(chips).toEqual(['Holds up', 'Partly holds', 'Goes with another factor', 'Fragile']);
     // A link that asks for the grade of the pairs set apart below says so instead of showing an empty list.
     expect(last().state.grades).toEqual(['robust']);
     expect(last().notices.some((n) => n.includes('definition'))).toBe(true);

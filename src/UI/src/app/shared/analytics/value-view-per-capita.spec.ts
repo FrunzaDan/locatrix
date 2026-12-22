@@ -250,8 +250,8 @@ describe('per inhabitant values', () => {
     expect(viewed.value('C')).toBeUndefined();
     expect(viewed.value('D')).toBeUndefined();
     const notes = viewed.notes.join('\n');
-    expect(notes).toContain('Places left out, no denominator published: 2');
-    expect(notes).toMatch(/Places left out, the denominator is 0: 1/);
+    expect(notes).toContain('Places left out, no population or area published: 2');
+    expect(notes).toMatch(/Places left out, the population or area is 0: 1/);
     expect(notes).toContain('latest earlier');
   });
 

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Passengers carried through the airports of each development region and for the country, in thousands, from 2001 (Eurostat).",
-    "ro": "Pasagerii transportați prin aeroporturile fiecărei regiuni de dezvoltare și pe țară, în mii, din 2001 (Eurostat)."
+    "ro": "Câți pasageri au trecut prin aeroporturile fiecărei regiuni de dezvoltare și ale țării, în mii, din 2001 (Eurostat)."
   },
   "category": "transport",
   "tags": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Passengers carried by air, arrivals and departures, at the airports of the region (Eurostat).",
-        "ro": "Pasagerii transportați pe calea aerului, sosiri și plecări, pe aeroporturile regiunii (Eurostat)."
+        "ro": "Pasagerii transportați cu avionul, la sosire și la plecare, pe aeroporturile regiunii (Eurostat)."
       },
       "unit": {
         "en": "thousand passengers",
@@ -51,11 +51,11 @@
   "notes": [
     {
       "en": "From 2004 the regions add up to more than the country: together they equal the country's arrivals plus its departures, and Eurostat's country total is lower than that sum.",
-      "ro": "Din 2004 regiunile însumează mai mult decât țara: împreună sunt egale cu sosirile plus plecările pe țară, iar totalul Eurostat pe țară este mai mic decât această sumă."
+      "ro": "Din 2004, suma regiunilor este mai mare decât totalul pe țară: regiunile adună sosirile și plecările din toată țara, iar totalul Eurostat pe țară este mai mic decât această sumă."
     },
     {
       "en": "Eurostat gives no values for Sud-Muntenia and leaves years out for the regions with small airports (Sud-Est, Sud-Vest Oltenia, Centru and Nord-Est); a missing year is not a zero.",
-      "ro": "Eurostat nu dă valori pentru Sud-Muntenia și omite ani pentru regiunile cu aeroporturi mici (Sud-Est, Sud-Vest Oltenia, Centru și Nord-Est); un an lipsă nu înseamnă zero."
+      "ro": "Eurostat nu dă valori pentru Sud-Muntenia, iar pentru regiunile cu aeroporturi mici (Sud-Est, Sud-Vest Oltenia, Centru și Nord-Est) lipsesc unii ani. Un an lipsă nu înseamnă zero."
     },
     {
       "en": "INS's national figures (ro-airport-traffic) are higher and one year newer; the two sources count differently.",

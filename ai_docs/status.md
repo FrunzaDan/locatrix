@@ -10,15 +10,26 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
   catalog texts always run).
 - Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`, still without the vote, education, road, railway, airport, passenger and goods datasets): 268 datasets,
   2,469 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
-  files, links, relations (ADR-0090), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
+  files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
-- Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages, Find,
+- Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
   Compare (up to three places), Analytics (compare, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-22, after it: "top / bottom tenth" reads "top / bottom 10 %" everywhere, with tooltips on the Overview tiles; the counts leave
+out values a quarter of the places share (`endOf`), as Stands out does (Sibiu 166 → 59 at the bottom). Two Groups titles no
+longer call own revenue money raised alone. .NET 2981, web 2899, e2e of the pages touched: 29 passed.
+
+2026-12-22, last: the knowledge file, Connected data, search by concept and four place themes (ADR-0100). .NET 2981, web 410 files
+/ 2898 tests, lint, format, schema, i18n strict. Relations recounted by a separate script, 0 differences; no dataset, place or
+link file changed. Seen in a browser: a county, a city and a commune, phone, dark, Romanian (the three later themes in English
+only). e2e: full, final code: 279 + 27 passed, 2 skipped, 2 failed on time limits under load (a phone swipe, every Gaps example);
+both passed in the full run before and 8 of 8 and 3 of 3 alone. Knowledge step built alone: the next plain build reruns nearly every step once (about 8 minutes).
+Not in a data bundle.
 
 2026-12-22, later: eight transport datasets (roads, railways, motorways from 1970, densities, airports, passengers and goods
 by mode) and the `tempo-national` kind. .NET 2973 and format pass; every value compared with the INS and Eurostat files by a

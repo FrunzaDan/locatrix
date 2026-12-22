@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Reset view: show the whole map</source>
-        <target>Resetați vederea: arată toată harta</target>
+        <target>Resetați vederea: afișați toată harta</target>
       </segment>
     </unit>
     <unit id="mapUx.map.reset">
@@ -56,7 +56,7 @@
       </notes>
       <segment>
         <source>Compare this place with others</source>
-        <target>Comparați acest loc cu altele</target>
+        <target>Comparați cu altele de același fel</target>
       </segment>
     </unit>
     <unit id="mapUx.dossier.dataset">

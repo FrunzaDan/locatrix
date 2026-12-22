@@ -9,7 +9,7 @@
       </notes>
       <segment>
         <source> The boundaries could not be loaded; the names above are the same places. </source>
-        <target>Limitele nu au putut fi încărcate; numele de mai sus sunt aceleași locuri.</target>
+        <target>Limitele nu au putut fi încărcate; numele de mai sus sunt ale acelorași locuri.</target>
       </segment>
     </unit>
     <unit id="linkedMap.box">
@@ -18,7 +18,7 @@
       </notes>
       <segment>
         <source>Draw a box</source>
-        <target>Trasați un dreptunghi</target>
+        <target>Desenați un dreptunghi</target>
       </segment>
     </unit>
     <unit id="linkedMap.boxHint">
@@ -27,7 +27,7 @@
       </notes>
       <segment>
         <source> Drag on the chart to draw a box around dots. Hold Shift to add to what is picked out. Esc stops. </source>
-        <target>Trageți pe grafic un dreptunghi în jurul punctelor. Țineți apăsat Shift pentru a adăuga la cele evidențiate. Esc oprește.</target>
+        <target>Trageți cu mouse-ul pe grafic pentru a încadra punctele într-un dreptunghi. Țineți apăsată tasta Shift pentru a adăuga la cele evidențiate. Tasta Esc oprește desenarea.</target>
       </segment>
     </unit>
     <unit id="linkedMap.clear">
@@ -63,7 +63,7 @@
       </notes>
       <segment>
         <source>Map of the <ph id="0" equiv="places" disp="this.levelNoun()"/> picked out on the chart</source>
-        <target>Harta <ph id="0" equiv="places"/> evidențiate în grafic</target>
+        <target>Hartă cu <ph id="0" equiv="places"/> evidențiate pe grafic</target>
       </segment>
     </unit>
     <unit id="linkedMap.mapHint">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source> Click a place to pick it out or to remove it; the chart follows. </source>
-        <target>Faceți clic pe un loc pentru a-l evidenția sau a-l scoate; graficul urmează.</target>
+        <target>Apăsați pe un loc pentru a-l evidenția sau a-l scoate; graficul se schimbă odată cu harta.</target>
       </segment>
     </unit>
     <unit id="linkedMap.medians.all">
@@ -99,7 +99,7 @@
       </notes>
       <segment>
         <source> Medians of the places picked out and of all places on the chart </source>
-        <target>Medianele locurilor evidențiate și ale tuturor locurilor din grafic</target>
+        <target>Medianele locurilor evidențiate și ale tuturor locurilor de pe grafic</target>
       </segment>
     </unit>
     <unit id="linkedMap.medians.picked">
@@ -126,8 +126,8 @@
       that pick out places</note>
       </notes>
       <segment>
-        <source> Picking out places is off for sensitive data: places are not singled out across the board. </source>
-        <target>Evidențierea locurilor este oprită pentru datele sensibile: locurile nu sunt scoase în evidență pe toată harta.</target>
+        <source> Picking out places is off for sensitive data: we do not single out places among all of them. </source>
+        <target>Pentru datele sensibile nu puteți evidenția locuri: nu scoatem în față anumite locuri dintre toate.</target>
       </segment>
     </unit>
     <unit id="linkedMap.preset.above">
@@ -136,7 +136,7 @@
       </notes>
       <segment>
         <source> Above the trend </source>
-        <target>Peste linia de tendință</target>
+        <target>Peste tendință</target>
       </segment>
     </unit>
     <unit id="linkedMap.preset.below">
@@ -145,7 +145,7 @@
       </notes>
       <segment>
         <source> Below the trend </source>
-        <target>Sub linia de tendință</target>
+        <target>Sub tendință</target>
       </segment>
     </unit>
     <unit id="linkedMap.preset.topX">
@@ -154,7 +154,7 @@
       </notes>
       <segment>
         <source> Highest fifth on X </source>
-        <target>Cea mai mare cincime pe X</target>
+        <target>Cele mai mari 20 % pe X</target>
       </segment>
     </unit>
     <unit id="linkedMap.preset.topY">
@@ -163,7 +163,7 @@
       </notes>
       <segment>
         <source> Highest fifth on Y </source>
-        <target>Cea mai mare cincime pe Y</target>
+        <target>Cele mai mari 20 % pe Y</target>
       </segment>
     </unit>
     <unit id="linkedMap.status.none">
@@ -181,7 +181,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="count" disp="formatNumber(s.count)"/> of <ph id="1" equiv="total" disp="total"/> <ph id="2" equiv="places" disp="this.levelNoun()"/> picked out.</source>
-        <target><ph id="0" equiv="count"/> din <ph id="1" equiv="total"/> <ph id="2" equiv="places"/> evidențiate.</target>
+        <target>Evidențiate: <ph id="0" equiv="count"/> din <ph id="1" equiv="total"/> (<ph id="2" equiv="places"/>).</target>
       </segment>
     </unit>
     <unit id="linkedMap.summary">
@@ -190,7 +190,7 @@
       </notes>
       <segment>
         <source>Show them on a map</source>
-        <target>Arătați-le pe hartă</target>
+        <target>Vedeți-le pe hartă</target>
       </segment>
     </unit>
     <unit id="linkedMap.tooltip.noValue">
@@ -199,7 +199,7 @@
       </notes>
       <segment>
         <source>Not on the chart: no value for both indicators.</source>
-        <target>Nu apare în grafic: nu are valoare pentru ambii indicatori.</target>
+        <target>Nu apare pe grafic: nu are valori pentru ambii indicatori.</target>
       </segment>
     </unit>
     <unit id="linkedMap.legend.noValue">
@@ -208,7 +208,7 @@
       </notes>
       <segment>
         <source>No value for both indicators</source>
-        <target>Fără valoare pentru ambii indicatori</target>
+        <target>Fără valori pentru ambii indicatori</target>
       </segment>
     </unit>
     <unit id="linkedMap.legend.notPicked">
@@ -217,7 +217,7 @@
       </notes>
       <segment>
         <source>On the chart, not picked out</source>
-        <target>În grafic, neevidențiate</target>
+        <target>Pe grafic, neevidențiate</target>
       </segment>
     </unit>
     <unit id="linkedMap.legend.picked">
@@ -235,7 +235,7 @@
       </notes>
       <segment>
         <source>Click to pick it out.</source>
-        <target>Faceți clic pentru a-l evidenția.</target>
+        <target>Apăsați pentru a-l evidenția.</target>
       </segment>
     </unit>
     <unit id="linkedMap.tooltip.picked">
@@ -244,7 +244,7 @@
       </notes>
       <segment>
         <source>Picked out. Click to remove it.</source>
-        <target>Evidențiat. Faceți clic pentru a-l scoate.</target>
+        <target>Evidențiat. Apăsați pentru a-l scoate.</target>
       </segment>
     </unit>
   </file>

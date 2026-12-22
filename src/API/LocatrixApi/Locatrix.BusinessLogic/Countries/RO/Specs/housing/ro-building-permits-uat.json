@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Building permits issued for new buildings, by type of building, from 2002, per municipality, with INS's county and national totals. Number of permits only; the usable floor area INS also gives is not published.",
-    "ro": "Autorizațiile de construire eliberate pentru clădiri, pe tipuri de clădiri, din 2002, pe localități, cu totalurile INS pe județe și pe țară. Doar numărul autorizațiilor; suprafața utilă pe care o dă și INS nu este publicată."
+    "ro": "Câte autorizații de construire s-au eliberat pentru clădiri noi, pe tipuri de clădiri, din 2002, pe localități, cu totalurile INS pe județe și pe țară. Este doar numărul autorizațiilor; suprafața utilă, pe care INS o dă și ea, nu este publicată aici."
   },
   "category": "housing",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Building permits issued for residential buildings, excluding those for communities (INS).",
-        "ro": "Autorizații de construire eliberate pentru clădiri rezidențiale, exclusiv cele pentru colectivități (INS)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale, fără cele pentru colectivități (INS)."
       },
       "unit": {
         "en": "permits",
@@ -48,7 +48,7 @@
       },
       "description": {
         "en": "Building permits issued for residential buildings for communities (INS).",
-        "ro": "Autorizații de construire eliberate pentru clădiri rezidențiale pentru colectivități (INS)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri rezidențiale pentru colectivități (INS)."
       },
       "unit": {
         "en": "permits",
@@ -67,7 +67,7 @@
       },
       "description": {
         "en": "Building permits issued for administrative buildings (INS).",
-        "ro": "Autorizații de construire eliberate pentru clădiri administrative (INS)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri administrative (INS)."
       },
       "unit": {
         "en": "permits",
@@ -86,7 +86,7 @@
       },
       "description": {
         "en": "Building permits issued for hotels and similar buildings (INS).",
-        "ro": "Autorizații de construire eliberate pentru hoteluri și clădiri similare (INS)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru hoteluri și clădiri similare (INS)."
       },
       "unit": {
         "en": "permits",
@@ -105,7 +105,7 @@
       },
       "description": {
         "en": "Building permits issued for buildings for wholesale and retail trade (INS).",
-        "ro": "Autorizații de construire eliberate pentru clădiri pentru comerțul cu ridicata și cu amănuntul (INS)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru clădiri destinate comerțului cu ridicata și cu amănuntul (INS)."
       },
       "unit": {
         "en": "permits",
@@ -124,7 +124,7 @@
       },
       "description": {
         "en": "Building permits issued for other buildings (INS category 'Alte clădiri').",
-        "ro": "Autorizații de construire eliberate pentru alte clădiri (categoria INS „Alte clădiri”)."
+        "ro": "Câte autorizații de construire s-au eliberat în cursul anului pentru alte clădiri (categoria INS „Alte clădiri”)."
       },
       "unit": {
         "en": "permits",
@@ -137,11 +137,11 @@
   "notes": [
     {
       "en": "Source: INS TEMPO, matrix LOC108B. A permit is counted where the building is to stand, in the year it is issued; it says nothing about whether the building was built.",
-      "ro": "Sursa: INS TEMPO, matricea LOC108B. Autorizația este numărată acolo unde se construiește clădirea, în anul eliberării; nu spune dacă clădirea a fost construită."
+      "ro": "Sursa: INS TEMPO, tabelul LOC108B. Autorizația este numărată în localitatea în care urmează să se construiască, în anul în care a fost eliberată. Ea nu arată dacă clădirea a fost construită."
     },
     {
-      "en": "The matrix has no total over the types, and 'Alte clădiri' is INS's own residual category; the types are not summed here.",
-      "ro": "Matricea nu are total pe tipuri, iar „Alte clădiri” este categoria reziduală a INS; tipurile nu sunt însumate aici."
+      "en": "INS gives no total over the types, and 'Alte clădiri' (other buildings) is where INS puts the rest; the types are not summed here.",
+      "ro": "Tabelul nu are un total al tuturor tipurilor, iar „Alte clădiri” este categoria în care INS trece restul. Clar nu adună tipurile."
     }
   ],
   "checks": {

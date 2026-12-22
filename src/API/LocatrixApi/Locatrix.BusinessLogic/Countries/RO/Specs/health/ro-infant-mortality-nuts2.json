@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Deaths of children under one year per 1,000 live births, by development region (NUTS 2), from Eurostat.",
-    "ro": "Decese ale copiilor sub un an la 1.000 de născuți vii, pe regiuni de dezvoltare (NUTS 2), din Eurostat."
+    "ro": "Câți copii sub un an au murit la 1.000 de născuți vii, pe regiuni de dezvoltare (NUTS 2), din datele Eurostat."
   },
   "category": "health",
   "tags": [
@@ -37,7 +37,7 @@
       },
       "description": {
         "en": "Deaths of children under one year per 1,000 live births of the year.",
-        "ro": "Decese ale copiilor sub un an la 1.000 de născuți vii ai anului."
+        "ro": "Câți copii sub un an au murit în cursul anului la 1.000 de copii născuți vii în același an."
       },
       "unit": {
         "en": "deaths per 1,000 live births",

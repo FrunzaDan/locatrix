@@ -6,6 +6,7 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { DatasetInfo, Licence } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
+import { ConceptSummary } from '../../../shared/knowledge/concepts';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
@@ -17,11 +18,13 @@ import { PlaceFact } from './place-facts';
 
 /** How many of a category's datasets the preview lists. */
 const CATEGORY_DATASETS = 5;
+/** How many of a concept's figures the preview lists. */
+const CONCEPT_FIGURES = 6;
 
 /**
  * The preview of the palette's active result (UX wave 3, ADR-0079), beside the list on wide screens: a place's level,
  * parent and population (from its file, loaded by the palette once the reader rests on it); an indicator's unit,
- * levels and period range; a dataset's description, licence and sources; a category's datasets. Every value is the
+ * levels and period range; a concept's sentence and first figures; a dataset's description, licence and sources; a category's datasets. Every value is the
  * catalog's or the place file's, shown with its source. `compact` (narrow screens): only an indicator's Explore link.
  */
 @Component({
@@ -39,6 +42,8 @@ export class PalettePreviewComponent {
   readonly hit = input.required<PaletteHit>();
   /** The active place's population, as the palette loads it; undefined while it is not asked for. */
   readonly population = input<LoadState<PlaceFact | null> | undefined>(undefined);
+  /** The active concept (ADR-0100), as the palette holds it. */
+  readonly concept = input<ConceptSummary | undefined>(undefined);
   readonly compact = input(false);
 
   protected readonly texts = PREVIEW_TEXTS;
@@ -118,6 +123,22 @@ export class PalettePreviewComponent {
       ),
       sources,
     };
+  });
+
+  protected readonly conceptView = computed(() => {
+    const concept = this.concept();
+    return concept
+      ? {
+          description: concept.description,
+          figures: concept.indicators.slice(0, CONCEPT_FIGURES).map((o) => ({
+            key: o.key,
+            name: o.indicator.name,
+            dataset: o.dataset.title,
+            link: datasetLink(o.dataset.id, o.indicator.id),
+          })),
+          more: Math.max(0, concept.indicators.length - CONCEPT_FIGURES),
+        }
+      : null;
   });
 
   protected readonly category = computed(() => {

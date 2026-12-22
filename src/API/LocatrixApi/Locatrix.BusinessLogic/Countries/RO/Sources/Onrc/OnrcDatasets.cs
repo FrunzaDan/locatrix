@@ -48,7 +48,7 @@ public static class OnrcDatasets
         "Firms are counted at their seat as ONRC lists it today: a firm that moved is counted at its last seat for every year, a removed firm at the seat it had when removed. The seat is not where a firm works: Bucharest, Ilfov and county seats hold the seats of firms active elsewhere.";
 
     public const string PlacementNote =
-        "Seats are placed on a municipality (UAT) by county and locality name (\"Sat Y, Comuna Z\", \"Loc. Y, Oraş Z\", \"Municipiul X\", \"Bucureşti Sectorul N\"; villages to their UAT through SIRUTA). Firms whose locality names no UAT (ONRC's \"***localitatea negasita***\", unknown or ambiguous names) are counted in their county's and the national values, in no UAT, so a county can be more than the sum of its UATs; firms with no county only in the national value. The build report gives their numbers per county.";
+        "Seats are placed on a municipality (UAT) by county and locality name (\"Sat Y, Comuna Z\", \"Loc. Y, Oraş Z\", \"Municipiul X\", \"Bucureşti Sectorul N\"; villages to their UAT through SIRUTA). Firms whose locality names no UAT (ONRC's \"***localitatea negasita***\", unknown or ambiguous names) are counted in their county's and the national values, in no UAT, so a county can be more than the sum of its UATs; firms with no county only in the national value. The update report gives their numbers per county.";
 
     public const string DirectionNote =
         "Counts of a register, neither better nor worse: no direction, ranked by size. Only counts per place are published; no firm's name, code, CUI or address.";

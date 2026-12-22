@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap divided by the population by domicile, per 10,000 inhabitants, for every municipality (UAT), county and the country. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Spitalele, clinicile și cabinetele medicale cartografiate în OpenStreetMap împărțite la populația după domiciliu, la 10.000 de locuitori, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte spitale, clinici și cabinete medicale apar pe harta OpenStreetMap la 10.000 de locuitori după domiciliu, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar; o bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "health",
   "tags": [
@@ -34,7 +34,7 @@
       },
       "description": {
         "en": "Hospitals mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean hospitals that are not mapped yet.",
-        "ro": "Spitalele cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna spitale care nu sunt încă cartografiate."
+        "ro": "Câte spitale apar pe harta OpenStreetMap la 10.000 de locuitori cu domiciliul în localitate sau în județ. O valoare mică poate însemna că unele spitale nu sunt încă trecute pe hartă."
       },
       "unit": {
         "en": "per 10,000 inhabitants",
@@ -56,8 +56,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Hospitals mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Spitalele cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Hospitals mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Spitalele din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"
@@ -71,7 +71,7 @@
       },
       "description": {
         "en": "Clinics mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean clinics that are not mapped yet.",
-        "ro": "Clinicile cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna clinici care nu sunt încă cartografiate."
+        "ro": "Câte clinici apar pe harta OpenStreetMap la 10.000 de locuitori cu domiciliul în localitate sau în județ. O valoare mică poate însemna că unele clinici nu sunt încă trecute pe hartă."
       },
       "unit": {
         "en": "per 10,000 inhabitants",
@@ -93,8 +93,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Clinics mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Clinicile cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Clinics mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Clinicile din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"
@@ -108,7 +108,7 @@
       },
       "description": {
         "en": "Doctors' practices mapped in OpenStreetMap per 10,000 inhabitants by domicile. Low values can mean practices that are not mapped yet.",
-        "ro": "Cabinetele medicale cartografiate în OpenStreetMap la 10.000 de locuitori după domiciliu. Valorile mici pot însemna cabinete care nu sunt încă cartografiate."
+        "ro": "Câte cabinete medicale apar pe harta OpenStreetMap la 10.000 de locuitori cu domiciliul în localitate sau în județ. O valoare mică poate însemna că unele cabinete nu sunt încă trecute pe hartă."
       },
       "unit": {
         "en": "per 10,000 inhabitants",
@@ -130,8 +130,8 @@
       "scale": 10000,
       "period": "same-year",
       "periodRule": {
-        "en": "Doctors' practices mapped in the extract of year Y (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of Y, the latest population INS publishes per UAT.",
-        "ro": "Cabinetele medicale cartografiate în extrasul din anul A (data sa este în notele setului ro-osm-health-facilities) sunt împărțite la populația după domiciliu de la 1 ianuarie a anului A, cea mai recentă populație publicată de INS pe UAT."
+        "en": "Doctors' practices mapped in the extract of a year (its date is in the notes of ro-osm-health-facilities) are divided by the population by domicile on 1 January of that year, the latest population INS publishes per UAT.",
+        "ro": "Cabinetele medicale din extrasul OpenStreetMap al unui an (data lui este în notele setului ro-osm-health-facilities) se împart la populația după domiciliu de la 1 ianuarie a aceluiași an, cea mai recentă populație publicată de INS pe UAT."
       },
       "carriedFlags": [
         "unmapped"

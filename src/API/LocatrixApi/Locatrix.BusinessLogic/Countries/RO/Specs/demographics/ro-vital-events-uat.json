@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Live births and deaths during the year, by the domicile of the mother or of the deceased, in every municipality, town and commune (UAT), with INS's county and national totals.",
-    "ro": "Născuții vii și decedații din cursul anului, după domiciliul mamei sau al persoanei decedate, în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
+    "ro": "Câți copii s-au născut vii și câte persoane au murit în cursul anului, după domiciliul mamei, respectiv al persoanei decedate, în fiecare municipiu, oraș și comună (UAT), cu totalurile INS pe județe și pe țară."
   },
   "category": "demographics",
   "tags": [
@@ -54,11 +54,11 @@
   "notes": [
     {
       "en": "Since 2012 INS counts births and deaths of people with a domicile or a usual residence in Romania, registered by Romanian civil registry offices.",
-      "ro": "Din 2012, INS numără nașterile și decesele persoanelor cu domiciliul sau reședința obișnuită în România, înregistrate de oficiile de stare civilă românești."
+      "ro": "Din 2012, INS numără nașterile și decesele persoanelor cu domiciliul sau cu reședința obișnuită în România, înregistrate la oficiile de stare civilă din România."
     },
     {
-      "en": "INS revises the last year as late registrations arrive (events of year T registered up to April of T+3); 2023 is revised, earlier years are final.",
-      "ro": "INS revizuiește ultimul an pe măsură ce sosesc înregistrările târzii (evenimentele anului T înregistrate până în aprilie al anului T+3); 2023 este revizuit, anii anteriori sunt definitivi."
+      "en": "INS revises the last year as late registrations arrive (events of a year registered up to April three years later); 2023 is revised, earlier years are final.",
+      "ro": "INS revizuiește ultimul an pe măsură ce sosesc înregistrările târzii: nașterile și decesele dintr-un an pot fi înregistrate până în aprilie, trei ani mai târziu. 2023 este revizuit, iar anii anteriori sunt definitivi."
     }
   ],
   "checks": {

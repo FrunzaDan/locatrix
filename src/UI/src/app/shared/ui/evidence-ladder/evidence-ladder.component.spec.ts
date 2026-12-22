@@ -50,7 +50,7 @@ describe('EvidenceLadderComponent (ADR-0091)', () => {
     const notMade = evidence.checks.filter((c) => c.status === 'na').length;
     expect(el.querySelectorAll('details.not-made li').length).toBe(notMade);
     expect(el.querySelector('details.not-made summary')?.textContent).toContain(`(${notMade})`);
-    expect(el.querySelector('.grade')?.textContent?.trim()).toBe('True by construction');
+    expect(el.querySelector('.grade')?.textContent?.trim()).toBe('True by definition');
     expect(el.querySelector('.why')?.textContent).toContain('same population');
     const denominator = [...rows].find((r) => r.textContent?.includes('Shared population'))!;
     expect(denominator.querySelector('.status')?.textContent).toBe('Fails');

@@ -367,7 +367,7 @@ export class LinksPanelComponent {
   protected sortLabel(sort: LinksSort): string {
     switch (sort) {
       case 'partial':
-        return $localize`:Sort option of the links list@@links.panel.sortPartial:Weakest partial ρ under the controls`;
+        return $localize`:Sort option of the links list@@links.panel.sortPartial:Weakest ρ with a factor held equal`;
       case 'n':
         return $localize`:Sort option of the links list@@links.panel.sortN:Places counted (n)`;
       default:
@@ -405,7 +405,7 @@ export class LinksPanelComponent {
   private controlName(id: string): string {
     switch (id) {
       case 'size':
-        return $localize`:Name of the size control of a link@@links.panel.controlSize:Size`;
+        return $localize`:Name of the size control of a link@@links.panel.controlSize:Size (population density)`;
       case 'wealth':
         return $localize`:Name of the wealth control of a link@@links.panel.controlWealth:Wealth`;
       case 'age':
@@ -432,9 +432,9 @@ export class LinksPanelComponent {
       case 'together':
         return $localize`:Chip, the two indicators also changed together over the years (same sign, at least 0.2)@@links.panel.changeTogether:moves together`;
       case 'opposite':
-        return $localize`:Chip, the changes of the two indicators go the other way than the link@@links.panel.changeOpposite:opposite in changes`;
+        return $localize`:Chip, the changes of the two indicators go the other way than the link@@links.panel.changeOpposite:change in opposite ways`;
       default:
-        return $localize`:Chip, the link does not show in the changes of the two indicators@@links.panel.changeNone:not in changes`;
+        return $localize`:Chip, the link does not show in the changes of the two indicators@@links.panel.changeNone:do not change together`;
     }
   }
 
@@ -580,7 +580,7 @@ export class LinksPanelComponent {
     ];
     const notes = [
       this.caveat(),
-      $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found by the build between published indicators, per ${this.catalog.levelName(level.level as GeoLevel)}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
+      $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found between published indicators, per ${this.catalog.levelName(level.level as GeoLevel)}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
       this.counts(level),
       ...linksMethodNotes(this.appName),
       ...controlIds.map((id) => {

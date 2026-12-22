@@ -54,7 +54,7 @@
       </notes>
       <segment>
         <source>Values by</source>
-        <target>Valori pe</target>
+        <target>Valori pentru</target>
       </segment>
     </unit>
     <unit id="categoryPage.hero.latest">
@@ -81,7 +81,7 @@
       </notes>
       <segment>
         <source> Key values on the map </source>
-        <target> Valori-cheie pe hartă </target>
+        <target> Valori importante pe hartă </target>
       </segment>
     </unit>
     <unit id="categoryPage.maps.failed">
@@ -127,7 +127,7 @@
       </notes>
       <segment>
         <source>No dataset of this category is published yet.</source>
-        <target>Niciun set de date din această categorie nu este publicat încă.</target>
+        <target>Niciun set de date din această categorie nu este publicat deocamdată.</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.heading">
@@ -144,8 +144,8 @@
         <note category="description">Under the heading of the links on a category&apos;s page</note>
       </notes>
       <segment>
-        <source> Where the places that score high on one value also score high, or low, on another. Worth a look, not an answer. </source>
-        <target> Unde locurile cu valori mari la un indicator au valori mari, sau mici, și la altul. Merită privite, nu sunt un răspuns. </target>
+        <source> Where places with high values on one indicator also tend to have high, or low, values on another. Worth a look, not an answer. </source>
+        <target> Unde localitățile sau județele cu valori mari la un indicator tind să aibă valori mari, sau mici, și la altul. Merită cercetat, dar nu este un răspuns. </target>
       </segment>
     </unit>
     <unit id="categoryPage.links.loading">
@@ -162,8 +162,8 @@
         <note category="description">Error on a category&apos;s page when the links file failed to load</note>
       </notes>
       <segment>
-        <source>The links found by the build could not be loaded.</source>
-        <target>Legăturile găsite la construirea datelor nu au putut fi încărcate.</target>
+        <source>The links found in the data could not be loaded.</source>
+        <target>Legăturile găsite în date nu au putut fi încărcate.</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.none">
@@ -171,8 +171,8 @@
         <note category="description">On a category&apos;s page when no link involves it</note>
       </notes>
       <segment>
-        <source>The build found no strong link between this category and another.</source>
-        <target>La construirea datelor nu s-a găsit nicio legătură puternică între această categorie și alta.</target>
+        <source>No strong link was found between this category and another.</source>
+        <target>Nu s-a găsit nicio legătură puternică între această categorie și alta.</target>
       </segment>
     </unit>
     <unit id="categoryPage.notFound.heading">
@@ -191,7 +191,7 @@
       </notes>
       <segment>
         <source>No published category has this id. It may have been renamed; pick one of these.</source>
-        <target>Nicio categorie publicată nu are acest identificator. Este posibil să fi fost redenumită; alegeți una dintre acestea.</target>
+        <target>Nicio categorie publicată nu are acest identificator. Poate că a fost redenumită; alegeți una dintre cele de mai jos.</target>
       </segment>
     </unit>
     <unit id="categoryPage.notFound.dashboard">
@@ -245,7 +245,7 @@
       </notes>
       <segment>
         <source>Levels of places</source>
-        <target>Niveluri de locuri</target>
+        <target>Niveluri geografice</target>
       </segment>
     </unit>
     <unit id="categoryPage.hero.sources">
@@ -272,7 +272,7 @@
       </notes>
       <segment>
         <source>By <ph id="0" equiv="places" disp="places"/>, each at its latest period. Click a place to open its page.</source>
-        <target>Pe <ph id="0" equiv="places"/>, fiecare la ultima sa perioadă. Faceți clic pe un loc pentru a-i deschide pagina.</target>
+        <target>Valori pentru <ph id="0" equiv="places"/>, fiecare din ultima sa perioadă. Apăsați pe o localitate sau pe un județ pentru a-i deschide pagina.</target>
       </segment>
     </unit>
     <unit id="categoryPage.maps.rule">
@@ -280,8 +280,8 @@
         <note category="description">How a category&apos;s page picks its small maps; places is the plural of the level drawn, in lower case</note>
       </notes>
       <segment>
-        <source>Up to six values, one per dataset, with values by <ph id="0" equiv="places" disp="places"/> (the level with the most places whose boundaries come as one file): one population first, then values with a better side, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse where the catalog says which side is better.</source>
-        <target>Cel mult șase valori, una pe set de date, cu valori pe <ph id="0" equiv="places"/> (nivelul cu cele mai multe locuri ale cărui limite sunt publicate într-un singur fișier): întâi o singură populație, apoi valori cu o parte mai bună, rate și ponderi, serii lungi și recente și valori pe care sursa le publică la acel nivel. Valorile sensibile, categoriale și modelate nu sunt alese niciodată. Fiecare hartă este colorată ca în Explorare: roșu doar pentru mai rău, acolo unde catalogul spune care parte este mai bună.</target>
+        <source>Up to six values, one per dataset, with values by <ph id="0" equiv="places" disp="places"/> (the level with the most places whose boundaries come as one file). The order: one population first, then values where one side is better, rates and shares, long and recent series, and values the source publishes at that level. Sensitive, categorical and modelled values are never picked. Each map is coloured as Explore colours it: red only for worse, where the catalog says which side is better.</source>
+        <target>Cel mult șase valori, câte una pe set de date, disponibile pentru <ph id="0" equiv="places"/> (nivelul cu cele mai multe localități sau județe ale cărui limite sunt într-un singur fișier). Ordinea: întâi o singură populație, apoi valori la care se știe ce înseamnă mai bine, rate și ponderi, serii lungi și recente și valori pe care sursa le publică la acel nivel. Nu sunt alese niciodată date sensibile, categorii sau valori estimate cu un model. Fiecare hartă are culorile din Explorare: roșu doar pentru mai rău, acolo unde catalogul arată ce înseamnă mai bine.</target>
       </segment>
     </unit>
     <unit id="categoryPage.page.documentTitle">
@@ -338,7 +338,7 @@
       </notes>
       <segment>
         <source>This map could not be loaded.</source>
-        <target>Această hartă nu a putut fi încărcată.</target>
+        <target>Harta nu a putut fi încărcată.</target>
       </segment>
     </unit>
     <unit id="categoryPage.keyMap.loading">
@@ -357,7 +357,7 @@
       </notes>
       <segment>
         <source>No values at this level.</source>
-        <target>Nicio valoare la acest nivel.</target>
+        <target>Nu există valori la acest nivel.</target>
       </segment>
     </unit>
     <unit id="categoryPage.keyMap.legend">
@@ -395,7 +395,7 @@
       </notes>
       <segment>
         <source>Look at the places</source>
-        <target>Priviți locurile</target>
+        <target>Vedeți în Corelație</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.caveat">
@@ -403,8 +403,8 @@
         <note category="description">Caveat under the links on a category&apos;s page</note>
       </notes>
       <segment>
-        <source>These are associations across places found by the build, not causes, and they say nothing about individuals. Each one opens in Correlation, where the places can be looked at one by one.</source>
-        <target>Acestea sunt asocieri între locuri găsite la construirea datelor, nu cauze, și nu spun nimic despre persoane. Fiecare se deschide în Corelație, unde locurile pot fi privite unul câte unul.</target>
+        <source>These patterns were found across places. They are not causes, and they say nothing about individuals. Each one opens in Correlation, where the places can be looked at one by one.</source>
+        <target>Sunt tipare găsite între localități sau județe. Nu arată cauze și nu spun nimic despre persoane. Fiecare se deschide în Corelație, unde puteți privi localitățile sau județele pe rând.</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.all">
@@ -422,7 +422,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be higher too (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde unul este mai mare, celălalt tinde să fie și el mai mare (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, și cealaltă tinde să fie mai mare (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="categoryPage.links.opposite">
@@ -431,7 +431,7 @@
       </notes>
       <segment>
         <source>Across <ph id="0" equiv="places" disp="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho" disp="rho"/>).</source>
-        <target>În <ph id="0" equiv="places"/>, unde unul este mai mare, celălalt tinde să fie mai mic (ρ <ph id="1" equiv="rho"/>).</target>
+        <target>În <ph id="0" equiv="places"/>, unde una este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
       </segment>
     </unit>
     <unit id="categoryPage.smallMap.noData">
@@ -450,7 +450,7 @@
       </notes>
       <segment>
         <source>All of <ph id="0" equiv="INTERPOLATION" disp="{{ c.name }}"/> across the country</source>
-        <target>Categoria <ph id="0" equiv="INTERPOLATION"/> în toată țara</target>
+        <target><ph id="0" equiv="INTERPOLATION"/> în toată țara</target>
       </segment>
     </unit>
   </file>

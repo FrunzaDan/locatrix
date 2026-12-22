@@ -220,9 +220,7 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
 
   it('offers no level without controls, with the reason', async () => {
     const { element } = await open({}, { ...TEST_STANDOUT_LINKS, levels: [] });
-    expect(element.textContent).toContain(
-      'the build publishes no size and wealth controls for them',
-    );
+    expect(element.textContent).toContain('no figures for their size and wealth are published');
     expect(element.querySelector('[data-testid="standouts-chips"]')).toBeNull();
   });
 
@@ -238,6 +236,6 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
 
   it('says so when no links are published', async () => {
     const { element } = await open({}, null);
-    expect(element.textContent).toContain('The build publishes no size and wealth controls');
+    expect(element.textContent).toContain('No figures for size and wealth are published');
   });
 });

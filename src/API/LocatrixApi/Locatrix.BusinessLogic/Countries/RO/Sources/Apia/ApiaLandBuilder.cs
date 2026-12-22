@@ -64,7 +64,7 @@ public abstract class ApiaLandBuilder(IComputeCache? cache) : IDatasetBuilder, I
             Part("arable", $"{whatTitle}: arable land (TA)", $"Hectares of {what} with APIA's land-use code TA, arable land (annual crops and fallow land)."),
             Part("grassland", $"{whatTitle}: permanent grassland (PP)", $"Hectares of {what} with APIA's land-use code PP, permanent grassland and pasture (grass for five years or more)."),
             Part("permanent_crops", $"{whatTitle}: permanent crops (CP)", $"Hectares of {what} with APIA's land-use code CP, permanent crops (orchards, vineyards, fruit bushes)."),
-            Part("other", $"{whatTitle}: other use codes", $"Hectares of {what} with a land-use code other than TA, PP and CP; APIA's description of the layer does not explain these codes (the build report lists each with its area)."),
+            Part("other", $"{whatTitle}: other use codes", $"Hectares of {what} with a land-use code other than TA, PP and CP; APIA's description of the layer does not explain these codes (the update report lists each with its area)."),
         ];
     }
 
@@ -295,7 +295,7 @@ public sealed class ApiaReferenceBlocksBuilder(IComputeCache? cache = null) : Ap
     [
         "A physical block is APIA's reference parcel: a stable piece of agricultural land with clear borders on which farmers declare their parcels; its area is the area APIA determined for it (field a0_aria, hectares). The area of the blocks is the agricultural land APIA has mapped, not all farmland and not the area farmed in a year.",
         "Each block's main land use (field fol_pr_trn) is used: TA arable land, PP permanent grassland, CP permanent crops, as APIA's layer description names them. A secondary use given for some blocks is not used. The layer also has the code PA, which APIA does not describe: it is counted under other use codes.",
-        "Each block carries the SIRUTA code of its municipality; a code of a village would be counted to its municipality. Codes that match no municipality of today's register are not shown; the build report lists them with their area. A municipality with no block gets 0.",
+        "Each block carries the SIRUTA code of its municipality; a code of a village would be counted to its municipality. Codes that match no municipality of today's register are not shown; the update report lists them with their area. A municipality with no block gets 0.",
         "The period is the year of APIA's layer (2025, 2026). County and national values are sums of the municipalities (computed by Clar). Only the attribute table of each layer is read; no polygons are published.",
         "Areas, neither better nor worse.",
     ];
@@ -328,8 +328,8 @@ public sealed class ApiaDeclaredParcelsBuilder(IComputeCache? cache = null) : Ap
     protected override IReadOnlyList<string> Notes =>
     [
         "The parcels farmers declared to APIA in the year's single payment application, with the declared area (field area, hectares). Farmers must declare every agricultural parcel they use, even without asking for support, except parcels under 0.1 ha in some cases; land nobody declared is not counted.",
-        "The land use is APIA's code (field cat_use): TA arable land, PP permanent grassland, CP permanent crops. The layer also has codes APIA does not describe (TAn, PPn, CPn, TAi, PPi, CPi, PA); they are counted under other use codes, and the build report lists each with its area.",
-        "Each parcel carries the SIRUTA code of its municipality (field sirsup_cod); a code of a village would be counted to its municipality. Codes that match no municipality of today's register are not shown; the build report lists them with their area. A municipality with no declared parcel gets 0.",
+        "The land use is APIA's code (field cat_use): TA arable land, PP permanent grassland, CP permanent crops. The layer also has codes APIA does not describe (TAn, PPn, CPn, TAi, PPi, CPi, PA); they are counted under other use codes, and the update report lists each with its area.",
+        "Each parcel carries the SIRUTA code of its municipality (field sirsup_cod); a code of a village would be counted to its municipality. Codes that match no municipality of today's register are not shown; the update report lists them with their area. A municipality with no declared parcel gets 0.",
         "The period is the year of the application (2025). County and national values are sums of the municipalities (computed by Clar). Only the attribute table is read; no parcel and no farmer is published.",
         "Areas, neither better nor worse.",
     ];

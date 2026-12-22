@@ -14,10 +14,10 @@ export const MEASURE_LABELS: Record<GapMeasure, string> = {
 
 /** What a measure is, said under the measure switch. */
 export const MEASURE_HINTS: Record<GapMeasure, string> = {
-  gini: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGini:0 when every place has the same value; nearer 1 the more of the total a few places hold.`,
-  cv: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintCv:The standard deviation over the places divided by their mean: the spread relative to the level.`,
-  ratio: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintRatio:The mean of the fifth of places with the highest values divided by the mean of the fifth with the lowest.`,
-  gap: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGap:The mean of the fifth of places with the highest values minus the mean of the fifth with the lowest, in the indicator's unit.`,
+  gini: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGini:How unevenly the total is spread over the places: 0 when every place has the same value; nearer 1 the more of the total a few places hold.`,
+  cv: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintCv:How far apart the places are relative to their mean: the standard deviation over the places divided by the mean.`,
+  ratio: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintRatio:How many times larger the highest values are than the lowest: the mean of the fifth of places with the highest values divided by the mean of the fifth with the lowest.`,
+  gap: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintGap:How much larger the highest values are than the lowest, in the indicator's unit: the mean of the fifth of places with the highest values minus the mean of the fifth with the lowest.`,
   sd: $localize`:Hint under the measure switch of the Gaps tab@@gaps.panel.hintSd:How far the places' values lie from their mean, in the indicator's unit.`,
 };
 
@@ -38,7 +38,7 @@ export const CHANGE_LABELS: Record<'diff' | 'pct', string> = {
 
 /** "Each place counts once …": the ecological caveat with the level's noun. */
 export function ecologicalNote(level: string): string {
-  return $localize`:Caveat of the Gaps tab; level such as municipality@@gaps.panel.ecological:Each ${level}:level: counts once, whatever its population: these are gaps between places, not between people (ecological fallacy).`;
+  return $localize`:Caveat of the Gaps tab; level such as municipality@@gaps.panel.ecological:Each ${level}:level: counts once, whatever its population: these are gaps between places, not between people (taking one for the other is called the ecological fallacy).`;
 }
 
 export const FIFTHS_NOTE = $localize`:Caveat of the Gaps tab@@gaps.panel.fifths:The top and bottom fifths are the places with the highest and lowest values at each period, so the places in them can change from one period to the next.`;
@@ -56,7 +56,7 @@ export function negativesNote(periods: string): string {
 export function placesChangeNote(min: number, max: number): string {
   const a = formatNumber(min);
   const b = formatNumber(max);
-  return $localize`:Note in the Gaps tab; the number of places with a value differs between periods@@gaps.panel.placesChange:The number of places with a value goes from ${a}:min: to ${b}:max: across the periods: part of a change may come from which places have a value.`;
+  return $localize`:Note in the Gaps tab; the number of places with a value differs between periods@@gaps.panel.placesChange:The number of places with a value goes from ${a}:min: to ${b}:max: across the periods, so part of a change may come only from which places have a value.`;
 }
 
 export function gapsNote(places: string, labels: string): string {
@@ -147,7 +147,7 @@ export const WEIGHT_REASONS: Record<'rates-only' | 'no-population', string> = {
   'no-population': $localize`:Reason the weighting by population is not offered in the Gaps tab@@gaps.panel.weightNoPopulation:No population of the same year as this indicator's periods is published at this level, so there is nothing to weight by.`,
 };
 
-export const WEIGHT_HINT = $localize`:Hint under the switch that weights the Gaps tab by population@@gaps.panel.weightHint:Each place counts by its population of the same year in Gini, the coefficient of variation, the mean and the Lorenz curve; the fifths still count places.`;
+export const WEIGHT_HINT = $localize`:Hint under the switch that weights the Gaps tab by population@@gaps.panel.weightHint:A place with more inhabitants counts for more: Gini, the coefficient of variation, the mean and the Lorenz curve use its population of the same year. The fifths still count places.`;
 
 /** "Gini (by population)": a measure's label while it is weighted. */
 export function weightedLabel(label: string): string {
@@ -156,10 +156,10 @@ export function weightedLabel(label: string): string {
 
 /** The weighted view's caveat with the level's noun (instead of "each place counts once"). */
 export function weightedNote(level: string): string {
-  return $localize`:Caveat of the Gaps tab weighted by population; level such as municipality@@gaps.panel.weightedNote:Weighted by population: each ${level}:level: counts by its inhabitants in Gini, the coefficient of variation, the mean and the Lorenz curve, and everyone in it gets its value, so the gaps inside a place stay hidden (ecological fallacy). The fifths, their ratio and their gap still count each place once.`;
+  return $localize`:Caveat of the Gaps tab weighted by population; level such as municipality@@gaps.panel.weightedNote:Weighted by population: each ${level}:level: counts by its inhabitants in Gini, the coefficient of variation, the mean and the Lorenz curve. Everyone in it gets its value, so the gaps inside a place stay hidden (the ecological fallacy). The fifths, their ratio and their gap still count each place once.`;
 }
 
-export const WEIGHT_BASE_NOTE = $localize`:Caveat of the Gaps tab weighted by population@@gaps.panel.weightBase:The weights are the whole population, which may not be the indicator's own base (workers, pupils, households).`;
+export const WEIGHT_BASE_NOTE = $localize`:Caveat of the Gaps tab weighted by population@@gaps.panel.weightBase:The weights are the whole population, even where the indicator is about another group (workers, pupils, households).`;
 
 /** Which population weights which periods. */
 export function weightSourceNote(population: string, dataset: string, periods: string): string {

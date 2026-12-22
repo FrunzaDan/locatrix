@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Emergency interventions in which the professional, volunteer and private emergency services took part, by area (urban, rural) and type (fires, SMURD, other), as recorded by the General Inspectorate for Emergency Situations (IGSU) and published by INS, per county, from 2008.",
-    "ro": "Intervențiile în situații de urgență la care au participat serviciile profesioniste, voluntare și private pentru situații de urgență, pe medii (urban, rural) și tipuri (incendii, SMURD, altele), așa cum le înregistrează Inspectoratul General pentru Situații de Urgență (IGSU) și le publică INS, pe județe, din 2008."
+    "ro": "La câte situații de urgență au intervenit serviciile profesioniste, voluntare și private, pe medii (urban, rural) și tipuri (incendii, SMURD, altele), pe județe, din 2008. Intervențiile sunt înregistrate de Inspectoratul General pentru Situații de Urgență (IGSU) și publicate de INS."
   },
   "category": "safety",
   "tags": [
@@ -24,7 +24,7 @@
       "geoId": "RO32",
       "note": {
         "en": "INS gives Bucharest and Ilfov county together in this matrix (\"Mun. Bucuresti -incl. SAI\": the Bucharest municipality with the former Ilfov Agricultural Sector); these values are published for the București-Ilfov development region, and the two counties have none of their own.",
-        "ro": "INS dă în această matrice municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov); aceste valori sunt publicate pentru regiunea de dezvoltare București-Ilfov, iar cele două județe nu au valori proprii."
+        "ro": "În această matrice, INS dă municipiul București și județul Ilfov împreună („Mun. Bucuresti -incl. SAI”: municipiul București cu fostul Sector Agricol Ilfov). Valorile lor sunt publicate pentru regiunea de dezvoltare București-Ilfov, iar cele două județe nu au valori proprii."
       }
     }
   ],
@@ -139,7 +139,7 @@
       },
       "description": {
         "en": "Emergency interventions other than at fires and by SMURD.",
-        "ro": "Intervențiile de urgență, altele decât la incendii și cele SMURD."
+        "ro": "Intervențiile de urgență care nu sunt nici la incendii, nici ale SMURD."
       },
       "unit": {
         "en": "interventions",
@@ -157,7 +157,7 @@
     },
     {
       "en": "In INS's figures the urban and rural interventions add up to the total, and so do the interventions at fires, by SMURD and the others.",
-      "ro": "În cifrele INS, intervențiile din urban și rural se adună la total, la fel cele la incendii, cele SMURD și celelalte."
+      "ro": "În cifrele INS, intervențiile din urban și cele din rural dau împreună totalul. La fel, intervențiile la incendii, cele SMURD și celelalte."
     }
   ],
   "checks": {

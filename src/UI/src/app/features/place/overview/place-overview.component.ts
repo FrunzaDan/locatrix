@@ -48,6 +48,7 @@ import { PlaceFingerprintComponent } from './fingerprint/place-fingerprint.compo
 import { PlaceNeighbourBarsComponent } from './neighbour-bars/place-neighbour-bars.component';
 import { PlaceDistributionComponent } from './distribution/place-distribution.component';
 import { PlaceChangesComponent } from './changes/place-changes.component';
+import { PlaceThemesComponent } from './themes/place-themes.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
@@ -94,6 +95,7 @@ const STAND_OUTS_SHOWN = 4;
     PlaceChangesComponent,
     PlaceOverviewMapComponent,
     PlaceStatStripComponent,
+    PlaceThemesComponent,
     PlaceTrendTilesComponent,
     RankPlotComponent,
     RouterLink,
@@ -111,7 +113,7 @@ export class PlaceOverviewComponent {
   readonly standOuts = input<readonly StandOutView[]>([]);
   readonly neighbours = input<readonly ChildPlace[]>([]);
   /** How many places lie inside this one, every level counted. */
-  readonly childCount = input(0);
+  readonly childrenText = input('');
   readonly parent = input<{ readonly id: string; readonly name: string } | null>(null);
   /** "municipalities": the places of the level, in a sentence. */
   readonly levelNoun = input('');
@@ -128,6 +130,9 @@ export class PlaceOverviewComponent {
   private readonly placeNames = inject(PlaceNames);
   private readonly theme = inject(COLOR_THEME);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
+
+  /** The country publishes its knowledge (ADR-0100), so the themes may show. */
+  protected readonly themesPublished = computed(() => !!this.catalog.country()?.knowledge);
 
   protected readonly tabQuery = tabQuery;
   protected readonly standOutTab = STAND_OUT_TAB;
@@ -266,9 +271,8 @@ export class PlaceOverviewComponent {
   }
 
   protected peersText(n: number): string {
-    const count = formatNumber(n);
-    const noun = this.levelNoun();
-    return $localize`:Beside a place's map, how many places of its level its values are ranked among, e.g. Ranked among 3,181 municipalities@@placeOverview.glance.peers:Ranked among ${count}:count: ${noun}:places:`;
+    const places = this.catalog.levelCount(this.place().level, n);
+    return $localize`:Beside a place's map, how many places of its level its values are ranked among; PLACES is a counted level in words, e.g. Ranked among 3,181 municipalities@@placeOverview.glance.peers:Ranked among ${places}:places:`;
   }
 
   protected moreText(n: number): string {
@@ -276,16 +280,8 @@ export class PlaceOverviewComponent {
     return $localize`:Link after the first neighbours of a place to all of them on the Around tab, e.g. +4 more@@placeOverview.glance.moreNeighbours:+${count}:count: more`;
   }
 
-  protected insideText(n: number): string {
-    const count = formatNumber(n);
-    switch (pluralCategory(n)) {
-      case 'one':
-        return $localize`:Link to the places inside a place, on its Around tab; exactly one@@placeOverview.glance.insideOne:${count}:count: place inside`;
-      case 'few':
-        return $localize`:Link to the places inside a place, on its Around tab; a few (Romanian 2–19)@@placeOverview.glance.insideFew:${count}:count: places inside`;
-      default:
-        return $localize`:Link to the places inside a place, on its Around tab; many@@placeOverview.glance.insideOther:${count}:count: places inside`;
-    }
+  protected insideText(places: string): string {
+    return $localize`:Link to the places inside a place, on its Around tab; PLACES is one or more counted levels in words, e.g. 55 municipalities@@placeOverview.glance.inside:${places}:places: inside`;
   }
 
   protected standOutCount(n: number): string {

@@ -231,7 +231,7 @@ export class NearbyPointsComponent {
 
   protected tiledText(titles: readonly string[]): string {
     const list = titles.join(', ');
-    return $localize`:Point layers drawn from map tiles, whose points the app does not list@@nearby.points.tiled:Not listed (drawn from map tiles only): ${list}:layers:.`;
+    return $localize`:Point layers drawn from map tiles, whose points the app does not list@@nearby.points.tiled:Shown only on the map, not listed: ${list}:layers:.`;
   }
 
   protected layerLabel(title: string): string {

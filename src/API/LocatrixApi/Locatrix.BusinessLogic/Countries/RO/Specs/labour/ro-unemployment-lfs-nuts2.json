@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Unemployment rates from the EU labour force survey (ILO definition) by age group, sex and education, by development region (NUTS 2), from Eurostat. Not the registered unemployment of ANOFM.",
-    "ro": "Ratele șomajului din ancheta forței de muncă a UE (definiția BIM) pe grupe de vârstă, sexe și niveluri de educație, pe regiuni de dezvoltare (NUTS 2), din Eurostat. Nu este șomajul înregistrat la ANOFM."
+    "ro": "Cât la sută dintre cei care lucrează sau caută de lucru sunt șomeri, pe grupe de vârstă, sexe și niveluri de educație, pe regiuni de dezvoltare (NUTS 2), din ancheta forței de muncă a UE (definiția BIM, Eurostat). Nu este șomajul înregistrat la ANOFM."
   },
   "category": "labour",
   "tags": [
@@ -37,8 +37,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -57,8 +57,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -77,8 +77,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–74 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -97,8 +97,8 @@
         "ro": "Rata șomajului (AMIGO), 15–24 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–24 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -117,8 +117,8 @@
         "ro": "Rata șomajului (AMIGO), 15–24 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–24 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–24 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -137,8 +137,8 @@
         "ro": "Rata șomajului (AMIGO), 15–24 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–24 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–24 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–24 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–24 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -157,8 +157,8 @@
         "ro": "Rata șomajului (AMIGO), 15–29 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–29 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -177,8 +177,8 @@
         "ro": "Rata șomajului (AMIGO), 15–29 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–29 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–29 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -197,8 +197,8 @@
         "ro": "Rata șomajului (AMIGO), 15–29 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–29 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–29 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–29 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–29 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -217,8 +217,8 @@
         "ro": "Rata șomajului (AMIGO), 20–64 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 20–64 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -237,8 +237,8 @@
         "ro": "Rata șomajului (AMIGO), 20–64 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 20–64 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 20–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -257,8 +257,8 @@
         "ro": "Rata șomajului (AMIGO), 20–64 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 20–64 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 20–64 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 20–64 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 20–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -277,8 +277,8 @@
         "ro": "Rata șomajului (AMIGO), 25–34 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25–34 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -297,8 +297,8 @@
         "ro": "Rata șomajului (AMIGO), 25–34 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25–34 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 25–34 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -317,8 +317,8 @@
         "ro": "Rata șomajului (AMIGO), 25–34 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25–34 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25–34 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25–34 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 25–34 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -337,8 +337,8 @@
         "ro": "Rata șomajului (AMIGO), 35–44 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 35–44 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -357,8 +357,8 @@
         "ro": "Rata șomajului (AMIGO), 35–44 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 35–44 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 35–44 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -377,8 +377,8 @@
         "ro": "Rata șomajului (AMIGO), 35–44 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 35–44 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 35–44 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 35–44 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 35–44 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -397,8 +397,8 @@
         "ro": "Rata șomajului (AMIGO), 45–54 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 45–54 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -417,8 +417,8 @@
         "ro": "Rata șomajului (AMIGO), 45–54 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 45–54 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 45–54 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -437,8 +437,8 @@
         "ro": "Rata șomajului (AMIGO), 45–54 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 45–54 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 45–54 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 45–54 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 45–54 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -457,8 +457,8 @@
         "ro": "Rata șomajului (AMIGO), 55–64 de ani"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 55–64 years, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -477,8 +477,8 @@
         "ro": "Rata șomajului (AMIGO), 55–64 de ani, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 55–64 years (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 55–64 de ani care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -497,8 +497,8 @@
         "ro": "Rata șomajului (AMIGO), 55–64 de ani, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 55–64 years (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 55–64 de ani (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 55–64 years (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 55–64 de ani care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -517,8 +517,8 @@
         "ro": "Rata șomajului (AMIGO), 15 ani și peste"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15 years and over, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -537,8 +537,8 @@
         "ro": "Rata șomajului (AMIGO), 15 ani și peste, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15 years and over (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15 ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -557,8 +557,8 @@
         "ro": "Rata șomajului (AMIGO), 15 ani și peste, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15 years and over (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15 ani și peste (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15 years and over (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15 ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -577,8 +577,8 @@
         "ro": "Rata șomajului (AMIGO), 25 de ani și peste"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25 years and over, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -597,8 +597,8 @@
         "ro": "Rata șomajului (AMIGO), 25 de ani și peste, bărbați"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25 years and over (men), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste (bărbați), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over (men), EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 25 de ani și peste care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -617,8 +617,8 @@
         "ro": "Rata șomajului (AMIGO), 25 de ani și peste, femei"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 25 years and over (women), EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 25 de ani și peste (femei), ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 25 years and over (women), EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 25 de ani și peste care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -637,8 +637,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, cel mult învățământ gimnazial"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years, at most lower secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, at most lower secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -657,8 +657,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, cel mult învățământ gimnazial"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (men), at most lower secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), at most lower secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -677,8 +677,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, cel mult învățământ gimnazial"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (women), at most lower secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), cel mult învățământ gimnazial, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), at most lower secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu cel mult studii gimnaziale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -697,8 +697,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ liceal sau postliceal"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years, upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -717,8 +717,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ liceal sau postliceal"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (men), upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -737,8 +737,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ liceal sau postliceal"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (women), upper secondary or post-secondary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), învățământ liceal sau postliceal, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), upper secondary or post-secondary education, EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii liceale sau postliceale, care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -757,8 +757,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, învățământ terțiar"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years, tertiary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani, învățământ terțiar, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years, tertiary education, EU labour force survey.",
+        "ro": "Cât la sută dintre persoanele de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -777,8 +777,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, bărbați, învățământ terțiar"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (men), tertiary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (bărbați), învățământ terțiar, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (men), tertiary education, EU labour force survey.",
+        "ro": "Cât la sută dintre bărbații de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomeri, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",
@@ -797,8 +797,8 @@
         "ro": "Rata șomajului (AMIGO), 15–74 de ani, femei, învățământ terțiar"
       },
       "description": {
-        "en": "Unemployed as a share of the labour force aged 15–74 years (women), tertiary education, EU labour force survey.",
-        "ro": "Șomerii ca pondere în forța de muncă de 15–74 de ani (femei), învățământ terțiar, ancheta forței de muncă a UE."
+        "en": "Unemployed as a share of the labour force (people who work or look for work) aged 15–74 years (women), tertiary education, EU labour force survey.",
+        "ro": "Cât la sută dintre femeile de 15–74 de ani, cu studii superioare (învățământ terțiar), care lucrează sau caută de lucru sunt șomere, după ancheta forței de muncă a UE."
       },
       "unit": "%",
       "aggregation": "none",

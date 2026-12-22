@@ -4,11 +4,11 @@
   "id": "ro-onrc-closures-per-100-firms",
   "title": {
     "en": "Firms removed per 100 firms in the trade register (ONRC snapshots)",
-    "ro": "Firme radiate la 100 de firme din registrul comerțului (instantanee ONRC)"
+    "ro": "Firme radiate la 100 de firme din registrul comerțului (comparație anuală, ONRC)"
   },
   "description": {
     "en": "Firms removed from the trade register in the year per 100 firms that were in the register, not removed, at its start (the snapshot closest to 1 January), at their seat, for every municipality (UAT), county, development region and the country. Computed by Clar from ONRC's open data. Firms are counted at their seat (not where they work).",
-    "ro": "Firmele radiate din registrul comerțului în an la 100 de firme care erau în registru, neradiate, la începutul lui (instantaneul cel mai apropiat de 1 ianuarie), la sediu, pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC. Firmele sunt numărate la sediul lor (nu acolo unde lucrează)."
+    "ro": "Câte firme au fost radiate din registrul comerțului în cursul anului, la fiecare 100 de firme neradiate la începutul lui (datele ONRC cele mai apropiate de 1 ianuarie), pentru fiecare localitate (UAT), județ, regiune de dezvoltare și pentru țară. Calculat de Clar din datele deschise ale ONRC. Firmele sunt numărate acolo unde au sediul, nu unde lucrează."
   },
   "category": "economy",
   "tags": [
@@ -23,7 +23,7 @@
   "temporalResolution": "annual",
   "updateFrequency": {
     "en": "Yearly, once ONRC publishes a package of the next January",
-    "ro": "Anual, după ce ONRC publică un pachet din ianuarie următor"
+    "ro": "Anual, după ce ONRC publică datele din luna ianuarie a anului următor"
   },
   "ratios": [
     {
@@ -33,8 +33,8 @@
         "ro": "Firme radiate la 100 de firme din registru la începutul anului (ONRC)"
       },
       "description": {
-        "en": "Firms removed from the trade register in the year per 100 firms not removed at the end of the previous year, at their seat. Firms registered and removed within the year count in the numerator only, so a place can exceed 100. Removal from the register is not the closure of an active business. Lower is better.",
-        "ro": "Firmele radiate din registrul comerțului în an la 100 de firme neradiate la sfârșitul anului precedent, la sediu. Firmele înmatriculate și radiate în același an sunt numărate doar la numărător, așa că un loc poate depăși 100. Radierea din registru nu este închiderea unei afaceri active. Mai puțin este mai bine."
+        "en": "Firms removed from the trade register in the year per 100 firms not removed at the end of the previous year, at their seat. A firm registered and removed within the year counts among the removals but not among the firms at the start of the year, so a place can exceed 100. Removal from the register is not the closure of an active business. Lower is better.",
+        "ro": "Câte firme au fost radiate din registrul comerțului în cursul anului, la fiecare 100 de firme neradiate la sfârșitul anului precedent, după sediu. O firmă înmatriculată și radiată în același an apare la radieri, dar nu și printre firmele de la începutul anului, așa că valoarea poate depăși 100. Radierea din registru nu înseamnă că s-a închis o afacere activă. Mai puțin este mai bine."
       },
       "unit": {
         "en": "per 100 firms",
@@ -57,8 +57,8 @@
       "scale": 100,
       "period": "previous-year",
       "periodRule": {
-        "en": "Firms removed in year Y are divided by the firms not removed in the snapshot that stands for 1 January of Y (period Y−1 of the register's stock): the snapshot that opens the year.",
-        "ro": "Firmele radiate în anul A sunt împărțite la firmele neradiate din instantaneul care ține locul datei de 1 ianuarie a anului A (perioada A−1 a stocului registrului): instantaneul care deschide anul."
+        "en": "Firms removed in a year are divided by the firms not removed at its start, taken from the ONRC data that stand for 1 January (listed under the previous year in the source dataset).",
+        "ro": "Firmele radiate într-un an sunt împărțite la firmele neradiate la începutul lui, după datele ONRC care țin locul datei de 1 ianuarie (în setul de date sursă, ele apar la anul precedent)."
       }
     }
   ],

@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Resident population on 1 January by county (NUTS 3), all ages, both sexes.",
-    "ro": "Populația rezidentă la 1 ianuarie, pe județe (NUTS 3), toate vârstele, ambele sexe."
+    "ro": "Câți rezidenți are fiecare județ (NUTS 3) la 1 ianuarie, de toate vârstele și de ambele sexe."
   },
   "category": "demographics",
   "tags": [
@@ -38,7 +38,7 @@
       },
       "description": {
         "en": "Resident population on 1 January.",
-        "ro": "Populația rezidentă la 1 ianuarie."
+        "ro": "Câți rezidenți sunt la 1 ianuarie."
       },
       "unit": "persons",
       "aggregation": "sum",

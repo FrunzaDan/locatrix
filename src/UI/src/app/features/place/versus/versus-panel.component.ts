@@ -110,7 +110,7 @@ export class VersusPanelComponent {
   protected readonly loading = this.file.isLoading;
   protected readonly failed = computed(() => !!this.file.error() || this.otherFile() === null);
 
-  private readonly levelNoun = computed(() =>
+  protected readonly levelNoun = computed(() =>
     lowerFirst(this.catalog.levelPlural(this.place().level)),
   );
   private readonly context: PlaceViewContext = {
@@ -206,7 +206,7 @@ export class VersusPanelComponent {
     switch (t.kind) {
       case 'unknown': {
         const id = t.id;
-        return $localize`:The address names no known place to show beside this one; ID is what it names@@placeVersus.panel.unknown:“${id}:id:” is not a place in the published geography. Pick a place of the same level to show beside this one.`;
+        return $localize`:The address names no known place to show beside this one; ID is what it names@@placeVersus.panel.unknown:“${id}:id:” is not one of the published places. Pick a place of the same level to show beside this one.`;
       }
       case 'self':
         return $localize`:The address names the page's own place to show beside it@@placeVersus.panel.self:That is this place itself. Pick another place of the same level to show beside it.`;

@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source> Where it stands </source>
-        <target> Unde se situează </target>
+        <target> Ce loc ocupă </target>
       </segment>
     </unit>
     <unit id="position.explore.bandFailed">
@@ -170,7 +170,7 @@
       </notes>
       <segment>
         <source>The rank among places of a similar size could not be loaded.</source>
-        <target>Clasamentul printre locurile de mărime similară nu a putut fi încărcat.</target>
+        <target>Locul în clasament la mărime apropiată nu a putut fi încărcat.</target>
       </segment>
     </unit>
   </file>

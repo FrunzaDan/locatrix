@@ -151,9 +151,14 @@ public static class ContentFiles
     /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, events. A file a pack does not have
     /// is simply absent: that part of its content is not published.
     /// </summary>
-    public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs)
+    public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs) =>
+        EmbeddedFiles(packs, [Dashboard, Correlations, Groups, Gaps, Events]);
+
+    /// <summary>The named files of every pack's content folder, in pack order and then the names' order (the knowledge step reads its own).</summary>
+    public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs, IReadOnlyList<string> names)
     {
         ArgumentNullException.ThrowIfNull(packs);
+        ArgumentNullException.ThrowIfNull(names);
         var assembly = typeof(ContentFiles).Assembly;
         var resources = assembly.GetManifestResourceNames()
             .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal))
@@ -166,7 +171,7 @@ public static class ContentFiles
                 continue;
             }
 
-            foreach (var name in new[] { Dashboard, Correlations, Groups, Gaps, Events })
+            foreach (var name in names)
             {
                 if (resources.TryGetValue($"{folder}/{name}", out var resource))
                 {

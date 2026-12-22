@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Deaths under 1 year per 1,000 live births of the same year, for every municipality (UAT), county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Decedații sub 1 an la 1.000 de născuți vii din același an, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câți copii au murit înainte de a împlini 1 an la 1.000 de născuți vii din același an, pentru fiecare localitate (UAT), județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "demographics",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Children who died before their first birthday during the year per 1,000 live births of the same year, both by the domicile of the mother. In places with few births one death changes the rate a lot (one death among 30 births is 33 per 1,000).",
-        "ro": "Copiii decedați înainte de a împlini 1 an în cursul anului la 1.000 de născuți vii din același an, ambii după domiciliul mamei. În localitățile cu puține nașteri un singur deces schimbă mult rata (un deces la 30 de nașteri înseamnă 33 la 1.000)."
+        "ro": "Câți copii au murit în cursul anului înainte de a împlini 1 an, la 1.000 de născuți vii din același an; și decesele, și nașterile sunt numărate după domiciliul mamei. În localitățile cu puține nașteri, un singur deces schimbă mult rata (un deces la 30 de nașteri înseamnă 33 la 1.000)."
       },
       "unit": {
         "en": "per 1,000 live births",
@@ -56,8 +56,8 @@
       "period": "same-year",
       "fromYear": 2015,
       "periodRule": {
-        "en": "Deaths under 1 year in year Y are divided by the live births of Y; the live births per UAT are published from 2015, so earlier years have no ratio.",
-        "ro": "Decedații sub 1 an din anul A sunt împărțiți la născuții vii din anul A; născuții vii pe UAT sunt publicați din 2015, deci anii anteriori nu au raport."
+        "en": "Deaths under 1 year in a year are divided by the live births of that year; the live births per UAT are published from 2015, so earlier years have no ratio.",
+        "ro": "Decesele sub 1 an dintr-un an se împart la născuții vii din același an. Născuții vii pe UAT sunt publicați din 2015, deci anii anteriori nu au valoare."
       }
     }
   ],

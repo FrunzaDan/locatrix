@@ -112,6 +112,21 @@
         </div>
       }
 
+      @if (conceptView(); as c) {
+        <p class="description">{{ c.description }}</p>
+        <ul class="datasets">
+          @for (f of c.figures; track f.key) {
+            <li>
+              <a [routerLink]="f.link.commands" [fragment]="f.link.fragment">{{ f.name }}</a>
+              <div class="muted">{{ f.dataset }}</div>
+            </li>
+          }
+          @if (c.more > 0) {
+            <li class="muted">+{{ c.more }}</li>
+          }
+        </ul>
+      }
+
       @if (dataset(); as d) {
         <p class="detail">
           <a [routerLink]="d.categoryLink.commands">{{ d.category }}</a>

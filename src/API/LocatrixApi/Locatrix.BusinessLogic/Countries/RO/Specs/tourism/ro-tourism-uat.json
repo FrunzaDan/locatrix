@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Tourists (Romanian and foreign) arriving at, and nights spent in, tourist accommodation in every municipality that has some, with INS's county and national totals.",
-    "ro": "Sosirile turiștilor (români și străini) și înnoptările lor în structurile de primire turistică din fiecare localitate care are astfel de structuri, cu totalurile INS pe județe și pe țară."
+    "ro": "Câți turiști (români și străini) sosesc și câte nopți petrec în structurile de cazare turistică, pentru fiecare localitate care are astfel de structuri, cu totalurile INS pe județe și pe țară."
   },
   "category": "tourism",
   "tags": [
@@ -29,7 +29,7 @@
       },
       "description": {
         "en": "Tourists (Romanian and foreign) arriving at tourist accommodation with at least 5 bed places, all types of accommodation.",
-        "ro": "Turiștii (români și străini) sosiți în structurile de primire turistică cu cel puțin 5 locuri de cazare, toate tipurile de structuri."
+        "ro": "Câți turiști (români și străini) au sosit în structurile de cazare turistică cu cel puțin 5 locuri, de toate tipurile."
       },
       "unit": "persons",
       "aggregation": "sum",
@@ -45,7 +45,7 @@
       },
       "description": {
         "en": "Nights spent by tourists in tourist accommodation with at least 5 bed places, all types of accommodation.",
-        "ro": "Nopțile petrecute de turiști în structurile de primire turistică cu cel puțin 5 locuri de cazare, toate tipurile de structuri."
+        "ro": "Câte nopți au petrecut turiștii în structurile de cazare turistică cu cel puțin 5 locuri, de toate tipurile."
       },
       "unit": {
         "en": "nights",
@@ -58,15 +58,15 @@
   "notes": [
     {
       "en": "INS counts as tourists all people (Romanian and foreign) travelling outside the locality where they live, for less than 12 months, who stay at least one night in tourist accommodation, for a main purpose other than paid work there.",
-      "ro": "INS consideră turiști toate persoanele (române și străine) care călătoresc în afara localității în care locuiesc, pentru mai puțin de 12 luni, și care petrec cel puțin o noapte într-o structură de primire turistică, cu un scop principal altul decât o activitate remunerată acolo."
+      "ro": "INS consideră turist orice persoană (din România sau din străinătate) care călătorește în afara localității în care locuiește, pentru mai puțin de 12 luni, petrece cel puțin o noapte într-o structură de cazare turistică și nu vine în primul rând pentru o muncă plătită acolo."
     },
     {
       "en": "INS surveys tourist accommodation with at least 5 bed places. Only municipalities that have had such accommodation are listed by INS; the others have no value here.",
-      "ro": "INS cercetează structurile de primire turistică cu cel puțin 5 locuri de cazare. Doar localitățile care au avut astfel de structuri sunt listate de INS; celelalte nu au valoare aici."
+      "ro": "INS urmărește structurile de cazare turistică cu cel puțin 5 locuri. În tabelele sale apar doar localitățile care au avut astfel de structuri; celelalte nu au valoare aici."
     },
     {
       "en": "INS notes that its territorial offices may revise locality values for the last year surveyed without changing county totals, and that 2021 and 2022 were revised to include rooms and apartments for rent.",
-      "ro": "INS precizează că direcțiile sale teritoriale pot revizui valorile localităților pentru ultimul an cercetat fără a modifica totalurile județene și că anii 2021 și 2022 au fost revizuiți pentru a include camerele și apartamentele de închiriat."
+      "ro": "INS precizează că direcțiile sale teritoriale pot corecta valorile localităților pentru ultimul an cercetat, fără a schimba totalurile județelor, și că datele pentru 2021 și 2022 au fost revizuite ca să cuprindă camerele și apartamentele de închiriat."
     }
   ],
   "checks": {

@@ -30,6 +30,7 @@ import { TimetableArtifact } from '../interfaces/timetable';
 import { TEST_TIMETABLE } from './test-timetable';
 import { TransitFeed, TransitIndexArtifact } from '../interfaces/transit';
 import { TEST_TRANSIT_FEED, TEST_TRANSIT_INDEX } from './test-transit';
+import { KnowledgeArtifact } from '../interfaces/knowledge';
 import { SearchIndexArtifact } from '../interfaces/search-index';
 import { TEST_SEARCH_INDEX } from './test-search-index';
 import { testPlaceContents, testPlaceFile } from './place-fixture';
@@ -509,6 +510,15 @@ export class FakeDataSource extends LocatrixDataSource {
     return countryCode === TEST_SEARCH_INDEX.countryCode
       ? of(TEST_SEARCH_INDEX)
       : throwError(() => new Error(`No search index for ${countryCode}`));
+  }
+
+  /** The knowledge (ADR-0100) a test publishes; null: none, as in a catalog built before it. */
+  knowledgeValue: KnowledgeArtifact | null = null;
+
+  override knowledge(countryCode: string): Observable<KnowledgeArtifact> {
+    return this.knowledgeValue && countryCode === this.knowledgeValue.countryCode
+      ? of(this.knowledgeValue)
+      : throwError(() => new Error(`No knowledge for ${countryCode}`));
   }
 
   /**

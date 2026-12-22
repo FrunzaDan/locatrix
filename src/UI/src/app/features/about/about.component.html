@@ -35,10 +35,10 @@
           What the app is; APP is its name, COUNTRY the country the catalog
           covers@@about.page.whatIntro"
       >
-        {{ appName }} shows public data about {{ countryName() }} on maps, charts and tables.
-        Nothing is typed in or estimated: every value comes from a cited source and reaches this app
-        through a data pipeline that downloads it, matches each place to the official geography and
-        publishes it unaltered, except for the computations this page lists.
+        {{ appName }} shows public data about {{ countryName() }} on maps, charts and tables. We
+        invent no numbers: every value comes from a cited source or is computed from such values. We
+        download the data, match each place to the official geography and publish the sources'
+        values unaltered. What we compute ourselves is marked as computed.
       </p>
       <dl class="facts">
         <div>
@@ -62,7 +62,7 @@
         </div>
         <div>
           <dt i18n="Fact: the date the published data were built@@about.page.factBuilt">
-            Data built
+            Data updated
           </dt>
           <dd>{{ builtAt() }}</dd>
         </div>
@@ -89,10 +89,9 @@
         >
       </h3>
       <p i18n="How the pipeline treats source files@@about.page.fromSources">
-        The pipeline reads each source's files as they are published, checks them, gives every place
-        its identifier and publishes the values. Problems it finds are never dropped silently: they
-        are listed in the build report on the
-        <a routerLink="/admin">Data operations</a> page.
+        We read each source's files as they are published, check them, give every place its
+        identifier and publish the values. Problems we find are never hidden: they are listed in the
+        update report on the <a routerLink="/admin">Data operations</a> page.
       </p>
 
       <h3>
@@ -160,7 +159,8 @@
       >
         Some indicators are not published by any source: {{ appName }} computes them from published
         datasets with a fixed formula, shown next to the value, in downloads and in the list below.
-        A place without a positive denominator for the period gets no value.
+        A place gets no value where the number to divide by is missing, zero or negative for the
+        period.
       </p>
       @if (formulas().length > 0) {
         <details>
@@ -238,13 +238,14 @@
           the app's name@@perCapita.about.browser"
       >
         On the maps, an indicator that is a total can also be shown per inhabitant or per km².
-        {{ appName }} computes these in your browser from published values only: the value divided
-        by the population of the level's population year (the year of the value, else the latest
-        earlier one; a place without it takes its own latest earlier year, said in its tooltip and
-        in its CSV row) multiplied by 1, 1,000 or 100,000 so the numbers read well, or the value
-        divided by the place's area in km². They are marked “(computed)” in the legend, the table
-        and the CSV, keep the source flags of the value and of the population, and leave out the
-        places without a population or area, or with 0, saying how many.
+        {{ appName }} computes these in your browser from published values only. Per inhabitant: the
+        value divided by the population, multiplied by 1, 1,000 or 100,000 so the numbers read well.
+        The population is that of the value's year, else of the latest earlier year published for
+        the level; a place without it takes its own latest earlier year, said in its tooltip and in
+        its CSV row. Per km²: the value divided by the place's area. These values are marked
+        “(computed)” in the legend, the table and the CSV, and keep the source flags of the value
+        and of the population. Places without a population or area, or with 0, are left out, and
+        their number is said.
       </p>
 
       <h3>

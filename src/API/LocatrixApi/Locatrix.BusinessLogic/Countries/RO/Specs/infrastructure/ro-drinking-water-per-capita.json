@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Drinking water supplied, total and for household use, per inhabitant by domicile, for every municipality (UAT) INS lists, every county and the country. Computed by Clar from published INS datasets.",
-    "ro": "Apa potabilă distribuită, total și pentru uz casnic, pe locuitor după domiciliu, pentru fiecare localitate (UAT) listată de INS, fiecare județ și pentru țară. Calculat de Clar din seturi de date INS publicate."
+    "ro": "Câtă apă potabilă se distribuie pe locuitor după domiciliu, în total și pentru uz casnic, în fiecare localitate (UAT) din tabelul INS, în fiecare județ și în toată țara. Calculat de Clar din seturi de date INS publicate."
   },
   "category": "infrastructure",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Drinking water supplied to all consumers, households and businesses, during the year per inhabitant by domicile on 1 January. Businesses and commuters raise it in towns. Every inhabitant counts, connected to the network or not.",
-        "ro": "Apa potabilă distribuită tuturor consumatorilor, populației și agenților economici, în cursul anului, pe locuitor după domiciliu de la 1 ianuarie. Agenții economici și navetiștii o măresc în orașe. Se numără toți locuitorii, racordați sau nu la rețea."
+        "ro": "Câtă apă potabilă s-a distribuit în cursul anului, populației și firmelor, pe locuitor cu domiciliul în localitate sau în județ, la 1 ianuarie. În orașe, firmele și navetiștii ridică valoarea. Sunt numărați toți locuitorii, racordați sau nu la rețea."
       },
       "unit": {
         "en": "m³ per inhabitant",
@@ -54,8 +54,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     },
     {
@@ -66,7 +66,7 @@
       },
       "description": {
         "en": "Drinking water supplied for household use during the year per inhabitant by domicile on 1 January. Every inhabitant counts, connected to the network or not.",
-        "ro": "Apa potabilă distribuită pentru uz casnic în cursul anului pe locuitor după domiciliu de la 1 ianuarie. Se numără toți locuitorii, racordați sau nu la rețea."
+        "ro": "Câtă apă potabilă pentru uz casnic s-a distribuit în cursul anului pe locuitor cu domiciliul în localitate sau în județ, la 1 ianuarie. Sunt numărați toți locuitorii, racordați sau nu la rețea."
       },
       "unit": {
         "en": "m³ per inhabitant",
@@ -88,8 +88,8 @@
       "scale": 1000,
       "period": "same-year",
       "periodRule": {
-        "en": "Values of year Y are divided by the population on 1 January of Y; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
-        "ro": "Valorile din anul A sunt împărțite la populația de la 1 ianuarie a anului A; populația după domiciliu pe UAT începe în 1992, deci anii anteriori nu au raport."
+        "en": "Values of a year are divided by the population on 1 January of that year; the population by domicile per UAT starts in 1992, so earlier years have no ratio.",
+        "ro": "Valorile dintr-un an se împart la populația de la 1 ianuarie a aceluiași an. Populația după domiciliu pe UAT este publicată din 1992, deci anii anteriori nu au valoare."
       }
     }
   ],

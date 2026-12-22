@@ -168,7 +168,7 @@ export class StandoutsPanelComponent {
           .filter((l) => this.controlsOf(l).length === 0)
           .map((l) => {
             const level = lowerFirst(this.catalog.levelPlural(l));
-            return $localize`:Why a level of places is not offered in the Stand-outs tab; LEVEL e.g. municipalities@@standouts.panel.noControls:Not offered for ${level}:level:: the build publishes no size and wealth controls for them.`;
+            return $localize`:Why a level of places is not offered in the Stand-outs tab; LEVEL e.g. municipalities@@standouts.panel.noControls:Not offered for ${level}:level:: no figures for their size and wealth are published.`;
           })
       : [],
   );

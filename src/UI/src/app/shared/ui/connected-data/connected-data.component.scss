@@ -1,0 +1,104 @@
+// No box of its own: with nothing to show it takes no room (not even a gap) in the page or dialog that holds it.
+:host {
+  display: contents;
+}
+.connected {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.part {
+  padding-top: 12px;
+  border-top: 1px solid var(--lx-divider);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  h2,
+  h3 {
+    margin: 0;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--lx-fs-lg);
+    lx-icon {
+      color: var(--lx-text-secondary);
+    }
+  }
+}
+p {
+  margin: 0;
+  font-size: var(--lx-fs-base);
+}
+.note {
+  font-size: var(--lx-fs-md);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kind {
+  margin: 4px 0 0;
+  font-size: var(--lx-fs-md);
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+// The figure and what connects it; the place's own value at the end of the line, under it on a phone.
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 8px 0;
+  font-size: var(--lx-fs-base);
+  & + & {
+    border-top: 1px solid var(--lx-divider);
+  }
+}
+.what {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name {
+  align-self: flex-start;
+  min-height: 24px;
+  font-weight: 600;
+}
+.from,
+.says,
+.period {
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+}
+.fit {
+  color: var(--lx-text);
+}
+.here {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.value {
+  font-weight: 600;
+}
+.all {
+  align-self: flex-start;
+}

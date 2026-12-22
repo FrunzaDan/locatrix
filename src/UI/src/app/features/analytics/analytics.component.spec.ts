@@ -585,7 +585,7 @@ describe('Analytics page URL state', () => {
     expect(evidence.querySelector('lx-evidence-ladder .grade')?.textContent?.trim()).toBe(
       'Too few places',
     );
-    expect(evidence.textContent).toContain('need the relations file of this level');
+    expect(evidence.textContent).toContain('were not published for this level');
     const notes = (await csvOf(el, 'lx-correlation-panel')).filter((l) => l.startsWith('#,'));
     expect(notes.join('\n')).toMatch(/Spearman rho = 1\.0000/);
     expect(notes.join('\n')).toContain('Trend line (least squares): Y = ');

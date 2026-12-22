@@ -73,7 +73,7 @@
       </notes>
       <segment>
         <source>Not a measured value: it has no rank and is left out of the map&apos;s colour classes.</source>
-        <target>Nu este o valoare măsurată: nu are loc în clasament și nu intră în clasele de culoare ale hărții.</target>
+        <target>Nu este o valoare măsurată: nu are loc în clasament și nu contează la împărțirea culorilor de pe hartă.</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.kind">
@@ -118,7 +118,7 @@
         <source>Computed by <ph id="0" equiv="APP" disp="{{
                   appName // i18n(ph=&quot;app&quot;)
                 }}"/> by adding up the values of the smaller areas inside the place</source>
-        <target>Calculat de <ph id="0" equiv="APP"/> prin adunarea valorilor zonelor mai mici din interiorul locului</target>
+        <target>Calculat de <ph id="0" equiv="APP"/> adunând valorile zonelor mai mici din interiorul locului</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.source">
@@ -177,7 +177,7 @@
       </notes>
       <segment>
         <source>Only the total for each place is published here, not a list of what it counts.</source>
-        <target>Aici se publică doar totalul pentru fiecare loc, nu o listă cu ceea ce numără.</target>
+        <target>Aici se publică doar totalul pentru fiecare localitate sau județ, nu și lista celor numărate.</target>
       </segment>
     </unit>
     <unit id="valueDetails.which.failed">
@@ -338,7 +338,7 @@
       </notes>
       <segment>
         <source>Listed by the source here: <ph id="0" equiv="records" disp="records"/>; what each counts adds up to the value, <ph id="1" equiv="total" disp="total"/>.</source>
-        <target>Enumerate de sursă aici: <ph id="0" equiv="records"/>; cât numără fiecare se adună la valoare, <ph id="1" equiv="total"/>.</target>
+        <target>În lista sursei, aici: <ph id="0" equiv="records"/>. Adunând cât numără fiecare, rezultă valoarea: <ph id="1" equiv="total"/>.</target>
       </segment>
     </unit>
     <unit id="valueDetails.which.own">
@@ -347,7 +347,7 @@
       </notes>
       <segment>
         <source>Listed by the source here: <ph id="0" equiv="records" disp="records"/>; the value is <ph id="1" equiv="total" disp="total"/>.</source>
-        <target>Enumerate de sursă aici: <ph id="0" equiv="records"/>; valoarea este <ph id="1" equiv="total"/>.</target>
+        <target>În lista sursei, aici: <ph id="0" equiv="records"/>; valoarea este <ph id="1" equiv="total"/>.</target>
       </segment>
     </unit>
     <unit id="valueDetails.which.totalOnly">
@@ -356,7 +356,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="source" disp="source"/> gives only the total for each place: <ph id="1" equiv="value" disp="value"/> (<ph id="2" equiv="period" disp="period"/>).</source>
-        <target><ph id="0" equiv="source"/> dă doar totalul pentru fiecare loc: <ph id="1" equiv="value"/> (<ph id="2" equiv="period"/>).</target>
+        <target><ph id="0" equiv="source"/> publică doar totalul pentru fiecare localitate sau județ: <ph id="1" equiv="value"/> (<ph id="2" equiv="period"/>).</target>
       </segment>
     </unit>
     <unit id="valueDetails.which.relatedNone">
@@ -365,7 +365,7 @@
       </notes>
       <segment>
         <source>Another source&apos;s register, <ph id="0" equiv="register" disp="register"/>, lists none here.</source>
-        <target>Registrul altei surse, <ph id="0" equiv="register"/>, nu enumeră niciunul aici.</target>
+        <target>Registrul unei alte surse, <ph id="0" equiv="register"/>, nu are nicio înregistrare aici.</target>
       </segment>
     </unit>
     <unit id="valueDetails.which.related">
@@ -374,7 +374,7 @@
       </notes>
       <segment>
         <source>Another source&apos;s register, <ph id="0" equiv="register" disp="register"/>, lists <ph id="1" equiv="count" disp="count"/> here (<ph id="2" equiv="period" disp="otherPeriod"/>). The two sources count in their own ways, so the numbers need not match.</source>
-        <target>Registrul altei surse, <ph id="0" equiv="register"/>, enumeră aici <ph id="1" equiv="count"/> (<ph id="2" equiv="period"/>). Cele două surse numără fiecare în felul ei, deci numerele pot să difere.</target>
+        <target>Registrul unei alte surse, <ph id="0" equiv="register"/>, are aici <ph id="1" equiv="count"/> (<ph id="2" equiv="period"/>). Cele două surse numără fiecare în felul ei, deci cifrele pot să difere.</target>
       </segment>
     </unit>
     <unit id="valueDetails.dialog.close">
@@ -401,7 +401,7 @@
       </notes>
       <segment>
         <source>Higher is better.</source>
-        <target>O valoare mai mare este mai bună.</target>
+        <target>O valoare mai mare înseamnă mai bine.</target>
       </segment>
     </unit>
     <unit id="valueDetails.direction.lower">
@@ -410,7 +410,7 @@
       </notes>
       <segment>
         <source>Lower is better.</source>
-        <target>O valoare mai mică este mai bună.</target>
+        <target>O valoare mai mică înseamnă mai bine.</target>
       </segment>
     </unit>
     <unit id="valueDetails.direction.none">
@@ -419,7 +419,7 @@
       </notes>
       <segment>
         <source>Neither side is better: a higher value is only higher.</source>
-        <target>Nicio parte nu este mai bună: o valoare mai mare este doar mai mare.</target>
+        <target>Nici mai mult, nici mai puțin nu înseamnă mai bine: o valoare mai mare este doar mai mare.</target>
       </segment>
     </unit>
   </file>

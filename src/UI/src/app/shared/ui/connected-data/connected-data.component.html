@@ -1,0 +1,171 @@
+@if (state() !== 'none') {
+  <section
+    class="connected"
+    [class.lx-card]="look() === 'card'"
+    [class.part]="look() === 'part'"
+    [attr.aria-labelledby]="headingId"
+    data-testid="connected-data"
+  >
+    <div class="head">
+      @if (look() === 'card') {
+        <h2 [id]="headingId">
+          <lx-icon class="lx-head-icon" name="hub" /><ng-container
+            i18n="Heading of the data connected to a figure@@connectedData.panel.heading"
+            >Connected data</ng-container
+          >
+        </h2>
+      } @else {
+        <h3 [id]="headingId">
+          <lx-icon name="hub" [size]="18" /><ng-container
+            i18n="Heading of the data connected to a figure@@connectedData.panel.heading"
+            >Connected data</ng-container
+          >
+        </h3>
+      }
+      <ng-content />
+    </div>
+    @switch (state()) {
+      @case ('failed') {
+        <lx-view-state
+          kind="error"
+          message="The connected data could not be loaded."
+          i18n-message="
+            Error when the file that says which figures belong together failed to
+            load@@connectedData.panel.failed"
+        >
+          <button action matButton="outlined" type="button" (click)="retry()">
+            <ng-container
+              i18n="
+                Button that loads the connected data again after an error@@connectedData.panel.retry"
+              >Try again</ng-container
+            >
+          </button>
+        </lx-view-state>
+      }
+      @case ('loading') {
+        <lx-view-state
+          skeleton="lines"
+          message="Loading the connected data…"
+          i18n-message="
+            Said while the data connected to a figure loads@@connectedData.panel.loading"
+        />
+      }
+      @default {
+        @if (concept(); as c) {
+          <p class="concept" data-testid="connected-data-concept">
+            <strong>{{ c.name }}.</strong> {{ c.description }}
+          </p>
+        }
+        @if (patternsFailed()) {
+          <p
+            class="lx-muted note"
+            role="status"
+            i18n="
+              In the connected data of a figure, when the file of the patterns across places failed
+              to load@@connectedData.panel.patternsFailed"
+          >
+            The patterns across places could not be loaded.
+          </p>
+        }
+        @if (valuesFailed()) {
+          <p
+            class="lx-muted note"
+            role="status"
+            i18n="
+              In the connected data of a place's figure, when the place's own values failed to
+              load@@connectedData.panel.valuesFailed"
+          >
+            This place's own values could not be loaded.
+          </p>
+        }
+        @for (g of groups(); track g.kind) {
+          <div class="group" [attr.data-kind]="g.kind">
+            @if (look() === 'card') {
+              <h3 class="kind" [id]="headingId + '-' + g.kind">{{ g.label }}</h3>
+            } @else {
+              <h4 class="kind" [id]="headingId + '-' + g.kind">{{ g.label }}</h4>
+            }
+            <ul class="rows" [attr.aria-labelledby]="headingId + '-' + g.kind">
+              @for (r of g.rows; track r.key) {
+                <li class="row" data-testid="connected-data-row">
+                  <div class="what">
+                    <a
+                      class="name"
+                      [routerLink]="r.link.commands"
+                      [queryParams]="r.link.queryParams"
+                      [fragment]="r.link.fragment"
+                      (click)="followed.emit()"
+                      >{{ r.name }}</a
+                    >
+                    <span class="from">{{ r.from }}</span>
+                    @if (r.pattern) {
+                      <span class="says">{{ r.pattern }}</span>
+                    }
+                    @if (r.years) {
+                      <span class="says">{{ r.years }}</span>
+                    }
+                    @if (r.fit) {
+                      <span class="says fit">{{ r.fit }}</span>
+                    }
+                  </div>
+                  @if (r.here; as here) {
+                    <div class="here">
+                      @if (here === 'none') {
+                        <span
+                          class="lx-muted"
+                          i18n="
+                            In the connected data of a place's figure, the place has no value of the
+                            figure listed@@connectedData.row.noValue"
+                          >No value here</span
+                        >
+                      } @else {
+                        <span class="value lx-num">{{ here.value }}</span>
+                        @if (here.flag; as f) {
+                          <lx-value-flag [flag]="f" />
+                        }
+                        <span class="period">{{ here.period }}</span>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+            @if (g.showAll; as all) {
+              <button
+                matButton
+                type="button"
+                class="all"
+                [attr.aria-label]="all.name"
+                (click)="expand(g.kind)"
+              >
+                {{ all.text }}
+              </button>
+            }
+          </div>
+        }
+        @if (hasPatterns()) {
+          <p class="lx-muted note" data-testid="connected-data-caveat">
+            <ng-container
+              i18n="
+                Once under the connected data of a figure, when patterns are
+                shown@@connectedData.panel.caveat"
+              >A pattern means that two figures go together across places. Patterns are found
+              automatically when the data is updated; they are not causes, and they say nothing about
+              individuals. ρ, between −1 and 1, says how closely they go together: the further from
+              0, the more closely.</ng-container
+            >
+            @if (hasFit()) {
+              &ngsp;<ng-container
+                i18n="
+                  After the caveat on patterns, how a place is said to fit one or
+                  not@@connectedData.panel.fitRule"
+                >A place fits a pattern when both of its values are on the side of the middle where
+                the pattern would put them.</ng-container
+              >
+            }
+          </p>
+        }
+      }
+    }
+  </section>
+}

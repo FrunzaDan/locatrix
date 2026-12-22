@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Beds in hospitals (continuous admission and day cases) and in the other health units with beds INS counts, in every municipality and town (UAT) that has such a unit, public and private sector, from 1990, with INS's county and national totals.",
-    "ro": "Paturile din spitale (spitalizare continuă și de zi) și din celelalte unități sanitare cu paturi numărate de INS, în fiecare municipiu și oraș (UAT) care are o astfel de unitate, din sectorul public și privat, din 1990, cu totalurile INS pe județe și pe țară."
+    "ro": "Câte paturi sunt în spitale (spitalizare continuă și de zi) și în celelalte unități sanitare cu paturi numărate de INS, în fiecare municipiu și oraș (UAT) care are o astfel de unitate, în sectorul public și privat, din 1990, cu totalurile INS pe județe și pe țară."
   },
   "category": "health",
   "tags": [
@@ -108,7 +108,7 @@
       },
       "description": {
         "en": "Day-case beds in diagnosis and treatment centres with hospital beds; from 2022 counted among the units with day admission only.",
-        "ro": "Paturile de zi din centrele de diagnostic și tratament cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+        "ro": "Paturile de zi din centrele de diagnostic și tratament cu paturi de spital; din 2022 sunt numărate la unitățile numai cu internare de zi."
       },
       "unit": {
         "en": "beds",
@@ -127,7 +127,7 @@
       },
       "description": {
         "en": "Day-case beds in specialist medical centres with hospital beds; from 2022 counted among the units with day admission only.",
-        "ro": "Paturile de zi din centrele medicale de specialitate cu paturi de spital; din 2022 numărate printre unitățile numai cu internare de zi."
+        "ro": "Paturile de zi din centrele medicale de specialitate cu paturi de spital; din 2022 sunt numărate la unitățile numai cu internare de zi."
       },
       "unit": {
         "en": "beds",
@@ -165,7 +165,7 @@
       },
       "description": {
         "en": "Beds for continuous admission in spa sanatoriums (from 2007 including neurosis and neuropsychiatric sanatoriums).",
-        "ro": "Paturile pentru internare continuă din sanatoriile balneare (din 2007 inclusiv sanatoriile de nevroze și neuropsihiatrice)."
+        "ro": "Paturile pentru internare continuă din sanatoriile balneare (din 2007, și din sanatoriile de nevroze și neuropsihiatrice)."
       },
       "unit": {
         "en": "beds",
@@ -222,7 +222,7 @@
       },
       "description": {
         "en": "Beds of the dialysis places in dialysis centres, for day cases (2018–2021 the outpatient places are included).",
-        "ro": "Paturile posturilor de dializă din centrele de dializă, pentru internare de zi (în 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
+        "ro": "Paturile posturilor de dializă din centrele de dializă, pentru internare de zi (pentru 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
       },
       "unit": {
         "en": "beds",
@@ -241,7 +241,7 @@
       },
       "description": {
         "en": "Beds of the dialysis places in branches of dialysis centres, for day cases (2018–2021 the outpatient places are included).",
-        "ro": "Paturile posturilor de dializă din punctele de lucru ale centrelor de dializă, pentru internare de zi (în 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
+        "ro": "Paturile posturilor de dializă din punctele de lucru ale centrelor de dializă, pentru internare de zi (pentru 2018–2021 sunt incluse și posturile pentru servicii ambulatorii)."
       },
       "unit": {
         "en": "beds",
@@ -298,7 +298,7 @@
       },
       "description": {
         "en": "Beds in crèches. INS stopped surveying crèches in its health survey in 2014.",
-        "ro": "Paturile din creșe. INS a încetat să cerceteze creșele în ancheta sa privind sănătatea în 2014."
+        "ro": "Paturile din creșe. Din 2014, INS nu mai cuprinde creșele în cercetarea sa privind sănătatea."
       },
       "unit": {
         "en": "beds",
@@ -336,7 +336,7 @@
       },
       "description": {
         "en": "Beds in health units, including units assimilated to hospitals, with day admission only.",
-        "ro": "Paturile din unitățile sanitare, inclusiv cele asimilate spitalelor, numai cu internare de zi."
+        "ro": "Paturile din unitățile sanitare unde internarea este doar de zi, inclusiv unitățile asimilate spitalelor."
       },
       "unit": {
         "en": "beds",
@@ -349,15 +349,15 @@
   "notes": [
     {
       "en": "INS counts beds where the unit is, so towns with hospitals serve their surroundings; most communes have no unit with beds and are not listed by INS.",
-      "ro": "INS numără paturile acolo unde se află unitatea, deci orașele cu spitale deservesc și împrejurimile; majoritatea comunelor nu au unități cu paturi și nu sunt listate de INS."
+      "ro": "INS numără paturile acolo unde se află unitatea, deci spitalele din orașe deservesc și împrejurimile. Cele mai multe comune nu au unități cu paturi și nu apar în tabelul INS."
     },
     {
       "en": "SAN102C gives each category by form of ownership (public, private) with no total; Clar adds the two forms up. INS's county and national rows are added up the same way. INS gives no total over all categories, and Clar does not add categories up.",
-      "ro": "SAN102C dă fiecare categorie pe forme de proprietate (publică, privată), fără total; Clar adună cele două forme. Rândurile INS pentru județe și pentru țară sunt adunate la fel. INS nu dă un total pentru toate categoriile, iar Clar nu adună categoriile."
+      "ro": "SAN102C dă fiecare categorie pe forme de proprietate (publică, privată), fără total; Clar adună cele două forme. La fel sunt adunate și rândurile INS pentru județe și pentru țară. INS nu dă un total al tuturor categoriilor, iar Clar nu le adună."
     },
     {
-      "en": "Beds in units for people with disabilities and in residential units for the elderly are not included (INS methodology). From 2022 day-only units with hospital beds are counted in their own category, so those series break between 2021 and 2022.",
-      "ro": "Paturile din unitățile pentru persoane cu dizabilități și din unitățile rezidențiale pentru vârstnici nu sunt incluse (metodologia INS). Din 2022, unitățile doar de zi cu paturi de spital sunt numărate în propria categorie, deci acele serii au o întrerupere între 2021 și 2022."
+      "en": "Beds in units for people with disabilities and in residential units for the elderly are not included (INS methodology). From 2022 day-only units with hospital beds are counted in their own category, so 2021 and 2022 cannot be compared directly in those series.",
+      "ro": "Paturile din unitățile pentru persoane cu dizabilități și din unitățile rezidențiale pentru vârstnici nu sunt incluse (metodologia INS). Din 2022, unitățile doar cu internare de zi care au paturi de spital sunt numărate într-o categorie proprie, deci valorile din 2021 și 2022 ale acelor serii nu se pot compara direct."
     }
   ],
   "checks": {

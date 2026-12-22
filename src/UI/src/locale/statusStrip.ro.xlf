@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source>Map status</source>
-        <target>Stare hartă</target>
+        <target>Starea hărții</target>
       </segment>
     </unit>
     <unit id="statusStrip.built.title">
@@ -17,7 +17,7 @@
       </notes>
       <segment>
         <source>Open the data operations page</source>
-        <target>Deschideți pagina operațiunilor cu date</target>
+        <target>Deschideți pagina despre actualizarea datelor</target>
       </segment>
     </unit>
     <unit id="statusStrip.compass.north">
@@ -134,7 +134,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="features" disp="text"/> (+ tiled layers not counted)</source>
-        <target><ph id="0" equiv="features"/> (+ straturile din dale nu sunt numărate)</target>
+        <target><ph id="0" equiv="features"/> (fără straturile din dale, care nu se numără)</target>
       </segment>
     </unit>
     <unit id="statusStrip.inView.notCounted">
@@ -143,7 +143,7 @@
       </notes>
       <segment>
         <source>not counted (map tiles)</source>
-        <target>nenumărat (dale de hartă)</target>
+        <target>nu se numără (strat încărcat pe bucăți)</target>
       </segment>
     </unit>
     <unit id="statusStrip.live.waiting">
@@ -152,7 +152,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="title" disp="a.title"/> waiting</source>
-        <target><ph id="0" equiv="title"/> în așteptare</target>
+        <target><ph id="0" equiv="title"/>: se așteaptă răspunsul</target>
       </segment>
     </unit>
     <unit id="statusStrip.live.prefix">
@@ -161,7 +161,7 @@
       </notes>
       <segment>
         <source>Live: <ph id="0" equiv="layers" disp="list"/></source>
-        <target>Live: <ph id="0" equiv="layers"/></target>
+        <target>În direct: <ph id="0" equiv="layers"/></target>
       </segment>
     </unit>
     <unit id="statusStrip.built">
@@ -169,8 +169,8 @@
         <note category="description">Status strip, when the published data was built</note>
       </notes>
       <segment>
-        <source>Data built <ph id="0" equiv="date" disp="date"/></source>
-        <target>Date generate la <ph id="0" equiv="date"/></target>
+        <source>Data updated <ph id="0" equiv="date" disp="date"/></source>
+        <target>Date actualizate la <ph id="0" equiv="date"/></target>
       </segment>
     </unit>
     <unit id="statusStrip.live.failed">

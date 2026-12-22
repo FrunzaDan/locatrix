@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Hospitals, clinics and doctors' practices mapped in OpenStreetMap in every municipality (UAT), with county and national totals, counted by Clar. A database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
-    "ro": "Spitalele, clinicile și cabinetele medicale cartografiate în OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
+    "ro": "Câte spitale, clinici și cabinete medicale apar pe harta OpenStreetMap în fiecare localitate (UAT), cu totaluri pe județe și pe țară, numărate de Clar. O bază de date derivată din OpenStreetMap, licențiată sub Open Database License: © contribuitorii OpenStreetMap."
   },
   "category": "health",
   "tags": [
@@ -28,8 +28,8 @@
         "ro": "Spitale cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged amenity=hospital or healthcare=hospital in OpenStreetMap whose point lies in the municipality (UAT). Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate amenity=hospital sau healthcare=hospital în OpenStreetMap al căror punct se află în localitate (UAT). Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "Hospitals on the OpenStreetMap map in the municipality (UAT): elements tagged amenity=hospital or healthcare=hospital whose point lies in it. Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte spitale apar pe harta OpenStreetMap în localitate (UAT): elementele etichetate amenity=hospital sau healthcare=hospital. Numărul arată ce au cartografiat voluntarii, nu ce există într-un registru oficial."
       },
       "unit": {
         "en": "hospitals",
@@ -60,8 +60,8 @@
         "ro": "Clinici cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged amenity=clinic or healthcare=clinic in OpenStreetMap, and not also as a hospital (amenity=hospital or healthcare=hospital), whose point lies in the municipality (UAT): outpatient clinics and polyclinics as volunteers tagged them. Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate amenity=clinic sau healthcare=clinic în OpenStreetMap, și nu și ca spital (amenity=hospital sau healthcare=hospital), al căror punct se află în localitate (UAT): clinici și policlinici ambulatorii, așa cum le-au etichetat voluntarii. Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "Outpatient clinics and polyclinics on the OpenStreetMap map in the municipality (UAT): elements volunteers tagged amenity=clinic or healthcare=clinic, and not also as a hospital (amenity=hospital or healthcare=hospital), whose point lies in it. Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte clinici și policlinici ambulatorii apar pe harta OpenStreetMap în localitate (UAT): elementele etichetate de voluntari amenity=clinic sau healthcare=clinic, dar nu și ca spital (amenity=hospital sau healthcare=hospital). Numărul arată ce au cartografiat voluntarii, nu ce există într-un registru oficial."
       },
       "unit": {
         "en": "clinics",
@@ -104,8 +104,8 @@
         "ro": "Cabinete medicale cartografiate în OpenStreetMap"
       },
       "description": {
-        "en": "Elements tagged amenity=doctors or healthcare=doctor in OpenStreetMap, and not also as a hospital or clinic (amenity=hospital, healthcare=hospital, amenity=clinic or healthcare=clinic), whose point lies in the municipality (UAT): doctors' practices, family doctors included, as volunteers tagged them. Dentists are not included. Counts what volunteers have mapped, not an official register.",
-        "ro": "Elementele etichetate amenity=doctors sau healthcare=doctor în OpenStreetMap, și nu și ca spital sau clinică (amenity=hospital, healthcare=hospital, amenity=clinic sau healthcare=clinic), al căror punct se află în localitate (UAT): cabinete medicale, inclusiv ale medicilor de familie, așa cum le-au etichetat voluntarii. Cabinetele stomatologice nu sunt incluse. Numără ce au cartografiat voluntarii, nu un registru oficial."
+        "en": "Doctors' practices, family doctors included, on the OpenStreetMap map in the municipality (UAT): elements volunteers tagged amenity=doctors or healthcare=doctor, and not also as a hospital or clinic (amenity=hospital, healthcare=hospital, amenity=clinic or healthcare=clinic), whose point lies in it. Dentists are not included. Counts what volunteers have mapped, not an official register.",
+        "ro": "Câte cabinete medicale, inclusiv ale medicilor de familie, apar pe harta OpenStreetMap în localitate (UAT): elementele etichetate de voluntari amenity=doctors sau healthcare=doctor, dar nu și ca spital sau clinică (amenity=hospital, healthcare=hospital, amenity=clinic sau healthcare=clinic). Cabinetele stomatologice nu sunt incluse. Numărul arată ce au cartografiat voluntarii, nu ce există într-un registru oficial."
       },
       "unit": {
         "en": "doctors' practices",
@@ -146,15 +146,15 @@
   "notes": [
     {
       "en": "A value of 0 means that none is mapped in OpenStreetMap, which is not proof that there is none; such values carry the flag 'unmapped' (none mapped in OpenStreetMap) and are left out of map colour classes and ranks.",
-      "ro": "O valoare 0 înseamnă că nu este cartografiată nicio unitate în OpenStreetMap, ceea ce nu dovedește că nu există niciuna; astfel de valori poartă marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și sunt excluse din clasele de culoare ale hărții și din clasamente."
+      "ro": "Valoarea 0 înseamnă că pe harta OpenStreetMap nu apare nicio unitate, ceea ce nu dovedește că nu există niciuna. Aceste valori au marcajul „unmapped” (nicio unitate cartografiată în OpenStreetMap) și nu intră nici în clasele de culoare ale hărții, nici în clasamente."
     },
     {
       "en": "An element tagged both as a hospital and as a clinic or doctor counts as a hospital only; one tagged as a clinic and as a doctor counts as a clinic only.",
-      "ro": "Un element etichetat și ca spital, și ca clinică sau cabinet medical este numărat doar ca spital; unul etichetat ca clinică și ca cabinet medical este numărat doar ca clinică."
+      "ro": "Un element etichetat și ca spital, și ca clinică sau cabinet medical este numărat doar ca spital; unul etichetat și ca clinică, și ca cabinet medical este numărat doar ca clinică."
     },
     {
       "en": "These are not the official counts of health units: INS's counts per UAT are in ro-health-units-uat, and OpenStreetMap's volunteers decide what they tag as a hospital or a clinic.",
-      "ro": "Acestea nu sunt numărătorile oficiale ale unităților sanitare: numărătorile INS pe UAT sunt în ro-health-units-uat, iar voluntarii OpenStreetMap decid ce etichetează drept spital sau clinică."
+      "ro": "Acestea nu sunt cifrele oficiale ale unităților sanitare: cele ale INS, pe UAT, sunt în ro-health-units-uat. În OpenStreetMap, voluntarii decid ce etichetează drept spital sau clinică."
     }
   ],
   "mergeNested": true

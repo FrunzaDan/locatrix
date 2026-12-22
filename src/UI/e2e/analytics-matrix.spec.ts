@@ -52,7 +52,7 @@ test('a cell shows the ρ and n of the pair, marks what the build found, and ope
   await expect(table).toBeVisible();
   // Two indicators: a 2 × 2 grid; the off-diagonal cell carries ρ and n as text, and is the build's.
   const cell = table.locator('.cell-link').first();
-  await expect(cell).toContainText('found by the build');
+  await expect(cell).toContainText('also in “Links found”');
   const rho = (await cell.locator('.rho').textContent())!.trim();
   const n = (await cell.locator('.n').textContent())!.trim();
   expect(Number(rho.replace(',', '.'))).toBeCloseTo(link.spearmanRho, 2);

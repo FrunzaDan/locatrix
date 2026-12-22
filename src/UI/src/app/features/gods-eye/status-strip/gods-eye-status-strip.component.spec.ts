@@ -16,7 +16,7 @@ describe("God's Eye status strip", () => {
     expect(host.getAttribute('role')).toBe('group');
     const text = host.textContent ?? '';
     expect(text).toContain('North');
-    expect(text).toContain('Data built');
+    expect(text).toContain('Data updated');
     expect(host.querySelector('a')?.getAttribute('href')).toBe('/admin');
   });
 

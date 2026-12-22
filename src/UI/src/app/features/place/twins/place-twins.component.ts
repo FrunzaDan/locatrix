@@ -17,6 +17,7 @@ import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
+import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
@@ -125,6 +126,10 @@ export class PlaceTwinsComponent {
     const artifact = this.artifact();
     return artifact ? placeTwins(artifact, this.place().id) : undefined;
   });
+  /** The places of the level in the plural, e.g. "counties". */
+  protected readonly levelPlural = computed(() =>
+    lowerFirst(this.catalog.levelPlural(this.place().level)),
+  );
   protected readonly startYear = computed(() => String(this.artifact()?.startYear ?? ''));
   protected readonly basisCount = computed(() => formatNumber(this.artifact()?.basis.length));
 

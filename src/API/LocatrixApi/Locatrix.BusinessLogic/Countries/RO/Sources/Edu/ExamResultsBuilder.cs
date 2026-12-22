@@ -201,7 +201,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
                     ? string.Create(CultureInfo.InvariantCulture,
                         $"County of a school in no UAT (closed schools, units missing from the network): the first two digits of a SIIIR code are the SIRUTA county code (01 Alba … 40 Bucharest, 51 Călărași, 52 Giurgiu). This rule is observed, not documented by the Ministry: in this build it held for all {prefix.Checked:N0} school entries with a SIRUTA code of the {schools.SchoolYears.Count} network years {schools.SchoolYears.Min()} to {schools.SchoolYears.Max()} (0 exceptions; checked on every build). Such candidates count in their county and the country, not in a UAT.")
                     : $"The SIIIR prefix → county rule was contradicted by {prefix.Mismatches} schools in this build, so schools in no UAT count in the national values only.",
-                $"Privacy (ADR-0020): the files are pseudonymised records per candidate; only totals are published. A value computed from fewer than {MinCandidates} candidates is withheld, and where a county has a single withheld UAT a second UAT is withheld too, so that the first cannot be derived from the county value by subtraction. A small UAT may therefore have no value. County and national values count every candidate, those of withheld UATs included; the national value also counts candidates whose school could not be placed. UAT values therefore do not add up to the county value.",
+                $"Privacy: the files are pseudonymised records per candidate; only totals are published. A value computed from fewer than {MinCandidates} candidates is withheld, and where a county has a single withheld UAT a second UAT is withheld too, so that the first cannot be derived from the county value by subtraction. A small UAT may therefore have no value. County and national values count every candidate, those of withheld UATs included; the national value also counts candidates whose school could not be placed. UAT values therefore do not add up to the county value.",
                 "Rates and means of counties and the country are computed from the candidate counts, never averaged from UAT values.",
             ]);
 
@@ -332,7 +332,7 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
         if (!map.IsOneToOne)
         {
             issues.Info("exam.school_code_map", $"{label}: not published: {how}, and the link is not one-to-one: {map.Describe()}.");
-            notes.Add($"{label} is not published: {how}, and not every number maps to exactly one SIIIR code ({map.Describe(examples: 0)}; details in the build report).");
+            notes.Add($"{label} is not published: {how}, and not every number maps to exactly one SIIIR code ({map.Describe(examples: 0)}; details in the update report).");
             return (null, true);
         }
 

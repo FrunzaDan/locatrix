@@ -38,7 +38,7 @@ import { appLanguage } from '../../core/i18n/locale';
 import { builtTabs, followTabChanges, openTabOfFragment, watchPrint } from './place-tab-effects';
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
-import { lowerFirst } from '../../core/i18n/text';
+import { listInWords, lowerFirst } from '../../core/i18n/text';
 import { PlaceHeaderActionsComponent } from './header-actions/place-header-actions.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -189,7 +189,6 @@ export class PlacePageComponent {
 
   protected readonly level = computed(() => this.entity()?.level);
   protected readonly levelName = computed(() => this.catalog.levelName(this.level()));
-  /** The level's plural in a sentence ("municipalities"). */
   protected readonly levelNoun = computed(() => lowerFirst(this.catalog.levelPlural(this.level())));
   protected readonly parent = computed(() => this.geography.entity(this.entity()?.parentId));
   /** The place and its parent, nearest first: where `lx-place-representation` looks for a constituency (wave 15, M). */
@@ -452,8 +451,9 @@ export class PlacePageComponent {
   protected readonly standOutRows = computed(() =>
     standOutRows(this.standOuts(), (id) => this.catalog.categoryName(id)),
   );
-  protected readonly childCount = computed(() =>
-    this.children().reduce((n, g) => n + g.places.length, 0),
+  /** The places inside this one, counted per level in words: "55 municipalities". */
+  protected readonly childrenText = computed(() =>
+    listInWords(this.children().map((g) => this.catalog.levelCount(g.level, g.places.length))),
   );
   protected readonly peerCount = computed(() =>
     this.isCountry() ? null : (this.place()?.peers.count ?? null),

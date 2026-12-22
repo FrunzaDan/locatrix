@@ -9,7 +9,7 @@
       </notes>
       <segment>
         <source>Compare places · Clar</source>
-        <target>Comparați locuri · Clar</target>
+        <target>Comparați localități sau județe · Clar</target>
       </segment>
     </unit>
     <unit id="comparePage.nav.compare">
@@ -27,7 +27,7 @@
       </notes>
       <segment>
         <source>Compare places</source>
-        <target>Comparați locuri</target>
+        <target>Comparați localități sau județe</target>
       </segment>
     </unit>
     <unit id="comparePage.page.subtitle">
@@ -36,7 +36,7 @@
       </notes>
       <segment>
         <source>Up to three places of one level side by side: every published value, its period and its rank.</source>
-        <target>Până la trei locuri de același nivel, unul lângă altul: fiecare valoare publicată, perioada și locul ei în clasament.</target>
+        <target>Până la trei localități, județe sau regiuni, una lângă alta: fiecare valoare publicată, cu perioada și locul în clasament.</target>
       </segment>
     </unit>
     <unit id="comparePage.page.failed">
@@ -45,7 +45,7 @@
       </notes>
       <segment>
         <source>The catalog or the places could not be loaded.</source>
-        <target>Catalogul sau locurile nu au putut fi încărcate.</target>
+        <target>Catalogul sau lista localităților și a județelor nu a putut fi încărcată.</target>
       </segment>
     </unit>
     <unit id="comparePage.places.label">
@@ -54,7 +54,7 @@
       </notes>
       <segment>
         <source>Places compared</source>
-        <target>Locuri comparate</target>
+        <target>Localități sau județe comparate</target>
       </segment>
     </unit>
     <unit id="comparePage.place.failed">
@@ -72,7 +72,7 @@
       </notes>
       <segment>
         <source>Pick up to <ph id="0" equiv="INTERPOLATION" disp="{{ max }}"/> places of the same level, for example a town and the communes around it.</source>
-        <target>Alegeți până la <ph id="0" equiv="INTERPOLATION"/> locuri de același nivel, de exemplu un oraș și comunele din jurul lui.</target>
+        <target>Alegeți cel mult <ph id="0" equiv="INTERPOLATION"/>, toate de același nivel, de exemplu un oraș și comunele din jurul lui.</target>
       </segment>
     </unit>
     <unit id="comparePage.page.one">
@@ -81,7 +81,7 @@
       </notes>
       <segment>
         <source>Add another place of the same level to compare.</source>
-        <target>Adăugați încă un loc de același nivel pentru a le compara.</target>
+        <target>Pentru comparație, mai adăugați o localitate sau un județ, de același nivel.</target>
       </segment>
     </unit>
     <unit id="comparePage.tools.label">
@@ -117,7 +117,7 @@
       </notes>
       <segment>
         <source>Only values every place has</source>
-        <target>Doar valorile pe care le au toate locurile</target>
+        <target>Doar valorile pe care le au toate</target>
       </segment>
     </unit>
     <unit id="comparePage.tools.openAll">
@@ -143,8 +143,8 @@
         <note category="description">How the Compare page compares, under its filters</note>
       </notes>
       <segment>
-        <source>Only published values and ranks are shown; a best rank is marked only where the latest periods match and the source cites a better side.</source>
-        <target>Sunt afișate doar valori și locuri în clasament publicate; cel mai bun loc este marcat doar acolo unde ultimele perioade coincid și sursa indică sensul favorabil.</target>
+        <source>Only published values and ranks are shown. The best rank is marked only where the latest periods match and the source says which side is better.</source>
+        <target>Sunt afișate doar valori și poziții în clasament publicate. Cea mai bună poziție este marcată doar dacă ultimele perioade coincid și sursa arată ce înseamnă mai bine.</target>
       </segment>
     </unit>
     <unit id="comparePage.page.noRows">
@@ -153,7 +153,7 @@
       </notes>
       <segment>
         <source>No value matches.</source>
-        <target>Nicio valoare nu corespunde.</target>
+        <target>Nicio valoare nu corespunde filtrelor.</target>
       </segment>
     </unit>
     <unit id="comparePage.table.indicator">
@@ -172,7 +172,7 @@
       </notes>
       <segment>
         <source>Best of these</source>
-        <target>Cel mai bun dintre acestea</target>
+        <target>Cea mai bună poziție</target>
       </segment>
     </unit>
     <unit id="comparePage.cell.none">
@@ -236,7 +236,7 @@
       </notes>
       <segment>
         <source>Best rank of these places: <ph id="0" equiv="name" disp="name"/></source>
-        <target>Cel mai bun loc în clasament dintre aceste locuri: <ph id="0" equiv="name"/></target>
+        <target>Cea mai bună poziție în clasament dintre cele comparate: <ph id="0" equiv="name"/></target>
       </segment>
     </unit>
     <unit id="comparePage.note.unranked">
@@ -245,7 +245,7 @@
       </notes>
       <segment>
         <source>Shown as published, not ranked or compared.</source>
-        <target>Afișate așa cum au fost publicate, fără clasare sau comparație.</target>
+        <target>Afișate așa cum au fost publicate, fără clasament sau comparație.</target>
       </segment>
     </unit>
     <unit id="comparePage.note.gap">
@@ -254,7 +254,7 @@
       </notes>
       <segment>
         <source>A value is a coverage gap, so they are not compared.</source>
-        <target>Una dintre valori este o lipsă de acoperire, așa că nu sunt comparate.</target>
+        <target>Pentru una dintre valori datele lipsesc la sursă, așa că nu sunt comparate.</target>
       </segment>
     </unit>
     <unit id="comparePage.note.periods">
@@ -272,7 +272,7 @@
       </notes>
       <segment>
         <source>Best rank in <ph id="0" equiv="count" disp="count"/> rows: <ph id="1" equiv="parts" disp="parts"/></source>
-        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> de rânduri: <ph id="1" equiv="parts"/></target>
+        <target>Cea mai bună poziție în clasament, în <ph id="0" equiv="count"/> de rânduri: <ph id="1" equiv="parts"/></target>
       </segment>
     </unit>
     <unit id="comparePage.category.bestOne">
@@ -281,7 +281,7 @@
       </notes>
       <segment>
         <source>Best rank in <ph id="0" equiv="count" disp="count"/> row: <ph id="1" equiv="parts" disp="parts"/></source>
-        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> rând: <ph id="1" equiv="parts"/></target>
+        <target>Cea mai bună poziție în clasament, în <ph id="0" equiv="count"/> rând: <ph id="1" equiv="parts"/></target>
       </segment>
     </unit>
     <unit id="comparePage.category.bestFew">
@@ -290,7 +290,7 @@
       </notes>
       <segment>
         <source>Best rank in <ph id="0" equiv="count" disp="count"/> rows: <ph id="1" equiv="parts" disp="parts"/></source>
-        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> rânduri: <ph id="1" equiv="parts"/></target>
+        <target>Cea mai bună poziție în clasament, în <ph id="0" equiv="count"/> rânduri: <ph id="1" equiv="parts"/></target>
       </segment>
     </unit>
     <unit id="comparePage.picker.label">
@@ -299,7 +299,7 @@
       </notes>
       <segment>
         <source>Add a place</source>
-        <target>Adăugați un loc</target>
+        <target>Adăugați o localitate sau un județ</target>
       </segment>
     </unit>
     <unit id="comparePage.picker.placeholder">
@@ -317,7 +317,7 @@
       </notes>
       <segment>
         <source>No place matches.</source>
-        <target>Niciun loc nu corespunde.</target>
+        <target>Niciun rezultat.</target>
       </segment>
     </unit>
     <unit id="comparePage.picker.some">
@@ -343,8 +343,8 @@
         <note category="description">Notice when the address names an unknown place to compare; ID is what it names</note>
       </notes>
       <segment>
-        <source>“<ph id="0" equiv="id" disp="id"/>” is not a place in the published geography, so it was left out.</source>
-        <target>„<ph id="0" equiv="id"/>” nu este un loc din geografia publicată, așa că a fost omis.</target>
+        <source>“<ph id="0" equiv="id" disp="id"/>” is not one of the published places, so it was left out.</source>
+        <target>„<ph id="0" equiv="id"/>” nu se află printre localitățile, județele și regiunile publicate, așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="comparePage.places.notComparable">
@@ -353,7 +353,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="name"/> cannot be compared here, so it was left out.</source>
-        <target><ph id="0" equiv="name"/> nu poate fi comparat aici, așa că a fost omis.</target>
+        <target><ph id="0" equiv="name"/> nu poate fi comparat aici, așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="comparePage.places.level">
@@ -362,7 +362,7 @@
       </notes>
       <segment>
         <source><ph id="0" equiv="name" disp="name"/> is a <ph id="1" equiv="level" disp="level"/>, not a <ph id="2" equiv="first" disp="firstLevel"/>: only places of one level are compared, so it was left out.</source>
-        <target><ph id="0" equiv="name"/> are nivelul „<ph id="1" equiv="level"/>”, nu „<ph id="2" equiv="first"/>”: se compară doar locuri de același nivel, așa că a fost omis.</target>
+        <target><ph id="0" equiv="name"/> este la nivelul „<ph id="1" equiv="level"/>”, nu „<ph id="2" equiv="first"/>”: comparația se face doar la același nivel, așa că a fost lăsat deoparte.</target>
       </segment>
     </unit>
     <unit id="comparePage.places.tooMany">
@@ -371,7 +371,7 @@
       </notes>
       <segment>
         <source>At most <ph id="0" equiv="max" disp="max"/> places are compared at a time, so <ph id="1" equiv="name" disp="name"/> was left out.</source>
-        <target>Se compară cel mult <ph id="0" equiv="max"/> locuri odată, așa că <ph id="1" equiv="name"/> a fost omis.</target>
+        <target>Se compară cel mult <ph id="0" equiv="max"/> odată, așa că <ph id="1" equiv="name"/> a fost lăsat deoparte.</target>
       </segment>
     </unit>
   </file>

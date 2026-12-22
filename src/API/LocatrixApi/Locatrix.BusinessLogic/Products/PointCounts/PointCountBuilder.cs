@@ -131,7 +131,7 @@ public sealed class PointCountBuilder : IOverlayCountBuilder
                 issues.Warning("derived.input-stale", $"Overlay {info.Id} failed to build this time; its previous version {info.Version} is counted.", info.Id);
                 break;
             case DatasetStatus.Partial:
-                issues.Info("derived.input-partial", $"Overlay {info.Id} is partial; see its build report for the gaps.", info.Id);
+                issues.Info("derived.input-partial", $"Overlay {info.Id} is partial; see its update report for the gaps.", info.Id);
                 break;
         }
 

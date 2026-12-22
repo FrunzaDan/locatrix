@@ -51,14 +51,14 @@ export function activeTab(tabs: readonly DatasetTab[], asked: string | null | un
 }
 
 /**
- * The tab that holds what a link's `#fragment` points at: an indicator's row (`#indicator-<id>`, `datasetLink`) opens
- * Indicators, the sections their tabs; null for an unknown fragment.
+ * The tab that holds what a link's `#fragment` points at: an indicator's row (`#indicator-<id>`, `datasetLink`) or its
+ * connected data (`#connected-<id>`, `connectedLink`) opens Indicators, the sections their tabs; null for an unknown fragment.
  */
 export function tabOfFragment(fragment: string | null | undefined): string | null {
   if (!fragment) {
     return null;
   }
-  if (fragment.startsWith('indicator-')) {
+  if (fragment.startsWith('indicator-') || fragment.startsWith('connected-')) {
     return INDICATORS_TAB;
   }
   switch (fragment) {
@@ -84,4 +84,9 @@ export function datasetPageTabs(datasetId: string, tabs: readonly DatasetTab[]):
     label: t.label,
     link: { commands: ['/datasets', datasetId], queryParams: { tab: tabQuery(t.id) } },
   }));
+}
+
+/** The indicator an address's `#fragment` names (`#indicator-<id>` or `#connected-<id>`); null for any other. */
+export function indicatorOfFragment(fragment: string | null | undefined): string | null {
+  return /^(?:indicator|connected)-(.+)$/.exec(fragment ?? '')?.[1] ?? null;
 }

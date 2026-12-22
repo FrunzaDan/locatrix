@@ -8,7 +8,7 @@
   },
   "description": {
     "en": "Health spending of the budget of every municipality, town and commune (UAT) per inhabitant by domicile, with county and national values, in nominal lei, 2006–2024. Computed by Clar from MDLPA's local budget execution and INS's population by domicile; local-budget spending only.",
-    "ro": "Cheltuielile cu sănătatea ale bugetului fiecărui municipiu, oraș și comune (UAT) pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali, 2006–2024. Calculat de Clar din execuția bugetelor locale a MDLPA și din populația după domiciliu a INS; numai cheltuielile bugetelor locale."
+    "ro": "Cât cheltuie bugetul fiecărui municipiu, al fiecărui oraș și al fiecărei comune (UAT) pentru sănătate, pe locuitor după domiciliu, cu valori pe județe și pe țară, în lei nominali (neajustați cu inflația), 2006–2024. Sunt numai cheltuielile bugetelor locale. Calculat de Clar din execuția bugetelor locale publicată de MDLPA și din populația după domiciliu a INS."
   },
   "category": "health",
   "tags": [
@@ -32,7 +32,7 @@
       },
       "description": {
         "en": "Expenditure of the UAT's own budget on chapter 66.02 \"Sănătate\" (health) during the year, per inhabitant by domicile. Local-budget spending only: what the health insurance fund, the state budget or the county council spend on health is not included. County values cover the UATs of the county, not the county council. 2006–2024.",
-        "ro": "Cheltuielile din bugetul propriu al UAT la capitolul 66.02 „Sănătate” în cursul anului, pe locuitor după domiciliu. Numai cheltuielile bugetului local: ce cheltuiesc pentru sănătate fondul de asigurări de sănătate, bugetul de stat sau consiliul județean nu este cuprins. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2024."
+        "ro": "Cât s-a cheltuit pentru sănătate din bugetul propriu al localității (UAT), la capitolul 66.02 „Sănătate”, în cursul anului, pe locuitor după domiciliu. Sunt numai cheltuielile bugetului local: nu sunt cuprinși banii dați pentru sănătate de fondul de asigurări de sănătate, de bugetul de stat sau de consiliul județean. Valorile județene acoperă UAT-urile din județ, nu consiliul județean. 2006–2024."
       },
       "unit": {
         "en": "lei per inhabitant",
@@ -54,8 +54,8 @@
       "scale": 1,
       "period": "same-year",
       "periodRule": {
-        "en": "Expenditure paid during year Y is divided by the population by domicile on 1 January of Y (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
-        "ro": "Cheltuielile plătite în anul Y sunt împărțite la populația după domiciliu la 1 ianuarie a anului Y (INS POP107D), singura populație pe care INS o publică pe UAT; aceasta numără rezidenții legali, inclusiv persoanele care locuiesc în străinătate."
+        "en": "Expenditure paid during a year is divided by the population by domicile on 1 January of that year (INS POP107D), the only population INS publishes per UAT; it counts legal residents, including people living abroad.",
+        "ro": "Cheltuielile plătite într-un an se împart la populația după domiciliu de la 1 ianuarie a aceluiași an (INS POP107D), singura populație pe care INS o publică pe UAT. Ea numără persoanele după adresa din acte, deci și pe cele care locuiesc în străinătate."
       }
     }
   ],
