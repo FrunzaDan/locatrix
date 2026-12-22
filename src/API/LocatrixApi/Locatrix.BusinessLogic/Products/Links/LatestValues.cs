@@ -100,6 +100,77 @@ public static class LatestValues
     }
 
     /// <summary>
+    /// Reads every earlier year of the indicators <paramref name="latest"/> holds (ADR-0101): for each year before the
+    /// latest period's, the year's last period with values for enough places. Coverage gaps kept, as in the latest values.
+    /// </summary>
+    /// <param name="indicators">The indicators to read; the others of <paramref name="latest"/> are left alone.</param>
+    /// <returns>(indicator, level) → its earlier periods, newest first.</returns>
+    public static (IReadOnlyDictionary<(string Indicator, string Level), IReadOnlyList<LinkPeriodValues>> Values, int FilesRead, long BytesRead) ReadEarlier(
+        IArtifactStore store, DatasetInfo dataset, IReadOnlySet<string> indicators, LatestRead latest,
+        Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts, int minPlaces)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(dataset);
+        ArgumentNullException.ThrowIfNull(indicators);
+        ArgumentNullException.ThrowIfNull(latest);
+        ArgumentNullException.ThrowIfNull(placeOf);
+        ArgumentNullException.ThrowIfNull(placeCounts);
+        var newest = latest.Series.Where(s => indicators.Contains(s.IndicatorId))
+            .GroupBy(s => (s.IndicatorId, s.Level)).ToDictionary(g => g.Key, g => g.Select(s => s.Period).Max(StringComparer.Ordinal)!);
+        var values = new Dictionary<(string Indicator, string Level), IReadOnlyList<LinkPeriodValues>>();
+        if (newest.Count == 0)
+        {
+            return (values, 0, 0);
+        }
+
+        var bytes = store.Read(dataset.ObservationsPath) ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
+        var collected = new Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>>();
+        var filter = new RowFilter(newest.Keys.Select(k => k.IndicatorId).ToHashSet(StringComparer.Ordinal), null, null);
+        var root = ReadFile(bytes, dataset.ObservationsPath, filter, placeOf, collected);
+        var filesRead = 1;
+        long bytesRead = bytes.Length;
+        var years = root.Coverage.Where(c => newest.ContainsKey(c.Key)).SelectMany(c => c.Value.Select(p => p.Length >= 4 ? p[..4] : p))
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var (_, path) in (root.Parts ?? []).Where(p => root.Coverage.Count == 0 || years.Contains(p.Year)))
+        {
+            var part = store.Read(path) ?? throw new FileNotFoundException($"Published yearly file not found: {path}");
+            ReadFile(part, path, filter, placeOf, collected);
+            filesRead++;
+            bytesRead += part.Length;
+        }
+
+        foreach (var (key, last) in newest)
+        {
+            if (!collected.TryGetValue(key, out var periods))
+            {
+                continue;
+            }
+
+            values[key] =
+            [
+                .. periods.Where(p => p.Value.Count >= minPlaces && IndicatorPairs.Year(p.Key) is { } year && year < IndicatorPairs.Year(last))
+                    .GroupBy(p => IndicatorPairs.Year(p.Key)).Select(g => g.MaxBy(p => p.Key, StringComparer.Ordinal))
+                    .OrderByDescending(p => p.Key, StringComparer.Ordinal)
+                    .Select(p => new LinkPeriodValues(p.Key, ByPlace(p.Value, placeCounts[key.Level]))),
+            ];
+        }
+
+        return (values, filesRead, bytesRead);
+    }
+
+    private static double[] ByPlace(List<(int Index, double Value)> rows, int placeCount)
+    {
+        var array = new double[placeCount];
+        Array.Fill(array, double.NaN);
+        foreach (var (index, value) in rows)
+        {
+            array[index] = value;
+        }
+
+        return array;
+    }
+
+    /// <summary>
     /// Reads the given periods of the given indicators at the scanned levels (the links' change test, ADR-0088): the
     /// dataset file and only the yearly parts of the periods asked for. A value the catalog flags as a coverage gap
     /// (ADR-0027) is left out, as the Correlation tab's change axes leave it out (ADR-0030).

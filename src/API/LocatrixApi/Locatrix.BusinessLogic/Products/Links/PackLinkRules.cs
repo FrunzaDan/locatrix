@@ -99,6 +99,13 @@ public static class PackLinkRules
         return found.Count > 0 ? found : null;
     }
 
+    /// <summary>True when a recency rule names the indicator: it is tested at its own period (an election), never at an earlier one that is closer (ADR-0101).</summary>
+    public static bool KeepsItsPeriod(LinkPairRules rules, string datasetId, string indicatorId)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return rules.Recent.Any(r => r.Members.Any(m => m.Matches(datasetId, indicatorId)));
+    }
+
     /// <summary>True when a recency rule names the indicator and its period lies too many years before the dataset's newest at the level.</summary>
     public static bool IsOld(LinkPairRules rules, string datasetId, LatestSeries series, IReadOnlyList<LatestSeries> dataset)
     {

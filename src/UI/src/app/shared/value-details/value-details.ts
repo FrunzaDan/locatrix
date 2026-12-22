@@ -17,6 +17,8 @@ export interface ValueDetailsData {
   readonly value: number;
   /** Its source status flag code; null when none. */
   readonly flag?: string | null;
+  /** The part the dialog opens at; none: the top. */
+  readonly openAt?: 'connected';
 }
 
 /**

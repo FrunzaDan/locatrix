@@ -16,6 +16,9 @@ ADR-0084. Beside every value a small `lx-value-details` button (`shared/value-de
   entities.
 
 ## Dialog
+Title and close button stay; the parts scroll. "Connected data: N" under the title goes down to part 4
+(`ConnectedDataComponent.reveal`). `openAt="connected"` on `lx-value-details` is a text button that opens there.
+
 1. The value: place, period, value, rank "of N" (place file `latest` only), flags, modelled, who made it (source or
    Locatrix: formula / sum of smaller areas).
 2. What it measures: description (catalog descriptions), direction, trait notes, dataset notes (catalog details).

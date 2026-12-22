@@ -1,5 +1,6 @@
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { ConnectionKind, PatternFit } from '../../knowledge/connections';
+import { bothFrom, sameYear } from '../../knowledge/pattern-years';
 
 /** The words of the "Connected data" panel (ADR-0100). They say how two figures belong together, never why. */
 
@@ -29,14 +30,19 @@ export function patternSentence(places: string, rho: number): string {
     : $localize`:A pattern between two figures that go opposite ways across places; places is a count such as 42 counties, rho Spearman's rank correlation@@connectedData.pattern.opposite:Across ${places}:places:, where one is higher the other tends to be lower (ρ ${value}:rho:).`;
 }
 
-/** Said when a pattern sets figures of different years side by side; null when their years are the same. */
-export function yearsNote(own: string, other: string): string | null {
-  if (own.slice(0, 4) === other.slice(0, 4)) {
-    return null;
+/** The years a pattern sets side by side: the one year of both, or that they differ. */
+export function yearsNote(own: string, other: string): string {
+  if (sameYear(own, other)) {
+    return bothFrom(own);
   }
   const a = formatPeriod(own);
   const b = formatPeriod(other);
   return $localize`:Under a pattern between two figures of different years; OWN the period of the figure shown, OTHER that of the figure listed@@connectedData.pattern.years:The years differ: ${a}:own: for this figure, ${b}:other: for the other.`;
+}
+
+/** The place's own value in the pattern's year, where the figure has a newer one. */
+export function ownThen(value: string, period: string): string {
+  return $localize`:In the connected data of a place's figure, under a pattern found at an earlier year than the figure's latest; VALUE the place's value of the figure in PERIOD@@connectedData.pattern.ownThen:Here, this figure was ${value}:value: in ${period}:period:.`;
 }
 
 export function showAllLabel(count: number): string {

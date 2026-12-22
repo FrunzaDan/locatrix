@@ -42,3 +42,31 @@ test('every theme answers its questions, the address names it and a reload opens
   await expect(themes.last()).toHaveAttribute('aria-pressed', 'true');
   await audit(page);
 });
+
+test('a value’s connected data is one click away, from the theme and from the top of its details', async ({
+  page,
+}) => {
+  await page.goto(`places/${county().id}`);
+  const offer = page.getByTestId('place-themes').getByTestId('value-details-connected').first();
+  await offer.click();
+  const dialog = page.getByRole('dialog');
+  const heading = dialog.getByRole('heading', { name: 'Connected data' });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeInViewport();
+  await audit(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(offer).toBeFocused();
+
+  await page.getByTestId('place-themes').getByTestId('value-details').first().click();
+  const jump = dialog.getByTestId('value-details-to-connected');
+  await expect(jump).toHaveText(/Connected data: \d+/);
+  // On a tall screen the heading may already show near the bottom: the button brings it up.
+  const top = async () => (await heading.boundingBox())?.y ?? 0;
+  const before = await top();
+  await jump.click();
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await expect.poll(top).toBeLessThan(before);
+});

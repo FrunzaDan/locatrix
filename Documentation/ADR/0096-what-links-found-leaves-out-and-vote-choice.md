@@ -25,7 +25,7 @@ ethnicity. Neither vote choice nor education level per county or municipality wa
     2024 and 2025 has two results (owner, 2026-12-21; the latest alone had left out Elena Lasconi, under 3 % in 2025).
   - A census group needs 0.1 % of the residents (about 19,000 people), and 1 % to be set against the vote (owner,
     2026-12-21: agnostics marked large cities, Jehovah's Witnesses marked Transylvania); a party or candidate 3 % of the national vote.
-  - The two periods are at most 15 years apart: the municipalities' education level is of the 2011 census and stays
+  - The two periods are at most 15 years apart (10 since ADR-0101): the municipalities' education level is of the 2011 census and stays
     testable; school spending of 2005 does not.
   - "Other" and "independent" vote lines are remainders, not a choice, and are never tested.
 - **A pairing has its own quota**: the limits per category pair and per indicator count inside the pairing, and its links

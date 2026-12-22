@@ -2,10 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
   output,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -25,23 +27,26 @@ import {
   CONNECTIONS_SHOWN,
   latestOf,
   patternFit,
+  valueIn,
 } from '../../knowledge/connections';
 import { ConnectionsService } from '../../knowledge/connections.service';
 import { KnowledgeService } from '../../knowledge/knowledge.service';
 import { AppLink, correlationLink, datasetLink } from '../../url/app-links';
 import { IconComponent } from '../icon/icon.component';
+import { reducedMotion } from '../motion';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
 import { ViewStateComponent } from '../view-state/view-state.component';
 import {
   FIT_LABELS,
   KIND_LABELS,
+  ownThen,
   patternSentence,
   showAllLabel,
   showAllName,
   yearsNote,
 } from './connected-texts';
 
-/** The place's own latest value of a connected figure. */
+/** The place's own value of a connected figure. */
 interface PlaceValue {
   readonly value: string;
   readonly period: string;
@@ -56,6 +61,8 @@ interface Row {
   readonly link: AppLink;
   readonly pattern: string | null;
   readonly years: string | null;
+  /** The place's value of the figure shown in the pattern's year, when that is not its latest. */
+  readonly ownThen: string | null;
   readonly fit: string | null;
   /** Null when no place is given or its file is not read; `none` when the place has no value. */
   readonly here: PlaceValue | 'none' | null;
@@ -73,7 +80,7 @@ let nextId = 0;
 /**
  * "Connected data" (ADR-0100): what a figure belongs with, in groups in plain words (other sources of the same thing,
  * patterns across places, what it is worked out from…), each row one step onward. With a place, each row also shows the
- * place's own latest value and, for a pattern, whether the place fits it. Names come from the knowledge file, the
+ * place's own value (for a pattern, in the pattern's year: ADR-0101) and whether the place fits the pattern. Names come from the knowledge file, the
  * patterns' numbers from `links.json`, the place's values from its file: nothing is computed but `patternFit`. The files
  * load when the panel is first drawn; it draws nothing where the country publishes no knowledge or nothing is
  * connected. Patterns are associations across places, and the panel says so.
@@ -105,8 +112,17 @@ export class ConnectedDataComponent {
 
   protected readonly headingId = `lx-connected-data-${nextId++}`;
 
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
   constructor() {
     this.connected.load();
+  }
+
+  /** Brings the panel into view and moves the focus to its heading, for a link or button elsewhere that leads here. */
+  reveal(): void {
+    const heading = this.heading()?.nativeElement;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView?.({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 
   private readonly key = computed(() => indicatorKey(this.indicator()));
@@ -212,38 +228,67 @@ export class ConnectedDataComponent {
           )
         : null,
       years: c.periods ? yearsNote(c.periods.own, c.periods.other) : null,
+      ownThen: this.ownThen(c),
       fit: fit ? FIT_LABELS[fit] : null,
-      here: this.here(option),
+      here: this.here(c, option),
     };
   }
 
-  private here({ ref, dataset, indicator }: IndicatorOption): Row['here'] {
+  /** The place's value of the figure listed: in the pattern's year where it has one, else its latest. */
+  private here(c: Connection, option: IndicatorOption): Row['here'] {
     const file = valueOf(this.placeFile);
     if (!file) {
       return null;
     }
-    const latest = latestOf(file, ref);
-    return latest
-      ? {
-          value:
-            categoryLabel(indicator, latest.value) ??
-            formatValue(latest.value, indicator.unit, indicator.decimals),
-          period: formatPeriod(latest.period),
-          flag: valueFlag(dataset, latest.flag),
-        }
-      : 'none';
+    const then = c.periods ? valueIn(file, option.ref, c.periods.other) : undefined;
+    const latest = latestOf(file, option.ref);
+    return then && c.periods
+      ? this.shown(option, then, c.periods.other)
+      : latest
+        ? this.shown(option, latest, latest.period)
+        : 'none';
+  }
+
+  /** The place's value of the figure shown, in the pattern's year; null when that is its latest. */
+  private ownThen(c: Connection): string | null {
+    const own = this.own();
+    const file = valueOf(this.placeFile);
+    if (!own || !file || !c.periods || latestOf(file, own.ref)?.period === c.periods.own) {
+      return null;
+    }
+    const then = valueIn(file, own.ref, c.periods.own);
+    if (!then) {
+      return null;
+    }
+    const { value, period } = this.shown(own, then, c.periods.own);
+    return ownThen(value, period);
+  }
+
+  private shown(
+    { dataset, indicator }: IndicatorOption,
+    { value, flag }: { readonly value: number; readonly flag?: string | null },
+    period: string,
+  ): PlaceValue {
+    return {
+      value:
+        categoryLabel(indicator, value) ?? formatValue(value, indicator.unit, indicator.decimals),
+      period: formatPeriod(period),
+      flag: valueFlag(dataset, flag),
+    };
   }
 
   /** A sensitive or categorical value has no position (ADR-0048), so nothing is said of the place. */
   private fit(c: Connection, option: IndicatorOption) {
     const own = this.own();
     const file = valueOf(this.placeFile);
-    return own && file && isRanked(own.indicator) && isRanked(option.indicator)
-      ? patternFit(
-          c,
-          { latest: latestOf(file, own.ref), indicator: own.indicator },
-          { latest: latestOf(file, option.ref), indicator: option.indicator },
-        )
-      : null;
+    if (!own || !file || !c.periods || !isRanked(own.indicator) || !isRanked(option.indicator)) {
+      return null;
+    }
+    // A coverage gap is no measured value (ADR-0027): the pattern was found without it.
+    const measured = ({ ref, dataset }: IndicatorOption, period: string) => {
+      const v = valueIn(file, ref, period);
+      return v && !valueFlag(dataset, v.flag)?.coverageGap ? v.value : undefined;
+    };
+    return patternFit(c, measured(own, c.periods.own), measured(option, c.periods.other));
   }
 }

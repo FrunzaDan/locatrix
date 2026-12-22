@@ -300,7 +300,7 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
                 new("ro-minimum-income-per-1000", "vmg_beneficiaries_per_1000"),
             ]),
         ],
-        MaxYearsApart = 15,
+        MaxYearsApart = 10,
     };
 
     /// <summary>

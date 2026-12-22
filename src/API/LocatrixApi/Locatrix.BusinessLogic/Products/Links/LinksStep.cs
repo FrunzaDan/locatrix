@@ -116,7 +116,7 @@ public sealed class LinksStep : IPipelineStep
         ArgumentNullException.ThrowIfNull(datasets);
         var countries = _countries.Select(c => c.Code).Order(StringComparer.Ordinal);
         var spec = new StringBuilder()
-            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.MinGroupPlaces}\n")
+            .Append(CultureInfo.InvariantCulture, $"options {_options.MinPlaces} {_options.MinRho} {_options.MaxRho} {_options.Cap} {_options.PerCategoryPair} {_options.PerIndicator} {_options.PerDataset} {_options.MinGroupPlaces}\n")
             .Append(CultureInfo.InvariantCulture, $"change {LinkChanges.MinSpan} {LinkChanges.MaxSpan} {LinkChanges.Percent}\n");
         foreach (var pack in _countries)
         {
@@ -223,6 +223,8 @@ public sealed class LinksStep : IPipelineStep
         var wanted = TestedIndicators.Wanted(published, placeCounts.Keys.ToHashSet(StringComparer.Ordinal), controls.Select(c => c.Indicator));
 
         var series = new ConcurrentDictionary<string, LatestRead>(StringComparer.Ordinal);
+        // The earlier years a pair may meet in (ADR-0101); none for the indicators a recency rule ties to their own period.
+        var earlier = new ConcurrentDictionary<(string Dataset, string Indicator, string Level), IReadOnlyList<LinkPeriodValues>>();
         var parallel = new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) };
         var readTimer = Stopwatch.StartNew();
         Parallel.ForEach(wanted, parallel, w =>
@@ -231,7 +233,15 @@ public sealed class LinksStep : IPipelineStep
             {
                 (string, int)? PlaceOf(string id) => placeOf.TryGetValue(id, out var place) ? place : null;
                 var latest = LatestValues.Read(_store, w.Dataset, w.Indicators, PlaceOf, placeCounts, minPlaces);
-                series[w.Dataset.Id] = PackLinkRules.WithEveryPeriod(_store, rules, w.Dataset, latest, PlaceOf, placeCounts, minPlaces);
+                var free = w.Indicators.Where(i => !PackLinkRules.KeepsItsPeriod(rules, w.Dataset.Id, i)).ToHashSet(StringComparer.Ordinal);
+                var before = LatestValues.ReadEarlier(_store, w.Dataset, free, latest, PlaceOf, placeCounts, minPlaces);
+                foreach (var ((indicator, level), values) in before.Values)
+                {
+                    earlier[(w.Dataset.Id, indicator, level)] = values;
+                }
+
+                var every = PackLinkRules.WithEveryPeriod(_store, rules, w.Dataset, latest, PlaceOf, placeCounts, minPlaces);
+                series[w.Dataset.Id] = every with { FilesRead = every.FilesRead + before.FilesRead, BytesRead = every.BytesRead + before.BytesRead };
             }
             catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
             {
@@ -291,7 +301,8 @@ public sealed class LinksStep : IPipelineStep
                         ratioInputs.GetValueOrDefault((dataset.Id, s.IndicatorId)) ?? RatioInputs.None, s.Values,
                         LinkFamily.Of(pack.LinkFamilies, dataset.Id, s.IndicatorId),
                         PackLinkRules.PairingsOf(rules, p => p.Restricted, dataset.Id, s.IndicatorId),
-                        PackLinkRules.PartnerIn(rules, dataset.Id, s.IndicatorId, share)));
+                        PackLinkRules.PartnerIn(rules, dataset.Id, s.IndicatorId, share),
+                        earlier.GetValueOrDefault((dataset.Id, s.IndicatorId, level))));
                 }
             }
 
@@ -315,7 +326,8 @@ public sealed class LinksStep : IPipelineStep
                 }
 
                 levelControls.Add(new LinkControlValues(control.Id,
-                    new LinkCandidate(new LinkSide(control.Indicator.DatasetId, control.Indicator.IndicatorId, found.Period), "", null, RatioInputs.None, found.Values)));
+                    new LinkCandidate(new LinkSide(control.Indicator.DatasetId, control.Indicator.IndicatorId, found.Period), "", null, RatioInputs.None, found.Values,
+                        Earlier: earlier.GetValueOrDefault((control.Indicator.DatasetId, control.Indicator.IndicatorId, level)))));
             }
 
             var (groupLevel, groupOf) = Groups(places, byId, pack, _options.MinGroupPlaces);
@@ -328,7 +340,8 @@ public sealed class LinksStep : IPipelineStep
                 $"{scan.SharedInput} sharing a ratio input, {scan.Forbidden} forbidden, {scan.NotPartners} of an indicator tested only against its partners, " +
                 $"{scan.YearsApart} more than {rules.MaxYearsApart ?? 0} years apart; indicators the pack's rules leave out: {ruledOut} never tested, {smallShares} shares of a group too small nationally, {old} whose latest values are older than their dataset's; {scan.NearIdentical} tested with |ρ| ≥ {_options.MaxRho}, one measure twice), " +
                 $"{l.PairsStrong} with {_options.MinRho} ≤ |ρ| < {_options.MaxRho}, {l.Links.Count} kept (at most {_options.PerCategoryPair} per pair of categories: {scan.CategoryPairCapped} strong pairs over it; " +
-                $"at most {_options.PerIndicator} per indicator: {scan.IndicatorCapped} over it; cap {_options.Cap}; the pack's pairings counted apart from all three; {scan.Mirrored} repeat a kept link with the sign turned); " +
+                $"at most {_options.PerIndicator} per indicator: {scan.IndicatorCapped} over it; at most {_options.PerDataset} per dataset: {scan.DatasetCapped} over it; cap {_options.Cap}; the pack's pairings counted apart from all four; {scan.Mirrored} repeat a kept link with the sign turned); " +
+                $"years between the two sides, each pair at its closest years: {YearsApart(l.Links)}; " +
                 $"controls {(l.Controls.Count == 0 ? "none" : string.Join(", ", l.Controls.Select(c => c.Id)))}; " +
                 $"within {groupLevel ?? "none"}; {scan.Elapsed.TotalSeconds:0.0} s."), $"{pack.Code}/{level}");
             if (scan.BudgetReached)
@@ -340,6 +353,14 @@ public sealed class LinksStep : IPipelineStep
 
         var withChanges = TestChanges(pack.Code, result, published, id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, parallel, issues);
         return (withChanges, series.Values.Sum(r => r.Series.Sum(s => s.Count)));
+    }
+
+    /// <summary>"same year 338, 1–2: 38, 3–5: 69, over 5: 4".</summary>
+    private static string YearsApart(IReadOnlyList<IndicatorLink> links)
+    {
+        var years = links.Select(l => IndicatorPairs.YearsApart(l.X.Period, l.Y.Period)).ToList();
+        return string.Create(CultureInfo.InvariantCulture,
+            $"same year {years.Count(y => y == 0)}, 1–2: {years.Count(y => y is 1 or 2)}, 3–5: {years.Count(y => y is >= 3 and <= 5)}, over 5: {years.Count(y => y > 5)}");
     }
 
     /// <summary>

@@ -102,6 +102,24 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
     expect(steps[2]).toContain('this is the value of Testland');
   });
 
+  it('offers the connected data under a value that has some, and reads no patterns for it', async () => {
+    const lone: KnowledgeArtifact = { ...TEST_KNOWLEDGE, relations: [] };
+    const rows = (c: Catalog) => [view(c, 'xx-population', '300 persons')];
+    const links = vi.spyOn(FakeDataSource.prototype, 'links');
+    onTestFinished(() => links.mockRestore());
+    const { el } = await render(TEST_KNOWLEDGE, rows);
+    const offers = [...el.querySelectorAll('[data-testid="value-details-connected"]')];
+    expect(offers.map(text)).toEqual(['What is it connected to?']);
+    expect(offers[0].getAttribute('aria-label')).toMatch(
+      /^What is it connected to\? .*North, 2024$/,
+    );
+    expect(links).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    const without = await render(lone, rows);
+    expect(without.el.querySelector('[data-testid="value-details-connected"]')).toBeNull();
+  });
+
   it('sets a written question beside the step, with the place’s other figure and the chart it opens', async () => {
     const { el } = await render(TEST_KNOWLEDGE, (c) => [
       view(c, 'xx-population', '300 persons'),

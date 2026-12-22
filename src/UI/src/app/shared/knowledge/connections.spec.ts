@@ -1,15 +1,8 @@
 import { IndicatorDefinition } from '../../interfaces/catalog';
 import { KnowledgeArtifact } from '../../interfaces/knowledge';
-import { PlaceLatest } from '../../interfaces/place';
+import { PlaceArtifact } from '../../interfaces/place';
 import { TEST_LINKS } from '../../testing/test-links';
-import {
-  Connection,
-  connectionsOf,
-  knowledgeIndex,
-  KnownIndicator,
-  patternFit,
-  shareBelow,
-} from './connections';
+import { connectionsOf, knowledgeIndex, KnownIndicator, patternFit, valueIn } from './connections';
 
 const indicator = (id: string, more: Partial<IndicatorDefinition> = {}): IndicatorDefinition => ({
   id,
@@ -120,54 +113,73 @@ describe('connections (ADR-0100)', () => {
     expect(connectionsOf(index, 'xx-a/a', all)).toEqual([]);
   });
 
-  describe('whether a place follows a pattern', () => {
-    const latest = (percentile: number | undefined, period = '2024'): PlaceLatest => ({
-      period,
-      value: 1,
-      of: 42,
-      rank: 1,
-      percentile,
-    });
-    const pattern = (rho: number): Connection => ({
-      key: 'b/b',
-      ref: { datasetId: 'b', indicatorId: 'b' },
-      level: 'nuts3',
-      periods: { own: '2024', other: '2023' },
-      link: { ...TEST_LINKS.levels[1].links[0], spearmanRho: rho },
-    });
-    const fit = (rho: number, a: number | undefined, b: number, lowerIsBetter = false) =>
-      patternFit(
-        pattern(rho),
-        { latest: latest(a), indicator: indicator('a') },
+  it('takes each side’s middle in the order the pattern is read', () => {
+    const all = (): KnownIndicator => ({ indicator: indicator('x'), sourceIds: ['s'] });
+    const [link] = TEST_LINKS.levels[1].links;
+    const file = {
+      ...TEST_LINKS,
+      levels: [
         {
-          latest: latest(b, '2023'),
-          indicator: indicator('b', lowerIsBetter ? { direction: 'lower-is-better' } : {}),
+          ...TEST_LINKS.levels[1],
+          links: [{ ...link, middleX: { low: 1, high: 2 }, middleY: { low: 8, high: 9 } }],
         },
+      ],
+    };
+    const index = knowledgeIndex({ ...FILE, concepts: [], relations: [] }, file);
+    const middle = (key: string) => connectionsOf(index, key, all)[0].items[0].middle;
+    expect(middle('xx-doctors/doctors')).toEqual({
+      own: { low: 1, high: 2 },
+      other: { low: 8, high: 9 },
+    });
+    expect(middle('xx-income/income')).toEqual({
+      own: { low: 8, high: 9 },
+      other: { low: 1, high: 2 },
+    });
+  });
+
+  it('reads a place’s value in a year from its file', () => {
+    const file: Pick<PlaceArtifact, 'datasets'> = {
+      datasets: [
+        {
+          id: 'beds',
+          version: 'v',
+          periods: ['2021', '2024', '2025'],
+          indicators: [{ id: 'total', values: [0, null, 7], flags: [null, null, 'p'] }],
+        },
+      ],
+    };
+    const ref = { datasetId: 'beds', indicatorId: 'total' };
+    expect(valueIn(file, ref, '2021')).toEqual({ value: 0, flag: null });
+    expect(valueIn(file, ref, '2025')).toEqual({ value: 7, flag: 'p' });
+    expect(valueIn(file, ref, '2024')).toBeUndefined();
+    expect(valueIn(file, ref, '2020')).toBeUndefined();
+    expect(valueIn(file, { datasetId: 'x', indicatorId: 'y' }, '2021')).toBeUndefined();
+    expect(valueIn(undefined, ref, '2021')).toBeUndefined();
+  });
+
+  describe('whether a place follows a pattern', () => {
+    const middle = { own: { low: 40, high: 60 }, other: { low: 4, high: 6 } };
+    const fit = (rho: number, own: number | undefined, other: number | undefined) =>
+      patternFit(
+        { link: { ...TEST_LINKS.levels[1].links[0], spearmanRho: rho }, middle },
+        own,
+        other,
       );
 
     it('compares the side of the middle each value is on', () => {
-      expect(fit(0.7, 80, 90)).toBe('follows');
-      expect(fit(0.7, 80, 10)).toBe('differs');
-      expect(fit(-0.7, 80, 10)).toBe('follows');
-      expect(fit(0.7, 55, 10)).toBe('middle');
+      expect(fit(0.7, 80, 9)).toBe('follows');
+      expect(fit(0.7, 20, 1)).toBe('follows');
+      expect(fit(0.7, 80, 1)).toBe('differs');
+      expect(fit(-0.7, 80, 1)).toBe('follows');
+      expect(fit(-0.7, 80, 9)).toBe('differs');
+      expect(fit(0.7, 60, 1)).toBe('middle');
+      expect(fit(0.7, 80, 5)).toBe('middle');
     });
 
-    it('turns a percentile of an indicator where lower is better into its height', () => {
-      // Better than 90 % where lower is better: a low value.
-      expect(fit(0.7, 80, 90, true)).toBe('differs');
-      expect(shareBelow(latest(90), { direction: 'lower-is-better' })).toBe(10);
-      expect(shareBelow({ ...latest(0), of: 5, tied: 4 }, {})).toBe(50);
-    });
-
-    it('says nothing of another period or of a value without a position', () => {
-      expect(fit(0.7, undefined, 90)).toBeNull();
-      expect(
-        patternFit(
-          pattern(0.7),
-          { latest: latest(80, '2025'), indicator: indicator('a') },
-          { latest: latest(90, '2023'), indicator: indicator('b') },
-        ),
-      ).toBeNull();
+    it('says nothing without a value in the pattern’s year or without the middles', () => {
+      expect(fit(0.7, undefined, 9)).toBeNull();
+      expect(fit(0.7, 80, undefined)).toBeNull();
+      expect(patternFit({ link: TEST_LINKS.levels[1].links[0], middle: null }, 80, 9)).toBeNull();
     });
   });
 });

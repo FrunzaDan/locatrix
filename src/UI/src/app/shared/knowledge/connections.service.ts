@@ -2,9 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { IndicatorRef, indicatorKey } from '../../interfaces/catalog';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
-import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { valueOf } from '../../core/stores/resource-value';
-import { ConnectionGroup, connectionsOf, knowledgeIndex, KnownIndicator } from './connections';
+import { ConnectionGroup, connectionsOf, knowledgeIndex } from './connections';
 import { KnowledgeService } from './knowledge.service';
 
 /**
@@ -14,7 +13,6 @@ import { KnowledgeService } from './knowledge.service';
 @Injectable({ providedIn: 'root' })
 export class ConnectionsService {
   private readonly dataSource = inject(LocatrixDataSource);
-  private readonly catalog = inject(CatalogStore);
   private readonly knowledge = inject(KnowledgeService);
 
   private readonly wanted = signal(false);
@@ -32,15 +30,6 @@ export class ConnectionsService {
     return artifact ? knowledgeIndex(artifact, valueOf(this.links)) : undefined;
   });
 
-  private readonly known = computed(
-    () =>
-      new Map<string, KnownIndicator>(
-        this.catalog
-          .indicatorOptions()
-          .map((o) => [o.key, { indicator: o.indicator, sourceIds: o.dataset.sourceIds }] as const),
-      ),
-  );
-
   load(): void {
     this.knowledge.load();
     this.wanted.set(true);
@@ -57,7 +46,12 @@ export class ConnectionsService {
   of(ref: IndicatorRef, level: string | null = null): ConnectionGroup[] {
     const index = this.index();
     return index
-      ? connectionsOf(index, indicatorKey(ref), (key) => this.known().get(key), level)
+      ? connectionsOf(index, indicatorKey(ref), (key) => this.knowledge.known(key), level)
       : [];
+  }
+
+  /** How many other figures the indicator is connected to. */
+  count(ref: IndicatorRef, level: string | null = null): number {
+    return this.of(ref, level).reduce((sum, g) => sum + g.items.length, 0);
   }
 }

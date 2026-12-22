@@ -20,9 +20,12 @@ come from the place files, coefficients from `links.json`.
   patterns of `links.json` (apart: the search box is on every page and must not read that file). `connectionsOf` groups
   an indicator's connections, each other indicator once. "Another source" and "the same source's other figures" come
   from the shared concept. `patternFit`: is the place on the side of the
-  middle the pattern says, for the pattern's own periods only.
+  middle the pattern says (`middleX`/`middleY` of the link), by its values of the pattern's own years, which the row
+  shows (ADR-0101).
 - Shown in: `lx-connected-data` (a value's details, a dataset's page), the search palette (a concept once), and
   "Understand this place" (`features/place/overview/themes/`).
+- Under each theme value, "What is it connected to?" opens its details at the connected data. Whether there is any comes
+  from the knowledge file alone (`KnowledgeService.isConnected`), so the page never reads `links.json`.
 - A theme step takes the first `lead` with a value of the place's own, else of the place it lies in (named as such), else
   another figure of the concept, else "no source". "Since" is the oldest value 3 to 10 years back, never across a
   break. The question is a plain pair of the correlation examples, one inside the theme first.

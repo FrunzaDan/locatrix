@@ -8,7 +8,7 @@ import { appLanguage } from '../../core/i18n/locale';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { contentText } from '../../core/stores/country-content';
 import { valueOf } from '../../core/stores/resource-value';
-import { knowledgeIndex } from './connections';
+import { connectionsOf, KnownIndicator, knowledgeIndex } from './connections';
 
 /** A question of a theme with its concept, in the build's language. */
 export interface ThemeStep {
@@ -81,6 +81,30 @@ export class KnowledgeService {
 
   concept(ref: IndicatorRef): KnowledgeConcept | undefined {
     return this.index()?.conceptOf.get(indicatorKey(ref));
+  }
+
+  private readonly knownIndicators = computed(
+    () =>
+      new Map<string, KnownIndicator>(
+        this.catalog
+          .indicatorOptions()
+          .map((o) => [o.key, { indicator: o.indicator, sourceIds: o.dataset.sourceIds }] as const),
+      ),
+  );
+  /** An indicator of the catalog, as the joins need it. */
+  known(key: string): KnownIndicator | undefined {
+    return this.knownIndicators().get(key);
+  }
+
+  /**
+   * Whether the file itself connects the indicator to another at `level`, so a page can offer the connections without
+   * reading the patterns.
+   */
+  isConnected(ref: IndicatorRef, level: string): boolean {
+    const index = this.index();
+    return (
+      !!index && connectionsOf(index, indicatorKey(ref), (key) => this.known(key), level).length > 0
+    );
   }
 
   text(text: Readonly<Record<string, string>>): string {

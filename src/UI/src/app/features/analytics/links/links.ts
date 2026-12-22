@@ -194,9 +194,15 @@ export function linksCaveat(): string {
   return $localize`:Caveat above the links list and in its download@@links.panel.caveat:These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each larger area; the chips show what is left of it with size, wealth and age held equal, and in how many larger areas it goes the same way.`;
 }
 
+/** Which years each pair is compared at, above the list and in the download (ADR-0101). */
+export function linksYears(): string {
+  return $localize`:Under the caveat of the links list and in its download, which years are compared@@links.panel.yearsRule:Each pair is compared at the closest years for which both figures exist, and the newest of those. Figures about elections are always those of the latest election.`;
+}
+
 /** How the verdicts of the controls and of the change test are set, for the download. */
 export function linksMethodNotes(appName: string): string[] {
   return [
+    linksYears(),
     $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
     $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
   ];

@@ -40,7 +40,7 @@ Leftovers from the waves:
 - **Found on the way, not started:** datasets that publish the same figure twice should say "same figure as …"; map
   layers are hard to find; a key figure's comparison counts published periods, so a missing month would shift the 12-month comparison (unemployment); Explore's swipe picker still filters by the
   dataset's levels, not the indicator's.
-- **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a cap of ~10 links per dataset per level; a `match`
+- **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a `match`
   flag on Groups examples (`gmatch`); local-budget totals printed smaller than their parts withheld, not published
   (still in the build report); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
   ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
@@ -80,7 +80,7 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Work |
 |---|---|---|
-| Relations | Cap ~10 links per dataset per level; a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Cap and flag to build |
+| Relations | At most 20 links per dataset per level (built 2026-12-22, ADR-0101; the owner raised it from ~10); a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Flag to build |
 | F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | Withholding to build |
 | Places | Payment and budget names that cannot be placed stay unplaced (kept in totals, `geo.unmatched`) | None |
 | O1 | The owner reviews the Romanian before release | Owner |

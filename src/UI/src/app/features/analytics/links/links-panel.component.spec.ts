@@ -194,6 +194,41 @@ describe('LinksPanelComponent', () => {
     expect(three.searchParams.get('zperiod')).toBe('2024');
   });
 
+  it('says when the years of a pair differ, and opens a control at its year for the pair', async () => {
+    const level = TEST_LINKS.levels[1];
+    const [first, second] = level.links;
+    const { el } = await setup(
+      { llevel: 'nuts3' },
+      {
+        ...TEST_LINKS,
+        levels: [
+          {
+            ...level,
+            links: [
+              {
+                ...first,
+                x: { ...first.x, period: '2021' },
+                controls: first.controls.map((c) => ({ ...c, period: '2023' })),
+              },
+              second,
+            ],
+          },
+        ],
+      },
+    );
+    const [differ, same] = [...el.querySelectorAll('li.row')];
+    expect(differ.querySelector('.years')?.textContent).toContain(
+      'The years differ: 2021 for the first figure, 2024 for the second.',
+    );
+    expect(same.querySelector('.years')).toBeNull();
+    const period = (row: Element) =>
+      new URL(
+        [...row.querySelectorAll<HTMLAnchorElement>('.actions a')].at(-1)!.href,
+      ).searchParams.get('zperiod');
+    expect([period(differ), period(same)]).toEqual(['2023', '2024']);
+    expect(el.textContent).toContain('compared at the closest years');
+  });
+
   it('reports the choices to the page, and a change of choice with the query it came from', async () => {
     const { fixture, el, reports } = await setup({ llevel: 'nuts3' });
     expect(reports.at(-1)?.state).toMatchObject({ level: 'nuts3', survive: false, sort: null });

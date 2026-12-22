@@ -34,6 +34,8 @@ interface StepView {
     readonly here: string;
     readonly open: AppLink;
   } | null;
+  /** Whether the knowledge file connects the figure to others. */
+  readonly connected: boolean;
 }
 
 /**
@@ -108,6 +110,7 @@ export class PlaceThemesComponent {
         comparison: view ? comparisonOf(view) : null,
         since: view ? sinceText(view) : null,
         question: question ? questionView(question) : null,
+        connected: !!view && this.isConnected(view),
       };
     });
   });
@@ -123,6 +126,12 @@ export class PlaceThemesComponent {
     const to = String(span.to);
     return $localize`:Under a theme's values on a place's page when their years lie 3 or more apart; FROM and TO are years@@placeThemes.note.years:These figures are from different years (${from}:from: to ${to}:to:), so they do not describe one moment.`;
   });
+
+  /** At the level of the place the value is of: the county's for a county's value. */
+  private isConnected({ row, from }: RowView): boolean {
+    const ref = { datasetId: row.dataset.id, indicatorId: row.indicator.id };
+    return this.knowledge.isConnected(ref, from?.level ?? this.place().level);
+  }
 
   protected pick(theme: Theme): void {
     void this.router.navigate([], {

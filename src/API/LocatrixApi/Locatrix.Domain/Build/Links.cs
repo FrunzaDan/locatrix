@@ -52,6 +52,8 @@ public sealed record LinkSide(string DatasetId, string IndicatorId, string Perio
 /// <param name="SpearmanRho">Spearman's ρ (rank correlation) over the same places; links are kept and sorted by it.</param>
 /// <param name="Controls">The partial ρ given each of the level's controls that has values for enough of these places.</param>
 /// <param name="Within">The sign of r inside each parent place; null when the level has no usable parent level.</param>
+/// <param name="MiddleX">The values of X that bound the middle fifth of the <paramref name="N"/> places, at the link's period, so a place's own value of that period can be placed (ADR-0101).</param>
+/// <param name="MiddleY">The same for Y.</param>
 /// <param name="Change">Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified.</param>
 public sealed record IndicatorLink(
     LinkSide X,
@@ -61,7 +63,14 @@ public sealed record IndicatorLink(
     double SpearmanRho,
     IReadOnlyList<LinkControlResult> Controls,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkWithin? Within = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkChange? Change = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkChange? Change = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkMiddle? MiddleX = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LinkMiddle? MiddleY = null);
+
+/// <summary>The middle fifth of a side's values: a place below <paramref name="Low"/> is on the low side, above <paramref name="High"/> on the high side, else near the middle.</summary>
+/// <param name="Low">The 40th percentile.</param>
+/// <param name="High">The 60th percentile.</param>
+public sealed record LinkMiddle(double Low, double High);
 
 /// <summary>
 /// The link tested on changes (ADR-0088): each side's change from an earlier period to the link's period, over the
@@ -78,7 +87,9 @@ public sealed record LinkChange(string FromX, string FromY, string Kind, int N, 
 /// <param name="ControlId">The <see cref="LinkControl.Id"/> of the level's control.</param>
 /// <param name="N">Places with values on X, Y and the control.</param>
 /// <param name="PartialRho">Spearman's ρ of X and Y with the control's ranks partialled out.</param>
-public sealed record LinkControlResult(string ControlId, int N, double PartialRho);
+/// <param name="Period">The control's period used, the closest to the link's (ADR-0101); null when it is the level's own.</param>
+public sealed record LinkControlResult(string ControlId, int N, double PartialRho,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Period = null);
 
 /// <summary>Whether a link's sign holds inside the parent places (Simpson's paradox check).</summary>
 /// <param name="ParentLevel">The level of the groups (counties for municipalities, regions for counties).</param>

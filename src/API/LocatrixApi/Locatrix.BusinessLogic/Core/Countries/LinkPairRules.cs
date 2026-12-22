@@ -28,7 +28,7 @@ public sealed record LinkPairRules
     /// </summary>
     public IReadOnlyList<LinkPairing> Pairings { get; init; } = [];
 
-    /// <summary>The most years between the two sides' periods; null: no limit.</summary>
+    /// <summary>The most years between the two sides' periods, at the closest years they have (ADR-0101); null: no limit.</summary>
     public int? MaxYearsApart { get; init; }
 }
 

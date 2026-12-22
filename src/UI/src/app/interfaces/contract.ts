@@ -70,6 +70,7 @@ import type {
   LinkControl,
   LinkControlResult,
   LinkLevel,
+  LinkMiddle,
   LinksArtifact,
   LinkSide,
   LinkChange,
@@ -224,6 +225,7 @@ export type ContractChecks = [
   Expect<Mirrors<LinkSide, Published.LinkSide>>,
   Expect<Mirrors<IndicatorLink, Published.IndicatorLink>>,
   Expect<Mirrors<LinkControlResult, Published.LinkControlResult>>,
+  Expect<Mirrors<LinkMiddle, Published.LinkMiddle>>,
   Expect<Mirrors<LinkWithin, Published.LinkWithin>>,
   Expect<Mirrors<LinkChange, Published.LinkChange>>,
   // representation/<CC>.json

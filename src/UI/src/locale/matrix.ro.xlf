@@ -187,8 +187,8 @@
         <note category="description">Key of the mark on matrix cells the build also found</note>
       </notes>
       <segment>
-        <source>Marked cells are also in “Links found”, the list computed when the data were updated, for the periods chosen then.</source>
-        <target>Celulele marcate apar și în lista „Legături găsite”, calculată la actualizarea datelor pentru perioadele alese atunci.</target>
+        <source>Marked cells are also in “Links found”. There each pair is compared at its closest years, so its ρ can differ from the one shown here.</source>
+        <target>Celulele marcate apar și în „Legături găsite”. Acolo fiecare pereche este comparată în anii cei mai apropiați, așa că ρ poate fi diferit de cel de aici.</target>
       </segment>
     </unit>
     <unit id="matrix.panel.indicatorsHeading">

@@ -89,6 +89,18 @@
                   }}</a>.</span
                 >
               }
+              @if (s.connected && v.place; as p) {
+                <lx-value-details
+                  openAt="connected"
+                  [datasetId]="v.row.dataset.id"
+                  [indicatorId]="v.row.indicator.id"
+                  [placeId]="p.id"
+                  [placeName]="p.name"
+                  [period]="v.latest?.period"
+                  [value]="v.latest?.value"
+                  [flag]="v.latest?.flag"
+                />
+              }
             </div>
             <div class="reading">
               <ul>

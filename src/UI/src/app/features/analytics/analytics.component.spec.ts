@@ -428,7 +428,8 @@ describe('Analytics page URL state', () => {
   it('defaults the correlation axes and periods when they are missing', async () => {
     const { param, notice } = await open('/analytics?tab=correlation');
     expect(param('x')).toBe('xx-population/population');
-    expect(param('xperiod')).toBe('2024');
+    // Population goes on to 2024, GDP ends in 2023: the newest year both have (ADR-0101).
+    expect(param('xperiod')).toBe('2023');
     expect(param('y')).toBe('xx-gdp/gdp');
     expect(param('yperiod')).toBe('2023');
     expect(param('level')).toBe('nuts3');

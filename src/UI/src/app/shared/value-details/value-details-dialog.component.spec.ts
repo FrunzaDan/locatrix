@@ -204,27 +204,64 @@ describe('ValueDetailsDialogComponent (ADR-0084)', () => {
     expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(2);
   });
 
-  it('shows the connected data with the place’s own values, and closes when one is followed (ADR-0100)', async () => {
+  /** The catalog with the test knowledge: Income is connected to Population, Doctors… */
+  function withKnowledge(): ItemsSource {
     const source = new ItemsSource({
       ...catalog(),
       countries: catalog().countries.map((c) => ({ ...c, knowledge: 'knowledge/XX.json' })),
     });
     source.knowledgeValue = TEST_KNOWLEDGE;
-    const el = await open(
-      {
-        datasetId: 'xx-income',
-        indicatorId: 'income',
-        placeId: 'XX1',
-        period: '2024',
-        value: 100,
-      },
-      source,
-    );
+    return source;
+  }
+  const income: ValueDetailsData = {
+    datasetId: 'xx-income',
+    indicatorId: 'income',
+    placeId: 'XX1',
+    period: '2024',
+    value: 100,
+  };
+
+  it('shows the connected data with the place’s own values, and closes when one is followed (ADR-0100)', async () => {
+    const el = await open(income, withKnowledge());
     const panel = testId(el, 'connected-data');
     expect(text(panel?.querySelector('h3'))).toBe('Connected data');
     expect(text(panel?.querySelector('[data-kind="made-from"]'))).toContain('100 people');
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     panel!.querySelector('a')!.click();
     expect(TestBed.inject(DialogRef).close).toHaveBeenCalled();
+  });
+
+  describe('the way to the connected data', () => {
+    /** The dialog in the page, so an element can hold the focus. */
+    async function openInPage(data: ValueDetailsData, source?: ItemsSource): Promise<HTMLElement> {
+      const el = await open(data, source);
+      document.body.append(el);
+      onTestFinished(() => el.remove());
+      return el;
+    }
+
+    it('says near the top how many figures are connected, and goes to them', async () => {
+      const el = await openInPage(income, withKnowledge());
+      const jump = testId(el, 'value-details-to-connected') as HTMLButtonElement;
+      const rows = el.querySelectorAll('[data-testid="connected-data-row"]').length;
+      expect(rows).toBeGreaterThan(0);
+      expect(text(jump)).toBe(`Connected data: ${rows}`);
+      const heading = testId(el, 'connected-data')!.querySelector('h3');
+      expect(document.activeElement).not.toBe(heading);
+      jump.click();
+      expect(document.activeElement).toBe(heading);
+    });
+
+    it('opens at them when asked', async () => {
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      onTestFinished(() => focus.mockRestore());
+      const el = await open({ ...income, openAt: 'connected' }, withKnowledge());
+      expect(focus.mock.contexts).toEqual([testId(el, 'connected-data')!.querySelector('h3')]);
+    });
+
+    it('offers nothing where nothing is connected', async () => {
+      const el = await open({ ...income, openAt: 'connected' });
+      expect(testId(el, 'value-details-to-connected')).toBeNull();
+    });
   });
 });

@@ -30,9 +30,14 @@ const LINKS = JSON.parse(
 const key = (s: Side): string => `${s.datasetId}/${s.indicatorId}`;
 const PNG_SIGNATURE = '89504e470d0a1a0a';
 
-/** The strongest build link at a level whose two indicators are published at their link period (no other kind). */
+/**
+ * The strongest build link at a level with both sides of one year: the matrix set to that year (`mperiod`) shows the
+ * same two periods. At its latest years it may not, as a link is of the closest years its sides have (ADR-0101).
+ */
 function firstLink(level: string): Link {
-  const link = LINKS.levels.find((l) => l.level === level)!.links[0];
+  const link = LINKS.levels
+    .find((l) => l.level === level)!
+    .links.find((l) => l.x.period.slice(0, 4) === l.y.period.slice(0, 4))!;
   expect(link).toBeTruthy();
   return link;
 }
@@ -45,7 +50,7 @@ test('a cell shows the ρ and n of the pair, marks what the build found, and ope
     ...new Set([link.x, link.y].map((s) => published.dataset(s.datasetId).category)),
   ];
   await page.goto(
-    `analytics?tab=correlation&cview=matrix&mcat=${categories.join(',')}&mlevel=nuts3&mind=${key(link.x)},${key(link.y)}`,
+    `analytics?tab=correlation&cview=matrix&mcat=${categories.join(',')}&mlevel=nuts3&mperiod=${link.x.period.slice(0, 4)}&mind=${key(link.x)},${key(link.y)}`,
   );
   const panel = page.locator('lx-matrix-panel');
   const table = panel.getByTestId('matrix-table');

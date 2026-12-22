@@ -1,5 +1,13 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatIconButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
@@ -25,6 +33,7 @@ import { rankOrder } from '../analytics/insights';
 import { categoryLabel, isRanked, traitNotes, rankDirection } from '../indicators/indicator-traits';
 import { ItemsListComponent } from '../items/items-list.component';
 import { itemParts, ItemsSelection, placeAndInside, selectItems } from '../items/items-select';
+import { ConnectionsService } from '../knowledge/connections.service';
 import { ConnectedDataComponent } from '../ui/connected-data/connected-data.component';
 import { IconComponent } from '../ui/icon/icon.component';
 import { ValueFlagComponent } from '../ui/value-flag/value-flag.component';
@@ -80,6 +89,15 @@ export class ValueDetailsDialogComponent {
     // The description, the notes and the source pages are outside the core catalog (ADR-0044): asked for on open.
     this.catalog.loadDescriptions(this.data.datasetId);
     this.catalog.loadDetails();
+    if (this.data.openAt === 'connected') {
+      // Once, when everything above the panel has its height, so nothing pushes it away again.
+      const opened = afterRenderEffect(() => {
+        if (this.connectedText() && this.aboveSettled()) {
+          opened.destroy();
+          untracked(() => this.toConnected());
+        }
+      });
+    }
   }
 
   protected readonly option = computed(() =>
@@ -269,7 +287,32 @@ export class ValueDetailsDialogComponent {
     };
   });
 
-  // 4. Sources.
+  // 4. Connected data: the panel's own; here only how to reach it.
+  private readonly connected = inject(ConnectionsService);
+  private readonly connectedPanel = viewChild(ConnectedDataComponent);
+  /** "Connected data: 12", as many as the panel lists; null while it loads and when nothing is connected. */
+  protected readonly connectedText = computed(() => {
+    const count = this.connected.loading()
+      ? 0
+      : this.connected.count(this.data, this.place()?.level ?? null);
+    const shown = formatNumber(count);
+    return count > 0
+      ? $localize`:Button near the top of a value's details that goes down to the figures connected to it; COUNT how many@@valueDetails.connected.jump:Connected data: ${shown}:count:`
+      : null;
+  });
+  private readonly aboveSettled = computed(
+    () =>
+      !this.descriptionLoading() &&
+      !this.catalog.detailsResource.isLoading() &&
+      !this.itemsLoading() &&
+      !this.placeFile.isLoading(),
+  );
+
+  protected toConnected(): void {
+    this.connectedPanel()?.reveal();
+  }
+
+  // 5. Sources.
   protected readonly sources = computed(() =>
     this.catalog.sources(this.option()?.dataset.sourceIds ?? []).map((s) => ({
       ...s,

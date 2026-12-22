@@ -120,7 +120,8 @@ public static class IndicatorPairs
     /// <summary>The years between two periods (each starts with its year); 0 when one does not.</summary>
     public static int YearsApart(string a, string b) => Year(a) is { } x && Year(b) is { } y ? Math.Abs(x - y) : 0;
 
-    private static int? Year(string period) =>
+    /// <summary>The year a period starts with; null when it starts with none.</summary>
+    public static int? Year(string period) =>
         period.Length >= 4 && int.TryParse(period.AsSpan(0, 4), NumberStyles.None, CultureInfo.InvariantCulture, out var year) ? year : null;
 }
 

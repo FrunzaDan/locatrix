@@ -88,8 +88,8 @@
         <note category="description">After the caveat on patterns, how a place is said to fit one or not</note>
       </notes>
       <segment>
-        <source>A place fits a pattern when both of its values are on the side of the middle where the pattern would put them.</source>
-        <target>Tiparul se confirmă când ambele valori de aici sunt de partea așteptată a mijlocului, peste el sau sub el.</target>
+        <source>A place fits a pattern when both of its values, in the years compared, are on the side of the middle where the pattern would put them.</source>
+        <target>Tiparul se confirmă când ambele valori de aici, din anii comparați, sunt de partea așteptată a mijlocului, peste el sau sub el.</target>
       </segment>
     </unit>
     <unit id="connectedData.kind.otherSource">
@@ -207,6 +207,33 @@
       <segment>
         <source>Across <ph id="0" equiv="places"/>, where one is higher the other tends to be lower (ρ <ph id="1" equiv="rho"/>).</source>
         <target>În <ph id="0" equiv="places"/>, unde una este mai mare, cealaltă tinde să fie mai mică (ρ <ph id="1" equiv="rho"/>).</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.sameYear">
+      <notes>
+        <note category="description">Under a pattern between two figures of the same year</note>
+      </notes>
+      <segment>
+        <source>Both figures are from <ph id="0" equiv="year"/>.</source>
+        <target>Ambele cifre sunt din <ph id="0" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.yearsTwo">
+      <notes>
+        <note category="description">Under a pattern between two figures of different years, named one after the other; FIRST and SECOND are their periods</note>
+      </notes>
+      <segment>
+        <source>The years differ: <ph id="0" equiv="first"/> for the first figure, <ph id="1" equiv="second"/> for the second.</source>
+        <target>Anii diferă: <ph id="0" equiv="first"/> pentru prima cifră, <ph id="1" equiv="second"/> pentru a doua.</target>
+      </segment>
+    </unit>
+    <unit id="connectedData.pattern.ownThen">
+      <notes>
+        <note category="description">In the connected data of a place&apos;s figure, under a pattern found at an earlier year than the figure&apos;s latest; VALUE the place&apos;s value of the figure in PERIOD</note>
+      </notes>
+      <segment>
+        <source>Here, this figure was <ph id="0" equiv="value"/> in <ph id="1" equiv="period"/>.</source>
+        <target>Aici, această cifră era <ph id="0" equiv="value"/> în <ph id="1" equiv="period"/>.</target>
       </segment>
     </unit>
     <unit id="connectedData.pattern.years">

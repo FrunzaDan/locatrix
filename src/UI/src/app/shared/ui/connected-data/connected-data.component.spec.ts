@@ -20,6 +20,7 @@ const withKnowledge = (catalog: Catalog): Catalog => ({
 class ConnectedSource extends FakeDataSource {
   knowledgeRequests = 0;
   linksFail = false;
+  linksValue: LinksArtifact = TEST_LINKS;
   knowledgeFails = false;
 
   constructor(catalog = withKnowledge(placeCatalog())) {
@@ -35,7 +36,7 @@ class ConnectedSource extends FakeDataSource {
   }
 
   override links(): Observable<LinksArtifact> {
-    return this.linksFail ? throwError(() => new Error('offline')) : of(TEST_LINKS);
+    return this.linksFail ? throwError(() => new Error('offline')) : of(this.linksValue);
   }
 }
 
@@ -97,32 +98,46 @@ describe('ConnectedDataComponent (ADR-0100)', () => {
     expect(el.querySelector('.fit')).toBeNull();
   });
 
-  it('says whether the place fits a pattern when both values are of its periods', async () => {
+  it('sets the place’s values of a pattern’s year side by side, and says whether it fits', async () => {
     const source = new ConnectedSource();
-    // Both of the pattern's 2024: income near the top, doctors near the bottom.
-    const latest = (percentile: number) => ({
-      period: '2024',
-      value: 1,
-      of: 40,
-      rank: 4,
-      percentile,
-    });
-    const series = (id: string, indicator: string, percentile: number) => ({
+    const level = TEST_LINKS.levels[1];
+    source.linksValue = {
+      ...TEST_LINKS,
+      levels: [
+        {
+          ...level,
+          // Doctors (x) and income (y), both of 2024.
+          links: [
+            { ...level.links[0], middleX: { low: 4, high: 6 }, middleY: { low: 40, high: 60 } },
+          ],
+        },
+      ],
+    };
+    const latest = { period: '2025', of: 40, rank: 4, percentile: 50 };
+    const series = (id: string, indicator: string, values: readonly number[]) => ({
       id,
       version: '20260101-abcdef12',
-      periods: ['2024'],
-      indicators: [{ id: indicator, values: [1], latest: latest(percentile) }],
+      periods: ['2024', '2025'],
+      indicators: [{ id: indicator, values, latest: { ...latest, value: values[1] } }],
     });
     const place = source.place.bind(source);
+    // In 2024 income is above the middle and doctors below it; in 2025 it is the other way round.
     source.place = (...args) =>
       place(...args).pipe(
         map((file) => ({
           ...file,
-          datasets: [series('xx-income', 'income', 92), series('xx-doctors', 'doctors', 8)],
+          datasets: [
+            series('xx-income', 'income', [90, 10]),
+            series('xx-doctors', 'doctors', [1, 8]),
+          ],
         })),
       );
     const { el } = await render(source, income, 'XX1');
-    expect(text(el.querySelector('.fit'))).toBe('This place does not fit the pattern.');
+    const row = group(el, 'goes-with')!.querySelector('li')!;
+    expect(text(row.querySelector('.fit'))).toBe('This place does not fit the pattern.');
+    expect(text(row.querySelector('.years'))).toBe('Both figures are from 2024.');
+    expect(text(row.querySelector('.then'))).toMatch(/^Here, this figure was 90.* in 2024\.$/);
+    expect(text(row.querySelector('.here'))).toMatch(/^1\b.*2024$/);
     expect(text(el.querySelector('[data-testid="connected-data-caveat"]'))).toContain(
       'A place fits a pattern when',
     );

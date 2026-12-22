@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
-import { map, Observable, of, throwError } from 'rxjs';
+import { delay, map, Observable, of, throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { DatasetInfo } from '../../../interfaces/catalog';
@@ -660,6 +660,19 @@ describe('GapsPanelComponent (wave 20b, agent A1)', () => {
     const kept = await open({ gapind: GDP, gaplevel: 'nuts3', gtheme: 'economy' }, GAPS_EXAMPLES);
     expect(kept.reports.at(-1)?.state.theme).toBe('economy');
     expect(kept.reports.at(-1)?.notices).toEqual([]);
+  });
+
+  it('keeps the gallery theme of the link while the examples are still loading', async () => {
+    const source = new Testland(false);
+    const examples = source.contentExamples.bind(source);
+    source.contentExamples = (...args) => examples(...args).pipe(delay(50));
+    const late = await open(
+      { gapind: GDP, gaplevel: 'nuts3', gtheme: 'economy' },
+      GAPS_EXAMPLES,
+      false,
+      source,
+    );
+    expect(new Set(late.reports.map((r) => r.state.theme))).toEqual(new Set(['economy']));
   });
 
   it('ignores a gallery theme no example has', async () => {

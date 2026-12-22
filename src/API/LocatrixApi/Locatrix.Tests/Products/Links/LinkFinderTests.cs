@@ -211,6 +211,39 @@ public class LinkFinderTests
     }
 
     [Fact]
+    public void The_middle_fifth_of_each_side_is_over_the_places_both_sides_have()
+    {
+        // b lacks the first ten places: a's middle is over the others, 10 to Places − 1.
+        var a = Candidate("a", "x", Series(p => p));
+        var b = Candidate("b", "x", Series(p => p < 10 ? double.NaN : 1000 - p));
+
+        var link = Assert.Single(Scan([a, b]).Level.Links);
+
+        var last = Places - 11;
+        Assert.Equal(new LinkMiddle(Math.Round(10 + 0.4 * last, 6), Math.Round(10 + 0.6 * last, 6)), link.MiddleX);
+        Assert.Equal(new LinkMiddle(Math.Round(1000 - 10 - 0.6 * last, 6), Math.Round(1000 - 10 - 0.4 * last, 6)), link.MiddleY);
+    }
+
+    [Fact]
+    public void A_dataset_appears_in_at_most_its_share_of_links_strongest_first()
+    {
+        // One dataset of three indicators against four others.
+        var many = Enumerable.Range(0, 3).Select(k => Candidate("many", $"x{k}", Series(p => p + Noise(60 + k, p) * 12))).ToList();
+        var others = Enumerable.Range(0, 4).Select(k => Candidate($"o{k}", "x", Series(p => p + Noise(70 + k, p) * (10 + 5 * k)))).ToList();
+        LinkCandidate[] all = [.. many, .. others];
+        static bool OfMany(IndicatorLink l) => l.X.DatasetId == "many" || l.Y.DatasetId == "many";
+
+        var options = KeepIdentical with { PerIndicator = 1000 };
+        var capped = Scan(all, options with { PerDataset = 5 });
+        var uncapped = Scan(all, options with { PerDataset = 1000 });
+
+        Assert.Equal(12, uncapped.Level.Links.Count(OfMany));
+        Assert.Equal(uncapped.Level.Links.Where(OfMany).Take(5).Select(l => (l.X, l.Y)), capped.Level.Links.Where(OfMany).Select(l => (l.X, l.Y)));
+        Assert.Equal(capped.Level.PairsStrong - capped.Level.Links.Count, capped.DatasetCapped);
+        Assert.True(capped.DatasetCapped > 0);
+    }
+
+    [Fact]
     public void An_indicator_appears_in_at_most_its_share_of_links_strongest_first()
     {
         // A hub linked to six indicators in six categories (and those to each other).

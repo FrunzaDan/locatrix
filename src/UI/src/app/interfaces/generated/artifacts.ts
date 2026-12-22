@@ -1337,6 +1337,13 @@ export interface IndicatorLink {
   readonly within?: LinkWithin;
   /** Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified. */
   readonly change?: LinkChange;
+  /**
+   * The values of X that bound the middle fifth of the N places, at the link's period, so a place's own value of that
+   * period can be placed (ADR-0101).
+   */
+  readonly middleX?: LinkMiddle;
+  /** The same for Y. */
+  readonly middleY?: LinkMiddle;
 }
 
 /**
@@ -1606,6 +1613,8 @@ export interface LinkControlResult {
   readonly n: number;
   /** Spearman's ρ of X and Y with the control's ranks partialled out. */
   readonly partialRho: number;
+  /** The control's period used, the closest to the link's (ADR-0101); null when it is the level's own. */
+  readonly period?: string;
 }
 
 /** The scan of one level of one country and the links it kept, strongest first (by |ρ|). */
@@ -1625,6 +1634,17 @@ export interface LinkLevel {
   readonly groupLevel?: string;
   /** The kept links, at most the cap, strongest first. */
   readonly links: readonly IndicatorLink[];
+}
+
+/**
+ * The middle fifth of a side's values: a place below Low is on the low side, above High on the high side, else near
+ * the middle.
+ */
+export interface LinkMiddle {
+  /** The 40th percentile. */
+  readonly low: number;
+  /** The 60th percentile. */
+  readonly high: number;
 }
 
 /**

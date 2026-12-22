@@ -20,6 +20,18 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-22, links compare figures of the closest years (ADR-0101; [analytics-links](analytics-links.md)): at most 10 years apart, at
+most 20 links per dataset. 539 links (449 county, 90 UAT), 385 of one year (180 before), 109 three or more apart (249 before); all
+recomputed by a separate script from the published values: 0 wrong. Only `links.json`, `knowledge/RO.json` and build reports
+changed. The web shows the pattern's years and the place's values of those years. .NET 2984, web 2917, lint, format, i18n strict.
+e2e: full run 281 + 27 passed, 2 skipped, 1 failed (the matrix test compared a cell of the latest years with a link of other
+years; the matrix's key now says they can differ, the test sets one year), then matrix, links and correlation specs: 15 passed.
+
+2026-12-22, two ways to the connected data: a link under each theme value on a place's page and a counted line at the top of a
+value's details ([value-details](value-details.md)); the dialog's title and close button stay while it scrolls. Also fixed: a
+shared Gaps link lost its theme filter (`gtheme`) when the examples loaded late. Web 2904, lint, format, i18n strict. e2e: full run
+270 + 27 passed, 2 failed (place page one request over its budget; that filter), both fixed, then the specs they touch: 54 passed.
+
 2026-12-22, language sweep ([language](language.md)): Romanian rewritten in plain words across the interface, specs, content and
 `Core/Localisation` (about 7,000 texts), English where unclear; no ADR numbers or "build report" in dataset texts; counts say
 "UAT-uri". Facts corrected in the examples: where INS counts employees, turnout above 100 %, who a minimum income beneficiary is,

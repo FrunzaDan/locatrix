@@ -23,7 +23,7 @@ import { valueOf } from '../../../core/stores/resource-value';
 import { DatasetOutline } from '../../../shared/analytics/dataset-outline';
 import { feasibleLags, isYear, MAX_LAG, resolveLag, shiftYear } from './correlation-options';
 import { Choice, parseLag, resolveChoice } from '../analytics-url-state';
-import { defaultPeriod } from '../../../core/data/indicator-kind';
+import { axisPeriod, axisPeriods } from './axis-periods';
 import { lagLabel, orList } from './correlation-texts';
 import { AxisKey, changeOf, CorrelationParams, MIN_PLACES } from './correlation-model';
 import { AxisCombineState } from './correlation-combine';
@@ -437,25 +437,29 @@ export class CorrelationSelection {
   readonly zPeriodList = computed(() => this.periodList(valueOf(this.zOutline), this.zBase()));
 
   /**
-   * The requested period if the indicator has values at the level for it, else its default: the latest, or for a
-   * modelled indicator the period of the current year (`defaultPeriod`, ADR-0041), as Explore opens it. The URL echoes
-   * the chosen period, so it is kept when the indicator changes if the new one has it.
+   * The requested period if the indicator has values at the level for it, else its default: the closest year to the
+   * other axes' (ADR-0101), or for a modelled indicator the period of the current year (`defaultPeriod`, ADR-0041), as
+   * Explore opens it. The URL echoes the chosen period, so it is kept when the indicator changes if the new one has it.
    */
   readonly xPeriodChoice = computed(() =>
-    periodChoice(this.params.xperiod(), this.xPeriodList(), this.xBase(), !!this.xOutline.error()),
+    axisPeriod(this.xAxis(), this.lagAsked() ? [] : [this.yAxis()]),
   );
-  readonly yPeriodChoice = computed(() =>
-    periodChoice(this.params.yperiod(), this.yPeriodList(), this.yBase(), !!this.yOutline.error()),
-  );
+  readonly yPeriodChoice = computed(() => axisPeriod(this.yAxis(), [this.xAxis()]));
   readonly zPeriodChoice = computed<Choice<string>>(() =>
     this.is3d()
-      ? periodChoice(
-          this.params.zperiod(),
-          this.zPeriodList(),
-          this.zBase(),
-          !!this.zOutline.error(),
-        )
+      ? axisPeriod(this.zAxis(), [this.xAxis(), this.yAxis()])
       : { value: null, rejected: null },
+  );
+  /** With a lag Y's period follows X's, so X keeps its own latest. */
+  private readonly lagAsked = computed(() => !this.is3d() && !!this.params.lag());
+  private readonly xAxis = computed(() =>
+    axisPeriods(this.params.xperiod(), this.xPeriodList(), this.xBase(), this.xOutline),
+  );
+  private readonly yAxis = computed(() =>
+    axisPeriods(this.params.yperiod(), this.yPeriodList(), this.yBase(), this.yOutline),
+  );
+  private readonly zAxis = computed(() =>
+    axisPeriods(this.params.zperiod(), this.zPeriodList(), this.zBase(), this.zOutline),
   );
   readonly xPeriod = linkedSignal<string | undefined>(
     () => this.xPeriodChoice().value ?? undefined,
@@ -540,22 +544,6 @@ export class CorrelationSelection {
   });
   readonly lagOn = computed(() => this.lagShift() !== null);
   readonly lagOptions = computed(() => this.lagList().map((k) => ({ k, label: lagLabel(k) })));
-}
-
-function periodChoice(
-  requested: string | undefined,
-  periods: readonly string[],
-  option: IndicatorOption | undefined,
-  failed: boolean,
-): Choice<string> {
-  // Without observations nothing can be checked: keep the request so the link survives a failed load.
-  return failed
-    ? { value: requested ?? null, rejected: null }
-    : resolveChoice(
-        requested,
-        periods,
-        defaultPeriod(periods, option?.indicator, periods[0]) ?? null,
-      );
 }
 
 /** The requested start of a % change if it is a period before the end; else the earliest such period. */

@@ -105,3 +105,4 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0098](0098-crime-and-justice-are-coloured-better-or-worse.md) | Crime and justice are coloured better or worse, still not ranked | Accepted |
 | [0099](0099-the-page-moves-only-when-another-page-opens.md) | The page moves only when another page opens | Proposed |
 | [0100](0100-one-knowledge-file-joins-the-indicators.md) | One knowledge file joins the indicators: concepts, relations, themes | Proposed |
+| [0101](0101-links-compare-figures-of-the-same-years.md) | Links compare figures of the closest years, at most 10 apart; at most 20 links per dataset | Accepted |

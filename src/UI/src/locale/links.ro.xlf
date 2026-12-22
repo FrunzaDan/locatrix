@@ -429,6 +429,15 @@
         <target>Schimbări în <ph id="0" equiv="span"/>: ρ = <ph id="1" equiv="rho"/>, n = <ph id="2" equiv="n"/></target>
       </segment>
     </unit>
+    <unit id="links.panel.yearsRule">
+      <notes>
+        <note category="description">Under the caveat of the links list and in its download, which years are compared</note>
+      </notes>
+      <segment>
+        <source>Each pair is compared at the closest years for which both figures exist, and the newest of those. Figures about elections are always those of the latest election.</source>
+        <target>Fiecare pereche este comparată în anii cei mai apropiați în care există ambele cifre, iar dintre aceștia, în cei mai recenți. Cifrele despre alegeri sunt mereu cele de la ultimele alegeri.</target>
+      </segment>
+    </unit>
     <unit id="links.panel.csv.change">
       <notes>
         <note category="description">CSV note, how the change test is computed and read (ADR-0088)</note>

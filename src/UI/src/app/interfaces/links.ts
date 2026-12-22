@@ -52,6 +52,15 @@ export interface IndicatorLink {
   readonly within?: LinkWithin;
   /** The link tested on changes over the same span (ADR-0088); absent when no span qualified. */
   readonly change?: LinkChange;
+  /** The middle fifth of each side's values over the places counted (ADR-0101); absent in an older file. */
+  readonly middleX?: LinkMiddle;
+  readonly middleY?: LinkMiddle;
+}
+
+/** The 40th and 60th percentile of a side's values: a place between them is near the middle. */
+export interface LinkMiddle {
+  readonly low: number;
+  readonly high: number;
 }
 
 /** Each side's change from an earlier period to the link's period, correlated over the places with all four values. */
@@ -68,6 +77,8 @@ export interface LinkControlResult {
   readonly controlId: string;
   readonly n: number;
   readonly partialRho: number;
+  /** The control's period for this link, the closest to the link's years; absent when it is the level's own. */
+  readonly period?: string;
 }
 
 export interface LinkWithin {

@@ -414,11 +414,15 @@ export class GapsPanelComponent {
       (l) => this.catalog.levelPlural(l),
     ),
   );
-  /** The gallery's theme filter: the link's, kept only while some example has the theme (an unknown one is ignored). */
+  /**
+   * The gallery's theme filter: the link's, kept only while some example has the theme (an unknown one is ignored).
+   * Until the examples are read nothing is known of it, so the link keeps it.
+   */
   private readonly themeInput = linkedSignal<string | null>(() => this.gtheme() ?? null);
   protected readonly theme = computed(() => {
     const id = this.themeInput();
-    return id && this.cards().some((c) => cardTheme(c) === id) ? id : null;
+    const known = !this.content.gapsTemplates() || this.cards().some((c) => cardTheme(c) === id);
+    return id && known ? id : null;
   });
   protected setTheme(id: string | null): void {
     this.themeInput.set(id);

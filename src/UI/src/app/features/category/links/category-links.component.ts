@@ -5,6 +5,7 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeoLevel } from '../../../interfaces/geography';
 import { LinkSide } from '../../../interfaces/links';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { bothFrom, sameYear, yearsDiffer } from '../../../shared/knowledge/pattern-years';
 import { AppLink, categoryLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { CategoryLink, correlationLink } from '../category-links';
@@ -15,6 +16,7 @@ interface LinkRow {
   readonly own: string;
   readonly other: string;
   readonly sentence: string;
+  readonly years: string;
   readonly open: AppLink;
   readonly otherCategory: string;
 }
@@ -55,6 +57,9 @@ export class CategoryLinksComponent {
         own,
         other,
         sentence,
+        years: sameYear(l.own.period, l.other.period)
+          ? bothFrom(l.own.period)
+          : yearsDiffer(l.own.period, l.other.period),
         open: correlationLink(l),
         otherCategory: l.otherCategory,
       };

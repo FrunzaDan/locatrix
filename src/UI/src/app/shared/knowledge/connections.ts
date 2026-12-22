@@ -1,6 +1,6 @@
 import { IndicatorDefinition, IndicatorRef, parseIndicatorKey } from '../../interfaces/catalog';
 import { KnowledgeArtifact, KnowledgeConcept } from '../../interfaces/knowledge';
-import { IndicatorLink, LinksArtifact } from '../../interfaces/links';
+import { IndicatorLink, LinkMiddle, LinksArtifact } from '../../interfaces/links';
 import { PlaceArtifact, PlaceLatest } from '../../interfaces/place';
 import { isForbiddenPair } from '../indicators/indicator-traits';
 
@@ -52,6 +52,8 @@ export interface Connection {
   readonly periods: { readonly own: string; readonly other: string } | null;
   /** The pattern as `links.json` holds it; null for the other kinds. */
   readonly link: IndicatorLink | null;
+  /** The middle of the places on each side of the pattern; null for the other kinds and in an older file. */
+  readonly middle: { readonly own: LinkMiddle; readonly other: LinkMiddle } | null;
 }
 
 export interface ConnectionGroup {
@@ -134,10 +136,10 @@ function patternsOf(
       continue;
     }
     for (const link of level.links) {
-      for (const [own, other] of [
-        [link.x, link.y],
-        [link.y, link.x],
-      ]) {
+      for (const [own, other, ownMiddle, otherMiddle] of [
+        [link.x, link.y, link.middleX, link.middleY],
+        [link.y, link.x, link.middleY, link.middleX],
+      ] as const) {
         const ref = { datasetId: other.datasetId, indicatorId: other.indicatorId };
         push(patterns, `${own.datasetId}/${own.indicatorId}`, {
           key: `${ref.datasetId}/${ref.indicatorId}`,
@@ -145,6 +147,7 @@ function patternsOf(
           level: level.level,
           periods: { own: own.period, other: other.period },
           link,
+          middle: ownMiddle && otherMiddle ? { own: ownMiddle, other: otherMiddle } : null,
         });
       }
     }
@@ -211,7 +214,7 @@ export function connectionsOf(
 
 function connection(key: string, level: string | null): Connection | null {
   const ref = parseIndicatorKey(key);
-  return ref ? { key, ref, level, periods: null, link: null } : null;
+  return ref ? { key, ref, level, periods: null, link: null, middle: null } : null;
 }
 
 /** The place's latest published value of an indicator, from its file; undefined when it has none. */
@@ -226,55 +229,46 @@ export function latestOf(
   );
 }
 
-/** How far from the middle (50 %) a place must sit on both sides before it is said to follow a pattern or not. */
-export const MIDDLE_BAND = 10;
+/** The place's published value of an indicator in one period, from its file; undefined when it has none. */
+export function valueIn(
+  file: Pick<PlaceArtifact, 'datasets'> | null | undefined,
+  ref: IndicatorRef,
+  period: string,
+): { readonly value: number; readonly flag: string | null } | undefined {
+  const dataset = file?.datasets.find((d) => d.id === ref.datasetId);
+  const indicator = dataset?.indicators.find((i) => i.id === ref.indicatorId);
+  const at = dataset?.periods.indexOf(period) ?? -1;
+  const value = indicator?.values[at] ?? null;
+  return value === null ? undefined : { value, flag: indicator?.flags?.[at] ?? null };
+}
 
 /**
  * Whether a place sits where a pattern would put it: `follows` (both high, both low, or one of each where the pattern
- * runs the other way), `differs`, or `middle` when either value is within {@link MIDDLE_BAND} points of the middle.
- * Null unless both latest values are of the pattern's own periods and ranked: the pattern says nothing of other years.
+ * runs the other way), `differs`, or `middle` when either value is in the middle fifth of the places the pattern was
+ * found in (`links.json` has its bounds). `own` and `other` are the place's values in the pattern's own periods: null
+ * without either, as the pattern says nothing of other years (ADR-0101).
  */
 export type PatternFit = 'follows' | 'differs' | 'middle';
 
 export function patternFit(
-  connection: Connection,
-  own: { readonly latest: PlaceLatest | undefined; readonly indicator: IndicatorDefinition },
-  other: { readonly latest: PlaceLatest | undefined; readonly indicator: IndicatorDefinition },
+  { link, middle }: Pick<Connection, 'link' | 'middle'>,
+  own: number | undefined,
+  other: number | undefined,
 ): PatternFit | null {
-  const { link, periods } = connection;
-  if (
-    !link ||
-    !periods ||
-    own.latest?.period !== periods.own ||
-    other.latest?.period !== periods.other
-  ) {
+  if (!link || !middle || own === undefined || other === undefined) {
     return null;
   }
-  const a = shareBelow(own.latest, own.indicator);
-  const b = shareBelow(other.latest, other.indicator);
-  if (a === null || b === null) {
-    return null;
-  }
-  if (Math.abs(a - 50) < MIDDLE_BAND || Math.abs(b - 50) < MIDDLE_BAND) {
+  const a = side(own, middle.own);
+  const b = side(other, middle.other);
+  if (a === 0 || b === 0) {
     return 'middle';
   }
-  return (a > 50 === b > 50) === link.spearmanRho > 0 ? 'follows' : 'differs';
+  return (a === b) === link.spearmanRho > 0 ? 'follows' : 'differs';
 }
 
-/**
- * The share of the other places with a lower value, 0–100, tied places counted half: the published percentile is the
- * share worse, which is the share higher where lower is better (ADR-0015).
- */
-export function shareBelow(
-  latest: PlaceLatest,
-  indicator: Pick<IndicatorDefinition, 'direction'>,
-): number | null {
-  const { percentile, of, tied } = latest;
-  if (percentile === undefined || percentile === null || of < 2) {
-    return null;
-  }
-  const worse = percentile + ((tied ?? 0) * 50) / (of - 1);
-  return indicator.direction === 'lower-is-better' ? 100 - worse : worse;
+/** 1 above the middle, −1 below it, 0 in it. */
+function side(value: number, middle: LinkMiddle): -1 | 0 | 1 {
+  return value > middle.high ? 1 : value < middle.low ? -1 : 0;
 }
 
 function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {

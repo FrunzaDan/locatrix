@@ -21,6 +21,8 @@
   h2,
   h3 {
     margin: 0;
+    // Air above it where a link scrolls here.
+    scroll-margin-top: 16px;
   }
   h3 {
     display: flex;

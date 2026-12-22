@@ -21,6 +21,24 @@
         <target>Detalii despre <ph id="0" equiv="value"/>: <ph id="1" equiv="indicator"/>, <ph id="2" equiv="period"/></target>
       </segment>
     </unit>
+    <unit id="valueDetails.button.connected">
+      <notes>
+        <note category="description">Button under a value on a place&apos;s page that opens the figures connected to it</note>
+      </notes>
+      <segment>
+        <source>What is it connected to?</source>
+        <target>Cu ce se leagă?</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.connected.jump">
+      <notes>
+        <note category="description">Button near the top of a value&apos;s details that goes down to the figures connected to it; COUNT how many</note>
+      </notes>
+      <segment>
+        <source>Connected data: <ph id="0" equiv="count" disp="shown"/></source>
+        <target>Legături cu alte date: <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
     <unit id="valueDetails.value.heading">
       <notes>
         <note category="description">Heading of the first part of a value&apos;s details: the value itself</note>

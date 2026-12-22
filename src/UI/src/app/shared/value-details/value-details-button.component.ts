@@ -11,19 +11,33 @@ import { formatPeriod, formatValue } from '../../core/i18n/format';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { categoryLabel } from '../indicators/indicator-traits';
 import { IconComponent } from '../ui/icon/icon.component';
-import { valueDetailsData } from './value-details';
+import { ValueDetailsData, valueDetailsData } from './value-details';
 
 /**
  * "Details" beside a value (ADR-0084): opens the value's details in a dialog (the value with its rank, flags and who
  * made it; what it measures; which ones, for a count; its sources and table). Shows nothing without a published value,
  * a period and a place, so it can sit beside any value. Give it the published value, never a value view's.
+ *
+ * With `openAt="connected"` it is a line of text, "What is it connected to?", that opens the same dialog at the
+ * figure's connected data (ADR-0100). The caller shows it only where there is some.
  */
 @Component({
   selector: 'lx-value-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IconComponent],
   template: `
-    @if (data()) {
+    @if (data() && openAt() === 'connected') {
+      <button
+        type="button"
+        class="text-button"
+        aria-haspopup="dialog"
+        [attr.aria-label]="connectedLabel()"
+        (click)="open()"
+        data-testid="value-details-connected"
+      >
+        <lx-icon name="hub" [size]="16" />{{ connectedText }}
+      </button>
+    } @else if (data()) {
       <button
         type="button"
         class="details-button"
@@ -50,6 +64,8 @@ export class ValueDetailsButtonComponent {
   readonly flag = input<string | null | undefined>(null);
   /** The place's name, for the accessible name ("Details of 3: Museums, Cluj, 2025"). */
   readonly placeName = input('');
+  /** The part of the dialog to open at. */
+  readonly openAt = input<ValueDetailsData['openAt']>();
 
   private readonly catalog = inject(CatalogStore);
   private readonly injector = inject(Injector);
@@ -82,6 +98,10 @@ export class ValueDetailsButtonComponent {
       : $localize`:Accessible name of the button beside a value that opens its details; VALUE with its unit, INDICATOR e.g. Museums, PERIOD e.g. 2025@@valueDetails.button.label:Details of ${value}:value:: ${name}:indicator:, ${period}:period:`;
   });
 
+  protected readonly connectedText = $localize`:Button under a value on a place's page that opens the figures connected to it@@valueDetails.button.connected:What is it connected to?`;
+  /** The visible words first, then whose value it is. */
+  protected readonly connectedLabel = computed(() => `${this.connectedText} ${this.label()}`);
+
   protected async open(): Promise<void> {
     const data = this.data();
     if (!data) {
@@ -90,7 +110,7 @@ export class ValueDetailsButtonComponent {
     const { ValueDetailsDialogComponent } = await import('./value-details-dialog.component');
     this.injector.get(Dialog).open(ValueDetailsDialogComponent, {
       injector: this.injector,
-      data,
+      data: { ...data, openAt: this.openAt() },
       ariaLabelledBy: 'lx-value-details-title',
       ariaModal: true,
       restoreFocus: true,

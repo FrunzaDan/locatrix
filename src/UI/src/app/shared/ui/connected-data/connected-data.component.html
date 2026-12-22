@@ -8,14 +8,14 @@
   >
     <div class="head">
       @if (look() === 'card') {
-        <h2 [id]="headingId">
+        <h2 #heading tabindex="-1" [id]="headingId">
           <lx-icon class="lx-head-icon" name="hub" /><ng-container
             i18n="Heading of the data connected to a figure@@connectedData.panel.heading"
             >Connected data</ng-container
           >
         </h2>
       } @else {
-        <h3 [id]="headingId">
+        <h3 #heading tabindex="-1" [id]="headingId">
           <lx-icon name="hub" [size]="18" /><ng-container
             i18n="Heading of the data connected to a figure@@connectedData.panel.heading"
             >Connected data</ng-container
@@ -102,7 +102,10 @@
                       <span class="says">{{ r.pattern }}</span>
                     }
                     @if (r.years) {
-                      <span class="says">{{ r.years }}</span>
+                      <span class="says years">{{ r.years }}</span>
+                    }
+                    @if (r.ownThen) {
+                      <span class="says then">{{ r.ownThen }}</span>
                     }
                     @if (r.fit) {
                       <span class="says fit">{{ r.fit }}</span>
@@ -159,8 +162,8 @@
                 i18n="
                   After the caveat on patterns, how a place is said to fit one or
                   not@@connectedData.panel.fitRule"
-                >A place fits a pattern when both of its values are on the side of the middle where
-                the pattern would put them.</ng-container
+                >A place fits a pattern when both of its values, in the years compared, are on the
+                side of the middle where the pattern would put them.</ng-container
               >
             }
           </p>

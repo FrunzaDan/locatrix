@@ -34,11 +34,9 @@ import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import { LinksUrlState, parseLinks } from '../links-url-state';
 import {
-  ChangeVerdict,
   changeLink,
   changeSpan,
   changeVerdict,
-  ControlVerdict,
   controlVerdict,
   correlationLink,
   filterLinks,
@@ -49,9 +47,12 @@ import {
   sortLinks,
   linksCaveat,
   linksMethodNotes,
+  linksYears,
 } from './links';
+import { changeVerdictLabel, controlName, verdictLabel } from './links-texts';
 import { lowerFirst } from '../../../core/i18n/text';
 import { valueOf } from '../../../core/stores/resource-value';
+import { sameYear, yearsDiffer } from '../../../shared/knowledge/pattern-years';
 import { CorrelationStatComponent } from '../correlation/correlation-stat.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
@@ -94,6 +95,7 @@ interface RowView {
   readonly rValue: number;
   readonly controls: readonly ControlView[];
   readonly within: string | null;
+  readonly years: string | null;
   readonly change: ChangeView | null;
   readonly to2d: AppLink;
   readonly datasetIds: readonly string[];
@@ -142,6 +144,7 @@ export class LinksPanelComponent {
   protected readonly sorts = LINKS_SORTS;
   protected readonly links = rxResource({ stream: () => this.dataSource.links() });
   protected readonly caveat = linksCaveat;
+  protected readonly yearsRule = linksYears;
   /** The file is there but did not load; one the build did not publish has its own words. */
   protected readonly failed = computed(
     () => !this.links.isLoading() && didNotLoad(this.links.error()),
@@ -402,42 +405,6 @@ export class LinksPanelComponent {
     };
   }
 
-  private controlName(id: string): string {
-    switch (id) {
-      case 'size':
-        return $localize`:Name of the size control of a link@@links.panel.controlSize:Size (population density)`;
-      case 'wealth':
-        return $localize`:Name of the wealth control of a link@@links.panel.controlWealth:Wealth`;
-      case 'age':
-        return $localize`:Name of the age control of a link (the ageing index)@@links.panel.controlAge:Age structure (ageing index)`;
-    }
-    return id;
-  }
-
-  protected verdictLabel(verdict: ControlVerdict): string {
-    switch (verdict) {
-      case 'holds':
-        return $localize`:Chip, the link keeps its strength under a control@@links.panel.holds:holds`;
-      case 'weakens':
-        return $localize`:Chip, the link is weaker under a control@@links.panel.weakens:weakens`;
-      case 'vanishes':
-        return $localize`:Chip, the link disappears under a control@@links.panel.vanishes:vanishes`;
-      default:
-        return $localize`:Chip, the link reverses sign under a control@@links.panel.flips:flips`;
-    }
-  }
-
-  protected changeVerdictLabel(verdict: ChangeVerdict): string {
-    switch (verdict) {
-      case 'together':
-        return $localize`:Chip, the two indicators also changed together over the years (same sign, at least 0.2)@@links.panel.changeTogether:moves together`;
-      case 'opposite':
-        return $localize`:Chip, the changes of the two indicators go the other way than the link@@links.panel.changeOpposite:change in opposite ways`;
-      default:
-        return $localize`:Chip, the link does not show in the changes of the two indicators@@links.panel.changeNone:do not change together`;
-    }
-  }
-
   /** The change test's chips and link (ADR-0088); null when the build found no span to test. */
   private changeView(k: IndicatorLink, level: LinkLevel): ChangeView | null {
     const change = k.change;
@@ -449,20 +416,24 @@ export class LinksPanelComponent {
     const n = formatNumber(change.n);
     return {
       text: $localize`:Chip, the link tested on % changes; SPAN is like 2015→2025 (or 2015→2025 / 2014→2024 when the sides differ), RHO a coefficient, N a count of places@@links.panel.change:Changes ${from}:span:: ρ = ${rho}:rho:, n = ${n}:n:`,
-      verdict: this.changeVerdictLabel(changeVerdict(k.spearmanRho, change.spearmanRho)),
+      verdict: changeVerdictLabel(changeVerdict(k.spearmanRho, change.spearmanRho)),
       toChanges: changeLink(k, change, level.level),
     };
   }
 
   private row(k: IndicatorLink, level: LinkLevel): RowView {
     const controls = k.controls.map((c): ControlView => {
-      const name = this.controlName(c.controlId);
+      const name = controlName(c.controlId);
       const control = level.controls.find((l) => l.id === c.controlId);
       return {
         id: c.controlId,
-        text: `${name}: ${this.verdictLabel(controlVerdict(k.spearmanRho, c.partialRho))}`,
+        text: `${name}: ${verdictLabel(controlVerdict(k.spearmanRho, c.partialRho))}`,
         partial: formatNumber(c.partialRho, 2),
-        to3d: correlationLink(k, level.level, control?.indicator),
+        to3d: correlationLink(
+          k,
+          level.level,
+          control && { ...control.indicator, period: c.period ?? control.indicator.period },
+        ),
         openLabel: $localize`:Link that opens a found link in the 3D correlation tab; CONTROL is the control's name@@links.panel.open3d:Open in 3D with ${name}:control:`,
       };
     });
@@ -484,6 +455,7 @@ export class LinksPanelComponent {
         within && within.groups > 0
           ? $localize`:Chip, in how many parent places the link has the same sign, e.g. 18 of 21 counties@@links.panel.within:Same sign in ${within.sameSign}:same: of ${within.groups}:groups: ${parentPlural}:places:`
           : null,
+      years: sameYear(k.x.period, k.y.period) ? null : yearsDiffer(k.x.period, k.y.period),
       change: this.changeView(k, level),
       to2d: correlationLink(k, level.level),
       datasetIds: [k.x.datasetId, k.y.datasetId],
@@ -516,7 +488,7 @@ export class LinksPanelComponent {
       'n',
       'pearson_r',
       'spearman_rho',
-      ...controlIds.flatMap((id) => [`partial_rho_${id}`, `verdict_${id}`]),
+      ...controlIds.flatMap((id) => [`partial_rho_${id}`, `verdict_${id}`, `period_${id}`]),
       'within_parent_level',
       'within_groups',
       'within_same_sign',
@@ -537,8 +509,12 @@ export class LinksPanelComponent {
       ...controlIds.flatMap((id) => {
         const c = k.controls.find((r) => r.controlId === id);
         return c
-          ? [c.partialRho.toFixed(4), controlVerdict(k.spearmanRho, c.partialRho)]
-          : ['', ''];
+          ? [
+              c.partialRho.toFixed(4),
+              controlVerdict(k.spearmanRho, c.partialRho),
+              c.period ?? level.controls.find((l) => l.id === id)?.indicator.period ?? '',
+            ]
+          : ['', '', ''];
       }),
       k.within?.parentLevel ?? '',
       k.within?.groups ?? '',
@@ -585,7 +561,7 @@ export class LinksPanelComponent {
       ...linksMethodNotes(this.appName),
       ...controlIds.map((id) => {
         const c = level.controls.find((l) => l.id === id)!;
-        const name = this.controlName(id);
+        const name = controlName(id);
         return $localize`:CSV note naming a control's indicator; NAME is Size or Wealth@@links.panel.csv.control:Control ${name}:name:: ${c.indicator.datasetId}:dataset:/${c.indicator.indicatorId}:indicator: (${c.indicator.period}:period:)`;
       }),
       ...traits,

@@ -7,6 +7,7 @@
     </ng-container>
   </h3>
   <p class="lx-muted caveat">{{ caveat() }}</p>
+  <p class="lx-muted caveat">{{ yearsRule() }}</p>
   @if (failed()) {
     <lx-view-state
       kind="error"
@@ -176,6 +177,9 @@
                 <li class="verdict">{{ row.change.verdict }}</li>
               }
             </ul>
+            @if (row.years) {
+              <p class="trait lx-muted years"><lx-icon name="info" [size]="16" />{{ row.years }}</p>
+            }
             @for (side of [row.x, row.y]; track $index) {
               @for (note of side.notes; track note) {
                 <p class="trait lx-muted">

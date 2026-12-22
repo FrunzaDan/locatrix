@@ -168,6 +168,14 @@
         "change": {
           "description": "Whether the two indicators also changed together over the same span (ADR-0088); null when no span qualified.",
           "$ref": "#/$defs/LinkChange"
+        },
+        "middleX": {
+          "description": "The values of X that bound the middle fifth of the N places, at the link's period, so a place's own value of that period can be placed (ADR-0101).",
+          "$ref": "#/$defs/LinkMiddle"
+        },
+        "middleY": {
+          "description": "The same for Y.",
+          "$ref": "#/$defs/LinkMiddle"
         }
       },
       "required": [
@@ -293,6 +301,10 @@
         "partialRho": {
           "description": "Spearman's ρ of X and Y with the control's ranks partialled out.",
           "type": "number"
+        },
+        "period": {
+          "description": "The control's period used, the closest to the link's (ADR-0101); null when it is the level's own.",
+          "type": "string"
         }
       },
       "required": [
@@ -352,6 +364,25 @@
         "pairsStrong",
         "controls",
         "links"
+      ],
+      "additionalProperties": false
+    },
+    "LinkMiddle": {
+      "description": "The middle fifth of a side's values: a place below Low is on the low side, above High on the high side, else near the middle.",
+      "type": "object",
+      "properties": {
+        "low": {
+          "description": "The 40th percentile.",
+          "type": "number"
+        },
+        "high": {
+          "description": "The 60th percentile.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "low",
+        "high"
       ],
       "additionalProperties": false
     },

@@ -62,7 +62,7 @@ public class LinksStepTests
         Assert.DoesNotContain(level.Links, l => l.X.IndicatorId is "total" or "projected" || l.Y.IndicatorId is "total" or "projected");
         Assert.True(level.Links.Zip(level.Links.Skip(1)).All(p => Math.Abs(p.First.SpearmanRho) >= Math.Abs(p.Second.SpearmanRho)));
 
-        // Only the newest yearly part was read: the 2023 part is not even valid JSON.
+        // A yearly part the coverage has no values for is not read (it is not even valid JSON).
         Assert.DoesNotContain(result.Issues, i => i.Context == "split");
         var unreadable = Assert.Single(result.Issues, i => i.Code == LinksStep.UnreadableCode);
         Assert.Equal(("broken", IssueSeverity.Warning), (unreadable.Context, unreadable.Severity));
@@ -126,7 +126,7 @@ public class LinksStepTests
         Assert.Equal(new LinkChange("2017", "2017", LinkChanges.Percent, Uats - 1, Math.Round(expected, 4, MidpointRounding.AwayFromZero)), link.Change);
         Assert.True(link.Change!.SpearmanRho > 0.5);
 
-        // Only the parts of the years read: the 2022 part is not valid JSON and was not touched.
+        // The 2022 part has no values and is not valid JSON: it was not touched.
         Assert.DoesNotContain(result.Issues, i => i.Code == LinksStep.UnreadableCode);
         var line = Assert.Single(result.Issues, i => i.Code == LinksStep.ChangeCode);
         Assert.Equal(("XF/lau", IssueSeverity.Info), (line.Context, line.Severity));
@@ -305,6 +305,41 @@ public class LinksStepTests
             links.Select(l => $"{l.X.Period} {l.Y.IndicatorId} {l.Y.Period}").Order(StringComparer.Ordinal));
     }
 
+    /// <summary>
+    /// ADR-0101: a pair meets at the closest years its sides have, the newest of those; an election keeps its own year and
+    /// the other side comes to it; the control is taken at the year closest to the pair's; the report counts the years apart.
+    /// </summary>
+    [Fact]
+    public void A_pair_is_tested_at_the_closest_years_its_sides_have()
+    {
+        var store = new MemoryStore();
+        var rules = new LinkPairRules { Recent = [new([new("vote", "*")], 1, EveryPeriod: true)], MaxYearsApart = 10 };
+        ICountryPack[] packs = [new Pack(rules)];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        var all = Enumerable.Range(0, Uats).ToList();
+        IEnumerable<(string, int, string, double)> Rows(string id, int seed, params string[] periods) =>
+            periods.SelectMany((period, k) => all.Select(p => (id, p, period, p + Noise(seed + k, p) * 20)));
+        DatasetInfo[] datasets =
+        [
+            Publish(store, "census", [Indicator("graduates")], Rows("graduates", 1, "2011", "2021")),
+            Publish(store, "jobs", [Indicator("rate")], Rows("rate", 11, "2011", "2020", "2021", "2025", "2026-Q1", "2026-Q2")),
+            Publish(store, "vote", [Indicator("party")], Rows("party", 21, "2024")),
+            Publish(store, "density", [Indicator("density")], Rows("density", 31, "2021", "2023", "2026")),
+        ];
+
+        var result = step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, datasets, BuildTime, TestContext.Current.CancellationToken);
+
+        var links = JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links;
+        // The last quarter stands for its year; 2024 has no jobs figure, and 2025 is closer than 2021.
+        Assert.Equal(
+            ["census 2021 density 2021", "census 2021 jobs 2021", "census 2021 vote 2024", "density 2023 vote 2024", "density 2026 jobs 2026-Q2", "jobs 2025 vote 2024"],
+            links.Select(l => string.Join(' ', new[] { l.X, l.Y }.OrderBy(s => s.DatasetId, StringComparer.Ordinal).Select(s => $"{s.DatasetId} {s.Period}"))).Order(StringComparer.Ordinal));
+        string? Control(string a, string b) => links.Single(l => new[] { l.X.DatasetId, l.Y.DatasetId }.Order(StringComparer.Ordinal).SequenceEqual([a, b])).Controls.Single(c => c.ControlId == "size").Period;
+        Assert.Equal(("2021", "2026"), (Control("census", "jobs"), Control("jobs", "vote") ?? "2026"));
+        Assert.Contains("same year 3, 1–2: 2, 3–5: 1, over 5: 0",
+            Assert.Single(result.Issues, i => i.Code == LinksStep.LevelCode && i.Context == "XF/lau").Message, StringComparison.Ordinal);
+    }
+
     /// <summary>A pairing's bound on its partners (small census groups against the vote) leaves the group's other pairs alone.</summary>
     [Fact]
     public void A_group_too_small_for_a_pairing_is_still_tested_elsewhere()
@@ -387,7 +422,7 @@ public class LinksStepTests
         return IndicatorPairsTests.Dataset(id, indicators) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
     }
 
-    /// <summary>A dataset in yearly parts whose 2023 part is broken: the step must read only the 2024 part.</summary>
+    /// <summary>A dataset in yearly parts whose 2023 part is broken and holds no value of the indicator: the step must read only the 2024 part.</summary>
     private static DatasetInfo PublishSplit(MemoryStore store, string id, IndicatorDefinition indicator, IEnumerable<(int Place, string Period, double Value)> rows)
     {
         var path = $"datasets/{id}/observations.json";
@@ -403,14 +438,14 @@ public class LinksStepTests
                 new { year = "2023", path = $"datasets/{id}/years/2023.json", observationCount = 40, hash = "00000000" },
                 new { year = "2024", path = $"datasets/{id}/years/2024.json", observationCount = 40, hash = "00000000" },
             },
-            ["coverage"] = new Dictionary<string, object> { [indicator.Id] = new Dictionary<string, string[]> { ["lau"] = ["2023", "2024"] } },
+            ["coverage"] = new Dictionary<string, object> { [indicator.Id] = new Dictionary<string, string[]> { ["lau"] = ["2024"] } },
         });
         return IndicatorPairsTests.Dataset(id, indicator) with { GeoLevels = [GeoLevels.Lau], CountryCode = "XF", ObservationsPath = path, Category = id };
     }
 
     /// <summary>
     /// A dataset in yearly parts with a flag column, one part per year from <paramref name="first"/> to
-    /// <paramref name="last"/>; the 2022 part is broken (the change test must not read it). "unmapped" is a coverage gap.
+    /// <paramref name="last"/>; the 2022 part is broken and the coverage lists no value there (nothing may read it). "unmapped" is a coverage gap.
     /// </summary>
     private static DatasetInfo PublishYears(MemoryStore store, string id, string indicator, int first, int last, Func<int, int, (double Value, string? Flag)> value)
     {
@@ -433,7 +468,7 @@ public class LinksStepTests
             ["datasetId"] = id,
             ["version"] = "v1",
             ["parts"] = years.Select(y => new { year = y, path = $"datasets/{id}/years/{y}.json", observationCount = Uats, hash = "00000000" }),
-            ["coverage"] = new Dictionary<string, object> { [indicator] = new Dictionary<string, List<string>> { ["lau"] = years } },
+            ["coverage"] = new Dictionary<string, object> { [indicator] = new Dictionary<string, List<string>> { ["lau"] = [.. years.Where(y => y != "2022")] } },
         });
         return IndicatorPairsTests.Dataset(id, Indicator(indicator)) with
         {

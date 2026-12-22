@@ -181,6 +181,7 @@ describe('CategoryPageComponent', () => {
       '/analytics?tab=correlation&x=xx-population%2Fpopulation&xperiod=2024&y=xx-income%2Fpopulation&yperiod=2024&level=nuts3',
     );
     expect(href('lx-category-links a.chip')).toEqual(['/categories/economy']);
+    expect(text()).toMatch(/Both figures are from \d{4}\.|The years differ: \d{4} for the first/);
     expect(text()).toContain('not causes');
   });
 
