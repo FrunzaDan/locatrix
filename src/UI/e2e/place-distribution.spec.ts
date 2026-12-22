@@ -20,7 +20,7 @@ test('a county’s Overview draws one dot per place with a value, names the plac
 
   // The hint counts the places with a dot: as many circles as that count.
   const hint = (await section.locator('.lx-card-subtitle').innerText()).replace(/\s+/g, ' ');
-  const count = Number(/each of ([\d,. ]+) places/.exec(hint)?.[1]?.replace(/\D/g, ''));
+  const count = Number(/each of ([\d,. ]+) counties/.exec(hint)?.[1]?.replace(/\D/g, ''));
   expect(count).toBeGreaterThan(2);
   await expect(dots).toHaveCount(count);
 

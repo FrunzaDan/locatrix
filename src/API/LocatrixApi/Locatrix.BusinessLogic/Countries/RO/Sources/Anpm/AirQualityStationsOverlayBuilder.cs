@@ -170,7 +170,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             latest.Year!.Value.ToString(CultureInfo.InvariantCulture),
             [
                 new OverlayProperty("stationType", "Station type", OverlayPropertyKind.Text),
-                new OverlayProperty("area", "Area", OverlayPropertyKind.Text),
+                new OverlayProperty("area", "Type of area", OverlayPropertyKind.Text),
                 new OverlayProperty("pollutants", "Measures", OverlayPropertyKind.Text),
                 new OverlayProperty("pollutantsWithoutValues", $"No {latest.Year} values for", OverlayPropertyKind.Text, Group: "without-values"),
                 new OverlayProperty("pm10Mean", "PM10 annual mean", OverlayPropertyKind.Number, "µg/m³", 1, AirQualityMeasurements.AnnualMeanBands(AirQualityMeasurements.Pm10), Group: "PM10"),

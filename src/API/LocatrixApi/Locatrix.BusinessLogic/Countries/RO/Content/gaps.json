@@ -257,7 +257,7 @@
       "measure": "gini",
       "lookFor": {
         "en": "How far the Lorenz curve bends below the diagonal (further means more unequal), and how the fifth of the municipalities with the highest values compares with the lowest fifth.",
-        "ro": "Cât coboară curba Lorenz sub diagonală (mai jos înseamnă mai inegal) și cum se compară cele mai mari 20 % dintre valori cu cele mai mici 20 %."
+        "ro": "Cât coboară curba Lorenz sub diagonală (mai jos înseamnă mai inegal) și cum se compară cele mai mari 20 la sută dintre valori cu cele mai mici 20 la sută."
       },
       "caveats": [
         {
@@ -313,7 +313,7 @@
       },
       "question": {
         "en": "Year by year, how many times larger is the mean GDP per inhabitant of the highest fifth of counties than that of the lowest fifth?",
-        "ro": "De câte ori este mai mare, an de an, PIB-ul mediu pe locuitor în cele 20 % dintre județe cu valorile cele mai mari decât în cele 20 % cu valorile cele mai mici?"
+        "ro": "De câte ori este mai mare, an de an, PIB-ul mediu pe locuitor în cele 20 la sută dintre județe cu valorile cele mai mari decât în cele 20 la sută cu valorile cele mai mici?"
       },
       "indicator": {
         "datasetId": "ro-gdp-nuts3",
@@ -390,7 +390,7 @@
       "change": "pct",
       "lookFor": {
         "en": "Whether the dots slope down or up, and whether the gap between the top and bottom fifth narrows or widens over the years.",
-        "ro": "Dacă punctele coboară spre dreapta sau urcă și dacă diferența dintre cele mai mari 20 % dintre valori și cele mai mici 20 % scade sau crește de-a lungul anilor."
+        "ro": "Dacă punctele coboară spre dreapta sau urcă și dacă diferența dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută scade sau crește de-a lungul anilor."
       },
       "caveats": [
         {
@@ -424,7 +424,7 @@
       "change": "diff",
       "lookFor": {
         "en": "The gap between the top and bottom fifth over the years, and where the regions sit on the catching-up chart.",
-        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 % dintre valori și cele mai mici 20 % și unde se află regiunile pe graficul recuperării."
+        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută și unde se află regiunile pe graficul recuperării."
       },
       "caveats": [
         {
@@ -446,7 +446,7 @@
       },
       "question": {
         "en": "Quarter by quarter, how many times larger is the mean number of outpatient doctors per 10,000 residents in the highest fifth of counties than in the lowest fifth?",
-        "ro": "De câte ori este mai mare, trimestru de trimestru, numărul mediu al medicilor din ambulatoriu la 10.000 de locuitori în cele 20 % dintre județe cu cei mai mulți medici decât în cele 20 % cu cei mai puțini?"
+        "ro": "De câte ori este mai mare, trimestru de trimestru, numărul mediu al medicilor din ambulatoriu la 10.000 de locuitori în cele 20 la sută dintre județe cu cei mai mulți medici decât în cele 20 la sută cu cei mai puțini?"
       },
       "indicator": {
         "datasetId": "ro-cnas-outpatient-doctors-per-10k",
@@ -525,7 +525,7 @@
       "change": "diff",
       "lookFor": {
         "en": "The gap between the top and bottom fifth over the years, and whether the dots slope down with size held fixed.",
-        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 % dintre valori și cele mai mici 20 % și dacă punctele coboară spre dreapta când mărimea este ținută egală."
+        "ro": "Diferența de-a lungul anilor dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută și dacă punctele coboară spre dreapta când mărimea este ținută egală."
       },
       "caveats": [
         {
@@ -559,7 +559,7 @@
       "change": "diff",
       "lookFor": {
         "en": "Whether the dots slope down or up, and how wide the gap between the top and bottom fifth is year by year.",
-        "ro": "Dacă punctele coboară spre dreapta sau urcă și cât de mare este, an de an, diferența dintre cele mai mari 20 % dintre valori și cele mai mici 20 %."
+        "ro": "Dacă punctele coboară spre dreapta sau urcă și cât de mare este, an de an, diferența dintre cele mai mari 20 la sută dintre valori și cele mai mici 20 la sută."
       },
       "caveats": [
         {

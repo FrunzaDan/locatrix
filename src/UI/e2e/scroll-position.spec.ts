@@ -110,15 +110,25 @@ test('Back returns to the reader’s place in a list, Forward to theirs on the p
   await page.goto('datasets');
   const card = page.locator('main a[href*="/datasets/"]').nth(20);
   await scrollTo(page, card);
-  const left = await scrollY(page);
+  // Where the reader is at the click itself: Playwright may scroll a little between "in view" and the click.
+  await page.evaluate(() =>
+    addEventListener(
+      'pointerdown',
+      () => (document.documentElement.dataset['leftAt'] = `${window.scrollY}`),
+      { capture: true, once: true },
+    ),
+  );
   await card.click();
+  const left = Number(await page.locator('html').getAttribute('data-left-at'));
+  expect(left).toBeGreaterThan(100);
   await expect(page).toHaveURL(/\/datasets\/[a-z]/);
   await expect.poll(() => scrollY(page)).toBe(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/datasets$/);
   await expect.poll(async () => Math.abs((await scrollY(page)) - left)).toBeLessThan(3);
   // Held there: nothing moves the page afterwards.
-  await stays(page, card);
+  await page.waitForTimeout(400);
+  expect(Math.abs((await scrollY(page)) - left)).toBeLessThan(3);
   await page.goForward();
   await expect(page).toHaveURL(/\/datasets\/[a-z]/);
   await expect.poll(() => scrollY(page)).toBe(0);

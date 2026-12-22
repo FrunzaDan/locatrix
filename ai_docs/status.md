@@ -20,6 +20,14 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-22, language sweep ([language](language.md)): Romanian rewritten in plain words across the interface, specs, content and
+`Core/Localisation` (about 7,000 texts), English where unclear; no ADR numbers or "build report" in dataset texts; counts say
+"UAT-uri". Facts corrected in the examples: where INS counts employees, turnout above 100 %, who a minimum income beneficiary is,
+APIA against INS's land fund. Every number compared with the data before: only the transit averages moved (Ploiești's feed is
+valid from the build day) and one link's r with them. .NET 2981, web 2899, lint, format, schema, i18n strict. e2e: full, final build: 279 + 27 passed,
+2 skipped, 2 failed on the tests themselves (a quoted "places"; `left` read before Playwright's own scroll at a click), fixed and
+repeated: 8 of 8 and 7 of 7.
+
 2026-12-22, after it: "top / bottom tenth" reads "top / bottom 10 %" everywhere, with tooltips on the Overview tiles; the counts leave
 out values a quarter of the places share (`endOf`), as Stands out does (Sibiu 166 → 59 at the bottom). Two Groups titles no
 longer call own revenue money raised alone. .NET 2981, web 2899, e2e of the pages touched: 29 passed.

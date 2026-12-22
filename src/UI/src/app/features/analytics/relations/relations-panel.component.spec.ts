@@ -185,7 +185,7 @@ describe('RelationsPanelComponent', () => {
       const checks = row.nextElementSibling!.textContent!.replace(/\s+/g, ' ');
       for (const chip of chips) {
         const word = /: ([a-z ]+?) \(/.exec(chip)![1];
-        expect(checks, `${row.textContent} | ${chip}`).toContain(`: ${word}`);
+        expect(checks, `${row.textContent} | ${chip}`).toContain(`the pattern ${word}.`);
       }
     }
   });
@@ -215,7 +215,7 @@ describe('RelationsPanelComponent', () => {
     expect(last().state.xs).not.toContain('xx-turnout/turnout');
     expect(last().state.xs.length).toBe(6);
     expect(last().notices.some((n) => n.includes('never compared'))).toBe(true);
-    expect(last().notices.some((n) => n.includes('At most 6'))).toBe(true);
+    expect(last().notices.some((n) => n.includes('at most 6'))).toBe(true);
   });
 
   it('Explain…: an indicator that repeats another is a notice', async () => {

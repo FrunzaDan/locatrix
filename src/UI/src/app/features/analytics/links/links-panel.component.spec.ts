@@ -133,8 +133,8 @@ describe('LinksPanelComponent', () => {
   it('labels a control that removes or reverses the link', async () => {
     const { el } = await setup({ llevel: 'nuts3', lsort: 'n' });
     const text = el.textContent ?? '';
-    expect(text).toContain('Size: vanishes');
-    expect(text).toContain('Size: flips');
+    expect(text).toContain('Size (population density): vanishes');
+    expect(text).toContain('Size (population density): flips');
   });
 
   it('flags a sensitive indicator with its note', async () => {
@@ -163,7 +163,7 @@ describe('LinksPanelComponent', () => {
     expect(links.map((a) => a.textContent?.trim())).toEqual([
       'Open in Correlation (2D)',
       'Open the changes',
-      'Open in 3D with Size',
+      'Open in 3D with Size (population density)',
       'Open in 3D with Wealth',
     ]);
     const two = new URL(links[0].href, 'http://x');

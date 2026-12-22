@@ -49,7 +49,7 @@ describe('PlaceStandoutsComponent', () => {
     expect(section?.querySelector('h2')?.textContent).toContain(
       'Where it differs most from what is expected',
     );
-    expect(section?.textContent).toContain('|z| of 3 or more residual standard deviations');
+    expect(section?.textContent).toContain('|z| of 3 or more are shown');
     const items = Array.from(el.querySelectorAll('.standout'));
     expect(items.length).toBe(2);
     // Doctors has a direction: above the fit is better; the value is the place file's 2024 value.
@@ -99,7 +99,7 @@ describe('PlaceStandoutsComponent', () => {
     const el = await render(SOUTH);
     expect(el.querySelector('.standout')).toBeNull();
     expect(el.querySelector('[data-testid="place-standouts-none"]')?.textContent).toContain(
-      '3 or more residual standard deviations',
+      '3 or more standard deviations from what is expected',
     );
   });
 
