@@ -10,10 +10,10 @@
   light/dark/phone/ro). Its owner items were decided 2026-12-17 (roadmap). Assumed choices: roadmap rows
   "Wave F", "Wave F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).
 - Links found reworked 2026-12-21 after the owner's review of 57 links (ADR-0096): turnout never tested, vote choice
-  against age, education, income and jobs, identity only; new vote and education datasets. **No browser look, not
-  in a data bundle, nothing committed.** The Romanian of the new texts awaits the owner (O1).
-- Bad things are red when high, totals too (ADR-0097), crime and justice also (ADR-0098), 2026-12-21: local data rebuilt, **not in a data bundle, nothing
-  committed**. The Romanian of the new texts awaits the owner (O1).
+  against age, education, income and jobs, identity only; new vote and education datasets. In the data
+  release of 2026-12-22. The Romanian of the new texts awaits the owner (O1).
+- Bad things are red when high, totals too (ADR-0097), crime and justice also (ADR-0098), 2026-12-21: in the data release of
+  2026-12-22. The Romanian of the new texts awaits the owner (O1).
 - Efficiency work done 2026-12-21: faster refreshes and builds, contract 5 (ADR-0094), a new data bundle. Every value was
   compared with the version before by separate scripts. The Romanian of its new texts awaits the owner (O1). Next: the
   roadmap's "Efficiency" line; the readers of contract 4 go after one release.

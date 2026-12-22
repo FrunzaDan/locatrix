@@ -8,7 +8,7 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
   fingerprint. Last full build (every step, 2026-12-21): 306 steps, 0 failed, 0 stale, 562 s with web checks running beside
   it (445 s alone with 301 steps), peak RSS 2.0 GB; a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`, still without the vote, education, road, railway, airport, passenger and goods datasets): 268 datasets,
+- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22, equal to the local data): 268 datasets,
   2,469 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
@@ -20,7 +20,7 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
-2026-12-22, data package prepared, **not released** (the pin is unchanged): plain build of 315 steps, 0 errors, only timestamps
+2026-12-22, data release `data-2026-12-22T16-27-14Z` (owner's word), pinned in `data-bundle.json`; the downloaded copy is identical. Plain build of 315 steps, 0 errors, only timestamps
 changed; `../locatrix-data-bundles/2026-12-22T16-27-14Z` (212 MB, 10,783 files, 268 datasets), unpacked copy identical. Full e2e on
 this data: 282 + 27 passed, 2 skipped. City feeds that end 2026-12-30/31 leave the next build, so a new package is due in January.
 
@@ -57,13 +57,12 @@ longer call own revenue money raised alone. .NET 2981, web 2899, e2e of the page
 link file changed. Seen in a browser: a county, a city and a commune, phone, dark, Romanian (the three later themes in English
 only). e2e: full, final code: 279 + 27 passed, 2 skipped, 2 failed on time limits under load (a phone swipe, every Gaps example);
 both passed in the full run before and 8 of 8 and 3 of 3 alone. Knowledge step built alone: the next plain build reruns nearly every step once (about 8 minutes).
-Not in a data bundle.
 
 2026-12-22, later: eight transport datasets (roads, railways, motorways from 1970, densities, airports, passengers and goods
 by mode) and the `tempo-national` kind. .NET 2973 and format pass; every value compared with the INS and Eurostat files by a
 separate script, 0 differences; no earlier dataset's values changed. Compare charts with key events seen in a browser (en, ro).
 e2e, full desktop suite with all eight: 280 of 282 passed, 2 skipped (by design); timing specs not run. Catalog budget now
-measurement ×2 (owner). `./build.sh` passes. Not in a data bundle.
+measurement ×2 (owner). `./build.sh` passes.
 
 2026-12-22: UI bug hunt, about 100 bugs fixed (scroll rule and Back: ADR-0099; one control rule for Relations and 2D;
 same-named places carry their county on every page, `PlaceNames`). Web only: 403 files / 2860 tests, lint, format, i18n
