@@ -102,5 +102,23 @@
         <target>Puteți fixa cel mult <ph id="0" equiv="limit"/> locuri. Eliberați unul pentru a adăuga acest loc.</target>
       </segment>
     </unit>
+    <unit id="myPlaces.section.more">
+      <notes>
+        <note category="description">Button after the first changed datasets of a pinned place, shows the rest; the placeholder is a number</note>
+      </notes>
+      <segment>
+        <source>and <ph id="0" equiv="count" disp="formatNumber(count)"/> more</source>
+        <target>și încă <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="myPlaces.section.fewer">
+      <notes>
+        <note category="description">Button under the list of every changed dataset of a pinned place, shows only the first ones again</note>
+      </notes>
+      <segment>
+        <source>Show fewer</source>
+        <target>Afișați mai puține</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

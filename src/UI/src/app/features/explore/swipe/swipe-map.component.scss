@@ -23,7 +23,9 @@
   position: absolute;
   top: 12px;
   box-sizing: border-box;
-  padding: 4px 12px;
+  // The room its side leaves (`--lx-pill-room`); with none left, nothing of it stays.
+  max-width: var(--lx-pill-room);
+  padding: 4px clamp(0px, var(--lx-pill-room) / 2, 12px);
   border-radius: 999px;
   background: var(--lx-panel);
   color: var(--lx-text);
@@ -41,12 +43,12 @@
   }
 }
 .pill.left {
-  // Never past the divider: an inline max-width follows the split.
+  // Never past the divider.
   left: 12px;
 }
 .pill.right {
+  // Never under the map's buttons.
   margin-left: 12px;
-  max-width: 40%;
 }
 
 // The divider: a thin line and a round handle; a wider strip takes the pointer. No transition: it jumps to where it

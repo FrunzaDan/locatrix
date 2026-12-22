@@ -31,11 +31,14 @@ import { sectionViews } from './versus-sections';
 import { VersusFingerprintComponent } from './versus-fingerprint/versus-fingerprint.component';
 import { VersusPickerComponent } from './versus-picker/versus-picker.component';
 import { VersusValuesComponent } from './versus-values/versus-values.component';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** One place's header: its name, level and parent. */
 interface PlaceHead {
   readonly id: string;
   readonly name: string;
+  /** Its name where the parent is not beside it: with the parent when another place has the same name. */
+  readonly label: string;
   readonly level: string;
   readonly parent: { readonly id: string; readonly name: string } | null;
 }
@@ -76,6 +79,7 @@ export class VersusPanelComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly placeStore = inject(PlaceStore);
 
   private readonly wanted = signal(false);
@@ -186,8 +190,9 @@ export class VersusPanelComponent {
       : null;
   });
   protected readonly swapLabel = computed(() => {
-    const a = this.place().name;
-    const b = this.other()?.name ?? '';
+    const o = this.other();
+    const a = this.placeNames.name(this.place().id);
+    const b = o ? this.placeNames.name(o.id) : '';
     return $localize`:Accessible name of the button that swaps the two places shown side by side, starting with the button's text; A is the page's place, B the other@@placeVersus.panel.swapLabel:Swap: open ${b}:placeB:’s page with ${a}:placeA: beside it`;
   });
   protected readonly closeLabel = $localize`:Accessible name of the button that closes the side-by-side tab of a place's page@@placeVersus.panel.close:Close side by side`;
@@ -206,7 +211,7 @@ export class VersusPanelComponent {
       case 'self':
         return $localize`:The address names the page's own place to show beside it@@placeVersus.panel.self:That is this place itself. Pick another place of the same level to show beside it.`;
       case 'level': {
-        const name = t.other.name;
+        const name = this.placeNames.name(t.other.id);
         const otherLevel = lowerFirst(this.catalog.levelName(t.other.level));
         return $localize`:The address names a place of another level, which is refused; NAME is that place, OTHER its level, LEVEL the page's level@@placeVersus.panel.level:${name}:name: is a ${otherLevel}:other:, not a ${level}:level:: only places of the same level are shown side by side. Pick one below.`;
       }
@@ -220,6 +225,7 @@ export class VersusPanelComponent {
     return {
       id: e.id,
       name: e.name,
+      label: this.placeNames.name(e.id),
       level: this.catalog.levelName(e.level),
       parent: parent ? { id: parent.id, name: parent.name } : null,
     };

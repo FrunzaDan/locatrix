@@ -44,6 +44,7 @@ import {
 import { downloadCsv, slug } from '../../../shared/export/export';
 import { ImageFooter } from '../../../shared/export/image-credits';
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import {
   hasBetterSide,
@@ -75,6 +76,7 @@ import {
   classLabel,
   INDICATOR_NOUN,
   LEVEL_NOUN,
+  moranText,
   NEIGHBOURS_NOTE,
   PERIOD_NOUN,
   PLACES_NOTE,
@@ -119,6 +121,7 @@ import {
 export class ClustersPanelComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly config = inject(APP_CONFIG);
   private readonly selection = inject(ClustersSelection);
 
@@ -280,9 +283,9 @@ export class ClustersPanelComponent {
       return null;
     }
     return {
-      moransI: formatNumber(m.moransI, 3),
+      moransI: moranText(m.moransI),
       moransIValue: m.moransI,
-      expected: formatNumber(m.expectedI, 3),
+      expected: moranText(m.expectedI),
       z: formatNumber(m.zScore, 2),
       p: pText(m.pValue),
       n: formatNumber(m.n),
@@ -299,20 +302,16 @@ export class ClustersPanelComponent {
       neutral: hasNeutralColours(this.indicator()),
     }),
   );
-  private readonly names = computed(
-    () => new Map(this.selection.places().map((p) => [p.id, p.name] as const)),
-  );
   protected readonly rows = computed<readonly ClusterRow[]>(() => {
     const m = this.moran();
     if (!m) {
       return [];
     }
-    const names = this.names();
     return clusterRows(this.selection.local(), {
       mean: m.mean,
       m2: m.m2,
       alpha: this.alpha(),
-      name: (id) => names.get(id) ?? id,
+      name: (id) => this.placeNames.name(id),
       locale: formatLocale(),
     });
   });
@@ -537,7 +536,7 @@ export class ClustersPanelComponent {
     ];
     const rows = this.rows().map((r) => [
       r.id,
-      r.name,
+      this.geography.name(r.id),
       r.value,
       Number(r.neighboursMean.toPrecision(10)),
       r.neighbours,

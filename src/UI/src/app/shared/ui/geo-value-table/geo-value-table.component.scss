@@ -28,6 +28,20 @@
   color: var(--lx-text-secondary);
   white-space: nowrap;
 }
+@media (max-width: 760px) {
+  // A phone: a narrow rank column leaves its room to the values.
+  .rank-order {
+    white-space: normal;
+  }
+}
+/* A heading's second line ("1 = best", a computed value's label) sits under the first: Material lays them in a row. */
+th ::ng-deep .mat-sort-header-content {
+  flex-direction: column;
+  align-items: flex-start;
+}
+th.num ::ng-deep .mat-sort-header-content {
+  align-items: flex-end;
+}
 .clickable {
   cursor: pointer;
 }
@@ -63,6 +77,17 @@ tr.selected td {
 /* A wide table (a bivariate map's two indicators) scrolls sideways inside a narrow panel instead of being cut off. */
 .table-scroll {
   overflow-x: auto;
+  container-type: inline-size;
+}
+/* A phone or a narrow panel: tight cells, so the values are in sight before any scrolling. */
+@container (max-width: 440px) {
+  th.mat-mdc-header-cell,
+  td.mat-mdc-cell {
+    padding-inline: 6px;
+  }
+  .link-col {
+    width: 28px;
+  }
 }
 .colour {
   white-space: nowrap;

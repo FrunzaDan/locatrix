@@ -19,6 +19,8 @@ export interface CompareLookup {
   readonly comparable: (place: GeoEntity) => boolean;
   /** A level's name in lower case, for the words: "county". */
   readonly levelName: (level: GeoLevel) => string;
+  /** A place's name in a sentence, with its parent when another place has the same name. */
+  readonly name: (id: string) => string;
 }
 
 /** The ids of a `places` value: split on commas, trimmed, empty ones dropped. */
@@ -50,7 +52,7 @@ export function readPlaces(
     if (places.some((p) => p.id === place.id)) {
       continue;
     }
-    const name = place.name;
+    const name = lookup.name(place.id);
     if (!lookup.comparable(place)) {
       notices.push(
         $localize`:Notice when the address names a place that cannot be compared (the country, or a level without place files); NAME is the place@@comparePage.places.notComparable:${name}:name: cannot be compared here, so it was left out.`,

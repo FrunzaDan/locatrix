@@ -22,6 +22,7 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -30,6 +31,11 @@
   color: var(--lx-nav-text);
   z-index: 20;
   transition: padding var(--lx-motion-medium) var(--lx-ease-out);
+}
+/* A short window (a phone on its side) scrolls the links. The rail would cut its tooltips: see the end of this file. */
+:host(:not(.rail)) .sidebar {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 :host(.rail) .sidebar {
   padding-inline: 10px;
@@ -285,6 +291,25 @@ nav .pill:not(.ready) ~ a.active {
 
   :host(.nav-open) .sidebar {
     transform: translateX(0);
+  }
+}
+/* The rail in a short window: tighter, without the country's icon (its words are in the full sidebar); shorter still, it
+   scrolls and gives up the tooltips. */
+@media (max-height: 580px) {
+  :host(.rail) .sidebar {
+    padding-block: 8px;
+  }
+  :host(.rail) .brand {
+    padding-bottom: 6px;
+  }
+  .footer-rail {
+    display: none;
+  }
+}
+@media (max-height: 490px) {
+  :host(.rail) .sidebar {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
   }
 }
 @media print {

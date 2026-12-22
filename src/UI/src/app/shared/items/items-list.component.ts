@@ -4,6 +4,8 @@ import { formatNumber } from '../../core/i18n/format';
 import { fold } from '../../core/i18n/text';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
+import { repeatedNameLabels } from '../geography/place-names';
+import { parentNameOf } from '../hover-card/parent-name';
 import { PlacePreviewDirective } from '../place-preview/place-preview.directive';
 import { IconComponent } from '../ui/icon/icon.component';
 import { SourceChipComponent } from '../ui/source-chip/source-chip.component';
@@ -53,10 +55,13 @@ export class ItemsListComponent {
         byPlace.set(p.place, [...(byPlace.get(p.place) ?? []), { item: p.item, i }]);
       }
     });
+    // The list lies in one place: only names repeated in it need their parent.
+    const listed = [...byPlace.keys()].flatMap((id) => this.geography.entity(id) ?? []);
+    const labels = repeatedNameLabels(listed, parentNameOf(this.geography));
     return [...byPlace.entries()]
       .map(([id, items]) => ({
         id,
-        name: this.geography.entity(id)?.name ?? id,
+        name: labels.get(id) ?? this.geography.name(id),
         items: items.map(({ item, i }) => {
           const title = itemTitle(item);
           return {

@@ -44,14 +44,16 @@ import { groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import { AppLink } from '../../../shared/url/app-links';
+import { evidenceControlVerdict } from '../../../shared/analytics/evidence-rules';
+import { controlVerdictWord, gradeLabel } from '../../../shared/ui/evidence-ladder/evidence-texts';
 import { EvidenceLadderComponent } from '../../../shared/ui/evidence-ladder/evidence-ladder.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { controlVerdict } from '../links/links';
 import { RelationsSort } from '../relations-url-state';
 import {
+  FILTER_GRADES,
   GRADE_ORDER,
   PreparedRelations,
   RelationRow,
@@ -63,12 +65,10 @@ import {
 import {
   controlName,
   definitionLabel,
-  gradeLabel,
   nearCopiesLabel,
   pairLink,
   relationNotes,
   toggled,
-  verdictLabel,
 } from './relations-texts';
 
 /** Rows a page shows before "Show more". */
@@ -114,7 +114,7 @@ interface RowView {
 
 /**
  * What goes with… (ADR-0090): the picked indicator against every other one of the level's relations file. Per row:
- * ρ, r, n, the partial ρ of each control with the links' verdict chips, and the evidence grade (ADR-0091) weighed in
+ * ρ, r, n, the partial ρ of each control with the ladder's verdict in a chip, and the evidence grade (ADR-0091) weighed in
  * slices after the list shows (the shuffle check only for a row the reader opens). Near-copies fold under their row;
  * pairs true by definition sit apart, never ranked. Forbidden pairs are never computed.
  */
@@ -156,7 +156,7 @@ export class RelationsWithComponent {
 
   protected readonly appName = this.config.appName;
   protected readonly notes = relationNotes(this.config.appName);
-  protected readonly gradeOrder = GRADE_ORDER;
+  protected readonly filterGrades = FILTER_GRADES;
 
   private readonly options = computed(
     () => new Map(this.catalog.indicatorOptions().map((o) => [o.key, o] as const)),
@@ -222,19 +222,23 @@ export class RelationsWithComponent {
     const evidence = this.evidence();
     const inCategory = (r: RelationRow) =>
       !categories || categories.includes(r.prepared.indicator.category);
-    const copies = new Map<string, RelationRow[]>();
-    for (const r of scan.rows) {
-      if (r.copyOf && inCategory(r)) {
-        copies.set(r.copyOf, [...(copies.get(r.copyOf) ?? []), r]);
-      }
-    }
-    let heads = scan.rows.filter(
+    const matching = scan.rows.filter(
       (r) =>
         !r.definition &&
-        !r.copyOf &&
         inCategory(r) &&
         (!grades || grades.includes(evidence.get(r.key)?.grade as EvidenceGrade)),
     );
+    const matched = new Set(matching.map((r) => r.key));
+    // A near-copy folds under its row only while that row is listed; else it is a row of its own, never lost.
+    const copies = new Map<string, RelationRow[]>();
+    let heads: RelationRow[] = [];
+    for (const r of matching) {
+      if (r.copyOf && matched.has(r.copyOf)) {
+        copies.set(r.copyOf, [...(copies.get(r.copyOf) ?? []), r]);
+      } else {
+        heads.push(r);
+      }
+    }
     if (this.sort() === 'grade') {
       const rank = (r: RelationRow) => {
         const g = evidence.get(r.key)?.grade;
@@ -444,7 +448,7 @@ export class RelationsWithComponent {
       .filter((p) => p.applicable && p.partial !== null)
       .map((p): ControlChip => ({
         id: p.id,
-        text: `${controlName(p.id)}: ${verdictLabel(controlVerdict(r.stats.rho, p.partial!))}`,
+        text: `${controlName(p.id)}: ${controlVerdictWord(evidenceControlVerdict(r.stats.rho, p.partial!))}`,
         partial: formatNumber(p.partial, 2),
       }));
     const z = strongestControl(r.stats);
@@ -529,7 +533,7 @@ export class RelationsWithComponent {
         ...controlIds.flatMap((id) => {
           const p = r.stats.partials.find((q) => q.id === id);
           return p && p.applicable && p.partial !== null
-            ? [p.partial.toFixed(4), controlVerdict(r.stats.rho, p.partial)]
+            ? [p.partial.toFixed(4), evidenceControlVerdict(r.stats.rho, p.partial)]
             : ['', p && !p.applicable ? 'not applicable' : ''];
         }),
         evidence.get(r.key)?.grade ?? '',

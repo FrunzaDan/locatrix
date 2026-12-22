@@ -58,6 +58,7 @@ import {
   polygonCentroid,
 } from './analyst-geometry';
 import { AnalystQuestion, AnalystWhere } from './analyst-parser';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** The question asked and its answer: null while the data loads. */
 export interface AnalystState {
@@ -80,6 +81,7 @@ interface PlaceRegion {
 export class GodsEyeAnalyst {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly overlays = inject(GodsEyeOverlays);
@@ -148,7 +150,7 @@ export class GodsEyeAnalyst {
         this.selection.selectFeature({ layerId: target.layerId, featureId: target.featureId });
         const [lng, lat] = target.position;
         const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, DETAIL_ZOOM + 1);
-        this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(), zoom, zoom);
+        this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(true), zoom, zoom);
         break;
       }
     }
@@ -267,7 +269,7 @@ export class GodsEyeAnalyst {
     return forkJoin([data.file, this.placeRegion(place.id)]).pipe(
       map(([file, placed]) => {
         if (!placed?.region) {
-          return this.noBoundary(place.name);
+          return this.noBoundary(place.label);
         }
         const sources = this.withBoundarySource(layerSources, placed.level);
         return countAnswer({
@@ -276,7 +278,7 @@ export class GodsEyeAnalyst {
           where: {
             kind: 'place',
             id: place.id,
-            name: place.name,
+            name: place.label,
             byBox: placed.region.kind === 'box',
           },
           year,
@@ -324,13 +326,13 @@ export class GodsEyeAnalyst {
             ? boxCentre(region.box)
             : polygonCentroid(region.feature);
         if (!placed || !region || !centre) {
-          return this.noBoundary(place.name);
+          return this.noBoundary(place.label);
         }
         return nearestAnswer({
           layer: info,
           from: {
             kind: 'place',
-            name: place.name,
+            name: place.label,
             how: region.kind === 'box' ? 'box' : 'centroid',
           },
           ...nearestPoints(file, centre, filter),
@@ -442,11 +444,12 @@ export class GodsEyeAnalyst {
           end: q.end,
           n: q.n,
           direction: rankDirection(indicator),
+          place: lowerFirst(this.catalog.levelName(level)),
           places: lowerFirst(this.catalog.levelPlural(level)),
           values: split.measured,
           gaps: split.gaps.size,
           gapLabels: split.labels,
-          name: (id) => this.geography.name(id),
+          name: (id) => this.placeNames.name(id),
         });
       }),
     );
@@ -498,7 +501,7 @@ export class GodsEyeAnalyst {
               period: loaded.period,
               format: this.format(option),
               sources,
-              place: { id: q.place.id, name: q.place.name },
+              place: { id: q.place.id, name: q.place.label },
               value: loaded.index.value(option.indicator.id, q.place.id, loaded.period),
               flag: this.flagText(option, loaded.index, q.place.id, loaded.period),
             }),
@@ -533,9 +536,9 @@ export class GodsEyeAnalyst {
         }
         return this.observations.years(dataset.id, [period]).pipe(
           map((index) => {
-            const place = (p: { id: string; name: string }) => ({
+            const place = (p: { id: string; label: string }) => ({
               id: p.id,
-              name: p.name,
+              name: p.label,
               value: index.value(indicator.id, p.id, period),
               flag: this.flagText(option, index, p.id, period),
             });

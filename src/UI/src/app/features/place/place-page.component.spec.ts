@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { map, NEVER, Observable, of, throwError } from 'rxjs';
 import { Catalog } from '../../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../../interfaces/geography';
@@ -19,6 +20,7 @@ import { ChecksArtifact } from '../../interfaces/checks';
 import { CompositionBarComponent } from '../../shared/ui/composition-bar/composition-bar.component';
 import { PageTabsService } from '../../core/stores/page-tabs.service';
 import { PlacePageComponent } from './place-page.component';
+import { withSameNames } from '../../testing/same-names';
 
 /** The fake country, with a former id for North and place files changed by `edit`. */
 class PlaceSource extends FakeDataSource {
@@ -126,6 +128,40 @@ function rowOf(el: HTMLElement, indicator: string): HTMLTableRowElement {
 }
 
 describe('PlacePageComponent', () => {
+  it('names the place in the tab title and the printed address after every navigation', async () => {
+    const catalog = placeCatalog();
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(catalog),
+        { provide: LocatrixDataSource, useValue: new PlaceSource(catalog) },
+        provideRouter(
+          [{ path: 'places/:id', title: 'Place · App', component: PlacePageComponent }],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const before = window.location.href;
+    const harness = await RouterTestingHarness.create();
+    const go = async (url: string) => {
+      window.history.replaceState(null, '', url);
+      await harness.navigateByUrl(url);
+      await harness.fixture.whenStable();
+    };
+    const link = () => text(harness.routeNativeElement?.querySelector('.print-colophon'));
+    await go('/places/XX1');
+    expect(document.title).toMatch(/^North · /);
+    // The router writes the route's title again on each of these.
+    await go('/places/XX1?tab=economy');
+    expect(document.title).toMatch(/^North · /);
+    expect(link()).toContain('/places/XX1?tab=economy');
+    await go('/places/XX1?tab=economy#place-ds-xx-income');
+    expect(document.title).toMatch(/^North · /);
+    await go('/places/XX2');
+    expect(document.title).toMatch(/^South · /);
+    expect(link()).toMatch(/\/places\/XX2$/);
+    window.history.replaceState(null, '', before);
+  });
+
   it('shows the header, headline values and every value by category in catalog order', async () => {
     const { el } = await open('XX1');
     const h1 = el.querySelectorAll('h1');
@@ -354,6 +390,14 @@ describe('PlacePageComponent', () => {
     ]);
     expect(text(el.querySelector('lx-source-attribution'))).toContain('Source: Test office');
     expect(el.querySelector('lx-data-disclaimer')).not.toBeNull();
+  });
+
+  it('tells a neighbour of the same name apart, and the browser tab too', async () => {
+    const source = withSameNames(new PlaceSource(placeCatalog()));
+    const { el } = await open('XX2', placeCatalog(), source);
+    const neighbours = el.querySelector('section[aria-labelledby="place-neighbours"]')!;
+    expect(text(neighbours.querySelector('a'))).toBe('Alba, East');
+    expect(document.title).toContain('Alba, West ·');
   });
 
   it('offers the JSON download and reads the credits entries only when it is pressed', async () => {

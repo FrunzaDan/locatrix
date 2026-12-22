@@ -24,12 +24,20 @@
   margin: 0 6px;
 }
 
-.readout {
+// A crowded strip cuts the long texts (their tooltips have them whole), the live feeds' first, and leaves none out.
+.part {
+  flex: none;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
 }
-
+.readout,
+.live {
+  flex: 0 1 auto;
+  min-width: 72px;
+}
+.live {
+  flex-shrink: 3;
+}
 .built {
   color: var(--lx-text-secondary);
   text-decoration: underline;
@@ -39,6 +47,13 @@
   &:focus-visible {
     outline: 2px solid var(--lx-accent);
     outline-offset: 1px;
+  }
+}
+
+// A middle-width map has room for the pointer's position or the build date, not both.
+@container gods-eye (max-width: 1100px) {
+  .pointer ~ .built {
+    display: none;
   }
 }
 

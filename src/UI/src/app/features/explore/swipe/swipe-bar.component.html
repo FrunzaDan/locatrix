@@ -45,7 +45,7 @@
     />
   }
 
-  <button matButton="outlined" type="button" class="stop" (click)="swipe.stop()">
+  <button matButton="outlined" type="button" class="stop" (click)="stop()">
     <lx-icon name="close" matButtonIcon />
     <ng-container i18n="Button that ends the swipe comparison@@exploreSwipe.stop"
       >Stop comparing</ng-container
@@ -60,9 +60,10 @@
       [scale]="shared"
       [title]="swipe.sharedTitle()"
       [format]="values.formatFn()"
-      [values]="values.shownValues()"
+      [sides]="swipe.sides()"
       [places]="words.placesNoun()"
       [direction]="ranksBy()"
+      (classHover)="swipe.highlightBoth($event)"
     />
   } @else if (swipe.mode() === 'indicator') {
     <div class="side">
@@ -79,6 +80,7 @@
         [values]="swipe.leftValues()"
         [places]="words.placesNoun()"
         [direction]="swipe.leftDirection()"
+        (classHover)="swipe.leftHighlight.set($event)"
       />
     </div>
     <div class="side">
@@ -95,6 +97,7 @@
         [values]="values.shownValues()"
         [places]="words.placesNoun()"
         [direction]="ranksBy()"
+        (classHover)="swipe.rightHighlight.set($event)"
       />
     </div>
   }

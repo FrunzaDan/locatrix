@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { Evidence, weighEvidence } from '../../analytics/evidence';
 import { relationsEvidence, testRelations } from '../../../testing/test-relations';
+import { PlaceNames } from '../../geography/place-names';
 import { EvidenceLadderComponent } from './evidence-ladder.component';
 
 /** The evidence of two indicators of the relations fixture. */
@@ -23,8 +23,8 @@ describe('EvidenceLadderComponent (ADR-0091)', () => {
     TestBed.configureTestingModule({
       providers: [
         {
-          provide: GeographyStore,
-          useValue: { entity: (id: string) => ({ id, name: `Place ${id.slice(3)}` }) },
+          provide: PlaceNames,
+          useValue: { name: (id: string) => `Place ${id.slice(3)}` },
         },
       ],
     }),

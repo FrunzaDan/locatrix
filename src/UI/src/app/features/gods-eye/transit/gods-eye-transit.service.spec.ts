@@ -139,4 +139,14 @@ describe('GodsEyeTransit', () => {
     await stable();
     expect(transit.enabled()).toBe(false);
   });
+
+  it('keeps the shared clock playing until the trains and the transit are both off', async () => {
+    const { stable, clock, transit } = await open('/gods-eye?trains=1&transit=1');
+    clock.play(60);
+    clock.setEnabled(false);
+    await stable();
+    expect(clock.playing()).toBe(true);
+    transit.setEnabled(false);
+    expect(clock.playing()).toBe(false);
+  });
 });

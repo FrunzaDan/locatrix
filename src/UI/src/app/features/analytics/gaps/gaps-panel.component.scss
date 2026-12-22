@@ -159,6 +159,10 @@
 .catch {
   margin-top: 20px;
 }
+// The period field stands above the image button and the text: without room its box touches them.
+.lorenz .chart-head {
+  margin-bottom: 8px;
+}
 .catch-heading {
   margin: 0 0 8px;
   font-size: var(--lx-fs-lg);
@@ -176,6 +180,5 @@
   margin-bottom: 12px;
 }
 .attribution {
-  display: block;
   margin-top: 16px;
 }

@@ -54,6 +54,9 @@
   }
   .num {
     text-align: right;
+  }
+  thead .num,
+  .num .value {
     white-space: nowrap;
   }
   .map {

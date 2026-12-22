@@ -10,7 +10,14 @@ import {
   QuestionProblem,
   QuestionVerb,
 } from './analyst-parser';
-import { CommandPlace, editDistance, MAX_ACTIONS, ranked, wordList } from './command-match';
+import {
+  CommandPlace,
+  editDistance,
+  MAX_ACTIONS,
+  ranked,
+  WordList,
+  wordList,
+} from './command-match';
 import { CoordinatePoint, inBox, parseCoordinates } from './coordinates';
 
 export { editDistance, matchRank, MAX_ACTIONS, wordList } from './command-match';
@@ -82,8 +89,8 @@ function isQuestionVerb(name: CommandName): name is QuestionVerb {
   return QUESTION_VERBS.includes(name);
 }
 
-/** Each command's words (lower case, folded; a word may be two, "colour by"), and the words for on and off. */
-export type CommandWords = Readonly<Record<CommandName | 'on' | 'off', readonly string[]>>;
+/** Each command's words (a word may be two, "colour by"), and the words for on and off. */
+export type CommandWords = Readonly<Record<CommandName | 'on' | 'off', WordList>>;
 
 /** The words of the build's language (the Romanian ones are in `command.ro.xlf`). */
 export const COMMAND_WORDS: CommandWords = {
@@ -166,11 +173,6 @@ export interface CommandContext extends AnalystContext {
     readonly id: string;
     readonly title: string;
     readonly on: boolean;
-  }[];
-  readonly indicators: readonly {
-    readonly key: string;
-    readonly label: string;
-    readonly group: string;
   }[];
   /** The fill's periods, latest first; empty without a fill. */
   readonly periods: readonly { readonly value: string; readonly label: string }[];

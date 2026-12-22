@@ -29,6 +29,9 @@
             >Saved views in this link: {{ incomingNames() }}.</ng-container
           >
         </p>
+        @if (full()) {
+          <p>{{ full() }}</p>
+        }
         <div class="buttons">
           <button matButton="filled" type="button" (click)="addIncoming()">
             <lx-icon name="bookmark" matButtonIcon />
@@ -62,6 +65,7 @@
               <button
                 matIconButton
                 type="button"
+                [attr.data-move]="-1"
                 [disabled]="r.first"
                 [attr.aria-label]="upLabel(r.name)"
                 (click)="move(r.id, -1)"
@@ -71,6 +75,7 @@
               <button
                 matIconButton
                 type="button"
+                [attr.data-move]="1"
                 [disabled]="r.last"
                 [attr.aria-label]="downLabel(r.name)"
                 (click)="move(r.id, 1)"
@@ -89,6 +94,7 @@
               <button
                 matIconButton
                 type="button"
+                data-remove
                 [attr.aria-label]="removeLabel(r.name)"
                 (click)="remove(r)"
               >

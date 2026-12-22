@@ -98,6 +98,9 @@ function readJson<T>(relativePath: string): T {
 }
 
 export const published = {
+  /** The catalog's texts in a language, by their English. */
+  texts: (language: string) =>
+    readJson<{ texts: Record<string, string> }>(`catalog-texts/${language}.json`).texts,
   catalog: () =>
     readJson<{
       countries: { code: string; levels: { id: string; name: string; hasBoundaries: boolean }[] }[];

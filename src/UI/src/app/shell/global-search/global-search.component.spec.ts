@@ -98,6 +98,8 @@ describe('GlobalSearchComponent', () => {
     const event = press(other, 'k', { ctrlKey: true });
     expect(event.defaultPrevented).toBe(true);
     const field = await opened();
+    // Again inside the open palette: kept from the browser, nothing else.
+    expect(press(field, 'k', { ctrlKey: true }).defaultPrevented).toBe(true);
     press(field, 'Escape', { keyCode: 27 });
     await vi.waitFor(() => {
       TestBed.tick();

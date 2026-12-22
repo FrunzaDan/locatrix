@@ -82,7 +82,8 @@ export class LorenzChartComponent implements ImageTarget {
       grid: {
         left: 16,
         right: 24,
-        top: 36,
+        // Room for the legend, then the Y axis name under it.
+        top: 52,
         bottom: 36,
         outerBoundsMode: 'same',
         outerBoundsContain: 'axisLabel',

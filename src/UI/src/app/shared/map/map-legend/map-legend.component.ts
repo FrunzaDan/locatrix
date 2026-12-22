@@ -46,6 +46,13 @@ export type LegendHover =
 /** A legend entry's key: `c<index>` for a class, else `noData` or `gap`. */
 type EntryKey = LegendEntry;
 
+/** One of the maps that share a legend (Explore's two periods): its name, its values and the scale with its own gaps. */
+export interface LegendSide {
+  readonly label: string;
+  readonly values: ReadonlyMap<string, number>;
+  readonly scale: ColorScale;
+}
+
 interface LegendGroup {
   readonly verdict: Verdict;
   readonly label: string;
@@ -83,6 +90,8 @@ export class MapLegendComponent {
   readonly format = input<(value: number) => string>((v) => String(v));
   /** The values shown, for the distribution strip; the strip shows with two or more and `places`. */
   readonly values = input<ReadonlyMap<string, number>>(new Map());
+  /** The maps this one legend stands for: the counts and the strips are then given for each, instead of `values`. */
+  readonly sides = input<readonly LegendSide[]>([]);
   /** The level's plural in a sentence ("counties"); empty: no strip. */
   readonly places = input('');
   readonly selectedId = input<string | null>(null);
@@ -115,24 +124,32 @@ export class MapLegendComponent {
     return focused && keys.includes(focused) ? focused : keys[0];
   });
 
+  /** What is counted and drawn: each side of a shared legend, else the one map's values, without a name. */
+  private readonly maps = computed<readonly LegendSide[]>(() =>
+    this.sides().length > 0
+      ? this.sides()
+      : [{ label: '', values: this.values(), scale: this.scale() }],
+  );
+
   /**
-   * How many places of the values shown fall in the lit entry (idea 2 of the hover wave): the same match the map's
-   * highlight uses. Null for "No data" (tiled boundaries do not say how many places there are) and when nothing is lit.
+   * How many places of each map fall in the lit entry (idea 2 of the hover wave): the same match the map's highlight
+   * uses. None for "No data" (tiled boundaries do not say how many places there are) and when nothing is lit.
    */
-  protected readonly hotCount = computed<number | null>(() => {
+  protected readonly hotCounts = computed(() => {
     const hot = this.hot();
     if (hot === null || hot === 'noData') {
-      return null;
+      return [];
     }
-    const scale = this.scale();
-    const gaps = scale.gap?.ids;
-    let count = 0;
-    for (const [id, value] of this.values()) {
-      if (legendEntryOf(scale, value, gaps?.has(id) ?? false) === hot) {
-        count++;
+    return this.maps().map(({ label, values, scale }) => {
+      const gaps = scale.gap?.ids;
+      let count = 0;
+      for (const [id, value] of values) {
+        if (legendEntryOf(scale, value, gaps?.has(id) ?? false) === hot) {
+          count++;
+        }
       }
-    }
-    return count;
+      return { label, count };
+    });
   });
 
   protected classKey(c: ColorClass): EntryKey {
@@ -225,11 +242,16 @@ export class MapLegendComponent {
     return themedColor(color, this.theme());
   }
 
-  protected readonly showStrip = computed(() => {
-    const gaps = this.scale().gap?.ids;
-    const measured = [...this.values().keys()].filter((id) => !gaps?.has(id)).length;
+  /** The maps with a distribution to draw: two measured values or more. */
+  protected readonly strips = computed<readonly LegendSide[]>(() => {
     // Category codes have no distribution (ADR-0048): no strip.
-    return !this.scale().categorical && !!this.places() && measured >= 2;
+    if (this.scale().categorical || !this.places()) {
+      return [];
+    }
+    return this.maps().filter(({ values, scale }) => {
+      const gaps = scale.gap?.ids;
+      return [...values.keys()].filter((id) => !gaps?.has(id)).length >= 2;
+    });
   });
 
   /** The legend entry of coverage-gap places ("None mapped in OpenStreetMap", ADR-0027); null when none. */

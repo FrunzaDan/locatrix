@@ -23,7 +23,7 @@
         inputmode="decimal"
         step="any"
         [value]="condition().value ?? ''"
-        (change)="setValue($any($event.target).value)"
+        (change)="setValue($any($event.target))"
       />
       @if (unit()) {
         <mat-hint class="unit">{{ unit() }}</mat-hint>

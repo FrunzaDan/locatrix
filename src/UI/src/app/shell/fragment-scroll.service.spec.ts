@@ -2,7 +2,13 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, Scroll } from '@angular/router';
 import { Subject } from 'rxjs';
-import { FLASH_CLASS, FragmentScrollService, whenElement } from './fragment-scroll.service';
+import { SCROLL_TOP } from '../shared/ui/tab-bar/tab-start';
+import {
+  FLASH_CLASS,
+  FragmentScrollService,
+  SETTLE_MS,
+  whenElement,
+} from './fragment-scroll.service';
 
 describe('whenElement', () => {
   afterEach(() => (document.body.innerHTML = ''));
@@ -98,5 +104,52 @@ describe('FragmentScrollService', () => {
     expect(disconnect).toHaveBeenCalledOnce();
     spy.mockRestore();
     vi.unstubAllGlobals();
+  });
+
+  it('holds the target until the page has not grown for a while, and puts it back at once', async () => {
+    vi.useFakeTimers();
+    let resized: () => void = () => undefined;
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = vi.fn();
+        disconnect = disconnect;
+      },
+    );
+    let height = 1000;
+    const spy = vi.spyOn(document.body, 'offsetHeight', 'get').mockImplementation(() => height);
+    const grow = () => {
+      height += 500;
+      resized();
+    };
+    try {
+      document.body.innerHTML = '<section id="source-x">Source</section>';
+      const el = document.getElementById('source-x')!;
+      const scroll = vi.fn();
+      el.scrollIntoView = scroll;
+      await TestBed.inject(FragmentScrollService).scrollTo('source-x');
+      // Under the page's sticky bars, however high they are.
+      expect(el.style.scrollMarginTop).toBe(SCROLL_TOP);
+      // The page's details arrive 4.5 s later, more of them 8 s after that.
+      vi.advanceTimersByTime(4500);
+      grow();
+      expect(scroll).toHaveBeenCalledTimes(2);
+      expect(scroll).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' });
+      vi.advanceTimersByTime(8000);
+      grow();
+      expect(scroll).toHaveBeenCalledTimes(3);
+      vi.advanceTimersByTime(SETTLE_MS - 1);
+      expect(disconnect).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(disconnect).toHaveBeenCalledOnce();
+    } finally {
+      spy.mockRestore();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });

@@ -5,8 +5,10 @@ import type {
   TrendStep,
 } from './correlation-reading';
 import { PERCENT_CHANGE_FORMULA } from '../../../shared/analytics/computed-values';
-import { formatNumber, formatPercent, formatValue } from '../../../core/i18n/format';
+import { differenceSize } from '../../../shared/analytics/value-view-difference';
+import { formatNumber, formatPercent } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
+import { joinPlaceNames } from '../../../shared/geography/place-names';
 
 /**
  * Texts of the correlation panel built from values: strength bands, counts, the written reading of the chart and the
@@ -164,13 +166,13 @@ export function readingSentences(r: CorrelationReading, names: ReadingNames): st
     );
   }
   if (r.above.length > 0) {
-    const places = r.above.map((p) => p.name).join(', ');
+    const places = joinPlaceNames(r.above.map((p) => p.name));
     lines.push(
       $localize`:Correlation reading listing places far above the trend line@@data.correlationPanel.reading.above:Well above the trend line (more ${yName}:yName: than their ${xName}:xName: suggests): ${places}:places:.`,
     );
   }
   if (r.below.length > 0) {
-    const places = r.below.map((p) => p.name).join(', ');
+    const places = joinPlaceNames(r.below.map((p) => p.name));
     lines.push(
       $localize`:Correlation reading listing places far below the trend line@@data.correlationPanel.reading.below:Well below the trend line (less ${yName}:yName: than their ${xName}:xName: suggests): ${places}:places:.`,
     );
@@ -213,13 +215,13 @@ export function agreementSentences(a: AgreementReading, names: AgreementNames): 
     $localize`:Reading of a two-source chart; counts of places on each side of the line@@templates.correlationPanel.agreement.sides:Above the line (more in ${yName}:yName: than in ${xName}:xName:): ${above}:above:. Below the line (less in ${yName}:yName: than in ${xName}:xName:): ${below}:below:.`,
   );
   if (a.farAbove.length > 0) {
-    const places = a.farAbove.map((p) => p.name).join(', ');
+    const places = joinPlaceNames(a.farAbove.map((p) => p.name));
     lines.push(
       $localize`:Reading of a two-source chart; the places farthest above the line@@templates.correlationPanel.agreement.farAbove:Farthest above the line: ${places}:places:.`,
     );
   }
   if (a.farBelow.length > 0) {
-    const places = a.farBelow.map((p) => p.name).join(', ');
+    const places = joinPlaceNames(a.farBelow.map((p) => p.name));
     lines.push(
       $localize`:Reading of a two-source chart; the places farthest below the line@@templates.correlationPanel.agreement.farBelow:Farthest below the line: ${places}:places:.`,
     );
@@ -244,8 +246,8 @@ function trendSentence(step: TrendStep, names: ReadingNames): string {
   const up = step.yPercent === null ? step.y >= 0 : step.yPercent >= 0;
   const change =
     step.yPercent === null
-      ? formatValue(
-          Math.abs(step.y),
+      ? differenceSize(
+          step.y,
           names.yUnit,
           Math.max(names.yDecimals, decimalsOf(Math.abs(step.y), 2)),
         )
@@ -260,7 +262,8 @@ function trendSentence(step: TrendStep, names: ReadingNames): string {
       ? $localize`:Correlation reading on log X and log Y axes; change is a percentage such as 12%@@data.correlationPanel.reading.doublePercentUp:Along the trend line, ${xName}:xName: twice as large goes with ${yName}:yName: ${change}:change: higher on average.`
       : $localize`:Correlation reading on log X and log Y axes; change is a percentage such as 12%@@data.correlationPanel.reading.doublePercentDown:Along the trend line, ${xName}:xName: twice as large goes with ${yName}:yName: ${change}:change: lower on average.`;
   }
-  const stepText = formatValue(step.x, names.xUnit, decimalsOf(step.x));
+  // A step between two percentages is in percentage points: "10 %" would read as a relative change.
+  const stepText = differenceSize(step.x, names.xUnit, decimalsOf(step.x));
   if (step.yPercent === null) {
     return up
       ? $localize`:Correlation reading; a place is higher on X by a round step@@data.correlationPanel.reading.trendUp:Along the trend line, ${xName}:xName: higher by ${stepText}:step: goes with ${yName}:yName: higher by ${change}:change: on average.`

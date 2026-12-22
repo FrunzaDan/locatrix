@@ -1,3 +1,4 @@
+import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -14,6 +15,8 @@ import {
   testDataset,
 } from '../../../testing/fake-data-source';
 import { ExploreComponent } from '../explore.component';
+import { ExploreSelection } from '../explore-selection.service';
+import { ExploreValues } from '../explore-values.service';
 import { ExploreSwipe } from './explore-swipe.service';
 
 /** Testland with population for three years, and income and two sensitive indicators for the latest one. */
@@ -135,6 +138,7 @@ async function open(url: string) {
     stable,
     maps,
     swipe: () => harness.routeDebugElement!.injector.get(ExploreSwipe),
+    service: <T>(type: Type<T>) => harness.routeDebugElement!.injector.get(type),
     url: () => TestBed.inject(Router).url,
   };
 }
@@ -204,6 +208,87 @@ describe('Explore swipe map (ADR-0080)', () => {
     await stable();
     expect(maps().length).toBe(1);
     expect(url()).toBe(base);
+  });
+
+  it('counts both periods in the one legend and lights the entry pointed at on both maps', async () => {
+    const { el, maps, stable } = await open(`${base}&swipe=2022`);
+    const legend = el.querySelector('lx-explore-swipe-bar lx-map-legend')!;
+    expect(legend.querySelectorAll('lx-distribution-strip').length).toBe(2);
+    const top = [...legend.querySelectorAll('[data-legend-item]')].find((li) =>
+      li.textContent?.includes('200'),
+    )!;
+    top.dispatchEvent(new MouseEvent('mouseenter'));
+    await stable();
+    const counts = [...legend.querySelectorAll('[data-legend-count]')].map((p) =>
+      p.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(counts.length).toBe(2);
+    expect(counts[0]).toMatch(/^2022: /);
+    expect(counts[1]).toBe('2024: 1 place here');
+    expect(maps().map((m) => m.highlight()?.kind)).toEqual(['class', 'class']);
+  });
+
+  it('holds its left side and its colours still while the right side plays', async () => {
+    const { maps, stable, service, url } = await open(`${base}&swipe=2022`);
+    const { scaleRange } = service(ExploreValues);
+    const { selectedPeriod } = service(ExploreSelection);
+    const reference = { value: 300, label: 'Testland in 2024' };
+    scaleRange.set({
+      values: [80, 170, 95, 185, 100, 200],
+      reference,
+      from: '2022',
+      to: '2024',
+      label: '',
+    });
+    const seen = new Set<string>();
+    for (const period of ['2022', '2023', '2024']) {
+      selectedPeriod.set(period);
+      await stable();
+      const [main, left] = maps();
+      expect(maps().length).toBe(2);
+      expect(left.values().get('XX1')).toBe(80);
+      for (const map of [main, left]) {
+        seen.add(JSON.stringify([map.scale().classes, map.scale().reference?.value]));
+      }
+      // A link to the left side's own period could not reopen the comparison.
+      expect(url().includes('swipe=')).toBe(period !== '2022');
+    }
+    expect(seen.size).toBe(1);
+  });
+
+  it('widens a play’s colours by a left period that is not played', async () => {
+    const { maps, stable, service } = await open(`${base}&swipe=2022`);
+    service(ExploreValues).scaleRange.set({
+      values: [95, 185, 100, 200],
+      reference: { value: 300, label: 'Testland in 2024' },
+      from: '2023',
+      to: '2024',
+      label: '',
+    });
+    await stable();
+    expect(
+      Math.min(
+        ...maps()[1]
+          .scale()
+          .classes.map((c) => c.from),
+      ),
+    ).toBe(80);
+  });
+
+  it('returns focus to the Compare button when the comparison ends', async () => {
+    const { el, stable } = await open(`${base}&swipe=2022`);
+    const stop = el.querySelector<HTMLButtonElement>('lx-explore-swipe-bar button.stop')!;
+    stop.focus();
+    stop.click();
+    await stable();
+    expect(document.activeElement).toBe(el.querySelector('.map-footer button.compare'));
+  });
+
+  it('ends the right label before the map’s buttons', async () => {
+    const { el } = await open(`${base}&swipe=2022&split=75`);
+    expect(
+      el.querySelector<HTMLElement>('.pill.right')!.style.getPropertyValue('--lx-pill-room'),
+    ).toBe('calc(25% - 60px)');
   });
 
   it('compares another indicator of the period with its own scale, legend and sources', async () => {

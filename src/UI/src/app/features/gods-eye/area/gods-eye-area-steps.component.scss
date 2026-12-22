@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  font-size: var(--lx-fs-md);
+}
+:host:empty {
+  display: none;
+}
+.hint {
+  margin: 6px 0 0;
+  font-size: var(--lx-fs-sm);
+}
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}

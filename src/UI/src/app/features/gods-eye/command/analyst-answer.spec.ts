@@ -260,6 +260,32 @@ describe('analyst answers: words', () => {
     );
   });
 
+  it('names one place in the singular', () => {
+    const one = (end: 'top' | 'bottom') =>
+      rankAnswer({
+        key: 'xx-population/population',
+        datasetId: 'xx-population',
+        indicator: { id: 'population', name: 'Population' },
+        period: '2024',
+        format: String,
+        sources: [SOURCE],
+        end,
+        n: 1,
+        direction: undefined,
+        place: 'region',
+        places: 'regions',
+        values: new Map([
+          ['North', 100],
+          ['South', 200],
+        ]),
+        gaps: 0,
+        gapLabels: [],
+        name: (id) => id,
+      }).sentence;
+    expect(one('top')).toBe('The first region by Population, 2024 (rank 1 = highest): South.');
+    expect(one('bottom')).toBe('The last region by Population, 2024 (rank 1 = highest): North.');
+  });
+
   it('ranks with its order, the gaps left out and the source', () => {
     const answer = rankAnswer({
       key: 'xx-population/population',
@@ -271,6 +297,7 @@ describe('analyst answers: words', () => {
       end: 'top',
       n: 2,
       direction: undefined,
+      place: 'region',
       places: 'regions',
       values: new Map([
         ['XX1', 100],

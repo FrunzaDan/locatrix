@@ -5,7 +5,7 @@ import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import { parseIndicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
-import { categoryPath, sortByCategoryTree } from '../../core/stores/category-tree';
+import { sortByCategoryTree } from '../../core/stores/category-tree';
 import { sameYearsRequest, yearsRequest } from '../../shared/analytics/dataset-outline';
 import { ExploreTab, parseTab, pickPeriod } from '../../shared/url/explore-url-state';
 import { groupIndicators, IndicatorGroup } from '../../shared/indicators/indicator-groups';
@@ -66,8 +66,8 @@ export class ExploreSelection {
   });
 
   /**
-   * The dataset groups in the order of the category tree, each headed by its category path ("Environment › Hazards ·
-   * Earthquakes"); a top-level category's own datasets carry just its name (ADR-0047).
+   * The dataset groups in the order of the category tree (ADR-0047). The picker names each group's category itself,
+   * after the dataset's title.
    */
   private byCategory(
     groups: readonly IndicatorGroup[],
@@ -80,11 +80,7 @@ export class ExploreSelection {
     const categoryOfLabel = new Map(
       options.map((o) => [o.dataset.title, o.dataset.category] as const),
     );
-    const sorted = sortByCategoryTree(groups, (g) => categoryOfLabel.get(g.label) ?? '', infos);
-    return sorted.map((g) => ({
-      ...g,
-      label: `${categoryPath(categoryOfLabel.get(g.label) ?? '', infos, (id) => this.catalog.categoryName(id))} · ${g.label}`,
-    }));
+    return sortByCategoryTree(groups, (g) => categoryOfLabel.get(g.label) ?? '', infos);
   }
 
   /** Indicators whose dataset has a level with boundaries, grouped by dataset for the picker. */

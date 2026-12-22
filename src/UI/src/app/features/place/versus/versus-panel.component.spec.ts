@@ -15,6 +15,7 @@ import { SectionView } from '../place-page.views';
 import { VersusTarget } from './versus';
 import { sectionViews } from './versus-sections';
 import { VersusPanelComponent } from './versus-panel.component';
+import { withSameNames } from '../../../testing/same-names';
 
 const NORTH: GeoEntity = {
   id: 'XX1',
@@ -63,13 +64,14 @@ function northSections(): SectionView[] {
 async function render(
   target: VersusTarget,
   active = true,
+  prepare: (source: CountingSource) => CountingSource = (source) => source,
 ): Promise<{
   el: HTMLElement;
   fixture: ComponentFixture<VersusPanelComponent>;
   source: CountingSource;
 }> {
   const catalog = placeCatalog();
-  const source = new CountingSource(catalog);
+  const source = prepare(new CountingSource(catalog));
   TestBed.configureTestingModule({
     imports: [VersusPanelComponent],
     providers: [
@@ -134,6 +136,15 @@ describe('VersusPanelComponent', () => {
     mark.dispatchEvent(new MouseEvent('mouseleave'));
     await new Promise((r) => setTimeout(r));
     expect(el.querySelector('lx-versus-fingerprint .fp-card')).toBeNull();
+  });
+
+  it('tells two places of the same name apart in the words under the values', async () => {
+    const { el } = await render({ kind: 'ok', other: SOUTH }, true, withSameNames);
+    const words = el.querySelector('[data-pair="xx-population/population"] .words');
+    expect(text(words)).toBe('Alba, West is higher.');
+    const swap = el.querySelector('[data-testid="versus-swap"]');
+    expect(swap?.getAttribute('aria-label')).toContain('Alba, West');
+    expect(swap?.getAttribute('aria-label')).toContain('Alba, East');
   });
 
   it('loads the other place’s file only once the tab is shown', async () => {

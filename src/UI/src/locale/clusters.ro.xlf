@@ -92,8 +92,8 @@
         <note category="description">Heading of the map of the local clusters</note>
       </notes>
       <segment>
-        <source> Local clusters at p ≤ <ph id="0" equiv="INTERPOLATION" disp="{{ significance() }}"/> </source>
-        <target>Grupări locale la p ≤ <ph id="0" equiv="INTERPOLATION"/></target>
+        <source> Local clusters at <ph id="0" equiv="INTERPOLATION" disp="{{ significance() }}"/> </source>
+        <target>Grupări locale la <ph id="0" equiv="INTERPOLATION"/></target>
       </segment>
     </unit>
     <unit id="clusters.panel.legendLabel">

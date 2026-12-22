@@ -97,6 +97,9 @@ export class CompositionBarComponent {
 
   protected readonly hasShares = computed(() => this.segments().some((s) => s.share !== null));
 
+  /** Whether any part is drawn: with every part 0 there is no bar, only the key. */
+  protected readonly hasBar = computed(() => this.segments().some((s) => s.width > 0));
+
   protected show(id: string | null): void {
     this.active.set(id);
   }

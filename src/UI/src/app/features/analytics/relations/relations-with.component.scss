@@ -7,7 +7,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
+  gap: 12px 16px;
 }
 .picker {
   flex: 1 1 320px;
@@ -64,6 +64,15 @@ tr.copy .name {
 }
 tr.detail td {
   background: var(--lx-surface-muted);
+}
+// The checks are sentences: they stay in view and wrap at the width of the scrolling box, not of the wide table.
+.table-scroll {
+  container-type: inline-size;
+}
+.detail-body {
+  position: sticky;
+  left: 8px;
+  width: calc(100cqi - 16px);
 }
 .link-button {
   margin-inline-start: 6px;

@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -35,6 +36,7 @@ import {
   TRAINS_KEY,
 } from '../../shared/map/map-keys';
 import { LIVE_SUMMARY_KEY } from '../../shared/live/live-summary';
+import { GodsEyeLegendFoldComponent } from './legend-fold/gods-eye-legend-fold.component';
 import { BivariateLegendComponent } from './bivariate-legend/bivariate-legend.component';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
@@ -80,14 +82,17 @@ import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeUrl } from './gods-eye-url.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
+import { FollowGesturesDirective } from './follow/follow-gestures.directive';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeVehicleCardComponent } from './follow/gods-eye-vehicle-card.component';
 import { GodsEyeTimelineComponent } from './timeline/gods-eye-timeline.component';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeAreaReportComponent } from './area/gods-eye-area-report.component';
+import { GodsEyeAreaStepsComponent } from './area/gods-eye-area-steps.component';
 import { GodsEyeAreaToolsComponent } from './area/gods-eye-area-tools.component';
 import { partialFileNote } from './overlays/overlay-file';
+import { SHEET } from './panel-room';
 import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
@@ -118,9 +123,11 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     BivariateLegendComponent,
     ChoroplethMapComponent,
     CopyLinkComponent,
+    FollowGesturesDirective,
     FeatureTableComponent,
     GeoValueTableComponent,
     GodsEyeCommandComponent,
+    GodsEyeLegendFoldComponent,
     GodsEyeLiveComponent,
     GodsEyeOverlayListComponent,
     GodsEyeScenesComponent,
@@ -129,6 +136,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeTimetableComponent,
     GodsEyeTransitComponent,
     GodsEyeTransitTableComponent,
+    GodsEyeAreaStepsComponent,
     GodsEyeAreaToolsComponent,
     GodsEyeAreaReportComponent,
     GodsEyePinsComponent,
@@ -151,6 +159,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     MatSlideToggle,
     MatSliderModule,
     NearbyPointsComponent,
+    NgTemplateOutlet,
     OverlayFeatureCardComponent,
     PlaceDossierComponent,
     RouterLink,
@@ -196,6 +205,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
 })
 export class GodsEyeComponent {
   protected readonly partialFileNote = partialFileNote;
+  protected readonly sheet = SHEET;
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
   readonly period = input<string>();
@@ -286,6 +296,9 @@ export class GodsEyeComponent {
   ]);
   private readonly tableHeading = viewChild<ElementRef<HTMLElement>>('tableHeading');
   private readonly tableButton = viewChild('tableButton', { read: ElementRef });
+  private readonly panelHeading = viewChild<ElementRef<HTMLElement>>('panelHeading');
+  private readonly layersButton = viewChild('layersButton', { read: ElementRef });
+  private readonly mapElement = viewChild(ChoroplethMapComponent, { read: ElementRef });
   protected readonly percent = (value: number): string => formatPercent(value);
 
   // ── Legend hover (UX wave): the places of the legend entry pointed at stay, the others dim ──
@@ -294,8 +307,15 @@ export class GodsEyeComponent {
   constructor() {
     this.link.bind(this);
     this.camera.bind(this.map);
+    this.panels.bindCard(
+      () =>
+        !!this.placeState.selectedId() ||
+        !!this.overlayState.selectedFeature() ||
+        !!this.follow.selected() ||
+        this.areaState.reportOpen(),
+    );
     // Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it.
-    this.url.forgetOnBackForward();
+    this.url.followBackForward();
     // The scheduled trains follow the link (`trains=1`) and are switched off when the page goes (the clock is shared).
     effect(() => this.trainState.followSwitch());
     effect(() => this.trainState.followClock());
@@ -307,6 +327,7 @@ export class GodsEyeComponent {
     effect(() => this.overlayState.loadCardNotes());
     // Judge the opening link once its data has loaded, before the URL is rewritten below.
     effect(() => this.notices.checkOnce());
+    effect(() => this.notices.checkClockDate());
     // Live layers (ADR-0050): the page tells the polling service what is on, the window, the box and the time mode.
     effect(() => this.liveState.configure());
     // A new live event grows one ring once (none with a layer's first answer, none under reduced motion).
@@ -315,8 +336,14 @@ export class GodsEyeComponent {
     effect(() => this.overlayState.fetchActiveFiles());
     // Fetch the fine boundaries once they are drawn or a place at that level is selected (latched).
     effect(() => this.fill.wantFineWhenNeeded());
-    // Fit the camera to a place chosen from the search or the dossier once its polygon is loaded.
-    effect(() => this.camera.fitPending());
+    // Fit the camera to a place chosen from the search or the dossier, or named by a link without a view, once its
+    // polygon is loaded. The box in view is read so that it runs again once the map can move (boundaries kept from
+    // another page come before the map).
+    effect(() => this.camera.frameLinkedPlace());
+    effect(() => {
+      this.viewport.box();
+      this.camera.fitPending();
+    });
     // The whole state to the link, once the data it names has loaded.
     effect(() => this.url.writeState());
   }
@@ -348,7 +375,7 @@ export class GodsEyeComponent {
   protected onMapKey(key: string): void {
     switch (key) {
       case PANEL_KEY.keys[0]:
-        this.panels.setPanelOpen(!this.panels.panelOpen());
+        this.onPanelKey();
         break;
       case LIVE_SUMMARY_KEY.keys[0]:
         this.liveState.readLiveSummary();
@@ -408,13 +435,50 @@ export class GodsEyeComponent {
 
   protected openTable(): void {
     this.panels.tableOpen.set(true);
-    afterNextRender(() => this.tableHeading()?.nativeElement.focus(), { injector: this.injector });
+    this.focusNext(() => this.tableHeading());
   }
 
   protected closeTable(): void {
     this.panels.tableOpen.set(false);
-    afterNextRender(() => (this.tableButton()?.nativeElement as HTMLElement | undefined)?.focus(), {
-      injector: this.injector,
-    });
+    this.focusNext(() => this.tableButton());
+  }
+
+  /** The panel's own buttons, which go with it: focus follows to what takes their place (the map's `H` keeps it). */
+  protected showPanel(): void {
+    this.panels.setPanelOpen(true);
+    this.focusNext(() => this.panelHeading());
+  }
+
+  protected hidePanel(): void {
+    this.panels.setPanelOpen(false);
+    this.focusNext(() => this.layersButton());
+  }
+
+  /** `H` hides or shows the layer panel; while the table has its place, it brings the panel back. */
+  private onPanelKey(): void {
+    const table = this.panels.tableOpen();
+    this.panels.tableOpen.set(false);
+    this.panels.setPanelOpen(table || !this.panels.panelOpen());
+  }
+
+  /** A card on the right closed by its button: the reader goes on from the map. */
+  protected closeDossier(): void {
+    this.placeState.selectedId.set(null);
+    this.focusMap();
+  }
+
+  protected closeFeature(): void {
+    this.overlayState.selectedFeature.set(null);
+    this.focusMap();
+  }
+
+  protected focusMap(): void {
+    const map = this.mapElement()?.nativeElement as HTMLElement | undefined;
+    map?.querySelector<HTMLElement>('canvas')?.focus({ preventScroll: true });
+  }
+
+  /** Focuses an element once the page has drawn it. */
+  private focusNext(element: () => ElementRef<HTMLElement> | undefined): void {
+    afterNextRender(() => element()?.nativeElement.focus(), { injector: this.injector });
   }
 }

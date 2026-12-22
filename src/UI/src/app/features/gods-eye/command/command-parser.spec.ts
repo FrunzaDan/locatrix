@@ -41,9 +41,9 @@ const RO_WORDS: CommandWords = {
 
 function context(overrides: Partial<CommandContext> = {}): CommandContext {
   const places = [
-    { id: 'XX1', name: 'North', detail: 'Region' },
-    { id: 'XX_11', name: 'Northam', detail: 'North' },
-    { id: 'XX2', name: 'South', detail: 'Region' },
+    { id: 'XX1', name: 'North', label: 'North', detail: 'Region' },
+    { id: 'XX_11', name: 'Northam', label: 'Northam', detail: 'North' },
+    { id: 'XX2', name: 'South', label: 'South', detail: 'Region' },
   ];
   return {
     places: (q) => places.filter((p) => p.name.toLowerCase().includes(q.toLowerCase())),
@@ -122,7 +122,7 @@ describe('command parser', () => {
       expect(result.actions.map((a) => a.kind === 'place' && a.place.id)).toEqual(['XX1', 'XX_11']);
       expect(parse('Find north').actions.length).toBe(2);
       expect(parse('fly to south').actions).toEqual([
-        { kind: 'place', place: { id: 'XX2', name: 'South', detail: 'Region' } },
+        { kind: 'place', place: { id: 'XX2', name: 'South', label: 'South', detail: 'Region' } },
       ]);
     });
 
@@ -351,5 +351,20 @@ describe('command helpers', () => {
     expect(problemText({ kind: 'unknown', text: 'layr', closest: 'layer' })).toBe(
       '“layr” is not a command. Closest: “layer”.',
     );
+  });
+});
+
+describe('command words', () => {
+  it('shows its words as written and matches them folded', () => {
+    const words = wordList('colorează după,  Șterge  tot ,');
+    expect([...words]).toEqual(['coloreaza dupa', 'sterge tot']);
+    expect(words.shown).toEqual(['colorează după', 'Șterge tot']);
+    const template = { kind: 'template', command: 'colour' } as const;
+    expect(commandLine(template, 'Testland', RO_WORDS).text).toMatch(/^colorează după /);
+    expect(templateInput('colour', RO_WORDS)).toBe('colorează după ');
+    // The word typed into the box, with its diacritics, still starts the command.
+    expect(parse('colorează după population', context(), RO_WORDS).actions[0]).toMatchObject({
+      kind: 'indicator',
+    });
   });
 });

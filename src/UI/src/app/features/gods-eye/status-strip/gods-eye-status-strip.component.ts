@@ -34,9 +34,9 @@ import { builtText, coordinatesText, liveText, readoutText, zoomText } from './s
     @if (zoom(); as z) {
       <span class="part wide">{{ z }}</span>
     }
-    <span class="part readout">{{ readout() }}</span>
+    <span class="part readout" [title]="readout()">{{ readout() }}</span>
     @if (live(); as l) {
-      <span class="part wide">{{ l }}</span>
+      <span class="part wide live" [title]="l">{{ l }}</span>
     }
     @if (built(); as b) {
       <a
@@ -67,16 +67,18 @@ export class GodsEyeStatusStripComponent {
     const view = this.levels.currentView();
     return view ? zoomText(view.zoom) : null;
   });
-  protected readonly readout = computed(() =>
-    readoutText({
+  protected readonly readout = computed(() => {
+    const layers = this.viewport.switchedOnLayers();
+    const counts = this.viewport.countsInView();
+    return readoutText({
       place: this.place.selectedEntity()?.name ?? null,
       level: this.boundaries.fillLevel() ? this.boundaries.fillPlaces() : null,
       period: this.choice.option() ? formatPeriod(this.values.selectedPeriod()) : null,
-      counts: this.viewport.countsInView(),
-      layerCount: this.viewport.featureLayers().length,
+      counts: new Map(layers.map(({ id }) => [id, counts.get(id) ?? null])),
+      layerCount: layers.length,
       hasView: this.viewport.box() !== null,
-    }),
-  );
+    });
+  });
   protected readonly live = computed(() =>
     liveText(this.liveLayers.liveAnswers(), this.liveLayers.service.now(), ageText),
   );

@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -19,15 +18,27 @@ import { PlacePreviewDirective } from '../../../shared/place-preview/place-previ
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { datasetLink, placeLink } from '../../../shared/url/app-links';
 import { ChangedDataset, changedSince } from './my-places-changes';
+import { formatNumber } from '../../../core/i18n/format';
+import { focusAfterRender } from '../focus-after';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
+import { PlaceNames } from '../../../shared/geography/place-names';
+
+/** The changed datasets a card names before "and N more": a data build changes hundreds. */
+const CHANGED_SHOWN = 3;
 
 /** One card of the section. */
 interface PlaceCard {
   readonly id: string;
   readonly name: string;
+  /** Its name where the parent is not beside it: with the parent when another place has the same name. */
+  readonly label: string;
   readonly level: string;
   readonly parent: { readonly id: string; readonly name: string } | null;
+  /** The changed datasets listed now: the first few, or all of them once the reader asked. */
   readonly changed: readonly ChangedDataset[];
+  /** How many the first few leave out; 0: all of them are always listed. */
+  readonly more: number;
+  readonly expanded: boolean;
   readonly first: boolean;
   readonly last: boolean;
 }
@@ -54,6 +65,7 @@ interface PlaceCard {
 export class MyPlacesSectionComponent {
   private readonly myPlaces = inject(MyPlacesService);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly catalog = inject(CatalogStore);
   private readonly freshness = inject(FreshnessStore);
   private readonly document = inject(DOCUMENT);
@@ -62,18 +74,28 @@ export class MyPlacesSectionComponent {
   protected readonly placeLink = placeLink;
   protected readonly datasetLink = datasetLink;
 
+  /** The cards that list every changed dataset. */
+  private readonly expanded = signal<ReadonlySet<string>>(new Set());
+
   protected readonly cards = computed<PlaceCard[]>(() => {
     const pins = this.myPlaces.places();
     const changelog = this.freshness.changelog();
     return pins.map((pin, i) => {
       const entity = this.geography.entity(pin.id);
       const parent = this.geography.entity(entity?.parentId);
+      const changed = changedSince(changelog, pin.seen, entity?.level, (id) =>
+        this.catalog.dataset(id),
+      );
+      const expanded = this.expanded().has(pin.id);
       return {
         id: pin.id,
         name: entity?.name ?? pin.id,
+        label: this.placeNames.name(pin.id),
         level: entity ? this.catalog.levelName(entity.level) : '',
         parent: parent ? { id: parent.id, name: parent.name } : null,
-        changed: changedSince(changelog, pin.seen, entity?.level, (id) => this.catalog.dataset(id)),
+        changed: expanded ? changed : changed.slice(0, CHANGED_SHOWN),
+        more: Math.max(0, changed.length - CHANGED_SHOWN),
+        expanded,
         first: i === 0,
         last: i === pins.length - 1,
       };
@@ -105,22 +127,44 @@ export class MyPlacesSectionComponent {
     }
     this.myPlaces.move(id, delta);
     this.said.set(
-      $localize`:Said after a card of My places was moved@@myPlaces.section.movedSaid:${cards[from].name}:name: moved to position ${to + 1}:position: of ${cards.length}:count:` +
+      $localize`:Said after a card of My places was moved@@myPlaces.section.movedSaid:${cards[from].label}:name: moved to position ${to + 1}:position: of ${cards.length}:count:` +
         (this.said().endsWith('\u00a0') ? '' : '\u00a0'),
     );
-    afterNextRender(
-      () => {
-        const card = this.document.querySelector(`[data-my-place="${id}"]`);
-        const wanted = card?.querySelector<HTMLButtonElement>(`[data-move="${delta}"]`);
-        const other = card?.querySelector<HTMLButtonElement>(`[data-move="${-delta}"]`);
-        (wanted && !wanted.disabled ? wanted : other)?.focus();
-      },
-      { injector: this.injector },
+    focusAfterRender(this.injector, this.document, () => {
+      const card = this.document.querySelector(`[data-my-place="${id}"]`);
+      const wanted = card?.querySelector<HTMLButtonElement>(`[data-move="${delta}"]`);
+      const other = card?.querySelector<HTMLButtonElement>(`[data-move="${-delta}"]`);
+      return wanted && !wanted.disabled ? wanted : other;
+    });
+  }
+
+  /** Unpins; the focus goes to the card that takes its place, or to the section's heading. */
+  protected unpin(id: string): void {
+    const ids = this.cards().map((c) => c.id);
+    const at = ids.indexOf(id);
+    const next = ids[at + 1] ?? ids[at - 1];
+    this.myPlaces.unpin(id);
+    focusAfterRender(this.injector, this.document, () =>
+      next
+        ? this.document.querySelector<HTMLElement>(`[data-my-place="${next}"] .unpin`)
+        : this.document.getElementById('my-places-heading'),
     );
   }
 
-  protected unpin(id: string): void {
-    this.myPlaces.unpin(id);
+  /** Lists every changed dataset of a card, or only the first few again. */
+  protected toggleChanged(id: string): void {
+    this.expanded.update((all) => {
+      const next = new Set(all);
+      if (!next.delete(id)) {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  /** "and 244 more" (a number without a noun: one form in every language). */
+  protected moreText(count: number): string {
+    return $localize`:Button after the first changed datasets of a pinned place, shows the rest; the placeholder is a number@@myPlaces.section.more:and ${formatNumber(count)}:count: more`;
   }
 
   protected upLabel(name: string): string {

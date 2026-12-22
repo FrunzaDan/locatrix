@@ -3,8 +3,8 @@
   // The map fills the window below the top bar (56 px) and the page's thin margins (8 px, styles.scss).
   height: calc(100dvh - 72px);
   min-height: 480px;
-  // The map's own legend stays above the status bar, as every panel does.
-  --lx-map-legend-bottom: 40px;
+  // The stage's own width decides how the panels share it (the sidebar takes 248 px of the window, or 0).
+  container: gods-eye / inline-size;
 }
 
 .stage {
@@ -14,6 +14,71 @@
   border-radius: var(--lx-radius);
   overflow: hidden;
   background: var(--lx-map-bg);
+
+  // How the panels share the width; `panel-room.ts` frames a place by the same numbers. The left: the layer panel
+  // (300 px) and its gaps.
+  --lx-left-room: 324px;
+  // The right column (view summary, dossier, cards): under 360 px where the room beside the left panel is.
+  --lx-right-column: clamp(
+    240px,
+    calc(100% - var(--lx-left-room) - var(--lx-map-controls-right, 56px)),
+    360px
+  );
+  // Its place: clear of the map's top-right controls (measured: `MapControlsClearanceDirective`), above the status bar.
+  --lx-right-top: 12px;
+  --lx-right-edge: var(--lx-map-controls-right, 56px);
+  --lx-right-bottom: 40px;
+  // The timeline bar ends left of it.
+  --lx-timeline-right: calc(var(--lx-map-controls-right, 56px) + 12px + var(--lx-right-column));
+  // The map's own legend stays above the status bar, as every panel does.
+  --lx-map-legend-bottom: 40px;
+
+  // The table view: up to 520 px, narrower where the right column needs its 240 px.
+  --lx-table-width: clamp(240px, calc(100% - var(--lx-map-controls-right, 56px) - 264px), 520px);
+  &.table-open {
+    --lx-left-room: calc(var(--lx-table-width) + 24px);
+  }
+}
+
+// Too little room for the timeline bar between the two panels: it takes the whole row right of the left panel, and the
+// right column ends above it (its height is measured: `GodsEyePanels.timelineHeight`).
+@mixin timeline-row {
+  --lx-timeline-right: 12px;
+  --lx-right-bottom: calc(48px + var(--lx-timeline-height, 0px));
+}
+@container gods-eye (max-width: 1100px) {
+  .stage.timeline {
+    @include timeline-row;
+  }
+}
+@container gods-eye (min-width: 1200.02px) and (max-width: 1320px) {
+  .stage.timeline.table-open {
+    @include timeline-row;
+  }
+}
+// With the table open too little map would be left between the two (`STACKED_BELOW`): the right column stands under the
+// table, half the height each, and the map has the room beside them.
+@media (min-width: 960.02px) {
+  @container gods-eye (max-width: 1200px) {
+    .stage.table-open {
+      --lx-table-width: clamp(
+        240px,
+        calc(100% - var(--lx-map-controls-right, 56px) - 340px),
+        520px
+      );
+      --lx-right-column: var(--lx-table-width);
+      --lx-right-top: calc(50% - 8px);
+      --lx-right-edge: calc(100% - 12px - var(--lx-table-width));
+      --lx-right-bottom: 40px;
+      --lx-timeline-right: 12px;
+      .map {
+        --lx-map-keys-right: calc(var(--lx-map-controls-right, 56px) + 12px);
+      }
+      &:has(> .dossier, > .open) .table-panel {
+        max-height: calc(50% - 28px);
+      }
+    }
+  }
 }
 
 .map {
@@ -21,6 +86,20 @@
   inset: 0;
   min-height: 0;
   border-radius: 0;
+  // The map's key hints: at the top (the timeline is at the bottom), under the buttons while the panels are closed,
+  // and between the panels on both sides. The right side is the dossier's place and width.
+  --lx-map-keys-top: 64px;
+  --lx-map-keys-bottom: auto;
+  --lx-map-keys-left: 12px;
+  --lx-map-keys-right: calc(var(--lx-map-controls-right, 56px) + 12px + var(--lx-right-column));
+}
+.layers ~ .map,
+.table-panel ~ .map {
+  --lx-map-keys-top: 10px;
+  --lx-map-keys-left: var(--lx-left-room);
+}
+.zoom-note:not(:empty) ~ .map {
+  --lx-map-keys-top: 104px;
 }
 
 .panel {
@@ -34,13 +113,22 @@
   box-shadow: var(--lx-shadow-md);
 }
 
-.layers {
+.layers,
+.table-panel {
   top: 12px;
   left: 12px;
-  width: 300px;
-  // Stops above the status strip along the map's bottom edge (24 px), as the table panel does: open scenes used to
-  // grow the panel over it.
+  // Stops above the status strip along the map's bottom edge (24 px): open scenes used to grow the panel over it.
   max-height: calc(100% - 52px);
+}
+.layers h1,
+.table-panel h2 {
+  margin: 0;
+  // Focused when the panel opens: the ring keeps clear of the words.
+  outline-offset: 4px;
+  border-radius: var(--lx-radius-sm);
+}
+.layers {
+  width: 300px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -58,7 +146,6 @@
     margin-bottom: 8px;
   }
   h1 {
-    margin: 0;
     font-size: var(--lx-fs-xl);
   }
   header p {
@@ -99,6 +186,16 @@
   }
 }
 
+// The small boxes on the map: the legend, the buttons, the drawing steps.
+.floating-legend,
+.open-panel,
+.draw-steps {
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-panel-solid);
+  box-shadow: var(--lx-shadow-sm);
+}
+
 .floating-legend {
   position: absolute;
   z-index: 1;
@@ -106,10 +203,6 @@
   bottom: 40px;
   max-width: 320px;
   padding: 8px 12px;
-  border: 1px solid var(--lx-border);
-  border-radius: var(--lx-radius-md);
-  background: var(--lx-panel-solid);
-  box-shadow: var(--lx-shadow-sm);
 }
 
 .open-panel {
@@ -121,19 +214,27 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid var(--lx-border);
-  border-radius: var(--lx-radius-md);
-  background: var(--lx-panel-solid);
-  box-shadow: var(--lx-shadow-sm);
 }
 
-// Under the buttons, clear of the zoom controls; empty (nothing to zoom in for) it takes no room.
-.zoom-note {
+// Under the buttons, clear of the zoom controls: the zoom note, then the drawing steps.
+.under-buttons {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 64px;
   left: 12px;
-  max-width: calc(100% - 150px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(340px, calc(100% - 20px - var(--lx-map-controls-right, 56px)));
+  pointer-events: none;
+}
+.draw-steps {
+  padding: 4px 12px 8px;
+  pointer-events: auto;
+}
+// Empty (nothing to zoom in for) it takes no room.
+.zoom-note {
   margin: 0;
   color: var(--lx-text);
   font-size: var(--lx-fs-md);
@@ -154,10 +255,7 @@
 
 /* The table view takes the layer panel's place, wider so the value columns fit. */
 .table-panel {
-  top: 12px;
-  left: 12px;
-  width: min(520px, calc(100% - 24px));
-  max-height: calc(100% - 52px);
+  width: var(--lx-table-width);
   header {
     display: flex;
     justify-content: space-between;
@@ -168,12 +266,6 @@
     display: flex;
     align-items: flex-start;
     gap: 4px;
-  }
-  h2 {
-    margin: 0;
-    // Focused when the panel opens: the ring keeps clear of the words.
-    outline-offset: 4px;
-    border-radius: var(--lx-radius-sm);
   }
   h3 {
     margin: 18px 0 6px;
@@ -186,29 +278,44 @@
 }
 
 .dossier {
-  top: 12px;
-  // Clears the map's top-right controls (measured: `MapControlsClearanceDirective`).
-  right: var(--lx-map-controls-right, 56px);
+  top: var(--lx-right-top);
+  right: var(--lx-right-edge);
   // Keeps the map attribution (a licence requirement) visible below the panel.
-  bottom: 40px;
-  // On a middle-width screen the room left of the layer panel (300 px + gaps) and the controls is under 360 px: narrow
-  // the panel there instead of letting it cover the layer panel.
-  width: clamp(240px, calc(100% - 324px - var(--lx-map-controls-right, 56px)), 360px);
+  bottom: var(--lx-right-bottom);
+  width: var(--lx-right-column);
+}
+
+// A button as its icon; its label stays its accessible name.
+@mixin icon-only {
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  ::ng-deep lx-icon {
+    margin: 0;
+  }
+  ::ng-deep .mdc-button__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 960px) {
-  // The timeline takes the row above the status bar: the legends sit over it, and scroll when they are long.
-  :host {
-    --lx-map-legend-bottom: 88px;
+  // No panel stands on the right here; the dossier is a sheet at the bottom.
+  .map {
+    --lx-map-keys-right: calc(var(--lx-map-controls-right, 56px) + 12px);
+  }
+  // The legend, opened by its button, ends above the timeline's row.
+  .under-buttons {
+    max-height: calc(100% - 120px - var(--lx-timeline-height, 0px));
   }
   .floating-legend {
-    left: 8px;
-    bottom: 88px;
-    max-height: 45%;
-    overflow-y: auto;
+    position: static;
   }
   // The dossier sheet takes the width: the legend and the timeline would peek out around or sit under it.
-  .floating-legend:has(~ .dossier),
+  .under-buttons:has(~ .dossier) lx-gods-eye-legend-fold,
   .dossier ~ lx-gods-eye-timeline {
     display: none;
   }
@@ -218,50 +325,47 @@
     > * {
       flex: none;
     }
-    lx-copy-link,
-    lx-image-export {
-      ::ng-deep button {
-        min-width: 44px;
-        padding: 0;
-        justify-content: center;
-      }
-      ::ng-deep button lx-icon {
-        margin: 0;
-      }
-      ::ng-deep .mdc-button__label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
+    :is(lx-copy-link, lx-image-export) ::ng-deep button {
+      @include icon-only;
     }
   }
   // Beside the map's buttons, which would cover the panels' close button.
-  .table-panel {
+  .table-panel,
+  .layers {
     left: 8px;
     right: var(--lx-map-controls-right, 56px);
     width: auto;
   }
   .layers {
-    left: 8px;
-    right: var(--lx-map-controls-right, 56px);
-    width: auto;
     max-height: 60%;
   }
   .dossier {
     top: auto;
     left: 8px;
     right: 8px;
-    bottom: 36px;
+    // Both from `SHEET` (panel-room.ts), which frames a place above the sheet.
+    bottom: var(--lx-sheet-bottom);
     width: auto;
-    max-height: 55%;
+    max-height: var(--lx-sheet-height);
+  }
+}
+
+// The smallest phones: the table's button is its icon too.
+@container gods-eye (max-width: 340px) {
+  .open-panel {
+    left: 8px;
+    .table-button {
+      @include icon-only;
+    }
   }
 }
 
 .link-notice {
   display: block;
   margin-bottom: 12px;
+  .table-panel & {
+    margin-top: 8px;
+  }
   &:empty {
     display: none;
   }

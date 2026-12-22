@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, startWith, switchMap } from 'rxjs';
 import { isModelled } from '../../core/data/indicator-kind';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
-import { categoryPath, sortByCategoryTree } from '../../core/stores/category-tree';
+import { sortByCategoryTree } from '../../core/stores/category-tree';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { IndicatorOption } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
@@ -105,7 +105,7 @@ export class FindCatalog {
     ]);
   }
 
-  /** The picker's groups at the level, in the category tree's order and headed by the category path, as Explore's. */
+  /** The picker's groups at the level, in the category tree's order, as Explore's. */
   groups(level: GeoLevel | null, others: readonly FindCondition[]): IndicatorGroup[] {
     if (!level) {
       return [];
@@ -119,10 +119,8 @@ export class FindCatalog {
       return groups;
     }
     const categoryOf = new Map(options.map((o) => [o.dataset.title, o.dataset.category] as const));
-    return sortByCategoryTree(groups, (g) => categoryOf.get(g.label) ?? '', infos).map((g) => ({
-      ...g,
-      label: `${categoryPath(categoryOf.get(g.label) ?? '', infos, (id) => this.catalog.categoryName(id))} · ${g.label}`,
-    }));
+    // The picker names each group's category itself, after the dataset's title.
+    return sortByCategoryTree(groups, (g) => categoryOf.get(g.label) ?? '', infos);
   }
 
   /**

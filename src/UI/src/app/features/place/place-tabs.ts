@@ -115,3 +115,8 @@ export function tabOfFragment(fragment: string | null | undefined): string | nul
 export function tabQuery(id: string): string | null {
   return id === OVERVIEW_TAB ? null : id;
 }
+
+/** The browser tab's title of a place's page; `place` is told apart from a place of the same name. */
+export function placeDocumentTitle(place: string, app: string): string {
+  return $localize`:Browser tab title of a place's page, e.g. Cluj · Clar@@placePage.page.documentTitle:${place}:place: · ${app}:app:`;
+}

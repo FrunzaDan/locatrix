@@ -6,7 +6,12 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { provideFakeData } from '../../testing/fake-data-source';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import { IndicatorLevels } from '../../testing/indicator-levels';
-import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
+import {
+  ChoroplethMapComponent,
+  isTiled,
+  MapTileBoundaries,
+} from '../../shared/map/choropleth-map/choropleth-map.component';
+import { TiledMunicipalities } from '../../testing/tiled-municipalities';
 import { EmbedMapComponent } from './embed-map.component';
 
 async function open(url: string, source: LocatrixDataSource = new FlaggedDataSource()) {
@@ -26,7 +31,18 @@ async function open(url: string, source: LocatrixDataSource = new FlaggedDataSou
   harness.detectChanges();
   await harness.fixture.whenStable();
   harness.detectChanges();
+  const stable = async () => {
+    for (let i = 0; i < 3; i++) {
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+    }
+  };
   return {
+    stable,
+    go: async (to: string) => {
+      await harness.navigateByUrl(to, EmbedMapComponent);
+      await stable();
+    },
     el: harness.routeNativeElement as HTMLElement,
     map: () =>
       harness.fixture.debugElement.query(By.directive(ChoroplethMapComponent))
@@ -93,6 +109,48 @@ describe('EmbedMapComponent', () => {
     );
     expect([...map().values().keys()]).toEqual(['X_1', 'X_2', 'X_3']);
     expect(el.querySelector('.notice')).toBeNull();
+  });
+
+  it('selects a place from the map or its keys, in the frame and in its link, and clears it', async () => {
+    const { el, map, stable } = await open(`/embed/map?${QUERY}&level=nuts3&period=2024`);
+    const link = () => new URL(el.querySelector<HTMLAnchorElement>('a.view-link')!.href);
+    map().entitySelected.emit('XX1');
+    await stable();
+    expect(map().selectedId()).toBe('XX1');
+    expect(link().searchParams.get('place')).toBe('XX1');
+    map().placeRequested.emit('XX2');
+    await stable();
+    expect(map().selectedId()).toBe('XX2');
+    map().entitySelected.emit('XX2');
+    await stable();
+    expect(map().selectedId()).toBeNull();
+    expect(link().searchParams.has('place')).toBe(false);
+  });
+
+  it('draws a level from its GeoJSON when its tiles fail, and frames a place its keys ask for', async () => {
+    const source = new TiledMunicipalities();
+    const { map, stable } = await open(`/embed/map?${QUERY}&level=lau`, source);
+    const tiles = map().boundaries()!;
+    expect(isTiled(tiles)).toBe(true);
+    const fit = vi.spyOn(map(), 'fitBox').mockReturnValue(true);
+    map().placeRequested.emit('XX_21');
+    await stable();
+    expect(fit).toHaveBeenCalledWith([0.2, 0.1, 0.4, 0.3], 48, 11);
+    expect(source.requested).toEqual(['bounds-lau']);
+    map().boundaryTilesFailed.emit((tiles as MapTileBoundaries).url);
+    await stable();
+    expect(isTiled(map().boundaries()!)).toBe(false);
+    expect(source.requested).toEqual(['bounds-lau', 'boundaries-lau']);
+  });
+
+  it('says that a place of the link is unknown, or not at the level shown', async () => {
+    const { el, go } = await open(`/embed/map?${QUERY}&level=nuts3&place=NOPE`);
+    const notice = () => el.querySelector('.notice')?.textContent?.trim();
+    expect(notice()).toBe('“NOPE” is not a place on this map.');
+    await go(`/embed/map?${QUERY}&level=nuts3&place=XX`);
+    expect(notice()).toBe('Testland is not on the map by region; no place is selected.');
+    await go(`/embed/map?${QUERY}&level=nuts3&place=XX1`);
+    expect(notice()).toBeUndefined();
   });
 
   it('keeps an empty level the address asks for and says where there are values', async () => {

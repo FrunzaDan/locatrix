@@ -16,7 +16,8 @@
         aria-label="Previous period"
         i18n-aria-label="Period player button that shows the period before@@time.player.back"
         [disabled]="!canStepBack()"
-        (click)="step(-1)"
+        disabledInteractive
+        (click)="canStepBack() && step(-1)"
       >
         <lx-icon name="skip_previous" />
       </button>
@@ -42,7 +43,8 @@
         aria-label="Next period"
         i18n-aria-label="Period player button that shows the period after@@time.player.forward"
         [disabled]="!canStepForward()"
-        (click)="step(1)"
+        disabledInteractive
+        (click)="canStepForward() && step(1)"
       >
         <lx-icon name="skip_next" />
       </button>
@@ -83,12 +85,20 @@
       </div>
     }
     <p class="status lx-muted" [id]="id + '-status'">{{ status() }}</p>
-    <span
-      class="lx-visually-hidden"
-      [id]="id + '-keys'"
-      i18n="Said to screen readers about the period player's keys@@time.player.keys"
-      >Space plays or pauses; the left and right arrow keys step one period.</span
-    >
+    <span class="lx-visually-hidden" [id]="id + '-keys'">
+      @if (spacePlays()) {
+        <ng-container i18n="Said to screen readers about the period player's keys@@time.player.keys"
+          >Space plays or pauses; the left and right arrow keys step one period.</ng-container
+        >
+      } @else {
+        <ng-container
+          i18n="
+            Said to screen readers about the period player's keys where it cannot play, only
+            step@@time.player.stepKeys"
+          >The left and right arrow keys step one period.</ng-container
+        >
+      }
+    </span>
     <div
       class="announcement lx-visually-hidden"
       role="status"

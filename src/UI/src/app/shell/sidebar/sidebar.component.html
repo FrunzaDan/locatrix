@@ -5,7 +5,7 @@
   i18n-aria-label="Accessible name of the sidebar@@core.shell.mainNavigation"
   [attr.inert]="narrow() && !open() ? '' : null"
 >
-  <a class="brand" routerLink="/dashboard">
+  <a #brand class="brand" routerLink="/dashboard" [info]="opensPage">
     <span class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22">
         <path
@@ -36,6 +36,7 @@
     @for (item of navItems; track item.path) {
       <a
         [routerLink]="item.path"
+        [info]="opensPage"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [attr.aria-label]="item.label"
@@ -54,6 +55,7 @@
     @for (item of adminItems; track item.path) {
       <a
         [routerLink]="item.path"
+        [info]="opensPage"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [attr.aria-label]="item.label"
@@ -101,7 +103,11 @@
     [attr.data-tip]="railLabel()"
     (click)="toggleRail()"
   >
-    <lx-icon name="chevron_right" class="chevron" [class.flip]="!rail()" />
+    @if (narrow()) {
+      <lx-icon name="close" class="chevron" />
+    } @else {
+      <lx-icon name="chevron_right" class="chevron" [class.flip]="!rail()" />
+    }
     <span class="label">{{ railLabel() }}</span>
   </button>
 </aside>

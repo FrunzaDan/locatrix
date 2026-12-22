@@ -142,26 +142,36 @@ describe('bandRankWords', () => {
   const band = { from: 1512, to: 2480, period: '2026' };
 
   it('names the rank, the counted places, the band and its year', () => {
-    expect(bandRankWords({ bandRank: 4, bandOf: 636 }, band, undefined, '636 UATs')).toBe(
+    expect(bandRankWords({ bandRank: 4, bandOf: 636, of: 3181 }, band, undefined, '636 UATs')).toBe(
       '4th highest of 636 UATs with 1,512–2,480 inhabitants (2026)',
     );
-    expect(bandRankWords({ bandRank: 22, bandOf: 636 }, band, 'higher-is-better', '636 UATs')).toBe(
-      '22nd best of 636 UATs with 1,512–2,480 inhabitants (2026)',
-    );
+    expect(
+      bandRankWords({ bandRank: 22, bandOf: 636, of: 3181 }, band, 'higher-is-better', '636 UATs'),
+    ).toBe('22nd best of 636 UATs with 1,512–2,480 inhabitants (2026)');
   });
 
   it('says best or highest for rank 1', () => {
-    expect(bandRankWords({ bandRank: 1, bandOf: 636 }, band, 'lower-is-better', '636 UATs')).toBe(
-      'Best of 636 UATs with 1,512–2,480 inhabitants (2026)',
-    );
-    expect(bandRankWords({ bandRank: 1, bandOf: 636 }, band, undefined, '636 UATs')).toBe(
+    expect(
+      bandRankWords({ bandRank: 1, bandOf: 636, of: 3181 }, band, 'lower-is-better', '636 UATs'),
+    ).toBe('Best of 636 UATs with 1,512–2,480 inhabitants (2026)');
+    expect(bandRankWords({ bandRank: 1, bandOf: 636, of: 3181 }, band, undefined, '636 UATs')).toBe(
       'Highest of 636 UATs with 1,512–2,480 inhabitants (2026)',
     );
   });
 
+  it('says nothing when many places share the value: every one of them would be the highest', () => {
+    const latest = { bandRank: 1, bandOf: 637, of: 3181 };
+    expect(bandRankWords({ ...latest, tied: 3176 }, band, undefined, '637 UATs')).toBeNull();
+    expect(bandRankWords({ ...latest, tied: 40 }, band, undefined, '637 UATs')).toContain(
+      'Highest of 637 UATs',
+    );
+  });
+
   it('says nothing without a band or a band rank', () => {
-    expect(bandRankWords({ bandRank: 4, bandOf: 636 }, null, undefined, '636 UATs')).toBeNull();
-    expect(bandRankWords({}, band, undefined, '')).toBeNull();
+    expect(
+      bandRankWords({ bandRank: 4, bandOf: 636, of: 3181 }, null, undefined, '636 UATs'),
+    ).toBeNull();
+    expect(bandRankWords({ of: 3181 }, band, undefined, '')).toBeNull();
   });
 });
 

@@ -13,15 +13,25 @@ export const MAX_ACTIONS = 8;
 export interface CommandPlace {
   readonly id: string;
   readonly name: string;
+  /** The name in a sentence, with its parent when another place has the same name (`PlaceNames`). */
+  readonly label: string;
   readonly detail: string;
+  /** Its geographic level's id. */
+  readonly level?: string;
 }
 
-/** A comma-separated list of words of a message, folded. */
-export function wordList(message: string): readonly string[] {
-  return message
+/** Words of a message, folded for matching what is typed; `shown` has the same words as they are written. */
+export interface WordList extends ReadonlyArray<string> {
+  readonly shown: readonly string[];
+}
+
+/** A comma-separated list of words of a message. */
+export function wordList(message: string): WordList {
+  const shown = message
     .split(',')
-    .map((w) => fold(w).trim().replace(/\s+/g, ' '))
+    .map((w) => w.trim().replace(/\s+/g, ' '))
     .filter((w) => w.length > 0);
+  return Object.assign(shown.map(fold), { shown });
 }
 
 /** The items whose text matches the query, best first (stable within a rank), at most `limit`. */

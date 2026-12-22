@@ -33,13 +33,14 @@
 
 .cells {
   display: flex;
-  gap: 2px;
+  /* At most a quarter of the row for the gaps, so a long monthly series still ends inside a phone's card. */
+  gap: min(2px, calc(25% / var(--n, 1)));
   height: 18px;
 }
 
 .cell {
   flex: 1 1 0;
-  min-width: 3px;
+  min-width: 0;
   border-radius: var(--lx-radius-xs);
   background: color-mix(
     in srgb,

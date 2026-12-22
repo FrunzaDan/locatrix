@@ -68,16 +68,6 @@ export function categoryOptions(
   return [...options, ...unnamed.map((id): CategoryOption => ({ id, depth: 0 }))];
 }
 
-/** The path of a category for a heading: "Environment › Hazards", or just its name for a top-level one. */
-export function categoryPath(
-  id: string,
-  categories: readonly CategoryInfo[],
-  name: (id: string) => string,
-): string {
-  const parent = categories.find((c) => c.id === id)?.parent;
-  return parent ? `${name(parent)} › ${name(id)}` : name(id);
-}
-
 /** Items in the order of the category tree (parent, then its children), stable within a category. */
 export function sortByCategoryTree<T>(
   items: readonly T[],

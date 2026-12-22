@@ -108,6 +108,26 @@ describe('StaticDataSource: the catalog split (ADR-0044)', () => {
     expect((await read).datasets[0].notes).toEqual(['Comun', 'Propriu']);
   });
 
+  it('names the country in its geography as the catalog does, in Romanian too', async () => {
+    $localize.locale = 'ro';
+    const read = firstValueFrom(source.geography('XX'));
+    http.expectOne('data/catalog.json').flush(catalog());
+    const { name } = catalog().countries[0];
+    http.expectOne('data/catalog-texts/ro.json').flush(texts('core', { [name]: 'Țara de test' }));
+    const place = { countryCode: 'XX', level: 'nuts3', name: 'North' };
+    http.expectOne(catalog().countries[0].entitiesPath.replace(/^/, 'data/')).flush({
+      schemaVersion: CONTRACT_VERSION,
+      countryCode: 'XX',
+      edition: 'test',
+      source: 'test',
+      entities: [
+        { ...place, id: 'XX', level: 'country', name },
+        { ...place, id: 'XX1' },
+      ],
+    });
+    expect((await read).entities.map((e) => e.name)).toEqual(['Țara de test', 'North']);
+  });
+
   it('shows English when the build published no texts for the language', async () => {
     $localize.locale = 'ro';
     const loaded = firstValueFrom(source.catalog());

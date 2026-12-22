@@ -52,8 +52,8 @@
           type="button"
           mat-icon-button
           class="remove"
-          [attr.aria-label]="removeLabel(h.name)"
-          [title]="removeLabel(h.name)"
+          [attr.aria-label]="removeLabel(h.label)"
+          [title]="removeLabel(h.label)"
           (click)="remove(h.id)"
         >
           <lx-icon name="close" [size]="18" />
@@ -221,7 +221,7 @@
                           @for (h of heads(); track h.id) {
                             <th scope="col">
                               <span class="tag" aria-hidden="true">{{ h.letter }}</span>
-                              {{ h.name }}
+                              {{ h.label }}
                             </th>
                           }
                         </tr>
@@ -266,7 +266,7 @@
                                       [datasetId]="d.dataset.id"
                                       [indicatorId]="r.indicator.id"
                                       [placeId]="h.id"
-                                      [placeName]="h.name"
+                                      [placeName]="h.label"
                                       [period]="cell.latest.period"
                                       [value]="cell.latest.value"
                                       [flag]="cell.latest.flag"
@@ -279,7 +279,7 @@
                                   @if (cell.best) {
                                     <span
                                       class="best-tag"
-                                      [title]="bestLabel(heads()[i]?.name ?? '')"
+                                      [title]="bestLabel(heads()[i]?.label ?? '')"
                                     >
                                       <lx-icon name="check_circle" [size]="14" />
                                       <span

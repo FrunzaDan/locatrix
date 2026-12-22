@@ -97,3 +97,39 @@ test('compares two indicators of the same period, each with its own legend and s
   await expect(card.locator('.pill.left')).not.toBeEmpty();
   await audit(page, card);
 });
+
+test('the hover card of either map shows whole over the divider, wherever it stands', async ({
+  page,
+}) => {
+  for (const split of [50, 80, 20]) {
+    await page.goto(
+      `explore?dataset=${DATASET}&indicator=${INDICATOR}&swipe=${periods()[0]}&split=${split}`,
+    );
+    await mapReady(page);
+    const canvases = page.locator('.map-card canvas.maplibregl-canvas');
+    await expect(canvases).toHaveCount(2);
+    for (const index of [0, 1]) {
+      await canvases.nth(index).focus();
+      await page.keyboard.press('+');
+      const card = page.locator('.lx-map-popup');
+      await expect(card).toHaveCount(1);
+      await expect(card.locator('.lx-hover-card')).toBeVisible();
+      // On top at both its ends: nothing covers it and no clip cuts it (it takes no pointer, so let it for the check).
+      await expect
+        .poll(() =>
+          card.evaluate((element) => {
+            const content = element.querySelector<HTMLElement>('.maplibregl-popup-content')!;
+            content.style.pointerEvents = 'auto';
+            const box = content.getBoundingClientRect();
+            const y = box.top + box.height / 2;
+            const seen = [box.left + 6, box.left + box.width / 2, box.right - 6].map((x) =>
+              content.contains(document.elementFromPoint(x, y)),
+            );
+            content.style.pointerEvents = '';
+            return seen;
+          }),
+        )
+        .toEqual([true, true, true]);
+    }
+  }
+});

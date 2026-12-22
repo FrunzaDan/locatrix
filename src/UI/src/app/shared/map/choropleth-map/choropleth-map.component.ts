@@ -375,7 +375,7 @@ export class ChoroplethMapComponent implements ImageTarget {
           this.selectedFeatureFound.emit(found);
         }
       });
-      const popup = mapPopup();
+      const popup = mapPopup(() => this.cameraPartner()?.created());
       registerPointer(map, popup, this.spots, this.places, this.selected, {
         active: () => this.drawing(),
         clicked: (position) => this.mapClicked.emit(position),

@@ -20,5 +20,14 @@
         <target>Legături găsite</target>
       </segment>
     </unit>
+    <unit id="analyticsTabs.analytics.notLoaded">
+      <notes>
+        <note category="description">Error in an Analytics tab whose code could not be downloaded</note>
+      </notes>
+      <segment>
+        <source>This tab could not be loaded. Reload the page to try again.</source>
+        <target>Această filă nu a putut fi încărcată. Reîncărcați pagina pentru a încerca din nou.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -49,7 +49,7 @@
     i18n="Label of the evidence grade chips of What goes with…@@relations.with.grades"
     >Evidence</span
   >
-  @for (g of gradeOrder; track g) {
+  @for (g of filterGrades; track g) {
     <button
       type="button"
       class="chip"
@@ -349,38 +349,40 @@
   @if (opened().has(row.key)) {
     <tr class="detail">
       <td colspan="7">
-        @let evidence = fullEvidence(row);
-        @if (evidence) {
-          <lx-evidence-ladder
-            [evidence]="evidence"
-            [xName]="pickedName()"
-            [yName]="row.name"
-            [controlNames]="controlNames()"
-          />
-        }
-        @for (note of row.notes; track note) {
-          <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
-        }
-        <div class="links">
-          <a
-            matButton="outlined"
-            [routerLink]="row.to2d.commands"
-            [queryParams]="row.to2d.queryParams"
-          >
-            <ng-container
-              i18n="
-                Link that opens a Relations pair in the 2D correlation tab@@relations.with.open2d"
-              >Open in Correlation (2D)</ng-container
-            ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
-          </a>
-          @if (row.to3d) {
-            <a
-              matButton
-              [routerLink]="row.to3d.link.commands"
-              [queryParams]="row.to3d.link.queryParams"
-              >{{ row.to3d.label }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="18"
-            /></a>
+        <div class="detail-body">
+          @let evidence = fullEvidence(row);
+          @if (evidence) {
+            <lx-evidence-ladder
+              [evidence]="evidence"
+              [xName]="pickedName()"
+              [yName]="row.name"
+              [controlNames]="controlNames()"
+            />
           }
+          @for (note of row.notes; track note) {
+            <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
+          }
+          <div class="links">
+            <a
+              matButton="outlined"
+              [routerLink]="row.to2d.commands"
+              [queryParams]="row.to2d.queryParams"
+            >
+              <ng-container
+                i18n="
+                  Link that opens a Relations pair in the 2D correlation tab@@relations.with.open2d"
+                >Open in Correlation (2D)</ng-container
+              ><lx-icon class="lx-nudge" name="arrow_forward" [size]="18" />
+            </a>
+            @if (row.to3d) {
+              <a
+                matButton
+                [routerLink]="row.to3d.link.commands"
+                [queryParams]="row.to3d.link.queryParams"
+                >{{ row.to3d.label }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="18"
+              /></a>
+            }
+          </div>
         </div>
       </td>
     </tr>

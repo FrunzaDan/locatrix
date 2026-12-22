@@ -192,6 +192,10 @@ tbody th code {
   white-space: nowrap;
   overflow-wrap: normal;
 }
+.copied {
+  margin-left: 12px;
+  font-size: var(--lx-fs-md);
+}
 .snippet code {
   overflow-wrap: normal;
 }

@@ -5,12 +5,14 @@ import {
   MapPosition,
 } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { layerCountsInView } from '../../shared/map/in-view';
-import { GodsEyeLiveLayers } from './gods-eye-live-layers.service';
+import { GodsEyeLiveLayers, LIVE_LAYER_PREFIX } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { TIMETABLE_TRAINS_LAYER } from './timetable/timetable-clock.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { TRANSIT_VEHICLES_LAYER } from './transit/transit-map';
 
 /**
  * What the camera of God's Eye shows (wave A, ADR-0073): the feature layers drawn, the box in view, the mouse position,
@@ -55,6 +57,21 @@ export class GodsEyeViewport {
    * from tiles, which the browser cannot count. Layers switched off are absent.
    */
   readonly countsInView = computed(() => layerCountsInView(this.featureLayers(), this.box()));
+
+  /**
+   * The layers the reader switched on, among those drawn: overlays, live layers, the trains and the city transit, one
+   * each. Not what comes with them or helps to draw (the lines under the trains, a trail, the area drawn).
+   */
+  readonly switchedOnLayers = computed(() => {
+    const overlays = new Set(this.overlays.activeOverlayIds());
+    return this.featureLayers().filter(
+      ({ id }) =>
+        overlays.has(id) ||
+        id === TIMETABLE_TRAINS_LAYER ||
+        id === TRANSIT_VEHICLES_LAYER ||
+        id.startsWith(LIVE_LAYER_PREFIX),
+    );
+  });
 
   /**
    * The overlays switched on that draw nothing yet because their tiles start at a closer zoom (by id). The same set

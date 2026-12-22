@@ -48,6 +48,19 @@ describe('DatasetListComponent', () => {
     ]);
   });
 
+  it('names a publisher of several sources once', async () => {
+    const fixture = await render((catalog) => {
+      const [source] = catalog.sources;
+      return new FakeDataSource({
+        ...catalog,
+        sources: [source, { ...source, id: 'src-2', name: 'Test register' }],
+        datasets: [testDataset({ sourceIds: [source.id, 'src-2'] })],
+      });
+    });
+    const footer = (fixture.nativeElement as HTMLElement).querySelector('.card .footer span')!;
+    expect(footer.textContent).toBe('Test office');
+  });
+
   it('filters by search text across titles, tags and indicators', async () => {
     const fixture = await render();
     const input = (fixture.nativeElement as HTMLElement).querySelector(
@@ -106,6 +119,7 @@ describe('DatasetListComponent', () => {
   it('offers category chips with counts, and a chip filters and shows a clear button', async () => {
     const fixture = await render();
     const el = fixture.nativeElement as HTMLElement;
+    document.body.append(el);
     expect(el.querySelector('.clear')).toBeNull();
     const chip = [...el.querySelectorAll<HTMLButtonElement>('.chips .chip')].find((c) =>
       c.textContent?.includes('Labour market'),
@@ -120,6 +134,9 @@ describe('DatasetListComponent', () => {
     expect(titles(el)).toHaveLength(2);
     expect(el.querySelector('.clear')).toBeNull();
     expect(chips(el).length).toBeGreaterThan(1);
+    // The button is gone: the focus is on the search field.
+    expect(document.activeElement).toBe(el.querySelector('input[type="search"]'));
+    el.remove();
   });
 
   it('takes the search words from ?q=, marks them in titles and clears them from the empty state', async () => {

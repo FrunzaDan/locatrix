@@ -25,6 +25,8 @@
    the room that is left. */
 :host(.docked) {
   container-type: inline-size;
+  // Under a narrow map: a short box (a small embed) keeps more than half of its height for the map and its buttons.
+  --legend-height: min(172px, 45%);
   .legend {
     left: 0;
     bottom: 0;
@@ -46,12 +48,11 @@
     .focus-frame {
       left: 236px;
     }
-    .centre-mark,
-    .keys {
+    .centre-mark {
       left: calc(50% + 118px);
     }
-    .keys {
-      max-width: calc(100% - 356px);
+    .keys-room {
+      left: 296px;
     }
   }
 }
@@ -59,16 +60,19 @@
   :host(.docked) {
     .legend {
       right: 0;
-      height: 172px;
+      height: var(--legend-height);
       max-height: none;
       border-top: 1px solid var(--lx-border);
     }
     .map,
     .focus-frame {
-      bottom: 172px;
+      bottom: var(--legend-height);
     }
     .centre-mark {
-      top: calc(50% - 86px);
+      top: calc(50% - min(86px, 22.5%));
+    }
+    .keys-room {
+      bottom: calc(var(--legend-height) + 28px);
     }
   }
 }
@@ -95,7 +99,7 @@
    has focus from the keyboard (the component sets .keyboard; MapLibre builds the canvas itself). */
 .focus-frame,
 .centre-mark,
-.keys {
+.keys-room {
   display: none;
   position: absolute;
   pointer-events: none;
@@ -104,7 +108,7 @@
 :host(.keyboard) {
   .focus-frame,
   .centre-mark,
-  .keys {
+  .keys-room {
     display: block;
   }
 }
@@ -126,11 +130,21 @@
     0 0 0 2px var(--lx-mark-halo),
     inset 0 0 0 2px var(--lx-mark-halo);
 }
+/* At the bottom, above the credits and between the map's buttons on either side: the hover card of the place at the
+   centre opens upwards, and lies over the keys where the map is too short for both. A page with panels over its map says
+   what room they leave (God's Eye); a narrow room keeps only the key that lists them all, and with no
+   room the hints go (the "Keyboard" button lists them). */
+.keys-room {
+  z-index: 0;
+  top: var(--lx-map-keys-top, auto);
+  bottom: var(--lx-map-keys-bottom, 40px);
+  left: var(--lx-map-keys-left, 60px);
+  right: var(--lx-map-keys-right, 60px);
+  container-type: inline-size;
+}
 .keys {
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: calc(100% - 120px);
+  width: fit-content;
+  margin-inline: auto;
   padding: 4px 12px;
   border-radius: var(--lx-radius-md);
   background: var(--lx-hint-bg);
@@ -148,6 +162,27 @@
     font-family: inherit;
     font-size: var(--lx-fs-xs);
   }
+  .hint {
+    display: inline-block;
+    margin-inline-end: 4px;
+  }
+}
+@container (max-width: 260px) {
+  .keys .hint:not(.all-keys),
+  .keys .dot {
+    display: none;
+  }
+  .keys {
+    padding-inline: 6px;
+  }
+  .keys .all-keys {
+    margin: 0;
+  }
+}
+@container (max-width: 64px) {
+  .keys {
+    display: none;
+  }
 }
 
 /* Stacked under the zoom buttons as one column: MapLibre's 10 px margin between its control boxes let a basemap label
@@ -163,6 +198,11 @@
 :host ::ng-deep .maplibregl-ctrl-group:has(+ :is(.reset-control, .keys-control)) {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
+}
+
+:host ::ng-deep .lx-map-popup {
+  // While two maps are compared the page lifts the card over the divider and the map above it (ADR-0080).
+  z-index: var(--lx-map-card-layer, 1);
 }
 
 /* The page's own controls: rendered here and moved into MapLibre's control corner when the map starts. Icons only, as

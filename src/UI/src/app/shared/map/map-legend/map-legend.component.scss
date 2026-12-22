@@ -101,6 +101,20 @@ ul + ul {
   padding-top: 6px;
   border-top: 1px solid var(--lx-border);
 }
+/* Names the strip under it, in a legend shared by two maps. */
+.side {
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--lx-border);
+  font-weight: 600;
+  color: var(--lx-text);
+
+  + .strip {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
 
 .count {
   margin: 4px 0 0;

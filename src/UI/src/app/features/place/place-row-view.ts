@@ -67,6 +67,35 @@ export function datasetView(ctx: PlaceViewContext, d: SectionDataset): DatasetVi
   };
 }
 
+/** The most decimals a value and its reference are given to tell them apart. */
+const MOST_DECIMALS = 6;
+
+/**
+ * The decimals to write a value and its reference with, so that a value beside its reference never reads the same as it
+ * ("0 units, lower than the average (0 units)"): the reference takes the decimals it needs, the value more than the
+ * indicator's own only when its own rounding hides on which side it lies. Equal numbers keep the indicator's.
+ */
+export function decimalsApart(
+  value: number,
+  reference: number,
+  decimals: number,
+): { readonly value: number; readonly reference: number } {
+  const side = Math.sign(value - reference);
+  const tells = (ofValue: number, ofReference: number) =>
+    Math.sign(Number(value.toFixed(ofValue)) - Number(reference.toFixed(ofReference))) === side;
+  for (let d = decimals; d <= MOST_DECIMALS; d++) {
+    if (tells(decimals, d)) {
+      return { value: decimals, reference: d };
+    }
+  }
+  for (let d = decimals + 1; d <= MOST_DECIMALS; d++) {
+    if (tells(d, d)) {
+      return { value: d, reference: d };
+    }
+  }
+  return { value: decimals, reference: decimals };
+}
+
 /**
  * A row as the table shows it. An ancestor's value is labelled as its own (in the template) and never compared
  * or ranked as the place's; a sensitive or categorical value has no rank, percentile or comparison (ADR-0048), and
@@ -101,16 +130,17 @@ export function rowView(
   const parentId = ctx.entity()?.parentId;
   const exploreView =
     level && placeId ? { level, place: placeId, period: latest?.period ?? null } : null;
+  const compared = !own || flag?.coverageGap ? null : comparison(ctx, row);
   const rank = ranked ? formatRank(ranked.rank, ranked.of, rankOrder(direction)) : null;
   return {
     row,
     latest,
     value: categorical
       ? (categoryLabel(indicator, latest?.value) ?? formatValue(latest?.value, '', 0))
-      : formatValue(latest?.value, indicator.unit, indicator.decimals),
+      : formatValue(latest?.value, indicator.unit, compared?.valueDecimals ?? indicator.decimals),
     flag,
     period: formatPeriod(latest?.period),
-    comparison: !own || flag?.coverageGap ? null : comparison(ctx, row),
+    comparison: compared,
     rank,
     percentile: percentileWords(ranked, direction, ctx.levelNoun()),
     meter: meterFill(ranked?.percentile),
@@ -174,7 +204,10 @@ function comparison(ctx: PlaceViewContext, row: PlaceIndicatorRow): Comparison |
     return null;
   }
   const verdict = verdictOf(latest.value, reference.value, reference.direction);
-  const format = (v: number) => formatValue(v, row.indicator.unit, row.indicator.decimals);
+  const { unit, decimals } = row.indicator;
+  const apart = decimalsApart(latest.value, reference.value, decimals);
+  const format = (v: number) =>
+    formatValue(v, unit, v === reference.value ? apart.reference : decimals);
   if (reference.cited) {
     // A cited target (ADR-0057): its value and act, and the country's value kept in words.
     return {
@@ -183,11 +216,13 @@ function comparison(ctx: PlaceViewContext, row: PlaceIndicatorRow): Comparison |
       tone: referenceVerdictClass(verdict, reference),
       citation: { text: reference.cited.citation, url: reference.cited.url },
       national: citedNationalText(reference, format),
+      valueDecimals: apart.value,
     };
   }
   const text = comparisonText(verdict, reference);
   return {
     text: reference.heading ? `${text} (${format(reference.value)})` : text,
+    valueDecimals: reference.heading ? apart.value : decimals,
     icon: verdictIcon(verdict, reference.sense),
     tone: verdictClass(verdict, reference.sense),
   };

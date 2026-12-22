@@ -10,6 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
@@ -131,6 +132,8 @@ export class DatasetDetailComponent {
   private readonly observations = inject(ObservationStore);
   private readonly freshness = inject(FreshnessStore);
   private readonly appName = inject(APP_CONFIG).appName;
+  private readonly title = inject(Title);
+  protected readonly notFoundTitle = $localize`:Title of a dataset's page for an id the catalog does not have@@datasets.datasetDetail.notFoundTitle:Dataset not found`;
   protected readonly excelRowLimit = inject(EXCEL_ROW_LIMIT);
 
   /** Route parameter (router input binding). */
@@ -169,6 +172,15 @@ export class DatasetDetailComponent {
       }
     });
     this.catalog.loadDetails();
+    // The tab, the history and a bookmark name the dataset.
+    effect(() => {
+      const name = this.dataset()?.title ?? (this.catalog.catalog() ? this.notFoundTitle : null);
+      if (name) {
+        this.title.setTitle(
+          $localize`:Browser tab title of a dataset's page, e.g. Population · Clar@@datasets.datasetDetail.documentTitle:${name}:dataset: · ${this.appName}:app:`,
+        );
+      }
+    });
     const fragment = openTabOfFragment(
       this.tab,
       this.active,

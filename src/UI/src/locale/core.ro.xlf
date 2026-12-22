@@ -143,8 +143,8 @@
         <note category="description">Shown when catalog.json cannot be loaded</note>
       </notes>
       <segment>
-        <source>The data catalog could not be loaded. Run the data pipeline (see README) or check your connection.</source>
-        <target>Catalogul de date nu a putut fi încărcat. Rulați procesul de generare a datelor (vedeți README) sau verificați conexiunea.</target>
+        <source>The data catalog could not be loaded. Check your connection and reload the page.</source>
+        <target>Catalogul de date nu a putut fi încărcat. Verificați conexiunea și reîncărcați pagina.</target>
       </segment>
     </unit>
     <unit id="core.nav.dashboard">

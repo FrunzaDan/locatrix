@@ -11,10 +11,13 @@
 .pickers {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
   max-width: 560px;
 }
 .xs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -27,9 +30,13 @@
     flex: 1 1 auto;
   }
 }
+.off {
+  font-size: var(--lx-fs-sm);
+}
 .options {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 16px;
   margin: 4px 0 8px;
 }

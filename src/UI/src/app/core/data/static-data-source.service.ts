@@ -65,7 +65,7 @@ import {
   textsFile,
   whenNotPublished,
 } from './catalog-files';
-import { localiseCatalog, localiseDetails } from './catalog-text';
+import { localiseCatalog, localiseDetails, nameCountry } from './catalog-text';
 import { appLanguage, SOURCE_LANGUAGE } from '../i18n/locale';
 import { isManifest, joinParts } from './observation-parts';
 import { PublishedValues, readObservations } from './observation-table';
@@ -252,7 +252,9 @@ export class StaticDataSource extends LocatrixDataSource {
 
   geography(countryCode: string): Observable<GeographyArtifact> {
     return this.country(countryCode).pipe(
-      switchMap((c) => this.get<GeographyArtifact>(c.entitiesPath)),
+      switchMap((c) =>
+        this.get<GeographyArtifact>(c.entitiesPath).pipe(map((g) => nameCountry(g, c))),
+      ),
     );
   }
 

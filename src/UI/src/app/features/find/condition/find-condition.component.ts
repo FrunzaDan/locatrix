@@ -172,10 +172,13 @@ export class FindConditionComponent {
     return country === undefined ? 0 : Number(country.toFixed(decimals));
   }
 
-  protected setValue(text: string): void {
-    const value = parseNumber(text.trim().replace(',', '.'));
+  /** A number typed; an emptied or unusable field shows again the number still tested. */
+  protected setValue(field: HTMLInputElement): void {
+    const value = parseNumber(field.value.trim().replace(',', '.'));
     if (value !== null) {
       this.changed.emit({ ...this.condition(), value });
+    } else {
+      field.value = String(this.condition().value ?? '');
     }
   }
 }

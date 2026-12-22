@@ -118,10 +118,17 @@ export class GodsEyeCommandComponent {
   }
 
   /**
-   * Tab and Shift+Tab stay inside the open box (it is modal). A few lines of our own rather than the CDK focus trap,
+   * Keys anywhere in the open box, on its input, buttons and links: Escape closes it; Tab and Shift+Tab stay inside
+   * (it is modal). A few lines of our own rather than the CDK focus trap,
    * whose code would join the app's first download (the shell already loads `@angular/cdk/a11y`).
    */
-  protected keepFocusIn(event: KeyboardEvent, box: HTMLElement): void {
+  protected onBoxKey(event: KeyboardEvent, box: HTMLElement): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.close();
+      return;
+    }
     if (event.key !== 'Tab') {
       return;
     }
@@ -159,11 +166,6 @@ export class GodsEyeCommandComponent {
         } else {
           this.say(this.problem() ?? '');
         }
-        break;
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        this.close();
         break;
     }
   }

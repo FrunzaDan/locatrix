@@ -57,6 +57,21 @@ describe('readCard', () => {
   });
 });
 
+describe('readCard of a table with icons', () => {
+  it('keeps the text of a cell whose only drawing is an icon', () => {
+    const el = document.createElement('section');
+    el.innerHTML = `
+      <h3><span>What goes with GDP</span><span class="period">County</span></h3>
+      <table>
+        <thead><tr><th>Indicator</th><th class="num">ρ</th></tr></thead>
+        <tbody><tr><td><svg><path d="M0 0"/></svg><a href="#">Beds per hospital</a></td><td>0.36</td></tr></tbody>
+      </table>`;
+    const model = readCard(el);
+    expect(model.tables[0].rows[0]).toEqual([{ text: 'Beds per hospital' }, { text: '0.36' }]);
+    expect(model.title).toBe('What goes with GDP · County');
+  });
+});
+
 describe('layoutCard', () => {
   it('puts every text inside the width and gives a height that holds the last row', () => {
     const layout = layoutCard(readCard(card()), 600, measure);

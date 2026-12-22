@@ -46,6 +46,7 @@ import {
   stripOf,
   swarm,
 } from './place-distribution';
+import { PlaceNames } from '../../../../shared/geography/place-names';
 
 /** Fewest places worth a strip. */
 const MIN_PLACES = 3;
@@ -126,6 +127,7 @@ export class PlaceDistributionComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly router = inject(Router);
   private readonly theme = inject(COLOR_THEME);
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
@@ -160,7 +162,7 @@ export class PlaceDistributionComponent {
   }
 
   private nameOf(id: string): string {
-    return this.geography.entity(id)?.name ?? id;
+    return this.placeNames.name(id);
   }
 
   /** The reference as Explore's scale takes it: the country's value of a rate, else the average of the places. */

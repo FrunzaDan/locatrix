@@ -104,7 +104,7 @@ type FileState = OverlayCollection | 'loading' | 'failed';
     }
     h2 {
       margin: 0 0 12px;
-      scroll-margin-top: 120px;
+      scroll-margin-top: var(--lx-scroll-top, 72px);
     }
     .layers {
       border: 0;

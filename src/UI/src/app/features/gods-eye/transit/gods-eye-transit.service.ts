@@ -289,6 +289,8 @@ export class GodsEyeTransit {
   constructor() {
     // A city's file is loaded the first time it comes into view, and kept.
     effect(() => this.loadFeedsInView(this.feedsInView()));
+    // The clock outlives the page.
+    this.destroyRef.onDestroy(() => this.clock.shared.set(false));
   }
 
   /** The transit part of the page's link: the switch, and the clock the reader chose while it is on. */
@@ -318,6 +320,7 @@ export class GodsEyeTransit {
 
   /** Switches city transit on (loading the index and the shared clock's timetable) or off. */
   setEnabled(on: boolean): void {
+    this.clock.shared.set(on);
     if (on) {
       this.wanted.set(true);
       this.clock.want();

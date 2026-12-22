@@ -272,6 +272,24 @@
       </notes>
       <segment>
         <source>Best rank in <ph id="0" equiv="count" disp="count"/> rows: <ph id="1" equiv="parts" disp="parts"/></source>
+        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> de rânduri: <ph id="1" equiv="parts"/></target>
+      </segment>
+    </unit>
+    <unit id="comparePage.category.bestOne">
+      <notes>
+        <note category="description">Summary of a category of the Compare page when one of its rows names a best rank, then per place (letter and count) how many it has; PARTS e.g. A 1 · B 0</note>
+      </notes>
+      <segment>
+        <source>Best rank in <ph id="0" equiv="count" disp="count"/> row: <ph id="1" equiv="parts" disp="parts"/></source>
+        <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> rând: <ph id="1" equiv="parts"/></target>
+      </segment>
+    </unit>
+    <unit id="comparePage.category.bestFew">
+      <notes>
+        <note category="description">Summary of a category of the Compare page, how many of its rows name a best rank (Romanian few form, 2 to 19), then per place (letter and count) how many it has; PARTS e.g. A 7 · B 3</note>
+      </notes>
+      <segment>
+        <source>Best rank in <ph id="0" equiv="count" disp="count"/> rows: <ph id="1" equiv="parts" disp="parts"/></source>
         <target>Cel mai bun loc în clasament în <ph id="0" equiv="count"/> rânduri: <ph id="1" equiv="parts"/></target>
       </segment>
     </unit>

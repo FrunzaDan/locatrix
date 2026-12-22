@@ -193,3 +193,14 @@ test('plays ten years by municipality, loading each yearly file once (bytes repo
   });
   console.log(test.info().annotations.at(-1)?.description);
 });
+
+test('the player fits the page at 320 px, its controls wrapped', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(`explore?dataset=${DATASET}&indicator=${INDICATOR}`);
+  const filters = page.locator('section.filters');
+  const speed = filters.locator('lx-period-player .speed');
+  await speed.waitFor();
+  const card = (await filters.boundingBox())!;
+  const box = (await speed.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+});

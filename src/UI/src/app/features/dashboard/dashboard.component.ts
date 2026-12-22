@@ -27,6 +27,7 @@ import {
   formatCompact,
   formatDate,
   formatDelta,
+  shownDelta,
   formatNumber,
   formatPeriod,
   formatUtcDate,
@@ -90,8 +91,9 @@ import {
   levelCoverage,
   recentView,
 } from './dashboard-text';
-import { moverIcon, moverText, moverTone, rating } from './dashboard-ratings';
+import { changeRating, moverIcon, moverText, moverTone, rating } from './dashboard-ratings';
 import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transition.directives';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 @Component({
   selector: 'lx-dashboard-page',
@@ -118,6 +120,7 @@ import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transit
 export class DashboardComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly freshnessStore = inject(FreshnessStore);
   /**
@@ -266,7 +269,7 @@ export class DashboardComponent {
           label: spec.label,
           icon: categoryIcon(option.dataset.category),
           value,
-          trend: h.delta === undefined ? null : changeIcon(h.delta),
+          trend: h.delta === undefined ? null : changeIcon(shownDelta(h.delta)),
           flag: flagAt(h.period),
           // The compared value's flag follows its period: "+3.2 % vs 2015 (estimated)".
           delta:
@@ -348,7 +351,7 @@ export class DashboardComponent {
             sources: this.catalog.sources(option.dataset.sourceIds),
             items: ranked.map((r) => ({
               id: r.geoId,
-              label: this.geography.name(r.geoId),
+              label: this.placeNames.name(r.geoId),
               link: placeLink(r.geoId),
               value: r.value,
               display: formatValue(r.value, option.indicator.unit, option.indicator.decimals),
@@ -388,7 +391,7 @@ export class DashboardComponent {
           sources: this.catalog.sources(option.dataset.sourceIds),
           items: selected.map((r) => ({
             id: r.geoId,
-            label: this.geography.name(r.geoId),
+            label: this.placeNames.name(r.geoId),
             link: placeLink(r.geoId),
             value: Math.abs(r.value),
             display: formatDelta(r.value, '%'),
@@ -396,7 +399,9 @@ export class DashboardComponent {
               { period: formatPeriod(from), flag: flagOf(r.geoId, from) },
               { period: formatPeriod(period), flag: flagOf(r.geoId, period) },
             ),
-            ...(rateChange ? { rating: rateChange(r.value) } : {}),
+            ...(rateChange
+              ? { rating: changeRating(r.value, rateChange(r.value), !option.indicator.direction) }
+              : {}),
           })),
         },
       ];
@@ -511,7 +516,7 @@ export class DashboardComponent {
         const flag = (at: string) => valueFlag(dataset, flagAt(m.geoId, at));
         return {
           id: m.geoId,
-          label: this.geography.name(m.geoId),
+          label: this.placeNames.name(m.geoId),
           link: placeLink(m.geoId),
           value: Math.abs(m.change),
           display: formatDelta(m.change, '%'),

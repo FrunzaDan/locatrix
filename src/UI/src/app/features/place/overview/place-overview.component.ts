@@ -26,7 +26,7 @@ import { CompositionBarComponent } from '../../../shared/ui/composition-bar/comp
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { KpiCardComponent } from '../../../shared/ui/kpi-card/kpi-card.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { reducedMotion } from '../../../shared/ui/motion';
+import { bringStartIntoView, scrollTopOf } from '../../../shared/ui/tab-bar/tab-start';
 import { ChildPlace } from '../place-children-table.component';
 import { RowView } from '../place-dataset.component';
 import { SectionView, StandOutView } from '../place-page.views';
@@ -52,6 +52,7 @@ import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** A headline value as the page works it out (the catalog's featured KPIs). */
 export interface OverviewHeadline {
@@ -124,6 +125,7 @@ export class PlaceOverviewComponent {
   readonly missingCount = input(0);
 
   private readonly catalog = inject(CatalogStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly theme = inject(COLOR_THEME);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
 
@@ -203,7 +205,11 @@ export class PlaceOverviewComponent {
     return (value: number) => themedColor(colorFor?.(value) ?? NO_DATA, theme);
   });
   protected readonly neighbourBars = computed(() =>
-    neighbourBars(this.mapValues().values, this.place(), this.neighbours()),
+    neighbourBars(
+      this.mapValues().values,
+      { id: this.place().id, name: this.placeNames.name(this.place().id) },
+      this.neighbours(),
+    ),
   );
   protected readonly neighbourPeriod = computed(() =>
     formatPeriod(this.mapValues().period ?? undefined),
@@ -250,8 +256,8 @@ export class PlaceOverviewComponent {
   protected showOnMap(view: RowView): void {
     this.mapRow.set(view);
     const frame = this.mapFrame()?.nativeElement;
-    if (frame && frame.getBoundingClientRect().top < 56) {
-      frame.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    if (frame) {
+      bringStartIntoView(frame, scrollTopOf(frame));
     }
   }
 

@@ -6,6 +6,7 @@ import { bandNote } from '../../../shared/indicators/indicator-traits';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { RankPoint } from '../../../shared/analytics/rank-history';
 import { LineSeries } from '../../../shared/charts/line-chart/line-chart.component';
+import { joinPlaceNames } from '../../../shared/geography/place-names';
 
 /** The compare panel's sentences that are built from data (i18n ids `@@compareUx.*`, `@@exports.image.*`). */
 
@@ -66,7 +67,7 @@ export function compareImageFooter(
   appName: string,
 ): ImageFooter {
   const periods = series.flatMap((s) => s.points.map((p) => p.period)).sort();
-  const names = series.map((s) => s.name).join(', ');
+  const names = joinPlaceNames(series.map((s) => s.name));
   const range =
     periods.length > 1 && periods[0] !== periods.at(-1)
       ? `${formatPeriod(periods[0])}–${formatPeriod(periods.at(-1))}`

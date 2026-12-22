@@ -70,6 +70,8 @@ import { groupsNotes } from './groups-notes';
 import { CAPITA, GroupsSelection } from './groups-selection.service';
 import { AS_PUBLISHED, COUNT_SHORT, overlapChip, overlapText } from './groups-texts';
 import { GroupsValues } from './groups-values.service';
+import { differenceUnitText } from '../../../shared/analytics/value-view-difference';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 
 /**
@@ -109,6 +111,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
 export class GroupsPanelComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly config = inject(APP_CONFIG);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -225,14 +228,13 @@ export class GroupsPanelComponent {
   });
   protected readonly rows = computed(() => this.grouping()?.rows ?? []);
   protected readonly stripRows = computed<StripRow[]>(() => {
-    const names = new Map(this.selection.places().map((p) => [p.id, p.name]));
     const values = this.valueState.values();
     return this.rows().map((r) => ({
       key: r.key,
       label: r.label,
       color: r.color,
       stats: r.stats,
-      points: r.ids.map((id) => ({ id, name: names.get(id) ?? id, value: values.get(id)! })),
+      points: r.ids.map((id) => ({ id, name: this.placeNames.name(id), value: values.get(id)! })),
     }));
   });
   /** Places in the groups. */
@@ -444,6 +446,9 @@ export class GroupsPanelComponent {
   /** The unit of the values, said once above the tables. */
   protected readonly unitText = computed(() => unitLabel(this.axis().unit));
 
+  /** The unit of the differences from similar places: points between two percentages. */
+  protected readonly differenceUnitText = computed(() => differenceUnitText(this.axis().unit));
+
   protected overlapWords(overlap: BoxOverlap): string {
     return overlapText(overlap);
   }
@@ -469,12 +474,11 @@ export class GroupsPanelComponent {
     if (!this.placesOpen()) {
       return [];
     }
-    const names = new Map(this.selection.places().map((p) => [p.id, p.name]));
     const values = this.valueState.values();
     return this.rows().flatMap((r) =>
       r.ids.map((id) => ({
         id,
-        name: names.get(id) ?? id,
+        name: this.placeNames.name(id),
         group: r.label,
         value: values.get(id)!,
       })),

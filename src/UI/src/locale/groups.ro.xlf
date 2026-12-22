@@ -421,6 +421,15 @@
         <target>Grupurile sunt ordonate după numărul de locuri, de la cel mai mare, niciodată după valori.</target>
       </segment>
     </unit>
+    <unit id="groups.panel.orderSize">
+      <notes>
+        <note category="description">Caveat of the Groups tab when the groups are population size bands</note>
+      </notes>
+      <segment>
+        <source>Size bands are listed by population, from the smallest places to the largest, never by their values.</source>
+        <target>Clasele de mărime sunt ordonate după populație, de la cele mai mici locuri la cele mai mari, niciodată după valori.</target>
+      </segment>
+    </unit>
     <unit id="groups.panel.folded">
       <notes>
         <note category="description">Note; categories with fewer than five places are shown together; places such as 12 municipalities</note>

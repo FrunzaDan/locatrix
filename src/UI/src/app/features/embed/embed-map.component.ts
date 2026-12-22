@@ -6,6 +6,9 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
+  signal,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
@@ -34,6 +37,7 @@ import {
 } from '../../shared/map/map-levels';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
 import { settledFor, valueOf } from '../../core/stores/resource-value';
+import { placeBounds } from '../../shared/map/place-bounds';
 import { listInWords, lowerFirst } from '../../core/i18n/text';
 import {
   joinNeeds,
@@ -61,6 +65,7 @@ import { ViewStateComponent } from '../../shared/ui/view-state/view-state.compon
 import { embedTheme, ThemeService } from '../../core/theme/theme.service';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../core/data/indicator-kind';
 import { traitFormat, rankDirection } from '../../shared/indicators/indicator-traits';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 
@@ -69,7 +74,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
  * "view on Clar" link to Explore with the same query. Explore's query parameters (`dataset`, `indicator`, `level`,
  * `period`, `place`) and the value view's (`values`, `from`, `pop`, so a computed view embeds marked). Rendered outside
  * the shell (`App`): no navigation, no tracking, no cookies. A parameter that cannot be used falls back as Explore's
- * does and is said in one line. `theme=light|dark` picks its theme (D12; default: the system's).
+ * does and is said in one line. A place can be selected on the map, in the frame only. `theme=light|dark` picks its theme (D12; default: the system's).
  */
 @Component({
   selector: 'lx-embed-map',
@@ -86,6 +91,7 @@ const NO_EXTRA: ReadonlyMap<string, ObservationIndex> = new Map();
 export class EmbedMapComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly config = inject(APP_CONFIG);
@@ -183,10 +189,12 @@ export class EmbedMapComponent {
   private readonly drawnLevel = computed(() =>
     this.levelChoice().settled ? this.mapLevel() : null,
   );
+  /** Levels whose tiles could not be read: drawn from their GeoJSON instead, as Explore's. */
+  private readonly failedTiles = signal<readonly GeoLevel[]>([]);
   private readonly tiles = computed<MapTileBoundaries | null>(() => {
     const level = this.drawnLevel();
     const tiles = this.catalog.boundaryTiles(level);
-    return level && tiles
+    return level && tiles && !this.failedTiles().includes(level)
       ? {
           url: new URL(this.dataSource.artifactUrl(tiles.path), document.baseURI).href,
           layer: tiles.layer,
@@ -332,13 +340,47 @@ export class EmbedMapComponent {
     const viewed = this.viewed();
     return (id: string) => viewed?.flag(id)?.label ?? null;
   });
-  protected readonly selectedId = computed(() => {
+  /** The place the link names, if the map shows its level. */
+  private readonly linkedPlace = computed(() => {
     const entity = this.geography.entity(this.geography.currentId(this.place()));
     return entity && entity.level === this.mapLevel() ? entity.id : null;
   });
+  /** The selected place: the link's, then the reader's choice on the map (kept in the frame only). */
+  protected readonly selectedId = linkedSignal(() => this.linkedPlace());
+  private readonly map = viewChild(ChoroplethMapComponent);
+
+  /** A click on the map, Enter or Space: selects the place, or clears it when it was selected. */
+  protected select(id: string): void {
+    this.selectedId.update((current) => (current === id ? null : id));
+  }
+
+  /** N and P: selects the place and, at the finest level, brings it into view. */
+  protected goTo(id: string): void {
+    this.selectedId.set(id);
+    const level = this.mapLevel();
+    if (!level || level !== this.mapLevels().fine) {
+      return;
+    }
+    placeBounds(this.geography, level, this.boundaryCollection(), id).subscribe({
+      next: (bounds) => {
+        if (bounds && this.selectedId() === id) {
+          this.map()?.fitBox(bounds, 48, 11);
+        }
+      },
+      error: () => undefined, // the place stays selected; the camera does not move
+    });
+  }
+
+  /** The level's tiles could not be read: draw it from its GeoJSON. */
+  protected onBoundaryTilesFailed(url: string): void {
+    const level = this.drawnLevel();
+    if (level && url === this.tiles()?.url) {
+      this.failedTiles.update((levels) => [...levels, level]);
+    }
+  }
+
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
 
   /** "Modelled (RCP4.5)" under each value in the map's tooltip; null for an observed indicator (ADR-0041). */
   protected readonly kindNote = computed(() => kindLabel(this.option()?.indicator));
@@ -432,6 +474,16 @@ export class EmbedMapComponent {
       const text = formatPeriod(shownPeriod);
       parts.push(
         $localize`:Note under the embedded map; period is the period from the link, shown the period shown instead@@embed.notice.period:No values for “${period}:period:”; showing ${text}:shown:.`,
+      );
+    }
+    const place = this.place();
+    if (place && !this.linkedPlace()) {
+      const entity = this.geography.entity(this.geography.currentId(place));
+      const shown = lowerFirst(this.catalog.levelName(mapLevel));
+      parts.push(
+        entity
+          ? $localize`:Note under the embedded map; the place from the link is not at the level the map shows; level is a level name in lower case, e.g. county@@embed.notice.placeLevel:${entity.name}:place: is not on the map by ${shown}:level:; no place is selected.`
+          : $localize`:Note under the embedded map; the place from the link is unknown@@embed.notice.place:“${place}:place:” is not a place on this map.`,
       );
     }
     const values = valueViewNotice(

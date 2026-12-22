@@ -27,6 +27,7 @@ import { GodsEyeValues } from './gods-eye-values.service';
 import { inYear, yearFilter } from '../../shared/map/overlay-time';
 import { propertyText, shownProperties } from './overlay-entry';
 import { rankDirection } from '../../shared/indicators/indicator-traits';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 /** An active overlay in the table view: its features as rows, or why they cannot be listed. */
 export interface OverlayTable {
@@ -47,6 +48,7 @@ export interface OverlayTable {
 export class GodsEyeTable {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly appName = inject(APP_CONFIG).appName;
   private readonly panels = inject(GodsEyePanels);
   private readonly levels = inject(GodsEyeLevels);
@@ -63,7 +65,7 @@ export class GodsEyeTable {
   readonly areasLabel = $localize`:Plural noun for the rows of an overlay of areas in its table@@godsEye.table.areas:areas`;
 
   /** A place's name, for what the map says to screen readers. */
-  readonly placeName = (id: string): string | undefined => this.geography.entity(id)?.name;
+  readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
   /** What rank 1 means for the mapped indicator (ADR-0015). */
   /** What the map and table's ranks follow: none for a total (ADR-0097). */
   readonly ranksBy = computed(() => rankDirection(this.values.scaleIndicator()));

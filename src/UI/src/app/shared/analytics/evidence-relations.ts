@@ -85,7 +85,19 @@ export function definitionOf(
   return xe && ye ? null : undefined;
 }
 
-/** The control ids that do not apply: a side is the control's indicator, of its family or shares an input with it. */
+/**
+ * Whether a side is what a control measures: of its dataset or of its family (ADR-0090). Holding it equal then says
+ * nothing. The one rule of the 2D ladder and the Relations tab. Sharing an input (both divide by the population) is not
+ * enough: the control is another measure, and leaving it out would grade the pattern without its strictest test.
+ */
+export function isMeasuredByControl(
+  control: Pick<RelationsContextIndicator, 'datasetId' | 'families'>,
+  side: Pick<RelationsContextIndicator, 'datasetId' | 'families'>,
+): boolean {
+  return control.datasetId === side.datasetId || shares(control.families, side.families);
+}
+
+/** The control ids that do not apply to a pair ({@link isMeasuredByControl} of either side). */
 export function controlsNotApplicableOf(
   context: RelationsContextArtifact,
   sides: readonly { side: EvidenceSide; entry: RelationsContextIndicator | undefined }[],
@@ -93,12 +105,9 @@ export function controlsNotApplicableOf(
   return context.controls
     .filter((c) => {
       const ce = relationEntry(context, c.indicator);
-      return sides.some(
-        ({ side, entry }) =>
-          keyOf(side) === keyOf(c.indicator) ||
-          (!!ce &&
-            !!entry &&
-            (shares(ce.families, entry.families) || shares(ce.inputs, entry.inputs))),
+      const control = { datasetId: c.indicator.datasetId, families: ce?.families };
+      return sides.some(({ side, entry }) =>
+        isMeasuredByControl(control, { datasetId: side.datasetId, families: entry?.families }),
       );
     })
     .map((c) => c.id);

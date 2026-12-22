@@ -15,6 +15,7 @@ import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
 import { openGodsEye, TwoLevelDataSource } from '../../../testing/gods-eye-page';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
 import { SUMMARY_STORAGE_KEY } from './view-summary';
+import { withSameNames } from '../../../testing/same-names';
 
 // God's Eye's view summary (wave A, ADR-0073): what the view holds while nothing is selected.
 
@@ -147,6 +148,13 @@ describe("God's Eye view summary", () => {
     // The dossier takes the summary's place.
     expect(summary()).toBeNull();
     expect(el.querySelector('[aria-label="Place details"] h2')?.textContent).toContain('South');
+  });
+
+  it('tells places of the same name apart in its lists', async () => {
+    const source = withSameNames(new SummaryDataSource());
+    const { summary } = await open('/gods-eye?layer=xx-population/population', source);
+    const names = [...(summary()?.querySelectorAll('ol .name') ?? [])];
+    expect(names.map((n) => n.textContent?.trim())).toEqual(['Alba, West', 'Alba, East']);
   });
 
   it('counts tiled places from their bounds file and says which have no box', async () => {

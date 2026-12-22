@@ -83,8 +83,10 @@ test('shows decimal commas and translated verdicts on the Romanian map', async (
   await mapReady(page);
   const legend = page.locator('lx-map-legend');
   await expect(legend).toContainText(roNumber(national, 2));
-  await expect(legend).toContainText(ro('core.colorScale.better', { reference: country.name }));
-  await expect(legend).toContainText(ro('core.colorScale.worse', { reference: country.name }));
+  // The country by its Romanian name, as the catalog's texts give it.
+  const reference = published.texts('ro')[country.name] ?? country.name;
+  await expect(legend).toContainText(ro('core.colorScale.better', { reference }));
+  await expect(legend).toContainText(ro('core.colorScale.worse', { reference }));
   await audit(page);
 });
 

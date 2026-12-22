@@ -37,7 +37,7 @@
           <span class="stat-icon"><lx-icon name="trending_up" [size]="22" /></span>
           <span class="stat-body">
             <span class="stat-value lx-num">{{ formatCount(tenths().top) }}</span>
-            <span class="stat-label">{{ tenthText(tenths().top, true) }}</span>
+            <span class="stat-label">{{ topText }}</span>
           </span>
         </a>
       </li>
@@ -51,7 +51,7 @@
           <span class="stat-icon"><lx-icon name="trending_down" [size]="22" /></span>
           <span class="stat-body">
             <span class="stat-value lx-num">{{ formatCount(tenths().bottom) }}</span>
-            <span class="stat-label">{{ tenthText(tenths().bottom, false) }}</span>
+            <span class="stat-label">{{ bottomText }}</span>
           </span>
         </a>
       </li>

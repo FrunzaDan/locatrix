@@ -15,6 +15,7 @@ import { IconName } from '../../core/config/icons.constants';
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { FeatureEntry, featureEntries, matchFeatures } from './feature-search';
 import { subUnitFacts } from './sub-unit-facts';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 const MAX_SUGGESTIONS = 30;
 
@@ -22,9 +23,12 @@ const MAX_SUGGESTIONS = 30;
 export interface PlaceSuggestion {
   readonly id: string;
   readonly name: string;
+  /** Its name where the county is not beside it: with the county when another place has the same name. */
+  readonly label: string;
   /** Its county (a municipality) or its level's name. */
   readonly detail: string;
   readonly key: string;
+  readonly level: GeoLevel;
   readonly coarse: boolean;
 }
 
@@ -63,6 +67,7 @@ export interface PointSuggestion {
 export class GodsEyePlace {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly link = inject(GodsEyeLink);
   private readonly levels = inject(GodsEyeLevels);
   private readonly content = inject(ContentStore);
@@ -122,8 +127,10 @@ export class GodsEyePlace {
         return {
           id: e.id,
           name: e.name,
+          label: this.placeNames.name(e.id),
           detail,
           key: fold(e.name),
+          level: e.level,
           coarse: e.level !== this.levels.fineLevel(),
         };
       });
@@ -202,7 +209,7 @@ export class GodsEyePlace {
     const overlays = new Map(this.catalog.overlays().map((o) => [o.id, o]));
     return matchFeatures(index, query, this.content.byName()).map((e) => {
       const overlay = overlays.get(e.layerId);
-      const place = e.place ? this.geography.entity(e.place)?.name : undefined;
+      const place = e.place ? this.placeNames.known(e.place) : undefined;
       return {
         kind: 'feature',
         layerId: e.layerId,

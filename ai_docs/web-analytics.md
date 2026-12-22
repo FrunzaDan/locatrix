@@ -22,6 +22,10 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   per control (holds/weakens/vanishes/flips); computed chips only, never a finding sentence; a row opens 2D or 3D. Change chips (ADR-0088): "Changes
   <from>→<to>: ρ, n" and a verdict (moves together: same sign, |ρ| ≥ 0.2; not in changes: |ρ| < 0.2; opposite);
   filter `lchange=1`; "Open the changes" opens 2D with `xfrom`/`yfrom`; CSV `change_*` columns.
+- Place names on every page (lists, chart labels, sentences, what a map says) come from `PlaceNames.name(id)`
+  (`shared/geography/place-names.ts`): a name used twice in its level gets its parent ("Albești, Botoșani"), others stay
+  bare. Bare on purpose: a name with its parent beside it (heads, cards, a table's detail line), a list inside one parent,
+  and CSV rows, which have the id. Tests: `withSameNames()` (`testing/same-names.ts`).
 - Bad-link notice (`lx-link-notice`): each page says which parameter it could not use and what it shows instead.
 - Copy link (`lx-copy-link`): copies `location.href`; falls back to a selected read-only field.
 - Downloads carry credits (`core/data/download-credits.ts`): own licence or each source's, attributions, computed

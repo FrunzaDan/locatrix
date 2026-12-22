@@ -28,6 +28,8 @@ export interface Comparison {
   readonly tone: string;
   /** Against a cited target (ADR-0057): the act, linked. */
   readonly citation?: { readonly text: string; readonly url: string };
+  /** The decimals the value beside it is written with: more than the indicator's own when the two would read alike. */
+  readonly valueDecimals: number;
   /** Against a cited target: the country's value in words ("Romania: 69.0 %"); null when none. */
   readonly national?: string | null;
 }

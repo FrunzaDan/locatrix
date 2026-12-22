@@ -1,0 +1,267 @@
+import { Location, ViewportScroller } from '@angular/common';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NavigationEnd, NavigationSkipped, provideRouter, Router, Scroll } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Subject } from 'rxjs';
+import { OPENS_PAGE, PageScrollService, pathOf, RESTORE_WAIT_MS } from './page-scroll.service';
+
+@Component({ template: '' })
+class Page {}
+
+describe('pathOf', () => {
+  it('drops the query and the fragment', () => {
+    expect(pathOf('/places/RO113?tab=health#x')).toBe('/places/RO113');
+    expect(pathOf('/about#colours')).toBe('/about');
+    expect(pathOf('/find')).toBe('/find');
+  });
+});
+
+describe('PageScrollService', () => {
+  /**
+   * The router sends `Scroll` only in a bootstrapped app: here a listener sends one after each navigation, as it does.
+   * `tops` counts the scrolls to the top since it was last asked, and fails when no `Scroll` was sent.
+   */
+  async function setup() {
+    const scrollToPosition = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'explore', component: Page },
+          { path: 'find', component: Page },
+        ]),
+        {
+          provide: ViewportScroller,
+          useValue: {
+            scrollToPosition,
+            setHistoryScrollRestoration: vi.fn(),
+            getScrollPosition: () => [0, 0],
+          },
+        },
+      ],
+    });
+    TestBed.inject(PageScrollService);
+    const router = TestBed.inject(Router);
+    let sent = 0;
+    router.events.subscribe((e) => {
+      if (e instanceof NavigationEnd || e instanceof NavigationSkipped) {
+        sent++;
+        (router.events as Subject<unknown>).next(new Scroll(e, null, null));
+      }
+    });
+    const harness = await RouterTestingHarness.create();
+    const tops = () => {
+      expect(sent).toBe(1);
+      sent = 0;
+      const count = scrollToPosition.mock.calls.length;
+      scrollToPosition.mockClear();
+      return count;
+    };
+    await harness.navigateByUrl('/explore');
+    return { router, tops };
+  }
+
+  it('starts another page at its top, also with a query', async () => {
+    const { router, tops } = await setup();
+    expect(tops()).toBe(1);
+    await router.navigateByUrl('/find?level=nuts3');
+    expect(tops()).toBe(1);
+  });
+
+  it('stays where the reader is when only the query or fragment changes', async () => {
+    const { router, tops } = await setup();
+    tops();
+    await router.navigate([], { queryParams: { place: 'RO113' }, queryParamsHandling: 'merge' });
+    expect(tops()).toBe(0);
+    await router.navigate([], { queryParams: { place: null }, queryParamsHandling: 'merge' });
+    expect(tops()).toBe(0);
+    await router.navigateByUrl('/explore#table');
+    expect(tops()).toBe(0);
+  });
+
+  it('goes to the top for a link that opens the page shown afresh', async () => {
+    const { router, tops } = await setup();
+    tops();
+    await router.navigateByUrl('/explore?place=RO113');
+    expect(tops()).toBe(0);
+    await router.navigateByUrl('/explore', { info: OPENS_PAGE });
+    expect(tops()).toBe(1);
+    // The same address again: the router skips it.
+    await router.navigateByUrl('/explore', { info: OPENS_PAGE });
+    expect(tops()).toBe(1);
+  });
+});
+
+describe('PageScrollService, Back and Forward', () => {
+  /** The window: `y` is where it is scrolled to, as far as the page's `height` lets it. */
+  const VIEW = 800;
+  let y = 0;
+  let height = 0;
+  let resized: () => void = () => undefined;
+
+  /** The page gets another height, as when its data arrives. */
+  function grow(to: number): void {
+    height = to;
+    y = Math.min(y, Math.max(0, to - VIEW));
+    resized();
+  }
+
+  beforeEach(() => {
+    y = 0;
+    height = 10_000;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = () => undefined;
+        disconnect = () => (resized = () => undefined);
+      },
+    );
+    vi.stubGlobal('innerHeight', VIEW);
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockImplementation(() => height);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** The dataset list read down to 6,000 px, then a dataset opened from it. */
+  async function leaveList() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'datasets', component: Page },
+          { path: 'datasets/:id', component: Page },
+        ]),
+        {
+          provide: ViewportScroller,
+          useValue: {
+            scrollToPosition: (to: [number, number]) =>
+              (y = Math.min(to[1], Math.max(0, height - VIEW))),
+            setHistoryScrollRestoration: vi.fn(),
+            getScrollPosition: () => [0, y],
+          },
+        },
+      ],
+    });
+    TestBed.inject(PageScrollService);
+    const router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+    const ended = { count: 0 };
+    router.events.subscribe((e) => {
+      if (e instanceof NavigationEnd) {
+        const anchor = router.parseUrl(e.urlAfterRedirects).fragment;
+        (router.events as Subject<unknown>).next(new Scroll(e, null, anchor));
+        ended.count++;
+      }
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/datasets');
+    y = 6000;
+    await harness.navigateByUrl('/datasets/a');
+    expect(y).toBe(0);
+    const go = async (delta: -1 | 1) => {
+      const before = ended.count;
+      TestBed.inject(Location).historyGo(delta);
+      await vi.waitFor(() => expect(ended.count).toBe(before + 1));
+    };
+    return { router, go };
+  }
+
+  it('returns to where the reader was, and forward again', async () => {
+    const { go } = await leaveList();
+    y = 300;
+    await go(-1);
+    expect(y).toBe(6000);
+    await go(1);
+    expect(y).toBe(300);
+  });
+
+  it('returns past a filter or tab changed on the way', async () => {
+    const { router, go } = await leaveList();
+    await router.navigateByUrl('/datasets/a?tab=details');
+    y = 900;
+    await go(-1);
+    // The same page: it stays.
+    expect(y).toBe(900);
+    await go(-1);
+    expect(y).toBe(6000);
+  });
+
+  it('waits at the top until the page is tall enough, and holds the place while it grows', async () => {
+    const { go } = await leaveList();
+    height = 1000;
+    await go(-1);
+    expect(y).toBe(0);
+    grow(3000);
+    expect(y).toBe(0);
+    grow(8000);
+    expect(y).toBe(6000);
+    grow(2000);
+    grow(9000);
+    expect(y).toBe(6000);
+  });
+
+  it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])(
+    'leaves the page to the reader at their first %s',
+    async (type) => {
+      const { go } = await leaveList();
+      height = 1000;
+      await go(-1);
+      document.dispatchEvent(new Event(type));
+      grow(9000);
+      expect(y).toBe(0);
+    },
+  );
+
+  it('leaves the page to a reader who drags the scroll bar', async () => {
+    const { go } = await leaveList();
+    await go(-1);
+    y = 4000;
+    window.dispatchEvent(new Event('scroll'));
+    grow(9000);
+    expect(y).toBe(4000);
+  });
+
+  it('is not moved by the late `Scroll` event of the page already left', async () => {
+    const { router, go } = await leaveList();
+    const ends: NavigationEnd[] = [];
+    router.events.subscribe((e) => e instanceof NavigationEnd && ends.push(e));
+    await go(-1);
+    await go(1);
+    await go(-1);
+    expect(y).toBe(6000);
+    (router.events as Subject<unknown>).next(new Scroll(ends[1], null, null));
+    expect(y).toBe(6000);
+  });
+
+  it('gives up after a few seconds', async () => {
+    await leaveList();
+    height = 1000;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+    TestBed.inject(Location).back();
+    await vi.advanceTimersByTimeAsync(RESTORE_WAIT_MS + 100);
+    expect(TestBed.inject(Router).url).toBe('/datasets');
+    grow(9000);
+    expect(y).toBe(0);
+  });
+
+  it('opens a link at the top, also to a page read before', async () => {
+    const { router } = await leaveList();
+    y = 500;
+    await router.navigateByUrl('/datasets');
+    expect(y).toBe(0);
+  });
+
+  it('leaves an address with a named element to that element', async () => {
+    const { router, go } = await leaveList();
+    await router.navigateByUrl('/datasets#filters');
+    y = 700;
+    await router.navigateByUrl('/datasets/b');
+    await go(-1);
+    expect(y).toBe(0);
+  });
+});

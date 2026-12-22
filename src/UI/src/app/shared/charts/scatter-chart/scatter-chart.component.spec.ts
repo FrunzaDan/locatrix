@@ -26,7 +26,7 @@ interface ScatterDatum {
 }
 interface ChartOption {
   readonly xAxis: { readonly type: string };
-  readonly yAxis: { readonly type: string };
+  readonly yAxis: { readonly type: string; readonly axisLine?: unknown };
   readonly animation?: boolean;
   readonly series: {
     readonly type: string;
@@ -87,6 +87,11 @@ describe('ScatterChartComponent', () => {
       [10, 21],
       [1000, 2001],
     ]);
+  });
+
+  it('keeps the Y axis, with its name, at the left edge when X has negative values', () => {
+    const option = render([{ id: 'a', name: 'A', x: -10, y: 1 }, ...points]);
+    expect(option.yAxis.axisLine).toEqual({ show: false, onZero: false });
   });
 
   it('draws the 45° line y = x over both axes instead of the trend, when asked', () => {

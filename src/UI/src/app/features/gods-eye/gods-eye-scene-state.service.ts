@@ -11,6 +11,9 @@ import { GodsEyeCamera } from './gods-eye-camera.service';
 import { DETAIL_ZOOM, GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeLink } from './gods-eye-link.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
+import { GodsEyeArea } from './area/gods-eye-area.service';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { GodsEyePins } from './pins/gods-eye-pins.service';
 
 /**
  * Scenes on God's Eye (ADR-0043, wave 13 agent S): stored views of the catalog, opened from the layer panel. Opening
@@ -28,6 +31,9 @@ export class GodsEyeSceneState {
   private readonly boundaries = inject(GodsEyeBoundaries);
   private readonly camera = inject(GodsEyeCamera);
   private readonly panels = inject(GodsEyePanels);
+  private readonly area = inject(GodsEyeArea);
+  private readonly pins = inject(GodsEyePins);
+  private readonly follow = inject(GodsEyeFollow);
 
   /** The catalog's former dataset and overlay ids (ADR-0063), so a scene's link names current ids only. */
   private readonly formerIds = computed(() => {
@@ -89,6 +95,8 @@ export class GodsEyeSceneState {
       );
       this.beforeScene = { query, view: this.levels.currentView() };
     }
+    // The camera goes to the scene, not after a vehicle.
+    this.follow.stop();
     // No value of the scene's link is the echo of this page's write, even one that equals what it wrote last.
     this.link.writes.forget();
     this.sceneLayers = null;
@@ -128,9 +136,11 @@ export class GodsEyeSceneState {
   /**
    * "Leave scene" (owner, 2026-12-05: keeping the scene's layers read as "Leave does nothing"): the banner goes at
    * once, and the map goes back to how it was before the scene opened, its layers through the link (as `openScene`
-   * brings the scene's) and its camera; a scene that came with the link leaves to the page's defaults.
+   * brings the scene's) and its camera; a scene that came with the link leaves to the page's defaults. The watch list
+   * and the area drawn are the reader's, not the scene's: they stay as they are now.
    */
   leaveScene(): void {
+    this.follow.stop();
     this.sceneLayers = null;
     this.activeScene.set(null);
     const before = this.beforeScene;
@@ -140,7 +150,7 @@ export class GodsEyeSceneState {
     this.travel(
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: before?.query ?? {},
+        queryParams: { ...before?.query, ...this.pins.params(), ...this.area.params() },
         replaceUrl: false,
       }),
     );
@@ -155,7 +165,9 @@ export class GodsEyeSceneState {
    */
   sceneAfter(params: Params, scene: SceneInfo | null): string | null {
     if (!scene) {
+      // Left by Back or a link too: the next scene keeps the map from before it, not from before this one.
       this.sceneLayers = null;
+      this.beforeScene = null;
       return null;
     }
     const signature = sceneLayerSignature(params);

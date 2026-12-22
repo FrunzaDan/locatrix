@@ -1,4 +1,4 @@
-# Status (2026-12-21)
+# Status (2026-12-22)
 
 Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running.
 
@@ -19,6 +19,11 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-22: UI bug hunt, about 100 bugs fixed (scroll rule and Back: ADR-0099; one control rule for Relations and 2D;
+same-named places carry their county on every page, `PlaceNames`). Web only: 403 files / 2860 tests, lint, format, i18n
+strict, build. e2e, full: 307 of 309 passed, 2 skipped. Seen in a browser: God's Eye, Explore, place, Compare, Analytics,
+datasets, embed; phone, dark and Romanian in part. .NET not touched, not run.
 
 2026-12-21, last: bad things red when high (ADR-0097), crime and justice too (ADR-0098): 158 indicators given a direction.
 .NET 2974, web 386 files / 2724 tests, lint, format, schema, i18n strict. Published data compared with the version before:

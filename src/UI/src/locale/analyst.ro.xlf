@@ -183,6 +183,15 @@
         <target>Primele <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/>, <ph id="3" equiv="period"/> (locul 1 = <ph id="4" equiv="order"/>): <ph id="5" equiv="names"/>.</target>
       </segment>
     </unit>
+    <unit id="analyst.answer.topOne">
+      <notes>
+        <note category="description">Answer of the command box naming the first place of a ranking; place is a level&apos;s name (county), order best or highest</note>
+      </notes>
+      <segment>
+        <source>The first <ph id="0" equiv="place" disp="input.place"/> by <ph id="1" equiv="indicator" disp="input.indicator.name"/>, <ph id="2" equiv="period" disp="period"/> (rank 1 = <ph id="3" equiv="order" disp="order"/>): <ph id="4" equiv="name" disp="name"/>.</source>
+        <target>Primul loc (<ph id="0" equiv="place"/>) după <ph id="1" equiv="indicator"/>, <ph id="2" equiv="period"/> (locul 1 = <ph id="3" equiv="order"/>): <ph id="4" equiv="name"/>.</target>
+      </segment>
+    </unit>
     <unit id="analyst.answer.bottom">
       <notes>
         <note category="description">Answer of the command box listing the last places of a ranking, the last first; count is how many, places a level&apos;s plural, order best or highest</note>
@@ -190,6 +199,15 @@
       <segment>
         <source>The last <ph id="0" equiv="count" disp="k"/> <ph id="1" equiv="places" disp="input.places"/> by <ph id="2" equiv="indicator" disp="indicator.name"/>, <ph id="3" equiv="period" disp="period"/> (rank 1 = <ph id="4" equiv="order" disp="order"/>): <ph id="5" equiv="names" disp="listInWords(list.map((p) =&gt; input.name(p.id)))"/>.</source>
         <target>Ultimele <ph id="0" equiv="count"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/>, <ph id="3" equiv="period"/> (locul 1 = <ph id="4" equiv="order"/>): <ph id="5" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.bottomOne">
+      <notes>
+        <note category="description">Answer of the command box naming the last place of a ranking; place is a level&apos;s name (county), order best or highest</note>
+      </notes>
+      <segment>
+        <source>The last <ph id="0" equiv="place" disp="input.place"/> by <ph id="1" equiv="indicator" disp="input.indicator.name"/>, <ph id="2" equiv="period" disp="period"/> (rank 1 = <ph id="3" equiv="order" disp="order"/>): <ph id="4" equiv="name" disp="name"/>.</source>
+        <target>Ultimul loc (<ph id="0" equiv="place"/>) după <ph id="1" equiv="indicator"/>, <ph id="2" equiv="period"/> (locul 1 = <ph id="3" equiv="order"/>): <ph id="4" equiv="name"/>.</target>
       </segment>
     </unit>
     <unit id="analyst.answer.rankedAmong">
@@ -480,6 +498,15 @@
         <target>golește, șterge tot</target>
       </segment>
     </unit>
+    <unit id="analyst.words.article">
+      <notes>
+        <note category="description">Words left out before a layer&apos;s or an indicator&apos;s name in a question of the command box (what is the population of Cluj), comma-separated</note>
+      </notes>
+      <segment>
+        <source>the</source>
+        <target>cel, cea, cei, cele</target>
+      </segment>
+    </unit>
     <unit id="analyst.line.countView">
       <notes>
         <note category="description">Command box line, a question counting a layer&apos;s points in the map shown; layer is its title</note>
@@ -507,6 +534,24 @@
         <target>Primele <ph id="0" equiv="n"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/></target>
       </segment>
     </unit>
+    <unit id="analyst.line.topOneLevel">
+      <notes>
+        <note category="description">Command box line, a question asking the first place of a ranking; place is a level&apos;s name (county)</note>
+      </notes>
+      <segment>
+        <source>Top <ph id="0" equiv="place" disp="place"/> by <ph id="1" equiv="indicator" disp="indicator"/></source>
+        <target>Primul loc (<ph id="0" equiv="place"/>) după <ph id="1" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.topOne">
+      <notes>
+        <note category="description">Command box line, a question asking the first place of a ranking</note>
+      </notes>
+      <segment>
+        <source>Top place by <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>Primul loc după <ph id="0" equiv="indicator"/></target>
+      </segment>
+    </unit>
     <unit id="analyst.line.bottom">
       <notes>
         <note category="description">Command box line, a question listing the last places of a ranking; n is how many, places a level&apos;s plural (counties)</note>
@@ -514,6 +559,24 @@
       <segment>
         <source>Bottom <ph id="0" equiv="n" disp="n"/> <ph id="1" equiv="places" disp="places"/> by <ph id="2" equiv="indicator" disp="indicator"/></source>
         <target>Ultimele <ph id="0" equiv="n"/> <ph id="1" equiv="places"/> după <ph id="2" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.bottomOneLevel">
+      <notes>
+        <note category="description">Command box line, a question asking the last place of a ranking; place is a level&apos;s name (county)</note>
+      </notes>
+      <segment>
+        <source>Bottom <ph id="0" equiv="place" disp="place"/> by <ph id="1" equiv="indicator" disp="indicator"/></source>
+        <target>Ultimul loc (<ph id="0" equiv="place"/>) după <ph id="1" equiv="indicator"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.bottomOne">
+      <notes>
+        <note category="description">Command box line, a question asking the last place of a ranking</note>
+      </notes>
+      <segment>
+        <source>Bottom place by <ph id="0" equiv="indicator" disp="indicator"/></source>
+        <target>Ultimul loc după <ph id="0" equiv="indicator"/></target>
       </segment>
     </unit>
     <unit id="analyst.line.value">
@@ -604,6 +667,15 @@
       <segment>
         <source>No level named “<ph id="0" equiv="text" disp="text"/>”.</source>
         <target>Niciun nivel numit „<ph id="0" equiv="text"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.problem.noCount">
+      <notes>
+        <note category="description">Command box, a ranking question asks for 0 places; max is the most a ranking lists</note>
+      </notes>
+      <segment>
+        <source>Ask for 1 to <ph id="0" equiv="max" disp="formatNumber(MAX_RANKED)"/> places.</source>
+        <target>Cereți între 1 și <ph id="0" equiv="max"/> de locuri.</target>
       </segment>
     </unit>
     <unit id="analyst.problem.closest">
@@ -946,6 +1018,15 @@
       <segment>
         <source>Its values are categories.</source>
         <target>Valorile sale sunt categorii.</target>
+      </segment>
+    </unit>
+    <unit id="analyst.placesAfterCount">
+      <notes>
+        <note category="description">A level&apos;s plural (counties) after a number of the plural category &quot;other&quot; (English 0, 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="places" disp="places"/></source>
+        <target>de <ph id="0" equiv="places"/></target>
       </segment>
     </unit>
 

@@ -9,6 +9,7 @@ import { GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLink, GodsEyeQuery } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
+import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { AREA_LINES_LAYER, AREA_POINTS_LAYER, AREA_SHAPE_LAYER } from './area-map';
 import { GodsEyeArea } from './gods-eye-area.service';
 
@@ -24,6 +25,7 @@ describe('GodsEyeArea', () => {
         GodsEyeLink,
         { provide: GodsEyeLevels, useValue: { currentView: view } },
         { provide: GodsEyePlace, useValue: { selectedId: place } },
+        { provide: GodsEyeFollow, useValue: { clear: vi.fn() } },
         { provide: GodsEyeOverlays, useValue: { selectedFeature: feature } },
       ],
     });
@@ -90,6 +92,16 @@ describe('GodsEyeArea', () => {
     expect(service.shape()?.kind).toBe('polygon');
     expect(service.params()['area']).toBe('p:26 45;26.5 45;26.5 45.5');
     expect(service.reportOpen()).toBe(true);
+  });
+
+  it('takes the place of a vehicle card once an area is finished', () => {
+    const { service } = setup();
+    const clear = TestBed.inject(GodsEyeFollow).clear;
+    service.start('circle');
+    service.mapClick([25, 45]);
+    expect(clear).not.toHaveBeenCalled();
+    service.mapClick([25, 45.1]);
+    expect(clear).toHaveBeenCalledTimes(1);
   });
 
   it('finishes with Enter only with 3 corners not on one line; Escape drops an unfinished polygon', () => {
@@ -222,6 +234,7 @@ describe('GodsEyeArea', () => {
         GodsEyeLink,
         { provide: GodsEyeLevels, useValue: { currentView: signal(null) } },
         { provide: GodsEyePlace, useValue: { selectedId: signal('XX1') } },
+        { provide: GodsEyeFollow, useValue: { clear: vi.fn() } },
         { provide: GodsEyeOverlays, useValue: { selectedFeature: signal(null) } },
       ],
     });

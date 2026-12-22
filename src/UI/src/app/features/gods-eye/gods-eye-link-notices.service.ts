@@ -1,13 +1,14 @@
 import { inject, Injectable, signal, untracked } from '@angular/core';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
-import { formatPeriod } from '../../core/i18n/format';
+import { formatPeriod, formatUtcDate } from '../../core/i18n/format';
 import { overlayTimeProblems } from './overlays/overlay-link';
 import { valueViewNotice } from '../../shared/url/value-view-url';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeBasemap } from './gods-eye-basemap.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLink } from './gods-eye-link.service';
+import { GodsEyeLiveLayers } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyePlace } from './gods-eye-place.service';
@@ -15,6 +16,9 @@ import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeUrl } from './gods-eye-url.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 import { NO_LAYER, parseMeasureRefs, parseView } from './map-url-state';
+import { GodsEyePins } from './pins/gods-eye-pins.service';
+import { parseClockDate, parseClockTime } from './timetable/timetable-clock';
+import { TimetableClock } from './timetable/timetable-clock.service';
 
 /** A value from the opening link, quoted in a notice. */
 const quoted = (text: string): string =>
@@ -39,9 +43,14 @@ export class GodsEyeLinkNotices {
   private readonly scenes = inject(GodsEyeSceneState);
   private readonly url = inject(GodsEyeUrl);
   private readonly area = inject(GodsEyeArea);
+  private readonly live = inject(GodsEyeLiveLayers);
+  private readonly pins = inject(GodsEyePins);
+  private readonly clock = inject(TimetableClock);
 
   readonly linkNotices = signal<readonly string[]>([]);
   private linkChecked = false;
+  /** The opening link's date of the scheduled clock, until the timetable (loaded on first need) has judged it. */
+  private readonly clockDate = signal<string | null>(null);
 
   dismissNotices(): void {
     this.linkNotices.set([]);
@@ -53,9 +62,33 @@ export class GodsEyeLinkNotices {
       return;
     }
     this.linkChecked = true;
-    const notices = untracked(() => this.checkLink());
+    this.clockDate.set(untracked(() => parseClockDate(this.link.query.tdate())));
+    this.say(untracked(() => this.checkLink()));
+  }
+
+  /**
+   * Says once that the timetable does not cover the opening link's date, which the clock then moves to its nearest day
+   * (run in an effect). The file may load long after the page, with the trains, the transit or a place's departures.
+   */
+  checkClockDate(): void {
+    const asked = this.clockDate();
+    const timetable = this.clock.timetable();
+    const shown = this.clock.date();
+    if (!asked || !timetable || !shown) {
+      return;
+    }
+    this.clockDate.set(null);
+    // A date the reader chose meanwhile is no longer the link's.
+    if (untracked(this.clock.chosenDate) === asked && shown !== asked) {
+      this.say([
+        $localize`:Link notice; the timetable of the scheduled trains and transit does not cover the date from the link; from and to are the days it is valid@@timetable.link.dateOutside:The timetable does not cover ${formatUtcDate(asked)}:date: (it is valid ${formatUtcDate(timetable.validFrom)}:from: – ${formatUtcDate(timetable.validTo)}:to:); the scheduled clock shows ${formatUtcDate(shown)}:shown:.`,
+      ]);
+    }
+  }
+
+  private say(notices: readonly string[]): void {
     if (notices.length > 0) {
-      this.linkNotices.set(notices);
+      this.linkNotices.update((said) => [...said, ...notices]);
       this.panels.panelOpen.set(true);
     }
   }
@@ -178,6 +211,12 @@ export class GodsEyeLinkNotices {
         $localize`:Link notice; the area from the link is not a circle or a polygon@@area.link.badArea:${quoted(area)}:area: is not an area (a circle c:longitude,latitude,radius km or a polygon p:longitude latitude;… of 3 to 50 corners); no area is drawn.`,
       );
     }
+    notices.push(...this.checkLiveAndClock());
+    for (const pin of this.pins.linkProblems()) {
+      notices.push(
+        $localize`:Link notice; a pin of the watch list from the link is unknown, or one too many@@pins.link.badPin:${quoted(pin)}:pin: is not a place or a map feature that can be pinned here, or the watch list is full; left out.`,
+      );
+    }
     const values = option
       ? valueViewNotice(
           { values: q.values(), from: q.from(), pop: q.pop() },
@@ -187,5 +226,53 @@ export class GodsEyeLinkNotices {
         )
       : null;
     return values ? [...notices, values] : notices;
+  }
+
+  /** The live layers and their window, the switches of the scheduled trains and transit, and the clock they share. */
+  private checkLiveAndClock(): string[] {
+    const q = this.link.query;
+    const notices: string[] = [];
+    const on = new Set(this.live.liveIds());
+    for (const id of new Set((q.live() ?? '').split(',').filter((l) => l))) {
+      if (!on.has(id)) {
+        notices.push(
+          $localize`:Link notice; a live layer from the link is unknown, or its feed cannot be read@@live.link.badLayer:${quoted(id)}:layer: is not a live layer this map can show; left out.`,
+        );
+      }
+    }
+    const window = q.lwin();
+    // The layers on say which windows there are; with none on, the window waits for any of them.
+    const layers = this.live.liveLayers();
+    const asked = layers.filter((l) => on.has(l.id));
+    if (window && !(asked.length ? asked : layers).some((l) => l.windows?.includes(window))) {
+      notices.push(
+        $localize`:Link notice; the time window of the live layers in the link is unknown@@live.link.badWindow:${quoted(window)}:window: is not a time window of the live layers; each shows its usual one.`,
+      );
+    }
+    const trains = q.trains();
+    if (trains && trains !== '1') {
+      notices.push(
+        $localize`:Link notice; the trains parameter of the link is not 1@@timetable.link.badTrains:${quoted(trains)}:trains: is not a setting of the scheduled trains (1); they are off.`,
+      );
+    }
+    const transit = q.transit();
+    if (transit && transit !== '1') {
+      notices.push(
+        $localize`:Link notice; the transit parameter of the link is not 1@@transit.link.badTransit:${quoted(transit)}:transit: is not a setting of the scheduled city transit (1); it is off.`,
+      );
+    }
+    const date = q.tdate();
+    if (date && !parseClockDate(date)) {
+      notices.push(
+        $localize`:Link notice; the date of the scheduled clock in the link is not a date; year-month-day is how a link writes it@@timetable.link.badDate:${quoted(date)}:date: is not a date (year-month-day); the scheduled clock starts from today.`,
+      );
+    }
+    const time = q.ttime();
+    if (time && parseClockTime(time) === null) {
+      notices.push(
+        $localize`:Link notice; the time of the scheduled clock in the link is not a time; 0930 is how a link writes half past nine@@timetable.link.badTime:${quoted(time)}:time: is not a time of day (such as 0930); the scheduled clock starts from now.`,
+      );
+    }
+    return notices;
   }
 }

@@ -12,6 +12,7 @@ import { CATEGORICAL, CHART_INK } from '../../../../core/theme/palette';
 import { COLOR_THEME } from '../../../../core/theme/theme.service';
 import { themedColor } from '../../../../core/theme/palette';
 import { ColorScale } from '../../../../shared/colour/color-scale';
+import { listSeparator } from '../../../../shared/geography/place-names';
 import { mapAttribution } from '../../../../shared/map/attribution';
 import { ChoroplethMapComponent } from '../../../../shared/map/choropleth-map/choropleth-map.component';
 import { MapHighlight } from '../../../../shared/map/map-highlight';
@@ -30,6 +31,7 @@ import { CorrelationData } from '../correlation-data.service';
 import { CorrelationSelection } from '../correlation-selection.service';
 import { LinkPreset } from './correlation-linked';
 import { CorrelationLink } from './correlation-link.service';
+import { PlaceNames } from '../../../../shared/geography/place-names';
 
 /** How many picked places are named before "and N more". */
 const NAMED = 24;
@@ -64,6 +66,7 @@ export class CorrelationLinkedComponent {
   private readonly selection = inject(CorrelationSelection);
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly theme = inject(COLOR_THEME);
 
@@ -90,7 +93,12 @@ export class CorrelationLinkedComponent {
       .points()
       .filter((p) => picked.has(p.id))
       .sort((a, b) => a.name.localeCompare(b.name));
-    return { shown: places.slice(0, NAMED), more: Math.max(0, places.length - NAMED) };
+    const shown = places.slice(0, NAMED);
+    return {
+      shown,
+      separator: listSeparator(shown.map((p) => p.name)),
+      more: Math.max(0, places.length - NAMED),
+    };
   });
   protected readonly moreText = computed(() => {
     const more = this.named().more;
@@ -197,8 +205,7 @@ export class CorrelationLinkedComponent {
       ];
     };
   });
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
   protected readonly mapLabel = computed(
     () =>

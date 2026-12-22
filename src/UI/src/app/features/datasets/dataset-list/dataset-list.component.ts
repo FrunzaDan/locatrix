@@ -3,9 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -178,7 +180,11 @@ export class DatasetListComponent {
       !!this.chosenKind(),
   );
 
+  private readonly searchField = viewChild.required<ElementRef<HTMLInputElement>>('searchField');
+
+  /** Shows every dataset again; the button goes away, so the focus goes to the search field. */
   protected clearFilters(): void {
+    this.searchField().nativeElement.focus({ preventScroll: true });
     this.query.set('');
     this.chosenCategory.set(null);
     this.chosenLevel.set(null);
@@ -270,10 +276,8 @@ export class DatasetListComponent {
   }
 
   protected sourceNames(ids: readonly string[]): string {
-    return this.catalog
-      .sources(ids)
-      .map((s) => s.publisher)
-      .join(', ');
+    // Several sources of one publisher name it once.
+    return [...new Set(this.catalog.sources(ids).map((s) => s.publisher))].join(', ');
   }
 
   protected periodRange(periods: readonly string[]): string {

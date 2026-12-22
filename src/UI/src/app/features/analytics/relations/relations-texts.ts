@@ -1,8 +1,6 @@
 import { formatNumber } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
-import { EvidenceGrade } from '../../../shared/analytics/evidence';
 import { AppLink } from '../../../shared/url/app-links';
-import { ControlVerdict } from '../links/links';
 import { ExplainVerdict } from './explain-model';
 import { Definition } from './relations-data';
 
@@ -19,23 +17,6 @@ export function relationNotes(appName: string): string[] {
     $localize`:Note of the Relations tab on multiple comparisons@@relations.note.chance:A list made from many comparisons holds some strong-looking pairs by chance alone; the chance check of each row says how many to expect.`,
     $localize`:Note of the Relations tab; APP is the app's name@@relations.note.computed:Computed by ${appName}:app: in your browser from the published values; not published by the sources.`,
   ];
-}
-
-export function gradeLabel(grade: EvidenceGrade): string {
-  switch (grade) {
-    case 'robust':
-      return $localize`:Evidence grade of a pattern, filter chip of the Relations tab@@relations.grade.robust:Robust`;
-    case 'partly':
-      return $localize`:Evidence grade of a pattern, filter chip of the Relations tab@@relations.grade.partly:Partly`;
-    case 'explained':
-      return $localize`:Evidence grade of a pattern (it vanishes or flips under a control), filter chip of the Relations tab@@relations.grade.explained:Explained by a control`;
-    case 'fragile':
-      return $localize`:Evidence grade of a pattern, filter chip of the Relations tab@@relations.grade.fragile:Fragile`;
-    case 'definition':
-      return $localize`:Evidence grade of a pattern (true by definition or a shared denominator), filter chip of the Relations tab@@relations.grade.definition:By definition`;
-    default:
-      return $localize`:Evidence grade of a pattern, filter chip of the Relations tab@@relations.grade.tooFew:Too few places`;
-  }
 }
 
 /** A control's name (size, wealth, age); an unknown id is shown as it is. */
@@ -118,18 +99,4 @@ export function toggled(set: ReadonlySet<string>, key: string): ReadonlySet<stri
     next.add(key);
   }
   return next;
-}
-
-/** A control's verdict chip (the links' rule). */
-export function verdictLabel(verdict: ControlVerdict): string {
-  switch (verdict) {
-    case 'holds':
-      return $localize`:Chip, a Relations row keeps its strength under a control@@relations.with.holds:holds`;
-    case 'weakens':
-      return $localize`:Chip, a Relations row is weaker under a control@@relations.with.weakens:weakens`;
-    case 'vanishes':
-      return $localize`:Chip, a Relations row disappears under a control@@relations.with.vanishes:vanishes`;
-    default:
-      return $localize`:Chip, a Relations row reverses sign under a control@@relations.with.flips:flips`;
-  }
 }

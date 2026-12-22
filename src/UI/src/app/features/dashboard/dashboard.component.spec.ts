@@ -17,6 +17,7 @@ import {
 } from '../../testing/fake-data-source';
 import { DashboardComponent } from './dashboard.component';
 import { AreasProvincesParishes, ProvincesAndParishes } from '../../testing/other-levels';
+import { withSameNames } from '../../testing/same-names';
 
 const { kpis: KPIS, rankings: RANKINGS } = TEST_CONTENT;
 const MOST_PEOPLE: ContentRanking = {
@@ -202,6 +203,31 @@ describe('DashboardComponent levels', () => {
       'Upland',
     ]);
     expect(el.textContent).not.toMatch(/count(y|ies)|municipalit|UAT/i);
+  });
+
+  it('tells ranked places of the same name apart by their parent', async () => {
+    const source = withSameNames(new FakeDataSource(testCatalog()));
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(),
+        {
+          provide: LocatrixDataSource,
+          useValue: withContent(source, { kpis: [], rankings: [MOST_PEOPLE] }),
+        },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(DashboardComponent);
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    const el = fixture.nativeElement as HTMLElement;
+    const ranked = [...el.querySelectorAll('.rankings li')].map((li) => li.textContent ?? '');
+    expect(ranked.map((t) => t.match(/Alba, (East|West)/)?.[0])).toEqual([
+      'Alba, West',
+      'Alba, East',
+    ]);
   });
 
   it('counts a level’s places by its configured coverage label when there is one', async () => {

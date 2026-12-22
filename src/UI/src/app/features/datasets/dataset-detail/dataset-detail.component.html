@@ -637,11 +637,22 @@
     i18n-message="Shown while the catalog loads on a dataset's page@@datasets.datasetDetail.loading"
   />
 } @else {
-  <lx-view-state
-    kind="empty"
-    message="Dataset “{{ id() }}” was not found in the catalog."
-    i18n-message="
-      Shown when the address names a dataset id the catalog does not
-      have@@datasets.datasetDetail.notFound"
-  />
+  <div class="not-found lx-enter-fade">
+    <h1>{{ notFoundTitle }}</h1>
+    <lx-view-state
+      kind="empty"
+      message="Dataset “{{ id() }}” was not found in the catalog."
+      i18n-message="
+        Shown when the address names a dataset id the catalog does not
+        have@@datasets.datasetDetail.notFound"
+    />
+    <a routerLink="/datasets"
+      ><lx-icon name="arrow_back" [size]="16" class="lx-nudge-back" />
+      <ng-container
+        i18n="
+          Link from the page of an unknown dataset to the catalog@@datasets.datasetDetail.backToAll"
+        >Back to the datasets</ng-container
+      ></a
+    >
+  </div>
 }

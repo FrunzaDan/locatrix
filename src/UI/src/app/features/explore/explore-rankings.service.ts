@@ -2,6 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { splitCoverageGaps } from '../../shared/analytics/coverage-gaps';
 import { rankMap, rankValues } from '../../shared/analytics/insights';
+import { indicatorReference } from '../../shared/colour/color-scale';
 import { isRanked, rankDirection } from '../../shared/indicators/indicator-traits';
 import { valueOf } from '../../core/stores/resource-value';
 import {
@@ -93,6 +94,43 @@ export class ExploreRankings {
   });
   /** The drill-down table's computed label and input columns (wave 11). */
   readonly uatView = computed(() => this.uatViewed()?.viewed ?? null);
+  /** The values of every fine place of the country, in the view shown (not only the selected county's). */
+  private readonly fineViewed = computed(() => {
+    const fine = this.selection.fineLevel();
+    return this.uatViewed() && fine
+      ? this.values.viewedAt(fine, new Set(this.geography.atLevel(fine).map((e) => e.id)))
+      : null;
+  });
+  /**
+   * What the drill-down table compares with: what the map of its own level would. A rate has the national value (or the
+   * cited target); a total the average of the fine places, never the map's average of the coarse ones, which every
+   * municipality is far below.
+   */
+  readonly uatReference = computed(() => {
+    const viewed = this.fineViewed();
+    const option = this.selection.option();
+    const indicator = this.values.scaleIndicator();
+    if (!viewed || !option || !indicator) {
+      return undefined;
+    }
+    const period = this.selection.selectedPeriod();
+    const { measured } = splitCoverageGaps(
+      viewed.values(),
+      valueOf(this.selection.index),
+      option.dataset,
+      option.indicator.id,
+      period,
+    );
+    return indicatorReference(
+      [...measured.values()],
+      { ...indicator, aggregation: viewed.aggregation ?? option.indicator.aggregation },
+      this.values.scaleRange()?.reference ?? {
+        value: viewed.countryValue,
+        label: this.selection.countryName(),
+      },
+      period,
+    );
+  });
   /**
    * Why the drill-down table shows other values than asked, or divides by another population than the map (ADR-0057):
    * the view's reason, else its notice; null for the published values.

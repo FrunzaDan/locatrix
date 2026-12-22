@@ -14,12 +14,8 @@
   z-index: 1;
   bottom: 40px;
   left: var(--lx-timeline-left);
-  // Clears the right column (360 px, narrower on a middle-width screen: same clamp as the dossier's, placed by the
-  // measured controls offset) and the attribution under it.
-  right: calc(
-    var(--lx-map-controls-right, 56px) + 12px +
-      clamp(240px, calc(100% - 324px - var(--lx-map-controls-right, 56px)), 360px)
-  );
+  // Clears the right column, or takes the row under it on a middle-width map (`.stage` in gods-eye.component.scss).
+  right: var(--lx-timeline-right);
   width: fit-content;
   max-width: 640px;
   margin-inline: auto;
@@ -35,11 +31,9 @@
   box-shadow: var(--lx-shadow-md);
   font-size: var(--lx-fs-md);
 }
-:host(.beside-panel) .bar {
-  --lx-timeline-left: 324px;
-}
+:host(.beside-panel) .bar,
 :host(.beside-table) .bar {
-  --lx-timeline-left: 544px;
+  --lx-timeline-left: var(--lx-left-room);
 }
 :host(.beside-legend) .bar {
   --lx-timeline-left: 344px;

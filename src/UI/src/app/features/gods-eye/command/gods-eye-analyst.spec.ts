@@ -13,6 +13,7 @@ import { GodsEyeValues } from '../gods-eye-values.service';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
 import { GodsEyePins } from '../pins/gods-eye-pins.service';
 import { GodsEyeArea } from '../area/gods-eye-area.service';
+import { withSameNames } from '../../../testing/same-names';
 
 // The command box's analyst questions on the page (wave C, ADR-0075): answered from Testland's files, with the answer
 // card, its sources and "Show on map".
@@ -210,6 +211,18 @@ describe("God's Eye command box: analyst questions", () => {
     await box.key(box.input()!, { key: 'Escape' });
     await box.ask('population of south 2015');
     expect(box.sentence()).toBe('Population has no values in 2015; it has 2022–2024.');
+  });
+
+  it('says which of two places of the same name it answers for', async () => {
+    const box = await open(withSameNames(new AnalystDataSource()));
+    const offered = await box.ask('population of alba 2022');
+    expect(offered).toContain('Population of Alba, East, 2022');
+    expect(offered).toContain('Population of Alba, West, 2022');
+    expect(box.sentence()).toMatch(/^Population of Alba, (East|West), 2022: /);
+
+    await box.key(box.input()!, { key: 'Escape' });
+    await box.ask('top 2 regions by population 2023');
+    expect(box.rows().map((r) => r[0])).toEqual(['Alba, West', 'Alba, East']);
   });
 
   it('compares two places, the difference computed in the browser', async () => {

@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
   encodeViews,
+  SAVED_VIEWS_LIMIT,
   SAVED_VIEWS_STORAGE,
   SavedViewsService,
 } from '../../../core/stores/saved-views.service';
@@ -24,6 +25,7 @@ async function render(param?: string) {
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(param ? `/dashboard?views=${param}` : '/dashboard');
   const el = harness.routeNativeElement!;
+  document.body.append(harness.fixture.nativeElement);
   const text = () => el.textContent?.replace(/\s+/g, ' ') ?? '';
   return { harness, el, text, views, copied };
 }
@@ -45,9 +47,13 @@ describe('SavedViewsSectionComponent', () => {
     down.click();
     await harness.fixture.whenStable();
     expect(views.views().map((v) => v.name)).toEqual(['Gaps', 'Population, 2024']);
+    // Last now, so its "down" is disabled: the focus goes to "up".
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Move Population, 2024 up');
     el.querySelector<HTMLButtonElement>('button[aria-label="Remove Gaps"]')!.click();
     await harness.fixture.whenStable();
     expect(views.views().map((v) => v.name)).toEqual(['Population, 2024']);
+    // The focus stays in the list, on the row that took its place.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove Population, 2024');
     expect(el.textContent).toContain('Removed Gaps.');
   });
 
@@ -77,6 +83,30 @@ describe('SavedViewsSectionComponent', () => {
     expect(views.views().map((v) => v.name)).toEqual(['Population, 2024', 'Gaps', 'Counties']);
     expect(TestBed.inject(Router).url).toBe('/dashboard');
     expect(text()).not.toContain('Saved views in this link');
+    expect(document.querySelector('mat-snack-bar-container')?.textContent).toContain(
+      'Added 1 view.',
+    );
+    expect(document.activeElement?.id).toBe('saved-views-heading');
+  });
+
+  it('keeps the offer and says why when the list is full', async () => {
+    const param = encodeViews([
+      { name: 'One more', url: '/find?level=nuts3' },
+      { name: 'Two more', url: '/find?level=lau' },
+    ]);
+    const { harness, el, text, views } = await render(param);
+    for (let i = views.views().length; i < SAVED_VIEWS_LIMIT - 1; i++) {
+      views.save(`View ${i}`, `/explore?period=${i}`);
+    }
+    const add = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Add to my saved views'),
+    )!;
+    add.click();
+    await harness.fixture.whenStable();
+    expect(views.views().length).toBe(SAVED_VIEWS_LIMIT);
+    expect(text()).toContain('Saved views in this link: One more, Two more.');
+    expect(text()).toContain('You have saved 20 views, the most kept.');
+    expect(TestBed.inject(Router).url).toContain('views=');
   });
 
   it('shows nothing when nothing is saved', async () => {

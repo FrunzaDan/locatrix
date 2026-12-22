@@ -173,5 +173,14 @@
         <target>Date generate la <ph id="0" equiv="date"/></target>
       </segment>
     </unit>
+    <unit id="statusStrip.live.failed">
+      <notes>
+        <note category="description">A live layer whose feed could not be read, in the status strip</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="title" disp="a.title"/> could not be loaded</source>
+        <target><ph id="0" equiv="title"/>: nu s-a putut încărca</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

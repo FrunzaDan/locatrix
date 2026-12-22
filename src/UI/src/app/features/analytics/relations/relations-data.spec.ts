@@ -1,5 +1,6 @@
 import { partialCorrelation, ranks, spearman } from '../../../shared/analytics/stats';
-import { testRelations } from '../../../testing/test-relations';
+import { evidenceContext } from '../../../shared/analytics/evidence-relations';
+import { splitRelations, testRelations } from '../../../testing/test-relations';
 import {
   definitionOf,
   earlierRho,
@@ -113,6 +114,35 @@ describe('relations-data', () => {
         inputs: ['xx-jobs/jobs'],
       }),
     ).toBe('shared-input');
+  });
+
+  it('leaves out the same controls as the 2D ladder, for every pair', () => {
+    // Size and grants both divide by the population: a shared input does not make size a measure of grants.
+    const inputs = ['xx-population/population'];
+    const file = testRelations({
+      indicators: artifact.indicators.map((i) =>
+        ['density', 'grants'].includes(i.indicatorId) ? { ...i, inputs } : i,
+      ),
+    });
+    const { context } = splitRelations(file);
+    const set = prepareRelations(file);
+    for (const picked of file.indicators) {
+      const scan = scanWith(set, key(picked.indicatorId))!;
+      for (const row of scan.rows) {
+        const inRelations = row.stats.partials.filter((p) => !p.applicable).map((p) => p.id);
+        const in2d = evidenceContext(context, picked, row.prepared.indicator, null);
+        expect(in2d.controlsNotApplicable, `${picked.indicatorId} × ${row.key}`).toEqual(
+          inRelations,
+        );
+      }
+    }
+    const pair = evidenceContext(
+      context,
+      file.indicators.find((i) => i.indicatorId === 'grants')!,
+      file.indicators.find((i) => i.indicatorId === 'jobs')!,
+      null,
+    );
+    expect(pair.controlsNotApplicable).toEqual([]);
   });
 
   it('folds a near-copy under the row listed above it', () => {

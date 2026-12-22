@@ -10,9 +10,9 @@ import {
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
 import { rangeText } from '../../../../core/i18n/range-text';
-import { GeographyStore } from '../../../../core/stores/geography-store.service';
 import { placeLink } from '../../../../shared/url/app-links';
 import { PlaceValue, SpreadBin } from '../dataset-overview';
+import { PlaceNames } from '../../../../shared/geography/place-names';
 
 /** One column of the spread as drawn: its places, its words and its height. */
 interface SpreadColumn {
@@ -59,7 +59,7 @@ export class DatasetSpreadComponent {
   /** Accessible name of the row of columns. */
   readonly label = input.required<string>();
 
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
 
   protected readonly columns = computed<SpreadColumn[]>(() => {
     const categories = this.categories();
@@ -122,7 +122,7 @@ export class DatasetSpreadComponent {
   }
 
   protected name(id: string): string {
-    return this.geography.entity(id)?.name ?? id;
+    return this.placeNames.name(id);
   }
 
   protected link(id: string): readonly string[] {

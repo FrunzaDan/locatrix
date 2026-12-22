@@ -10,11 +10,13 @@ or an outcome against up to six at once ("Explain…"), computed in the browser 
 
 - `relations-url-state.ts`: keys `rmode=with|explain`, `rlevel`, `rind`, `rcat`, `rgrade`, `rsort=grade`, `ry`,
   `rx` (≤ 6, comma-separated), `rwithin=1`, `rctl=1`; defaults stay out of the URL.
+  `rgrade` takes the four grades a listed row can have (`FILTER_GRADES`); any other gets a notice.
 - `relations/relations-panel.component.*`: level (boundary levels with ≥ 30 places, default the finest), the file,
   URL resolution and notices (unknown ids, forbidden pairs, more than six X's).
 - `relations/relations-data.ts`: the pair maths (pure). `relations/explain-model.ts`: Explain's least squares (pure).
 - `relations/relations-with.component.*`, `relations/relations-explain.component.*`: the two modes, CSV, PNG.
-- `relations/relations-texts.ts`: grade, control, definition and verdict labels; the notes. i18n area `relations`.
+- `relations/relations-texts.ts`: control, definition and verdict labels; the notes. Grade names come from
+  `evidence-texts.ts`. i18n area `relations`.
 - Fixture: `testing/test-relations.ts` (`testRelations`, `relationsCatalog`, `RelationsData`).
 
 ## How it works
@@ -22,17 +24,20 @@ or an outcome against up to six at once ("Explain…"), computed in the browser 
 - `prepareRelations` sorts each indicator once; the ranks of any subset of places then come from one pass over that
   order (`maskedRanks`, ties share their mean rank), so a pair costs a few passes, not sorts. Spearman ρ on the places
   with both values (n ≥ 30), Pearson r on values, a rank partial ρ per control on the places with all three.
-- A control does not apply when a side is the control, of its dataset or of its family (chip left out, the ladder's
-  `controlsNotApplicable`). Pairs true by definition (same dataset, same family, a shared input) go to a folded group,
-  never ranked. Justice × civic or identity is never computed (`relationForbidden` → `isForbiddenPair`).
-- Near-copies: in |ρ| order, a row with |ρ| ≥ 0.95 to a row listed above folds under it ("+3 near-copies"). A bound
+- A control does not apply when a side is of its dataset or of its family: `isMeasuredByControl`
+  (`shared/analytics/evidence-relations.ts`), the one rule of this tab and the 2D ladder. A shared input is not enough.
+- Pairs true by definition (same dataset, same family, a shared input) go to a folded group, never ranked. Justice × civic or identity is never computed (`relationForbidden` → `isForbiddenPair`).
+- Near-copies: in |ρ| order, a row with |ρ| ≥ 0.95 to a row listed above folds under it ("+3 near-copies"); when a
+  filter hides the row above, its matching near-copies are listed as rows. A bound
   on ρ with the picked indicator and a 256-place screen of rank r (≥ 0.8) skip most exact checks.
 - Evidence: `weighEvidence` per row in ≈ 12 ms slices on timers (`scanned` = pairs computed), without the
   shared-denominator shuffles; opening a row ("Checks") weighs it in full. Grade filter and sort wait for the slices.
-- Controls verdict chips reuse Links found's rule (`controlVerdict`). A row opens 2D (X = picked, Y = row, level) or
+- Controls verdict chips, their CSV columns and the ladder use one rule and one wording (`evidenceControlVerdict`,
+  `controlVerdictWord`), so a chip cannot contradict the row's checks. A row opens 2D (X = picked, Y = row, level) or
   3D with Z = the control that moves ρ most.
 - Explain: percentile ranks (`(rank − 0.5) / n`) over the places with every value; `rwithin=1` demeans them within
-  parents. R² of the set, R² after each X in the order chosen (after the controls with `rctl=1`), each X's drop in R²
+  parents (off, with the reason, where the level's file has no parents). R² of the set, R² after each X in the order
+  chosen (after the controls with `rctl=1`), each X's drop in R²
   when removed, partial ρ² = drop ÷ (1 − R² without it) with the sign of its coefficient. An X the earlier ones
   explain (R² > 0.9999) or that does not vary → a notice, not NaN. Wording: "keeps a link with Y when the others are
   held equal" (|partial| ≥ 0.1), "keeps a link of the other sign", "loses it"; never a cause.

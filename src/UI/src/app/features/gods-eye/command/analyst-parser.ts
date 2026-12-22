@@ -1,5 +1,5 @@
 import { fold } from '../../../core/i18n/text';
-import { closestNames, CommandPlace, ranked, wordList } from './command-match';
+import { closestNames, CommandPlace, matchRank, ranked, WordList, wordList } from './command-match';
 
 /**
  * Analyst questions of the command box (wave C, ADR-0075): what a question typed after its first word asks, by a fixed
@@ -17,22 +17,24 @@ import { closestNames, CommandPlace, ranked, wordList } from './command-match';
 /** The words between the parts of a question (lower case, folded; a word may be two, "the view"). */
 export interface AnalystWords {
   /** Before a place or the view a layer is counted in ("in"). */
-  readonly in: readonly string[];
+  readonly in: WordList;
   /** Between an indicator and its place ("of", "in"). */
-  readonly of: readonly string[];
+  readonly of: WordList;
   /** Before the indicator places are ranked or compared by ("by"). */
-  readonly by: readonly string[];
+  readonly by: WordList;
   /** Before the place the nearest feature is measured from ("to", "from"). */
-  readonly to: readonly string[];
+  readonly to: WordList;
   /** Between the two places compared ("and"). */
-  readonly and: readonly string[];
+  readonly and: WordList;
   /** The view shown, as a place ("view", "here"). */
-  readonly view: readonly string[];
+  readonly view: WordList;
   /** After "draw": the two shapes. */
-  readonly circle: readonly string[];
-  readonly polygon: readonly string[];
+  readonly circle: WordList;
+  readonly polygon: WordList;
   /** After "pins": empty the list. */
-  readonly clear: readonly string[];
+  readonly clear: WordList;
+  /** Left out before a name ("the population"). */
+  readonly article: WordList;
 }
 
 /** The words of the build's language (the Romanian ones are in `analyst.ro.xlf`). */
@@ -64,6 +66,9 @@ export const ANALYST_WORDS: AnalystWords = {
   clear: wordList(
     $localize`:Words after the command box's pins command that empty the watch list, comma-separated, the first one shown in the help@@analyst.words.clear:clear, empty, remove all`,
   ),
+  article: wordList(
+    $localize`:Words left out before a layer's or an indicator's name in a question of the command box (what is the population of Cluj), comma-separated@@analyst.words.article:the`,
+  ),
 };
 
 export interface AnalystOverlay {
@@ -74,6 +79,10 @@ export interface AnalystIndicator {
   readonly key: string;
   readonly label: string;
   readonly group: string;
+  /** The levels its dataset is published at. */
+  readonly levels?: readonly string[];
+  /** What it measures, when the catalog says so ("population.resident", ADR-0057). */
+  readonly concept?: string;
 }
 export interface AnalystLevel {
   readonly id: string;
@@ -130,6 +139,8 @@ export type QuestionVerb = 'count' | 'top' | 'bottom' | 'value' | 'nearest' | 'c
 export type QuestionProblem =
   /** The question has no subject yet ("count", "top 5 by"). */
   | { readonly kind: 'expecting'; readonly verb: QuestionVerb }
+  /** A ranking of no places ("top 0"). */
+  | { readonly kind: 'noCount' }
   /** A name that matches nothing, with the closest names the page knows. */
   | {
       readonly kind: 'noName';
@@ -227,8 +238,15 @@ function where(t: Tokens, context: AnalystContext, words: AnalystWords): Analyst
 const none = (problem: QuestionProblem): QuestionResult => ({ questions: [], problem });
 const expecting = (verb: QuestionVerb) => none({ kind: 'expecting', verb });
 
-function layers(text: Tokens, context: AnalystContext): AnalystOverlay[] {
-  return ranked(context.overlays, folded(text), (o) => o.title, undefined, OPTIONS);
+/** The words without a leading article ("the population" → "population"). */
+function withoutArticle(t: Tokens, words: AnalystWords): Tokens {
+  const length = connectorAt(t, 0, words.article);
+  return length < t.raw.length ? slice(t, length) : t;
+}
+
+function layers(text: Tokens, context: AnalystContext, words: AnalystWords): AnalystOverlay[] {
+  const query = folded(withoutArticle(text, words));
+  return ranked(context.overlays, query, (o) => o.title, undefined, OPTIONS);
 }
 
 /** Whether the words are inside a layer's title (not only near it): "in" is then part of the title. */
@@ -237,14 +255,45 @@ function wholeTitle(text: Tokens, context: AnalystContext): boolean {
   return context.overlays.some((o) => fold(o.title).includes(q));
 }
 
-function indicators(text: Tokens, context: AnalystContext): AnalystIndicator[] {
-  return ranked(
+/** The worst `matchRank` of a label that holds the typed words as they stand (not a near or scattered match). */
+const HOLDS_WORDS = 3;
+
+/**
+ * The indicators the words name, best first. When the best is not published at all of `levels` (those asked about), the
+ * ones that are and whose name holds the typed words come first: of the same concept ("population" where only another
+ * population is published), then the best named. With none, the best stays first and its answer says where it is.
+ */
+function indicators(
+  text: Tokens,
+  context: AnalystContext,
+  words: AnalystWords,
+  levels: readonly (string | undefined)[] = [],
+): AnalystIndicator[] {
+  const query = folded(withoutArticle(text, words));
+  const found = ranked(
     context.indicators,
-    folded(text),
+    query,
     (i) => i.label,
     (i) => i.group,
     OPTIONS,
   );
+  const published = (i: AnalystIndicator) =>
+    levels.every((l) => !l || !i.levels || i.levels.includes(l));
+  const best = found[0];
+  if (!best || published(best)) {
+    return found;
+  }
+  const { concept } = best;
+  const family = concept?.split('.')[0];
+  const conceptRank = (i: AnalystIndicator) =>
+    !concept || i.concept?.split('.')[0] !== family ? 2 : i.concept === concept ? 0 : 1;
+  const there = context.indicators
+    .filter(published)
+    .map((item) => ({ item, rank: matchRank(query, item.label) ?? Infinity }))
+    .filter((m) => m.rank <= HOLDS_WORDS)
+    .sort((a, b) => conceptRank(a.item) - conceptRank(b.item) || a.rank - b.rank)
+    .map((m) => m.item);
+  return [...there, ...found.filter((i) => !there.includes(i))].slice(0, OPTIONS);
 }
 
 function noLayer(text: Tokens, context: AnalystContext): QuestionResult {
@@ -326,7 +375,7 @@ function parseCount(t: Tokens, context: AnalystContext, words: AnalystWords): Qu
   let unknownPlace: Tokens | null = null;
   for (const { left, right } of splits(rest, words.in)) {
     const places = where(right, context, words);
-    const found = layers(left, context);
+    const found = layers(left, context, words);
     if (places.length > 0 && found.length > 0) {
       return {
         questions: options(found, places, (layer, at) => ({
@@ -347,7 +396,7 @@ function parseCount(t: Tokens, context: AnalystContext, words: AnalystWords): Qu
     return noPlace(unknownPlace);
   }
   const trimmed = withoutTrailingView(rest, words) ?? rest;
-  const found = layers(trimmed, context);
+  const found = layers(trimmed, context, words);
   return found.length > 0
     ? {
         questions: found.map((layer) => ({
@@ -372,7 +421,10 @@ function parseRank(
   let n = DEFAULT_RANKED;
   const first = rest.folded[0];
   if (first && /^\d{1,3}$/.test(first)) {
-    n = Math.min(Math.max(Number(first), 1), MAX_RANKED);
+    n = Math.min(Number(first), MAX_RANKED);
+    if (n === 0) {
+      return none({ kind: 'noCount' });
+    }
     rest = slice(rest, 1);
   }
   // "top 5 counties by": the indicator is still to come.
@@ -406,7 +458,7 @@ function parseRank(
       });
     }
   }
-  const found = indicators(indicatorText, context);
+  const found = indicators(indicatorText, context, words, [level?.id]);
   if (found.length === 0) {
     return noIndicator(indicatorText, context);
   }
@@ -430,16 +482,20 @@ function parseValue(
 ): QuestionResult | null {
   const { rest, year } = takeYear(t);
   for (const { left, right } of splits(rest, words.of)) {
-    const found = indicators(left, context);
-    const places = found.length > 0 ? context.places(typed(right)) : [];
+    const places = indicators(left, context, words).length > 0 ? context.places(typed(right)) : [];
     if (places.length > 0) {
+      const make = (indicator: AnalystIndicator, place: CommandPlace) => ({
+        kind: 'value' as const,
+        indicator,
+        place,
+        year,
+      });
+      const at = (place: CommandPlace) => indicators(left, context, words, [place.level]);
       return {
-        questions: options(found, places, (indicator, place) => ({
-          kind: 'value' as const,
-          indicator,
-          place,
-          year,
-        })),
+        questions: [
+          ...at(places[0]).map((indicator) => make(indicator, places[0])),
+          ...places.slice(1, OPTIONS - 1).map((place) => make(at(place)[0], place)),
+        ],
         problem: null,
       };
     }
@@ -455,9 +511,11 @@ function valueProblem(t: Tokens, context: AnalystContext, words: AnalystWords): 
   }
   const split = splits(rest, words.of)[0];
   if (!split) {
-    return indicators(rest, context).length > 0 ? expecting('value') : noIndicator(rest, context);
+    return indicators(rest, context, words).length > 0
+      ? expecting('value')
+      : noIndicator(rest, context);
   }
-  return indicators(split.left, context).length === 0
+  return indicators(split.left, context, words).length === 0
     ? noIndicator(split.left, context)
     : noPlace(split.right);
 }
@@ -468,7 +526,7 @@ function parseNearest(t: Tokens, context: AnalystContext, words: AnalystWords): 
   }
   let unknownPlace: Tokens | null = null;
   for (const { left, right } of splits(t, words.to)) {
-    const found = layers(left, context);
+    const found = layers(left, context, words);
     const places = found.length > 0 ? where(right, context, words) : [];
     if (places.length > 0) {
       return {
@@ -489,7 +547,7 @@ function parseNearest(t: Tokens, context: AnalystContext, words: AnalystWords): 
     return noPlace(unknownPlace);
   }
   const trimmed = withoutTrailingView(t, words) ?? t;
-  const found = layers(trimmed, context);
+  const found = layers(trimmed, context, words);
   return found.length > 0
     ? {
         questions: found.map((layer) => ({
@@ -508,8 +566,7 @@ function parseCompare(t: Tokens, context: AnalystContext, words: AnalystWords): 
   if (!split) {
     return expecting('compare');
   }
-  const found = indicators(split.right, context);
-  if (found.length === 0) {
+  if (indicators(split.right, context, words).length === 0) {
     return noIndicator(split.right, context);
   }
   const pairs = splits(split.left, words.and);
@@ -520,6 +577,8 @@ function parseCompare(t: Tokens, context: AnalystContext, words: AnalystWords): 
     const a = context.places(typed(left));
     const b = context.places(typed(right));
     if (a.length > 0 && b.length > 0) {
+      const at = (first: CommandPlace, second: CommandPlace) =>
+        indicators(split.right, context, words, [first.level, second.level]);
       const make = (indicator: AnalystIndicator, first: CommandPlace, second: CommandPlace) => ({
         kind: 'compare' as const,
         places: [first, second] as const,
@@ -528,9 +587,9 @@ function parseCompare(t: Tokens, context: AnalystContext, words: AnalystWords): 
       });
       return {
         questions: [
-          ...found.map((indicator) => make(indicator, a[0], b[0])),
-          ...a.slice(1, 3).map((other) => make(found[0], other, b[0])),
-          ...b.slice(1, 3).map((other) => make(found[0], a[0], other)),
+          ...at(a[0], b[0]).map((indicator) => make(indicator, a[0], b[0])),
+          ...a.slice(1, 3).map((other) => make(at(other, b[0])[0], other, b[0])),
+          ...b.slice(1, 3).map((other) => make(at(a[0], other)[0], a[0], other)),
         ],
         problem: null,
       };

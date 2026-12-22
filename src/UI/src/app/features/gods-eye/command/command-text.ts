@@ -27,25 +27,25 @@ function usage(
   words: CommandWords,
   analyst: AnalystWords = ANALYST_WORDS,
 ): string {
-  const onOff = `${words.on[0]}|${words.off[0]}`;
-  const inWord = analyst.in[0];
-  const view = analyst.view[0];
+  const onOff = `${words.on.shown[0]}|${words.off.shown[0]}`;
+  const inWord = analyst.in.shown[0];
+  const view = analyst.view.shown[0];
   switch (command) {
     case 'count':
       return $localize`:Command box help, what follows the count question; in and view are words of the question (in, view)@@analyst.usage.count:‹layer› [${inWord}:in: ‹place›|${inWord}:in: ${view}:view:] [year]`;
     case 'top':
     case 'bottom':
-      return $localize`:Command box help, what follows the top and bottom questions; by is a word of the question (by)@@analyst.usage.rank:[N] [‹level›] ${analyst.by[0]}:by: ‹indicator› [year]`;
+      return $localize`:Command box help, what follows the top and bottom questions; by is a word of the question (by)@@analyst.usage.rank:[N] [‹level›] ${analyst.by.shown[0]}:by: ‹indicator› [year]`;
     case 'value':
-      return $localize`:Command box help, what follows the value question (the first word may be left out); of is a word of the question (of)@@analyst.usage.value:‹indicator› ${analyst.of[0]}:of: ‹place› [year]`;
+      return $localize`:Command box help, what follows the value question (the first word may be left out); of is a word of the question (of)@@analyst.usage.value:‹indicator› ${analyst.of.shown[0]}:of: ‹place› [year]`;
     case 'nearest':
-      return $localize`:Command box help, what follows the nearest question; to and here are words of the question@@analyst.usage.nearest:‹layer› [${analyst.to[0]}:to: ‹place›|${analyst.to[0]}:to: ${analyst.view.find((w) => w !== view && !w.includes(' ')) ?? view}:here:]`;
+      return $localize`:Command box help, what follows the nearest question; to and here are words of the question@@analyst.usage.nearest:‹layer› [${analyst.to.shown[0]}:to: ‹place›|${analyst.to.shown[0]}:to: ${analyst.view.shown.find((w) => w !== view && !w.includes(' ')) ?? view}:here:]`;
     case 'compare':
-      return $localize`:Command box help, what follows the compare question; and and by are words of the question@@analyst.usage.compare:‹place› ${analyst.and[0]}:and: ‹place› ${analyst.by[0]}:by: ‹indicator› [year]`;
+      return $localize`:Command box help, what follows the compare question; and and by are words of the question@@analyst.usage.compare:‹place› ${analyst.and.shown[0]}:and: ‹place› ${analyst.by.shown[0]}:by: ‹indicator› [year]`;
     case 'draw':
-      return `${analyst.circle[0]}|${analyst.polygon[0]}`;
+      return `${analyst.circle.shown[0]}|${analyst.polygon.shown[0]}`;
     case 'pins':
-      return analyst.clear[0];
+      return analyst.clear.shown[0];
     case 'go':
       return $localize`:Command box help, what follows the go command (place name or coordinates in decimal degrees)@@command.usage.go:‹place or lat, lng›`;
     case 'layer':
@@ -116,7 +116,7 @@ function does(command: CommandName): string {
 
 /** The text a help line puts in the input: the command's first word and a space. */
 export function templateInput(command: CommandName, words: CommandWords = COMMAND_WORDS): string {
-  return `${words[command][0]} `;
+  return `${words[command].shown[0]} `;
 }
 
 /** One line of the list; `countryName` names the map a point lies outside of. */
@@ -133,7 +133,7 @@ export function commandLine(
   switch (action.kind) {
     case 'template':
       return line(
-        `${words[action.command][0]} ${usage(action.command, words)}`.trim(),
+        `${words[action.command].shown[0]} ${usage(action.command, words)}`.trim(),
         does(action.command),
       );
     case 'place':
@@ -241,18 +241,18 @@ export function commandLine(
 export function problemText(problem: CommandProblem, words: CommandWords = COMMAND_WORDS): string {
   switch (problem.kind) {
     case 'unknown':
-      return $localize`:Command box, typed text is no command; text is what was typed, command the nearest command word@@command.problem.unknown:“${problem.text}:text:” is not a command. Closest: “${words[problem.closest][0]}:command:”.`;
+      return $localize`:Command box, typed text is no command; text is what was typed, command the nearest command word@@command.problem.unknown:“${problem.text}:text:” is not a command. Closest: “${words[problem.closest].shown[0]}:command:”.`;
     case 'noMatch':
       return $localize`:Command box, a command's argument matches nothing; text is what was typed after the command@@command.problem.noMatch:Nothing matches “${problem.text}:text:”.`;
     case 'expecting':
       return $localize`:Command box, the go command typed without a place yet@@command.problem.expecting:Type a place name, or coordinates as lat, lng.`;
     case 'unavailable':
-      return $localize`:Command box, a command with nothing to act on in this view; command is its word@@command.problem.unavailable:“${words[problem.command][0]}:command:” has nothing to act on in this view.`;
+      return $localize`:Command box, a command with nothing to act on in this view; command is its word@@command.problem.unavailable:“${words[problem.command].shown[0]}:command:” has nothing to act on in this view.`;
     case 'question': {
       const inner = problem.problem;
       const how =
         inner.kind === 'expecting'
-          ? `${words[inner.verb][0]} ${usage(inner.verb, words)}`.trim()
+          ? `${words[inner.verb].shown[0]} ${usage(inner.verb, words)}`.trim()
           : '';
       return questionProblemText(inner, how);
     }

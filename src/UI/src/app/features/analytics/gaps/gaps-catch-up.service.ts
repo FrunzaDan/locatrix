@@ -11,6 +11,7 @@ import {
   AxisSpec,
   ScatterPoint,
 } from '../../../shared/charts/scatter-chart/scatter-chart.component';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
 import { catchCsv, catchNotes } from './gaps-report';
 import { GapsSelection } from './gaps-selection.service';
@@ -34,6 +35,7 @@ import {
 export class GapsCatchUp {
   private readonly catalog = inject(CatalogStore);
   private readonly selection = inject(GapsSelection);
+  private readonly placeNames = inject(PlaceNames);
 
   readonly changeOptions = computed(() =>
     this.selection.changeOptions().map((c) => ({ value: c, label: CHANGE_LABELS[c] })),
@@ -78,6 +80,7 @@ export class GapsCatchUp {
       decimals: pct ? 1 : differenceDecimals(indicator?.unit ?? '', indicator?.decimals ?? 0),
     };
   });
+  /** The names in the CSV, whose rows have the place's id. */
   private readonly names = computed(
     () => new Map(this.selection.places().map((p) => [p.id, p.name])),
   );
@@ -87,10 +90,9 @@ export class GapsCatchUp {
     if (!result || !option) {
       return null;
     }
-    const names = this.names();
     const points: ScatterPoint[] = result.points.map((p) => ({
       id: p.id,
-      name: names.get(p.id) ?? p.id,
+      name: this.placeNames.name(p.id),
       x: p.start,
       y: p.change,
     }));

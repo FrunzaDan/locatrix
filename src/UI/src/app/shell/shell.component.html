@@ -1,20 +1,21 @@
 <a
   class="skip-link"
   href="#main-content"
+  [attr.inert]="covered() ? '' : null"
   (click)="skipToMain($event)"
   i18n="First tab stop of every page: moves the focus past the navigation@@core.shell.skipToMain"
   >Skip to main content</a
 >
 
-<lx-sidebar [rail]="rail()" [open]="navOpen()" [narrow]="narrow()" />
+<lx-sidebar [rail]="rail()" [open]="navOpen()" [narrow]="narrow()" (closed)="closeNav()" />
 
-<div class="backdrop" (click)="navOpen.set(false)" aria-hidden="true"></div>
+<div class="backdrop" (click)="closeNav()" aria-hidden="true"></div>
 
 @if (helpOpen()) {
   <lx-shortcuts-sheet animate.enter="lx-enter-up" (closed)="helpOpen.set(false)" />
 }
 
-<div class="main">
+<div class="main" [attr.inert]="covered() ? '' : null">
   <header class="topbar">
     <lx-route-progress />
     <button
@@ -84,8 +85,7 @@
     <div class="banner" role="alert" animate.enter="lx-enter-down">
       <lx-icon name="warning" />
       <span i18n="Shown when catalog.json cannot be loaded@@core.shell.catalogError"
-        >The data catalog could not be loaded. Run the data pipeline (see README) or check your
-        connection.</span
+        >The data catalog could not be loaded. Check your connection and reload the page.</span
       >
     </div>
   }

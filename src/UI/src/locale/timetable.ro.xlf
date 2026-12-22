@@ -372,5 +372,41 @@
         <target>Nu (o stație nu are poziție)</target>
       </segment>
     </unit>
+    <unit id="timetable.link.badTrains">
+      <notes>
+        <note category="description">Link notice; the trains parameter of the link is not 1</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="trains" disp="quoted(trains)"/> is not a setting of the scheduled trains (1); they are off.</source>
+        <target><ph id="0" equiv="trains"/> nu este o setare pentru trenurile programate (1); acestea sunt oprite.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.link.badDate">
+      <notes>
+        <note category="description">Link notice; the date of the scheduled clock in the link is not a date; year-month-day is how a link writes it</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="date" disp="quoted(date)"/> is not a date (year-month-day); the scheduled clock starts from today.</source>
+        <target><ph id="0" equiv="date"/> nu este o dată (an-lună-zi); ceasul programat pornește de la ziua de azi.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.link.dateOutside">
+      <notes>
+        <note category="description">Link notice; the timetable of the scheduled trains and transit does not cover the date from the link; from and to are the days it is valid</note>
+      </notes>
+      <segment>
+        <source>The timetable does not cover <ph id="0" equiv="date" disp="formatUtcDate(asked)"/> (it is valid <ph id="1" equiv="from" disp="formatUtcDate(timetable.validFrom)"/> – <ph id="2" equiv="to" disp="formatUtcDate(timetable.validTo)"/>); the scheduled clock shows <ph id="3" equiv="shown" disp="formatUtcDate(shown)"/>.</source>
+        <target>Mersul de tren nu acoperă data de <ph id="0" equiv="date"/> (este valabil <ph id="1" equiv="from"/> – <ph id="2" equiv="to"/>); ceasul programat arată <ph id="3" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="timetable.link.badTime">
+      <notes>
+        <note category="description">Link notice; the time of the scheduled clock in the link is not a time; 0930 is how a link writes half past nine</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="time" disp="quoted(time)"/> is not a time of day (such as 0930); the scheduled clock starts from now.</source>
+        <target><ph id="0" equiv="time"/> nu este o oră din zi (de exemplu 0930); ceasul programat pornește de la ora actuală.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

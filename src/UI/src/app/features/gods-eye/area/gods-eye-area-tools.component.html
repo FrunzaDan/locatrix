@@ -7,6 +7,7 @@
 <div class="tools" role="group" aria-labelledby="gods-eye-area-title">
   @for (t of tools; track t.tool) {
     <button
+      #toolButton
       matButton="outlined"
       type="button"
       [class.on]="area.tool() === t.tool"
@@ -26,64 +27,7 @@
   </button>
 </div>
 
-@if (hint(); as h) {
-  <p class="hint">{{ h }}</p>
-  @if (liveRadius(); as r) {
-    <p class="hint lx-muted">
-      <ng-container
-        i18n="
-          God's Eye's circle tool, the radius to the mouse pointer while the edge is
-          chosen@@area.hint.radius"
-        >Radius {{ r }} (straight line)</ng-container
-      >
-    </p>
-  }
-  <p class="hint lx-muted">
-    <ng-container
-      i18n="
-        God's Eye's drawing tools, the keyboard's way to draw; A and Esc are key
-        names@@area.hint.keyboard"
-      >On the focused map, A adds its centre as a point and Esc stops.</ng-container
-    >
-  </p>
-  <div class="steps">
-    <button matButton type="button" (click)="area.addCentre()">
-      <lx-icon name="my_location" [size]="18" matButtonIcon />
-      <ng-container
-        i18n="
-          Button of God's Eye's drawing tools, adds the map's centre as a
-          point@@area.tools.addCentre"
-        >Add the map's centre</ng-container
-      >
-    </button>
-    @if (canFinish()) {
-      <button matButton type="button" (click)="area.finish()">
-        <lx-icon name="check" [size]="18" matButtonIcon />
-        <ng-container
-          i18n="
-            Button of God's Eye's drawing tools, finishes the polygon or measure@@area.tools.finish"
-          >Finish</ng-container
-        >
-      </button>
-    }
-    @if (canUndo()) {
-      <button matButton type="button" (click)="area.undo()">
-        <lx-icon name="arrow_back" [size]="18" matButtonIcon />
-        <ng-container
-          i18n="
-            Button of God's Eye's drawing tools, removes the last point clicked@@area.tools.undo"
-          >Remove the last point</ng-container
-        >
-      </button>
-    }
-    <button matButton type="button" (click)="area.onKey('escape')">
-      <lx-icon name="close" [size]="18" matButtonIcon />
-      <ng-container i18n="Button of God's Eye's drawing tools, stops drawing@@area.tools.stop"
-        >Stop</ng-container
-      >
-    </button>
-  </div>
-}
+<lx-gods-eye-area-steps (drawingDone)="focusTools()" />
 
 @if (measure(); as m) {
   <section class="measure" aria-labelledby="gods-eye-measure-title">
@@ -140,7 +84,3 @@
     }
   </div>
 }
-
-<p class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-  {{ area.said() }}
-</p>

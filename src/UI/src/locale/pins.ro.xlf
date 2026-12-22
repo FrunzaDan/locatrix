@@ -146,5 +146,14 @@
         <target><ph id="0" equiv="indicator"/>: fără valoare la nivelul afișat</target>
       </segment>
     </unit>
+    <unit id="pins.link.badPin">
+      <notes>
+        <note category="description">Link notice; a pin of the watch list from the link is unknown, or one too many</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="pin" disp="quoted(pin)"/> is not a place or a map feature that can be pinned here, or the watch list is full; left out.</source>
+        <target><ph id="0" equiv="pin"/> nu este un loc sau un element al hărții care poate fi fixat aici sau lista de urmărire este plină; a fost omis.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

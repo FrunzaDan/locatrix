@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { GeoEntity } from '../../../../interfaces/geography';
-import { provideFakeData, testDataset } from '../../../../testing/fake-data-source';
+import { FakeDataSource, provideFakeData, testDataset } from '../../../../testing/fake-data-source';
 import { RowView } from '../../place-dataset.component';
 import { PlaceDistributionComponent } from './place-distribution.component';
+import { LocatrixDataSource } from '../../../../core/data/data-source.service';
+import { withSameNames } from '../../../../testing/same-names';
 
 const PLACE: GeoEntity = {
   id: 'XX1',
@@ -23,8 +25,18 @@ function view(indicator: Record<string, unknown> = {}): RowView {
   } as unknown as RowView;
 }
 
-async function render(values: Map<string, number>, row: RowView = view()) {
-  TestBed.configureTestingModule({ providers: [...provideFakeData(), provideRouter([])] });
+async function render(
+  values: Map<string, number>,
+  row: RowView = view(),
+  source = new FakeDataSource(),
+) {
+  TestBed.configureTestingModule({
+    providers: [
+      ...provideFakeData(),
+      { provide: LocatrixDataSource, useValue: source },
+      provideRouter([]),
+    ],
+  });
   const fixture = TestBed.createComponent(PlaceDistributionComponent);
   fixture.componentRef.setInput('place', PLACE);
   fixture.componentRef.setInput('values', values);
@@ -67,6 +79,12 @@ describe('PlaceDistributionComponent', () => {
     expect(links).toContain('/places/XX5');
     expect(text()).toContain('Just above');
     expect(text()).toContain('Just below');
+  });
+
+  it('tells a near place of the same name apart by its parent', async () => {
+    const { el } = await render(VALUES, view(), withSameNames(new FakeDataSource()));
+    const near = [...el.querySelectorAll('.near a')].map((a) => a.textContent?.trim());
+    expect(near).toContain('Alba, West');
   });
 
   it('labels the reference with the country’s value and credits the source', async () => {

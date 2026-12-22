@@ -8,14 +8,15 @@ import { LineChartComponent } from '../../shared/charts/line-chart/line-chart.co
 import { FakeDataSource, provideFakeData } from '../../testing/fake-data-source';
 import { placeCatalog } from '../../testing/place-fixture';
 import { EmbedChartComponent } from './embed-chart.component';
+import { withSameNames } from '../../testing/same-names';
 
-async function open(url: string) {
+async function open(url: string, source = new FakeDataSource(placeCatalog())) {
   const catalog = placeCatalog();
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(catalog),
       provideEchartsCore({ echarts: () => new Promise<never>(() => undefined) }),
-      { provide: LocatrixDataSource, useValue: new FakeDataSource(catalog) },
+      { provide: LocatrixDataSource, useValue: source },
       provideRouter(
         [{ path: 'embed/chart', component: EmbedChartComponent }],
         withComponentInputBinding(),
@@ -64,6 +65,12 @@ describe('EmbedChartComponent', () => {
     expect(link.target).toBe('_blank');
     expect(new URL(link.href).pathname.endsWith('/places/XX1')).toBe(true);
     expect(el.querySelector('button, input, select, nav')).toBeNull();
+  });
+
+  it('names a place with its parent when another has the same name', async () => {
+    const source = withSameNames(new FakeDataSource(placeCatalog()));
+    const { el } = await open('/embed/chart?place=XX1&dataset=xx-income&indicator=income', source);
+    expect(el.querySelector('h1')?.textContent).toContain('Income per person, Alba, East');
   });
 
   it('says plainly that the address lacks a place, a dataset or an indicator', async () => {

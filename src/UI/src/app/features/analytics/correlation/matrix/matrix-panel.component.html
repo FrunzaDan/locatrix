@@ -83,9 +83,13 @@
       </mat-form-field>
       <mat-form-field>
         <mat-label i18n="Label of the year select of the matrix@@matrix.panel.year">Year</mat-label>
-        <mat-select [value]="year()" (valueChange)="setYear($event)" data-testid="matrix-year">
+        <mat-select
+          [value]="year() ?? latest"
+          (valueChange)="setYear($event)"
+          data-testid="matrix-year"
+        >
           <mat-option
-            [value]="null"
+            [value]="latest"
             i18n="Option; each indicator at its latest period@@matrix.panel.latest"
             >Latest of each indicator</mat-option
           >
@@ -151,7 +155,9 @@
           @for (row of rows(); track $index; let i = $index) {
             <tr>
               <th scope="row" class="row-head">
-                <span class="idx">{{ i + 1 }}</span> {{ labels()[i] }}
+                <div class="row-name">
+                  <span class="idx">{{ i + 1 }}</span> {{ labels()[i] }}
+                </div>
               </th>
               @for (cell of row; track $index) {
                 <td
@@ -283,7 +289,7 @@
               <td class="num lx-num">{{ whole(i.places) }}</td>
               <td>
                 <lx-source-chip
-                  [sources]="sources()"
+                  [sources]="rowSources()[at]"
                   [datasetId]="i.option.dataset.id"
                   [indicatorId]="i.option.indicator.id"
                 />

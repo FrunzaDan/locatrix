@@ -449,10 +449,6 @@ export class GapsPanelComponent {
 
   // ---- Formatting ----
 
-  private readonly names = computed(
-    () => new Map(this.selection.places().map((p) => [p.id, p.name])),
-  );
-
   protected fixed(value: number): string {
     return formatNumber(value);
   }

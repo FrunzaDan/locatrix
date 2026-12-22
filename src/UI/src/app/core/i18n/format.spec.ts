@@ -2,6 +2,7 @@ import {
   formatAxisNumber,
   formatCompact,
   formatDelta,
+  shownDelta,
   formatNumber,
   formatPercent,
   formatPeriod,
@@ -113,6 +114,9 @@ describe('format', () => {
 
   it('gives a change that rounds to zero no sign', () => {
     expect(formatDelta(-0.03, '%')).toBe('0.0 %');
+    // The number an arrow beside it goes by.
+    expect(shownDelta(-0.03)).toBeCloseTo(0);
+    expect(shownDelta(0.06)).toBe(0.1);
     expect(formatDelta(0.04, 'pp')).toBe('0.0 pp');
     expect(formatDelta(-0.04, '%', 0)).toBe('0 %');
   });

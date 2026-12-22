@@ -9,6 +9,7 @@ import { TwinsArtifact, TwinsPart } from '../../../interfaces/twins';
 import { FakeDataSource, provideFakeData } from '../../../testing/fake-data-source';
 import { placeCatalog } from '../../../testing/place-fixture';
 import { PlaceTwinsComponent } from './place-twins.component';
+import { withSameNames } from '../../../testing/same-names';
 
 const NORTH: GeoEntity = { id: 'XX1', countryCode: 'XX', name: 'North', level: 'nuts3' };
 
@@ -105,6 +106,14 @@ describe('PlaceTwinsComponent', () => {
     ),
   );
   afterAll(() => vi.unstubAllGlobals());
+
+  it('tells a twin of the same name apart by its parent', async () => {
+    const source = withSameNames(new TwinsData(placeCatalog(), TWINS));
+    const { el } = await render(TWINS, placeCatalog(), source, { ...NORTH, name: 'Alba' });
+    const rows = [...el.querySelectorAll('tbody th')].map((th) => th.textContent ?? '');
+    expect(rows[0]).toContain('Alba, East');
+    expect(rows[1]).toContain('Alba, West');
+  });
 
   it('lists the place and its twins with their start values and distance, linking to the twins’ pages', async () => {
     const { el } = await render();

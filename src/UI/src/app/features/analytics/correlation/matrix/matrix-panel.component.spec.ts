@@ -43,6 +43,7 @@ const DATASETS: DatasetInfo[] = [
   testDataset({
     id: 'xx-crime',
     title: 'Offences',
+    sourceIds: ['police'],
     geoLevels: ['lau'],
     periods: ['2024'],
     indicators: [indicator('offences', { sensitivity: 'justice' })],
@@ -61,6 +62,7 @@ function catalog(): Catalog {
   const country = base.countries[0];
   return {
     ...base,
+    sources: [...base.sources, { ...base.sources[0], id: 'police', name: 'Police' }],
     countries: [
       {
         ...country,
@@ -224,6 +226,16 @@ describe('MatrixPanelComponent (wave 20b, agent A3)', () => {
     expect(element.querySelectorAll('[data-testid="matrix-table"] tbody tr').length).toBe(5);
     expect(element.querySelectorAll('.indicators lx-source-chip').length).toBe(5);
     expect(element.querySelector('.cell-link .rho')?.textContent).toContain('1.00');
+    // Each row credits its own dataset's sources, not every source of the matrix.
+    const chips = [...element.querySelectorAll('.indicators lx-source-chip')].map(
+      (c) => c.textContent ?? '',
+    );
+    expect(chips[3]).toContain('Police');
+    expect(chips.filter((c) => c.includes('Police')).length).toBe(1);
+    // The default year is named in its select.
+    expect(element.querySelector('[data-testid="matrix-year"]')?.textContent).toContain(
+      'Latest of each indicator',
+    );
   });
 
   it('says what it could not use from the link and falls back', async () => {

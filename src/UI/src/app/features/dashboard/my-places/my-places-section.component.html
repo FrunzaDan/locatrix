@@ -43,7 +43,7 @@
             }
           </p>
           @if (c.changed.length > 0) {
-            <p class="changed">
+            <p>
               <span class="dot" aria-hidden="true"></span>
               <ng-container
                 i18n="
@@ -51,13 +51,33 @@
                   follows@@myPlaces.section.changed"
                 >New data since your last visit:</ng-container
               >
-              @for (d of c.changed; track d.id; let last = $last) {
-                <a [routerLink]="datasetLink(d.id).commands">{{ d.title }}</a>
-                @if (!last) {
-                  ,
-                }
-              }
             </p>
+            <ul class="changed" [class.all]="c.expanded">
+              @for (d of c.changed; track d.id) {
+                <li>
+                  <a [routerLink]="datasetLink(d.id).commands">{{ d.title }}</a>
+                </li>
+              }
+            </ul>
+            @if (c.more > 0) {
+              <button
+                type="button"
+                class="search-link more"
+                [attr.aria-expanded]="c.expanded"
+                (click)="toggleChanged(c.id)"
+              >
+                @if (c.expanded) {
+                  <ng-container
+                    i18n="
+                      Button under the list of every changed dataset of a pinned place, shows only
+                      the first ones again@@myPlaces.section.fewer"
+                    >Show fewer</ng-container
+                  >
+                } @else {
+                  {{ moreText(c.more) }}
+                }
+              </button>
+            }
           }
           <div class="actions">
             <button
@@ -66,7 +86,7 @@
               class="action"
               [attr.data-move]="-1"
               [disabled]="c.first"
-              [attr.aria-label]="upLabel(c.name)"
+              [attr.aria-label]="upLabel(c.label)"
               (click)="move(c.id, -1)"
             >
               <lx-icon name="arrow_upward" />
@@ -77,7 +97,7 @@
               class="action"
               [attr.data-move]="1"
               [disabled]="c.last"
-              [attr.aria-label]="downLabel(c.name)"
+              [attr.aria-label]="downLabel(c.label)"
               (click)="move(c.id, 1)"
             >
               <lx-icon name="arrow_downward" />

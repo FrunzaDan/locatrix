@@ -21,7 +21,13 @@
       >Search datasets, indicators, tags</mat-label
     >
     <lx-icon name="search" matPrefix />
-    <input matInput type="search" [value]="query()" (input)="search($any($event.target).value)" />
+    <input
+      #searchField
+      matInput
+      type="search"
+      [value]="query()"
+      (input)="search($any($event.target).value)"
+    />
   </mat-form-field>
   <mat-form-field>
     <mat-label i18n="Label of the category filter@@datasets.datasetList.category"

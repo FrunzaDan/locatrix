@@ -36,6 +36,12 @@ const BOX_HALF = 0.32;
 const DOT_SPREAD = 0.26;
 /** A row label longer than this is cut with an ellipsis (the table under the chart has the full name). */
 const LABEL_MAX = 28;
+/** Up to this chart width (a phone) the row labels wrap in a narrow column and the axis has fewer ticks. */
+const NARROW_PX = 480;
+/** Width of the row labels' column on a narrow chart, and the longest lines there, in characters. */
+const NARROW_LABEL_PX = 112;
+const NARROW_LABEL_CHARS = 16;
+const NARROW_NAME_CHARS = 30;
 
 /**
  * Strip chart with boxes (wave 19, agent G; the Analytics "Groups" tab): one row per group, every place a dot along the
@@ -74,9 +80,81 @@ export class StripChartComponent implements ImageTarget {
     }
   }
 
-  protected readonly options = computed<EChartsCoreOption>(() =>
-    stripOptions(this.rows(), this.axis(), this.theme(), this.countLabel()),
-  );
+  protected readonly options = computed<EChartsCoreOption>(() => ({
+    baseOption: stripOptions(this.rows(), this.axis(), this.theme(), this.countLabel()),
+    media: stripMedia(this.axis().label, this.rows(), this.countLabel()),
+  }));
+}
+
+/**
+ * What changes with the chart's width (ECharts applies it on a resize too): on a narrow chart the row labels and the
+ * axis name wrap and the axis has fewer ticks, so the plot keeps its room; the last entry puts back the wide layout.
+ */
+export function stripMedia(
+  name: string,
+  rows: readonly StripRow[],
+  countLabel: string,
+): { query?: { maxWidth: number }; option: EChartsCoreOption }[] {
+  return [
+    {
+      query: { maxWidth: NARROW_PX },
+      option: {
+        grid: { bottom: 58 },
+        xAxis: { name: wrapText(name, NARROW_NAME_CHARS), splitNumber: 3 },
+        yAxis: {
+          axisLabel: {
+            width: NARROW_LABEL_PX,
+            // Three lines at most (two of the label, one of the count): more would run into the next row.
+            overflow: 'truncate',
+            lineHeight: 12,
+            formatter: rowLabels(rows, countLabel, (label) =>
+              wrapText(label, NARROW_LABEL_CHARS).concat('\n'),
+            ),
+          },
+        },
+      },
+    },
+    {
+      option: {
+        grid: { bottom: 44 },
+        xAxis: { name, splitNumber: 5 },
+        yAxis: {
+          axisLabel: {
+            overflow: 'none',
+            formatter: rowLabels(rows, countLabel, (label) => `${shortLabel(label)} `),
+          },
+        },
+      },
+    },
+  ];
+}
+
+/** The axis formatter of the row labels: the label as `shape` writes it, then the count. */
+function rowLabels(
+  rows: readonly StripRow[],
+  countLabel: string,
+  shape: (label: string) => string,
+): (v: number) => string {
+  return (v) => {
+    const row = Number.isInteger(v) ? rows[v] : undefined;
+    return row ? `${shape(row.label)}(${countLabel} ${formatNumber(row.stats.n)})` : '';
+  };
+}
+
+/** The text on at most two lines, cut with an ellipsis (the heading and the table under the chart have it whole). */
+function wrapText(text: string, chars: number): string {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && line.length + 1 + word.length > chars) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  lines.push(line);
+  return lines.length > 2 ? `${lines[0]}\n${lines[1]}…` : lines.join('\n');
 }
 
 /** The ECharts options of the strip chart (exported for its tests: the chart itself never draws in jsdom). */
@@ -89,7 +167,6 @@ export function stripOptions(
   const chrome = chartChrome(theme);
   const ring = theme === 'dark' ? 'rgba(239, 239, 239, 0.45)' : 'rgba(25, 25, 25, 0.35)';
   const format = (v: number) => formatValue(v, axis.unit, axis.decimals);
-  const labels = rows.map((r) => shortLabel(r.label));
   const boxes = rows.flatMap((r, i) => {
     const { q1, q3, median } = r.stats;
     const line = (data: number[][], width: number) => ({
@@ -146,7 +223,7 @@ export function stripOptions(
       name: axis.label,
       nameLocation: 'middle',
       nameGap: 28,
-      axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber },
+      axisLabel: { ...chrome.axisLabel, formatter: formatAxisNumber, hideOverlap: true },
     },
     yAxis: {
       type: 'value',
@@ -161,10 +238,7 @@ export function stripOptions(
         color: chrome.ink.primary,
         // One label in the middle of each row (the axis runs from −0.5 to n − 0.5, so its own ticks fall between).
         customValues: rows.map((_, i) => i),
-        formatter: (v: number) =>
-          Number.isInteger(v) && labels[v] !== undefined
-            ? `${labels[v]} (${countLabel} ${formatNumber(rows[v].stats.n)})`
-            : '',
+        formatter: rowLabels(rows, countLabel, (label) => `${shortLabel(label)} `),
       },
     },
     series: [

@@ -1,4 +1,5 @@
 import { HoverCardModel, shareOf } from '../../hover-card/hover-card';
+import { withoutParent } from '../../geography/place-names';
 
 /** One drawn axis as the card needs it: its label and how it writes a value. */
 export interface CardAxis {
@@ -28,7 +29,7 @@ export function cardOf3d(
 ): HoverCardModel {
   const at = (v: number, log: boolean) => (log ? Math.log10(v) : v);
   return {
-    title: dot.name,
+    title: withoutParent(dot.name, dot.parent),
     subtitle: dot.parent,
     lines: [
       ...axes.map((a, i) => `${a.label}: ${a.format(dot.values[i])}`),

@@ -7,9 +7,18 @@ import { formatNumber } from '../../../core/i18n/format';
  * below the trend, never better or worse.
  */
 
-/** "+1.4" for a positive value (the number already formatted); a negative one keeps its own sign. */
-export function signed(text: string, value: number): string {
-  return value > 0 ? `+${text}` : text;
+/**
+ * "+1.4", "−1.4", and "0.0" for a value that rounds to zero at `decimals` (the sign of `formatDelta`); `format` writes the
+ * size, with its unit.
+ */
+export function signed(
+  value: number,
+  decimals: number,
+  format: (size: number) => string = (v) => formatNumber(v, decimals),
+): string {
+  const rounded = Number(value.toFixed(decimals));
+  const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '';
+  return `${sign}${format(Math.abs(rounded))}`;
 }
 
 /** What a side of the line means in words. */

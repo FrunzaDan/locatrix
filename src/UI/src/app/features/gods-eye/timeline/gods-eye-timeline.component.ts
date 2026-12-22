@@ -3,11 +3,13 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   linkedSignal,
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -84,6 +86,9 @@ export class GodsEyeTimelineComponent {
   private readonly transit = inject(GodsEyeTransit);
   protected readonly liveLayers = inject(GodsEyeLiveLayers);
   private readonly panels = inject(GodsEyePanels);
+
+  /** The bar while it shows: its measured height tells the page how much of the map's bottom it takes. */
+  private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
 
   /** The period player started (true) or paused or stopped (false); the page holds the level filled while it plays. */
   readonly periodPlaying = output<boolean>();
@@ -194,6 +199,17 @@ export class GodsEyeTimelineComponent {
   protected readonly announcement = signal('');
 
   constructor() {
+    effect((onCleanup) => {
+      const bar = this.bar()?.nativeElement;
+      const height = this.panels.timelineHeight;
+      if (!bar || typeof ResizeObserver === 'undefined') {
+        untracked(() => height.set(0));
+        return;
+      }
+      const sizes = new ResizeObserver(() => height.set(bar.offsetHeight));
+      sizes.observe(bar);
+      onCleanup(() => sizes.disconnect());
+    });
     // The section open is remembered for the tab (a reload opens it again), whether picked or opened by a switch.
     effect(() => {
       const open = this.open();

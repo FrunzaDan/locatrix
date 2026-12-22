@@ -15,9 +15,11 @@ import { GodsEyeSelection } from '../gods-eye-selection.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GodsEyeArea } from '../area/gods-eye-area.service';
+import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyePins, PinRef } from '../pins/gods-eye-pins.service';
 import { CommandAction, CommandContext } from './command-parser';
 import { CoordinatePoint, inBox, placeAt } from './coordinates';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /**
  * What the command box, the page's keys and the place search do to God's Eye (wave A, ADR-0073), through the page's
@@ -37,17 +39,36 @@ export class GodsEyeCommands {
   private readonly selection = inject(GodsEyeSelection);
   private readonly clock = inject(TimetableClock);
   private readonly catalog = inject(CatalogStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
+  private readonly follow = inject(GodsEyeFollow);
 
   /** The selected place or feature "pin" acts on, with its name (wave C, ADR-0075). */
   private readonly pinTarget = computed<{ ref: PinRef; name: string } | null>(() => {
     const place = this.place.selectedEntity();
     if (place) {
-      return { ref: { kind: 'place', id: place.id }, name: place.name };
+      return { ref: { kind: 'place', id: place.id }, name: this.placeNames.name(place.id) };
     }
     const card = this.overlays.selectedFeatureCard();
     return card ? { ref: card.pin, name: card.feature.properties.name } : null;
+  });
+
+  /** The indicators a command or a question may name, with where each is published and what it measures. */
+  private readonly indicators = computed(() => {
+    const options = new Map(this.catalog.indicatorOptions().map((o) => [o.key, o]));
+    return this.choice.indicatorGroups().flatMap((g) =>
+      g.items.map((i) => {
+        const option = options.get(i.value);
+        return {
+          key: i.value,
+          label: i.label,
+          group: g.label,
+          levels: option?.dataset.geoLevels,
+          concept: option?.indicator.concept,
+        };
+      }),
+    );
   });
 
   /** The page's state as the parser reads it. */
@@ -60,9 +81,7 @@ export class GodsEyeCommands {
       overlays: this.overlays
         .overlayEntries()
         .map((e) => ({ id: e.info.id, title: e.info.title, on: e.active })),
-      indicators: this.choice
-        .indicatorGroups()
-        .flatMap((g) => g.items.map((i) => ({ key: i.value, label: i.label, group: g.label }))),
+      indicators: this.indicators(),
       periods: this.values.periodOptions(),
       live: this.live
         .liveLayers()
@@ -132,6 +151,7 @@ export class GodsEyeCommands {
         }
         break;
       case 'reset':
+        this.follow.stop();
         this.camera.resetView();
         break;
       case 'draw':
@@ -168,11 +188,18 @@ export class GodsEyeCommands {
    */
   goToPoint(point: CoordinatePoint): string | null {
     const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, DETAIL_ZOOM + 1);
-    this.camera
-      .map()
-      ?.fitBox([point.lng, point.lat, point.lng, point.lat], this.panels.fitPadding(), zoom, zoom);
     const box = this.levels.bbox();
     const id = box && !inBox(point, box) ? null : this.placeHolding(point);
+    this.camera
+      .map()
+      ?.fitBox(
+        [point.lng, point.lat, point.lng, point.lat],
+        this.panels.fitPadding(id !== null),
+        zoom,
+        zoom,
+      );
+    this.follow.clear();
+    this.area.closeReport();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.set(id);

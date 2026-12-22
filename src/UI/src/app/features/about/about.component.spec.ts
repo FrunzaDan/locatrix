@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Catalog, DatasetInfo, Licence } from '../../interfaces/catalog';
@@ -222,6 +223,17 @@ describe('AboutComponent', () => {
     const disclaimer = section(el, 'about-disclaimer').querySelector('lx-data-disclaimer')!;
     expect(text(disclaimer)).toContain('not affiliated');
     expect(disclaimer.querySelector('a')).toBeNull();
+  });
+
+  it('shows whether the embed code was copied', async () => {
+    const el = await render();
+    vi.spyOn(TestBed.inject(Clipboard), 'copy').mockReturnValue(false);
+    const button = section(el, 'about-embed').querySelector('button')!;
+    button.click();
+    TestBed.tick();
+    const said = section(el, 'about-embed').querySelector('[role="status"]')!;
+    expect(text(said)).toContain('Select it and copy it by hand');
+    expect(said.classList.contains('lx-visually-hidden')).toBe(false);
   });
 
   it('says when the catalog cannot be loaded', async () => {

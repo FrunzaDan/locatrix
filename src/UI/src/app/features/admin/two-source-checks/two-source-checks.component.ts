@@ -30,6 +30,7 @@ import { SourceInfo } from '../../../interfaces/catalog';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** Rows a test's table shows before "Show all". */
 const FIRST_ROWS = 20;
@@ -81,6 +82,7 @@ export class TwoSourceChecksComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
   private readonly fragment = toSignal(inject(ActivatedRoute).fragment);
 
@@ -134,7 +136,7 @@ export class TwoSourceChecksComponent {
   }
 
   protected name(geoId: string): string {
-    return this.geography.name(geoId);
+    return this.placeNames.name(geoId);
   }
 
   protected number(value: number | undefined): string {
@@ -170,7 +172,7 @@ export class TwoSourceChecksComponent {
       key: `${finding.id}/${test.test}`,
       label: testLabel(test.test),
       count: test.count,
-      places: placesByName(test.places, (id) => this.geography.name(id), locale),
+      places: placesByName(test.places, (id) => this.placeNames.name(id), locale),
     };
   }
 }

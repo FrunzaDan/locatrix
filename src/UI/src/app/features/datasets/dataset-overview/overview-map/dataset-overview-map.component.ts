@@ -23,6 +23,7 @@ import {
 } from '../../../../shared/map/choropleth-map/choropleth-map.component';
 import { placeLink } from '../../../../shared/url/app-links';
 import { ViewStateComponent } from '../../../../shared/ui/view-state/view-state.component';
+import { PlaceNames } from '../../../../shared/geography/place-names';
 
 /**
  * The dataset Overview's map (UX wave 3): every place of one level coloured by one indicator's published values (the
@@ -54,6 +55,7 @@ export class DatasetOverviewMapComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly router = inject(Router);
   private readonly config = inject(APP_CONFIG);
@@ -83,8 +85,7 @@ export class DatasetOverviewMapComponent {
     () => this.loading() || this.boundaries.isLoading() || !this.boundaryCollection(),
   );
 
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
 
   /** A click on a place (or Enter on the focused map): its page. */
   protected open(id: string): void {

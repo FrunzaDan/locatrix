@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { IconComponent } from '../icon/icon.component';
 
@@ -16,4 +23,13 @@ import { IconComponent } from '../icon/icon.component';
 export class LinkNoticeComponent {
   readonly notices = input.required<readonly string[]>();
   readonly dismissed = output<void>();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** The focused button goes with the notice: focus moves to the page's heading, or the keyboard starts at the top. */
+  protected dismiss(): void {
+    this.dismissed.emit();
+    const heading = this.host.nativeElement.closest('main')?.querySelector<HTMLElement>('h1');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus({ preventScroll: true });
+  }
 }

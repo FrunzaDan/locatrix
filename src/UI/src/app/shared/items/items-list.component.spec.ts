@@ -1,7 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ItemsArtifact } from '../../interfaces/items';
-import { provideFakeData, testCatalog, testDataset } from '../../testing/fake-data-source';
+import { LocatrixDataSource } from '../../core/data/data-source.service';
+import {
+  FakeDataSource,
+  provideFakeData,
+  testCatalog,
+  testDataset,
+} from '../../testing/fake-data-source';
+import { withSameNames } from '../../testing/same-names';
 import { ItemsListComponent } from './items-list.component';
 import { selectItems } from './items-select';
 
@@ -29,10 +36,14 @@ const FILE: Pick<ItemsArtifact, 'entries'> = {
   ],
 };
 
-async function render(places: readonly string[], period: string) {
+async function render(places: readonly string[], period: string, source?: FakeDataSource) {
   TestBed.configureTestingModule({
     imports: [ItemsListComponent],
-    providers: [...provideFakeData(testCatalog([testDataset()])), provideRouter([])],
+    providers: [
+      ...provideFakeData(testCatalog([testDataset()])),
+      ...(source ? [{ provide: LocatrixDataSource, useValue: source }] : []),
+      provideRouter([]),
+    ],
   });
   const fixture = TestBed.createComponent(ItemsListComponent);
   fixture.componentRef.setInput(
@@ -84,5 +95,11 @@ describe('ItemsListComponent', () => {
     const el = await render(['XX', 'XX1', 'XX2'], '2024');
     expect([...el.querySelectorAll('.group h4 a')].map(text)).toEqual(['North', 'South']);
     expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(3);
+  });
+
+  it('gives places of the same name their parent, only when the list holds both', async () => {
+    const source = withSameNames(new FakeDataSource(testCatalog([testDataset()])));
+    const el = await render(['XX', 'XX1', 'XX2'], '2024', source);
+    expect([...el.querySelectorAll('.group h4 a')].map(text)).toEqual(['Alba, East', 'Alba, West']);
   });
 });

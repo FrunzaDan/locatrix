@@ -19,8 +19,10 @@
     flex: 1 1 140px;
     max-width: 180px;
   }
+  // At its own width, or the card's when that is less (320 px): its controls then wrap.
   .player {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
   .values {
     flex: 1 1 200px;

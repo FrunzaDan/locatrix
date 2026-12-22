@@ -44,6 +44,7 @@ import {
   recentOf,
   tabHit,
 } from './palette-hits';
+import { OPENS_PAGE } from '../../page-scroll.service';
 import { PalettePreviewComponent } from './palette-preview.component';
 import {
   flatten,
@@ -357,6 +358,7 @@ export class CommandPaletteComponent {
     void this.router.navigate([...link.commands], {
       queryParams: link.queryParams,
       fragment: link.fragment,
+      info: OPENS_PAGE,
     });
   }
 

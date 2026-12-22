@@ -180,16 +180,18 @@ function bandPeople(band: Pick<PopulationBand, 'from' | 'to'>): string {
 /**
  * The rank among places of a similar size from a place file (ADR-0037): "4th highest of 636 UATs with 1,512–2,480
  * inhabitants (2026)", the year being the populations' the band is cut from. `count` is `bandOf` in words
- * (`CatalogStore.levelCount(level, bandOf)`). Null when the place has no band rank.
+ * (`CatalogStore.levelCount(level, bandOf)`). Null when the place has no band rank, or when many places of its level
+ * hold its value (`isWidelyShared`): ties share the better rank, so every one of them would be "highest of 637".
  */
 export function bandRankWords(
-  latest: Pick<PlaceLatest, 'bandRank' | 'bandOf'>,
+  latest: Pick<PlaceLatest, 'bandRank' | 'bandOf' | 'of' | 'tied'>,
   band: Pick<PopulationBand, 'from' | 'to' | 'period'> | null | undefined,
   direction: IndicatorDirection | undefined,
   count: string,
 ): string | null {
   const rank = latest.bandRank;
-  if (!band || rank === null || rank === undefined || !latest.bandOf) {
+  const sharedByMany = !!latest.tied && isWidelyShared(latest);
+  if (!band || rank === null || rank === undefined || !latest.bandOf || sharedByMany) {
     return null;
   }
   const ranked = rankOfCount(rank, count, direction);

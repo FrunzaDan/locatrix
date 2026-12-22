@@ -48,12 +48,14 @@ h2 {
   padding-left: 20px;
   li {
     margin: 4px 0;
+    line-height: 24px;
   }
   a {
     color: var(--lx-accent);
     display: inline-block;
     min-height: 24px;
-    line-height: 24px;
+    // Else the bullet stands beside the last line of a long example.
+    vertical-align: top;
   }
 }
 .actions {

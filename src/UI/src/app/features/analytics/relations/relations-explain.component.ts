@@ -31,6 +31,7 @@ import { MAX_EXPLAIN } from '../relations-url-state';
 import { explain, ExplainResult, explainVerdict } from './explain-model';
 import {
   controlApplies,
+  hasParents,
   PreparedControl,
   PreparedRelations,
   relationForbidden,
@@ -102,7 +103,7 @@ export class RelationsExplainComponent {
   );
   protected readonly level = computed(() => this.set().artifact.level as GeoLevel);
   protected readonly levelName = computed(() => this.catalog.levelName(this.level()));
-  protected readonly hasParents = computed(() => !!this.set().artifact.parents?.some((p) => !!p));
+  protected readonly hasParents = computed(() => hasParents(this.set()));
 
   private readonly groups = computed(() => {
     const set = this.set();

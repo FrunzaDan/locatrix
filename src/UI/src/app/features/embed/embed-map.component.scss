@@ -29,6 +29,8 @@
   display: block;
   position: absolute;
   inset: 0;
+  // The box gives the height: the map's own 360 px minimum would run over what is under a shorter one.
+  min-height: 0;
 }
 
 .loading-overlay {

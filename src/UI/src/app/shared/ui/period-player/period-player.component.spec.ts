@@ -117,13 +117,13 @@ describe('PeriodPlayerComponent', () => {
     expect(view.shown).toEqual(['2023']);
     expect(view.said()).toBe('2023');
     view.click('forward');
-    expect(view.button('forward')!.disabled).toBe(true);
+    expect(view.button('forward')!.getAttribute('aria-disabled')).toBe('true');
     view.click('back');
     view.click('back');
     view.click('back');
     view.click('back');
     expect(view.shown).toEqual(['2023', '2024', '2023', '2022', '2021']);
-    expect(view.button('back')!.disabled).toBe(true);
+    expect(view.button('back')!.getAttribute('aria-disabled')).toBe('true');
     expect(view.scales).toEqual([]); // a still map keeps its own colours
   });
 
@@ -266,7 +266,7 @@ describe('PeriodPlayerComponent', () => {
     view.click('forward');
     expect(view.shown).toEqual(['2023']);
     view.click('back');
-    expect(view.button('back')!.disabled).toBe(true); // 2021 is not in the range played
+    expect(view.button('back')!.getAttribute('aria-disabled')).toBe('true'); // 2021 is not in the range played
     expect(view.scales).toEqual([scale('2022', '2024')]);
   });
 
@@ -337,11 +337,36 @@ describe('PeriodPlayerComponent', () => {
     expect(view.shown).toEqual(['2023', '2022']);
   });
 
+  it('keeps focus and its keys on a step button that reached the last period', () => {
+    const view = render({ period: '2023' });
+    document.body.append(view.root);
+    const forward = view.button('forward')!;
+    forward.focus();
+    view.click('forward');
+    expect(forward.disabled).toBe(false);
+    expect(forward.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(forward);
+    view.click('forward'); // nothing after the last
+    view.key('ArrowLeft', forward);
+    expect(view.shown).toEqual(['2024', '2023']);
+  });
+
+  it('leaves Space to the focused button where it cannot play, and says only the arrow keys', () => {
+    const view = render({ disabledReason: 'Two indicators cannot be played.' });
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    view.button('back')!.dispatchEvent(space);
+    expect(space.defaultPrevented).toBe(false);
+    const keys = view.root.querySelector('[role="group"]')!.getAttribute('aria-describedby')!;
+    expect(view.root.querySelector(`#${keys}`)!.textContent!.trim()).toBe(
+      'The left and right arrow keys step one period.',
+    );
+  });
+
   it('turns play off with its reason and keeps the steps', () => {
     const view = render({ disabledReason: 'Two indicators cannot be played.' });
     expect(view.button('play')!.disabled).toBe(true);
     expect(view.status()).toBe('Two indicators cannot be played.');
-    expect(view.button('back')!.disabled).toBe(false);
+    expect(view.button('back')!.getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('never plays by itself under reduced motion: steps only', () => {

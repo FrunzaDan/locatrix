@@ -1,3 +1,4 @@
+import { StripRow } from '../../../shared/charts/strip-chart/strip-chart.component';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideEchartsCore } from 'ngx-echarts';
@@ -138,7 +139,8 @@ class Testland extends FakeDataSource {
         ...PLACES.map((i) => ({
           id: `XX_${i}`,
           countryCode,
-          name: `Parish ${i}`,
+          // Parishes 1 and 9 share a name, one in each county.
+          name: i === 1 || i === 9 ? 'Oak' : `Parish ${i}`,
           level: 'lau' as const,
           parentId: i <= 8 ? 'XX1' : 'XX2',
           urban: i <= 3,
@@ -418,6 +420,31 @@ describe('GroupsPanelComponent (wave 19, agent G)', () => {
     expect(element.textContent).toContain('Compared with similar places nearby');
     expect(element.querySelectorAll('.match-table tbody tr').length).toBe(panel.rows().length);
     expect(panel.notes().join('\n')).toContain('not the people in them');
+  });
+
+  it('tells two places of the same name apart, in the chart and in "Every place"', async () => {
+    const { element, fixture, panel } = await open({ gind: MONEY, glevel: 'lau', gby: PARTY });
+    const rows = (panel as unknown as { stripRows(): readonly StripRow[] }).stripRows();
+    const names = rows.flatMap((r) => r.points.map((p) => p.name));
+    expect(names).toEqual(expect.arrayContaining(['Oak, North', 'Oak, South', 'Parish 2']));
+    const details = element.querySelector<HTMLDetailsElement>('details.places')!;
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const links = [...details.querySelectorAll('a')].map((a) => a.textContent?.trim());
+    expect(links).toEqual(expect.arrayContaining(['Oak, North', 'Oak, South', 'Parish 2']));
+    expect(links).not.toContain('Oak');
+  });
+
+  it('says how the groups are ordered: size bands by population, the others by their places', async () => {
+    const size = await open({ gind: MONEY, glevel: 'lau', gby: 'size' });
+    expect(size.panel.notes().join(' ')).toContain('Size bands are listed by population');
+    expect(size.panel.notes().join(' ')).not.toContain('largest first');
+    TestBed.resetTestingModule();
+    const party = await open({ gind: MONEY, glevel: 'lau', gby: PARTY });
+    expect(party.panel.notes().join(' ')).toContain('by their number of places, largest first');
+    expect(party.panel.notes().join(' ')).not.toContain('Size bands are listed');
   });
 
   it('turns the similar-places comparison off where the groups are the sizes or the regions already', async () => {

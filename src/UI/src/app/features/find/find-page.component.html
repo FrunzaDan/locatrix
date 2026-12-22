@@ -96,7 +96,13 @@
     }
 
     <div class="actions">
-      <button matButton="filled" type="button" [disabled]="!canAdd()" (click)="addCondition()">
+      <button
+        #addButton
+        matButton="filled"
+        type="button"
+        [disabled]="!canAdd()"
+        (click)="addCondition()"
+      >
         <lx-icon name="add_circle" matButtonIcon />
         <ng-container i18n="Button that adds a condition to a search@@placeFinder.search.add"
           >Add condition</ng-container

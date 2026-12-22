@@ -94,4 +94,19 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
     expect(el.querySelectorAll('table thead th')).toHaveLength(2);
     expect(el.querySelector('.note')).toBeNull();
   });
+
+  it('draws no bar and speaks of no shares when the total is 0', async () => {
+    const fixture = TestBed.createComponent(CompositionBarComponent);
+    fixture.componentRef.setInput('parts', [
+      { id: 'a', label: 'Hotels', value: 0 },
+      { id: 'b', label: 'Motels', value: 0 },
+    ]);
+    fixture.componentRef.setInput('total', 0);
+    fixture.componentRef.setInput('caption', 'Units (2026)');
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.bar')).toBeNull();
+    expect(el.querySelectorAll('.key li')).toHaveLength(2);
+    expect(el.querySelector('.note')?.textContent?.trim().replace(/\s+/g, ' ')).toBe('Total: 0.');
+  });
 });

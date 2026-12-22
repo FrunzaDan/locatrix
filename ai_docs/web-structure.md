@@ -11,7 +11,8 @@ folders (ADR-0062). It reads only the published artifacts.
   `catalog-text`, `download-credits`, `indicator-kind`), `stores/` (`CatalogStore`, `ContentStore`, `GeographyStore`,
   `PlaceStore`, `FreshnessStore`, `valueOf()`, My places, saved views), `theme/` (`palette.ts`), `i18n/` (`format.ts`).
 - `shared/` (used by two or more pages): `ui/`, `map/`, `charts/`, `indicators/` (traits, concepts, search),
-  `analytics/` (`ObservationStore`, `ObservationIndex`, stats, value views), `colour/`, `export/`, `url/`, `live/`.
+  `analytics/` (`ObservationStore`, `ObservationIndex`, stats, value views), `geography/` (`PlaceNames`: name a place
+  with it, [web-analytics](web-analytics.md)), `colour/`, `export/`, `url/`, `live/`.
 - `features/<page>/`: one folder per lazy route (`app.routes.ts`); a page's private parts live in its folder; large
   pages split into page-provided services with a README (ADR-0062). `shell/`: frame, search palette, language switch;
   `shell/sidebar/` (`lx-sidebar`). A component nearing the 6 kB `anyComponentStyle` budget gets child components, not a
@@ -47,7 +48,7 @@ folders (ADR-0062). It reads only the published artifacts.
   A map's legend has its own column (`floatingLegend`: God's Eye only). Ranges: `core/i18n/range-text.ts`.
 - Layout (ADR-0081): the shell column is `minmax(0, 1fr)`; `.content` has `overflow-x: clip` and `position: relative`
   as a safety net only: `e2e/layout-overflow.spec.ts` (`@smoke`, en, 1440/1024/390) ignores it and fails on anything
-  past the column's edge outside a scroll box. `lx-value-flag` wraps; compact `lx-source-chip` is `max-width: 100%`;
+  past the column's edge outside a scroll box. `lx-value-flag` wraps between words; compact `lx-source-chip` is `max-width: 100%`;
   a hidden `<table>` goes inside a `.lx-visually-hidden` div (tables ignore the 1 px width). An icon-only
   `matIconButton` holds a bare `lx-icon` (no `matButtonIcon`): `styles.scss` centres it; an empty host that is a
   flex item hides itself (`:host:empty`), or it adds a second gap.

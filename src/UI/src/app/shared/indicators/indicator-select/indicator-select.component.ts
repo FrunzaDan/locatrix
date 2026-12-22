@@ -234,6 +234,12 @@ export class IndicatorSelectComponent {
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Tab') {
+      // The autocomplete listens for Tab only once its list is drawn: under a held Tab the focus has moved on by then,
+      // and the list would stay open over the page.
+      this.trigger().closePanel();
+      return;
+    }
     const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
     if (event.key === 'Escape' && !modified) {
       this.restore();

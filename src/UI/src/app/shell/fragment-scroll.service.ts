@@ -1,5 +1,6 @@
 import { DestroyRef, DOCUMENT, inject, Injectable } from '@angular/core';
 import { NavigationStart, Router, Scroll } from '@angular/router';
+import { SCROLL_TOP } from '../shared/ui/tab-bar/tab-start';
 
 /** How long a page may take to render the element a link points at (pages render after their data loads). */
 export const FRAGMENT_WAIT_MS = 5000;
@@ -7,17 +8,14 @@ export const FRAGMENT_WAIT_MS = 5000;
 /** How long the arrival highlight stays. */
 export const FLASH_MS = 1800;
 
-/** How long the target is held in place while the page above it still grows. */
-export const SETTLE_MS = 3000;
+/** How long after the page last grew the target is still held in place (data above it can arrive seconds later). */
+export const SETTLE_MS = 10_000;
 
 /** What a reader does to move the page themselves: the target is let go at once. */
 const READER_MOVES = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 
 /** The class that highlights the element a link arrived at (styled in the shell). */
 export const FLASH_CLASS = 'lx-target-flash';
-
-/** Room kept above the target for the sticky top bar. */
-const TOP_MARGIN = '72px';
 
 /**
  * Resolves with the element with this id as soon as it exists (checked now, then on every DOM change), or with
@@ -61,8 +59,8 @@ export function whenElement(
  * navigation that ends with a fragment it waits for the element to exist, then reveals it and holds it in place while
  * the page still grows. Smooth unless the reader prefers reduced motion.
  *
- * It starts on the router's `Scroll` event, not `NavigationEnd`: the router scrolls to the top on `Scroll`, a frame
- * later, which would undo a reveal that came first.
+ * It starts on the router's `Scroll` event, not `NavigationEnd`: `PageScrollService` scrolls a new page to its top on
+ * `Scroll`, a frame later, which would undo a reveal that came first.
  */
 @Injectable({ providedIn: 'root' })
 export class FragmentScrollService {
@@ -111,16 +109,15 @@ export class FragmentScrollService {
   }
 
   private reveal(el: HTMLElement): void {
-    el.style.scrollMarginTop = TOP_MARGIN;
+    el.style.scrollMarginTop = SCROLL_TOP;
     if (!el.hasAttribute('tabindex') && !el.matches('a[href], button, input, select, textarea')) {
       el.setAttribute('tabindex', '-1');
     }
     el.focus({ preventScroll: true });
     const reduced = this.doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const scroll = () =>
-      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    scroll();
-    this.hold(scroll);
+    el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    // Put back at once: another smooth scroll would again be overtaken by a page that keeps growing.
+    this.hold(() => el.scrollIntoView({ behavior: 'instant', block: 'start' }));
     this.flashed?.classList.remove(FLASH_CLASS);
     clearTimeout(this.flashTimer);
     // Restart the animation when the same element is flashed twice in a row.
@@ -130,7 +127,7 @@ export class FragmentScrollService {
     this.flashTimer = setTimeout(() => el.classList.remove(FLASH_CLASS), FLASH_MS);
   }
 
-  /** Scrolls again whenever the page changes height, until it has had time to settle or the reader moves it. */
+  /** Scrolls again whenever the page changes height, until it has settled for a while or the reader moves it. */
   private hold(scroll: () => void): void {
     this.release?.();
     if (typeof ResizeObserver === 'undefined') {
@@ -140,6 +137,8 @@ export class FragmentScrollService {
     const observer = new ResizeObserver(() => {
       if (this.doc.body.offsetHeight !== height) {
         height = this.doc.body.offsetHeight;
+        clearTimeout(timer);
+        timer = setTimeout(release, SETTLE_MS);
         scroll();
       }
     });
@@ -149,7 +148,7 @@ export class FragmentScrollService {
       READER_MOVES.forEach((type) => this.doc.removeEventListener(type, release, true));
       this.release = undefined;
     };
-    const timer = setTimeout(release, SETTLE_MS);
+    let timer = setTimeout(release, SETTLE_MS);
     READER_MOVES.forEach((type) =>
       this.doc.addEventListener(type, release, { capture: true, passive: true }),
     );

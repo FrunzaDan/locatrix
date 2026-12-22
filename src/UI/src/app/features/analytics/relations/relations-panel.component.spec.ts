@@ -1,7 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { GeoLevel } from '../../../interfaces/geography';
 import { TEST_CONFIG } from '../../../testing/fake-data-source';
 import { RelationsData, relationsCatalog, testRelations } from '../../../testing/test-relations';
 import { PanelUrlReport } from '../analytics-url-state';
@@ -96,9 +99,56 @@ describe('RelationsPanelComponent', () => {
     await settle();
     expect(rowNames(element).every((n) => n.startsWith('Income per person'))).toBe(true);
     fixture.componentRef.setInput('rcat', undefined);
-    fixture.componentRef.setInput('rgrade', 'too-few');
+    fixture.componentRef.setInput('rgrade', 'fragile');
     await settle();
-    expect(rowNames(element)).toEqual([]);
+    const fragile = rowNames(element).length;
+    fixture.componentRef.setInput('rgrade', undefined);
+    await settle();
+    expect(fragile).toBeLessThan(rowNames(element).length);
+  });
+
+  it('offers only the grades a listed row can have, in the words of the row badges', async () => {
+    const { element, last, settle } = await open({
+      rind: 'xx-jobs/jobs',
+      rgrade: 'definition,robust',
+    });
+    await settle();
+    const chips = [
+      ...element.querySelectorAll('[aria-labelledby="relations-grades-label"] button'),
+    ].map((b) => b.textContent!.trim());
+    expect(chips).toEqual(['Holds up', 'Partly holds', 'Goes with a control', 'Fragile']);
+    // A link that asks for the grade of the pairs set apart below says so instead of showing an empty list.
+    expect(last().state.grades).toEqual(['robust']);
+    expect(last().notices.some((n) => n.includes('definition'))).toBe(true);
+  });
+
+  it('shows a near-copy as its own row when its main row is filtered out', async () => {
+    const base = testRelations();
+    const income = base.indicators.find((i) => i.indicatorId === 'income')!;
+    const copy = {
+      ...income,
+      datasetId: 'xx-income2',
+      indicatorId: 'income2',
+      category: 'other',
+      values: income.values.map((v, i) => (i === 0 || v === null ? v : v + (i % 3) * 5)),
+    };
+    const file = testRelations({ indicators: [...base.indicators, copy] });
+    const { element, settle, fixture } = await open(
+      { rind: 'xx-jobs/jobs' },
+      new RelationsData(relationsCatalog(file), file),
+    );
+    await settle();
+    const folded = [...element.querySelectorAll<HTMLButtonElement>('button.link-button')];
+    expect(folded.map((b) => b.textContent!.trim())).toContain('+1 near-copy');
+    const main = rowNames(element).find((n) => /^(Income|income)/.test(n))!;
+    const [listed, hidden] = main.startsWith('Income')
+      ? [income.category, copy.category]
+      : [copy.category, income.category];
+    expect(listed).not.toBe(hidden);
+    fixture.componentRef.setInput('rcat', hidden);
+    await settle();
+    const other = main.startsWith('Income') ? 'income2' : 'Income';
+    expect(rowNames(element).some((n) => n.startsWith(other))).toBe(true);
   });
 
   it('opens a row: the checks and the links to 2D and 3D', async () => {
@@ -113,6 +163,31 @@ describe('RelationsPanelComponent', () => {
     expect(links[0]).toContain('tab=correlation&x=xx-jobs%2Fjobs');
     expect(links[0]).toContain('level=lau');
     expect(links.some((l) => l.includes('tab=correlation3d') && l.includes('z='))).toBe(true);
+  });
+
+  it("gives each control the ladder's verdict, also for a weak pattern", async () => {
+    const { element, settle, fixture } = await open({ rind: 'xx-jobs/jobs' });
+    await settle();
+    const weak = [
+      ...element.querySelectorAll<HTMLElement>(
+        'lx-relations-with .card > .table-scroll tbody tr:not(.detail)',
+      ),
+    ].filter((tr) => Math.abs(Number(tr.querySelectorAll('td.num')[1]?.textContent)) < 0.3);
+    expect(weak.length).toBeGreaterThan(0);
+    for (const row of weak) {
+      const chips = [...row.querySelectorAll('.verdicts .verdict')].map((c) =>
+        c.textContent!.trim(),
+      );
+      expect(chips.length).toBeGreaterThan(0);
+      row.querySelector<HTMLButtonElement>('td.actions button')!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const checks = row.nextElementSibling!.textContent!.replace(/\s+/g, ' ');
+      for (const chip of chips) {
+        const word = /: ([a-z ]+?) \(/.exec(chip)![1];
+        expect(checks, `${row.textContent} | ${chip}`).toContain(`: ${word}`);
+      }
+    }
   });
 
   it('Explain…: a partial ρ per indicator and the R² steps', async () => {
@@ -155,6 +230,40 @@ describe('RelationsPanelComponent', () => {
     expect(element.querySelector('lx-relations-explain .problem')!.textContent).toContain(
       'repeats the indicators before it',
     );
+  });
+
+  it('Explain…: the comparison inside parents is off, with its reason, where no place has one', async () => {
+    const file = testRelations({ parents: undefined });
+    const { element, last } = await open(
+      { rmode: 'explain', ry: 'xx-jobs/jobs', rx: 'xx-income/income', rwithin: '1' },
+      new RelationsData(relationsCatalog(file), file),
+    );
+    const boxes = element.querySelectorAll<HTMLInputElement>('.options input[type="checkbox"]');
+    expect(boxes[1].checked).toBe(false);
+    expect(boxes[1].disabled).toBe(true);
+    expect(element.querySelector('.options')!.textContent).toContain('without parent places');
+    expect(last().state.within).toBe(false);
+  });
+
+  it('says a file that did not load could not be loaded, and tries again', async () => {
+    class Offline extends RelationsData {
+      offline = true;
+      override relations(country: string, level: GeoLevel) {
+        return this.offline
+          ? throwError(() => new HttpErrorResponse({ status: 0 }))
+          : super.relations(country, level);
+      }
+    }
+    const data = new Offline();
+    const { element, settle } = await open({ rind: 'xx-jobs/jobs' }, data);
+    expect(element.textContent).toContain('could not be loaded');
+    expect(element.textContent).not.toContain('No relations were computed');
+    data.offline = false;
+    [...element.querySelectorAll('button')]
+      .find((b) => b.textContent!.trim() === 'Try again')!
+      .click();
+    await settle();
+    expect(rowNames(element).length).toBeGreaterThan(5);
   });
 
   it('shows an empty state when the level has no file', async () => {

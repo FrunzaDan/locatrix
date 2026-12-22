@@ -1,5 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { LinksArtifact } from '../../../interfaces/links';
 import { PanelUrlReport } from '../analytics-url-state';
 import { LinksUrlState } from '../links-url-state';
@@ -46,6 +49,25 @@ describe('LinksPanelComponent', () => {
     expect(el.textContent).toContain('No links were computed in this build');
     expect(el.querySelector('.rows')).toBeNull();
     expect(reports.at(-1)?.notices).toEqual([]);
+  });
+
+  it('says a file that did not load could not be loaded, and tries again', async () => {
+    const { fixture, el } = await setup();
+    const source = TestBed.inject(LocatrixDataSource);
+    const links = vi
+      .spyOn(source, 'links')
+      .mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    const again = TestBed.createComponent(LinksPanelComponent);
+    fixture.destroy();
+    await settle(again);
+    const failed = again.nativeElement as HTMLElement;
+    expect(el).not.toBe(failed);
+    expect(failed.textContent).toContain('The links could not be loaded.');
+    expect(failed.textContent).not.toContain('No links were computed');
+    links.mockRestore();
+    failed.querySelector<HTMLButtonElement>('button')!.click();
+    await settle(again);
+    expect(failed.querySelector('.counts')).not.toBeNull();
   });
 
   it('starts at the coarsest level of the file', async () => {

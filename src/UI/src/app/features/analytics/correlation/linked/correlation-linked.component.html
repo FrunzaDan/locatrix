@@ -115,7 +115,7 @@
       <p class="names">
         @for (p of named().shown; track p.id; let last = $last) {
           <a [routerLink]="placeCommands(p.id)" [lxPlacePreview]="p.id">{{ p.name }}</a>{{
-            last ? '' : ','
+            last ? '' : named().separator
           }}
         }
         @if (moreText()) {

@@ -108,6 +108,15 @@ describe("God's Eye command box", () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it('closes on Escape from its buttons too', async () => {
+    const box = await open();
+    await box.key(document.body, { key: 'k', ctrlKey: true });
+    const close = box.el.querySelector<HTMLButtonElement>('lx-gods-eye-command header button')!;
+    close.focus();
+    expect((await box.key(close, { key: 'Escape' })).defaultPrevented).toBe(true);
+    expect(box.input()).toBeNull();
+  });
+
   it('opens on / outside a text field, and not while typing in one', async () => {
     const box = await open();
     const search = box.el.querySelector<HTMLInputElement>('input[type="search"]')!;

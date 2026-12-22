@@ -25,14 +25,20 @@ export function mixedBuilds(file: string): Error {
   );
 }
 
+/** Whether a file's error says the build did not publish it (404), not that it could not be loaded. */
+export function isNotPublished(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 404;
+}
+
+/** Whether a file that is there failed to load: something to tell and to try again, unlike one not published. */
+export function didNotLoad(error: unknown): boolean {
+  return !!error && !isNotPublished(error);
+}
+
 /** `value` for a file the build did not publish (404); every other error stays one. */
 export function whenNotPublished<T, V>(value: V): OperatorFunction<T, T | V> {
   return (source: Observable<T>) =>
     source.pipe(
-      catchError((error: unknown) =>
-        error instanceof HttpErrorResponse && error.status === 404
-          ? of(value)
-          : throwError(() => error),
-      ),
+      catchError((error: unknown) => (isNotPublished(error) ? of(value) : throwError(() => error))),
     );
 }

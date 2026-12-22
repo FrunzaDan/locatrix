@@ -517,5 +517,23 @@
         <target>rezumat live</target>
       </segment>
     </unit>
+    <unit id="live.link.badLayer">
+      <notes>
+        <note category="description">Link notice; a live layer from the link is unknown, or its feed cannot be read</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="layer" disp="quoted(id)"/> is not a live layer this map can show; left out.</source>
+        <target><ph id="0" equiv="layer"/> nu este un strat live pe care această hartă îl poate afișa; a fost omis.</target>
+      </segment>
+    </unit>
+    <unit id="live.link.badWindow">
+      <notes>
+        <note category="description">Link notice; the time window of the live layers in the link is unknown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="window" disp="quoted(window)"/> is not a time window of the live layers; each shows its usual one.</source>
+        <target><ph id="0" equiv="window"/> nu este un interval de timp al straturilor live; fiecare îl afișează pe cel obișnuit.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

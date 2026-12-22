@@ -11,8 +11,7 @@ h3 {
 p {
   margin: 0;
 }
-.tools,
-.steps {
+.tools {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -25,9 +24,6 @@ p {
 .hint {
   margin-top: 6px;
   font-size: var(--lx-fs-sm);
-}
-.steps {
-  margin-top: 4px;
 }
 .measure {
   display: flex;

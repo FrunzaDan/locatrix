@@ -1,5 +1,5 @@
 import { FORM_FIELD_DEFAULTS } from '../../../core/config/form-field-defaults';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -40,10 +40,17 @@ export class SwipeBarComponent {
   protected readonly selection = inject(ExploreSelection);
   protected readonly values = inject(ExploreValues);
   protected readonly words = inject(ExploreWords);
+  /** "Stop comparing" was pressed: this bar and its focused button go, so the page says where focus goes next. */
+  readonly stopped = output<void>();
   /** What the map's ranks follow: none for a total (ADR-0097). */
   protected readonly ranksBy = computed(() => rankDirection(this.values.scaleIndicator()));
 
   protected setMode(kind: SwipeChoice['kind']): void {
     this.swipe.setMode(kind);
+  }
+
+  protected stop(): void {
+    this.swipe.stop();
+    this.stopped.emit();
   }
 }

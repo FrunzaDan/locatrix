@@ -25,6 +25,9 @@
         [legendPlaces]="legendPlaces()"
         [attribution]="attribution()"
         [ariaLabel]="mapLabel()"
+        (entitySelected)="select($event)"
+        (placeRequested)="goTo($event)"
+        (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
       />
       @if (loading()) {
         <div class="loading-overlay">

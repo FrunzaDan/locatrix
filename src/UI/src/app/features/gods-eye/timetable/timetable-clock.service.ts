@@ -65,6 +65,8 @@ export class TimetableClock {
 
   /** "Scheduled trains" is on in the overlays. */
   readonly enabled = signal(false);
+  /** The city transit is on and moves on this clock too: switching the trains off then does not pause it. */
+  readonly shared = signal(false);
   /** Something wants the file (the overlay, or a dossier asking for departures). */
   private readonly wanted = signal(false);
   /** The date the user chose (`yyyy-MM-dd`); null = today in the timetable's zone, within its validity. */
@@ -186,7 +188,8 @@ export class TimetableClock {
     if (on) {
       this.want();
       this.now.set(new Date());
-    } else {
+    } else if (!this.shared()) {
+      // Nothing moves on the clock any more.
       this.pause();
     }
     this.enabled.set(on);

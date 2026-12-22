@@ -183,6 +183,12 @@
               [gtheme]="gtheme()"
               (stateChange)="onGaps($event)"
             />
+          } @placeholder {
+            <lx-view-state kind="loading" />
+          } @loading {
+            <lx-view-state kind="loading" />
+          } @error {
+            <ng-container [ngTemplateOutlet]="notLoaded" />
           }
         </ng-template>
       </mat-tab>
@@ -202,6 +208,12 @@
               [clp]="clp()"
               (stateChange)="onClusters($event)"
             />
+          } @placeholder {
+            <lx-view-state kind="loading" />
+          } @loading {
+            <lx-view-state kind="loading" />
+          } @error {
+            <ng-container [ngTemplateOutlet]="notLoaded" />
           }
         </ng-template>
       </mat-tab>
@@ -221,6 +233,12 @@
               [soplace]="soplace()"
               (stateChange)="onStandouts($event)"
             />
+          } @placeholder {
+            <lx-view-state kind="loading" />
+          } @loading {
+            <lx-view-state kind="loading" />
+          } @error {
+            <ng-container [ngTemplateOutlet]="notLoaded" />
           }
         </ng-template>
       </mat-tab>
@@ -246,12 +264,18 @@
               [rctl]="rctl()"
               (stateChange)="onRelations($event)"
             />
+          } @placeholder {
+            <lx-view-state kind="loading" />
+          } @loading {
+            <lx-view-state kind="loading" />
+          } @error {
+            <ng-container [ngTemplateOutlet]="notLoaded" />
           }
         </ng-template>
       </mat-tab>
     </mat-tab-group>
   </div>
-  @if (places()?.split(',')?.[0]; as first) {
+  @if (twinsPlace(); as first) {
     <p class="twins-link">
       <a [routerLink]="['/places', first]" [queryParams]="{ twins: 1 }">
         <lx-icon name="difference" [size]="18" /><ng-container
@@ -264,3 +288,14 @@
     </p>
   }
 </section>
+
+<!-- A tab whose own code did not arrive (offline, or a new version was published since the page was opened). -->
+<ng-template #notLoaded>
+  <lx-view-state
+    kind="error"
+    message="This tab could not be loaded. Reload the page to try again."
+    i18n-message="
+      Error in an Analytics tab whose code could not be
+      downloaded@@analyticsTabs.analytics.notLoaded"
+  />
+</ng-template>

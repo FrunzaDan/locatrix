@@ -39,6 +39,7 @@ export function standoutRows(
 /** The CSV's header and rows: machine numbers (ADR-0025), English column names. */
 export function standoutsCsv(
   rows: readonly StandoutRowData[],
+  nameOf: (id: string) => string,
   columns: {
     readonly levelNoun: string;
     readonly indicator: string;
@@ -61,7 +62,7 @@ export function standoutsCsv(
     ],
     rows: rows.map((r) => [
       r.id,
-      r.name,
+      nameOf(r.id),
       r.value,
       ...r.controls,
       round(share(r.rank), 4),

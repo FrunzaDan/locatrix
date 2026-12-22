@@ -43,6 +43,7 @@ import {
   SwatchLegendComponent,
 } from '../../../shared/map/swatch-legend/swatch-legend.component';
 import { StandoutRowData } from './standouts-report';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /**
  * The Stand-outs tab's map (ADR-0087): the level's places coloured by their z class (within ±1, 1 to 3, 3 or more on
@@ -147,6 +148,7 @@ export class StandoutsMapComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly theme = inject(COLOR_THEME);
 
@@ -226,8 +228,7 @@ export class StandoutsMapComponent {
       ];
     };
   });
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
   protected readonly mapLabel = computed(() => {
     const indicator = this.indicatorName();

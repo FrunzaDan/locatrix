@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -20,9 +21,12 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { NavStateService } from '../../core/stores/nav-state.service';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { OPENS_PAGE } from '../page-scroll.service';
 
 const COLLAPSE_LABEL = $localize`:Button at the bottom of the sidebar that shrinks it to icons@@nav.sidebar.collapse:Collapse sidebar`;
 const EXPAND_LABEL = $localize`:Button at the bottom of the icon rail that restores the full sidebar@@nav.sidebar.expand:Expand sidebar`;
+
+const CLOSE_LABEL = $localize`:Button at the bottom of the sidebar on small screens, where it lies over the page; it closes it@@nav.sidebar.close:Close menu`;
 
 /**
  * The shell's sidebar (split out of the shell to keep its styles within the budget): the brand, the pages with their
@@ -48,19 +52,26 @@ export class SidebarComponent {
   readonly open = input(false);
   /** Below 960 px: while the sidebar is out of view it is inert, so Tab never reaches hidden links. */
   readonly narrow = input(false);
+  /** Below 960 px: the reader closed the sidebar with its own button. */
+  readonly closed = output<void>();
 
   private readonly nav = inject(NavStateService);
   private readonly catalogStore = inject(CatalogStore);
   private readonly injector = inject(Injector);
   protected readonly appName = inject(APP_CONFIG).appName;
+  /** A page chosen here is read from its top, also when it is the page shown. */
+  protected readonly opensPage = OPENS_PAGE;
   protected readonly navItems = NAV_ITEMS;
   protected readonly adminItems = ADMIN_ITEMS;
   protected readonly country = this.catalogStore.country;
   protected readonly dataUpdated = computed(() =>
     formatDate(this.catalogStore.catalog()?.generatedAt),
   );
-  protected readonly railLabel = computed(() => (this.rail() ? EXPAND_LABEL : COLLAPSE_LABEL));
+  protected readonly railLabel = computed(() =>
+    this.narrow() ? CLOSE_LABEL : this.rail() ? EXPAND_LABEL : COLLAPSE_LABEL,
+  );
   private readonly navElement = viewChild<ElementRef<HTMLElement>>('nav');
+  private readonly brand = viewChild.required<ElementRef<HTMLElement>>('brand');
 
   /** The active link's highlight is one element that slides between the links. */
   protected readonly pillY = signal(0);
@@ -78,8 +89,18 @@ export class SidebarComponent {
     afterNextRender(() => this.positionPill());
   }
 
+  /** Puts the focus on the first link (the sidebar slid in over the page). */
+  focusFirst(): void {
+    this.brand().nativeElement.focus({ preventScroll: true });
+  }
+
+  /** The button at the bottom: on small screens there is no rail to shrink to, so it closes the sidebar. */
   protected toggleRail(): void {
-    this.nav.toggle();
+    if (this.narrow()) {
+      this.closed.emit();
+    } else {
+      this.nav.toggle();
+    }
   }
 
   /** Moves the highlight under the active link (its position does not change between the rail and the full sidebar). */

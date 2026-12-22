@@ -73,7 +73,10 @@ function clean(text: string): string {
 }
 
 function readSpark(cell: Element): CardSpark | undefined {
-  const svg = cell.querySelector('svg');
+  // Any other drawing (a category's icon beside a name) is no sparkline: the cell keeps its text.
+  const svg = [...cell.querySelectorAll('svg')].find((s) =>
+    s.querySelector('polyline, circle.end'),
+  );
   if (!svg) {
     return undefined;
   }
@@ -98,12 +101,22 @@ function readSpark(cell: Element): CardSpark | undefined {
   };
 }
 
+/** A heading's text; its muted ending (`.period`: a period or a level, set apart by a gap on screen) after a dot. */
+function readTitle(heading: Element): string {
+  const ending = heading.querySelector(':scope > .period');
+  const parts = [...heading.childNodes].filter((n) => n !== ending);
+  return [parts.map(visibleText).join(''), ending ? visibleText(ending) : '']
+    .map(clean)
+    .filter(Boolean)
+    .join(' · ');
+}
+
 /**
  * Reads what a category card shows (heading, and per table its caption, headers and cells) from the page, so the
  * image says what the screen says. Columns whose header is visually hidden (the link to the map) are left out.
  */
 export function readCard(card: HTMLElement): CardModel {
-  const title = clean(visibleText(card.querySelector('h2, h3') ?? card));
+  const title = readTitle(card.querySelector('h2, h3') ?? card);
   const tables = [...card.querySelectorAll('table')].map((table): CardTable => {
     const headCells = [...table.querySelectorAll('thead th')];
     const keep = headCells.map((th) => clean(visibleText(th)) !== '');

@@ -118,7 +118,8 @@ export function createMap(start: MapStart): MapLibreMap {
   // The compact credits open themselves on a map wider than 640 px, and a long credits line covers whatever sits at
   // the bottom (a status strip, a layer panel). The credits must show when the map appears (OSMF attribution
   // guidelines; CC BY sources): on maps narrower than OPEN_CREDITS_FROM they stay open for CREDITS_OPEN_MS after the
-  // map has loaded, or until the first move by the pointer, then fold to the (i) button, one click away.
+  // map has loaded, or until the reader first moves the map or presses a key on it (the key hints are just above), then
+  // fold to the (i) button, one click away.
   if (start.container.clientWidth < OPEN_CREDITS_FROM) {
     const fold = (): void => {
       start.container
@@ -132,6 +133,7 @@ export function createMap(start: MapStart): MapLibreMap {
         fold();
       }
     });
+    map.getCanvas().addEventListener('keydown', fold);
     map.once('remove', () => clearTimeout(timer));
   }
   return map;

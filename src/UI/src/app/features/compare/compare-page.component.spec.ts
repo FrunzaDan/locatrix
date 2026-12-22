@@ -1,14 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { GeographyStore } from '../../core/stores/geography-store.service';
-import { provideFakeData } from '../../testing/fake-data-source';
+import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { FakeDataSource, provideFakeData } from '../../testing/fake-data-source';
+import { withSameNames } from '../../testing/same-names';
 import { placeCatalog } from '../../testing/place-fixture';
 import { ComparePageComponent } from './compare-page.component';
 
-async function render(places: string) {
+async function render(places: string, source = new FakeDataSource(placeCatalog())) {
   TestBed.configureTestingModule({
     imports: [ComparePageComponent],
-    providers: [...provideFakeData(placeCatalog()), provideRouter([])],
+    providers: [
+      ...provideFakeData(placeCatalog()),
+      { provide: LocatrixDataSource, useValue: source },
+      provideRouter([]),
+    ],
   });
   TestBed.inject(GeographyStore);
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -16,7 +22,7 @@ async function render(places: string) {
   fixture.componentRef.setInput('places', places);
   await fixture.whenStable();
   await fixture.whenStable();
-  return { el: fixture.nativeElement as HTMLElement, navigate };
+  return { el: fixture.nativeElement as HTMLElement, navigate, fixture };
 }
 
 const text = (el: Element | null | undefined) =>
@@ -39,6 +45,20 @@ describe('ComparePageComponent', () => {
     expect(el.querySelector('[data-testid="compare-picker"]')).not.toBeNull();
   });
 
+  it('tells two places of the same name apart in the table heads and the buttons', async () => {
+    const { el } = await render('XX1,XX2', withSameNames(new FakeDataSource(placeCatalog())));
+    // The head has the parent beside the name; a column and a button have only the name.
+    expect([...el.querySelectorAll('.place .name')].map(text)).toEqual(['Alba', 'Alba']);
+    expect([...el.querySelectorAll('.place .meta a')].map(text)).toEqual(['East', 'West']);
+    const heads = [...el.querySelectorAll('.category thead th')].slice(1, 3).map(text);
+    expect(heads).toEqual(['A Alba, East', 'B Alba, West']);
+    const buttons = [...el.querySelectorAll('.place .remove')];
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      expect.stringContaining('Alba, East'),
+      expect.stringContaining('Alba, West'),
+    ]);
+  });
+
   it('leaves out the country with a notice and rewrites the address', async () => {
     const { el, navigate } = await render('XX1,XX');
     expect([...el.querySelectorAll('.place .name')].map(text)).toEqual(['North']);
@@ -53,5 +73,69 @@ describe('ComparePageComponent', () => {
     const { el } = await render('');
     expect(el.querySelectorAll('.place').length).toBe(0);
     expect(text(el.querySelector('.hint'))).toContain('Pick up to 3 places');
+  });
+
+  it('keeps the notice when it cleans the address, until the places change', async () => {
+    const { el, fixture } = await render('XX1,XX');
+    // The page's own rewrite of the address comes back as its input.
+    fixture.componentRef.setInput('places', 'XX1');
+    await fixture.whenStable();
+    expect(text(el.querySelector('lx-link-notice'))).toContain('Testland');
+    fixture.componentRef.setInput('places', 'XX1,XX2');
+    await fixture.whenStable();
+    expect(text(el.querySelector('lx-link-notice'))).toBe('');
+  });
+
+  it('opens and closes categories under a filter, and leaves those of the unfiltered page alone', async () => {
+    const { el, fixture } = await render('XX1,XX2');
+    const heads = () => [...el.querySelectorAll<HTMLButtonElement>('.cat-head button')];
+    const open = () => heads().map((h) => h.getAttribute('aria-expanded'));
+    const before = open();
+    const type = async (value: string) => {
+      const field = el.querySelector<HTMLInputElement>('[data-testid="compare-filter"]')!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    await type('income');
+    expect(open()).toEqual(['true']);
+    heads()[0].click();
+    await fixture.whenStable();
+    expect(open()).toEqual(['false']);
+    await type('incom');
+    expect(open()).toEqual(['true']);
+    [...el.querySelectorAll<HTMLButtonElement>('.tools button')]
+      .find((b) => text(b) === 'Close all')!
+      .click();
+    await fixture.whenStable();
+    expect(open()).toEqual(['false']);
+    await type('');
+    expect(open()).toEqual(before);
+  });
+
+  it('counts one row in the singular', async () => {
+    const { fixture } = await render('XX1,XX2');
+    const page = fixture.componentInstance as unknown as {
+      bestSummary: (best: readonly number[], compared: number) => string;
+    };
+    expect(page.bestSummary([1, 0], 1)).toBe('Best rank in 1 row: A 1 · B 0');
+    expect(page.bestSummary([2, 1], 3)).toBe('Best rank in 3 rows: A 2 · B 1');
+  });
+
+  it('keeps the focus on the page when the button pressed goes away with its place', async () => {
+    const { el, fixture } = await render('XX1,XX2');
+    document.body.appendChild(el);
+    const press = async (places: string | undefined) => {
+      const button = el.querySelector<HTMLButtonElement>('.place .remove')!;
+      button.focus();
+      button.click();
+      fixture.componentRef.setInput('places', places);
+      await fixture.whenStable();
+    };
+    await press('XX2');
+    expect(document.activeElement).toBe(el.querySelector('[data-place="XX2"] .remove'));
+    await press(undefined);
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="compare-picker"]'));
+    el.remove();
   });
 });

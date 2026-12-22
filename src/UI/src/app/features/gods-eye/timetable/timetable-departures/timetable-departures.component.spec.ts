@@ -103,6 +103,14 @@ describe('TimetableDeparturesComponent', () => {
     expect(el.textContent).toContain('no train leaves from here');
   });
 
+  it('keeps focus in the section when the button goes: on its heading', async () => {
+    const el = await render('XX1', 0, false);
+    document.body.append(el);
+    el.querySelector<HTMLButtonElement>('[data-testid="timetable-show-departures"]')!.click();
+    expect(document.activeElement?.id).toBe('timetable-departures-title');
+    el.remove();
+  });
+
   it('lists for a place above the stations those of the places inside it', async () => {
     const el = await render('XX', 0);
     const items = Array.from(el.querySelectorAll('[data-testid="timetable-departures"] li')).map(

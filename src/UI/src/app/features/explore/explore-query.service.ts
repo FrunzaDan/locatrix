@@ -65,11 +65,13 @@ export class ExploreQuery {
    * reopen it without a notice. Called only once the data has loaded, so a link is never cut short while loading.
    */
   write(params: Readonly<Record<string, string | null>>): void {
-    if (!queryChanged((key) => this.route.snapshot.queryParamMap.get(key), params)) {
-      return;
-    }
+    // Also when the address already says so (Back brought it): else a later Forward to a value written long ago would
+    // be taken for the echo of that write.
     for (const [key, value] of Object.entries(params)) {
       this.written.set(key, value ?? null);
+    }
+    if (!queryChanged((key) => this.route.snapshot.queryParamMap.get(key), params)) {
+      return;
     }
     void this.router.navigate([], {
       relativeTo: this.route,

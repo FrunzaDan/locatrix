@@ -12,12 +12,14 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
 - Images (`lx-image-export`): map canvas read in a `render` event, charts, or a card element; footer with credits
   (`shared/export/image-credits.ts`); ≤ 4,096 px high. Place page print: `@media print` + a `.print-only` colophon.
 - `/embed/map` and `/embed/chart` (`features/embed`, outside the shell): Explore's parameters or one place's series;
-  credits, disclaimer, absolute link; `theme=`; no cookies. Only `/<lang>/embed/*` may be framed. Share card:
+  credits, disclaimer, absolute link; `theme=`; no cookies. A place chosen in the frame goes into its link only. Only `/<lang>/embed/*` may be framed. Share card:
   `shared/share/` (1200×630 PNG).
 - Find places (`/find`, `features/find/README.md`): one level, ≤ 5 conditions on latest periods; no sensitive,
   categorical or modelled indicator; count, map, table, CSV with credits.
 - Explore swipe (ADR-0080, `features/explore/swipe/`): a second map clipped at a divider, cameras linked; two periods
-  on one scale or two indicators (never an `isForbiddenPair`); `swipe=`, `split`.
+  on one scale or two indicators (never an `isForbiddenPair`); `swipe=`, `split`. A play holds the left period and the
+  colours still; the one legend of two periods counts and draws each side (`sides`). Both maps' hover cards open in
+  the page's map, above the divider (`mapPopup`, `--lx-map-card-layer`), so neither side cuts them.
 - Explore top and bottom (`features/explore/top-bottom/`): 5 highest and lowest ranked places as grey bars; the
   player slides them.
 - Explore remembers the query it last wrote, so a late router echo never undoes a newer change.

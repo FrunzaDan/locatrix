@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
+  inject,
   input,
   signal,
   viewChild,
@@ -11,6 +14,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon/icon.component';
 import { reducedMotion } from '../motion';
+import { publishScrollTop } from './tab-start';
 import { keyTarget, stepTab, TabBarTab, tabParams } from './tab-bar';
 
 /**
@@ -49,6 +53,10 @@ export class TabBarComponent {
   protected readonly next = computed(() => stepTab(this.tabs(), this.active(), 1));
 
   constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // Links to a part of the page stop under the bar, however many rows its tabs take.
+    afterNextRender(() => destroyRef.onDestroy(publishScrollTop(host)));
     let first = true;
     afterRenderEffect(() => {
       this.active();

@@ -167,6 +167,9 @@
           (placeHovered)="hoveredPlace.set($event)"
           (placeRequested)="selectFromTable($event)"
           (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
+          [highlight]="swipeOn() ? swipeHighlight() : null"
+          [style.--lx-map-keys-left]="swipeOn() ? 'calc(' + swipeSplit() + '% + 12px)' : null"
+          [style.--lx-map-card-layer]="swipeOn() ? 2 : null"
         />
         @if (swipeOn()) {
           <lx-explore-swipe-map [partner]="map() ?? null" [basemapStyle]="basemapStyle()" />
@@ -181,7 +184,7 @@
       }
     }
     @if (swipeOn()) {
-      <lx-explore-swipe-bar />
+      <lx-explore-swipe-bar (stopped)="focusCompare()" />
     }
     @if (option(); as o) {
       <footer class="map-footer">
@@ -190,6 +193,7 @@
           matButton="outlined"
           type="button"
           class="compare"
+          #compareButton
           [attr.aria-pressed]="swipeOn()"
           [disabled]="!swipeOn() && !canCompare()"
           (click)="toggleSwipe()"
@@ -247,11 +251,11 @@
         [distribution]="selectedDistribution()"
         [bandRank]="bandRank()"
         [traits]="option()?.indicator ?? null"
-        (closed)="selectedId.set(null)"
+        (closed)="clearSelection()"
       />
     } @else if (option(); as o) {
       <div class="level">{{ countryName() }}</div>
-      <h2>{{ o.indicator.name }}</h2>
+      <h2 #sideHeading tabindex="-1">{{ o.indicator.name }}</h2>
       <p class="lx-muted">
         <lx-indicator-description [datasetId]="o.dataset.id" [indicatorId]="o.indicator.id" />
       </p>
@@ -393,7 +397,7 @@
             [inputColumns]="uatView()?.csvColumns ?? []"
             [showDetail]="true"
             [selectable]="false"
-            [reference]="scale().reference"
+            [reference]="uatReference()"
             [traits]="option()?.indicator ?? null"
             [details]="uatDetails()"
             [entityLabel]="fineNoun()"

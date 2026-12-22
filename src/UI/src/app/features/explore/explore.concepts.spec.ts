@@ -154,6 +154,16 @@ describe("Explore's drill-down per inhabitant (ADR-0057)", () => {
     );
   });
 
+  it('compares the parishes with the average parish, not with the average province', async () => {
+    const { page } = await open(
+      '/explore?dataset=xx-spend&indicator=spend&period=2024&level=nuts2&place=P1&tab=uat',
+      new SpendingAndPopulations(),
+    );
+    expect(page()['scale']().reference?.value).toBe(1500); // P1 1600, P2 1400
+    // Every parish of the country (400, 1200, 1400), also the one outside the selected province.
+    expect(page()['uatReference']()?.value).toBe(1000);
+  });
+
   it('says why the parishes cannot be divided when no population is published for them', async () => {
     const { el, page } = await open(link, new SpendingAndPopulations(false));
     expect(rows(page)).toEqual([

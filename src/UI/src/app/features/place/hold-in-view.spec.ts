@@ -58,4 +58,17 @@ describe('holdInView', () => {
     document.dispatchEvent(new Event('wheel'));
     expect(u.disconnected()).toBe(1);
   });
+
+  it('leaves a section alone that settled under the sticky bars', () => {
+    vi.useFakeTimers();
+    const t = setup();
+    document.body.appendChild(t.element);
+    t.element.style.scrollMarginTop = '203px';
+    holdInView(t.element, false, 2000, t.Observer);
+    t.shift(203);
+    expect(t.scroll).toHaveBeenCalledTimes(1);
+    t.shift(500);
+    expect(t.scroll).toHaveBeenCalledTimes(2);
+    t.element.remove();
+  });
 });

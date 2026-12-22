@@ -86,7 +86,9 @@ export class GlobalSearchComponent {
 
   /** `/` and `Ctrl+K` / `⌘K` (see `opensSearch`); inside the open palette `Ctrl+K` only stays away from the browser. */
   protected onWindowKey(event: KeyboardEvent): void {
-    if (!opensSearch(keyPress(event))) {
+    const press = keyPress(event);
+    // The open palette is itself a modal dialog.
+    if (!opensSearch(this.ref ? { ...press, inModal: false } : press)) {
       return;
     }
     event.preventDefault();

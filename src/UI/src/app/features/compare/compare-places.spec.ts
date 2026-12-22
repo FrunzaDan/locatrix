@@ -21,6 +21,7 @@ const lookup: CompareLookup = {
   entity: (id) => PLACES.get(id === 'OLD' ? 'B' : id),
   comparable: (p) => p.level !== 'country',
   levelName: (l) => l,
+  name: (id) => PLACES.get(id)?.name ?? id,
 };
 
 describe('compare places', () => {

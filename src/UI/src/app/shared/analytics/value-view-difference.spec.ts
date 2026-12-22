@@ -9,7 +9,9 @@ import {
   difference,
   differenceNeeds,
   differenceOption,
+  differenceSize,
   differenceUnit,
+  differenceUnitText,
   differenceValues,
   formatDifference,
   isPercentUnit,
@@ -300,5 +302,22 @@ describe('difference view in the URL', () => {
     expect(
       valueViewNotice(asked, { kind: 'difference', from: '2020' }, options, 'Share'),
     ).toBeNull();
+  });
+});
+
+describe('the size and the unit of a difference in words', () => {
+  it('writes points for percentages, the own unit otherwise, never a sign', () => {
+    expect(differenceSize(10, 'percent', 0)).toBe('10 pp');
+    expect(differenceSize(-6.34, '%', 2)).toBe('6.34 pp');
+    expect(differenceSize(-1.5, '% of area', 1)).toBe('1.5 pp of area');
+    expect(differenceSize(0, '%', 0)).toBe('0 pp');
+    expect(differenceSize(-1200, 'EUR', 0)).toBe('1,200 EUR');
+  });
+
+  it('names the unit above a table of differences', () => {
+    expect(differenceUnitText('percent')).toBe('percentage points (pp)');
+    expect(differenceUnitText('% of area')).toBe('percentage points (pp) of area');
+    expect(differenceUnitText('persons')).toBe('people');
+    expect(differenceUnitText('EUR')).toBe('EUR');
   });
 });

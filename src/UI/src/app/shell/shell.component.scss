@@ -10,23 +10,6 @@
   --nav-w: 64px;
 }
 
-/* Words that stay for assistive technology but take no room in the rail. */
-.label {
-  white-space: nowrap;
-  overflow: hidden;
-  opacity: 1;
-  transition:
-    opacity var(--lx-motion-fast) var(--lx-ease-out),
-    transform var(--lx-motion-medium) var(--lx-ease-out),
-    max-width var(--lx-motion-medium) var(--lx-ease-out);
-  max-width: 200px;
-}
-:host(.rail) .label {
-  opacity: 0;
-  transform: translateX(-8px);
-  max-width: 0;
-}
-
 .main {
   min-width: 0;
   display: flex;
@@ -153,6 +136,17 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: the catalog is also in the menu ("Datasets"). */
+@media (max-width: 340px) {
+  .topbar {
+    padding: 0 8px;
+    gap: 4px;
+    .chip.catalog {
+      display: none;
+    }
   }
 }
 

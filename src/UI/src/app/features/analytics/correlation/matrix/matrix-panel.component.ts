@@ -41,6 +41,9 @@ import { cellWords, matrixNotes } from './matrix-texts';
 import { MatrixUrlState } from './matrix-url-state';
 import { ScrollHintDirective } from '../../../../shared/ui/scroll-hint/scroll-hint.directive';
 
+/** The value of the year option "Latest of each indicator": a select shows no label for a null value. */
+const LATEST = 'latest';
+
 /** One cell as the template draws it. */
 interface CellView {
   readonly kind: 'self' | 'forbidden' | 'few' | 'flat' | 'rho';
@@ -100,6 +103,7 @@ export class MatrixPanelComponent {
   protected readonly level = this.model.level;
   protected readonly yearOptions = this.model.yearOptions;
   protected readonly year = this.model.year;
+  protected readonly latest = LATEST;
   protected readonly failed = this.model.failed;
   protected readonly loading = computed(() => this.model.loading() || !this.model.ready());
   protected readonly indicators = this.model.shown;
@@ -158,6 +162,10 @@ export class MatrixPanelComponent {
       ...new Set(this.indicators().flatMap((i) => i.option.dataset.sourceIds)),
     ]),
   );
+  /** The sources of each indicator's own dataset, in the order of the table of indicators. */
+  protected readonly rowSources = computed(() =>
+    this.indicators().map((i) => this.catalog.sources(i.option.dataset.sourceIds)),
+  );
   protected readonly foundCredit = this.model.linksCredit;
   protected readonly foundMarked = computed(() => this.rows().some((r) => r.some((c) => c.found)));
 
@@ -201,8 +209,8 @@ export class MatrixPanelComponent {
     this.model.picked.set(null);
   }
 
-  protected setYear(year: string | null): void {
-    this.year.set(year);
+  protected setYear(year: string): void {
+    this.year.set(year === LATEST ? null : year);
   }
 
   protected yearLabel(year: string): string {

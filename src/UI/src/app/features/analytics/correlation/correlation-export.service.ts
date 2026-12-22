@@ -169,7 +169,7 @@ export class CorrelationExport {
     ];
     const rows: (string | number | null)[][] = points.map((p) => [
       p.id,
-      p.name,
+      this.geography.name(p.id),
       ...axes.map((a) => p[a.key]),
       ...combines.flatMap(({ c, values }) =>
         c && values.combined

@@ -134,6 +134,8 @@ export class PeriodPlayerComponent {
   protected readonly canPlay = computed(
     () => !!this.prepare() && !this.disabledReason() && this.periods().length > 1,
   );
+  /** Space plays or pauses; where it cannot, the focused button keeps it. */
+  protected readonly spacePlays = computed(() => this.canPlay() && !this.reducedMotion());
   /** The periods the steps go through: the frames of a play under way, else every period. */
   private readonly stepPeriods = computed(() => {
     const session = this.session();
@@ -339,7 +341,7 @@ export class PeriodPlayerComponent {
     if (target?.closest('.speed, .loop')) {
       return;
     }
-    if (event.key === ' ') {
+    if (event.key === ' ' && this.spacePlays()) {
       event.preventDefault();
       if (event.type === 'keydown' && !event.repeat) {
         this.toggle();

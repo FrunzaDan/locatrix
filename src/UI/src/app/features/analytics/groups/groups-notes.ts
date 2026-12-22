@@ -11,6 +11,7 @@ import {
   NO_EFFECT_NOTE,
   noSizeNote,
   ORDER_NOTE,
+  SIZE_ORDER_NOTE,
   sizeNote,
   ungroupedNote,
 } from './groups-texts';
@@ -46,7 +47,7 @@ export function groupsNotes(input: GroupsNotesInput): string[] {
   const lines = [
     ecologicalNote(input.levelNoun),
     NO_EFFECT_NOTE,
-    ORDER_NOTE,
+    input.grouping?.banding ? SIZE_ORDER_NOTE : ORDER_NOTE,
     ...traitNotes(input.option?.indicator),
     ...traitNotes(input.byOption?.indicator),
     ...(typeof viewed === 'string' ? [viewed] : (viewed?.notes ?? [])),

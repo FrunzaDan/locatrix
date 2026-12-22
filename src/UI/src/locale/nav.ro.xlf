@@ -110,5 +110,14 @@
         <target>Arată sau ascunde această listă</target>
       </segment>
     </unit>
+    <unit id="nav.sidebar.close">
+      <notes>
+        <note category="description">Button at the bottom of the sidebar on small screens, where it lies over the page; it closes it</note>
+      </notes>
+      <segment>
+        <source>Close menu</source>
+        <target>Închideți meniul</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

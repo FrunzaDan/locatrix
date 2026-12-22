@@ -10,6 +10,7 @@ import { settledFor, valueOf } from '../../../core/stores/resource-value';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { percentChanges } from '../../../shared/analytics/computed-values';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import {
   isYear,
   nonPositiveCount,
@@ -34,6 +35,7 @@ import { combinedAxisLabel, combinedDecimals, combinedUnit, combineValues } from
 export class CorrelationData {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly selection = inject(CorrelationSelection);
 
@@ -349,7 +351,7 @@ export class CorrelationData {
       .filter((c) => xs.has(c.id) && ys.has(c.id) && (!is3d || zs.has(c.id)))
       .map((c) => ({
         id: c.id,
-        name: c.name,
+        name: this.placeNames.name(c.id),
         x: xs.get(c.id)!,
         y: ys.get(c.id)!,
         z: is3d ? zs.get(c.id)! : 0,

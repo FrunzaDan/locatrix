@@ -5,6 +5,7 @@ import { listInWords, lowerFirst } from '../../../core/i18n/text';
 import { IndicatorDirection, OverlayInfo, SourceInfo } from '../../../interfaces/catalog';
 import { rankOrder, rankOrderLabel } from '../../../shared/analytics/insights';
 import { NearPoint, periodSpan, rankedPlaces } from './analyst-geometry';
+import { afterCount } from './analyst-text';
 
 /**
  * The answers to the command box's analyst questions (wave C, ADR-0075): what is computed in the browser from loaded
@@ -215,7 +216,8 @@ export interface RankInput extends IndicatorInput {
   readonly end: 'top' | 'bottom';
   readonly n: number;
   readonly direction: IndicatorDirection | undefined;
-  /** The level's plural in a sentence ("counties"). */
+  /** The level's name and plural in a sentence ("county", "counties"). */
+  readonly place: string;
   readonly places: string;
   /** The measured values (coverage gaps left out) and the gaps left out. */
   readonly values: ReadonlyMap<string, number>;
@@ -235,13 +237,16 @@ export function rankAnswer(input: RankInput): AnalystAnswer {
     );
   }
   const k = formatNumber(list.length);
+  const places = afterCount(list.length, input.places);
   const order = rankOrderLabel(rankOrder(input.direction));
   const sentence =
-    input.end === 'top'
-      ? $localize`:Answer of the command box listing the first places of a ranking; count is how many, places a level's plural, order best or highest@@analyst.answer.top:The first ${k}:count: ${input.places}:places: by ${indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${listInWords(list.map((p) => input.name(p.id)))}:names:.`
-      : $localize`:Answer of the command box listing the last places of a ranking, the last first; count is how many, places a level's plural, order best or highest@@analyst.answer.bottom:The last ${k}:count: ${input.places}:places: by ${indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${listInWords(list.map((p) => input.name(p.id)))}:names:.`;
+    list.length === 1
+      ? firstSentence(input, period, order, input.name(list[0].id))
+      : input.end === 'top'
+        ? $localize`:Answer of the command box listing the first places of a ranking; count is how many, places a level's plural, order best or highest@@analyst.answer.top:The first ${k}:count: ${places}:places: by ${indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${listInWords(list.map((p) => input.name(p.id)))}:names:.`
+        : $localize`:Answer of the command box listing the last places of a ranking, the last first; count is how many, places a level's plural, order best or highest@@analyst.answer.bottom:The last ${k}:count: ${places}:places: by ${indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${listInWords(list.map((p) => input.name(p.id)))}:names:.`;
   const notes = [
-    $localize`:Note of a ranking answer; count is how many places have a value, places a level's plural@@analyst.answer.rankedAmong:Ranked among ${formatNumber(input.values.size)}:count: ${input.places}:places: with a value, ties sharing the better rank.`,
+    $localize`:Note of a ranking answer; count is how many places have a value, places a level's plural@@analyst.answer.rankedAmong:Ranked among ${formatNumber(input.values.size)}:count: ${afterCount(input.values.size, input.places)}:places: with a value, ties sharing the better rank.`,
   ];
   if (input.gaps > 0) {
     notes.push(gapsNote(input.gaps, input.gapLabels));
@@ -265,6 +270,13 @@ export function rankAnswer(input: RankInput): AnalystAnswer {
     computed: computedFrom(input.sources),
     show: { kind: 'place', placeId: list[0].id, indicatorKey: input.key, period: input.period },
   };
+}
+
+/** The answer of a ranking that lists one place. */
+function firstSentence(input: RankInput, period: string, order: string, name: string): string {
+  return input.end === 'top'
+    ? $localize`:Answer of the command box naming the first place of a ranking; place is a level's name (county), order best or highest@@analyst.answer.topOne:The first ${input.place}:place: by ${input.indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${name}:name:.`
+    : $localize`:Answer of the command box naming the last place of a ranking; place is a level's name (county), order best or highest@@analyst.answer.bottomOne:The last ${input.place}:place: by ${input.indicator.name}:indicator:, ${period}:period: (rank 1 = ${order}:order:): ${name}:name:.`;
 }
 
 function gapsNote(n: number, labels: readonly string[]): string {

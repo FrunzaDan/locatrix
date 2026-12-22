@@ -35,7 +35,8 @@ export class ShortcutsSheetComponent {
     afterNextRender(() => this.dialog().nativeElement.focus());
   }
 
-  protected close(): void {
+  /** Gives the focus back and closes; the shell calls it for the `?` key. */
+  close(): void {
     if (this.previous instanceof HTMLElement && this.previous.isConnected) {
       this.previous.focus();
     }

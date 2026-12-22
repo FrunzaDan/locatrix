@@ -4,15 +4,9 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
-import {
-  BoundaryCollection,
-  BoundsArtifact,
-  GeoLevel,
-  GeographyArtifact,
-} from '../../interfaces/geography';
-import { ObservationsArtifact } from '../../interfaces/observations';
+import { GeographyArtifact } from '../../interfaces/geography';
 import {
   FakeDataSource,
   provideFakeData,
@@ -22,12 +16,14 @@ import {
   withContent,
 } from '../../testing/fake-data-source';
 import { CoverageGapDataSource, FlaggedDataSource } from '../../testing/flagged-data';
+import { TiledMunicipalities } from '../../testing/tiled-municipalities';
 import { map as mapTo } from 'rxjs';
 import {
   ChoroplethMapComponent,
   isTiled,
 } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { ExploreComponent } from './explore.component';
+import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { AreasProvincesParishes, ProvincesAndParishes } from '../../testing/other-levels';
 
@@ -54,6 +50,14 @@ async function open(
   await harness.fixture.whenStable();
   return {
     el: harness.routeNativeElement as HTMLElement,
+    /** Another address for the same page, as Back, Forward or a link gives it. */
+    go: async (to: string) => {
+      await harness.navigateByUrl(to, ExploreComponent);
+      for (let i = 0; i < 3; i++) {
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+      }
+    },
     stable: async () => {
       harness.detectChanges();
       await harness.fixture.whenStable();
@@ -114,94 +118,53 @@ describe('Explore with coverage gaps (ADR-0027)', () => {
   });
 });
 
-/** Testland with municipalities published as GeoJSON and as vector tiles (ADR-0016 amendment). */
-class TiledMunicipalities extends FakeDataSource {
-  readonly requested: string[] = [];
+describe('Explore and the browser’s history', () => {
+  it('shows the level and the place of each address again, going back and forward', async () => {
+    const { go, stable, map, page } = await open('/explore', new TiledMunicipalities());
+    const url = () => TestBed.inject(Router).url;
+    await stable();
+    const counties = url();
+    expect(counties).toContain('level=nuts3');
+    const lau = '/explore?dataset=xx-population&indicator=population&level=lau&period=2024';
+    await go(`${lau}&place=XX_21`);
+    const municipality = url();
+    expect(municipality).toContain('place=XX_21');
+    for (const [address, selected] of [
+      [counties, null],
+      [municipality, 'XX_21'],
+      [counties, null],
+      [municipality, 'XX_21'],
+    ] as const) {
+      await go(address);
+      expect(url()).toBe(address);
+      expect(map().selectedId()).toBe(selected);
+    }
+    expect(page()).toBeTruthy();
+  });
+});
 
-  constructor() {
-    const base = testCatalog([testDataset({ geoLevels: ['country', 'nuts3', 'lau'] })]);
-    const country = base.countries[0];
-    super({
-      ...base,
-      countries: [
-        {
-          ...country,
-          levels: [...country.levels, { id: 'lau', name: 'Municipality', hasBoundaries: true }],
-          boundaries: { ...country.boundaries, lau: 'geo/XX/boundaries-lau.geojson' },
-          boundaryTiles: {
-            lau: {
-              path: 'geo/XX/boundaries-lau.pmtiles',
-              layer: 'lau',
-              minZoom: 0,
-              maxZoom: 10,
-              boundsPath: 'geo/XX/bounds-lau.json',
-            },
-          },
-        },
-      ],
-    });
-  }
+describe('Explore’s indicator picker', () => {
+  it('leaves naming the category to the picker, so each group says it once', async () => {
+    const { page } = await open('/explore', new TiledMunicipalities());
+    const explore = page();
+    const labels = explore['indicatorGroups']().map((g) => g.label);
+    expect(TestBed.inject(CatalogStore).categoryInfos().length).toBeGreaterThan(0);
+    expect(labels).toEqual(['Population by region']);
+  });
+});
 
-  override geography(countryCode: string): Observable<GeographyArtifact> {
-    return of({
-      countryCode,
-      edition: 'test',
-      source: 'test',
-      entities: [
-        { id: 'XX', countryCode, name: 'Testland', level: 'country' },
-        { id: 'XX1', countryCode, name: 'North', level: 'nuts3', parentId: 'XX' },
-        { id: 'XX2', countryCode, name: 'South', level: 'nuts3', parentId: 'XX' },
-        { id: 'XX_11', countryCode, name: 'Alpha', level: 'lau', parentId: 'XX1' },
-        { id: 'XX_21', countryCode, name: 'Gamma', level: 'lau', parentId: 'XX2' },
-      ],
-    });
-  }
-
-  override observations(datasetId: string): Observable<ObservationsArtifact> {
-    return of({
-      datasetId,
-      version: 'test',
-      columns: ['indicator', 'geo', 'period', 'value'],
-      rows: [
-        ['population', 'XX', '2024', 300],
-        ['population', 'XX1', '2024', 100],
-        ['population', 'XX2', '2024', 200],
-        ['population', 'XX_11', '2024', 100],
-        ['population', 'XX_21', '2024', 200],
-      ],
-    });
-  }
-
-  override boundaries(_countryCode?: string, level?: GeoLevel): Observable<BoundaryCollection> {
-    this.requested.push(`boundaries-${level}`);
-    return of({
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          id: 'XX_11',
-          properties: { id: 'XX_11', name: 'Alpha' },
-          geometry: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [0, 0],
-                [1, 0],
-                [1, 1],
-                [0, 0],
-              ],
-            ],
-          },
-        },
-      ],
-    });
-  }
-
-  override boundaryBounds(_countryCode: string, level: GeoLevel): Observable<BoundsArtifact> {
-    this.requested.push(`bounds-${level}`);
-    return of({ level, bounds: { XX_21: [0.2, 0.1, 0.4, 0.3] } });
-  }
-}
+describe('Explore’s place panel', () => {
+  it('moves focus to the panel’s heading when it is closed', async () => {
+    const { el, stable } = await open(
+      '/explore?dataset=xx-population&indicator=population&place=XX2',
+    );
+    const close = el.querySelector<HTMLButtonElement>('lx-entity-panel header button')!;
+    close.focus();
+    close.click();
+    await stable();
+    expect(document.activeElement).toBe(el.querySelector('aside.side h2'));
+  });
+});
 
 describe('Explore by municipality from vector tiles', () => {
   it('draws municipalities from the tiles with county borders on top, without their GeoJSON', async () => {

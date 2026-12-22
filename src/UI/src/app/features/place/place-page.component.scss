@@ -24,8 +24,8 @@
 h2,
 h3,
 h4 {
-  // Headings are scroll targets: stay clear of the top bar and the tab bar.
-  scroll-margin-top: 120px;
+  // Headings are scroll targets: stay clear of the top bar and the tab bar (which measures itself).
+  scroll-margin-top: var(--lx-scroll-top, 72px);
 }
 h2 {
   margin: 0 0 12px;
@@ -234,7 +234,7 @@ h4 {
   }
 }
 .dataset {
-  scroll-margin-top: 120px;
+  scroll-margin-top: var(--lx-scroll-top, 72px);
 }
 .category-head {
   display: flex;

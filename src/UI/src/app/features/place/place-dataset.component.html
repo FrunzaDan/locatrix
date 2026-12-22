@@ -111,21 +111,24 @@
               }
             </th>
             <td class="num">
-              <span class="lx-num">{{ r.value }}</span>
+              <!-- The value and its details button stay on one line; a flag wraps under them. -->
+              <span class="value">
+                <span class="lx-num">{{ r.value }}</span>
+                @if (r.place; as p) {
+                  <lx-value-details
+                    class="details"
+                    [datasetId]="v.dataset.id"
+                    [indicatorId]="r.row.indicator.id"
+                    [placeId]="p.id"
+                    [placeName]="p.name"
+                    [period]="r.latest?.period"
+                    [value]="r.latest?.value"
+                    [flag]="r.latest?.flag"
+                  />
+                }
+              </span>
               @if (r.flag; as flag) {
                 <lx-value-flag [flag]="flag" />
-              }
-              @if (r.place; as p) {
-                <lx-value-details
-                  class="details"
-                  [datasetId]="v.dataset.id"
-                  [indicatorId]="r.row.indicator.id"
-                  [placeId]="p.id"
-                  [placeName]="p.name"
-                  [period]="r.latest?.period"
-                  [value]="r.latest?.value"
-                  [flag]="r.latest?.flag"
-                />
               }
             </td>
             <td class="period">{{ r.period }}</td>

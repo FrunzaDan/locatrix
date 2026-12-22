@@ -252,7 +252,7 @@ describe('DatasetDetailComponent freshness', () => {
 });
 
 describe('DatasetDetailComponent links', () => {
-  async function render(tab?: string): Promise<HTMLElement> {
+  async function render(tab?: string, id = dataset.id): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       providers: [
         ...provideFakeData(),
@@ -261,7 +261,7 @@ describe('DatasetDetailComponent links', () => {
       ],
     });
     const fixture = TestBed.createComponent(DatasetDetailComponent);
-    fixture.componentRef.setInput('id', dataset.id);
+    fixture.componentRef.setInput('id', id);
     if (tab) {
       fixture.componentRef.setInput('tab', tab);
     }
@@ -271,6 +271,19 @@ describe('DatasetDetailComponent links', () => {
     }
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('names the dataset in the browser tab', async () => {
+    await render();
+    expect(document.title).toBe('Population by region · Clar');
+  });
+
+  it('says an unknown id was not found under a title, with a way back to the list', async () => {
+    const el = await render(undefined, 'nope');
+    expect(el.querySelector('h1')!.textContent).toBe('Dataset not found');
+    expect(el.querySelector('.not-found')!.textContent).toContain('“nope” was not found');
+    expect(el.querySelector('.not-found a')!.getAttribute('href')).toBe('/datasets');
+    expect(document.title).toBe('Dataset not found · Clar');
+  });
 
   it('shows a breadcrumb to the list and the category, and the dataset as the current page', async () => {
     const el = await render();

@@ -8,6 +8,15 @@ describe('range text', () => {
     expect(rangeText('5 %', '5 %')).toBe('5 %');
   });
 
+  it('keeps numbers whole when both end in the same digits and have no unit', () => {
+    expect(rangeText('12,900', '14,900')).toBe('12,900 – 14,900');
+    expect(rangeText('12.900', '14.900')).toBe('12.900 – 14.900');
+    expect(rangeText('207.8', '220.8')).toBe('207.8 – 220.8');
+    expect(rangeText('12\u00a0900', '14\u00a0900')).toBe('12\u00a0900 – 14\u00a0900');
+    expect(rangeText('−12,900', '14,900')).toBe('−12,900 – 14,900');
+    expect(rangeText('12,900 EUR', '14,900 EUR')).toBe('12,900 – 14,900 EUR');
+  });
+
   it('keeps both units when they differ, so a scale word is never lost', () => {
     expect(rangeText('900 thousand lei', '1.2 million lei')).toBe(
       '900 thousand lei – 1.2 million lei',

@@ -10,7 +10,12 @@ import { FOLLOW_TRAIL_LAYER, GodsEyeFollow } from './gods-eye-follow.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 
 /** City transit off: these specs follow trains (the transit service has its own specs). */
-const NO_TRANSIT = { vehicles: () => [], vehicle: () => null, layers: () => [] };
+const NO_TRANSIT = {
+  enabled: () => false,
+  vehicles: () => [],
+  vehicle: () => null,
+  layers: () => [],
+};
 
 const VIEW: MapView = { center: [0, 0], zoom: 8, pitch: 0, bearing: 0 };
 
@@ -132,6 +137,34 @@ describe('GodsEyeFollow', () => {
     follow.toggleFollow();
     follow.clear();
     expect(follow.following()).toBe(false);
+  });
+
+  it('closes the card when the vehicle’s layer is switched off', async () => {
+    const { follow, clock } = await setup();
+    follow.select(REF);
+    follow.toggleFollow();
+    TestBed.tick();
+    expect(follow.selected()).not.toBeNull();
+    clock.setEnabled(false);
+    TestBed.tick();
+    expect(follow.selected()).toBeNull();
+    expect(follow.following()).toBe(false);
+  });
+
+  it('waits while the pointer is down on the map, and goes on after a click', async () => {
+    const { follow, clock, map, currentView } = await setup();
+    follow.select(REF);
+    follow.toggleFollow();
+    TestBed.tick();
+    currentView.set({ ...VIEW, center: [0.4, 0.4] });
+    TestBed.tick();
+    follow.held.set(true);
+    clock.chosenSeconds.set(5700);
+    TestBed.tick();
+    expect(map.centred).toEqual([]);
+    follow.held.set(false);
+    TestBed.tick();
+    expect(map.centred.length).toBe(1);
   });
 
   it('draws a dashed trail through the stops passed only while following', async () => {

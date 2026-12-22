@@ -1,19 +1,31 @@
 import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { tabEnterClass, tabTravel } from './compare/compare-motion';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatTabGroup, MatTabsModule } from '@angular/material/tabs';
+import { bringStartIntoView, TOP_BAR } from '../../shared/ui/tab-bar/tab-start';
 import { TabInViewDirective } from '../../shared/ui/tab-in-view/tab-in-view.directive';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { APP_CONFIG } from '../../core/config/app-config.constants';
+import { LocatrixDataSource } from '../../core/data/data-source.service';
+import { GeographyStore } from '../../core/stores/geography-store.service';
+import { valueOf } from '../../core/stores/resource-value';
+import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
@@ -63,6 +75,9 @@ const TAB_LABELS: Record<AnalyticsTab, string> = {
   standouts: $localize`:Analytics tab on the places far from what their size and wealth predict on one indicator (ADR-0087)@@standouts.analytics.tabStandouts:Stand-outs`,
 };
 
+/** The build looks for twins only at a level of at least this many places (ai_docs/twins.md). */
+const MIN_TWIN_PLACES = 10;
+
 /** "“map” is not a tab of this page; showing Compare over time." */
 function tabNotice(requested: string, shown: string): string {
   return $localize`:Analytics link notice; the tab of the link does not exist. shown is the tab label shown instead@@data.analytics.unknownTab:“${requested}:requested:” is not a tab of this page; showing ${shown}:shown:.`;
@@ -97,7 +112,9 @@ function tabNotice(requested: string, shown: string): string {
     ClustersPanelComponent,
     StandoutsPanelComponent,
     RelationsPanelComponent,
+    NgTemplateOutlet,
     RouterLink,
+    ViewStateComponent,
   ],
   templateUrl: './analytics.component.html',
   styleUrl: './analytics.component.scss',
@@ -105,6 +122,9 @@ function tabNotice(requested: string, shown: string): string {
 export class AnalyticsComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly geography = inject(GeographyStore);
+  private readonly dataSource = inject(LocatrixDataSource);
+  private readonly countryCode = inject(APP_CONFIG).defaultCountry;
 
   /** Query params (router input binding), see utils/analytics-url-state.ts. */
   readonly tab = input<string>();
@@ -208,10 +228,32 @@ export class AnalyticsComponent {
   private readonly standoutsReport = signal<PanelUrlReport<StandoutsUrlState> | null>(null);
   private readonly relationsReport = signal<PanelUrlReport<RelationsUrlState> | null>(null);
 
+  /** The first place compared, on the Compare tab only: the one the twins link is about (ADR-0066). */
+  private readonly firstPlace = computed(() => {
+    const id = this.activeTab() === 'compare' ? this.places()?.split(',')[0] : undefined;
+    return id ? this.geography.entity(id) : undefined;
+  });
+  /** The twins of its level; a level of too few places (the country, the regions) has none and is not asked for. */
+  private readonly twins = rxResource({
+    params: () => {
+      const level = this.firstPlace()?.level;
+      const places = this.geography.entities().filter((e) => e.level === level).length;
+      return level && places >= MIN_TWIN_PLACES ? level : undefined;
+    },
+    stream: ({ params }) => this.dataSource.twins(this.countryCode, params),
+  });
+  /** The place whose page has "Places that started alike", or null: no link where it would lead to nothing. */
+  protected readonly twinsPlace = computed(() =>
+    valueOf(this.twins) ? (this.firstPlace()?.id ?? null) : null,
+  );
+
   /** Parts of the URL that could not be used, kept until dismissed. */
   protected readonly notices = signal<readonly string[]>([]);
 
+  private readonly tabGroup = viewChild(MatTabGroup, { read: ElementRef<HTMLElement> });
+
   constructor() {
+    this.showViewFromItsStart();
     effect(() => {
       const requested = this.tab();
       if (requested && !parseTab(requested)) {
@@ -342,6 +384,30 @@ export class AnalyticsComponent {
           ),
         ),
       );
+    });
+  }
+
+  /**
+   * A link far down one tab that opens another (a Relations row's "Open in Correlation (2D)", a matrix cell's chart)
+   * shows it from its tabs down: a change of query alone leaves the page where it was scrolled.
+   */
+  private showViewFromItsStart(): void {
+    const injector = inject(Injector);
+    let previous: string | null = null;
+    effect(() => {
+      const shown = `${this.activeTab()}/${this.matrixOn()}`;
+      if (previous !== null && previous !== shown) {
+        afterNextRender(
+          () => {
+            const tabs = untracked(this.tabGroup)?.nativeElement;
+            if (tabs) {
+              bringStartIntoView(tabs, TOP_BAR);
+            }
+          },
+          { injector },
+        );
+      }
+      previous = shown;
     });
   }
 

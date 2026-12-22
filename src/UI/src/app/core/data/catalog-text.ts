@@ -10,6 +10,7 @@ import {
   SourceInfo,
   UnitForms,
 } from '../../interfaces/catalog';
+import { GeographyArtifact } from '../../interfaces/geography';
 
 /**
  * Units the app recognises as codes and words itself in every language (`core/i18n/format.ts`): never translated, so the
@@ -172,6 +173,19 @@ export function localiseCatalog(
     ...(catalog.live === undefined
       ? {}
       : { live: catalog.live.map((l) => ({ ...l, title: t(l.title) })) }),
+  };
+}
+
+/**
+ * The geography with the country itself named as the (translated) catalog names it: its entities file has one name per
+ * place for every language, right for every place but the country.
+ */
+export function nameCountry(geography: GeographyArtifact, country: CountryInfo): GeographyArtifact {
+  return {
+    ...geography,
+    entities: geography.entities.map((e) =>
+      e.id === country.code ? { ...e, name: country.name } : e,
+    ),
   };
 }
 

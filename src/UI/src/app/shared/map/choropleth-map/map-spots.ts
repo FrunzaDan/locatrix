@@ -59,7 +59,7 @@ export class MapSpots {
     }
     if (place && (!hit || hit.layer.kind === 'polygon')) {
       const placeId = String(place.properties?.['id'] ?? place.id);
-      const name = String(place.properties?.['name'] ?? this.text.nameOf(placeId));
+      const name = this.text.spokenName(placeId, place.properties?.['name'] as string | undefined);
       const lines = this.text.lines(placeId);
       appendLines(element, name, lines, !!hit);
       said.push(placeSummary(name, lines, this.text.rankOf(placeId)));
@@ -79,7 +79,7 @@ export class MapSpots {
     const element = renderHoverCard(card);
     const spot = {
       element,
-      text: placeSummary(card.title, card.lines, this.text.rankOf(id)),
+      text: placeSummary(this.text.spokenName(id, featureName), card.lines, this.text.rankOf(id)),
       key,
     };
     this.last = { key, values, spot };

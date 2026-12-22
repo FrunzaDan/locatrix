@@ -25,6 +25,7 @@ import {
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { categoryCounts, ClusterClass, ClusterRow, usedClasses } from './clusters-model';
 import { classLabel } from './clusters-texts';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** A legend entry with the places it brings out on the map. */
 type LegendEntry = SwatchEntry & { readonly highlight: MapHighlight };
@@ -44,6 +45,7 @@ type LegendEntry = SwatchEntry & { readonly highlight: MapHighlight };
 export class ClustersMapComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly theme = inject(COLOR_THEME);
 
@@ -55,7 +57,7 @@ export class ClustersMapComponent {
   /** The period's values split into measured ones and coverage gaps. */
   readonly split = input<MeasuredValues | null>(null);
   readonly option = input<IndicatorOption | undefined>(undefined);
-  /** The significance level, as shown in the heading. */
+  /** The significance level in words, as shown in the heading ("p ≤ 0.05"). */
   readonly significance = input.required<string>();
   /** A counted place's tooltip lines (from the panel, which formats values). */
   readonly placeLines =
@@ -141,8 +143,7 @@ export class ClustersMapComponent {
       );
     };
   });
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
   protected readonly mapLabel = computed(
     () =>

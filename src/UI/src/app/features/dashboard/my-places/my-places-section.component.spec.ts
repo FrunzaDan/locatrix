@@ -1,14 +1,35 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MY_PLACES_STORAGE, MyPlacesService } from '../../../core/stores/my-places.service';
-import { provideFakeData } from '../../../testing/fake-data-source';
+import { of } from 'rxjs';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import {
+  FakeDataSource,
+  provideFakeData,
+  TEST_CHANGELOG,
+  testCatalog,
+  testDataset,
+} from '../../../testing/fake-data-source';
 import { MyPlacesSectionComponent } from './my-places-section.component';
+import { withSameNames } from '../../../testing/same-names';
 
-async function render(pins: { id: string; seen: string }[] = []) {
+/** A build that changed `count` datasets with values at the places' level. */
+function changedDatasets(count: number): FakeDataSource {
+  const ids = Array.from({ length: count }, (_, i) => `xx-${i + 1}`);
+  const source = new FakeDataSource(
+    testCatalog(ids.map((id) => testDataset({ id, title: `Dataset ${id}` }))),
+  );
+  const entry = TEST_CHANGELOG.entries[0];
+  source.changelog = () => of({ ...TEST_CHANGELOG, entries: ids.map((id) => ({ ...entry, id })) });
+  return source;
+}
+
+async function render(pins: { id: string; seen: string }[] = [], source?: FakeDataSource) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       ...provideFakeData(),
+      ...(source ? [{ provide: LocatrixDataSource, useValue: source }] : []),
       { provide: MY_PLACES_STORAGE, useValue: null },
     ],
   });
@@ -18,6 +39,7 @@ async function render(pins: { id: string; seen: string }[] = []) {
   await fixture.whenStable();
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
+  document.body.append(root);
   const names = () => [...root.querySelectorAll('.card h3')].map((h) => h.textContent!.trim());
   return { fixture, root, service, names };
 }
@@ -43,9 +65,30 @@ describe('MyPlacesSectionComponent', () => {
   it('marks a place changed, in words with each dataset linked, when the changelog is newer than its stamp', async () => {
     const { root } = await render([{ id: 'XX1', seen: '2025-01-01' }]);
     const changed = root.querySelector('.changed')!;
-    expect(changed.textContent).toContain('New data since your last visit:');
+    expect(root.textContent).toContain('New data since your last visit:');
+    expect(root.querySelector('.more')).toBeNull();
     expect(changed.querySelector('a')!.getAttribute('href')).toBe('/datasets/xx-population');
     expect(root.querySelector('.dot')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('names the first changed datasets of a card and lists the rest on request', async () => {
+    const { fixture, root } = await render([{ id: 'XX1', seen: '2025-01-01' }], changedDatasets(6));
+    const titles = () => [...root.querySelectorAll('.changed a')].map((a) => a.textContent!.trim());
+    expect(titles()).toEqual(['Dataset xx-1', 'Dataset xx-2', 'Dataset xx-3']);
+    const more = root.querySelector<HTMLButtonElement>('.more')!;
+    expect(more.textContent!.trim()).toBe('and 3 more');
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    more.click();
+    await fixture.whenStable();
+    expect(titles().length).toBe(6);
+    expect(more.textContent!.trim()).toBe('Show fewer');
+  });
+
+  it('names the place a button moves with its parent when two share the name', async () => {
+    const pins = ['XX1', 'XX2'].map((id) => ({ id, seen: '2099-01-01' }));
+    const { root } = await render(pins, withSameNames(new FakeDataSource(testCatalog())));
+    const up = root.querySelector('[data-my-place="XX2"] .action');
+    expect(up?.getAttribute('aria-label')).toBe('Move Alba, West up');
   });
 
   it('moves a card with its buttons (disabled at the ends), says so, and unpins', async () => {
@@ -68,5 +111,9 @@ describe('MyPlacesSectionComponent', () => {
     await fixture.whenStable();
     expect(names()).toEqual(['South']);
     expect(service.has('XX1')).toBe(false);
+    expect(document.activeElement).toBe(root.querySelector('[data-my-place="XX2"] .unpin'));
+    root.querySelector<HTMLButtonElement>('.unpin')!.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(root.querySelector('#my-places-heading'));
   });
 });

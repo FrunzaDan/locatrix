@@ -49,6 +49,8 @@ export function ecologicalNote(level: string): string {
 export const NO_EFFECT_NOTE = $localize`:Caveat of the Groups tab@@groups.panel.noEffect:A difference between groups does not show that the grouping causes it: size, region and other things differ between the groups too.`;
 export const ORDER_NOTE = $localize`:Caveat of the Groups tab; groups are never ranked by their values@@groups.panel.order:Groups are listed by their number of places, largest first, never by their values.`;
 
+export const SIZE_ORDER_NOTE = $localize`:Caveat of the Groups tab when the groups are population size bands@@groups.panel.orderSize:Size bands are listed by population, from the smallest places to the largest, never by their values.`;
+
 export function foldedNote(groups: number, places: string): string {
   const n = formatNumber(groups);
   return $localize`:Note; categories with fewer than five places are shown together; places such as 12 municipalities@@groups.panel.folded:Categories with fewer than 5 places each, shown together as “Other”: ${n}:n: (${places}:places:).`;

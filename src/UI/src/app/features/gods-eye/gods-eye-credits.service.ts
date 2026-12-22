@@ -96,6 +96,15 @@ export class GodsEyeCredits {
       : null;
   });
 
+  /** Why the map cannot be downloaded as an image: its footer describes one indicator. Null while it can, or loads. */
+  readonly noImageReason = computed(() =>
+    !this.choice.option()
+      ? $localize`:Tooltip of God's Eye's disabled download-image button while no indicator colours the map@@godsEye.image.noIndicator:Choose an indicator to colour the areas by, to download the map as an image.`
+      : this.bivariate.classes()
+        ? $localize`:Tooltip of God's Eye's disabled download-image button on a map of two indicators@@godsEye.image.twoIndicators:A map of two indicators cannot be downloaded as an image; choose Nothing under “Compare with (bivariate)”.`
+        : null,
+  );
+
   /** The fill indicator's sources, for its source line under the legend. */
   readonly layerSources = computed(() => {
     const option = this.choice.option();

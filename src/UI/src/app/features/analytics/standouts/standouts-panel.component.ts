@@ -16,6 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { didNotLoad, isNotPublished } from '../../../core/data/catalog-files';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
 import { defaultPeriod, isModelled } from '../../../core/data/indicator-kind';
@@ -56,6 +57,7 @@ import {
   standoutSideText,
 } from '../../../shared/analytics/standouts-texts';
 import { downloadCsv, slug } from '../../../shared/export/export';
+import { PlaceNames } from '../../../shared/geography/place-names';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
@@ -128,6 +130,7 @@ export class StandoutsPanelComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly config = inject(APP_CONFIG);
@@ -160,7 +163,7 @@ export class StandoutsPanelComponent {
   );
   /** Why the other levels are not offered, in words. */
   protected readonly levelReasons = computed(() =>
-    this.linksSettled()
+    valueOf(this.links) || this.noLinks()
       ? this.placeLevels()
           .filter((l) => this.controlsOf(l).length === 0)
           .map((l) => {
@@ -240,12 +243,10 @@ export class StandoutsPanelComponent {
   );
   protected readonly levelNoun = computed(() => lowerFirst(this.catalog.levelName(this.level())));
   protected readonly levelHeading = computed(() => this.catalog.levelName(this.level()));
-  private readonly places = computed(() => {
+  private readonly placeIds = computed(() => {
     const level = this.level();
-    return level ? this.geography.atLevel(level) : [];
+    return new Set(level ? this.geography.atLevel(level).map((p) => p.id) : []);
   });
-  private readonly placeIds = computed(() => new Set(this.places().map((p) => p.id)));
-  private readonly names = computed(() => new Map(this.places().map((p) => [p.id, p.name])));
 
   private readonly outline = rxResource({
     params: () => this.option()?.dataset.id,
@@ -389,8 +390,9 @@ export class StandoutsPanelComponent {
     const fit = this.fit();
     const y = this.values();
     const controls = this.controlValues();
-    const names = this.names();
-    return fit && y && controls ? standoutRows(fit, (id) => names.get(id) ?? id, y, controls) : [];
+    return fit && y && controls
+      ? standoutRows(fit, (id) => this.placeNames.name(id), y, controls)
+      : [];
   });
   private readonly byId = computed(() => new Map(this.rows().map((r) => [r.id, r])));
   protected readonly lists = computed(() => {
@@ -436,17 +438,16 @@ export class StandoutsPanelComponent {
     direction: this.side(),
     place: this.place.selected(),
   }));
-  protected readonly loading = computed(
-    () =>
-      this.links.isLoading() ||
-      this.outline.isLoading() ||
-      this.index.isLoading() ||
-      this.controlIndexes.isLoading(),
+  protected readonly loading = computed(() =>
+    [this.links, this.outline, this.index, this.controlIndexes].some((r) => r.isLoading()),
   );
   protected readonly failed = computed(
-    () => !!this.outline.error() || !!this.index.error() || !!this.controlIndexes.error(),
+    () =>
+      didNotLoad(this.links.error()) ||
+      [this.outline, this.index, this.controlIndexes].some((r) => !!r.error()),
   );
-  protected readonly noLinks = computed(() => !!this.links.error());
+  /** The build published no links file, so there are no controls (a file that did not load is `failed`). */
+  protected readonly noLinks = computed(() => isNotPublished(this.links.error()));
   private readonly ready = computed(() => {
     const id = this.option()?.dataset.id;
     return (
@@ -565,7 +566,7 @@ export class StandoutsPanelComponent {
       return;
     }
     const controls = this.controls();
-    const { header, rows } = standoutsCsv(this.rows(), {
+    const { header, rows } = standoutsCsv(this.rows(), (id) => this.geography.name(id), {
       levelNoun: this.levelNoun(),
       indicator: `${option.indicator.name} ${this.period() ?? ''}`.trim(),
       unit: option.indicator.unit,

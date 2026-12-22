@@ -362,5 +362,14 @@
         <target>Vehicul</target>
       </segment>
     </unit>
+    <unit id="transit.link.badTransit">
+      <notes>
+        <note category="description">Link notice; the transit parameter of the link is not 1</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="transit" disp="quoted(transit)"/> is not a setting of the scheduled city transit (1); it is off.</source>
+        <target><ph id="0" equiv="transit"/> nu este o setare pentru transportul urban programat (1); acesta este oprit.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

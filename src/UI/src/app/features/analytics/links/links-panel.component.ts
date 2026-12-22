@@ -22,6 +22,7 @@ import { SourceInfo } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
 import { IndicatorLink, LinkLevel, LinkSide } from '../../../interfaces/links';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { didNotLoad } from '../../../core/data/catalog-files';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { AppLink } from '../../../shared/url/app-links';
@@ -35,6 +36,7 @@ import { LinksUrlState, parseLinks } from '../links-url-state';
 import {
   ChangeVerdict,
   changeLink,
+  changeSpan,
   changeVerdict,
   ControlVerdict,
   controlVerdict,
@@ -45,6 +47,8 @@ import {
   orderedLevels,
   parseSort,
   sortLinks,
+  linksCaveat,
+  linksMethodNotes,
 } from './links';
 import { lowerFirst } from '../../../core/i18n/text';
 import { valueOf } from '../../../core/stores/resource-value';
@@ -97,7 +101,7 @@ interface RowView {
 
 /**
  * Analytics "Links" tab (wave 19, agent U): the strongest links between indicators that the build found
- * (`links.json`, ADR-0058), each with r, ρ, n, what each control (size, wealth) did to it and the sign inside the parent
+ * (`links.json`, ADR-0058), each with r, ρ, n, what each control (size, wealth, age) did to it and the sign inside the parent
  * places, and a link that opens it in the correlation tabs. Only computed readings and chips are shown, never a
  * sentence that states a finding or a cause; sensitive indicators carry their note and nothing is coloured better or
  * worse. The state comes from the page's query parameters and goes back through `stateChange` once the data loaded.
@@ -137,6 +141,11 @@ export class LinksPanelComponent {
   protected readonly statIcons = STAT_ICONS;
   protected readonly sorts = LINKS_SORTS;
   protected readonly links = rxResource({ stream: () => this.dataSource.links() });
+  protected readonly caveat = linksCaveat;
+  /** The file is there but did not load; one the build did not publish has its own words. */
+  protected readonly failed = computed(
+    () => !this.links.isLoading() && didNotLoad(this.links.error()),
+  );
 
   private readonly requested = computed(() =>
     parseLinks({
@@ -435,7 +444,7 @@ export class LinksPanelComponent {
     if (!change) {
       return null;
     }
-    const from = this.changeSpan(change.fromX, k.x.period, change.fromY, k.y.period);
+    const from = changeSpan(change.fromX, k.x.period, change.fromY, k.y.period);
     const rho = formatNumber(change.spearmanRho, 2);
     const n = formatNumber(change.n);
     return {
@@ -443,13 +452,6 @@ export class LinksPanelComponent {
       verdict: this.changeVerdictLabel(changeVerdict(k.spearmanRho, change.spearmanRho)),
       toChanges: changeLink(k, change, level.level),
     };
-  }
-
-  /** "2015→2025", or one span per side when the two sides' years differ. */
-  private changeSpan(fromX: string, toX: string, fromY: string, toY: string): string {
-    const x = `${formatPeriod(fromX)}→${formatPeriod(toX)}`;
-    const y = `${formatPeriod(fromY)}→${formatPeriod(toY)}`;
-    return x === y ? x : `${x} / ${y}`;
   }
 
   private row(k: IndicatorLink, level: LinkLevel): RowView {
@@ -580,8 +582,7 @@ export class LinksPanelComponent {
       this.caveat(),
       $localize`:CSV note, what the list holds; LEVEL is a level name such as county@@links.panel.csv.what:Links found by the build between published indicators, per ${this.catalog.levelName(level.level as GeoLevel)}:level:; ρ is Spearman's rank correlation, r Pearson's, n the places with a value on both sides; computed by ${this.appName}:app: from the published values, not published by the sources.`,
       this.counts(level),
-      $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
-      $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${this.appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
+      ...linksMethodNotes(this.appName),
       ...controlIds.map((id) => {
         const c = level.controls.find((l) => l.id === id)!;
         const name = this.controlName(id);
@@ -591,10 +592,5 @@ export class LinksPanelComponent {
       ...creditLines(credits(parts, this.appName)),
     ];
     downloadCsv(`links-${level.level}.csv`, header, rows, notes);
-  }
-
-  /** The fixed caveat above the list and in the download. */
-  protected caveat(): string {
-    return $localize`:Caveat above the links list and in its download@@links.panel.caveat:These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size and wealth controls and the parent places say.`;
   }
 }

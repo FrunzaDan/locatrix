@@ -50,6 +50,7 @@ import {
   storeFolded,
   whyNotRanked,
 } from './view-summary';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** A drawn layer's label in the summary, with the sources its row credits. */
 interface SummaryLayer extends LayerLabel {
@@ -78,6 +79,7 @@ const TRAINS_DETAIL = $localize`:View summary of God's Eye, after the scheduled 
 export class GodsEyeViewSummaryComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly panels = inject(GodsEyePanels);
   private readonly viewport = inject(GodsEyeViewport);
   private readonly levels = inject(GodsEyeLevels);
@@ -103,7 +105,7 @@ export class GodsEyeViewSummaryComponent {
   protected readonly tab = signal<SummaryTab>(storedTab());
   /** Wide screens only, and only while no place and no feature is selected (the page's `@else` says the same). */
   protected readonly shown = computed(
-    () => !this.panels.narrow && !this.place.selectedId() && !this.overlays.selectedFeature(),
+    () => !this.panels.narrow() && !this.place.selectedId() && !this.overlays.selectedFeature(),
   );
 
   /** The fill indicator, if any. */
@@ -250,6 +252,9 @@ export class GodsEyeViewSummaryComponent {
     });
   }
 
+  /** Whether the panel stands on the map: shown and not folded to its button. */
+  readonly open = computed(() => this.shown() && !this.folded());
+
   protected setFolded(folded: boolean): void {
     this.folded.set(folded);
     storeFolded(folded);
@@ -296,7 +301,7 @@ export class GodsEyeViewSummaryComponent {
   }
 
   protected placeName(id: string): string {
-    return this.geography.entity(id)?.name ?? id;
+    return this.placeNames.name(id);
   }
 
   protected formatValue(e: Extreme): string {

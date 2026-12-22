@@ -8,6 +8,7 @@ import {
   verdictOf,
 } from '../../colour/color-scale';
 import { formatRank } from '../../../core/i18n/format';
+import { withoutParent } from '../../geography/place-names';
 import { HoverCardModel, HoverPosition, shareOf } from '../../hover-card/hover-card';
 import { placeRank, PlaceRank, placeSummary, rankedPlaceIds } from '../map-places';
 import { placeIds } from './map-sources';
@@ -107,9 +108,10 @@ export class PlaceText {
           ]
         : [];
     const rank = ranked ? this.rankOf(id) : null;
+    const parent = this.inputs.parentName(id);
     return {
-      title: featureName ?? this.nameOf(id),
-      subtitle: this.inputs.parentName(id) ?? null,
+      title: withoutParent(featureName ?? this.nameOf(id), parent),
+      subtitle: parent ?? null,
       lines: this.lines(id),
       positions,
       rank: rank ? formatRank(rank.rank, rank.of, rank.order) : null,
@@ -134,6 +136,11 @@ export class PlaceText {
   /** "North: 100 people; Worse than Testland (300 people); 2nd highest of 2." */
   summary(id: string): string {
     return placeSummary(this.nameOf(id), this.lines(id), this.rankOf(id));
+  }
+
+  /** The place under the mark, for a text without a line for its parent: the page's name, else its drawn feature's. */
+  spokenName(id: string, featureName: string | undefined): string {
+    return this.inputs.placeName()?.(id) ?? featureName ?? this.nameOf(id);
   }
 
   /** The page's name for the place, else the one in its GeoJSON feature, else its id. */

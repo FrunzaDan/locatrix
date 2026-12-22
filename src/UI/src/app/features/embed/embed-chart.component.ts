@@ -28,6 +28,7 @@ import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-di
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { pageUrl } from '../../shared/url/embed';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 /**
  * `/embed/chart` (UX wave 7, ADR-0080): one place's series of one indicator as the line chart, with its unit, period
@@ -50,6 +51,7 @@ import { pageUrl } from '../../shared/url/embed';
 export class EmbedChartComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly places = inject(PlaceStore);
   private readonly colors = inject(COLOR_THEME);
   protected readonly appName = inject(APP_CONFIG).appName;
@@ -105,7 +107,7 @@ export class EmbedChartComponent {
     return [
       {
         id: row.indicator.id,
-        name: entity.name,
+        name: this.placeNames.name(entity.id),
         color: categoricalColor(0, this.colors()),
         points: row.series.map((p) => ({
           period: p.period,
@@ -119,7 +121,7 @@ export class EmbedChartComponent {
   protected readonly title = computed(() => {
     const row = this.row();
     const entity = this.entity();
-    return row && entity ? `${row.indicator.name}, ${entity.name}` : '';
+    return row && entity ? `${row.indicator.name}, ${this.placeNames.name(entity.id)}` : '';
   });
   protected readonly range = computed(() => {
     const points = this.row()?.series ?? [];

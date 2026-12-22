@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { LinksArtifact } from '../../../interfaces/links';
@@ -222,6 +224,16 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
       'the build publishes no size and wealth controls for them',
     );
     expect(element.querySelector('[data-testid="standouts-chips"]')).toBeNull();
+  });
+
+  it('says a links file that did not load is an error, not that none is published', async () => {
+    const links = vi
+      .spyOn(StandoutsData.prototype, 'links')
+      .mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+    const { element } = await open({});
+    links.mockRestore();
+    expect(element.textContent).toContain('could not be loaded');
+    expect(element.textContent).not.toContain('publishes no size and wealth controls');
   });
 
   it('says so when no links are published', async () => {

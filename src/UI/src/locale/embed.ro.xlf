@@ -161,5 +161,23 @@
         <target>Codul nu a putut fi copiat. Selectați-l și copiați-l manual.</target>
       </segment>
     </unit>
+    <unit id="embed.notice.placeLevel">
+      <notes>
+        <note category="description">Note under the embedded map; the place from the link is not at the level the map shows; level is a level name in lower case, e.g. county</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="entity.name"/> is not on the map by <ph id="1" equiv="level" disp="shown"/>; no place is selected.</source>
+        <target><ph id="0" equiv="place"/> nu apare pe harta la nivel de <ph id="1" equiv="level"/>; nu este selectat niciun loc.</target>
+      </segment>
+    </unit>
+    <unit id="embed.notice.place">
+      <notes>
+        <note category="description">Note under the embedded map; the place from the link is unknown</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="place" disp="place"/>” is not a place on this map.</source>
+        <target>„<ph id="0" equiv="place"/>” nu este un loc de pe această hartă.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

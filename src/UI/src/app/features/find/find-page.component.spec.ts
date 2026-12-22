@@ -255,7 +255,7 @@ describe('FindPageComponent', () => {
     expect(text()).toContain('Jobless rate in the worst tenth (highest values)');
     expect(text()).toContain('the highest tenth of 4 values starts at 9.0 %');
     expect(el.querySelector('.count')?.textContent?.trim()).toBe(
-      '1 of 4 municipalities meet every condition',
+      '1 of 4 municipalities meets every condition',
     );
   });
 
@@ -266,7 +266,7 @@ describe('FindPageComponent', () => {
     });
     expect(text()).toContain('No place meets every condition.');
     expect(text()).toContain(
-      '“Jobless rate below 4.0 %” leaves out the most places: 1 of 4 meet it.',
+      '“Jobless rate below 4.0 %” leaves out the most places: 1 of 4 meets it.',
     );
     expect(text()).toContain('Without it, 1 would meet the others.');
   });
@@ -308,5 +308,35 @@ describe('FindPageComponent', () => {
     const values = picker.groups().flatMap((g) => g.items.map((i) => i.value));
     expect(values).toContain('xx-population/population');
     expect(values).not.toContain('xx-census/ethnic');
+  });
+
+  it("heads the picker's groups with the dataset's title only: the picker adds the category", async () => {
+    const { fixture } = await render({ level: 'lau', c: 'xx-jobs.rate:gt:4' });
+    const picker = fixture.debugElement.query(By.directive(IndicatorSelectComponent))
+      .componentInstance as IndicatorSelectComponent;
+    expect(picker.groups().length).toBeGreaterThan(0);
+    expect(picker.groups().filter((g) => g.label.includes(' · '))).toEqual([]);
+  });
+
+  it('shows the number still tested again when its field is emptied', async () => {
+    const { el, navigate } = await render({ level: 'lau', c: 'xx-jobs.rate:gt:4' });
+    const field = el.querySelector<HTMLInputElement>('input[type="number"]')!;
+    field.value = '';
+    field.dispatchEvent(new Event('change'));
+    expect(field.value).toBe('4');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('puts the focus on "Add condition" when the last condition is removed', async () => {
+    const { el, fixture } = await render({ level: 'lau', c: 'xx-jobs.rate:gt:4' });
+    document.body.appendChild(el);
+    const remove = el.querySelector<HTMLButtonElement>('button[aria-label="Remove condition 1"]')!;
+    remove.focus();
+    remove.click();
+    fixture.componentRef.setInput('c', undefined);
+    await fixture.whenStable();
+    expect(remove.isConnected).toBe(false);
+    expect(document.activeElement?.textContent).toContain('Add condition');
+    el.remove();
   });
 });

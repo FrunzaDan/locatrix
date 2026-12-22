@@ -1,4 +1,12 @@
-<div class="stage" lxMapControlsClearance>
+<div
+  class="stage"
+  lxMapControlsClearance
+  [class.table-open]="panels.tableOpen()"
+  [class.timeline]="panels.timelineHeight() > 0"
+  [style.--lx-timeline-height.px]="panels.timelineHeight()"
+  [style.--lx-sheet-height.%]="sheet.heightPercent"
+  [style.--lx-sheet-bottom.px]="sheet.bottom"
+>
   <!-- Wave A (ADR-0073, agent A5): the command box (Ctrl+K or /), a dialog over the page while open. -->
   <lx-gods-eye-command (tableOpened)="openTable()" (tableClosed)="closeTable()" />
   <!-- Live layers (ADR-0050): their states, read once each time one changes, and the summary read on request. -->
@@ -8,6 +16,25 @@
   <p class="lx-visually-hidden live-summary-region" role="status" aria-live="polite">
     {{ liveState.liveSummaryText() }}
   </p>
+  <!-- What each drawing step did (ADR-0075): here, as the tools' panel may be closed while drawing. -->
+  <p class="lx-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+    {{ areaState.said() }}
+  </p>
+  <!-- The legend of a map of one indicator: in the layer panel, and opened by its button on a phone. -->
+  <ng-template #oneLegend>
+    <lx-map-legend
+      class="legend"
+      (classHover)="legendHighlight.set($event)"
+      [scale]="valueState.scale()"
+      [title]="valueState.legendTitle()"
+      [format]="valueState.formatFn()"
+      [values]="valueState.shownValues()"
+      [places]="fill.fillPlaces()"
+      [selectedId]="placeState.selectedId()"
+      [selectedName]="placeState.selectedEntity()?.name"
+      [direction]="tableView.ranksBy()"
+    />
+  </ng-template>
   <!-- Panels come first in the DOM so the tab order follows the page: panel, map, details. -->
   @if (!panels.panelOpen() || panels.tableOpen()) {
     <h1 class="lx-visually-hidden">God's Eye</h1>
@@ -39,6 +66,13 @@
           </button>
         </div>
       </header>
+      <!-- The layer panel, whose place the table takes, says these too. -->
+      <lx-link-notice
+        class="link-notice"
+        [notices]="notices.linkNotices()"
+        (dismissed)="notices.dismissNotices()"
+      />
+      <lx-gods-eye-area-steps (drawingDone)="focusMap()" />
       @if (choice.option()) {
         <p class="lx-muted" i18n="Table view intro, after the legend title@@godsEye.table.intro">
           {{ valueState.legendTitle() }}. Select a place to open its details and show it on the map.
@@ -172,7 +206,7 @@
     >
       <header>
         <div>
-          <h1 id="gods-eye-title">God's Eye</h1>
+          <h1 id="gods-eye-title" tabindex="-1" #panelHeading>God's Eye</h1>
           <p
             class="lx-muted"
             i18n="Introduction of the God's Eye page under its name@@godsEye.layers.intro"
@@ -186,7 +220,7 @@
           type="button"
           aria-label="Hide the layer panel"
           i18n-aria-label="Closes the layer panel of the map@@godsEye.layers.hide"
-          (click)="panels.setPanelOpen(false)"
+          (click)="hidePanel()"
         >
           <lx-icon name="close" />
         </button>
@@ -362,18 +396,7 @@
             [formatY]="bivariate.bivariateLegend().formatY"
           />
         } @else if (valueState.scale().classes.length > 0) {
-          <lx-map-legend
-            class="legend"
-            (classHover)="legendHighlight.set($event)"
-            [scale]="valueState.scale()"
-            [title]="valueState.legendTitle()"
-            [format]="valueState.formatFn()"
-            [values]="valueState.shownValues()"
-            [places]="fill.fillPlaces()"
-            [selectedId]="placeState.selectedId()"
-            [selectedName]="placeState.selectedEntity()?.name"
-            [direction]="tableView.ranksBy()"
-          />
+          <ng-container [ngTemplateOutlet]="oneLegend" />
         }
         @if (choice.option(); as o) {
           <div class="layer-source">
@@ -507,37 +530,60 @@
           <lx-image-export
             [target]="map()"
             [footer]="credits.imageFooter()"
+            [disabledReason]="credits.noImageReason()"
             [fileName]="valueState.tableExportName()"
           />
         </footer>
       }
     </section>
   } @else {
-    @if (bivariate.classes(); as b) {
-      <lx-bivariate-legend
-        class="floating-legend"
-        (classHover)="onBivariateHover($event)"
-        [xLabel]="bivariate.bivariateLegend().x"
-        [yLabel]="bivariate.bivariateLegend().y"
-        [colors]="bivariate.colors()"
-        [colorText]="bivariate.bivariateLegend().colorText"
-        [xRanges]="b.xRanges"
-        [yRanges]="b.yRanges"
-        [count]="b.count"
-        [formatX]="bivariate.bivariateLegend().formatX"
-        [formatY]="bivariate.bivariateLegend().formatY"
-      />
+    <ng-template #twoLegend>
+      @if (bivariate.classes(); as b) {
+        <lx-bivariate-legend
+          class="floating-legend"
+          (classHover)="onBivariateHover($event)"
+          [xLabel]="bivariate.bivariateLegend().x"
+          [yLabel]="bivariate.bivariateLegend().y"
+          [colors]="bivariate.colors()"
+          [colorText]="bivariate.bivariateLegend().colorText"
+          [xRanges]="b.xRanges"
+          [yRanges]="b.yRanges"
+          [count]="b.count"
+          [formatX]="bivariate.bivariateLegend().formatX"
+          [formatY]="bivariate.bivariateLegend().formatY"
+        />
+      }
+    </ng-template>
+    @if (!panels.narrow()) {
+      <ng-container [ngTemplateOutlet]="twoLegend" />
     }
     <!-- A layer switched on that draws nothing at this zoom: said on the map, since the panel that says it is closed. -->
-    <p class="zoom-note" role="status">{{ viewport.zoomInText() }}</p>
+    <div class="under-buttons">
+      <!-- A phone: the legend folded, as it would cover the country. -->
+      @if (panels.narrow() && (bivariate.classes() || valueState.scale().classes.length > 0)) {
+        <lx-gods-eye-legend-fold
+          [scale]="bivariate.classes() ? null : valueState.scale()"
+          [(open)]="panels.legendOpen"
+        >
+          @if (panels.legendOpen()) {
+            <ng-container [ngTemplateOutlet]="bivariate.classes() ? twoLegend : oneLegend" />
+          }
+        </lx-gods-eye-legend-fold>
+      }
+      <p class="zoom-note" role="status">{{ viewport.zoomInText() }}</p>
+      <!-- A tool started by a key or the command box: its hint and buttons, which are in the closed panel. -->
+      @if (areaState.drawing()) {
+        <lx-gods-eye-area-steps class="draw-steps" (drawingDone)="focusMap()" />
+      }
+    </div>
     <div class="open-panel" animate.enter="lx-enter-pop" animate.leave="lx-leave-pop">
-      <button matButton type="button" (click)="panels.setPanelOpen(true)">
+      <button matButton type="button" #layersButton (click)="showPanel()">
         <lx-icon name="layers" matButtonIcon />
         <ng-container i18n="Opens the layer panel over the map@@godsEye.page.layers"
           >Layers</ng-container
         >
       </button>
-      <button matButton type="button" #tableButton (click)="openTable()">
+      <button matButton type="button" class="table-button" #tableButton (click)="openTable()">
         <lx-icon name="table_rows" matButtonIcon />
         <ng-container i18n="Opens the table view of the map@@godsEye.page.table"
           >Table</ng-container
@@ -548,6 +594,7 @@
         appearance="text"
         [target]="map()"
         [footer]="credits.imageFooter()"
+        [disabledReason]="credits.noImageReason()"
         [fileName]="valueState.tableExportName()"
       />
     </div>
@@ -562,6 +609,7 @@
   } @else {
     <lx-choropleth-map
       class="map"
+      lxFollowGestures
       [boundaries]="fill.fillCollection()"
       [values]="bivariate.mapValues()"
       [scale]="bivariate.mapScale()"
@@ -580,7 +628,7 @@
       [tintOutlines]="!!choice.layerKey()"
       [overlay]="fill.overlay()"
       [rotatable]="true"
-      [showLegend]="!panels.panelOpen() && !panels.tableOpen()"
+      [showLegend]="!panels.narrow() && !panels.panelOpen() && !panels.tableOpen()"
       [floatingLegend]="true"
       [legendTitle]="valueState.legendTitle()"
       [valueNote]="valueState.kindNote()"
@@ -593,7 +641,7 @@
       [extraKeys]="pageKeys()"
       [highlight]="legendHighlight()"
       [resetView]="true"
-      (resetRequested)="camera.resetView()"
+      (resetRequested)="follow.stop(); camera.resetView()"
       (extraKey)="onMapKey($event)"
       (entitySelected)="selection.selectPlace($event)"
       (placeRequested)="selection.goToPlace($event)"
@@ -652,7 +700,7 @@
         [notes]="card.notes"
         [layers]="overlayState.overlayEntries()"
         (pointSelected)="selection.selectFeature($event)"
-        (closed)="overlayState.selectedFeature.set(null)"
+        (closed)="closeFeature()"
       />
     </aside>
   } @else if (placeState.dossierPlace(); as place) {
@@ -672,7 +720,7 @@
         [activeKey]="choice.layerKey()"
         [bandRanks]="dossier.dossierBandRanks()"
         [activeNote]="dossier.dossierNote()"
-        (closed)="placeState.selectedId.set(null)"
+        (closed)="closeDossier()"
         (zoomTo)="selection.zoomToSelected()"
         (mapIndicator)="choice.layerKey.set($event)"
         (openParent)="selection.goToPlace($event)"
@@ -686,7 +734,7 @@
     </aside>
   } @else {
     <!-- Wave A (ADR-0073, agent A1): what the view holds, while nothing is selected. -->
-    <lx-gods-eye-view-summary />
+    <lx-gods-eye-view-summary #summary [class.open]="summary.open()" />
   }
 
   <!-- Wave B (ADR-0074, agent B3): one timeline bar for every kind of time on the map. -->

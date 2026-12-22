@@ -323,4 +323,19 @@ describe('IndicatorSelectComponent', () => {
     await fixture.whenStable();
     expect(input().value).toBe('Jobless people');
   });
+
+  it('leaves no list open when Tab is pressed before the list is drawn (a held Tab)', async () => {
+    await render();
+    input().focus();
+    input().dispatchEvent(new Event('focusin'));
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true });
+    Object.defineProperty(tab, 'keyCode', { get: () => 9 });
+    input().dispatchEvent(tab);
+    input().blur();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    await fixture.whenStable();
+    expect(document.querySelector('mat-option')).toBeNull();
+    expect(input().getAttribute('aria-expanded')).toBe('false');
+  });
 });

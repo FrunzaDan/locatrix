@@ -25,6 +25,7 @@ import {
   rowsInView,
   unionBox,
 } from './pins';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /**
  * The watch list in God's Eye's layer panel (wave C, ADR-0075): each pinned place or feature in the order pinned, with
@@ -43,6 +44,7 @@ import {
 export class GodsEyePinsComponent {
   protected readonly pins = inject(GodsEyePins);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly overlays = inject(GodsEyeOverlays);
   private readonly values = inject(GodsEyeValues);
   private readonly choice = inject(GodsEyeLayerChoice);
@@ -69,7 +71,7 @@ export class GodsEyePinsComponent {
         return {
           pin,
           key: pinKey(pin),
-          name: entity?.name ?? pin.id,
+          name: this.placeNames.name(pin.id),
           chip: entity ? this.levels.levelName(entity.level) : '',
           value: option
             ? placeValue(

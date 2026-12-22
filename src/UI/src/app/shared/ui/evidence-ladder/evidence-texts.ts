@@ -143,7 +143,8 @@ export function checkLabel(id: EvidenceCheckId, control: string): string {
   }
 }
 
-function controlVerdictWord(verdict: unknown): string {
+/** What a control did to a pattern, in a word: the ladder's rows and the Relations chips. */
+export function controlVerdictWord(verdict: unknown): string {
   switch (verdict) {
     case 'holds':
       return $localize`:What a control did to a pattern@@evidence.verdict.holds:holds`;

@@ -53,7 +53,7 @@
     >
   </mat-checkbox>
   <mat-checkbox
-    [checked]="within()"
+    [checked]="within() && hasParents()"
     [disabled]="!hasParents()"
     (change)="setWithin($event.checked)"
   >
@@ -63,6 +63,15 @@
       >Compare inside each parent place</ng-container
     >
   </mat-checkbox>
+  @if (!hasParents()) {
+    <span
+      class="off lx-muted"
+      i18n="
+        Next to the switched-off checkbox of Explain… that compares inside each parent
+        place@@relations.explain.withinOff"
+      >Not offered for these places: their relations are published without parent places.</span
+    >
+  }
 </div>
 @for (note of yNotes(); track note) {
   <p class="trait lx-muted"><lx-icon name="info" [size]="16" />{{ note }}</p>
@@ -154,11 +163,13 @@
                 <span class="lx-muted period">{{ t.period }}</span>
               </th>
               <td class="num lx-num">{{ t.rho }}</td>
-              <td class="partial">
-                <span class="track" aria-hidden="true"
-                  ><span class="fill" [style]="barStyle(t.partialValue)"></span
-                ></span>
-                <span class="lx-num">{{ t.partial }}</span>
+              <td>
+                <div class="partial">
+                  <span class="track" aria-hidden="true"
+                    ><span class="fill" [style]="barStyle(t.partialValue)"></span
+                  ></span>
+                  <span class="lx-num">{{ t.partial }}</span>
+                </div>
               </td>
               <td>{{ t.verdict }}</td>
               <td class="num lx-num">{{ t.step }}</td>

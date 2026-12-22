@@ -56,7 +56,19 @@
       </mat-form-field>
     }
   </div>
-  @if (relations.error()) {
+  @if (failed()) {
+    <lx-view-state
+      kind="error"
+      message="The relations of these places could not be loaded."
+      i18n-message="Error in the Relations tab@@relations.panel.loadError"
+    >
+      <button action matButton="outlined" type="button" (click)="relations.reload()">
+        <ng-container i18n="Button that loads the relations file again@@relations.panel.retry"
+          >Try again</ng-container
+        >
+      </button>
+    </lx-view-state>
+  } @else if (relations.error() && !relations.isLoading()) {
     <lx-view-state
       kind="empty"
       message="No relations were computed for these places in this build."

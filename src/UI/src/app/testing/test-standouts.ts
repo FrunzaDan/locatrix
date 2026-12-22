@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { Catalog, DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../interfaces/geography';
@@ -188,7 +189,9 @@ export class StandoutsData extends FakeDataSource {
   }
 
   override links(): Observable<LinksArtifact> {
-    return this.linksFile ? of(this.linksFile) : throwError(() => new Error('No links'));
+    return this.linksFile
+      ? of(this.linksFile)
+      : throwError(() => new HttpErrorResponse({ status: 404 }));
   }
 
   override standouts(countryCode: string, level: GeoLevel): Observable<StandoutsArtifact> {

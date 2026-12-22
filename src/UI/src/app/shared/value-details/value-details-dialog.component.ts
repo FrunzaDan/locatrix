@@ -37,6 +37,7 @@ import {
   valueMaker,
   whichOnes,
 } from './value-details';
+import { PlaceNames } from '../geography/place-names';
 
 /** At most this many of a dataset's source pages are listed; the dataset page lists them all. */
 const URLS = 5;
@@ -69,6 +70,7 @@ export class ValueDetailsDialogComponent {
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly places = inject(PlaceStore);
   protected readonly appName = inject(APP_CONFIG).appName;
 
@@ -85,7 +87,7 @@ export class ValueDetailsDialogComponent {
     }),
   );
   protected readonly place = computed(() => this.geography.entity(this.data.placeId));
-  protected readonly placeName = computed(() => this.place()?.name ?? this.data.placeId);
+  protected readonly placeName = computed(() => this.placeNames.name(this.data.placeId));
   protected readonly title = computed(() => {
     const indicator = this.option()?.indicator.name ?? this.data.indicatorId;
     const place = this.placeName();

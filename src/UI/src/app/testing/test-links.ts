@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Provider } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
 import { DatasetInfo } from '../interfaces/catalog';
@@ -151,7 +152,7 @@ export class LinksDataSource extends FakeDataSource {
   override links(): Observable<LinksArtifact> {
     return this.linksValue
       ? of(this.linksValue)
-      : throwError(() => new Error('No links published'));
+      : throwError(() => new HttpErrorResponse({ status: 404 }));
   }
 }
 

@@ -83,13 +83,16 @@ describe('status strip texts', () => {
     expect(
       liveText(
         [
-          { title: 'Earthquakes', lastSuccess: 1_000_000 - 120_000 },
-          { title: 'Weather', lastSuccess: null },
+          { title: 'Earthquakes', lastSuccess: 1_000_000 - 120_000, failed: false },
+          { title: 'Weather', lastSuccess: null, failed: false },
         ],
         1_000_000,
         age,
       ),
     ).toBe('Live: Earthquakes 2 min ago, Weather waiting');
+    expect(liveText([{ title: 'Weather', lastSuccess: null, failed: true }], 0, age)).toBe(
+      'Live: Weather could not be loaded',
+    );
   });
 
   it('writes when the data was built', () => {

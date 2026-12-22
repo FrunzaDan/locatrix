@@ -105,6 +105,18 @@
         <target> Total: <ph id="0" equiv="TOTAL"/>. Ponderile în total sunt calculate de Clar din numerele publicate de sursă. </target>
       </segment>
     </unit>
+    <unit id="traits.composition.totalOnly">
+      <notes>
+        <note category="description">Under the parts of a whole when the source&apos;s total is 0, so there are no
+          shares</note>
+      </notes>
+      <segment>
+        <source> Total: <ph id="0" equiv="TOTAL" disp="{{
+          total  // i18n(ph=&quot;total&quot;)
+        }}"/>. </source>
+        <target> Total: <ph id="0" equiv="TOTAL"/>. </target>
+      </segment>
+    </unit>
     <unit id="traits.composition.noValue">
       <notes>
         <note category="description">A part of a full bar without a value from the source</note>

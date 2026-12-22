@@ -1,3 +1,4 @@
+import { formatPeriod } from '../../../core/i18n/format';
 import { indicatorKey } from '../../../interfaces/catalog';
 import {
   IndicatorLink,
@@ -38,7 +39,7 @@ export function controlVerdict(rho: number, partialRho: number): ControlVerdict 
   return size >= WEAKEN_SHARE * Math.abs(rho) ? 'holds' : 'weakens';
 }
 
-/** "Holds under the size and wealth controls": every control keeps |partial ρ| ≥ 0.3 with the sign of ρ (a link with no control does not qualify). */
+/** "Holds under the size, wealth and age controls": every control tested keeps |partial ρ| ≥ 0.3 with the sign of ρ (a link with no control does not qualify). */
 export function survivesControls(link: IndicatorLink): boolean {
   return (
     link.controls.length > 0 &&
@@ -186,4 +187,24 @@ export function changeLink(link: IndicatorLink, change: LinkChange, level: strin
     commands: base.commands,
     queryParams: { ...base.queryParams, xfrom: change.fromX, yfrom: change.fromY },
   };
+}
+
+/** The fixed caveat above the list and in the download. */
+export function linksCaveat(): string {
+  return $localize`:Caveat above the links list and in its download@@links.panel.caveat:These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size, wealth and age controls and the parent places say.`;
+}
+
+/** How the verdicts of the controls and of the change test are set, for the download. */
+export function linksMethodNotes(appName: string): string[] {
+  return [
+    $localize`:CSV note, how the control verdicts are set@@links.panel.csv.verdicts:Control verdicts from the partial ρ given the control: holds (same sign, at least 0.3 and at least half of ρ), weakens (same sign, at least 0.3, under half of ρ), vanishes (under 0.3), flips (opposite sign, at least 0.3).`,
+    $localize`:CSV note, how the change test is computed and read (ADR-0088)@@links.panel.csv.change:Change test: each side's % change, (b − a) / a × 100, from the year in change_x_from or change_y_from to the link's year, over the longest span of 3 to 10 years with at least 30 places having all four values and every earlier value above 0; change_spearman_rho is Spearman's ρ of the two changes, computed by ${appName}:app:. Verdicts: together (same sign as ρ, at least 0.2), none (under 0.2), opposite (the other sign, at least 0.2). Empty: no span qualified.`,
+  ];
+}
+
+/** "2015→2025", or one span per side when the two sides' years differ. */
+export function changeSpan(fromX: string, toX: string, fromY: string, toY: string): string {
+  const x = `${formatPeriod(fromX)}→${formatPeriod(toX)}`;
+  const y = `${formatPeriod(fromY)}→${formatPeriod(toY)}`;
+  return x === y ? x : `${x} / ${y}`;
 }

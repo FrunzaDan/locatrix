@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import {
   provideRouter,
+  TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
   withViewTransitions,
@@ -21,6 +22,7 @@ import { ContentStore } from './core/stores/content-store.service';
 import { KEY_EVENTS } from './core/stores/key-events';
 import { ThemeService } from './core/theme/theme.service';
 import { paletteStyleTokens } from './core/theme/palette';
+import { PageTitleStrategy } from './shell/page-title-strategy';
 import { ViewTransitionService } from './shared/ui/view-transition/view-transition.service';
 
 export const appConfig: ApplicationConfig = {
@@ -38,7 +40,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      // Only for the router's `Scroll` events: `shell/page-scroll.service.ts` scrolls when the page changes, not
+      // when its query does.
+      withInMemoryScrolling({ scrollPositionRestoration: 'disabled' }),
       // A page change fades the content into place and morphs named elements (a pressed card into the next page's
       // title, styles.scss); one place to another animates too. A change of query only (a tab, a map move, a filter)
       // keeps the page as it is; reduced motion and slow pages skip it (shared/ui/view-transition/).
@@ -48,6 +52,8 @@ export const appConfig: ApplicationConfig = {
           inject(ViewTransitionService).begin(transition, from, to),
       }),
     ),
+    // A page that named itself in the tab (a place, a dataset) keeps the name when only its query changes.
+    { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideHttpClient(withFetch()),
     { provide: APP_CONFIG, useValue: environment },
     // Milestone 1 reads static artifacts; swap for an API-backed implementation in Milestone 2.

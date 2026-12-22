@@ -12,6 +12,10 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `performance.spec.ts`: budget per page (bytes, requests, ready time). Timing project:
   `gods-eye-response`, `indicator-picker` (typing latency), `analytics-gallery`.
 - `timetable`: a known train at 2027-01-04 23:45, Sighișoara departures.
+- `scroll-position`: a filter, row or tab leaves the reader in place; another page starts at its top, Back returns to the reader's place ([web-scroll](web-scroll.md)).
+- `map-height`: a map in a short box (phone place page, small embed) leaves what is under it visible and clickable.
+- `gods-eye-layout`: the phone legend is a button; at 1024 and 1280 px the details stand under the table; value flags never
+  break inside a word.
 - Place page specs open a tab first (`openPlaceTab`); `showEveryPlaceTab` only for the one whole-page axe run.
 
 ## Gotchas

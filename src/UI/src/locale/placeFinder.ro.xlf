@@ -283,6 +283,15 @@
         <target><ph id="0" equiv="n"/> din <ph id="1" equiv="total"/> îndeplinesc toate condițiile</target>
       </segment>
     </unit>
+    <unit id="placeFinder.results.countOne">
+      <notes>
+        <note category="description">Count of the places meeting a search when one does; n is 1, total e.g. 3,181 municipalities</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> of <ph id="1" equiv="total" disp="total"/> meets every condition</source>
+        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="total"/> îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
     <unit id="placeFinder.results.worst">
       <notes>
         <note category="description">Said when no place meets a search, naming the condition that leaves out the most places; met how many meet it alone, total how many places</note>
@@ -290,6 +299,15 @@
       <segment>
         <source>“<ph id="0" equiv="condition" disp="line"/>” leaves out the most places: <ph id="1" equiv="met" disp="met"/> of <ph id="2" equiv="total" disp="total"/> meet it.</source>
         <target>„<ph id="0" equiv="condition"/>” exclude cele mai multe locuri: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinesc.</target>
+      </segment>
+    </unit>
+    <unit id="placeFinder.results.worstOne">
+      <notes>
+        <note category="description">Said when no place meets a search, naming the condition that leaves out the most places when one place meets it alone; met is 1, total how many places</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="condition" disp="line"/>” leaves out the most places: <ph id="1" equiv="met" disp="met"/> of <ph id="2" equiv="total" disp="total"/> meets it.</source>
+        <target>„<ph id="0" equiv="condition"/>” exclude cele mai multe locuri: <ph id="1" equiv="met"/> din <ph id="2" equiv="total"/> o îndeplinește.</target>
       </segment>
     </unit>
     <unit id="placeFinder.results.without">

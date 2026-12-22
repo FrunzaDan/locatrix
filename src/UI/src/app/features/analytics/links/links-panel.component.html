@@ -7,7 +7,19 @@
     </ng-container>
   </h3>
   <p class="lx-muted caveat">{{ caveat() }}</p>
-  @if (links.error()) {
+  @if (failed()) {
+    <lx-view-state
+      kind="error"
+      message="The links could not be loaded."
+      i18n-message="Error in the Links found tab@@links.panel.loadError"
+    >
+      <button action matButton="outlined" type="button" (click)="links.reload()">
+        <ng-container i18n="Button that loads the links file again@@links.panel.retry"
+          >Try again</ng-container
+        >
+      </button>
+    </lx-view-state>
+  } @else if (links.error() && !links.isLoading()) {
     <lx-view-state
       kind="empty"
       message="No links were computed in this build."
@@ -56,8 +68,8 @@
         <ng-container
           i18n="
             Checkbox of the Links tab: keep links whose partial correlation stays at least 0.3 with
-            the same sign under the size and wealth controls@@links.panel.survive"
-          >Holds under the size and wealth controls</ng-container
+            the same sign under the size, wealth and age controls@@links.panel.survive"
+          >Holds under the size, wealth and age controls</ng-container
         >
       </mat-checkbox>
       <mat-checkbox [checked]="withinChoice()" (change)="setWithin($event.checked)">

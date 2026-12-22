@@ -57,6 +57,21 @@ test('a bad parameter falls back like Explore and says so', async ({ page }) => 
   await audit(page);
 });
 
+test('a place can be selected with the keyboard, in the frame and in the link to Explore', async ({
+  page,
+}) => {
+  await page.goto(`embed/map?${SCHOOLS}&level=nuts3&place=nowhere`);
+  await mapReady(page);
+  await expect(page.locator('.notice')).toContainText('“nowhere” is not a place on this map.');
+  await page.getByRole('application').focus();
+  await page.keyboard.press('n');
+  await expect(page.locator('lx-choropleth-map [role="status"]')).toContainText('Selected ');
+  await expect(page.getByRole('link', { name: /^View on Clar/ })).toHaveAttribute(
+    'href',
+    /[?&]place=\w+/,
+  );
+});
+
 test('a computed view is embedded marked, and its link keeps the view', async ({ page }) => {
   await page.goto(`embed/map?${SCHOOLS}&values=km2`);
   await mapReady(page);

@@ -58,6 +58,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+// On a phone the names wrap in a narrow column (whole in the table of indicators below), so several cells show at once.
+@media (max-width: 600px) {
+  .row-head {
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+    white-space: normal;
+    font-size: var(--lx-fs-sm);
+  }
+  .row-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+}
 .idx {
   display: inline-block;
   min-width: 1.4em;

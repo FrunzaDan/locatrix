@@ -30,7 +30,7 @@ kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tile
 (neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [two-source-checks](two-source-checks.md) ·
 [business-registers](business-registers.md) (ONRC, MF).
 
-Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-map](web-map.md) ·
+Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-scroll](web-scroll.md) (what moves the page) · [web-map](web-map.md) ·
 [gods-eye](gods-eye.md), [console](gods-eye-console.md), [time](gods-eye-time.md), [analyst](gods-eye-analyst.md) ·
 [web-views](web-views.md) (player, images, embeds, Find, dashboard) · [web-value-views](web-value-views.md) ·
 [web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) · [evidence](evidence.md) (the evidence ladder, ADR-0091) · [web-relations](web-relations.md) (What goes with…, Explain…) ·

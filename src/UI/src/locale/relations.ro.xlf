@@ -299,6 +299,34 @@
         <target>Locuri</target>
       </segment>
     </unit>
+    <unit id="relations.panel.loadError">
+      <notes>
+        <note category="description">Error in the Relations tab</note>
+      </notes>
+      <segment>
+        <source>The relations of these places could not be loaded.</source>
+        <target>Relațiile acestor locuri nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="relations.panel.retry">
+      <notes>
+        <note category="description">Button that loads the relations file again</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+        <target>Încercați din nou</target>
+      </segment>
+    </unit>
+    <unit id="relations.explain.withinOff">
+      <notes>
+        <note category="description">Next to the switched-off checkbox of Explain… that compares inside each parent
+        place</note>
+      </notes>
+      <segment>
+        <source>Not offered for these places: their relations are published without parent places.</source>
+        <target>Indisponibil pentru aceste locuri: relațiile lor sunt publicate fără locuri părinte.</target>
+      </segment>
+    </unit>
     <unit id="relations.panel.none">
       <notes>
         <note category="description">Shown when the build published no relations file for the level</note>
@@ -407,60 +435,6 @@
         <target>Calculat de <ph id="0" equiv="app" disp="appName"/> în browserul dvs. din valorile publicate; nu este publicat de surse.</target>
       </segment>
     </unit>
-    <unit id="relations.grade.robust">
-      <notes>
-        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>Robust</source>
-        <target>Solid</target>
-      </segment>
-    </unit>
-    <unit id="relations.grade.partly">
-      <notes>
-        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>Partly</source>
-        <target>Parțial</target>
-      </segment>
-    </unit>
-    <unit id="relations.grade.explained">
-      <notes>
-        <note category="description">Evidence grade of a pattern (it vanishes or flips under a control), filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>Explained by a control</source>
-        <target>Explicat de un control</target>
-      </segment>
-    </unit>
-    <unit id="relations.grade.fragile">
-      <notes>
-        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>Fragile</source>
-        <target>Fragil</target>
-      </segment>
-    </unit>
-    <unit id="relations.grade.definition">
-      <notes>
-        <note category="description">Evidence grade of a pattern (true by definition or a shared denominator), filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>By definition</source>
-        <target>Prin definiție</target>
-      </segment>
-    </unit>
-    <unit id="relations.grade.tooFew">
-      <notes>
-        <note category="description">Evidence grade of a pattern, filter chip of the Relations tab</note>
-      </notes>
-      <segment>
-        <source>Too few places</source>
-        <target>Prea puține locuri</target>
-      </segment>
-    </unit>
     <unit id="relations.control.size">
       <notes>
         <note category="description">Name of the size control of the Relations tab</note>
@@ -567,42 +541,6 @@
       <segment>
         <source>+<ph id="0" equiv="n" disp="count"/> near-copies</source>
         <target>+<ph id="0" equiv="n" disp="count"/> de aproape-copii</target>
-      </segment>
-    </unit>
-    <unit id="relations.with.holds">
-      <notes>
-        <note category="description">Chip, a Relations row keeps its strength under a control</note>
-      </notes>
-      <segment>
-        <source>holds</source>
-        <target>se menține</target>
-      </segment>
-    </unit>
-    <unit id="relations.with.weakens">
-      <notes>
-        <note category="description">Chip, a Relations row is weaker under a control</note>
-      </notes>
-      <segment>
-        <source>weakens</source>
-        <target>slăbește</target>
-      </segment>
-    </unit>
-    <unit id="relations.with.vanishes">
-      <notes>
-        <note category="description">Chip, a Relations row disappears under a control</note>
-      </notes>
-      <segment>
-        <source>vanishes</source>
-        <target>dispare</target>
-      </segment>
-    </unit>
-    <unit id="relations.with.flips">
-      <notes>
-        <note category="description">Chip, a Relations row reverses sign under a control</note>
-      </notes>
-      <segment>
-        <source>flips</source>
-        <target>își schimbă semnul</target>
       </segment>
     </unit>
     <unit id="relations.with.picker">

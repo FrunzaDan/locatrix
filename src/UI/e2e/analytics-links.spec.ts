@@ -78,7 +78,9 @@ test('the filters are kept in the URL and restored from it', async ({ page }) =>
   await page.goto('analytics?tab=links');
   const panel = page.locator('lx-links-panel');
   await expect(panel.locator('li.row').first()).toBeVisible();
-  await panel.getByRole('checkbox', { name: 'Holds under the size and wealth controls' }).check();
+  await panel
+    .getByRole('checkbox', { name: 'Holds under the size, wealth and age controls' })
+    .check();
   await expect.poll(() => param(page, 'lsurvive')).toBe('1');
   const category = published.dataset(level.links[0].x.datasetId).category;
   const chip = panel.locator('button.chip[aria-pressed]').first();
@@ -87,7 +89,7 @@ test('the filters are kept in the URL and restored from it', async ({ page }) =>
   expect(category).toBeTruthy();
   await page.reload();
   await expect(
-    panel.getByRole('checkbox', { name: 'Holds under the size and wealth controls' }),
+    panel.getByRole('checkbox', { name: 'Holds under the size, wealth and age controls' }),
   ).toBeChecked();
   await expect(panel.locator('button.chip[aria-pressed="true"]')).toHaveCount(1);
 });

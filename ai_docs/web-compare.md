@@ -25,6 +25,6 @@ read from the place files ([place-files](place-files.md)). Not Analytics → Com
 
 ## Gotchas
 
-- A UAT file holds ~960 indicators: only open categories render their tables (first open by default, all while
-  filtering).
+- A UAT file holds ~960 indicators: only open categories render their tables (first open by default; a filter
+  opens all, and what is closed under it does not change the unfiltered page).
 - `layout-overflow.spec.ts` opens the page with the first three UATs.

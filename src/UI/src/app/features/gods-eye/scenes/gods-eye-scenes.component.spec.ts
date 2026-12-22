@@ -10,8 +10,11 @@ import { ObservationsArtifact } from '../../../interfaces/observations';
 import { FakeDataSource, testCatalog, testOverlay } from '../../../testing/fake-data-source';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeComponent } from '../gods-eye.component';
+import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
+import { GodsEyePins } from '../pins/gods-eye-pins.service';
 import { GodsEyeScenesComponent } from './gods-eye-scenes.component';
 
 const scene: SceneInfo = {
@@ -226,6 +229,38 @@ describe("God's Eye scenes", () => {
     expect(el.querySelector('[data-testid="scene-banner"]')).toBeNull();
   });
 
+  it('keeps the pins and the drawn area when the scene is left', async () => {
+    const { el, stable, query, state } = await open(
+      '/gods-eye?layer=xx-population/population&period=2024&scene=plain&pins=p:XX1&area=c:0.5,0.5,10',
+    );
+    state(GodsEyePins).toggle({ kind: 'place', id: 'XX2' });
+    await stable();
+    el.querySelector<HTMLButtonElement>('button.scene-leave')!.click();
+    await stable();
+    expect(query().get('scene')).toBeNull();
+    expect(query().get('layer')).toBe('none');
+    expect(query().get('pins')).toBe('p:XX1,p:XX2');
+    expect(query().get('area')).toBe('c:0.5,0.5,10');
+  });
+
+  it('leaves to the map before the scene last opened, not before one left with Back', async () => {
+    const { el, stable, query, state } = await open('/gods-eye?layer=none');
+    const cards = () => el.querySelectorAll<HTMLButtonElement>('button.scene-card');
+    cards()[0].click();
+    await stable();
+    // Back lands on the link without the scene.
+    await TestBed.inject(Router).navigateByUrl('/gods-eye?layer=none');
+    await stable();
+    state(GodsEyeLayerChoice).setLayer('xx-population/population');
+    await stable();
+    cards()[1].click();
+    await stable();
+    el.querySelector<HTMLButtonElement>('button.scene-leave')!.click();
+    await stable();
+    expect(query().get('scene')).toBeNull();
+    expect(query().get('layer')).toBe('xx-population/population');
+  });
+
   /** Observations held back until `release` emits: the page is not ready meanwhile, as on a slow network. */
   class SlowDataSource extends FakeDataSource {
     readonly release = new Subject<void>();
@@ -279,7 +314,13 @@ describe("God's Eye scenes", () => {
     const query = () => router.parseUrl(router.url).queryParamMap;
     expect(query().get('borders')).toBeNull();
     expect(query().get('layer')).toBe('none');
-    return { source, settle, query, el: harness.routeNativeElement as HTMLElement };
+    return {
+      source,
+      settle,
+      query,
+      el: harness.routeNativeElement as HTMLElement,
+      state: <T>(service: ProviderToken<T>): T => harness.routeDebugElement!.injector.get(service),
+    };
   }
 
   it('shows only the layers of a second scene opened while the first still loads', async () => {
@@ -303,17 +344,21 @@ describe("God's Eye scenes", () => {
   });
 
   it('goes back to the view before a scene when Back is pressed while the scene still loads', async () => {
-    const { source, settle, query, el } = await openSlow();
+    const { source, settle, query, el, state } = await openSlow();
     el.querySelector<HTMLButtonElement>('button.scene-card')!.click();
     await settle();
     expect(query().get('scene')).toBe('stations-and-people');
 
+    const shown = vi.spyOn(state(GodsEyeCamera), 'showLinked');
     TestBed.inject(Location).back();
     await settle();
     source.release.next();
     await settle();
     await settle();
 
+    // The camera goes back too.
+    expect(shown).toHaveBeenCalledTimes(1);
+    expect(shown.mock.lastCall?.[0]).toEqual({ layer: 'none' });
     expect(query().get('scene')).toBeNull();
     expect(query().get('layer')).toBe('none');
     expect(query().get('overlays')).toBeNull();

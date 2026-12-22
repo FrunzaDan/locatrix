@@ -119,16 +119,18 @@ export function readoutText(input: ReadoutInput): string {
   return parts.join(STRIP_SEPARATOR);
 }
 
-/** One live layer's last good answer. */
+/** One live layer's last good answer, or that its feed gave none. */
 export interface LiveAnswer {
   readonly title: string;
   /** Epoch milliseconds of the last successful answer; null before the first. */
   readonly lastSuccess: number | null;
+  /** The feed could not be read. */
+  readonly failed: boolean;
 }
 
 /**
- * "Live: Earthquakes 2 min ago", one entry per live layer on; a layer without an answer yet says it waits. `age` makes
- * the age words from milliseconds (`ageText` of the live layers).
+ * "Live: Earthquakes 2 min ago", one entry per live layer on; a layer without an answer yet says it waits, or that it
+ * could not be loaded. `age` makes the age words from milliseconds (`ageText` of the live layers).
  */
 export function liveText(
   answers: readonly LiveAnswer[],
@@ -140,9 +142,11 @@ export function liveText(
   }
   const list = answers
     .map((a) =>
-      a.lastSuccess === null
-        ? $localize`:A live layer that has not answered yet in the status strip@@statusStrip.live.waiting:${a.title}:title: waiting`
-        : `${a.title} ${age(now - a.lastSuccess)}`,
+      a.lastSuccess !== null
+        ? `${a.title} ${age(now - a.lastSuccess)}`
+        : a.failed
+          ? $localize`:A live layer whose feed could not be read, in the status strip@@statusStrip.live.failed:${a.title}:title: could not be loaded`
+          : $localize`:A live layer that has not answered yet in the status strip@@statusStrip.live.waiting:${a.title}:title: waiting`,
     )
     .join(', ');
   return $localize`:Live feeds in the status strip, followed by each layer and when it last answered@@statusStrip.live.prefix:Live: ${list}:layers:`;

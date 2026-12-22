@@ -1,6 +1,13 @@
 import { computed, DestroyRef, inject, Injectable, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationStart, Params, Router, UrlTree } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  NavigationStart,
+  Params,
+  Router,
+  UrlTree,
+} from '@angular/router';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { formatOverlayTimes } from '../../shared/map/overlay-time';
@@ -10,6 +17,7 @@ import { valueViewQuery } from '../../shared/url/value-view-url';
 import { GodsEyeBasemap } from './gods-eye-basemap.service';
 import { GodsEyeBivariate } from './gods-eye-bivariate.service';
 import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
+import { GodsEyeCamera } from './gods-eye-camera.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeLink } from './gods-eye-link.service';
@@ -20,6 +28,7 @@ import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyeValues } from './gods-eye-values.service';
@@ -59,6 +68,8 @@ export class GodsEyeUrl {
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
   private readonly scenes = inject(GodsEyeSceneState);
+  private readonly camera = inject(GodsEyeCamera);
+  private readonly follow = inject(GodsEyeFollow);
 
   /** All data needed before the URL may be rewritten, so a deep link is not cut short while loading. */
   readonly ready = computed(() => {
@@ -79,11 +90,21 @@ export class GodsEyeUrl {
     );
   });
 
-  /** Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it. */
-  forgetOnBackForward(): void {
+  /**
+   * Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it, and the
+   * camera goes to the link's view (Back from a scene).
+   */
+  followBackForward(): void {
+    let landing: number | null = null;
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
-      if (event instanceof NavigationStart && event.navigationTrigger === 'popstate') {
-        this.link.writes.forget();
+      if (event instanceof NavigationStart) {
+        landing = event.navigationTrigger === 'popstate' ? event.id : null;
+        if (landing !== null) {
+          this.link.writes.forget();
+        }
+      } else if (event instanceof NavigationEnd && event.id === landing) {
+        this.follow.stop();
+        this.camera.showLinked(this.route.snapshot.queryParams);
       }
     });
   }

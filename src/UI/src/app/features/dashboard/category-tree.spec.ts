@@ -1,7 +1,6 @@
 import { CategoryInfo } from '../../interfaces/catalog';
 import {
   categoryOptions,
-  categoryPath,
   categoryScope,
   resolveCategory,
   sortByCategoryTree,
@@ -47,7 +46,7 @@ describe('category tree', () => {
     ]);
   });
 
-  it('groups items in tree order and names the path', () => {
+  it('groups items in tree order', () => {
     const items = [{ c: 'land' }, { c: 'hazards' }, { c: 'economy' }, { c: 'environment' }];
     expect(sortByCategoryTree(items, (i) => i.c, infos).map((i) => i.c)).toEqual([
       'economy',
@@ -55,9 +54,6 @@ describe('category tree', () => {
       'hazards',
       'land',
     ]);
-    const name = (id: string) => infos.find((c) => c.id === id)?.name ?? id;
-    expect(categoryPath('hazards', infos, name)).toBe('Environment › Hazards');
-    expect(categoryPath('economy', infos, name)).toBe('Economy');
   });
 
   it('counts a child category in its parent tile', () => {

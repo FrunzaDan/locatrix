@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { Catalog, DatasetInfo, IndicatorDefinition } from '../interfaces/catalog';
 import { GeoLevel, GeographyArtifact } from '../interfaces/geography';
@@ -286,7 +287,7 @@ export class RelationsData extends FakeDataSource {
   override relations(countryCode: string, level: GeoLevel): Observable<RelationsArtifact> {
     return this.file && level === this.file.level
       ? of(this.file)
-      : throwError(() => new Error(`${countryCode}: no relations for ${level}`));
+      : throwError(() => new HttpErrorResponse({ status: 404 }));
   }
 
   override relationsContext(

@@ -117,4 +117,18 @@ describe('TimetableClock', () => {
       vi.useRealTimers();
     }
   });
+
+  it('goes on playing when the trains are switched off while the city transit uses it', async () => {
+    const c = await clock();
+    c.setEnabled(true);
+    c.shared.set(true);
+    TestBed.tick();
+    c.play(60);
+    c.setEnabled(false);
+    expect(c.playing()).toBe(true);
+    c.setEnabled(true);
+    c.shared.set(false);
+    c.setEnabled(false);
+    expect(c.playing()).toBe(false);
+  });
 });

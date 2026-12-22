@@ -18,7 +18,6 @@ import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
-import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
 import { valueOf } from '../../../core/stores/resource-value';
 import { IndicatorOption, parseIndicatorKey } from '../../../interfaces/catalog';
@@ -50,6 +49,7 @@ import { PlacePreviewDirective } from '../../../shared/place-preview/place-previ
 import { VersusLinkComponent } from '../versus/versus-link/versus-link.component';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** One basis column of the table: the indicator and the period the build used. */
 interface BasisColumn {
@@ -96,7 +96,7 @@ export class PlaceTwinsComponent {
 
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly catalog = inject(CatalogStore);
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly places = inject(PlaceStore);
   private readonly observations = inject(ObservationStore);
   private readonly countryCode = inject(APP_CONFIG).defaultCountry;
@@ -249,7 +249,7 @@ export class PlaceTwinsComponent {
   }
 
   protected name(id: string): string {
-    return this.geography.entity(id)?.name ?? id;
+    return this.placeNames.name(id);
   }
 
   protected link(id: string): readonly unknown[] {

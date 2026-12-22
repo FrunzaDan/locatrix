@@ -101,6 +101,8 @@ import {
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { comparisonSense } from '../../../shared/colour/color-scale';
+import { PlaceNames } from '../../../shared/geography/place-names';
+import { parentNameOf } from '../../../shared/hover-card/parent-name';
 
 /** The two views of the comparison chart. */
 type CompareView = 'values' | 'ranks';
@@ -137,6 +139,7 @@ type CompareView = 'values' | 'ranks';
 export class ComparePanelComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly placeStore = inject(PlaceStore);
   private readonly config = inject(APP_CONFIG);
@@ -207,17 +210,13 @@ export class ComparePanelComponent {
       : of(null);
   }
 
-  /**
-   * Entities of the levels the dataset is published at. A place whose parent is at a level with published boundaries
-   * is labelled with it ("Florești, Cluj"), so same-named places can be told apart; no level is named here.
-   */
+  /** The places the search offers ({@link entityOptions}). */
   protected readonly entityOptions = computed(() =>
     entityOptions({
       levels: this.option()?.dataset.geoLevels ?? [],
       levelOrder: this.catalog.country()?.levels.map((l) => l.id) ?? [],
-      mappedLevels: this.catalog.boundaryLevels(),
       entities: this.geography.entities(),
-      entity: (id) => this.geography.entity(id),
+      parentName: parentNameOf(this.geography),
       byName: this.content.byName(),
     }),
   );
@@ -357,7 +356,7 @@ export class ComparePanelComponent {
       files: this.data.files(),
       index: valueOf(this.data.index),
       selection: this.selection(),
-      name: (id) => this.geography.name(id),
+      name: (id) => this.placeNames.name(id),
       color: (id) => this.colorOf(id),
     }),
   );
@@ -435,7 +434,7 @@ export class ComparePanelComponent {
   protected readonly rankSeries = computed<RankSeries[]>(() =>
     this.history().map((h) => ({
       ...h,
-      name: this.geography.name(h.id),
+      name: this.placeNames.name(h.id),
       color: this.colorOf(h.id),
     })),
   );
@@ -549,11 +548,11 @@ export class ComparePanelComponent {
   }
 
   /** The notes under the table and in the CSVs: sources, licences and computed values of the places compared. */
-  private csvNotes(o: IndicatorOption, ids: readonly string[]): string[] {
+  private csvNotes(o: IndicatorOption, series: readonly { readonly id: string }[]): string[] {
     return compareCsvNotes({
       option: o,
       appName: this.config.appName,
-      levels: [...new Set(ids.map((id) => this.geography.entity(id)?.level))].filter(
+      levels: [...new Set(series.map((s) => this.geography.entity(s.id)?.level))].filter(
         (l): l is GeoLevel => !!l,
       ),
       levelName: (l) => this.catalog.levelName(l),
@@ -562,19 +561,21 @@ export class ComparePanelComponent {
     });
   }
 
+  /** The CSV columns carry the place's id, so their names stay as published. */
+  private plainName<S extends { readonly id: string }>(series: S): S {
+    return { ...series, name: this.geography.name(series.id) };
+  }
+
   protected exportRanksCsv(): void {
     const o = this.option();
-    const series = this.rankSeries();
+    const series = this.rankSeries().map((s) => this.plainName(s));
     if (o && series.length > 0) {
       exportRanksCsv(
         o,
         series,
         this.rankTablePeriods(),
         (id, p) => this.rankPoint(id, p),
-        this.csvNotes(
-          o,
-          series.map((s) => s.id),
-        ),
+        this.csvNotes(o, series),
       );
     }
   }
@@ -582,17 +583,14 @@ export class ComparePanelComponent {
   protected exportCsv(): void {
     const o = this.option();
     if (o) {
-      const series = this.series();
+      const series = this.series().map((s) => this.plainName(s));
       exportComparisonCsv(
         o,
         series,
         this.tablePeriods(),
         this.lookup(),
         this.flags(),
-        this.csvNotes(
-          o,
-          series.map((s) => s.id),
-        ),
+        this.csvNotes(o, series),
       );
     }
   }

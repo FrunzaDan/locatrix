@@ -10,7 +10,7 @@
         >
         <span class="summary">{{ summary(row) }}</span>
       </div>
-      <div class="cells" aria-hidden="true">
+      <div class="cells" aria-hidden="true" [style.--n]="row.cells.length">
         @for (cell of row.cells; track cell.period) {
           <span
             class="cell"

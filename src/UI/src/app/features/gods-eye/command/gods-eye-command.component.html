@@ -7,7 +7,7 @@
     aria-modal="true"
     aria-labelledby="lx-command-title"
     #box
-    (keydown)="keepFocusIn($event, box)"
+    (keydown)="onBoxKey($event, box)"
     animate.enter="lx-enter-pop"
   >
     <header>

@@ -3,9 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +19,7 @@ import { combineLatest, map, Observable, of } from 'rxjs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../core/data/download-credits';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
+import { pluralCategory } from '../../core/i18n/locale';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { valueOf } from '../../core/stores/resource-value';
@@ -23,6 +27,7 @@ import { IndicatorOption, indicatorKey } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
+import { focusIfLost } from '../../shared/ui/lost-focus';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
@@ -203,6 +208,9 @@ export class FindPageComponent {
     }
     const n = formatNumber(result.matches.length);
     const total = this.catalog.levelCount(level, this.places().length);
+    if (pluralCategory(result.matches.length) === 'one') {
+      return $localize`:Count of the places meeting a search when one does; n is 1, total e.g. 3,181 municipalities@@placeFinder.results.countOne:${n}:n: of ${total}:total: meets every condition`;
+    }
     return $localize`:Count of the places meeting a search; n how many, total e.g. 3,181 municipalities@@placeFinder.results.count:${n}:n: of ${total}:total: meet every condition`;
   });
 
@@ -216,7 +224,10 @@ export class FindPageComponent {
     const line = this.lineOf(this.conditions()[worst.index]);
     const met = formatNumber(worst.met);
     const total = formatNumber(this.places().length);
-    const first = $localize`:Said when no place meets a search, naming the condition that leaves out the most places; met how many meet it alone, total how many places@@placeFinder.results.worst:“${line}:condition:” leaves out the most places: ${met}:met: of ${total}:total: meet it.`;
+    const first =
+      pluralCategory(worst.met) === 'one'
+        ? $localize`:Said when no place meets a search, naming the condition that leaves out the most places when one place meets it alone; met is 1, total how many places@@placeFinder.results.worstOne:“${line}:condition:” leaves out the most places: ${met}:met: of ${total}:total: meets it.`
+        : $localize`:Said when no place meets a search, naming the condition that leaves out the most places; met how many meet it alone, total how many places@@placeFinder.results.worst:“${line}:condition:” leaves out the most places: ${met}:met: of ${total}:total: meet it.`;
     if (worst.without === null) {
       return first;
     }
@@ -390,7 +401,7 @@ export class FindPageComponent {
   }
 
   protected setLevel(level: GeoLevel): void {
-    this.write(level, this.conditions());
+    void this.write(level, this.conditions());
   }
 
   /** A new condition: the first featured indicator not searched yet (else the picker's first), its highest tenth. */
@@ -404,7 +415,7 @@ export class FindPageComponent {
     const key = [...preferred, ...offered].find((k) => !used.has(k)) ?? offered[0];
     const [datasetId, indicatorId] = key?.split('/') ?? [];
     if (datasetId && indicatorId) {
-      this.write(this.shownLevel(), [
+      void this.write(this.shownLevel(), [
         ...this.conditions(),
         { datasetId, indicatorId, op: 'top-tenth' },
       ]);
@@ -423,25 +434,29 @@ export class FindPageComponent {
             indicatorId: condition.indicatorId,
             op: 'top-tenth' as const,
           };
-    this.write(
+    void this.write(
       level,
       this.conditions().map((c, i) => (i === index ? kept : c)),
     );
   }
 
   protected removeCondition(index: number): void {
-    this.write(
-      this.shownLevel(),
-      this.conditions().filter((_, i) => i !== index),
-    );
+    const rest = this.conditions().filter((_, i) => i !== index);
+    this.focusAddAfter(this.write(this.shownLevel(), rest));
   }
 
   protected clear(): void {
-    this.write(this.shownLevel(), []);
+    this.focusAddAfter(this.write(this.shownLevel(), []));
   }
 
-  private write(level: GeoLevel | null, conditions: readonly FindCondition[]): void {
-    void this.router.navigate([], {
+  private readonly injector = inject(Injector);
+  private readonly addButton = viewChild('addButton', { read: ElementRef<HTMLElement> });
+  private focusAddAfter(change: Promise<boolean>): void {
+    void focusIfLost(change, () => this.addButton()?.nativeElement, this.injector);
+  }
+
+  private write(level: GeoLevel | null, conditions: readonly FindCondition[]): Promise<boolean> {
+    return this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { level: null, c: null, ...writeFindQuery(level, conditions) },
       replaceUrl: true,

@@ -249,7 +249,8 @@ describe('PlaceOverviewMapComponent', () => {
       ]);
       await click(r, '.time .back');
       expect(r.text()).toContain('(2022)');
-      expect(r.el.querySelector<HTMLButtonElement>('.time .back')!.disabled).toBe(true);
+      // Not `disabled`: the button keeps the keyboard's focus at the oldest period.
+      expect(r.el.querySelector('.time .back')!.getAttribute('aria-disabled')).toBe('true');
       await click(r, '.time .forward');
       expect(r.text()).toContain('(2023)');
       expect(shown.at(-1)).toBe('2023');

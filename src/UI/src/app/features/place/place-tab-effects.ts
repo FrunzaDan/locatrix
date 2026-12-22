@@ -15,7 +15,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { reducedMotion } from '../../shared/ui/motion';
+import { bringStartIntoView, stickyBottom } from '../../shared/ui/tab-bar/tab-start';
 import { swipeBetweenTabs } from '../../shared/ui/tab-bar/tab-swipe';
 import { wantsPrint } from './print';
 import { PlaceTab, tabOfFragment, tabQuery } from './place-tabs';
@@ -93,7 +93,6 @@ export function followTabChanges(page: {
   readonly direction: WritableSignal<number>;
 }): void {
   const injector = inject(Injector);
-  const win = inject(DOCUMENT).defaultView;
   swipeBetweenTabs({ ...page, clear: ['twins'] });
   let previous: string | null = null;
   effect(() => {
@@ -106,10 +105,8 @@ export function followTabChanges(page: {
       afterNextRender(
         () => {
           const panels = page.panels()?.nativeElement;
-          // The shell's top bar (56 px) and the sticky tab bar (~50 px) cover the top of the page.
-          const top = panels ? panels.getBoundingClientRect().top - 112 : 0;
-          if (panels && top < 0 && !untracked(page.fragment)) {
-            win?.scrollBy({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+          if (panels && !untracked(page.fragment)) {
+            bringStartIntoView(panels, stickyBottom(panels));
           }
         },
         { injector },

@@ -3,10 +3,10 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IconName } from '../../../../core/config/icons.constants';
 import { formatNumber } from '../../../../core/i18n/format';
-import { GeographyStore } from '../../../../core/stores/geography-store.service';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { placeLink } from '../../../../shared/url/app-links';
 import { PlaceValue } from '../dataset-overview';
+import { PlaceNames } from '../../../../shared/geography/place-names';
 
 /** How a value compares with the map's reference, in colour, icon and words; null without a cited direction. */
 export interface EndTone {
@@ -51,7 +51,7 @@ export class DatasetEndsComponent {
   /** A value's colour on the map, in the theme on screen. */
   readonly color = input.required<(value: number) => string>();
 
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
 
   private readonly largest = computed(() =>
     Math.max(0, ...[...this.top(), ...this.bottom()].map((p) => Math.abs(p.value))),
@@ -68,7 +68,7 @@ export class DatasetEndsComponent {
     const largest = this.largest();
     return {
       id: p.id,
-      name: this.geography.entity(p.id)?.name ?? p.id,
+      name: this.placeNames.name(p.id),
       position,
       value: this.format()(p.value),
       share: this.anyNegative() || largest === 0 ? null : p.value / largest,

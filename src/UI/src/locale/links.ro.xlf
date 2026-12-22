@@ -11,6 +11,24 @@
         <target>Legături găsite în date</target>
       </segment>
     </unit>
+    <unit id="links.panel.loadError">
+      <notes>
+        <note category="description">Error in the Links found tab</note>
+      </notes>
+      <segment>
+        <source>The links could not be loaded.</source>
+        <target>Legăturile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="links.panel.retry">
+      <notes>
+        <note category="description">Button that loads the links file again</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+        <target>Încercați din nou</target>
+      </segment>
+    </unit>
     <unit id="links.panel.none">
       <notes>
         <note category="description">Shown when the build published no links file</note>
@@ -50,11 +68,11 @@
     <unit id="links.panel.survive">
       <notes>
         <note category="description">Checkbox of the Links tab: keep links whose partial correlation stays at least 0.3 with
-            the same sign under the size and wealth controls</note>
+            the same sign under the size, wealth and age controls</note>
       </notes>
       <segment>
-        <source>Holds under the size and wealth controls</source>
-        <target>Se păstrează după controlul pentru mărime și avere</target>
+        <source>Holds under the size, wealth and age controls</source>
+        <target>Se păstrează după controalele pentru mărime, avere și vârstă</target>
       </segment>
     </unit>
     <unit id="links.panel.withinFilter">
@@ -351,8 +369,8 @@
         <note category="description">Caveat above the links list and in its download</note>
       </notes>
       <segment>
-        <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size and wealth controls and the parent places say.</source>
-        <target>Acestea sunt asocieri între locuri, nu cauze, și nu spun nimic despre persoane. O legătură între locuri poate diferi în interiorul fiecărei regiuni; etichetele arată ce spun controalele pentru mărime și avere și locurile-părinte.</target>
+        <source>These are associations across places, not causes, and they say nothing about individuals. A link between places can differ inside each region; the chips show what the size, wealth and age controls and the parent places say.</source>
+        <target>Acestea sunt asocieri între locuri, nu cauze, și nu spun nimic despre persoane. O legătură între locuri poate diferi în interiorul fiecărei regiuni; etichetele arată ce spun controalele pentru mărime, avere și vârstă și locurile-părinte.</target>
       </segment>
     </unit>
     <unit id="links.panel.changeFilter">

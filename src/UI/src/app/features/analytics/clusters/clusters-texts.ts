@@ -1,5 +1,12 @@
+import { formatNumber } from '../../../core/i18n/format';
 import type { ClusterCategory } from '../../../shared/analytics/morans';
 import type { ClusterSense } from './clusters-model';
+
+/** Moran's I at three decimals; a fourth when it would read "−0.000" (the I expected of 3,181 places is −0.0003). */
+export function moranText(value: number): string {
+  const decimals = [3, 4].find((d) => Number(value.toFixed(d)) !== 0);
+  return decimals === undefined ? formatNumber(0, 3) : formatNumber(value, decimals);
+}
 
 /** The categories in words (legend, tooltip, table, CSV is English ids). */
 export function categoryLabel(category: ClusterCategory): string {

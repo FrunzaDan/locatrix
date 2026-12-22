@@ -39,6 +39,7 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
   function textOf(
     scale: ColorScale,
     describePlace: ((id: string) => readonly string[]) | null = null,
+    placeName: (id: string) => string = (id) => id.toUpperCase(),
   ) {
     return TestBed.runInInjectionContext(
       () =>
@@ -51,7 +52,7 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
           flagOf: signal(null),
           valueNote: signal(null),
           direction: signal<IndicatorDirection | undefined>('higher-is-better'),
-          placeName: signal((id: string) => id.toUpperCase()),
+          placeName: signal(placeName),
           hoverHint: signal('Click for its details'),
           parentName: (id: string) => (id === 'b' ? 'Sibiu' : undefined),
         }),
@@ -72,6 +73,15 @@ describe('the hover card of a map place (hover wave, idea 1)', () => {
     ]);
     expect(card.rank).toContain('2');
     expect(card.hint).toBe('Click for its details');
+  });
+
+  it('says the parent of a repeated name aloud, and writes it once on the card', () => {
+    const text = textOf(quantileScale([100, 200, 300]), null, () => 'Albești, Sibiu');
+    const card = text.card('b', 'Albești');
+    expect([card.title, card.subtitle]).toEqual(['Albești', 'Sibiu']);
+    expect(text.card('b').title).toBe('Albești');
+    expect(text.summary('b')).toContain('Albești, Sibiu');
+    expect(text.spokenName('b', 'Albești')).toBe('Albești, Sibiu');
   });
 
   it('gives no bar and no rank to sensitive values or bivariate cells', () => {

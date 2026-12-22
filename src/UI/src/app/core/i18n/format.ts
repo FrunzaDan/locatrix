@@ -199,6 +199,11 @@ export function formatTime(iso: string): string {
     : date.toLocaleTimeString(formatLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
+/** A change as {@link formatDelta} writes it: -0.03 at one decimal is 0, so no arrow says it fell. */
+export function shownDelta(value: number, decimals = 1): number {
+  return Number(value.toFixed(decimals));
+}
+
 /** Signed change: "+1.2 %" / "−0.4 pp" (ro: "+1,2 %" / "−0,4 p.p."). */
 export function formatDelta(
   value: number | null | undefined,
@@ -209,7 +214,7 @@ export function formatDelta(
     return NONE;
   }
   // Sign from the rounded value, so -0.03 at one decimal reads "0.0", not "−0.0".
-  const rounded = Number(value.toFixed(decimals));
+  const rounded = shownDelta(value, decimals);
   const sign = rounded > 0 ? '+' : rounded < 0 ? '−' : '';
   const unit =
     suffix === 'pp'

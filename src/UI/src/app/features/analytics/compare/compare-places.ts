@@ -1,6 +1,7 @@
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { CATEGORICAL } from '../../../core/theme/palette';
 import { fold } from '../../../core/i18n/text';
+import { withParent } from '../../../shared/geography/place-names';
 
 /** What the place search offers. */
 export interface EntityOptionsInput {
@@ -8,24 +9,21 @@ export interface EntityOptionsInput {
   readonly levels: readonly GeoLevel[];
   /** The country's levels, coarse first: the order of the options. */
   readonly levelOrder: readonly GeoLevel[];
-  /** Levels with published boundaries. */
-  readonly mappedLevels: readonly GeoLevel[];
   readonly entities: readonly GeoEntity[];
-  readonly entity: (id: string | undefined) => GeoEntity | undefined;
+  /** A place's parent as it is shown with it (`parentNameOf`: never the country). */
+  readonly parentName: (id: string) => string | undefined;
   readonly byName: (a: string, b: string) => number;
 }
 
 /**
- * Entities of the levels the dataset is published at. A place whose parent is at a level with published boundaries
- * is labelled with it ("Florești, Cluj"), so same-named places can be told apart; no level is named here.
+ * Entities of the levels the dataset is published at. A place below another one than the country is
+ * labelled with it ("Florești, Cluj"), so same-named places can be told apart; no level is named here.
  */
 export function entityOptions(input: EntityOptionsInput) {
   return input.entities
     .filter((e) => input.levels.includes(e.level))
     .map((e) => {
-      const parent = input.entity(e.parentId);
-      const label =
-        parent && input.mappedLevels.includes(parent.level) ? `${e.name}, ${parent.name}` : e.name;
+      const label = withParent(e.name, input.parentName(e.id));
       return {
         value: e.id,
         level: input.levelOrder.indexOf(e.level),

@@ -16,13 +16,20 @@
   <p class="lx-visually-hidden" [id]="instructionsId">{{ keysDescription() }}</p>
   <div class="focus-frame" aria-hidden="true"></div>
   <div class="centre-mark" aria-hidden="true"></div>
-  <div class="keys" aria-hidden="true">
-    @for (b of keyHints(); track b.hint; let last = $last) {
-      @for (label of b.labels; track $index) {
-        <kbd>{{ label }}</kbd>
+  <div class="keys-room" aria-hidden="true">
+    <div class="keys">
+      @for (b of keyHints(); track b.hint; let last = $last) {
+        <span class="hint" [class.all-keys]="b.action === 'help'">
+          @for (label of b.labels; track $index) {
+            <kbd>{{ label }}</kbd>
+          }
+          {{ b.hint }}
+          @if (!last) {
+            <span class="dot">·</span>
+          }
+        </span>
       }
-      {{ b.hint }}{{ last ? '' : ' · ' }}
-    }
+    </div>
   </div>
   @if (resetView() && controlsPosition() !== 'none') {
     <!-- Moved into MapLibre's control corner, under the zoom buttons, when the map starts. -->

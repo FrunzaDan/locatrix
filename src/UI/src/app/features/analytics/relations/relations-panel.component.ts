@@ -11,9 +11,11 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { MatButton } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { isNotPublished } from '../../../core/data/catalog-files';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { formatNumber } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -35,8 +37,9 @@ import {
   RelationsUrlState,
 } from '../relations-url-state';
 import {
-  GRADE_ORDER,
+  FILTER_GRADES,
   MIN_PAIR_PLACES,
+  hasParents,
   prepareRelations,
   PreparedRelations,
   relationForbidden,
@@ -66,6 +69,7 @@ interface Resolved {
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
     IconComponent,
+    MatButton,
     MatFormFieldModule,
     MatSelectModule,
     RelationsExplainComponent,
@@ -146,6 +150,14 @@ export class RelationsPanelComponent {
     stream: ({ params }) => this.dataSource.relations(this.config.defaultCountry, params),
   });
 
+  /** The file is there but did not load; one the build did not publish has its own words. */
+  protected readonly failed = computed(
+    () =>
+      !this.relations.isLoading() &&
+      !!this.relations.error() &&
+      !isNotPublished(this.relations.error()),
+  );
+
   /** The file, sorted once per level (the real lau file: about a tenth of a second). */
   protected readonly set = computed<PreparedRelations | null>(() => {
     const artifact = valueOf(this.relations);
@@ -181,7 +193,8 @@ export class RelationsPanelComponent {
         sort: this.sortChoice(),
         y: resolved.y,
         xs: resolved.xs,
-        within: this.withinChoice(),
+        // Dropped where no place has a parent to compare inside: the box is off there, and says why.
+        within: this.withinChoice() && (!this.set() || hasParents(this.set()!)),
         controls: this.controlsChoice(),
       };
       const notices = [...resolved.notices, ...this.levelNotices()];
@@ -228,7 +241,7 @@ export class RelationsPanelComponent {
         y: yChoice,
         xs: xsChoice,
         categories: categoryChoice,
-        grades: gradeChoice ? GRADE_ORDER.filter((g) => gradeChoice.includes(g)) : null,
+        grades: gradeChoice ? FILTER_GRADES.filter((g) => gradeChoice.includes(g)) : null,
         notices: [],
       };
     }
@@ -301,8 +314,8 @@ export class RelationsPanelComponent {
     }
     let grades: EvidenceGrade[] | null = null;
     if (gradeChoice) {
-      const ok = GRADE_ORDER.filter((g) => gradeChoice.includes(g));
-      for (const g of gradeChoice.filter((c) => !GRADE_ORDER.some((o) => o === c))) {
+      const ok = FILTER_GRADES.filter((g) => gradeChoice.includes(g));
+      for (const g of gradeChoice.filter((c) => !FILTER_GRADES.some((o) => o === c))) {
         notices.push(
           choiceNotice(
             $localize`:Noun in the notice that an evidence grade of the link is not available@@relations.panel.gradeNoun:evidence grade`,

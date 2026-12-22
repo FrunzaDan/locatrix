@@ -7,15 +7,14 @@
 .summary {
   position: absolute;
   z-index: 2;
-  top: 12px;
-  // Clears the map's top-right controls (measured: `MapControlsClearanceDirective`).
-  right: var(--lx-map-controls-right, 56px);
-  // As tall as its content, down to just above the status bar (28 px).
-  max-height: calc(100% - 52px);
+  // Clears the map's top-right controls, or stands under the table (`.stage` in gods-eye.component.scss).
+  top: var(--lx-right-top);
+  right: var(--lx-right-edge);
+  // As tall as its content, down to just above the status bar (28 px), or above the timeline's row.
+  max-height: calc(100% - var(--lx-right-top) - var(--lx-right-bottom));
   box-sizing: border-box;
-  // On a middle-width screen the room left of the layer panel (300 px + gaps) and the controls is under 360 px: narrow
-  // the panel there instead of letting it cover the layer panel.
-  width: clamp(240px, calc(100% - 324px - var(--lx-map-controls-right, 56px)), 360px);
+  // The right column's width (`.stage` in gods-eye.component.scss).
+  width: var(--lx-right-column);
   overflow: auto;
   padding: 12px 16px;
   display: flex;

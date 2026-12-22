@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Evidence, EvidenceStatus } from '../../analytics/evidence';
-import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '../icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 import { checkLabel, checkText, gradeLabel, gradeLine, statusLabel } from './evidence-texts';
+import { PlaceNames } from '../../geography/place-names';
 
 /** The icon of each status: the status is also written, never shown by icon or colour alone. */
 const STATUS_ICON: Record<EvidenceStatus, IconName> = {
@@ -29,7 +29,7 @@ const STATUS_ICON: Record<EvidenceStatus, IconName> = {
   host: { '[class.compact]': 'compact()' },
 })
 export class EvidenceLadderComponent {
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
 
   readonly evidence = input.required<Evidence>();
   /** The X and Y names, for the checks' texts. */
@@ -58,7 +58,7 @@ export class EvidenceLadderComponent {
           x: this.xName() || 'X',
           y: this.yName() || 'Y',
           control,
-          place: (id) => this.geography.entity(id)?.name ?? id,
+          place: (id) => this.placeNames.name(id),
         }),
       };
     }),

@@ -16,7 +16,12 @@ import { valueOf } from '../../../core/stores/resource-value';
 import { ColorScale, indicatorScale } from '../../../shared/colour/color-scale';
 import { splitCoverageGaps, withCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
-import { atPeriod, referenceIn, viewHoldsAt } from '../../../shared/analytics/period-range';
+import {
+  atPeriod,
+  PlayScale,
+  referenceIn,
+  viewHoldsAt,
+} from '../../../shared/analytics/period-range';
 import {
   PUBLISHED,
   sameNeeds,
@@ -33,6 +38,8 @@ import {
   rankDirection,
 } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
+import { MapHighlight } from '../../../shared/map/map-highlight';
+import { LegendSide } from '../../../shared/map/map-legend/map-legend.component';
 import { ExploreMap } from '../explore-map.service';
 import { ExploreQuery } from '../explore-query.service';
 import { ExploreSelection } from '../explore-selection.service';
@@ -103,11 +110,15 @@ export class ExploreSwipe {
       : null;
   });
 
-  /** The periods before the one shown where the value view holds (a change needs its start), latest first. */
+  /**
+   * The periods before the one shown where the value view holds (a change needs its start), latest first. During a play:
+   * before its last period, so the left side holds still while the right side plays, also through its own period.
+   */
   readonly earlier = computed(() => {
     const context = this.mainContext();
     const view = this.values.valueView();
-    return earlierPeriods(this.selection.periods(), this.selection.selectedPeriod()).filter(
+    const before = this.values.scaleRange()?.to ?? this.selection.selectedPeriod();
+    return earlierPeriods(this.selection.periods(), before).filter(
       (p) => !context || viewHoldsAt(view, context, p),
     );
   });
@@ -178,10 +189,17 @@ export class ExploreSwipe {
   readonly canCompare = computed(() => this.earlier().length > 0 || this.offeredKeys().size > 0);
 
   /** The address of the comparison shown; nothing when it is off (old links stay as they were). */
-  readonly queryParams = computed<Readonly<Record<'swipe' | 'split', string | null>>>(() => ({
-    swipe: swipeQuery(this.shown()),
-    split: this.on() ? splitQuery(this.settledSplit()) : null,
-  }));
+  readonly queryParams = computed<Readonly<Record<'swipe' | 'split', string | null>>>(() => {
+    const left = this.leftPeriod();
+    // A play can show the left side's own period or an earlier one: a link to that frame could not compare them.
+    const opens =
+      left === null ||
+      earlierPeriods(this.selection.periods(), this.selection.selectedPeriod()).includes(left);
+    return {
+      swipe: opens ? swipeQuery(this.shown()) : null,
+      split: opens && this.on() ? splitQuery(this.settledSplit()) : null,
+    };
+  });
 
   // ── What the user does ──
   /** Turns the comparison on: an earlier period when there is one, else another indicator. */
@@ -330,23 +348,33 @@ export class ExploreSwipe {
   // ── Colours ──
   /**
    * Two periods: one scale over the measured values of both, the country's value in the period shown as reference
-   * (as Explore's play does), so a colour means the same value on both sides. Null otherwise or while loading.
+   * (as Explore's play does), so a colour means the same value on both sides. Null otherwise or while loading. During a
+   * play, the play's fixed scale (`scaleRange`), widened by the left side's values when its period is not one played.
    */
   private readonly sharedScale = computed<ColorScale | null>(() => {
     if (!this.leftPeriod() || !this.viewed()) {
       return null;
     }
     const period = this.selection.selectedPeriod() ?? '';
+    const range = this.values.scaleRange();
+    const left = this.leftMeasured().measured.values();
+    const right = range?.values ?? [...this.values.measured().measured.values()];
     return indicatorScale(
-      [...this.leftMeasured().measured.values(), ...this.values.measured().measured.values()],
+      range && this.playedIn(range) ? right : [...left, ...right],
       this.values.scaleIndicator(),
-      {
+      range?.reference ?? {
         value: this.values.nationalValue(),
         label: referenceIn(this.selection.countryName(), period),
       },
       period,
     );
   });
+  /** Whether the left side's period is among the periods a play goes through (its values are then in the scale). */
+  private playedIn(range: PlayScale): boolean {
+    const periods = this.selection.periods(); // latest first
+    const at = periods.indexOf(this.leftPeriod() ?? '');
+    return at >= periods.indexOf(range.to) && at <= periods.indexOf(range.from);
+  }
   /** The right map's scale while two periods are compared; null: the page's own. */
   readonly rightScale = computed(() => {
     const shared = this.sharedScale();
@@ -379,6 +407,31 @@ export class ExploreSwipe {
       this.leftMeasured(),
     );
   });
+
+  // ── The legend entry pointed at (UX wave, legend hover) ──
+  /** Lights an entry's places on the left map; another comparison starts with none. */
+  readonly leftHighlight = linkedSignal<SwipeChoice | null, MapHighlight>({
+    source: this.shown,
+    computation: () => null,
+  });
+  /** The same on the right map; two periods share one legend, which lights both. */
+  readonly rightHighlight = linkedSignal<SwipeChoice | null, MapHighlight>({
+    source: this.shown,
+    computation: () => null,
+  });
+  highlightBoth(entry: MapHighlight): void {
+    this.leftHighlight.set(entry);
+    this.rightHighlight.set(entry);
+  }
+  /** Both sides' values for the one legend of two periods, left first. */
+  readonly sides = computed<readonly LegendSide[]>(() => [
+    { label: this.leftLabel(), values: this.leftValues(), scale: this.leftScale() },
+    {
+      label: this.rightLabel(),
+      values: this.values.shownValues(),
+      scale: this.rightScale() ?? this.values.scale(),
+    },
+  ]);
 
   // ── Words, numbers and credits of the left side ──
   /** What the left map's ranks follow: none for a total (ADR-0097). */

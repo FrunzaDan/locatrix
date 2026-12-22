@@ -2,6 +2,7 @@ import { IndicatorSensitivity } from '../../../interfaces/generated/artifacts';
 import { LinkControl } from '../../../interfaces/links';
 import { RelationIndicator, RelationsArtifact } from '../../../interfaces/relations';
 import { partialCorrelation, spearman } from '../../../shared/analytics/stats';
+import { isMeasuredByControl } from '../../../shared/analytics/evidence-relations';
 import { EvidenceGrade, EvidenceInput, EvidencePoint } from '../../../shared/analytics/evidence';
 import { isForbiddenPair } from '../../../shared/indicators/indicator-traits';
 
@@ -269,11 +270,13 @@ function shares(a: readonly string[] | undefined, b: readonly string[] | undefin
 
 /** Whether holding the control says something about an indicator: not the control, its dataset or its family. */
 export function controlApplies(control: PreparedControl, indicator: RelationIndicator): boolean {
-  const side = control.control.indicator;
-  if (indicator.datasetId === side.datasetId) {
-    return false;
-  }
-  return !shares(control.prepared?.indicator.families, indicator.families);
+  return !isMeasuredByControl(
+    {
+      datasetId: control.control.indicator.datasetId,
+      families: control.prepared?.indicator.families,
+    },
+    indicator,
+  );
 }
 
 export type Definition = NonNullable<EvidenceInput['definition']>;
@@ -529,6 +532,19 @@ export const GRADE_ORDER: readonly EvidenceGrade[] = [
   'definition',
   'too-few',
 ];
+
+/**
+ * The grades a row of What goes with… can have (the filter): pairs true by definition sit apart, and a pair of too few
+ * places is counted, never listed.
+ */
+export const FILTER_GRADES: readonly EvidenceGrade[] = GRADE_ORDER.filter(
+  (g) => g !== 'definition' && g !== 'too-few',
+);
+
+/** Whether the level's places have a parent place in the file (Explain's comparison inside each). */
+export function hasParents(set: PreparedRelations): boolean {
+  return !!set.artifact.parents?.some((p) => !!p);
+}
 
 /** The control whose holding moves ρ most (the 3D tab's Z); null when no control applies. */
 export function strongestControl(stats: PairStats): string | null {

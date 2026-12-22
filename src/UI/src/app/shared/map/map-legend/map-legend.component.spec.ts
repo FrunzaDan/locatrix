@@ -185,6 +185,27 @@ describe('MapLegendComponent hover and focus (classHover)', () => {
     expect(count()).toBeUndefined();
   });
 
+  it('counts and draws each map of a legend shared by two', async () => {
+    const scale = quantileScale([1, 2, 3, 4, 5, 6]);
+    const { fixture, el, items } = await render(scale);
+    const side = (label: string, values: number[]) => ({
+      label,
+      values: new Map(values.map((v, i) => [`p${i}`, v])),
+      scale,
+    });
+    fixture.componentRef.setInput('places', 'counties');
+    fixture.componentRef.setInput('sides', [side('2012', [1, 1]), side('2024', [5, 6])]);
+    await fixture.whenStable();
+    items()[0].dispatchEvent(new MouseEvent('mouseenter'));
+    await fixture.whenStable();
+    const counts = [...el.querySelectorAll('[data-legend-count]')].map((p) =>
+      p.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(counts).toEqual(['2012: 2 places here', '2024: No place here']);
+    expect(el.querySelectorAll('lx-distribution-strip').length).toBe(2);
+    expect([...el.querySelectorAll('.side')].map((p) => p.textContent)).toEqual(['2012', '2024']);
+  });
+
   it('says "no data" and the coverage gaps too', async () => {
     const scale = withCoverageGaps(quantileScale([1, 3, 5]), {
       measured: new Map(),

@@ -36,6 +36,7 @@ import {
   ShareCardModel,
 } from './share-card';
 import { chartEmbedSnippet } from './share-embed';
+import { PlaceNames } from '../geography/place-names';
 
 /** A no-break space: appended in turn so a live region says the same message again. */
 const NBSP = String.fromCharCode(160);
@@ -76,6 +77,7 @@ export class ShareDialogComponent {
   private readonly config = inject(APP_CONFIG);
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly places = inject(PlaceStore);
   private readonly clipboard = inject(Clipboard);
   private readonly snackBar = inject(MatSnackBar);
@@ -183,7 +185,7 @@ export class ShareDialogComponent {
       return '';
     }
     const indicator = pick.row.indicator.name;
-    const place = entity.name;
+    const place = this.placeNames.name(entity.id);
     const title = $localize`:Accessible name of the framed trend chart in the embed code; indicator and place are names@@shareCard.embed.frameTitle:${indicator}:indicator: in ${place}:place:, a chart from ${this.config.appName}:app:`;
     return chartEmbedSnippet(
       this.document.baseURI,
@@ -256,7 +258,7 @@ export class ShareDialogComponent {
 
   protected async shareImage(): Promise<void> {
     const blob = await this.blob();
-    const name = this.entity()?.name ?? '';
+    const name = this.placeNames.name(this.entity()?.id ?? this.data.placeId);
     if (!blob) {
       return;
     }

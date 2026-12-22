@@ -9,14 +9,13 @@ import {
   untracked,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { MAP_INK } from '../../core/theme/palette';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { mapAttribution } from '../../shared/map/attribution';
-import { featureBounds } from '../../shared/map/geometry';
+import { placeBounds } from '../../shared/map/place-bounds';
 import { valueOf } from '../../core/stores/resource-value';
 import {
   ChoroplethMapComponent,
@@ -141,27 +140,17 @@ export class ExploreMap {
   /** Frames a place of the fine level on the map. */
   private frame(id: string): void {
     const level = this.selection.mapLevel();
-    if (this.tiles() && level) {
-      // Tiled levels publish each place's extent; their polygons are never downloaded whole.
-      this.geography
-        .bounds(level)
-        .pipe(take(1))
-        .subscribe({
-          next: (file) => {
-            const bounds = file.bounds[id];
-            if (bounds && this.selection.selectedId() === id) {
-              this.map()?.fitBox(bounds, 48, 11);
-            }
-          },
-          error: () => undefined, // the place stays selected; the camera does not move
-        });
+    if (!level) {
       return;
     }
-    const feature = valueOf(this.boundaries)?.features.find((f) => f.id === id);
-    const bounds = feature ? featureBounds(feature) : null;
-    if (bounds) {
-      this.map()?.fitBox(bounds, 48, 11);
-    }
+    placeBounds(this.geography, level, this.boundaryCollection(), id).subscribe({
+      next: (bounds) => {
+        if (bounds && this.selection.selectedId() === id) {
+          this.map()?.fitBox(bounds, 48, 11);
+        }
+      },
+      error: () => undefined, // the place stays selected; the camera does not move
+    });
   }
 
   /** The level's tiles could not be read: draw it from its GeoJSON. */

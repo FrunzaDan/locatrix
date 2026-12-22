@@ -885,5 +885,32 @@
         <target>altele</target>
       </segment>
     </unit>
+    <unit id="godsEye.image.noIndicator">
+      <notes>
+        <note category="description">Tooltip of God's Eye's disabled download-image button while no indicator colours the map</note>
+      </notes>
+      <segment>
+        <source>Choose an indicator to colour the areas by, to download the map as an image.</source>
+        <target>Alegeți un indicator după care să colorați zonele, ca să descărcați harta ca imagine.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.image.twoIndicators">
+      <notes>
+        <note category="description">Tooltip of God's Eye's disabled download-image button on a map of two indicators</note>
+      </notes>
+      <segment>
+        <source>A map of two indicators cannot be downloaded as an image; choose Nothing under “Compare with (bivariate)”.</source>
+        <target>O hartă cu doi indicatori nu poate fi descărcată ca imagine; alegeți Nimic la „Comparați cu (bivariat)”.</target>
+      </segment>
+    </unit>
+    <unit id="godsEye.page.legend">
+      <notes>
+        <note category="description">Button over God's Eye on a phone that shows or hides the map's legend</note>
+      </notes>
+      <segment>
+        <source>Legend</source>
+        <target>Legendă</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

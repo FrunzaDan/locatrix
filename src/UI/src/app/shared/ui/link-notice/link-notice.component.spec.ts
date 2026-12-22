@@ -26,4 +26,16 @@ describe('LinkNoticeComponent', () => {
     root.querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!.click();
     expect(dismissed).toBe(1);
   });
+
+  it('moves focus to the page’s heading when dismissed', () => {
+    const fixture = render(['Second.']);
+    const root = fixture.nativeElement as HTMLElement;
+    const main = document.createElement('main');
+    const heading = document.createElement('h1');
+    main.append(heading, root);
+    document.body.append(main);
+    root.querySelector<HTMLButtonElement>('button')!.click();
+    expect(document.activeElement).toBe(heading);
+    main.remove();
+  });
 });

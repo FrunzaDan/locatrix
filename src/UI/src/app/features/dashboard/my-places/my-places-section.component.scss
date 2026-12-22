@@ -47,10 +47,22 @@
   }
 }
 .changed {
-  display: block;
-  a {
-    margin-right: 2px;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--lx-fs-md);
+  /* Every changed dataset (hundreds after a data build) scrolls inside the card. */
+  &.all {
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
+}
+.more {
+  align-self: flex-start;
+  font-size: var(--lx-fs-md);
 }
 /* A dot (not red: it says new, not worse) beside the words. */
 .dot {

@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideEchartsCore } from 'ngx-echarts';
-import { StripChartComponent, STRIP_ROW_PX, StripRow, stripOptions } from './strip-chart.component';
+import {
+  StripChartComponent,
+  STRIP_ROW_PX,
+  stripMedia,
+  StripRow,
+  stripOptions,
+} from './strip-chart.component';
 
 interface Series {
   readonly type: string;
@@ -38,6 +44,10 @@ const ROWS: StripRow[] = [
   },
 ];
 
+/** The row label the media entry writes for a row. */
+const label = (entry: { option: unknown }, row: number) =>
+  (entry.option as Options).yAxis.axisLabel.formatter(row);
+
 describe('StripChartComponent', () => {
   it('draws every place as a dot in its row, and a box and a median line per row', () => {
     const options = stripOptions(ROWS, AXIS, 'light', 'n') as unknown as Options;
@@ -72,6 +82,28 @@ describe('StripChartComponent', () => {
     });
     expect(tip).toContain('One &lt;b&gt;');
     expect(tip).toContain('Money per inhabitant');
+  });
+
+  it('wraps the row labels and the axis name on a narrow chart, and puts them back on a wide one', () => {
+    const name = 'Paid under the national programme in the year, as a share of the money allocated';
+    const [narrow, wide] = stripMedia(name, ROWS, 'n');
+    expect(narrow.query).toEqual({ maxWidth: 480 });
+    expect(narrow.option).toMatchObject({
+      xAxis: { name: 'Paid under the national\nprogramme in the year, as a…', splitNumber: 3 },
+      yAxis: { axisLabel: { width: 112, overflow: 'truncate' } },
+    });
+    // Two lines of the label and one of the count: a fourth line would print over the next row.
+    expect(label(narrow, 0)).toBe('A party with a\nvery long…\n(n 2)');
+    expect(label(narrow, 1)).toBe('Other\n(n 1)');
+    expect(wide.query).toBeUndefined();
+    expect(wide.option).toMatchObject({
+      xAxis: { name },
+      yAxis: { axisLabel: { overflow: 'none' } },
+    });
+    expect(label(wide, 0)).toBe('A party with a very long re… (n 2)');
+    expect(stripMedia('Money', ROWS, 'n').at(0)!.option).toMatchObject({
+      xAxis: { name: 'Money' },
+    });
   });
 
   it('grows with its rows', () => {

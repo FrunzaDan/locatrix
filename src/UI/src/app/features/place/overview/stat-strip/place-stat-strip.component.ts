@@ -41,10 +41,6 @@ export class PlaceStatStripComponent {
   protected readonly dataTab = DATA_TAB;
   protected readonly formatCount = (n: number): string => formatNumber(n);
 
-  protected tenthText(n: number, top: boolean): string {
-    const count = formatNumber(n);
-    return top
-      ? $localize`:Big number caption on a place's overview, how many of its values are among the top tenth of places of its level@@placeOverview.stats.top:${count}:count: in the top tenth`
-      : $localize`:Big number caption on a place's overview, how many of its values are among the bottom tenth of places of its level@@placeOverview.stats.bottom:${count}:count: in the bottom tenth`;
-  }
+  protected readonly topText = $localize`:Caption under a big number on a place's overview, how many of its values are among the top tenth of places of its level@@placeOverview.stats.topTenth:in the top tenth`;
+  protected readonly bottomText = $localize`:Caption under a big number on a place's overview, how many of its values are among the bottom tenth of places of its level@@placeOverview.stats.bottomTenth:in the bottom tenth`;
 }

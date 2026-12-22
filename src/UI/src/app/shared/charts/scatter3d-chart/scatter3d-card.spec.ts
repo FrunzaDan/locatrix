@@ -22,6 +22,11 @@ describe('cardOf3d', () => {
     expect(card.lines).toEqual(['A: 5u', 'B: 50u', 'C: 10u', 'd', 'n']);
   });
 
+  it('does not say the parent twice when the name carries it', () => {
+    const card = cardOf3d({ name: 'X, P', parent: 'P', values: [5, 50, 10] }, axes, extents);
+    expect([card.title, card.subtitle]).toEqual(['X', 'P']);
+  });
+
   it('has one position bar per axis, log10 on a log axis', () => {
     const card = cardOf3d({ name: 'X', parent: null, values: [5, 50, 10] }, axes, extents);
     const shares = card.positions!.map((p) => p.share);

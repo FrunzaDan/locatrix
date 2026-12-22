@@ -209,3 +209,14 @@ test("after the last train of the day the dossier lists the next day's first dep
   await expect(list.nth(0)).toContainText('5 Jan 2027');
   await audit(page, dossier(page));
 });
+
+test('a link with a date outside the timetable says so and names the day shown', async ({
+  page,
+}) => {
+  await page.goto('gods-eye?trains=1&tdate=2020-01-01');
+  await mapReady(page);
+  await expect(timeline(page).getByTestId('timetable-date')).toHaveValue(TIMETABLE.validFrom);
+  await expect(page.locator('lx-link-notice')).toContainText(
+    'The timetable does not cover 1 Jan 2020',
+  );
+});

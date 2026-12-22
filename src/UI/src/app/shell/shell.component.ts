@@ -1,14 +1,24 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
+  Injector,
   LOCALE_ID,
   signal,
+  viewChild,
 } from '@angular/core';
-import { PlatformLocation } from '@angular/common';
-import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { DOCUMENT, PlatformLocation } from '@angular/common';
+import {
+  NavigationEnd,
+  NavigationSkipped,
+  Router,
+  RouterLink,
+  RouterOutlet,
+} from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { CatalogStore } from '../core/stores/catalog-store.service';
@@ -20,17 +30,11 @@ import { ThemeChoice, ThemeService } from '../core/theme/theme.service';
 import { IconName } from '../core/config/icons.constants';
 import { NavStateService } from '../core/stores/nav-state.service';
 import { FragmentScrollService } from './fragment-scroll.service';
+import { OPENS_PAGE, PageScrollService } from './page-scroll.service';
 import { RouteProgressComponent } from './route-progress/route-progress.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { ShortcutsSheetComponent } from './shortcuts-sheet/shortcuts-sheet.component';
-import {
-  isInMap,
-  isTypingTarget,
-  keyPress,
-  opensSearch,
-  resolveKey,
-  ShortcutAction,
-} from './shortcuts-sheet/shortcuts';
+import { keyPress, opensSearch, resolveKey, ShortcutAction } from './shortcuts-sheet/shortcuts';
 import { SEARCH_TRIGGER_ID } from './global-search/search-trigger-id';
 
 /** The theme switch's options (D12): follow the system, or always light or dark. */
@@ -81,6 +85,7 @@ const NARROW_QUERY = '(max-width: 960px)';
     '(document:keydown)': 'onKey($event)',
     '(window:keydown)': 'onSearchKey($event)',
     '(window:scroll)': 'onScroll()',
+    '(window:pageshow)': 'switching.set(null)',
   },
 })
 export class ShellComponent {
@@ -91,19 +96,24 @@ export class ShellComponent {
   protected readonly themeChoice = this.themes.choice;
   /** Below 960 px the sidebar slides in; while it is out of view it is inert, so Tab never reaches hidden links. */
   protected readonly narrow = signal(false);
+  /** The sidebar lies over the page: the page behind it takes no focus and does not scroll. */
+  protected readonly covered = computed(() => this.narrow() && this.navOpen());
+  private readonly sidebar = viewChild.required(SidebarComponent);
+  private readonly injector = inject(Injector);
 
   protected readonly nav = inject(NavStateService);
   /** The icon rail: the reader's choice, on wide screens only (below 960 px the full sidebar slides in). */
   protected readonly rail = computed(() => this.nav.railed() && !this.narrow());
 
   protected readonly helpOpen = signal(false);
+  private readonly sheet = viewChild(ShortcutsSheetComponent);
   /** Set by `/` or `Ctrl+K` / `⌘K` before the deferred search has loaded: loads it at once and opens the palette. */
   protected readonly searchWanted = signal(false);
   private pendingGo = false;
   private goTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly showTop = signal(false);
-  /** The language link just clicked: shown pressed while the other build loads. */
+  /** The language link just clicked: shown pressed while the other build loads (reset when Back shows this page again). */
   protected readonly switching = signal<string | null>(null);
   private readonly router = inject(Router);
 
@@ -119,23 +129,34 @@ export class ShellComponent {
 
   constructor() {
     // Close the mobile navigation after each navigation, and point the language links at the new address.
+    // In this order: a new page goes to its top, then to the element its link names.
+    inject(PageScrollService);
     inject(FragmentScrollService);
     this.router.events
       .pipe(
-        filter((e) => e instanceof NavigationEnd),
+        // Skipped: a link to the page already shown.
+        filter((e) => e instanceof NavigationEnd || e instanceof NavigationSkipped),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.navOpen.set(false);
+        this.closeNav();
         this.updateLanguageHrefs();
       });
+    const root = inject(DOCUMENT).documentElement;
+    effect(() => {
+      root.style.overflow = this.covered() ? 'hidden' : '';
+    });
+    inject(DestroyRef).onDestroy(() => (root.style.overflow = ''));
     inject(DestroyRef).onDestroy(() => clearTimeout(this.goTimer));
     this.updateLanguageHrefs();
 
     const query = typeof window !== 'undefined' ? window.matchMedia?.(NARROW_QUERY) : undefined;
     if (query) {
       this.narrow.set(query.matches);
-      const update = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
+      const update = (event: MediaQueryListEvent) => {
+        this.narrow.set(event.matches);
+        this.navOpen.set(false);
+      };
       query.addEventListener('change', update);
       inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
     }
@@ -156,22 +177,10 @@ export class ShellComponent {
   /** Global keys (one list: shortcuts-sheet/shortcuts.ts); Escape closes the narrow sidebar or the sheet. */
   protected onKey(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.navOpen() && !event.defaultPrevented) {
-      this.navOpen.set(false);
-      document.querySelector<HTMLElement>('.topbar .menu')?.focus();
+      this.closeNav();
       return;
     }
-    const result = resolveKey(
-      {
-        key: event.key,
-        ctrl: event.ctrlKey,
-        meta: event.metaKey,
-        alt: event.altKey,
-        typing: isTypingTarget(event.target),
-        inMap: isInMap(event.target),
-        defaultPrevented: event.defaultPrevented,
-      },
-      this.pendingGo,
-    );
+    const result = resolveKey(keyPress(event), this.pendingGo);
     clearTimeout(this.goTimer);
     this.pendingGo = result.pendingGo;
     if (result.pendingGo) {
@@ -209,11 +218,16 @@ export class ShellComponent {
         break;
       case 'help':
         event.preventDefault();
-        this.helpOpen.update((open) => !open);
+        if (this.helpOpen()) {
+          // The sheet's own way out: it gives the focus back.
+          this.sheet()?.close();
+        } else {
+          this.helpOpen.set(true);
+        }
         break;
       case 'go':
         event.preventDefault();
-        void this.router.navigateByUrl(action.path);
+        void this.router.navigateByUrl(action.path, { info: OPENS_PAGE });
         break;
     }
   }
@@ -240,8 +254,26 @@ export class ShellComponent {
     }
   }
 
+  /** The menu button and the `[` key below 960 px. The focus goes into the menu, which comes before the page. */
   protected toggleNav(): void {
-    this.navOpen.update((open) => !open);
+    if (this.navOpen()) {
+      this.closeNav();
+      return;
+    }
+    this.navOpen.set(true);
+    afterNextRender(() => this.sidebar().focusFirst(), { injector: this.injector });
+  }
+
+  /** Slides the sidebar out and gives the focus back to the menu button. */
+  protected closeNav(): void {
+    if (!this.navOpen()) {
+      return;
+    }
+    this.navOpen.set(false);
+    afterNextRender(
+      () => document.querySelector<HTMLElement>('.topbar .menu')?.focus({ preventScroll: true }),
+      { injector: this.injector },
+    );
   }
 
   /**
@@ -251,7 +283,10 @@ export class ShellComponent {
    */
   protected switchLanguage(code: string, event: MouseEvent): void {
     const link = event.currentTarget;
-    this.switching.set(code);
+    // A click that opens a new tab or window leaves this page as it is.
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      this.switching.set(code);
+    }
     if (link instanceof HTMLAnchorElement) {
       link.href = this.languageHref(code);
     }

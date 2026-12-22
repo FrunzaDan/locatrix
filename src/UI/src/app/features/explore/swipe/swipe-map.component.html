@@ -1,6 +1,7 @@
 <div class="clip" [style.clip-path]="clip()">
   <lx-choropleth-map
     class="compare-map"
+    [style.--lx-map-keys-right]="'calc(' + (100 - swipe.split()) + '% + 12px)'"
     [boundaries]="layers.boundaryCollection()"
     [values]="swipe.leftValues()"
     [scale]="swipe.leftScale()"
@@ -20,13 +21,14 @@
     [showLegend]="false"
     controlsPosition="none"
     [cameraPartner]="partner()"
+    [highlight]="swipe.leftHighlight()"
     (entitySelected)="selection.selectEntity($event)"
     (placeRequested)="layers.selectFromTable($event)"
     (boundaryTilesFailed)="layers.onBoundaryTilesFailed($event)"
   />
 </div>
 
-<span class="pill left" [style.max-width]="leftPillWidth()" data-side="left">
+<span class="pill left" [style.--lx-pill-room]="leftPillRoom()" data-side="left">
   {{ swipe.leftLabel() }}
   @if (swipe.loading()) {
     <span
@@ -48,9 +50,13 @@
     >
   }
 </span>
-<span class="pill right" [style.left.%]="swipe.split()" data-side="right">{{
-  swipe.rightLabel()
-}}</span>
+<span
+  class="pill right"
+  [style.left.%]="swipe.split()"
+  [style.--lx-pill-room]="rightPillRoom()"
+  data-side="right"
+  >{{ swipe.rightLabel() }}</span
+>
 
 <div
   class="divider"

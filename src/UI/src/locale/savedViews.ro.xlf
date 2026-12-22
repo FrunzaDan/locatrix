@@ -35,7 +35,7 @@
       </notes>
       <segment>
         <source>You have saved <ph id="0" equiv="count" disp="SAVED_VIEWS_LIMIT"/> views, the most kept. Remove one on the dashboard first.</source>
-        <target>Ați salvat <ph id="0" equiv="count"/> vederi, numărul maxim. Ștergeți mai întâi una din panoul principal.</target>
+        <target>Ați salvat <ph id="0" equiv="count"/> de vederi, numărul maxim. Ștergeți mai întâi una din panoul principal.</target>
       </segment>
     </unit>
     <unit id="savedViews.dialog.list">
@@ -139,11 +139,11 @@
     </unit>
     <unit id="savedViews.section.added">
       <notes>
-        <note category="description">Said after views from a shared link were added; the placeholder is a number</note>
+        <note category="description">Short message after views from a shared link were added, plural form other (English 2+; Romanian 20+)</note>
       </notes>
       <segment>
-        <source>Added <ph id="0" equiv="count" disp="formatNumber(added)"/> views.</source>
-        <target>Au fost adăugate <ph id="0" equiv="count"/> vederi.</target>
+        <source>Added <ph id="0" equiv="count" disp="n"/> views.</source>
+        <target>Au fost adăugate <ph id="0" equiv="count"/> de vederi.</target>
       </segment>
     </unit>
     <unit id="savedViews.section.copied">
@@ -243,6 +243,42 @@
       <segment>
         <source>Move <ph id="0" equiv="name" disp="name"/> up</source>
         <target>Mutați <ph id="0" equiv="name"/> mai sus</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.addedNone">
+      <notes>
+        <note category="description">Short message after the views of a shared link were asked for and none was added (already saved, or the list is full)</note>
+      </notes>
+      <segment>
+        <source>No view was added.</source>
+        <target>Nu a fost adăugată nicio vedere.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.addedOne">
+      <notes>
+        <note category="description">Short message after views from a shared link were added, plural form one (1)</note>
+      </notes>
+      <segment>
+        <source>Added <ph id="0" equiv="count" disp="n"/> view.</source>
+        <target>A fost adăugată <ph id="0" equiv="count"/> vedere.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.addedFew">
+      <notes>
+        <note category="description">Short message after views from a shared link were added, plural form few (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source>Added <ph id="0" equiv="count" disp="n"/> views.</source>
+        <target>Au fost adăugate <ph id="0" equiv="count"/> vederi.</target>
+      </segment>
+    </unit>
+    <unit id="savedViews.section.full">
+      <notes>
+        <note category="description">Under the views a shared link offers, when they do not all fit; the placeholder is a number</note>
+      </notes>
+      <segment>
+        <source>You have saved <ph id="0" equiv="count" disp="SAVED_VIEWS_LIMIT"/> views, the most kept. Remove some to add the rest.</source>
+        <target>Ați salvat <ph id="0" equiv="count"/> de vederi, numărul maxim. Ștergeți câteva pentru a le adăuga pe celelalte.</target>
       </segment>
     </unit>
   </file>

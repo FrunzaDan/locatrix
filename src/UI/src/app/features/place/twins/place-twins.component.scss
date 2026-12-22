@@ -1,5 +1,6 @@
 :host {
   display: block;
+  scroll-margin-top: var(--lx-scroll-top, 72px);
 }
 .table-wrap {
   overflow-x: auto;

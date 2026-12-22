@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   linkedSignal,
+  viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -38,6 +40,8 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
       <section class="departures" aria-labelledby="timetable-departures-title">
         <h3
           id="timetable-departures-title"
+          tabindex="-1"
+          #heading
           i18n="Heading of the next departures in the place details@@timetable.departures.heading"
         >
           Next scheduled departures (timetable)
@@ -137,6 +141,8 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
     h3 {
       margin: 0 0 4px;
       font-size: var(--lx-fs-base);
+      outline-offset: 2px;
+      border-radius: var(--lx-radius-sm);
     }
     p {
       margin: 0 0 4px;
@@ -191,9 +197,13 @@ export class TimetableDeparturesComponent {
    */
   protected readonly visible = computed(() => this.asked() || this.clock.timetable() !== null);
 
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  /** The button goes when the list comes: focus stays with the section, on its heading. */
   protected show(): void {
     this.asked.set(true);
     this.clock.want();
+    this.heading()?.nativeElement.focus({ preventScroll: true });
   }
 
   protected readonly stations = computed(() => {

@@ -1,10 +1,11 @@
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 
 /**
- * The dossier's line about the places inside a place, one per level of them: "98 × Municipality (UAT): 83 commune,
- * 15 town". A place can hold places of two levels (the country its regions and counties; a county's region lists the
- * counties through `memberOf`), so each level is counted on its own. Kinds are named only where some place of that
- * level has one: a region's counties give "6 × County", never "6 other".
+ * The dossier's line about the places inside a place, one per level of them: "98 × Municipality · commune: 83 ·
+ * town: 15" (the data has each kind in the singular only, so its number stands after it). A place can hold places of
+ * two levels (the country its regions and counties; a county's region lists the counties through `memberOf`), so each
+ * level is counted on its own. Kinds are named only where some place of that level has one: a region's counties give
+ * "6 × County", never "other: 6".
  */
 export function subUnitFacts(
   children: readonly GeoEntity[],
@@ -30,8 +31,8 @@ export function subUnitFacts(
       }
       const kinds = [...byKind.entries()]
         .sort((a, b) => b[1] - a[1])
-        .map(([kind, n]) => `${n} ${kind}`)
-        .join(', ');
-      return `${head}: ${kinds}`;
+        .map(([kind, n]) => `${kind}: ${n}`)
+        .join(' · ');
+      return `${head} · ${kinds}`;
     });
 }

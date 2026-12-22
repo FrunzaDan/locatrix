@@ -15,7 +15,9 @@
   font-weight: 600;
   line-height: 16px;
   white-space: normal;
-  overflow-wrap: anywhere;
+  // Between words; inside one only where it alone is wider than its box. Not `anywhere`: a table's column would then
+  // squeeze the label down to a few letters a line.
+  overflow-wrap: break-word;
   vertical-align: middle;
   cursor: help;
   animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;

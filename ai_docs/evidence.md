@@ -42,4 +42,6 @@ says what the pattern means about people or what causes it.
   a scan passes `{ skip: ['denominator'] }`.
 - The thresholds of the control verdict repeat `links.ts` (shared/ may not import a feature);
   `correlation-evidence.spec.ts` keeps them equal.
+- Which controls apply is decided once, by `isMeasuredByControl`, for the 2D tab and the Relations tab: two rules gave
+  one pair two grades.
 - `within` uses Spearman inside each parent, not Pearson as the paradox chip does.

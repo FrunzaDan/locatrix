@@ -26,14 +26,15 @@ const RO_ANALYST: AnalystWords = {
   circle: wordList('cerc, rază'),
   polygon: wordList('poligon, formă, zonă'),
   clear: wordList('golește, șterge tot'),
+  article: wordList('cel, cea, cei, cele'),
 };
 
 const PLACES = [
-  { id: 'RO113', name: 'Cluj', detail: 'County' },
-  { id: 'RO_54975', name: 'Cluj-Napoca', detail: 'Cluj' },
-  { id: 'RO213', name: 'Iași', detail: 'County' },
-  { id: 'RO321', name: 'București', detail: 'County' },
-  { id: 'RO_1', name: 'Sântana', detail: 'Arad' },
+  { id: 'RO113', name: 'Cluj', label: 'Cluj', detail: 'County' },
+  { id: 'RO_54975', name: 'Cluj-Napoca', label: 'Cluj-Napoca', detail: 'Cluj' },
+  { id: 'RO213', name: 'Iași', label: 'Iași', detail: 'County' },
+  { id: 'RO321', name: 'București', label: 'București', detail: 'County' },
+  { id: 'RO_1', name: 'Sântana', label: 'Sântana', detail: 'Arad' },
 ];
 
 function context(overrides: Partial<CommandContext> = {}): CommandContext {
@@ -73,6 +74,39 @@ function context(overrides: Partial<CommandContext> = {}): CommandContext {
     ...overrides,
   };
 }
+
+/** Populations and unemployment rates, each published at some levels only. */
+const PUBLISHED = [
+  {
+    key: 'pop/population',
+    label: 'Population',
+    group: 'Population by county',
+    levels: ['nuts3'],
+    concept: 'population.resident',
+  },
+  { key: 'dens/density', label: 'Population density', group: 'Density', levels: ['lau', 'nuts3'] },
+  {
+    key: 'pop/domicile',
+    label: 'Population by domicile',
+    group: 'Domicile',
+    levels: ['lau', 'nuts3'],
+    concept: 'population.domicile',
+  },
+  {
+    key: 'census/resident',
+    label: 'Resident population',
+    group: 'Census',
+    levels: ['lau', 'nuts3'],
+    concept: 'population.resident',
+  },
+  { key: 'lab/lfs', label: 'Unemployment rate (LFS)', group: 'Survey', levels: ['nuts2'] },
+  {
+    key: 'lab/registered',
+    label: 'Registered unemployment rate',
+    group: 'Registered',
+    levels: ['nuts3'],
+  },
+];
 
 const ask = (verb: QuestionVerb, rest: string, c: AnalystContext = context(), w = ANALYST_WORDS) =>
   parseQuestion(verb, rest, c, w);
@@ -164,7 +198,39 @@ describe('analyst questions', () => {
       expect(first('top', 'by population')).toMatchObject({ n: DEFAULT_RANKED, level: null });
       expect(first('top', 'population')).toMatchObject({ n: DEFAULT_RANKED, level: null });
       expect(first('top', '500 counties by population')).toMatchObject({ n: MAX_RANKED });
-      expect(first('top', '0 by population')).toMatchObject({ n: 1 });
+      expect(first('top', '1 by population')).toMatchObject({ n: 1 });
+    });
+
+    it('refuses a ranking of 0 places, saying how many to ask for', () => {
+      expect(ask('top', '0 counties by population')).toEqual({
+        questions: [],
+        problem: { kind: 'noCount' },
+      });
+      expect(problemText(command('top 0 counties by population').problem!)).toBe(
+        'Ask for 1 to 25 places.',
+      );
+    });
+
+    it('prefers an indicator published at the level asked for, the same concept first', () => {
+      const c = context({
+        indicators: [
+          ...PUBLISHED,
+          { key: 'gdp/gdp', label: 'GDP', group: 'Accounts', levels: ['nuts3'] },
+        ],
+      });
+      const keys = (rest: string) =>
+        ask('top', rest, c).questions.map((q) => q.kind === 'rank' && q.indicator.key);
+      // "Population" is published by county only: a resident population first, then the other population.
+      expect(keys('5 municipalities by population')).toEqual([
+        'census/resident',
+        'pop/domicile',
+        'dens/density',
+        'pop/population',
+      ]);
+      expect(keys('5 counties by population')[0]).toBe('pop/population');
+      expect(keys('3 counties by unemployment rate')[0]).toBe('lab/registered');
+      // Nothing named so is published by municipality: the answer says where it is published.
+      expect(keys('5 municipalities by gdp')).toEqual(['gdp/gdp']);
     });
 
     it('offers every indicator the words match, the best first', () => {
@@ -215,6 +281,41 @@ describe('analyst questions', () => {
       expect(command('unemployment rate in Cluj').actions[0]).toMatchObject({
         question: { indicator: { key: 'lab/unemployment' }, place: { id: 'RO113' } },
       });
+    });
+
+    it('leaves out an article before the indicator', () => {
+      const c = context({
+        indicators: [
+          {
+            key: 'lab/share',
+            label: 'Unemployed share of the active population',
+            group: 'Labour',
+          },
+          { key: 'pop/population', label: 'Population', group: 'Census' },
+        ],
+      });
+      expect(command('what is the population of Cluj', c).actions[0]).toMatchObject({
+        question: { indicator: { key: 'pop/population' }, place: { id: 'RO113' } },
+      });
+      expect(command('the population of Cluj', c).actions[0]).toMatchObject({
+        question: { indicator: { key: 'pop/population' } },
+      });
+      expect(first('count', 'the hospitals in Cluj')).toMatchObject({ layer: { id: 'hospitals' } });
+    });
+
+    it('prefers an indicator published at the level of the place, for each place offered', () => {
+      const c = context({
+        places: () => [
+          { ...PLACES[0], level: 'nuts3' },
+          { ...PLACES[1], level: 'lau' },
+        ],
+        indicators: PUBLISHED,
+      });
+      const all = ask('value', 'population of Cluj', c).questions.map(
+        (q) => q.kind === 'value' && [q.indicator.key, q.place.id],
+      );
+      expect(all[0]).toEqual(['pop/population', 'RO113']);
+      expect(all.at(-1)).toEqual(['census/resident', 'RO_54975']);
     });
 
     it('leaves text that is no value question to the commands (unknown, closest command)', () => {
@@ -382,6 +483,8 @@ describe('wave C commands in the command box', () => {
     expect(line('count hospitals')).toBe('Count Hospitals in view');
     expect(line('top 5 counties by population')).toBe('Top 5 counties by Population');
     expect(line('bottom 3 by population')).toBe('Bottom 3 places by Population');
+    expect(line('top 1 counties by population')).toBe('Top county by Population');
+    expect(line('bottom 1 by population')).toBe('Bottom place by Population');
     expect(line('population of Iasi')).toBe('Population of Iași');
     expect(line('nearest hospital to Cluj')).toBe('Nearest Hospitals to Cluj');
     expect(line('nearest hospital')).toBe('Nearest Hospitals to the centre of the view');

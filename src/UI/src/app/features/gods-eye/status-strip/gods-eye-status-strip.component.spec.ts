@@ -1,5 +1,8 @@
+import { FakeDataSource } from '../../../testing/fake-data-source';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
+import { timetableCatalog } from '../../../testing/test-timetable-catalog';
+import { GodsEyeArea } from '../area/gods-eye-area.service';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
 
 describe("God's Eye status strip", () => {
@@ -37,5 +40,21 @@ describe("God's Eye status strip", () => {
     detect();
     expect(strip(el).textContent).toContain('1 map layer');
     expect(strip(el).textContent).toContain('2 features in or crossing the view');
+  });
+
+  it('counts only the layers switched on: the trains without the lines under them, no drawing tool', async () => {
+    const { el, state, stable } = await openGodsEye(
+      '/gods-eye?trains=1&tdate=2026-12-14&ttime=0130',
+      new FakeDataSource(timetableCatalog()),
+    );
+    state(GodsEyeViewport).box.set([-180, -90, 180, 90]);
+    await stable();
+    expect(state(GodsEyeViewport).featureLayers().length).toBe(2);
+    expect(strip(el).textContent).toContain('1 map layer ·');
+    expect(strip(el).textContent).toContain('1 feature in or crossing the view');
+    state(GodsEyeArea).start('circle');
+    await stable();
+    expect(state(GodsEyeViewport).featureLayers().length).toBe(5);
+    expect(strip(el).textContent).toContain('1 map layer ·');
   });
 });

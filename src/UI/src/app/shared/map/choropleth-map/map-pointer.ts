@@ -50,14 +50,20 @@ export function drawingMode(map: MapLibreMap | undefined, drawing: boolean): voi
   }
 }
 
-/** The tooltip shared by the pointer and the keyboard's centre mark. */
-export function mapPopup(): Popup {
-  return new Popup({
+/**
+ * The tooltip shared by the pointer and the keyboard's centre mark. A map clipped at a divider (the swipe map's second
+ * map) shows it in its `partner`, the unclipped map of the same box and camera under it, so the clip never cuts it.
+ */
+export function mapPopup(partner?: () => MapLibreMap | null | undefined): Popup {
+  const popup = new Popup({
     closeButton: false,
     closeOnClick: false,
     offset: 12,
     className: 'lx-map-popup',
   });
+  // MapLibre builds the element anew each time it opens, inside its own map.
+  popup.on('open', () => partner?.()?.getContainer().append(popup.getElement()));
+  return popup;
 }
 
 /**

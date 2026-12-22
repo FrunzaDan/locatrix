@@ -1,5 +1,13 @@
 import { NAV_ITEMS } from '../../core/config/nav-items.constants';
-import { GO_KEY, KeyPress, opensSearch, resolveKey, searchCombo, SHORTCUTS } from './shortcuts';
+import {
+  GO_KEY,
+  isInModal,
+  KeyPress,
+  opensSearch,
+  resolveKey,
+  searchCombo,
+  SHORTCUTS,
+} from './shortcuts';
 
 const press = (key: string, extra: Partial<KeyPress> = {}): KeyPress => ({
   key,
@@ -8,6 +16,7 @@ const press = (key: string, extra: Partial<KeyPress> = {}): KeyPress => ({
   alt: false,
   typing: false,
   inMap: false,
+  inModal: false,
   defaultPrevented: false,
   ...extra,
 });
@@ -42,6 +51,20 @@ describe('shortcuts', () => {
   it('leaves ? to the map while the focus is inside it', () => {
     expect(resolveKey(press('?', { inMap: true }), false).action).toBeUndefined();
     expect(resolveKey(press('/', { inMap: true }), false).action).toEqual({ type: 'search' });
+  });
+
+  it('does nothing behind an open modal dialog', () => {
+    expect(resolveKey(press(GO_KEY, { inModal: true }), false)).toEqual({ pendingGo: false });
+    expect(resolveKey(press('[', { inModal: true }), false).action).toBeUndefined();
+    expect(opensSearch(press('/', { inModal: true }))).toBe(false);
+    expect(opensSearch(press('k', { ctrl: true, inModal: true }))).toBe(false);
+
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = '<button></button>';
+    expect(isInModal(modal.firstElementChild)).toBe(true);
+    modal.setAttribute('aria-modal', 'false');
+    expect(isInModal(modal.firstElementChild)).toBe(false);
   });
 
   it('lists every shortcut once, with unique ids and letters', () => {

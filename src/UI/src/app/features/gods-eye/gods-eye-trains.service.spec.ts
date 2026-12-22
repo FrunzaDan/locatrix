@@ -46,6 +46,36 @@ describe("God's Eye scheduled trains in the link", () => {
     };
   }
 
+  const notice = (el: HTMLElement) =>
+    el.querySelector('lx-link-notice [role="status"]')?.textContent ?? '';
+
+  it('says that the timetable does not cover the link’s date, and which day it shows', async () => {
+    const { el, clock } = await openTrains('/gods-eye?trains=1&tdate=2020-01-01');
+    expect(clock.date()).toBe('2026-12-13');
+    expect(notice(el)).toContain('The timetable does not cover 1 Jan 2020');
+    expect(notice(el)).toContain('(it is valid 13 Dec 2026 – 11 Dec 2027)');
+    expect(notice(el)).toContain('the scheduled clock shows 13 Dec 2026.');
+  });
+
+  it('says it when the timetable loads later, once, and never about a date the reader chose', async () => {
+    const { el, stable, clock } = await openTrains('/gods-eye?tdate=2030-01-01');
+    expect(notice(el)).toBe('');
+    clock.want();
+    await stable();
+    expect(notice(el)).toContain('the scheduled clock shows 11 Dec 2027.');
+    el.querySelector<HTMLButtonElement>('lx-link-notice button')!.click();
+    await stable();
+    clock.chosenDate.set('2031-01-01');
+    await stable();
+    expect(notice(el)).toBe('');
+  });
+
+  it('says nothing about a date the timetable covers', async () => {
+    const { el, clock } = await openTrains('/gods-eye?trains=1&tdate=2026-12-22');
+    expect(clock.date()).toBe('2026-12-22');
+    expect(notice(el)).toBe('');
+  });
+
   it('switches the trains on from a link and keeps the switch in the link', async () => {
     const { el, stable, clock, trains } = await openTrains('/gods-eye?trains=1');
     expect(clock.enabled()).toBe(true);

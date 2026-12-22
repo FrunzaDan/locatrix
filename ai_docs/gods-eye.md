@@ -12,8 +12,12 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
 - Layout: fills the window under the top bar, 8 px margins (`#main-content:has(> lx-gods-eye-page)` in `styles.scss`).
   Bottom edge = one 28 px bar: status strip left, MapLibre's credits right (one line, opens on hover or focus); every
   panel stays 40 px above the bottom. `.open-panel` is the map's toolbar; map buttons are icons with tooltips.
+  Table open on a stage up to 1200 px (`STACKED_BELOW`): the right column (dossier, cards, summary) stands under the table, so
+  the map keeps its own column. Narrow (window ≤ 960 px): the legend is folded to a button (`legend-fold/`). Widths are in
+  `gods-eye.component.scss` and `panel-room.ts` (framing): change both. Test: `e2e/gods-eye-layout.spec.ts`.
 - All state in query params (`map-url-state.ts`), written once data loaded; `UrlWrites` ignores the router's echo of
   its own writes. A bad link part (e.g. an `otime=` year the overlay lacks) gives a link notice, never a silent fallback.
+  A link with `place=` and no `view=` frames the place; Back and Forward move the camera to their link.
 - No fill by default: a link without `layer=` (or with an unknown one) shows the basemap only, on the basemap marked
   `godsEyeDefault` (Detailed; other maps draw the first, Light) (owner).
   Fill opacity 20 % by default (`?opacity=`); each place outlined in its own colour; coarse level below
@@ -23,7 +27,7 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
 - Scenes (ADR-0043): `Countries/<CC>/scenes.json` (strict loader `Core/Publishing/SceneFiles.cs`; ids checked by
   `CatalogScenes.Load`, a bad scene dropped as `scene.invalid`). Web `features/gods-eye/scenes`: cards, banner with
   look-for and caveats; opening writes every layer param + `scene=<id>`; changing layer, period, overlays etc. drops
-  `scene=`; camera, place, basemap keep it.
+  `scene=`; camera, place, basemap keep it. "Leave" keeps pins and area.
 - Scheduled trains (ADR-0051, `features/gods-eye/timetable`): `timetables/<CC>.json` on first need; "scheduled, not
   live"; `trains=1`, `tdate`, `ttime`. Dossier departures behind "Show departures", offered only where the list can find a rail station
   (`timetable-stops`, at the stations' level, over the place and the places inside it, a region's through its counties' `memberOf`; shown as

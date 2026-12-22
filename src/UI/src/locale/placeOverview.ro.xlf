@@ -379,22 +379,22 @@
         <target>seturi de date cu o valoare aici</target>
       </segment>
     </unit>
-    <unit id="placeOverview.stats.top">
+    <unit id="placeOverview.stats.topTenth">
       <notes>
-        <note category="description">Big number caption on a place&apos;s overview, how many of its values are among the top tenth of places of its level</note>
+        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the top tenth of places of its level</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="count"/> in the top tenth</source>
-        <target><ph id="0" equiv="count" disp="count"/> în zecimea de sus</target>
+        <source>in the top tenth</source>
+        <target>în zecimea de sus</target>
       </segment>
     </unit>
-    <unit id="placeOverview.stats.bottom">
+    <unit id="placeOverview.stats.bottomTenth">
       <notes>
-        <note category="description">Big number caption on a place&apos;s overview, how many of its values are among the bottom tenth of places of its level</note>
+        <note category="description">Caption under a big number on a place&apos;s overview, how many of its values are among the bottom tenth of places of its level</note>
       </notes>
       <segment>
-        <source><ph id="0" equiv="count" disp="count"/> in the bottom tenth</source>
-        <target><ph id="0" equiv="count" disp="count"/> în zecimea de jos</target>
+        <source>in the bottom tenth</source>
+        <target>în zecimea de jos</target>
       </segment>
     </unit>
     <unit id="placeOverview.trends.heading">

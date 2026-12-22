@@ -2,7 +2,7 @@ import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { GodsEyeLink } from '../gods-eye-link.service';
-import { formatPins, PIN_LIMIT, parsePins } from './pins';
+import { formatPins, PIN_LIMIT, parsePin, parsePins } from './pins';
 
 /** A pinned place (by id) or map feature (by overlay layer and feature id). */
 export type PinRef =
@@ -21,7 +21,7 @@ export function samePin(a: PinRef, b: PinRef): boolean {
 /**
  * The watch list of God's Eye (wave C, ADR-0075): places and features pinned, in the order pinned, kept in the link
  * (`pins=`, `p:<placeId>` and `f:<layerId>:<featureId>` joined by commas), at most `PIN_LIMIT`. A pin the link names
- * that the data does not know (a place, an overlay layer) is dropped without a message, once the data is loaded.
+ * that the data does not know (a place, an overlay layer) is dropped once the data is loaded, and the link notice says so.
  */
 @Injectable()
 export class GodsEyePins {
@@ -86,6 +86,18 @@ export class GodsEyePins {
 
   clear(): void {
     this.pins.set([]);
+  }
+
+  /** The parts of the link's `pins` that are not in the list (for the link notices, once the data has loaded). */
+  linkProblems(): string[] {
+    const parts = (this.link.query.pins() ?? '').split(',').filter((part) => part);
+    return [...new Set(parts)].filter((part) => {
+      const pin = parsePin(part);
+      return (
+        !pin ||
+        !this.has(pin.kind === 'place' ? { ...pin, id: this.geography.currentId(pin.id) } : pin)
+      );
+    });
   }
 
   /** Its part of the link: `pins` (null when none). */

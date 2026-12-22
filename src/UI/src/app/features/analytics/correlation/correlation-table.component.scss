@@ -18,6 +18,10 @@ h3 {
   border: 1px solid var(--lx-border);
   border-radius: var(--lx-radius-md);
 }
+// The shared table is transparent; the rows scroll under this one's sticky header and would print through it.
+.lx-table th.mat-mdc-header-cell {
+  background: var(--lx-surface);
+}
 .num {
   text-align: right;
 }

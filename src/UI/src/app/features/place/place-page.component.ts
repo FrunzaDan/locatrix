@@ -10,10 +10,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, filter, forkJoin, map, of } from 'rxjs';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { ContentStore } from '../../core/stores/content-store.service';
@@ -59,6 +59,7 @@ import {
   AROUND_TAB,
   DATA_TAB,
   OVERVIEW_TAB,
+  placeDocumentTitle,
   placeTabs,
   STAND_OUT_TAB,
   tabQuery,
@@ -88,6 +89,7 @@ import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.v
 import { PlaceDatasetComponent } from './place-dataset.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 /**
  * A place's page (`/places/:id`, roadmap D1): everything the published datasets say about one place, read from its
@@ -142,16 +144,24 @@ export class PlacePageComponent {
 
   protected readonly catalog = inject(CatalogStore);
   protected readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly placeStore = inject(PlaceStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
-  private readonly config = inject(APP_CONFIG);
-  protected readonly appName = this.config.appName;
+  protected readonly appName = inject(APP_CONFIG).appName;
   private readonly content = inject(ContentStore);
+  private readonly document = inject(DOCUMENT);
+  /** The last navigation that ended: the address and the tab's title were written anew (a tab, a fragment, a place). */
+  private readonly navigated = toSignal(
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)),
+  );
   /** For the printed page's last lines (shown in print only): the day it is printed and the page's address. */
   protected readonly printedOn = formatDate(new Date().toISOString());
-  protected readonly pageLink = inject(DOCUMENT).location.href;
+  protected readonly pageLink = computed(() => {
+    this.navigated();
+    return this.document.location.href;
+  });
 
   protected readonly standOutShare = formatPercent(STAND_OUT_SHARE / 100);
   protected readonly standOutPeers = formatNumber(STAND_OUT_MIN_PEERS);
@@ -370,7 +380,7 @@ export class PlacePageComponent {
 
   protected readonly neighbours = computed<ChildPlace[]>(() =>
     (this.place()?.neighbours ?? [])
-      .map((id) => ({ id, name: this.geography.name(id) }))
+      .map((id) => ({ id, name: this.placeNames.name(id) }))
       .sort((a, b) => this.content.byName()(a.name, b.name)),
   );
 
@@ -574,14 +584,12 @@ export class PlacePageComponent {
         });
       }
     });
+    // The router puts the route's own title back at the end of every navigation, a tab's or a fragment's too.
     effect(() => {
-      this.id();
-      const name = this.entity()?.name;
-      if (name) {
-        const app = this.appName;
-        this.title.setTitle(
-          $localize`:Browser tab title of a place's page, e.g. Cluj · Clar@@placePage.page.documentTitle:${name}:place: · ${app}:app:`,
-        );
+      this.navigated();
+      const id = this.entity()?.id;
+      if (id) {
+        this.title.setTitle(placeDocumentTitle(this.placeNames.name(id), this.appName));
       }
     });
   }

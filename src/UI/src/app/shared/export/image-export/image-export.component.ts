@@ -67,6 +67,8 @@ export class ImageExportComponent {
   readonly target = input<ImageTarget | HTMLElement | null | undefined>(null);
   /** What the footer says; null while there is nothing to export. */
   readonly footer = input<ImageFooter | null>(null);
+  /** Why there is nothing to export, when the reader can do something about it: the disabled button's tooltip. */
+  readonly disabledReason = input<string | null>(null);
   /** The file name without extension. */
   readonly fileName = input('image');
   /** `text` in a toolbar (God's Eye's over the map); `outlined` among a page's controls. */
@@ -97,6 +99,11 @@ export class ImageExportComponent {
   }
 
   protected readonly disabled = computed(() => !this.target() || !this.footer() || this.busy());
+
+  /** With a reason the disabled button keeps its focus and hover, so its tooltip and description can be reached. */
+  protected readonly reason = computed(() =>
+    this.disabled() && !this.busy() ? (this.disabledReason() ?? '') : '',
+  );
 
   /** The footer's words, one line each: a hook for tests and the text the image carries. */
   protected readonly footerText = computed(() => {

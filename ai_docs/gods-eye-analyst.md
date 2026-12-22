@@ -15,10 +15,11 @@ find overlay features by name. Page: [gods-eye](gods-eye.md).
 - Draw (panel or `draw circle|polygon`): `area=c:<lng>,<lat>,<km>` or `p:<lng> <lat>;…` (≤ 50 corners). Report:
   km², points of each active overlay inside, places wholly and partly inside, values; a total only for `sum`
   indicators over places wholly inside, "computed in the browser".
-- Measure (`M`): great-circle legs and total; not in the link.
+- Measure (`M`): great-circle legs and total; not in the link. With the layer panel closed, the drawing hint and buttons
+  (`gods-eye-area-steps`) show over the map or in the table view.
 - Watch list: `pins=` (`p:<place>`, `f:<layer>:<feature>`, cap 20).
 - Questions (fixed words `analyst.words.*`, no model): `count`, `top|bottom N`, `<indicator> of <place>`,
-  `nearest`, `compare … and … by …`; each answer has numbers, a source chip and "Show on map".
+  `nearest`, `compare … and … by …`; indicators published at the level asked about come first; each answer has numbers, a source chip and "Show on map".
 - Search index `search/<CC>/features.json`: named point features of GeoJSON overlays, loaded on first typing.
 
 ## Gotchas

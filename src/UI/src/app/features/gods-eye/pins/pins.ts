@@ -67,25 +67,30 @@ export function formatPins(pins: readonly PinRef[]): string | null {
         .join(',');
 }
 
+/** One part of the link's list as a pin; null for an unknown kind, an empty id or the wrong number of fields. */
+export function parsePin(part: string): PinRef | null {
+  const fields = part.split(':');
+  const decoded = fields.slice(1).map(unescapePart);
+  if (decoded.some((f) => !f)) {
+    return null;
+  }
+  if (fields[0] === 'p' && fields.length === 2) {
+    return { kind: 'place', id: decoded[0]! };
+  }
+  if (fields[0] === 'f' && fields.length === 3) {
+    return { kind: 'feature', layerId: decoded[0]!, id: decoded[1]! };
+  }
+  return null;
+}
+
 /**
- * The pins the link names, in order, without repeats and without more than `PIN_LIMIT`. A part that is not a pin
- * (an unknown kind, an empty id, the wrong number of fields) is dropped, never an error.
+ * The pins the link names, in order, without repeats and without more than `PIN_LIMIT`. A part that is not a pin is
+ * dropped, never an error (the page's link notice names it: `GodsEyePins.linkProblems`).
  */
 export function parsePins(text: string | null | undefined): PinRef[] {
   const pins: PinRef[] = [];
   for (const part of (text ?? '').split(',')) {
-    const fields = part.split(':');
-    const decoded = fields.slice(1).map(unescapePart);
-    if (decoded.some((f) => !f)) {
-      continue;
-    }
-    let pin: PinRef | null = null;
-    if (fields[0] === 'p' && fields.length === 2) {
-      pin = { kind: 'place', id: decoded[0]! };
-    } else if (fields[0] === 'f' && fields.length === 3) {
-      pin = { kind: 'feature', layerId: decoded[0]!, id: decoded[1]! };
-    }
-    const added = pin;
+    const added = parsePin(part);
     if (added && !pins.some((p) => pinKey(p) === pinKey(added))) {
       pins.push(added);
     }

@@ -1,5 +1,9 @@
-/** A formatted number, then its unit ("136.6 people per km²", "12 %"): the number, and the rest with its space. */
-const NUMBER_THEN_UNIT = /^([+\-−]?\d(?:[\d.,\u00a0\u202f' ]*\d)?)([ \u00a0\u202f]?\D.*)$/;
+/**
+ * A formatted number, then its unit ("136.6 people per km²", "12 %"): the number, and the rest with its space. A unit
+ * never starts with a digit or a separator, or "12,900" would read as 12 of the unit ",900".
+ */
+const NUMBER_THEN_UNIT =
+  /^([+\-−]?\d(?:[\d.,\u00a0\u202f' ]*\d)?)([ \u00a0\u202f]?[^\d.,\u00a0\u202f' ].*)$/;
 
 function split(text: string): readonly [number: string, unit: string] {
   const m = NUMBER_THEN_UNIT.exec(text);

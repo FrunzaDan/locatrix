@@ -24,6 +24,7 @@ import { GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLink } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
+import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import {
   AreaShape,
   areaKm2,
@@ -55,6 +56,7 @@ export class GodsEyeArea {
   private readonly levels = inject(GodsEyeLevels);
   private readonly place = inject(GodsEyePlace);
   private readonly overlays = inject(GodsEyeOverlays);
+  private readonly follow = inject(GodsEyeFollow);
 
   /** The tool drawing with the map's clicks; null when clicks select as usual. */
   readonly tool = signal<AreaTool | null>(null);
@@ -199,8 +201,12 @@ export class GodsEyeArea {
     this.reportShown.set(false);
   }
 
+  /** Shows the area's report, in place of a followed vehicle's card. */
   openReport(): void {
-    this.reportShown.set(this.shape() !== null);
+    if (this.shape() !== null) {
+      this.follow.clear();
+      this.reportShown.set(true);
+    }
   }
 
   /** One of the drawing's page keys, pressed on the focused map (the binding's first key). */
@@ -311,7 +317,7 @@ export class GodsEyeArea {
     this.shape.set(shape);
     this.draft.set([]);
     this.tool.set(null);
-    this.reportShown.set(true);
+    this.openReport();
     this.said.set(
       $localize`:Said by a screen reader when an area is drawn on God's Eye's map, e.g. "Area drawn, 452 km²; its report is open"@@area.said.drawn:Area drawn, ${km2Text(areaKm2(shape))}:area:; its report is open`,
     );

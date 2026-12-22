@@ -6,7 +6,6 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { BasemapStyle } from '../../../shared/map/basemap-style';
 import { ChoroplethMapComponent } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -15,6 +14,10 @@ import { ExploreSelection } from '../explore-selection.service';
 import { ExploreWords } from '../explore-words.service';
 import { ExploreSwipe } from './explore-swipe.service';
 import { clipInset, splitAfterKey, splitAt } from './swipe-state';
+import { PlaceNames } from '../../../shared/geography/place-names';
+
+/** The width the page map's buttons take in its top right corner (pixels), with a small gap before them. */
+const MAP_BUTTONS = 48;
 
 /**
  * The swipe map's second map, over the page's map and clipped at the divider (`clip-path`), with the divider (a
@@ -34,7 +37,7 @@ export class SwipeMapComponent {
   protected readonly selection = inject(ExploreSelection);
   protected readonly layers = inject(ExploreMap);
   protected readonly words = inject(ExploreWords);
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** The page's map, whose camera this one shares. */
@@ -43,7 +46,11 @@ export class SwipeMapComponent {
 
   protected readonly clip = computed(() => clipInset(this.swipe.split()));
   /** The left pill ends before the divider. */
-  protected readonly leftPillWidth = computed(() => `calc(${this.swipe.split()}% - 24px)`);
+  protected readonly leftPillRoom = computed(() => `calc(${this.swipe.split()}% - 24px)`);
+  /** The right pill ends before the map's buttons (their 10 px margin and up to 32 px, `MAP_BUTTONS`) with a gap. */
+  protected readonly rightPillRoom = computed(
+    () => `calc(${100 - this.swipe.split()}% - ${12 + MAP_BUTTONS}px)`,
+  );
   /** The divider's value for screen readers: a whole percent. */
   protected readonly percent = computed(() => Math.round(this.swipe.split()));
   protected readonly valueText = computed(() => {
@@ -53,8 +60,7 @@ export class SwipeMapComponent {
     return $localize`:What a screen reader says for the divider between the two maps; percent is how far from the left edge it stands@@exploreSwipe.divider.valueText:${percent}:percent: %: ${left}:left: on the left, ${right}:right: on the right`;
   });
 
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
 
   private dragging = false;
 

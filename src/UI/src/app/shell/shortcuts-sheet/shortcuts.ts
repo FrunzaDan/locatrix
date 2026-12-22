@@ -78,6 +78,8 @@ export interface KeyPress {
   readonly typing: boolean;
   /** The target is inside the map, which has keys of its own (`?` opens the map's help there). */
   readonly inMap: boolean;
+  /** The target is inside an open modal dialog: the page behind it, shortcuts included, is out of reach. */
+  readonly inModal: boolean;
   readonly defaultPrevented: boolean;
 }
 
@@ -90,12 +92,13 @@ export interface KeyResult {
 
 /**
  * Pure key handling: single keys, and the `g` then letter chord. Nothing fires with a modifier, in a text field, or
- * for a key another handler already took; `?` is left to the map when the focus is inside it.
+ * for a key another handler already took, or in a modal dialog; `?` is left to the map when the focus is inside it.
  */
 export function resolveKey(press: KeyPress, pendingGo: boolean): KeyResult {
   if (
     press.defaultPrevented ||
     press.typing ||
+    press.inModal ||
     press.ctrl ||
     press.meta ||
     press.alt ||
@@ -120,12 +123,12 @@ export function resolveKey(press: KeyPress, pendingGo: boolean): KeyResult {
 }
 
 /**
- * Whether a key press opens the search (the command palette, UX wave 3): `Ctrl+K` / `⌘K` anywhere, `/` outside a text
- * field (no modifier; `Ctrl+/` is left alone). A key a page already took (`defaultPrevented`, God's Eye's own command
+ * Whether a key press opens the search (the command palette, UX wave 3): `Ctrl+K` / `⌘K` anywhere but in a modal
+ * dialog, `/` outside a text field (no modifier; `Ctrl+/` is left alone). A key a page already took (`defaultPrevented`, God's Eye's own command
  * box) is left to it: the search listens on `window`, after the page's `document` listeners.
  */
 export function opensSearch(press: KeyPress): boolean {
-  if (press.defaultPrevented || press.alt) {
+  if (press.defaultPrevented || press.inModal || press.alt) {
     return false;
   }
   if ((press.ctrl || press.meta) && press.key.toLowerCase() === 'k') {
@@ -143,6 +146,7 @@ export function keyPress(event: KeyboardEvent): KeyPress {
     alt: event.altKey,
     typing: isTypingTarget(event.target),
     inMap: isInMap(event.target),
+    inModal: isInModal(event.target),
     defaultPrevented: event.defaultPrevented,
   };
 }
@@ -166,4 +170,9 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 /** True when `target` is inside a map (MapLibre's canvas or its container). */
 export function isInMap(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('.maplibregl-map, canvas') !== null;
+}
+
+/** True when `target` is inside an open modal dialog. */
+export function isInModal(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('[aria-modal="true"]') !== null;
 }

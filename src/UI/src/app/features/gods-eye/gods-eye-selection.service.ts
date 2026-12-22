@@ -8,6 +8,7 @@ import { GodsEyeCamera } from './gods-eye-camera.service';
 import { LIVE_LAYER_PREFIX } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
+import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
@@ -27,19 +28,26 @@ export class GodsEyeSelection {
   private readonly boundaries = inject(GodsEyeBoundaries);
   private readonly camera = inject(GodsEyeCamera);
   private readonly follow = inject(GodsEyeFollow);
+  private readonly area = inject(GodsEyeArea);
   private readonly levels = inject(GodsEyeLevels);
   private readonly panels = inject(GodsEyePanels);
 
-  /** A place clicked on the map: selected, or unselected when it already was. */
+  /**
+   * A place clicked on the map: selected, or unselected when it already was. While the area report covers the selected
+   * place's details, a click on that place shows them instead.
+   */
   selectPlace(id: string): void {
+    const covered = this.area.reportOpen();
+    this.area.closeReport();
     this.follow.clear();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
-    this.place.selectedId.update((current) => (current === id ? null : id));
+    this.place.selectedId.update((current) => (current === id && !covered ? null : id));
   }
 
   /** Selects a place (from the search, the dossier or the table) and moves the camera to it. */
   goToPlace(id: string): void {
+    this.area.closeReport();
     this.follow.clear();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
@@ -58,7 +66,7 @@ export class GodsEyeSelection {
     this.selectFeature({ layerId: feature.layerId, featureId: feature.id });
     const [lng, lat] = feature.position;
     const zoom = Math.max(this.levels.currentView()?.zoom ?? 0, FEATURE_ZOOM);
-    this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(), zoom, zoom);
+    this.camera.map()?.fitBox([lng, lat, lng, lat], this.panels.fitPadding(true), zoom, zoom);
   }
 
   zoomToSelected(): void {
@@ -78,6 +86,7 @@ export class GodsEyeSelection {
       return;
     }
     this.follow.clear();
+    this.area.closeReport();
     this.place.selectedId.set(null);
     this.overlays.selectFeature(ref);
   }

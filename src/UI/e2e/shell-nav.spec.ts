@@ -146,4 +146,44 @@ test('on a narrow screen the sidebar slides in over the page and closes with Esc
   await audit(page);
   await page.keyboard.press('Escape');
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+
+  // The focus is in the menu, Tab goes to its links, and a link to the page shown closes it.
+  await menu.click();
+  await expect(sidebar(page).locator('a.brand')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toBeFocused();
+  await sidebar(page).getByRole('link', { name: 'Datasets', exact: true }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('on a phone on its side the menu scrolls to its last links and has a button that closes it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('datasets');
+  await page.getByRole('button', { name: 'Toggle navigation' }).click();
+  const last = page.getByRole('link', { name: 'Data operations' });
+  await expect(last).not.toBeInViewport();
+  await sidebar(page).hover();
+  await page.mouse.wheel(0, 600);
+  await expect(last).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  await expect(last).not.toBeInViewport();
+  expect(await page.evaluate(() => localStorage.getItem('lx-nav'))).toBeNull();
+});
+
+test('the browser tab keeps the name of a dataset through a tab and Back', async ({ page }) => {
+  await page.goto('datasets/ro-gdp-nuts3');
+  const name = `${(await page.getByRole('heading', { level: 1 }).textContent())!.trim()} · Clar`;
+  await expect(page).toHaveTitle(name);
+  await page.locator('lx-tab-bar').getByRole('link', { name: 'Indicators' }).click();
+  await expect(page).toHaveURL(/tab=indicators/);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveTitle(name);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/tab=/);
+  await page.waitForTimeout(300);
+  await expect(page).toHaveTitle(name);
 });

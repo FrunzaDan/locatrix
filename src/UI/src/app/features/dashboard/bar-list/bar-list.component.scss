@@ -8,7 +8,8 @@ ol {
 li {
   position: relative;
   display: grid;
-  grid-template-columns: 20px 1fr auto;
+  /* The name keeps room for a word such as "București"; a long value wraps before it squeezes the name. */
+  grid-template-columns: 20px minmax(min(9ch, 50%), 1fr) auto;
   column-gap: 8px;
   row-gap: 4px;
   align-items: baseline;
@@ -84,7 +85,7 @@ a.label {
   overflow: hidden;
 }
 .value {
-  white-space: nowrap;
+  text-align: right;
   font-size: var(--lx-fs-md);
   color: var(--lx-text);
   font-variant-numeric: tabular-nums;

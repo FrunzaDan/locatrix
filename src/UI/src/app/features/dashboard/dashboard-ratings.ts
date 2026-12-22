@@ -1,4 +1,5 @@
 import { IconName } from '../../core/config/icons.constants';
+import { shownDelta } from '../../core/i18n/format';
 import { MoverWord } from '../../shared/analytics/dashboard-movers';
 import {
   comparisonText,
@@ -41,6 +42,24 @@ export function rating(
       tone: referenceVerdictClass(verdict, reference),
     };
   };
+}
+
+/**
+ * The rating of a change listed by its size ("Fastest population growth"). Without a better side its arrow says which
+ * way the value went, as the number beside it does ("−0.5 %" never stands beside an arrow up); that it is above or
+ * below the average change stays in the colour and the words. With a better side the thumbs stay.
+ */
+export function changeRating<R extends { readonly text: string; readonly icon: IconName | null }>(
+  change: number,
+  rated: R,
+  arrows: boolean,
+): R {
+  if (!arrows) {
+    return rated;
+  }
+  const shown = shownDelta(change);
+  const word: MoverWord = shown > 0 ? 'up' : shown < 0 ? 'down' : 'same';
+  return { ...rated, icon: moverIcon(word), text: `${moverText(word)}. ${rated.text}` };
 }
 
 /** What a screen reader hears beside a mover's bar. */

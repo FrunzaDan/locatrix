@@ -6,6 +6,7 @@
     [class.done]="done()"
     [attr.aria-busy]="busy() || null"
     [disabled]="disabled()"
+    [disabledInteractive]="!!reason()"
     aria-label="Download image"
     i18n-aria-label="
       Accessible name of the button that downloads a PNG of a map or chart@@exports.image.label"
@@ -25,6 +26,8 @@
     [class.done]="done()"
     [attr.aria-busy]="busy() || null"
     [disabled]="disabled()"
+    [disabledInteractive]="!!reason()"
+    [matTooltip]="reason()"
     (click)="download()"
   >
     @for (icon of [icon()]; track icon) {

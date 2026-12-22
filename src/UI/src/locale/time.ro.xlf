@@ -101,6 +101,15 @@
         <target>Tasta Spațiu pornește sau oprește redarea; săgețile stânga și dreapta trec la perioada anterioară sau următoare.</target>
       </segment>
     </unit>
+    <unit id="time.player.stepKeys">
+      <notes>
+        <note category="description">Said to screen readers about the period player&apos;s keys where it cannot play, only step</note>
+      </notes>
+      <segment>
+        <source>The left and right arrow keys step one period.</source>
+        <target>Săgețile stânga și dreapta trec la perioada anterioară sau următoare.</target>
+      </segment>
+    </unit>
     <unit id="time.player.loadingStart">
       <notes>
         <note category="description">Said to screen readers when the period player starts loading the years it will play</note>

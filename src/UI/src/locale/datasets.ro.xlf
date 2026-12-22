@@ -1137,5 +1137,32 @@
         <target><ph id="0" equiv="count"/> de rânduri</target>
       </segment>
     </unit>
+    <unit id="datasets.datasetDetail.notFoundTitle">
+      <notes>
+        <note category="description">Title of a dataset's page for an id the catalog does not have</note>
+      </notes>
+      <segment>
+        <source>Dataset not found</source>
+        <target>Setul de date nu a fost găsit</target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.documentTitle">
+      <notes>
+        <note category="description">Browser tab title of a dataset's page, e.g. Population · Clar</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="dataset" disp="name"/> · <ph id="1" equiv="app" disp="this.appName"/></source>
+        <target><ph id="0" equiv="dataset"/> · <ph id="1" equiv="app"/></target>
+      </segment>
+    </unit>
+    <unit id="datasets.datasetDetail.backToAll">
+      <notes>
+        <note category="description">Link from the page of an unknown dataset to the catalog</note>
+      </notes>
+      <segment>
+        <source>Back to the datasets</source>
+        <target>Înapoi la seturile de date</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

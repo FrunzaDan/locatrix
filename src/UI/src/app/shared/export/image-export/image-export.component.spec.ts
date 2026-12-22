@@ -78,6 +78,23 @@ describe('ImageExportComponent', () => {
     expect(ready.button().textContent).toContain('Download image');
   });
 
+  it('says why it is disabled when the page gives a reason, and stays reachable to say it', async () => {
+    const { fixture, button } = await render(card(), false);
+    fixture.componentRef.setInput('disabledReason', 'Choose an indicator first.');
+    await fixture.whenStable();
+    expect(button().disabled).toBe(false);
+    expect(button().getAttribute('aria-disabled')).toBe('true');
+    const describedBy = button().getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(describedBy)?.textContent).toBe('Choose an indicator first.');
+    button().click();
+    expect(button().getAttribute('aria-busy')).toBeNull();
+    // With a footer there is nothing to explain.
+    fixture.componentRef.setInput('footer', footer);
+    await fixture.whenStable();
+    expect(button().getAttribute('aria-disabled')).not.toBe('true');
+    expect(button().getAttribute('aria-describedby')).toBeNull();
+  });
+
   it('puts the footer lines in data-footer', async () => {
     const { root } = await render(card());
     const text = root.getAttribute('data-footer') ?? '';

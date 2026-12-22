@@ -39,7 +39,7 @@ const describeTrail = (): readonly string[] => [TRAIL_TEXT, NOT_LIVE];
  * Wave B (ADR-0074), agent B5: a scheduled train or city vehicle picked on God's Eye, its card, and the camera that
  * follows it while the clock moves: every clock change puts the vehicle at the centre (once a second under reduced
  * motion, as the clock itself steps), the first time with a short flight. The reader dragging or zooming the map stops
- * it. While followed, a dashed trail joins the stops already passed.
+ * it (`FollowGesturesDirective`; with the clock paused, also any move that ends away from the vehicle). While followed, a dashed trail joins the stops already passed.
  */
 @Injectable()
 export class GodsEyeFollow {
@@ -52,6 +52,8 @@ export class GodsEyeFollow {
   readonly picked = signal<MapFeatureRef | null>(null);
   /** The camera follows the picked vehicle. */
   readonly following = signal(false);
+  /** The pointer is down on the map: the camera waits, or each tick would end a drag before it starts. */
+  readonly held = signal(false);
 
   /** The picked vehicle under way now: a train from the clock, a city vehicle looked up alone (not the whole list). */
   private readonly found = computed<ScheduledVehicle | null>(() => {
@@ -59,7 +61,7 @@ export class GodsEyeFollow {
     if (!ref) {
       return null;
     }
-    if (ref.layerId === TRANSIT_VEHICLES_LAYER) {
+    if (this.isTransit(ref)) {
       return this.transit.vehicle(ref.featureId);
     }
     return (
@@ -140,7 +142,9 @@ export class GodsEyeFollow {
   constructor() {
     // Each clock change puts the followed vehicle at the centre.
     const target = computed(() =>
-      this.following() && this.running() ? (this.selected()?.position ?? null) : null,
+      this.following() && this.running() && !this.held()
+        ? (this.selected()?.position ?? null)
+        : null,
     );
     effect(() => {
       const position = target();
@@ -149,6 +153,13 @@ export class GodsEyeFollow {
       } else if (!this.following()) {
         this.easing = false;
         this.eased = false;
+      }
+    });
+    // The picked vehicle's layer is switched off: its card goes with it.
+    effect(() => {
+      const ref = this.picked();
+      if (ref && !(this.isTransit(ref) ? this.transit.enabled() : this.clock.enabled())) {
+        untracked(() => this.clear());
       }
     });
     // A move that ended away from every position sent was the reader's: stop following.
@@ -190,8 +201,13 @@ export class GodsEyeFollow {
   }
 
   clear(): void {
-    this.following.set(false);
+    this.stop();
     this.picked.set(null);
+  }
+
+  /** The camera stops following; the card stays. */
+  stop(): void {
+    this.following.set(false);
   }
 
   /** "Follow" on or off. */
@@ -199,6 +215,10 @@ export class GodsEyeFollow {
     this.sent.length = 0;
     this.startView = this.levels.currentView();
     this.following.update((on) => !on);
+  }
+
+  private isTransit(ref: MapFeatureRef): boolean {
+    return ref.layerId === TRANSIT_VEHICLES_LAYER;
   }
 
   private centre(position: MapPosition): void {

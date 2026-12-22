@@ -61,6 +61,7 @@ import {
   signed,
 } from './residual-texts';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /**
  * "Above or below the trend" under the 2D correlation chart (wave 19, agent R): a collapsible map of the level's places
@@ -87,6 +88,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
 export class CorrelationResidualsComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly theme = inject(COLOR_THEME);
 
@@ -219,14 +221,13 @@ export class CorrelationResidualsComponent {
         p && c ? { place: p, cls: c } : null,
         {
           y: (v) => this.formatY(v),
-          sd: (v) => signed(formatNumber(v, 1), v),
+          sd: (v) => signed(v, 1),
         },
         sensitive,
       );
     };
   });
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
   protected readonly bbox = computed(() => this.catalog.country()?.bbox ?? null);
   protected readonly mapLabel = computed(() =>
     residualMapLabel(this.yName(), this.xName(), this.levelNoun()),
@@ -288,7 +289,7 @@ export class CorrelationResidualsComponent {
 
   protected formatDifference(p: PlaceResidual): string {
     if (this.ratio()) {
-      return signed(`${formatNumber(p.difference * 100, 0)} %`, p.difference);
+      return signed(p.difference * 100, 0, (v) => `${formatNumber(v, 0)} %`);
     }
     const y = this.y();
     // A difference of two percentages is in percentage points, "%" only for a relative change (the ratio above).
@@ -298,11 +299,11 @@ export class CorrelationResidualsComponent {
           differenceUnit(y.unit),
           differenceDecimals(y.unit, y.decimals),
         )
-      : signed(this.formatY(p.difference), p.difference);
+      : signed(p.difference, y.decimals, (v) => this.formatY(v));
   }
 
   protected formatSd(p: PlaceResidual): string {
-    return signed(formatNumber(p.sd, 1), p.sd);
+    return signed(p.sd, 1);
   }
 
   protected side(p: PlaceResidual): string {
@@ -334,7 +335,7 @@ export class CorrelationResidualsComponent {
     ];
     const rows = this.rows().map((p) => [
       p.id,
-      p.name,
+      this.geography.name(p.id),
       p.x,
       p.y,
       p.expected,

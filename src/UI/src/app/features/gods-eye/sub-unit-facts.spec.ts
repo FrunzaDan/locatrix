@@ -21,7 +21,7 @@ describe('subUnitFacts', () => {
       place('D', 'lau'),
     ];
     expect(subUnitFacts(children, levelName, 'other')).toEqual([
-      '4 × Municipality: 2 commune, 1 town, 1 other',
+      '4 × Municipality · commune: 2 · town: 1 · other: 1',
     ]);
   });
 

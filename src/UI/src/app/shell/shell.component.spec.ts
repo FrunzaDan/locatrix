@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { LANGUAGE_STORAGE_KEY } from '../core/config/languages.constants';
 import { provideFakeData } from '../testing/fake-data-source';
+import { OPENS_PAGE } from './page-scroll.service';
 import { ShellComponent } from './shell.component';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../core/theme/theme.service';
 
@@ -146,13 +147,95 @@ describe('ShellComponent', () => {
     el.remove();
   });
 
+  it('gives the focus back when ? closes the shortcuts sheet', async () => {
+    const el = await render();
+    const button = el.querySelector<HTMLButtonElement>('.theme-option')!;
+    button.focus();
+    key('?', button);
+    TestBed.tick();
+    await new Promise((r) => setTimeout(r, 0));
+    key('?', el.querySelector('lx-shortcuts-sheet [role="dialog"]')!);
+    TestBed.tick();
+    expect(el.querySelector('lx-shortcuts-sheet')).toBeNull();
+    expect(document.activeElement).toBe(button);
+    el.remove();
+  });
+
+  it('marks the language link busy only when this page itself is left', async () => {
+    const el = await render();
+    const link = el.querySelector<HTMLAnchorElement>('header a[hreflang]')!;
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }));
+    TestBed.tick();
+    expect(link.getAttribute('aria-busy')).toBeNull();
+    link.click();
+    TestBed.tick();
+    expect(link.getAttribute('aria-busy')).toBe('true');
+    // Back shows the page as it was left.
+    window.dispatchEvent(new Event('pageshow'));
+    TestBed.tick();
+    expect(link.getAttribute('aria-busy')).toBeNull();
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    el.remove();
+  });
+
+  describe('on a small screen', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    async function openMenu() {
+      const el = await render();
+      const menu = el.querySelector<HTMLButtonElement>('.topbar .menu')!;
+      menu.click();
+      await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('a.brand')));
+      const isOpen = () => el.classList.contains('nav-open');
+      expect(isOpen()).toBe(true);
+      return { el, menu, isOpen };
+    }
+
+    it('opens the menu with the focus in it and the page behind out of reach', async () => {
+      const { el } = await openMenu();
+      expect(el.querySelector('.main')!.hasAttribute('inert')).toBe(true);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      el.remove();
+    });
+
+    it('closes it with its own button, without collapsing the sidebar of wide screens', async () => {
+      localStorage.removeItem('lx-nav');
+      const { el, menu, isOpen } = await openMenu();
+      const close = el.querySelector<HTMLButtonElement>('button.rail-toggle')!;
+      expect(close.getAttribute('aria-label')).toBe('Close menu');
+      menu.style.display = 'block'; // jsdom applies no media query
+      close.click();
+      await vi.waitFor(() => expect(document.activeElement).toBe(menu));
+      expect(isOpen()).toBe(false);
+      expect(el.querySelector('.main')!.hasAttribute('inert')).toBe(false);
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(localStorage.getItem('lx-nav')).toBeNull();
+      el.remove();
+    });
+
+    it('closes it on a link to the page already shown', async () => {
+      const { el, isOpen } = await openMenu();
+      el.querySelector<HTMLAnchorElement>('nav a[aria-label="Datasets"]')!.click();
+      await vi.waitFor(() => expect(isOpen()).toBe(false));
+      el.remove();
+    });
+  });
+
   it('goes to a page with g then its letter', async () => {
     const el = await render();
     const router = TestBed.inject(Router);
     const go = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     key('g');
     key('s');
-    expect(go).toHaveBeenCalledWith('/datasets');
+    expect(go).toHaveBeenCalledWith('/datasets', { info: OPENS_PAGE });
     el.remove();
   });
 

@@ -58,6 +58,7 @@ import { compactLegend } from '../../../shared/colour/compact-legend';
 import { neighbourhoodBox, sameBox } from './place-overview-map';
 import { heldFrame, periodShown, prefetchPeriod } from './place-overview-time';
 import { SamePageMorphDirective } from '../../../shared/ui/view-transition/view-transition.directives';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** What the map draws for one period: its values, and what they were worked out from. */
 interface Frame {
@@ -118,6 +119,7 @@ export class PlaceOverviewMapComponent {
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly router = inject(Router);
@@ -420,8 +422,7 @@ export class PlaceOverviewMapComponent {
     return (id: string) => viewed?.flag(id)?.label ?? null;
   });
   protected readonly kindNote = computed(() => kindLabel(this.option()?.indicator));
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
 
   /** The one-line legend under the map; null when the map is not coloured. */
   protected readonly legend = computed(() =>

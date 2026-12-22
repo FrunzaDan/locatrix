@@ -1,9 +1,12 @@
 import { FORM_FIELD_DEFAULTS } from '../../core/config/form-field-defaults';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
+  Injector,
   input,
   signal,
   viewChild,
@@ -19,7 +22,6 @@ import { BasemapService } from '../../shared/map/basemap.service';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { themedColor } from '../../core/theme/palette';
 import { COLOR_THEME } from '../../core/theme/theme.service';
-import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
@@ -57,6 +59,7 @@ import { isCategorical, rankDirection } from '../../shared/indicators/indicator-
 import type { HoverTrendOf } from '../../shared/map/choropleth-map/map-spots';
 import { placeTrend } from './explore-hover';
 import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.component';
+import { PlaceNames } from '../../shared/geography/place-names';
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
@@ -120,7 +123,7 @@ import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.compo
 })
 export class ExploreComponent {
   private readonly catalog = inject(CatalogStore);
-  private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly theme = inject(COLOR_THEME);
   private readonly defaultBasemap = inject(APP_CONFIG).basemaps[0];
   /** The default basemap (ADR-0019), or boundaries only. */
@@ -157,6 +160,9 @@ export class ExploreComponent {
   readonly split = input<string>();
 
   protected readonly map = viewChild(ChoroplethMapComponent);
+  private readonly sideHeading = viewChild<ElementRef<HTMLElement>>('sideHeading');
+  private readonly compareButton = viewChild('compareButton', { read: ElementRef<HTMLElement> });
+  private readonly injector = inject(Injector);
 
   constructor() {
     this.query.connect({
@@ -200,6 +206,14 @@ export class ExploreComponent {
   protected readonly setIndicator = this.selection.setIndicator.bind(this.selection);
   protected readonly setLevel = this.selection.setLevel.bind(this.selection);
   protected readonly setCategory = this.selection.setCategory.bind(this.selection);
+
+  /** Closes the place panel; its focused button goes with it, so focus moves to the heading that takes its place. */
+  protected clearSelection(): void {
+    this.selectedId.set(null);
+    afterNextRender(() => this.sideHeading()?.nativeElement.focus({ preventScroll: true }), {
+      injector: this.injector,
+    });
+  }
 
   // ── The values: value view, colour scale, number format, period player ──
   protected readonly viewOptions = this.valueState.viewOptions;
@@ -287,6 +301,7 @@ export class ExploreComponent {
   protected readonly uatNotice = this.rankings.uatNotice;
   protected readonly tableDetails = this.rankings.details;
   protected readonly uatDetails = this.rankings.uatDetails;
+  protected readonly uatReference = this.rankings.uatReference;
 
   // ── The selected place's side panel ──
   protected readonly flagOf = this.placePanel.flagOf;
@@ -318,6 +333,14 @@ export class ExploreComponent {
     const theme = this.theme();
     return (value: number) => themedColor(scale.colorFor(value), theme);
   });
+  /** The legend entry pointed at in the comparison's legends, on the page's map (the right side). */
+  protected readonly swipeHighlight = this.swipeState.rightHighlight;
+  /** Where the divider stands: the page's map keeps its key hints right of it. */
+  protected readonly swipeSplit = this.swipeState.split;
+  /** "Stop comparing" goes with its bar: focus returns to the button that started the comparison. */
+  protected focusCompare(): void {
+    this.compareButton()?.nativeElement.focus({ preventScroll: true });
+  }
   protected toggleSwipe(): void {
     if (this.swipeState.on()) {
       this.swipeState.stop();
@@ -340,6 +363,5 @@ export class ExploreComponent {
   }
 
   /** A place's name, for what the map says to screen readers. */
-  protected readonly placeName = (id: string): string | undefined =>
-    this.geography.entity(id)?.name;
+  protected readonly placeName = (id: string): string | undefined => this.placeNames.known(id);
 }

@@ -20,6 +20,7 @@ import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { HoverCardModel, hoverCardHtml, shareOf } from '../../hover-card/hover-card';
 import { PARENT_NAME } from '../../hover-card/parent-name';
 import type { LinearFit } from '../../analytics/stats';
+import { withoutParent } from '../../geography/place-names';
 import { chartChrome, chartMotion, echartsThemeName } from '../chart-theme';
 import { LabelSpot, PlacedDot, placeLabels } from '../label-placement';
 import {
@@ -254,9 +255,10 @@ export class ScatterChartComponent implements ImageTarget {
       low: f(e.low),
       high: f(e.high),
     });
+    const parent = this.parentName(d.id) ?? null;
     return {
-      title: d.name,
-      subtitle: this.parentName(d.id) ?? null,
+      title: withoutParent(d.name, parent),
+      subtitle: parent,
       lines: [
         `${x.label}: ${fx(d.value[0])}`,
         `${y.label}: ${fy(d.value[1])}`,
@@ -409,6 +411,8 @@ export class ScatterChartComponent implements ImageTarget {
       yAxis: {
         ...chrome.valueAxisBase,
         ...(logY ? LOG_AXIS : {}),
+        // At the left edge also when X has negative values: on X's zero, the name would start inside the plot.
+        axisLine: { ...chrome.valueAxisBase.axisLine, onZero: false },
         scale: true,
         name: y.label,
         nameLocation: 'end',

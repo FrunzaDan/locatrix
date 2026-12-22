@@ -40,7 +40,8 @@ tbody th {
     margin-left: auto;
   }
 }
-td.num {
+// The number stays whole; a flag beside it wraps under it.
+td.num .lx-num {
   white-space: nowrap;
 }
 // A hyphenated county name ("Caraș-Severin") stays whole instead of breaking after the hyphen.

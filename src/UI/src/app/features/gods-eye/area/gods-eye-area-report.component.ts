@@ -38,6 +38,7 @@ import {
   totalOf,
 } from './area-report';
 import { GodsEyeArea } from './gods-eye-area.service';
+import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** Places of a list shown before "Show more", and how many more each press adds. */
 const FIRST = 10;
@@ -62,6 +63,7 @@ export class GodsEyeAreaReportComponent {
   protected readonly area = inject(GodsEyeArea);
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
+  private readonly placeNames = inject(PlaceNames);
   private readonly boundaries = inject(GodsEyeBoundaries);
   private readonly values = inject(GodsEyeValues);
   private readonly choice = inject(GodsEyeLayerChoice);
@@ -234,7 +236,7 @@ export class GodsEyeAreaReportComponent {
   }
 
   protected placeName(id: string): string {
-    return this.geography.entity(id)?.name ?? id;
+    return this.placeNames.name(id);
   }
 
   protected valueText(value: number | null): string {

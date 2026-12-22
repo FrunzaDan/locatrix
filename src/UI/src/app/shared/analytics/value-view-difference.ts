@@ -1,6 +1,11 @@
 import { splitCoverageGaps } from './coverage-gaps';
 import { changeFlags, valueFlag } from './flags';
-import { formatDelta, formatPeriod, formatValue } from '../../core/i18n/format';
+import {
+  formatDelta,
+  formatPeriod,
+  formatValue,
+  unitLabel as catalogUnitLabel,
+} from '../../core/i18n/format';
 import { ObservationIndex } from './observation-index';
 import type {
   CsvInputColumn,
@@ -217,6 +222,26 @@ export function formatDifference(value: number, unit: string, decimals: number):
   }
   const text = formatValue(Math.abs(value), unit, decimals);
   return `${value > 0 ? '+' : '−'}${text}`;
+}
+
+/** The size of a difference, without its sign: "2.0 pp", "3 pp of area", "1,200 EUR"; `unit` is the indicator's own. */
+export function differenceSize(value: number, unit: string, decimals: number): string {
+  const size = Math.abs(value);
+  // "%" becomes the translated abbreviation of `formatDelta`; what follows ("of area") is the catalog's own text.
+  return isPercentUnit(unit)
+    ? `${formatDelta(size, 'pp', decimals)}${unit.startsWith('% ') ? unit.slice(1) : ''}`.replace(
+        /^\+/,
+        '',
+      )
+    : formatValue(size, unit, decimals);
+}
+
+/** The unit of a difference in words, for a line above a table: "percentage points (pp)", or the indicator's own unit. */
+export function differenceUnitText(unit: string): string {
+  const own = differenceUnit(unit);
+  return isPercentUnit(unit)
+    ? `${unitLabel(POINTS_UNIT)}${own.slice(POINTS_UNIT.length)}`
+    : catalogUnitLabel(unit);
 }
 
 function unitLabel(unit: string): string {
