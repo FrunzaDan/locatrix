@@ -206,6 +206,9 @@ export class AboutComponent {
     if (flag.coverageGap) {
       return $localize`:Kind of flag - a value recorded where the source's coverage is incomplete (ADR-0027)@@about.page.kindCoverageGap:Coverage gap`;
     }
+    if (flag.smallGroup) {
+      return $localize`:Kind of flag - a share or rate of too few people or firms to be ranked (ADR-0103)@@smallGroups.about.kind:Small group`;
+    }
     if (flag.seriesBreak) {
       return $localize`:Kind of flag - values before and after it are not fully comparable@@about.page.kindSeriesBreak:Break in series`;
     }

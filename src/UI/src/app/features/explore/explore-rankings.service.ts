@@ -1,6 +1,10 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { GeographyStore } from '../../core/stores/geography-store.service';
-import { splitCoverageGaps } from '../../shared/analytics/coverage-gaps';
+import {
+  rankedValues,
+  splitCoverageGaps,
+  withViewedSmallGroups,
+} from '../../shared/analytics/coverage-gaps';
 import { rankMap, rankValues } from '../../shared/analytics/insights';
 import { indicatorReference } from '../../shared/colour/color-scale';
 import { isRanked, rankDirection } from '../../shared/indicators/indicator-traits';
@@ -9,8 +13,10 @@ import {
   GeoValueDetails,
   GeoValueRow,
 } from '../../shared/ui/geo-value-table/geo-value-table.component';
+import { breaksWithin } from './explore-breaks';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
+import { nextSince, RankMoves, RankSince, RankSnapshot, ranksOf } from './top-bottom/top-bottom';
 
 /** The rows of the two tables under the map: the places at the map level, and the fine places of the selected one. */
 @Injectable()
@@ -25,10 +31,13 @@ export class ExploreRankings {
     if (!viewed || !option || !this.selection.selectedPeriod()) {
       return [];
     }
-    // Coverage gaps ("none mapped", ADR-0027) get no rank; sensitive and categorical values none at all (ADR-0048).
+    // Coverage gaps (ADR-0027) and small groups (ADR-0103) get no rank; sensitive and categorical values none at all (ADR-0048).
     const rankById = isRanked(option.indicator)
       ? rankMap(
-          rankValues(this.values.measured().measured, rankDirection(this.values.scaleIndicator())),
+          rankValues(
+            rankedValues(this.values.measured()),
+            rankDirection(this.values.scaleIndicator()),
+          ),
         )
       : new Map<string, number>();
     const fine = this.selection.isFine();
@@ -40,6 +49,35 @@ export class ExploreRankings {
       rank: rankById.get(c.id) ?? null,
       flag: viewed.flag(c.id),
     }));
+  });
+
+  // ── Top and bottom: how many ranks a place moved since the period shown before (idea 7) ──
+  /** What is ranked (indicator, level, value view) and when: moves are only counted while the first stays. */
+  private readonly snapshot = computed<RankSnapshot>(() => ({
+    key: [
+      this.selection.indicatorKey(),
+      this.selection.mapLevel(),
+      this.values.viewed()?.label ?? '',
+    ].join('|'),
+    period: this.selection.selectedPeriod() ?? null,
+    ranks: ranksOf(this.rankingRows()),
+  }));
+  private readonly since = linkedSignal<RankSnapshot, RankSince | null>({
+    source: this.snapshot,
+    computation: (now, before) => nextSince(now, before?.source, before?.value ?? null),
+  });
+  private readonly sinceBreaks = breaksWithin(
+    computed(() => {
+      const from = this.since()?.period;
+      const to = this.selection.selectedPeriod();
+      return from && to ? { from, to } : null;
+    }),
+  );
+  /** The ranks to count moves from, with the breaks in the series since; null while those are not known. */
+  readonly rankMoves = computed<RankMoves | null>(() => {
+    const since = this.since();
+    const breaks = this.sinceBreaks();
+    return since && breaks ? { ...since, breaks } : null;
   });
 
   /** What the tables' "Details" buttons open (ADR-0084): only published values, never a value view's. */
@@ -72,16 +110,20 @@ export class ExploreRankings {
       return [];
     }
     const { uats, viewed } = drill;
-    // Coverage gaps ("none mapped", ADR-0027) get no rank.
-    const measured = splitCoverageGaps(
-      viewed.values(),
-      valueOf(this.selection.index),
-      option.dataset,
-      option.indicator.id,
-      this.selection.selectedPeriod(),
-    ).measured;
+    // Coverage gaps (ADR-0027) and small groups (ADR-0103) get no rank, as in the main table: in a change also a place
+    // that was a small group only at its start.
+    const split = withViewedSmallGroups(
+      splitCoverageGaps(
+        viewed.values(),
+        valueOf(this.selection.index),
+        option.dataset,
+        option.indicator.id,
+        this.selection.selectedPeriod(),
+      ),
+      viewed,
+    );
     const rankById = isRanked(option.indicator)
-      ? rankMap(rankValues(measured, rankDirection(this.values.scaleIndicator())))
+      ? rankMap(rankValues(rankedValues(split), rankDirection(this.values.scaleIndicator())))
       : new Map<string, number>();
     return uats.map((u) => ({
       id: u.id,
@@ -138,7 +180,7 @@ export class ExploreRankings {
   readonly uatNotice = computed(() => {
     const view = this.uatView();
     return view && this.values.valueView().kind !== 'published'
-      ? (view.unavailable ?? view.notice ?? null)
+      ? (view.unavailable ?? view.broken?.text ?? view.notice ?? null)
       : null;
   });
 

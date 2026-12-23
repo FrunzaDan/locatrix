@@ -22,7 +22,8 @@ import { SOURCE_LANGUAGE, appLanguage } from '../i18n/locale';
  * allows foreign members).
  */
 export interface CreditPart {
-  readonly kind: 'dataset' | 'overlay' | 'boundaries';
+  /** `geography`: the places' centres distances are measured from (ADR-0105). */
+  readonly kind: 'dataset' | 'overlay' | 'boundaries' | 'geography';
   readonly id: string;
   readonly title: string;
   /** The artifact's own licence (ADR-0018); absent when each source's licence applies. */
@@ -181,6 +182,8 @@ export function creditLines(c: Credits): string[] {
         return $localize`:CSV note on a dataset in the file@@core.credits.datasetLine:Dataset “${p.title}:title:” (${p.id}:id:); ${licence}:licence:; sources: ${sources}:sources:.`;
       case 'overlay':
         return $localize`:CSV note on a map layer (overlay) in the file@@core.credits.overlayLine:Map layer “${p.title}:title:” (${p.id}:id:); ${licence}:licence:; sources: ${sources}:sources:.`;
+      case 'geography':
+        return $localize`:CSV note on the points distances between places are measured from@@findNear.credit.line:Points distances are measured from: “${p.title}:title:” (${p.id}:id:); ${licence}:licence:; sources: ${sources}:sources:.`;
       default:
         return $localize`:CSV note on boundary polygons in the file@@core.credits.boundariesLine:Boundaries “${p.title}:title:” (${p.id}:id:); ${licence}:licence:; sources: ${sources}:sources:.`;
     }

@@ -38,8 +38,11 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
   tables, tooltips, dossier, CSVs and cards. Never a hard-coded code.
 - Series (`shared/analytics/series-segments.ts`, ADR-0080): a `seriesBreak` splits the line and is said in words; a
   missing expected period keeps its room ("No value for 2020"); other flagged values are hollow points.
+  A break counts for every place shown, also one without a value in the break's period (ADR-0106).
 - Coverage gaps (ADR-0027, `shared/analytics/coverage-gaps.ts`): value and flag kept, left out of classes, ranks,
   verdicts and correlations; the map hatches them.
+- Small groups (ADR-0103, `smallGroup` flag): coloured and correlated, but no rank, verdict or stand-out: `rankedValues()`,
+  `unrankedCodes()`, `unrankedIds(scale)`, `isJudged(flag)`. New code that ranks or judges uses these.
 
 ## Accessibility
 
@@ -48,4 +51,5 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
   `lx-geo-value-table`, God's Eye "Show as table" (`?table=1`).
 - Links to a new tab: `<a lxNewTab>` (or `newTabLink()` in HTML strings). Never meaning in a `title` alone.
 - Table paginators are named after the caption (`TablePaginatorIntl`); the table's own live region says changes.
+- Theme buttons are 32 px high with no Material touch area: give them 44 px under `pointer: coarse`.
 - axe in e2e on every page, light and dark ([e2e-tests](e2e-tests.md)).

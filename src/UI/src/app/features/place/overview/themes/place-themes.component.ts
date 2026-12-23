@@ -36,6 +36,8 @@ interface StepView {
   } | null;
   /** Whether the knowledge file connects the figure to others. */
   readonly connected: boolean;
+  /** Why no figure is shown when the app withholds some at this level (ADR-0102); null: no source publishes one. */
+  readonly withheld: string | null;
 }
 
 /**
@@ -111,6 +113,7 @@ export class PlaceThemesComponent {
         since: view ? sinceText(view) : null,
         question: question ? questionView(question) : null,
         connected: !!view && this.isConnected(view),
+        withheld: !view && step.none && this.isPublishedHere(step) ? step.none : null,
       };
     });
   });
@@ -131,6 +134,13 @@ export class PlaceThemesComponent {
   private isConnected({ row, from }: RowView): boolean {
     const ref = { datasetId: row.dataset.id, indicatorId: row.indicator.id };
     return this.knowledge.isConnected(ref, from?.level ?? this.place().level);
+  }
+
+  /** A leading figure of the step is published for places of this level, so its absence here is a withheld value. */
+  private isPublishedHere({ concept }: ThemeStep): boolean {
+    const { level } = this.place();
+    const ids = new Set(concept.lead.map((key) => key.split('/')[0]));
+    return this.catalog.datasets().some((d) => ids.has(d.id) && d.geoLevels.includes(level));
   }
 
   protected pick(theme: Theme): void {

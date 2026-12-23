@@ -142,12 +142,12 @@ public class OsmCountTests
     {
         var geography = TestGeography.Create();
         var facilities = OsmHealthDistanceBuilder.Facilities.Count;
-        OsmHealthDistanceBuilder.Sums S(params (double Residents, double Hospital, double Pharmacy)[] cells)
+        OsmHealthDistanceBuilder.Sums S(params (double Residents, double Hospital, double Least)[] cells)
         {
             var s = new OsmHealthDistanceBuilder.Sums(facilities);
             foreach (var c in cells)
             {
-                s.Add(c.Residents, [c.Hospital, c.Pharmacy]);
+                s.Add(c.Residents, [c.Hospital], [c.Least]);
             }
 
             return s;
@@ -155,8 +155,8 @@ public class OsmCountTests
 
         var sums = new Dictionary<string, OsmHealthDistanceBuilder.Sums>(StringComparer.Ordinal)
         {
-            ["RO_1017"] = S((100, 2, 0.5), (300, 12, 6)),
-            ["RO_1213"] = S((200, 25, 1)),
+            ["RO_1017"] = S((100, 2, 2), (300, 12, 12)),
+            ["RO_1213"] = S((200, 25, 25)),
             ["RO_179132"] = S(),
         };
         var issues = new IssueLog();
@@ -166,7 +166,6 @@ public class OsmCountTests
         Assert.Equal((100 * 2 + 300 * 12) / 400.0, values[("hospital_distance_km", "RO_1017")], 3);
         Assert.Equal(75, values[("hospital_beyond_10km_share", "RO_1017")]);
         Assert.Equal(0, values[("hospital_beyond_20km_share", "RO_1017")]);
-        Assert.Equal(75, values[("pharmacy_beyond_5km_share", "RO_1017")]);
         // Alba: the residents of both UATs together, not the mean of the two UAT means.
         Assert.Equal((200 + 3600 + 5000) / 600.0, values[("hospital_distance_km", "RO121")], 3);
         Assert.Equal((300 + 200) * 100 / 600.0, values[("hospital_beyond_10km_share", "RO121")], 3);
@@ -174,10 +173,31 @@ public class OsmCountTests
         Assert.False(values.ContainsKey(("hospital_distance_km", "RO_179132")));
         Assert.False(values.ContainsKey(("hospital_distance_km", "RO")));
         Assert.Contains(issues.Issues, i => i.Message.Contains("RO_179132", StringComparison.Ordinal));
-        Assert.Equal(8, OsmHealthDistanceBuilder.Indicators.Count);
+        Assert.Equal(4, OsmHealthDistanceBuilder.Indicators.Count);
         // Lower is better: the owner's decision of 2026-12-04 (ADR-0036, ADR-0015 amendment).
         Assert.All(OsmHealthDistanceBuilder.Indicators, i => Assert.Equal(IndicatorDirection.LowerIsBetter, i.Direction));
-        Assert.Contains(OsmHealthDistanceBuilder.Indicators, i => i.Id == "pharmacy_beyond_20km_share" && i.Unit == "% of residents");
+        Assert.Contains(OsmHealthDistanceBuilder.Indicators, i => i.Id == "hospital_beyond_20km_share" && i.Unit == "% of residents");
         Assert.Equal(GeoLevels.Nuts3, OsmCountBuilder.DerivedLevels[0]);
+
+        // One place's mean could be 2.5 km too long because of a hospital the map lacks: no value there, and reported.
+        sums["RO_1213"] = S((150, 25, 25), (50, 25, 15));
+        var checkedIssues = new IssueLog();
+        var kept = OsmHealthDistanceBuilder.Observations(sums, geography, "2026", checkedIssues).Select(o => o.GeoId).ToHashSet();
+        Assert.DoesNotContain("RO_1213", kept);
+        Assert.Contains("RO_1017", kept);
+        Assert.Contains("RO121", kept); // 0.8 km over the county's 600 residents
+        Assert.Contains("RO_1213", Assert.Single(checkedIssues.Issues, i => i.Code == "osm.distance_withheld").Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_least_distance_is_to_the_nearest_edge_of_a_place_with_an_unmapped_hospital()
+    {
+        // A place 3 to 5 km east of the cell's centre (its hospital may be anywhere inside it).
+        var cell = new GridCell(5_000_000, 2_500_000, 10);
+        var place = Factory.ToGeometry(new Envelope(5_003_500, 5_005_500, 2_500_000, 2_501_000));
+
+        Assert.Equal(3, OsmHealthDistanceBuilder.LeastKm([place], cell, 8), 9);
+        Assert.Equal(2.9, OsmHealthDistanceBuilder.LeastKm([place], cell, 2.9), 9);
+        Assert.Equal(50, OsmHealthDistanceBuilder.LeastKm([], cell, 50), 9);
     }
 }

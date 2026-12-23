@@ -11,8 +11,9 @@ layers (ADR-0036); `OsmCountBuilder` builds counts (kind `osm-count`).
 ## Builds
 
 - `osm-count` specs (`ro-osm-*`), with `-per-10k` ratios in `Products/Ratios`; `ro-osm-*-points` overlays.
-- `ro-osm-health-distance`: straight-line km from inhabited grid cells to the nearest hospital or pharmacy. Never
-  call it travel time.
+- `ro-osm-health-distance`: straight-line km from inhabited grid cells to the nearest hospital. Never
+  call it travel time. Checked against the official count (`IFacilityRegister`, ADR-0102): a place whose mean could be
+  over 1 km too long gets no value (`osm.distance_withheld`). Pharmacies are not measured: too many are unmapped.
 
 ## The stored extract
 

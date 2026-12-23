@@ -192,7 +192,7 @@ public sealed class ClimateGridTests
     [Fact]
     public void The_first_year_of_the_new_grid_carries_the_series_break_flag()
     {
-        Locatrix.Domain.Observations.Observation[] observations = [new("tmax_mean", "RO", "2022", 9.0), new("tmax_mean", "RO", "2023", 10.0), new("tmax_mean", "RO", "2024", 10.5)];
+        Locatrix.Domain.Observations.Observation[] observations = [new("tmin_mean", "RO", "2022", 5.0), new("tmin_mean", "RO", "2023", 6.0), new("tmin_mean", "RO", "2024", 6.5)];
 
         var flagged = ClimateUatBuilder.FlagSeriesBreak(observations, ClimateUatBuilder.GridBreak);
 
@@ -200,6 +200,19 @@ public sealed class ClimateGridTests
         Assert.Null(flagged[0].Flag);
         Assert.Equal(ClimateUatBuilder.GridBreak.Code, flagged[1].Flag);
         Assert.Null(flagged[2].Flag);
+    }
+
+    [Theory]
+    [InlineData("tmax_mean", false)]
+    [InlineData("hot_days", false)]
+    [InlineData("tmin_mean", true)]
+    [InlineData("frost_days", true)]
+    [InlineData("precipitation_total", true)]
+    public void Only_figures_the_new_grid_makes_incomparable_carry_the_flag(string indicator, bool flagged)
+    {
+        var value = Assert.Single(ClimateUatBuilder.FlagSeriesBreak([new(indicator, "RO", "2023", 1.0)], ClimateUatBuilder.GridBreak));
+
+        Assert.Equal(flagged ? ClimateUatBuilder.GridBreak.Code : null, value.Flag);
     }
 
     private static Polygon Box(GeometryFactory factory, double x0, double y0, double x1, double y1) =>

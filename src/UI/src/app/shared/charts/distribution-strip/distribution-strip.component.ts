@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { IndicatorDirection } from '../../../interfaces/catalog';
-import { ColorScale } from '../../colour/color-scale';
+import { ColorScale, unrankedIds } from '../../colour/color-scale';
 import {
   BEYOND_ZONE,
   BREAK_GAP,
@@ -53,7 +53,7 @@ export class DistributionStripComponent {
   protected readonly ink = computed(() => chartInk(this.theme()));
   protected readonly width = WIDTH;
 
-  private readonly gaps = computed(() => this.scale().gap?.ids);
+  private readonly gaps = computed(() => unrankedIds(this.scale()));
   private readonly sorted = computed(() => sortedValues(this.values(), this.gaps()));
   protected readonly reference = computed(() => this.scale().reference);
   protected readonly layout = computed(() => stripLayout(this.sorted(), this.reference()?.value));

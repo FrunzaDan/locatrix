@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeHere" area (ADR-0026, ai_docs/i18n.md): ids start with "placeHere.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeHere.card.heading">
+      <notes>
+        <note category="description">Heading of the list of doctors, pharmacies, pupils, networks and trains counted in a place</note>
+      </notes>
+      <segment>
+        <source> What is here </source>
+        <target> Ce găsiți aici </target>
+      </segment>
+    </unit>
+    <unit id="placeHere.card.notListedMeans">
+      <notes>
+        <note category="description">Under the list of what is in a place, shown when a row says &apos;not listed&apos;</note>
+      </notes>
+      <segment>
+        <source> “Not listed” means that the source gives no figure for this place. It does not say that there is none. </source>
+        <target> „Nu apare” înseamnă că sursa nu dă nicio cifră pentru această localitate. Nu înseamnă că aici nu există. </target>
+      </segment>
+    </unit>
+    <unit id="placeHere.value.notListed">
+      <notes>
+        <note category="description">In the list of what is in a place, in the place of a number, when the source has no figure for the place</note>
+      </notes>
+      <segment>
+        <source>not listed</source>
+        <target>nu apare</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.more.lastAboveZero">
+      <notes>
+        <note category="description">Under a 0 in the list of what is in a place, the last published figure above 0 with its year</note>
+      </notes>
+      <segment>
+        <source>Last figure above 0: <ph id="0" equiv="value" disp="value"/> (<ph id="1" equiv="period" disp="period"/>).</source>
+        <target>Ultima cifră peste 0: <ph id="0" equiv="value"/> (<ph id="1" equiv="period"/>).</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.more.lastListed">
+      <notes>
+        <note category="description">Under a missing value in the list of what is in a place, the last figure the source gave, years ago</note>
+      </notes>
+      <segment>
+        <source>Last figure given: <ph id="0" equiv="value" disp="value"/> (<ph id="1" equiv="period" disp="period"/>).</source>
+        <target>Ultima cifră publicată: <ph id="0" equiv="value"/> (<ph id="1" equiv="period"/>).</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.item.map">
+      <notes>
+        <note category="description">Link from something counted in a place (its schools) to the map that shows where they are</note>
+      </notes>
+      <segment>
+        <source>Show on the map</source>
+        <target>Arată pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeHere.item.mapLabel">
+      <notes>
+        <note category="description">Accessible name of the link from something counted in a place to the map that shows where they are</note>
+      </notes>
+      <segment>
+        <source>Show on the map: <ph id="0" equiv="what" disp="item.label"/></source>
+        <target>Arată pe hartă: <ph id="0" equiv="what" disp="item.label"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

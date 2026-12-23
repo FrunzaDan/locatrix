@@ -68,3 +68,8 @@
     grid-column: 1 / -1;
   }
 }
+@media (pointer: coarse) {
+  .remove {
+    --mat-icon-button-state-layer-size: 44px;
+  }
+}

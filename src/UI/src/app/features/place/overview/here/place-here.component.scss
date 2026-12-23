@@ -1,0 +1,95 @@
+:host {
+  display: block;
+  &:empty {
+    display: none;
+  }
+}
+h2 {
+  margin: 0 0 8px;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 0 24px;
+}
+li {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0 8px;
+  border-top: 1px solid var(--lx-border);
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-top: 4px;
+  border-radius: var(--lx-radius-md);
+  color: var(--lx-accent);
+  background: var(--lx-accent-soft);
+}
+// Neither good nor bad, only quieter: nothing is counted here.
+.is-zero .icon,
+.is-none .icon {
+  color: var(--lx-text-secondary);
+  background: var(--lx-surface-muted);
+}
+.body {
+  flex: 1;
+  min-width: 0;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lx-text);
+    font-weight: 600;
+    text-decoration: none;
+    &:hover,
+    &:focus-visible {
+      color: var(--lx-accent);
+      text-decoration: underline;
+    }
+  }
+}
+.value {
+  margin-left: auto;
+  font-size: var(--lx-fs-lg);
+  font-weight: 700;
+  text-align: right;
+}
+.map {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--lx-fs-sm);
+}
+.is-none .value {
+  font-size: var(--lx-fs-base);
+  font-weight: 500;
+  color: var(--lx-text-secondary);
+}
+.words,
+.foot {
+  margin: 0;
+  font-size: var(--lx-fs-sm);
+}
+.meta {
+  white-space: nowrap;
+}
+.meta,
+.foot {
+  color: var(--lx-text-secondary);
+}
+.foot {
+  margin: 8px 0;
+}

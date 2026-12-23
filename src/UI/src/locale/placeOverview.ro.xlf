@@ -411,8 +411,8 @@
         <note category="description">What the small charts of a place&apos;s values over time show</note>
       </notes>
       <segment>
-        <source> Key values with the longest series: the first and the latest published value, and the line between them. The arrow says only which way the value went. </source>
-        <target> Valorile-cheie cu cele mai lungi serii: prima și cea mai recentă valoare publicată, cu linia dintre ele. Săgeata arată doar dacă valoarea a crescut sau a scăzut. </target>
+        <source> Key values with the longest series: the first and the latest published value, and the line between them. Where the method changed, they start with the first value of the new method. The arrow says only which way the value went. </source>
+        <target> Valorile-cheie cu cele mai lungi serii: prima și cea mai recentă valoare publicată, cu linia dintre ele. Dacă metoda s-a schimbat, prima valoare este cea de după schimbare. Săgeata arată doar dacă valoarea a crescut sau a scăzut. </target>
       </segment>
     </unit>
   </file>

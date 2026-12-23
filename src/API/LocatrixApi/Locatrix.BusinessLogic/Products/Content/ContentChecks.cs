@@ -84,6 +84,37 @@ public static partial class ContentChecks
             .Concat(That(linked, $"sourceUrl '{keyEvent.SourceUrl}' is not an https address"));
     }
 
+    /// <summary>
+    /// Problems of a written view (ADR-0104): kebab-case ids, each figure's once; every text in every language; at least one
+    /// published indicator or map layer per figure; a start before its end.
+    /// </summary>
+    public static IEnumerable<string> Problems(ContentView view, ContentCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        var twice = view.Figures.GroupBy(f => f.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => $"figure '{g.Key}' is listed twice");
+        return That(view.Figures.Count > 0 || view.Texts is { Count: > 0 }, "it has no figures and no texts")
+            .Concat(twice)
+            .Concat(TextsProblems("text", view.Texts, catalog))
+            .Concat(view.Figures.SelectMany(f => FigureProblems(f, catalog)));
+    }
+
+    private static IEnumerable<string> FigureProblems(ContentFigure figure, ContentCatalog catalog)
+    {
+        var role = $"figure '{figure.Id}'";
+        return That(IsId(figure.Id), $"{role}: its id must be lower-case words joined by '-'")
+            .Concat(That(figure.Refs.Count > 0 || figure.Layers is { Count: > 0 }, $"{role} names no indicator and no map layer"))
+            .Concat(That(figure.Icon is null || IconRegex().IsMatch(figure.Icon), $"{role}: icon '{figure.Icon}' is not an icon name"))
+            .Concat(That(figure.From is null || figure.To is null || figure.From <= figure.To, $"{role}: from {figure.From} is after to {figure.To}"))
+            .Concat((figure.Layers ?? []).Where(l => !IsId(l)).Select(l => $"{role}: layer '{l}' is not a layer's id"))
+            .Concat(figure.Label is null ? [] : TextProblems($"{role} label", figure.Label, catalog))
+            .Concat(TextsProblems($"{role} text", figure.Texts, catalog))
+            .Concat(figure.Refs.SelectMany(r => IndicatorProblems(role, r, null, null, catalog)));
+    }
+
+    private static IEnumerable<string> TextsProblems(
+        string role, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? texts, ContentCatalog catalog) =>
+        (texts ?? new Dictionary<string, IReadOnlyDictionary<string, string>>()).SelectMany(t => TextProblems($"{role} '{t.Key}'", t.Value, catalog));
+
     public static IEnumerable<string> Problems(ContentRanking ranking, ContentCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(ranking);

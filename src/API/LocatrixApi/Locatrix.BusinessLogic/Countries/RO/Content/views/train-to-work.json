@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "stations",
+      "refs": [{ "datasetId": "ro-rail-service", "indicatorId": "rail_stations" }],
+      "number": 1,
+      "texts": {
+        "note": {
+          "en": "The timetables are those that the railway operators publish on data.gov.ro. An operator that has not published this year’s timetable there is missing. Station names are written as in the timetable: “h.” and “Hm.” are small stops.",
+          "ro": "Mersul trenurilor este cel publicat pe data.gov.ro pentru fiecare operator feroviar. Un operator fără mers al trenurilor publicat acolo pentru anul acesta lipsește. Numele stațiilor sunt scrise ca în mersul trenurilor: „h.” și „Hm.” sunt halte."
+        }
+      }
+    },
+    {
+      "id": "jobs",
+      "refs": [{ "datasetId": "ro-jobs-per-employed-resident", "indicatorId": "jobs_per_employed_resident" }],
+      "number": 1,
+      "texts": {
+        "note": {
+          "en": "Above 1, more employees work in a locality than employed people live there. INS may count a firm’s employees where the firm is registered, not where they work.",
+          "ro": "Peste 1 înseamnă că în localitate lucrează mai mulți salariați decât persoane ocupate care locuiesc acolo. INS poate număra salariații unei firme acolo unde este înregistrată firma, nu acolo unde lucrează."
+        }
+      }
+    },
+    {
+      "id": "jobs-more",
+      "refs": [{ "datasetId": "ro-jobs-per-employed-resident", "indicatorId": "jobs_per_employed_resident" }],
+      "number": 0.25
+    },
+    {
+      "id": "there",
+      "refs": [{ "datasetId": "ro-rail-service", "indicatorId": "rail_train_calls_weekday" }],
+      "from": 6,
+      "to": 9,
+      "number": 90
+    },
+    {
+      "id": "back",
+      "refs": [{ "datasetId": "ro-rail-service", "indicatorId": "rail_train_calls_weekday" }],
+      "from": 14,
+      "to": 20,
+      "number": 90
+    }
+  ]
+}

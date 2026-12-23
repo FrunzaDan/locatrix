@@ -1,0 +1,352 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "who-pays": {
+      "en": "This is only what the local budget pays. The state budget pays teachers' salaries, and the health insurance fund pays most public health care.",
+      "ro": "Aici vedeți doar ce plătește bugetul local. Salariile profesorilor le plătește bugetul de stat, iar cea mai mare parte a îngrijirilor medicale publice o plătește fondul de asigurări de sănătate."
+    },
+    "about-nuts3": {
+      "en": "All the town halls in the county, added together. The county council has its own budget, which is not counted here.",
+      "ro": "Toate primăriile din județ, adunate. Consiliul județean are bugetul lui, care nu este inclus aici."
+    },
+    "about-country": {
+      "en": "All the town halls in the country, added together. The county councils and the state have their own budgets, which are not counted here. In București, money passed between the city and its sectors is counted twice.",
+      "ro": "Toate primăriile din țară, adunate. Consiliile județene și statul au bugetele lor, care nu sunt incluse aici. La București, banii trecuți între municipiu și sectoare sunt numărați de două ori."
+    },
+    "budgets-RO_179132": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "budgets-RO321": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "compare-lau": {
+      "en": "Compare with places of similar size",
+      "ro": "Comparați cu localități de mărime apropiată"
+    },
+    "compare-nuts3": {
+      "en": "Compare with the other counties",
+      "ro": "Comparați cu celelalte județe"
+    },
+    "compared-nuts3": {
+      "en": "In București, money passed between the city and its sectors is counted twice.",
+      "ro": "La București, banii trecuți între municipiu și sectoare sunt numărați de două ori."
+    },
+    "others-lau": {
+      "en": "Similar places",
+      "ro": "Localități asemănătoare"
+    },
+    "others-nuts3": {
+      "en": "Other counties",
+      "ro": "Celelalte județe"
+    }
+  },
+  "figures": [
+    {
+      "id": "total",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "expenditure"
+        }
+      ],
+      "from": 2023
+    },
+    {
+      "id": "population",
+      "group": "population",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ]
+    },
+    {
+      "id": "roads",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "transport"
+        }
+      ],
+      "label": {
+        "en": "Roads and transport",
+        "ro": "Drumuri și transport"
+      },
+      "texts": {
+        "about": {
+          "en": "streets, bridges, public transport",
+          "ro": "străzi, poduri, transport în comun"
+        }
+      }
+    },
+    {
+      "id": "administration",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "general_public_services"
+        }
+      ],
+      "label": {
+        "en": "Administration",
+        "ro": "Administrație"
+      },
+      "texts": {
+        "about": {
+          "en": "the town hall itself, civil records, interest on loans",
+          "ro": "primăria însăși, evidența persoanelor, dobânzi la împrumuturi"
+        }
+      }
+    },
+    {
+      "id": "social",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "social_insurance_assistance"
+        }
+      ],
+      "label": {
+        "en": "Social assistance",
+        "ro": "Asistență socială"
+      }
+    },
+    {
+      "id": "services",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "services_housing"
+        }
+      ],
+      "label": {
+        "en": "Housing and public services",
+        "ro": "Locuințe și servicii publice"
+      },
+      "texts": {
+        "about": {
+          "en": "water supply, street lighting, gas networks",
+          "ro": "alimentare cu apă, iluminat public, rețele de gaze"
+        }
+      }
+    },
+    {
+      "id": "education",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "education"
+        }
+      ],
+      "label": {
+        "en": "Education",
+        "ro": "Educație"
+      }
+    },
+    {
+      "id": "environment",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "environmental_protection"
+        }
+      ],
+      "label": {
+        "en": "Environment",
+        "ro": "Mediu"
+      },
+      "texts": {
+        "about": {
+          "en": "street cleaning and waste, among others",
+          "ro": "între altele, salubritate și deșeuri"
+        }
+      }
+    },
+    {
+      "id": "culture",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "culture_recreation_religion"
+        }
+      ],
+      "label": {
+        "en": "Culture, sport and religion",
+        "ro": "Cultură, sport și culte"
+      },
+      "texts": {
+        "about": {
+          "en": "also parks and green spaces",
+          "ro": "și parcuri, spații verzi"
+        }
+      }
+    },
+    {
+      "id": "health",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "health"
+        }
+      ],
+      "label": {
+        "en": "Health",
+        "ro": "Sănătate"
+      }
+    },
+    {
+      "id": "order",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "defence_public_order"
+        }
+      ],
+      "label": {
+        "en": "Public order and safety",
+        "ro": "Ordine publică și siguranță"
+      }
+    },
+    {
+      "id": "energy",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "fuel_energy"
+        }
+      ],
+      "label": {
+        "en": "Fuel and energy",
+        "ro": "Combustibili și energie"
+      }
+    },
+    {
+      "id": "economy",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "general_economic_affairs"
+        },
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "other_economic_affairs"
+        }
+      ],
+      "label": {
+        "en": "Support for the economy",
+        "ro": "Acțiuni economice"
+      }
+    },
+    {
+      "id": "agriculture",
+      "group": "part",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat-expenditure-chapter",
+          "indicatorId": "agriculture"
+        }
+      ],
+      "label": {
+        "en": "Agriculture and forestry",
+        "ro": "Agricultură și silvicultură"
+      }
+    },
+    {
+      "id": "size-0",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 0,
+      "to": 1999
+    },
+    {
+      "id": "size-2000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 2000,
+      "to": 4999
+    },
+    {
+      "id": "size-5000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 5000,
+      "to": 9999
+    },
+    {
+      "id": "size-10000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 10000,
+      "to": 19999
+    },
+    {
+      "id": "size-20000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 20000,
+      "to": 49999
+    },
+    {
+      "id": "size-50000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 50000,
+      "to": 99999
+    },
+    {
+      "id": "size-100000",
+      "group": "size",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "from": 100000
+    }
+  ]
+}

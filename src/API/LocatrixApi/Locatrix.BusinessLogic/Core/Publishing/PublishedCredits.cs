@@ -53,6 +53,14 @@ public static class PublishedCredits
         Build("boundaries", level, $"{levelName} boundaries", null, [sourceId], [], registry, issues);
 
     /// <summary>
+    /// The credits of a file of the country's geography that is computed from sources (<c>centres.json</c>, ADR-0105): type
+    /// <c>geography</c>, the country code, and how it was computed.
+    /// </summary>
+    public static ArtifactCredits ForComputedGeography(
+        string countryCode, string title, IReadOnlyList<string> sourceIds, string computed, IReadOnlyList<SourceInfo> registry, IssueLog issues) =>
+        Build("geography", countryCode, title, null, sourceIds, [computed], registry, issues);
+
+    /// <summary>
     /// The credits of a country's geography reference (<c>entities.json</c>): type <c>geography</c>, the country code,
     /// and the register the places, ids and codes come from (<see cref="GeographyReference.SourceIds"/>).
     /// </summary>

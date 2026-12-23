@@ -47,7 +47,17 @@
           "dataset": "ro-osm-health-facilities",
           "indicator": "hospitals"
         }
-      }
+      },
+      "seriesBreaks": [
+        {
+          "year": 2022,
+          "code": "health_centres_moved",
+          "label": {
+            "en": "break in series: from 2022 INS counts health centres with hospital beds as hospitals, not as health centres",
+            "ro": "metoda s-a schimbat: din 2022 INS numără centrele de sănătate cu paturi de spital la spitale, nu la centre de sănătate"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN101B",
@@ -167,7 +177,17 @@
       },
       "aggregation": "sum",
       "decimals": 0,
-      "listing": {}
+      "listing": {},
+      "seriesBreaks": [
+        {
+          "year": 2022,
+          "code": "health_centres_moved",
+          "label": {
+            "en": "break in series: from 2022 INS counts health centres with hospital beds as hospitals, not as health centres",
+            "ro": "metoda s-a schimbat: din 2022 INS numără centrele de sănătate cu paturi de spital la spitale, nu la centre de sănătate"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN101B",
@@ -247,7 +267,17 @@
       },
       "aggregation": "sum",
       "decimals": 0,
-      "listing": {}
+      "listing": {},
+      "seriesBreaks": [
+        {
+          "year": 2007,
+          "code": "neurosis_sanatoriums_added",
+          "label": {
+            "en": "break in series: from 2007 INS also counts sanatoriums for neurosis and neuropsychiatry as spa sanatoriums",
+            "ro": "metoda s-a schimbat: din 2007 INS numără la sanatoriile balneare și sanatoriile de nevroze și de neuropsihiatrie"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN101B",
@@ -692,7 +722,17 @@
       },
       "aggregation": "sum",
       "decimals": 0,
-      "listing": {}
+      "listing": {},
+      "seriesBreaks": [
+        {
+          "year": 2006,
+          "code": "public_laboratories_added",
+          "label": {
+            "en": "break in series: from 2006 INS also counts public laboratories (only private ones before)",
+            "ro": "metoda s-a schimbat: din 2006 INS numără și laboratoarele publice (înainte, doar pe cele private)"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN101B",
@@ -712,7 +752,17 @@
       },
       "aggregation": "sum",
       "decimals": 0,
-      "listing": {}
+      "listing": {},
+      "seriesBreaks": [
+        {
+          "year": 2006,
+          "code": "public_laboratories_added",
+          "label": {
+            "en": "break in series: from 2006 INS also counts public laboratories (only private ones before)",
+            "ro": "metoda s-a schimbat: din 2006 INS numără și laboratoarele publice (înainte, doar pe cele private)"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN101B",

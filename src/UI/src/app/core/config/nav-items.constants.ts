@@ -47,6 +47,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'compare_arrows',
   },
   {
+    path: '/claims',
+    label: $localize`:Name of the page that sets what people say about a place beside the figures, in the navigation and the search@@placeClaims.nav.claims:Check a claim`,
+    icon: 'fact_check',
+  },
+  {
     path: '/analytics',
     shortcutKey: 'a',
     label: $localize`:Name of the compare and correlation page in the navigation@@core.nav.analytics:Analytics`,

@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
+figure {
+  margin: 0;
+  transition: opacity var(--lx-motion-fast) linear;
+}
+/* The figures of the period before, until the next ones are there. */
+.waiting {
+  opacity: 0.6;
+}
+figcaption {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--lx-text);
+}
+.bars {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  align-items: center;
+}
+.bar {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--lx-radius-xs);
+  background: var(--lx-track);
+}
+.piece {
+  flex: none;
+  transition: width var(--lx-motion-medium) var(--lx-ease-out);
+}
+/* A line between neighbours, inside the piece so the widths stay true; a sliver keeps its colour. */
+.piece.wide {
+  box-shadow: inset -1px 0 0 var(--lx-surface);
+}
+.hatched {
+  background-image: repeating-linear-gradient(-45deg, var(--lx-hatch) 0 1px, transparent 1px 5.5px);
+}
+p {
+  margin: 6px 0 0;
+}
+.summary {
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text);
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-top: 2px;
+
+  button {
+    min-height: 44px;
+    margin-inline-start: -12px;
+  }
+}
+table {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 5px 0 5px 12px;
+  border-top: 1px solid var(--lx-divider);
+  font-weight: 400;
+  text-align: end;
+  vertical-align: top;
+}
+th:first-child {
+  padding-inline-start: 0;
+  text-align: start;
+  color: var(--lx-text);
+  overflow-wrap: anywhere;
+}
+td {
+  white-space: nowrap;
+}
+thead th,
+tfoot :is(th, td) {
+  font-weight: 600;
+  color: var(--lx-text);
+}
+thead th {
+  border-top: 0;
+}
+.share {
+  display: inline-block;
+  min-width: 56px;
+  color: var(--lx-text);
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-inline-end: 8px;
+  border-radius: var(--lx-radius-xs);
+}
+.room {
+  height: 116px;
+  border-radius: var(--lx-radius-sm);
+}
+/* A phone or a side panel: each name over its bar, each share under its number. */
+@container (max-width: 480px) {
+  .bars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .bar {
+    margin-bottom: 4px;
+  }
+  .share {
+    display: block;
+  }
+}

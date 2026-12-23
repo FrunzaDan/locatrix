@@ -14,13 +14,14 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { combineLatest, map, Observable, of } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/router';
+import { combineLatest, filter, firstValueFrom, map, Observable, of } from 'rxjs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../core/data/download-credits';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { ContentStore } from '../../core/stores/content-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { valueOf } from '../../core/stores/resource-value';
 import { IndicatorOption, indicatorKey } from '../../interfaces/catalog';
@@ -35,7 +36,7 @@ import { findLink } from '../../shared/url/app-links';
 import { FindConditionComponent, OpChoice } from './condition/find-condition.component';
 import { FindCatalog, IndicatorLoad } from './find-catalog.service';
 import { findPlaces, FindResult, IndicatorValues, mostRestrictive } from './find-conditions';
-import { exampleSearches } from './find-examples';
+import { exampleSearches, questionOf, ReadySearch, readyQuestions } from './find-examples';
 import {
   conditionKey,
   FIND_OPS,
@@ -48,6 +49,10 @@ import {
 } from './find-query';
 import { conditionLine, joinedWithAnd, opLabel, OpWords, problemText } from './find-words';
 import { FindMapComponent } from './map/find-map.component';
+import { findNear, NearCondition, NearResult, writeNear } from './near/find-near';
+import { FindNearComponent } from './near/find-near.component';
+import { nearSearch } from './near/near-search';
+import { nearCount, nearProblemText, nothingNear, unknownText } from './near/near-words';
 import { FindResultsComponent } from './results/find-results.component';
 import { FindColumn, FindRow } from './results/find-table';
 import { rankDirection } from '../../shared/indicators/indicator-traits';
@@ -68,7 +73,8 @@ const NO_VALUES: IndicatorValues = {
  *
  * The address holds the search (`find-query.ts`): every change is written there and the page reads it back, so a shared
  * link reopens the same search; parts that cannot be used are left out with a notice. Only the latest year's file of
- * each indicator is loaded (`FindCatalog.load`). Parts: `condition/`, `results/`, `map/`; README in this folder.
+ * each indicator is loaded (`FindCatalog.load`). A search can also be made around a place (`near/`): within some km of
+ * it, in a straight line. Parts: `condition/`, `near/`, `results/`, `map/`; README in this folder.
  */
 @Component({
   selector: 'lx-find-page',
@@ -77,6 +83,7 @@ const NO_VALUES: IndicatorValues = {
     SaveViewComponent,
     FindConditionComponent,
     FindMapComponent,
+    FindNearComponent,
     FindResultsComponent,
     IconComponent,
     LinkNoticeComponent,
@@ -96,10 +103,13 @@ export class FindPageComponent {
   readonly level = input<string>();
   /** `?c=`: the conditions, joined with commas (`find-query.ts`). */
   readonly c = input<string>();
+  /** `?near=`: the place searched around and the kilometres (`near/find-near.ts`). */
+  readonly near = input<string>();
 
   protected readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly find = inject(FindCatalog);
+  private readonly content = inject(ContentStore);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly appName = inject(APP_CONFIG).appName;
@@ -148,11 +158,18 @@ export class FindPageComponent {
   );
   protected readonly conditions = computed(() => this.parsed()?.conditions ?? []);
 
+  /** The distance condition (`near/near-search.ts`): its state, the distances and the circle on the map. */
+  protected readonly around = nearSearch(this.shownLevel, this.near);
+  protected readonly centreLevel = this.find.centreLevel;
+
   /** The address's problems in words, until dismissed (back when the address changes). */
   protected readonly notices = linkedSignal(() => {
     const parsed = this.parsed();
     const level = this.catalog.levelPlural(this.shownLevel()).toLowerCase();
-    return (parsed?.problems ?? []).map((p) => problemText(p, level));
+    return [
+      ...(parsed?.problems ?? []).map((p) => problemText(p, level)),
+      ...this.around.problems().map((p) => nearProblemText(p, level)),
+    ];
   });
 
   private readonly places = computed(() => this.find.places(this.shownLevel()));
@@ -187,18 +204,33 @@ export class FindPageComponent {
         : NO_VALUES;
   }
 
-  /** The result, once every condition's values are in (a failed one meets no place). */
-  protected readonly result = computed<FindResult | null>(() => {
+  /** The result, once every condition's values and the distances are in (a failed one meets no place). */
+  protected readonly result = computed<FindResult | NearResult | null>(() => {
     const conditions = this.conditions();
+    const near = this.around.condition();
     const data = conditions.map((c) => this.dataOf(c));
-    if (conditions.length === 0 || data.some((d) => d === null)) {
+    if ((conditions.length === 0 && !near) || data.some((d) => d === null)) {
       return null;
     }
-    return findPlaces(this.places(), conditions, data as IndicatorValues[]);
+    const values = data as IndicatorValues[];
+    if (!near) {
+      return findPlaces(this.places(), conditions, values);
+    }
+    const distances = this.around.distances();
+    return distances && findNear(this.places(), near, distances, conditions, values);
   });
   protected readonly searching = computed(
-    () => this.conditions().length > 0 && !this.result() && !this.loads.error(),
+    () =>
+      (this.conditions().length > 0 || !!this.around.condition()) &&
+      !this.result() &&
+      !this.loads.error() &&
+      !this.around.failed(),
   );
+  /** The places the search tests: those within the distance, or every place of the level. */
+  private readonly tested = computed(() => {
+    const result = this.result();
+    return result && 'within' in result ? result.within : this.places().length;
+  });
 
   protected readonly countText = computed(() => {
     const result = this.result();
@@ -207,7 +239,11 @@ export class FindPageComponent {
       return '';
     }
     const n = formatNumber(result.matches.length);
-    const total = this.catalog.levelCount(level, this.places().length);
+    const total = this.catalog.levelCount(level, this.tested());
+    const near = this.around.words();
+    if (near) {
+      return nearCount(this.conditions().length > 0 ? result.matches.length : null, total, near);
+    }
     if (pluralCategory(result.matches.length) === 'one') {
       return $localize`:Count of the places meeting a search when one does; n is 1, total e.g. 3,181 municipalities@@placeFinder.results.countOne:${n}:n: of ${total}:total: meets every condition`;
     }
@@ -217,13 +253,17 @@ export class FindPageComponent {
   /** With no match: the condition leaving out the most places, how many meet it and how many would without it. */
   protected readonly noMatch = computed(() => {
     const result = this.result();
+    const near = this.around.words();
+    if (near && this.tested() === 0) {
+      return nothingNear(near);
+    }
     const worst = result && result.matches.length === 0 ? mostRestrictive(result) : null;
     if (!worst) {
       return null;
     }
     const line = this.lineOf(this.conditions()[worst.index]);
     const met = formatNumber(worst.met);
-    const total = formatNumber(this.places().length);
+    const total = formatNumber(this.tested());
     const first =
       pluralCategory(worst.met) === 'one'
         ? $localize`:Said when no place meets a search, naming the condition that leaves out the most places when one place meets it alone; met is 1, total how many places@@placeFinder.results.worstOne:“${line}:condition:” leaves out the most places: ${met}:met: of ${total}:total: meets it.`
@@ -269,6 +309,19 @@ export class FindPageComponent {
   private sourcesOf(c: FindCondition) {
     return this.catalog.sources(this.option(c)?.dataset.sourceIds ?? []);
   }
+  /** The ready-made questions of the country, at the finest level: a county has a doctor, a locality may not. */
+  private readonly questions = computed(() => {
+    const level = this.shownLevel();
+    return level && level === this.centreLevel()
+      ? readyQuestions(this.content.view('find-questions'), (c) => {
+          const o = this.option(c);
+          return !!o && this.find.isOffered(o, level) && this.find.opOffered(o, c.op, level);
+        })
+      : [];
+  });
+  /** The question the search is, with its note; undefined for a search of the reader's own. */
+  protected readonly question = computed(() => questionOf(this.questions(), this.conditions()));
+
   private formatOf(c: FindCondition): (value: number) => string {
     const indicator = this.option(c)?.indicator;
     return (v) => formatValue(v, indicator?.unit ?? '', indicator?.decimals ?? 0);
@@ -276,11 +329,16 @@ export class FindPageComponent {
   private lineOf(c: FindCondition): string {
     const option = this.option(c);
     const op = opLabel(c.op, { ...this.words(), direction: rankDirection(option?.indicator) });
-    const value = needsValue(c.op) && c.value !== undefined ? this.formatOf(c)(c.value) : null;
+    const value =
+      needsValue(c.op) && c.value !== undefined
+        ? c.value === 0
+          ? formatNumber(0)
+          : this.formatOf(c)(c.value)
+        : null;
     return conditionLine(option?.indicator.name ?? conditionKey(c), op, value);
   }
   protected readonly searchLine = computed(() =>
-    joinedWithAnd(this.conditions().map((c) => this.lineOf(c))),
+    joinedWithAnd([...this.conditions().map((c) => this.lineOf(c)), ...this.around.lines()]),
   );
   /** The name "Save view" offers: the level and the conditions. */
   protected readonly saveName = computed(() => {
@@ -306,14 +364,17 @@ export class FindPageComponent {
       };
     }),
   );
-  protected readonly rows = computed<FindRow[]>(() => {
-    const result = this.result();
-    if (!result) {
-      return [];
-    }
+  protected readonly rows = computed(() => this.rowsOf(this.result()?.matches ?? []));
+  /** The places a missing value leaves open: counted and listed, never left out in silence. */
+  protected readonly unknownRows = computed(() => this.rowsOf(this.result()?.unknown ?? []));
+  protected readonly unknownText = computed(() =>
+    unknownText(this.catalog.levelCount(this.shownLevel(), this.result()?.unknown.length ?? 0)),
+  );
+  private rowsOf(ids: readonly string[]): FindRow[] {
     const conditions = this.conditions();
     const byId = new Map(this.places().map((p) => [p.id, p] as const));
-    return result.matches.flatMap((id) => {
+    const distances = this.around.condition() ? this.around.distances() : null;
+    return ids.flatMap((id) => {
       const place = byId.get(id);
       if (!place) {
         return [];
@@ -325,6 +386,7 @@ export class FindPageComponent {
           name: place.name,
           parentId,
           parentName: parentId ? this.geography.name(parentId) : '',
+          km: distances?.get(id),
           values: conditions.map((c) => this.dataOf(c)?.values.get(id)),
           flags: conditions.map((c) => {
             const load = this.load(c);
@@ -336,7 +398,7 @@ export class FindPageComponent {
         },
       ];
     });
-  });
+  }
   protected readonly parentHeading = computed(() =>
     this.parentLevel() ? this.catalog.levelName(this.parentLevel()) : '',
   );
@@ -362,7 +424,9 @@ export class FindPageComponent {
     });
     return [
       $localize`:CSV note of the Find places download; places the level's plural, search the conditions in words@@placeFinder.csv.search:${places}:places: meeting every condition: ${search}:search:. Each value is the indicator's latest published period at this level.`,
-      ...creditLines(credits(parts, this.appName)),
+      ...(this.unknownRows().length > 0 ? [this.unknownText()] : []),
+      ...this.around.note(),
+      ...creditLines(credits([...parts, ...this.around.credits()], this.appName)),
     ];
   });
   protected readonly mapLabel = computed(() => {
@@ -370,8 +434,19 @@ export class FindPageComponent {
     return $localize`:Accessible name of the list of places of the results map; places the level's plural@@placeFinder.map.label:${places}:places: and whether each meets every condition`;
   });
 
-  // The empty state's example searches, from the featured indicators.
+  /** The empty state's searches: the country's questions where it has any, else some from its featured indicators. */
   protected readonly examples = computed(() => {
+    const level = this.shownLevel();
+    const near = this.around.condition();
+    const ready = this.questions().length > 0 ? this.questions() : this.featuredSearches();
+    return ready.map((search) => ({
+      ...search,
+      line: search.title ? joinedWithAnd(search.conditions.map((c) => this.lineOf(c))) : '',
+      title: search.title || joinedWithAnd(search.conditions.map((c) => this.lineOf(c))),
+      link: findLink(writeFindQuery(level, search.conditions, near && writeNear(near))),
+    }));
+  });
+  private featuredSearches(): ReadySearch[] {
     const level = this.shownLevel();
     const featured = this.catalog.featured();
     if (!level || !featured) {
@@ -385,11 +460,8 @@ export class FindPageComponent {
         country: !!o && this.find.opOffered(o, 'gt-country', level),
         parent: !!o && this.find.opOffered(o, 'gt-parent', level),
       };
-    }).map((conditions) => ({
-      text: joinedWithAnd(conditions.map((c) => this.lineOf(c))),
-      link: findLink(writeFindQuery(level, conditions)),
-    }));
-  });
+    }).map((conditions) => ({ title: '', note: '', conditions }));
+  }
 
   protected readonly maxConditions = MAX_CONDITIONS;
   protected readonly canAdd = computed(
@@ -446,19 +518,49 @@ export class FindPageComponent {
   }
 
   protected clear(): void {
-    this.focusAddAfter(this.write(this.shownLevel(), []));
+    this.focusAddAfter(this.write(this.shownLevel(), [], null));
   }
 
+  protected setNear(near: NearCondition | null): void {
+    void focusIfLost(
+      this.write(this.shownLevel(), this.conditions(), near),
+      () => this.nearControl()?.element(),
+      this.injector,
+    );
+  }
+
+  /** An example was followed, and its link is gone: on to the place to search around, else to its conditions. */
+  protected opened(): void {
+    const arrived = firstValueFrom(
+      this.router.events.pipe(filter((e) => e instanceof NavigationEnd)),
+    );
+    void focusIfLost(
+      arrived,
+      () =>
+        this.around.offered() ? this.nearControl()?.element() : this.addButton()?.nativeElement,
+      this.injector,
+    );
+  }
+
+  private readonly nearControl = viewChild(FindNearComponent);
   private readonly injector = inject(Injector);
   private readonly addButton = viewChild('addButton', { read: ElementRef<HTMLElement> });
   private focusAddAfter(change: Promise<boolean>): void {
     void focusIfLost(change, () => this.addButton()?.nativeElement, this.injector);
   }
 
-  private write(level: GeoLevel | null, conditions: readonly FindCondition[]): Promise<boolean> {
+  private write(
+    level: GeoLevel | null,
+    conditions: readonly FindCondition[],
+    near: NearCondition | null = this.around.condition(),
+  ): Promise<boolean> {
     return this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { level: null, c: null, ...writeFindQuery(level, conditions) },
+      queryParams: {
+        level: null,
+        c: null,
+        ...writeFindQuery(level, conditions, near && writeNear(near)),
+      },
       replaceUrl: true,
     });
   }

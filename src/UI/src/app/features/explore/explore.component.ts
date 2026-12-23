@@ -24,6 +24,7 @@ import { themedColor } from '../../core/theme/palette';
 import { COLOR_THEME } from '../../core/theme/theme.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
+import { PeopleBarsComponent } from '../../shared/map/people-bars/people-bars.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { SaveViewComponent } from '../../shared/ui/save-view/save-view.component';
 import { EntityPanelComponent } from './entity-panel/entity-panel.component';
@@ -91,6 +92,7 @@ import { PlaceNames } from '../../shared/geography/place-names';
     IconComponent,
     PageHeaderComponent,
     ChoroplethMapComponent,
+    PeopleBarsComponent,
     EntityPanelComponent,
     IndicatorDescriptionComponent,
     GeoValueTableComponent,
@@ -191,6 +193,7 @@ export class ExploreComponent {
   protected readonly sources = this.selection.sources;
   protected readonly levelOptions = this.selection.levelOptions;
   protected readonly mapLevel = this.selection.mapLevel;
+  protected readonly placeIds = this.selection.placeIds;
   protected readonly isFine = this.selection.isFine;
   protected readonly hasUatData = this.selection.hasUatData;
   protected readonly outline = this.selection.outline;
@@ -223,6 +226,7 @@ export class ExploreComponent {
   protected readonly shownValues = this.valueState.shownValues;
   protected readonly scale = this.valueState.scale;
   protected readonly scaleRange = this.valueState.scaleRange;
+  protected readonly playing = this.valueState.playing;
   protected readonly unit = this.valueState.unit;
   protected readonly decimals = this.valueState.decimals;
   protected readonly formatFn = this.valueState.formatFn;
@@ -271,10 +275,6 @@ export class ExploreComponent {
   private readonly placeFiles = inject(PlaceStore);
   /** The place pointed at on the map, in the ranking table or in Top and bottom: lit in all three (idea 3). */
   protected readonly hoveredPlace = signal<string | null>(null);
-  /** What the top and bottom chart ranks: its moves are only counted while this stays (idea 7). */
-  protected readonly rankingKey = computed(
-    () => `${this.indicatorKey() ?? ''}|${this.mapLevel() ?? ''}|${this.viewed()?.label ?? ''}`,
-  );
   protected readonly fineNoun = this.words.fineNoun;
   protected readonly fineNounOne = this.words.fineNounOne;
   protected readonly subtitle = this.words.subtitle;
@@ -296,6 +296,8 @@ export class ExploreComponent {
 
   // ── The tables under the map ──
   protected readonly rankingRows = this.rankings.rankingRows;
+  /** Top and bottom: the ranks its moves are counted from, and why there are none across a change of method. */
+  protected readonly rankMoves = this.rankings.rankMoves;
   protected readonly uatRows = this.rankings.uatRows;
   protected readonly uatView = this.rankings.uatView;
   protected readonly uatNotice = this.rankings.uatNotice;

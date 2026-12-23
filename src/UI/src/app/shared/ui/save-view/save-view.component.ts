@@ -45,6 +45,15 @@ import { SaveViewDialogData } from './save-view-dialog.component';
       </button>
     }
   `,
+  styles: `
+    /* A finger needs 44 px; the theme's buttons are 32 px, without Material's larger touch area. */
+    @media (pointer: coarse) {
+      button {
+        --mat-icon-button-state-layer-size: 44px;
+        min-height: 44px;
+      }
+    }
+  `,
 })
 export class SaveViewComponent {
   /** The name offered in the dialog when the view is not saved yet. */

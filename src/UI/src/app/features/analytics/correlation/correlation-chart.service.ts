@@ -20,7 +20,8 @@ import { alphabetical, farthestFromTrend } from './correlation-extremes';
 import type { LinearFit } from '../../../shared/analytics/stats';
 import { valueOf } from '../../../core/stores/resource-value';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
-import { changeFlags, valueFlag } from '../../../shared/analytics/flags';
+import { valueFlag } from '../../../shared/analytics/flags';
+import { breaksInSpan, flagsOfChange } from '../../../shared/analytics/series-breaks';
 import { percentChange } from '../../../shared/analytics/computed-values';
 import { BUBBLE_DEFAULT, bubbleDiameter, sizeKeyValues } from './correlation-options';
 import { formatLocale } from '../../../core/i18n/locale';
@@ -123,8 +124,15 @@ export class CorrelationChart {
         : undefined;
     const startValue = change ? nationalAt(change.from) : undefined;
     const endValue = nationalAt(period);
+    // No national change across a break in the series (ADR-0106).
+    const code = this.geography.countryCode;
+    const broken =
+      !!change &&
+      !!breaksInSpan([index], option.dataset, option.indicator.id, change.from, change.to, [
+        code,
+      ]).of(code);
     const national = change
-      ? startValue !== undefined && endValue !== undefined
+      ? !broken && startValue !== undefined && endValue !== undefined
         ? (percentChange(startValue, endValue) ?? undefined)
         : undefined
       : endValue;
@@ -318,9 +326,10 @@ export class CorrelationChart {
       return null;
     }
     const flag = (p: string) => valueFlag(option.dataset, index.flag(option.indicator.id, id, p));
-    const flags = changeFlags(
-      { period: formatPeriod(change.from), flag: flag(change.from) },
-      { period: formatPeriod(change.to), flag: flag(change.to) },
+    const flags = flagsOfChange(
+      option.dataset,
+      { period: change.from, flag: flag(change.from) },
+      { period: change.to, flag: flag(change.to) },
     );
     return flags.length > 0 ? flags.map((f) => f.label).join('; ') : null;
   }

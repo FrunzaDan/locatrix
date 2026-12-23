@@ -11,8 +11,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GeoEntity } from '../../../interfaces/geography';
+import { PlaceArtifact } from '../../../interfaces/place';
 import { IconName } from '../../../core/config/icons.constants';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { categoricalColor, NO_DATA, themedColor } from '../../../core/theme/palette';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
@@ -49,6 +51,9 @@ import { PlaceNeighbourBarsComponent } from './neighbour-bars/place-neighbour-ba
 import { PlaceDistributionComponent } from './distribution/place-distribution.component';
 import { PlaceChangesComponent } from './changes/place-changes.component';
 import { PlaceThemesComponent } from './themes/place-themes.component';
+import { PlaceHereComponent } from './here/place-here.component';
+import { PlaceInShortComponent } from '../sheet/place-in-short.component';
+import { PlaceViewLinksComponent } from '../views/place-view-links.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
@@ -65,6 +70,8 @@ export interface OverviewHeadline {
   readonly view: RowView;
 }
 
+/** A phone: the map and the facts beside it are stacked and fill two screens. */
+const NARROW_QUERY = '(max-width: 600px)';
 /** The most neighbours named beside the map; the rest are on the Around tab. */
 const NEIGHBOURS_SHOWN = 8;
 /** The most stand-outs named on the Overview; the rest are on their tab. */
@@ -96,6 +103,9 @@ const STAND_OUTS_SHOWN = 4;
     PlaceOverviewMapComponent,
     PlaceStatStripComponent,
     PlaceThemesComponent,
+    PlaceHereComponent,
+    PlaceInShortComponent,
+    PlaceViewLinksComponent,
     PlaceTrendTilesComponent,
     RankPlotComponent,
     RouterLink,
@@ -106,6 +116,13 @@ const STAND_OUTS_SHOWN = 4;
 })
 export class PlaceOverviewComponent {
   readonly place = input.required<GeoEntity>();
+  /**
+   * The page opened as narrow as a phone's: the list of what is here then comes before the map. It keeps its place when the
+   * phone is turned: moved, it would be made anew, and the page would jump and lose the keyboard focus inside it.
+   */
+  protected readonly narrow = !!globalThis.window?.matchMedia?.(NARROW_QUERY).matches;
+  /** The place's own file, which its written views read (ADR-0104); null while it loads. */
+  readonly file = input<PlaceArtifact | null>(null);
   readonly sections = input.required<readonly SectionView[]>();
   readonly highlights = input.required<readonly CategoryHighlight[]>();
   readonly profile = input.required<readonly ProfileRow[]>();
@@ -127,12 +144,20 @@ export class PlaceOverviewComponent {
   readonly missingCount = input(0);
 
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly theme = inject(COLOR_THEME);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
 
   /** The country publishes its knowledge (ADR-0100), so the themes may show. */
   protected readonly themesPublished = computed(() => !!this.catalog.country()?.knowledge);
+
+  /** What the place in sentences reads; null until both have loaded, and where the country has no such view. */
+  protected readonly inShort = computed(() => {
+    const file = this.file();
+    const view = this.content.view('one-page');
+    return file && view ? { file, view } : null;
+  });
 
   protected readonly tabQuery = tabQuery;
   protected readonly standOutTab = STAND_OUT_TAB;
@@ -202,6 +227,7 @@ export class PlaceOverviewComponent {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor?: (value: number) => string;
+    readonly unranked?: ReadonlySet<string>;
   }>({ period: null, values: new Map() });
   /** A value's colour on the overview map, in the theme on screen. */
   protected readonly mapColor = computed(() => {
@@ -224,6 +250,7 @@ export class PlaceOverviewComponent {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor: (value: number) => string;
+    readonly unranked?: ReadonlySet<string>;
   }): void {
     this.mapValues.set(shown);
   }

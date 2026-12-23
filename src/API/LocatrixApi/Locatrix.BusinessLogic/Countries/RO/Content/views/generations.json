@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "registered": {
+      "en": "INS counts, on 1 January, the Romanian citizens whose identity papers give an address here. Some of them live elsewhere, in the country or abroad, and some people who live here have their address elsewhere.",
+      "ro": "INS numără, la 1 ianuarie, cetățenii români care au în acte o adresă de aici. Unii dintre ei locuiesc în altă parte, în țară sau în străinătate, iar unii oameni care locuiesc aici au domiciliul în altă parte."
+    },
+    "births": {
+      "en": "INS counts a birth where the mother has her domicile or usual residence. The figures of the last years may still change: INS adds the births that are registered late.",
+      "ro": "INS numără o naștere acolo unde mama are domiciliul sau reședința obișnuită. Cifrele din ultimii ani se mai pot schimba, pentru că INS adaugă și nașterile înregistrate târziu."
+    },
+    "school": {
+      "en": "Children who turn 6 by 31 August start school that autumn, in the preparatory class. Those who turn 6 between September and December can start then too, with a recommendation, or a year later (Ministry of Education rules for 2026–2027).",
+      "ro": "Copiii care împlinesc 6 ani până la 31 august încep școala în toamna aceluiași an, în clasa pregătitoare. Cei care împlinesc 6 ani între septembrie și decembrie pot începe tot atunci, cu o recomandare, sau cu un an mai târziu (regulile Ministerului Educației pentru 2026–2027)."
+    }
+  },
+  "figures": [
+    {
+      "id": "age-0-4",
+      "group": "age",
+      "from": 0,
+      "to": 4,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_0_4" }]
+    },
+    {
+      "id": "age-5-9",
+      "group": "age",
+      "from": 5,
+      "to": 9,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_5_9" }]
+    },
+    {
+      "id": "age-10-14",
+      "group": "age",
+      "from": 10,
+      "to": 14,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_10_14" }]
+    },
+    {
+      "id": "age-15-19",
+      "group": "age",
+      "from": 15,
+      "to": 19,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_15_19" }]
+    },
+    {
+      "id": "age-20-24",
+      "group": "age",
+      "from": 20,
+      "to": 24,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_20_24" }]
+    },
+    {
+      "id": "age-25-29",
+      "group": "age",
+      "from": 25,
+      "to": 29,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_25_29" }]
+    },
+    {
+      "id": "age-30-34",
+      "group": "age",
+      "from": 30,
+      "to": 34,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_30_34" }]
+    },
+    {
+      "id": "age-35-39",
+      "group": "age",
+      "from": 35,
+      "to": 39,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_35_39" }]
+    },
+    {
+      "id": "age-40-44",
+      "group": "age",
+      "from": 40,
+      "to": 44,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_40_44" }]
+    },
+    {
+      "id": "age-45-49",
+      "group": "age",
+      "from": 45,
+      "to": 49,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_45_49" }]
+    },
+    {
+      "id": "age-50-54",
+      "group": "age",
+      "from": 50,
+      "to": 54,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_50_54" }]
+    },
+    {
+      "id": "age-55-59",
+      "group": "age",
+      "from": 55,
+      "to": 59,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_55_59" }]
+    },
+    {
+      "id": "age-60-64",
+      "group": "age",
+      "from": 60,
+      "to": 64,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_60_64" }]
+    },
+    {
+      "id": "age-65-69",
+      "group": "age",
+      "from": 65,
+      "to": 69,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_65_69" }]
+    },
+    {
+      "id": "age-70-74",
+      "group": "age",
+      "from": 70,
+      "to": 74,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_70_74" }]
+    },
+    {
+      "id": "age-75-79",
+      "group": "age",
+      "from": 75,
+      "to": 79,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_75_79" }]
+    },
+    {
+      "id": "age-80-84",
+      "group": "age",
+      "from": 80,
+      "to": 84,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_80_84" }]
+    },
+    {
+      "id": "age-85-plus",
+      "group": "age",
+      "from": 85,
+      "refs": [{ "datasetId": "ro-population-age-uat", "indicatorId": "age_85_plus" }]
+    },
+    {
+      "id": "births",
+      "group": "births",
+      "number": 6,
+      "refs": [{ "datasetId": "ro-vital-events-uat", "indicatorId": "live_births" }]
+    }
+  ]
+}

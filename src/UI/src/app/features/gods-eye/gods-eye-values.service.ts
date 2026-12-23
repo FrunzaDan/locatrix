@@ -4,7 +4,11 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import { indicatorScale } from '../../shared/colour/color-scale';
-import { splitCoverageGaps, withCoverageGaps } from '../../shared/analytics/coverage-gaps';
+import {
+  splitCoverageGaps,
+  withViewedSmallGroups,
+  withCoverageGaps,
+} from '../../shared/analytics/coverage-gaps';
 import { sameYearsRequest, yearsRequest } from '../../shared/analytics/dataset-outline';
 import { formatPeriod, formatValue } from '../../core/i18n/format';
 import { defaultPeriod, kindLabel, withKindLabel } from '../../core/data/indicator-kind';
@@ -214,12 +218,15 @@ export class GodsEyeValues {
   private readonly nationalValue = computed(() => this.viewed()?.countryValue);
   /** The layer's values split into measurements and coverage gaps ("none mapped", ADR-0027). */
   readonly measured = computed(() =>
-    splitCoverageGaps(
-      this.shownValues(),
-      valueOf(this.index),
-      this.choice.option()?.dataset,
-      this.choice.option()?.indicator.id,
-      this.selectedPeriod(),
+    withViewedSmallGroups(
+      splitCoverageGaps(
+        this.shownValues(),
+        valueOf(this.index),
+        this.choice.option()?.dataset,
+        this.choice.option()?.indicator.id,
+        this.selectedPeriod(),
+      ),
+      this.viewed(),
     ),
   );
 
@@ -354,7 +361,9 @@ export class GodsEyeValues {
   /** The table's file name: the indicator, the period and a computed view's kind. */
   readonly tableExportName = computed(() => {
     const view = this.shownView();
-    const suffix = view.kind === 'published' ? '' : `-${valueViewQuery(view).values}`;
+    // Values that could not be computed are the published ones.
+    const published = view.kind === 'published' || !!this.viewed()?.unavailable;
+    const suffix = published ? '' : `-${valueViewQuery(view).values}`;
     return `${this.choice.option()?.indicator.id ?? 'places'}-${this.selectedPeriod() ?? ''}${suffix}`;
   });
 }

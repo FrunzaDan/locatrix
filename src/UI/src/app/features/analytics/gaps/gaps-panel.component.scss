@@ -88,6 +88,10 @@
   font-weight: 700;
   line-height: 1.25;
 }
+.nearest {
+  min-height: 44px;
+  margin: 8px 0;
+}
 .chip-sub {
   font-size: var(--lx-fs-sm);
 }

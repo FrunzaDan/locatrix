@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Observations;
 
@@ -72,12 +73,14 @@ public sealed record RatioOperand(IReadOnlyList<RatioTerm> Terms)
 /// when given, keeps only the places (geo ids) whose numerator and denominator cover the same people.
 /// <paramref name="CarriedFlags"/>: the numerator's flag codes that describe the ratio too, so its value carries them
 /// with the numerator's catalog label (a count of 0 flagged "none mapped in OpenStreetMap" makes a ratio of 0 that means
-/// the same, ADR-0027). Ratios carry no other flag (ADR-0009: inheriting flags in general is an open owner decision).
+/// the same, ADR-0027). A break in the series of the numerator or the denominator needs no naming: it always passes
+/// (ADR-0106, <see cref="RatioFlags"/>). No other flag is carried; the build report names those left behind.
 /// <paramref name="SnapshotDenominator"/>: the denominator is a snapshot with exactly one period (e.g. today's area of a
 /// place); every numerator period <paramref name="DenominatorPeriod"/> accepts (returns non-null for) is divided by it.
 /// <paramref name="AllowNegative"/>: a result below zero is published (a balance such as natural change); otherwise it is
 /// reported and left out. <paramref name="DenominatorPlacesOnly"/>: only places the denominator has in some period are
-/// divided (UATs over a county-only denominator are not computed nor reported).
+/// divided (UATs over a county-only denominator are not computed nor reported). <paramref name="SmallGroup"/>: the
+/// denominator counts people or firms, so a value over few of them is flagged and not ranked (ADR-0103).
 /// </summary>
 public sealed record RatioDefinition(
     IndicatorDefinition Indicator,
@@ -90,7 +93,18 @@ public sealed record RatioDefinition(
     IReadOnlyCollection<string>? CarriedFlags = null,
     bool SnapshotDenominator = false,
     bool AllowNegative = false,
-    bool DenominatorPlacesOnly = false);
+    bool DenominatorPlacesOnly = false,
+    RatioSmallGroup? SmallGroup = null);
+
+/// <summary>How a ratio over people or firms treats small groups (ADR-0103).</summary>
+/// <param name="UnrankedAt">Levels where no value is ranked, however large its group: rare events (deaths under 1 year).</param>
+/// <param name="Label">The flag's words in this dataset; null: <see cref="SmallGroups.Label"/>.</param>
+public sealed record RatioSmallGroup(IReadOnlyList<string> UnrankedAt, string? Label = null)
+{
+    /// <summary>The flag of a value over <paramref name="size"/> people or firms of a place at <paramref name="level"/>.</summary>
+    public string? FlagOf(double size, string? level) =>
+        level is not null && UnrankedAt.Contains(level, StringComparer.Ordinal) ? SmallGroups.Flag : SmallGroups.FlagOf(size);
+}
 
 public sealed record RatioDatasetSpec(
     string Id,
@@ -143,11 +157,13 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var observations = new List<Observation>();
         foreach (var ratio in spec.Ratios)
         {
+            var breaks = ratio.Numerator.DatasetIds.Concat(ratio.Denominator.DatasetIds)
+                .SelectMany(id => RatioFlags.Breaks(inputs[id].Info)).ToHashSet(StringComparer.Ordinal);
             observations.AddRange(Compute(
                 ratio,
-                Operand(inputs, ratio.Numerator, ratio.CarriedFlags, period => ratio.DenominatorPeriod(period) is not null, ratio.Indicator.Name, issues),
-                Operand(inputs, ratio.Denominator, null, null, ratio.Indicator.Name, issues),
-                issues));
+                Operand(inputs, ratio.Numerator, ratio.CarriedFlags, breaks, period => ratio.DenominatorPeriod(period) is not null, ratio.Indicator.Name, issues),
+                Operand(inputs, ratio.Denominator, null, breaks, null, ratio.Indicator.Name, issues),
+                issues, inputs[ratio.Denominator.DatasetIds[0]].LevelOf, breaks));
         }
 
         var used = InputDatasetIds.Select(id => inputs[id].Info).ToList();
@@ -157,9 +173,18 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             .DistinctBy(f => f.Code, StringComparer.Ordinal)
             .ToList();
         ReportFlagsNotCarried(inputs, issues);
+        var smallLabel = spec.Ratios.Select(r => r.SmallGroup?.Label).OfType<string>().FirstOrDefault();
+        var flags = observations.Select(o => o.Flag).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
+            .Select(f => RatioFlags.Describe(f, used, smallLabel ?? SmallGroups.Label)).ToList();
+        var small = flags.Exists(f => f.SmallGroup == true);
+        var passedBreaks = flags.SelectMany(f => RatioFlags.Parts(f.Code)).Distinct(StringComparer.Ordinal)
+            .Where(code => carried.TrueForAll(c => c.Code != code))
+            .Select(code => RatioFlags.Describe(code, used, smallLabel ?? SmallGroups.Label)).Where(f => f.SeriesBreak == true).ToList();
+
         var notes = spec.Ratios
             .SelectMany(r => new[] { $"{r.Indicator.Name}: {r.Indicator.Formula}", r.PeriodRule })
             .Concat(spec.Notes ?? [])
+            .Concat(small && smallLabel is null ? [SmallGroups.Note] : [])
             .Concat(
             [
                 "County and national values divide the county and national totals of both inputs (a ratio of sums, not an average of ratios).",
@@ -175,18 +200,23 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             used.SelectMany(d => d.Provenance.SourceUrls).Distinct(StringComparer.Ordinal).ToList(),
             used.Max(d => d.Provenance.RetrievedAt),
             used.Select(d => d.Provenance.SourceUpdatedAt).Where(d => d is not null).Max(StringComparer.Ordinal),
-            [.. notes, .. carried.Select(f => $"Values whose numerator carries the flag '{f.Code}' ({f.Label ?? "not described"}) carry it too.")],
-            FlagLabels: carried.Where(f => f.Label is not null).ToDictionary(f => f.Code, f => f.Label!, StringComparer.Ordinal),
+            [
+                .. notes,
+                .. carried.Select(f => $"Values whose numerator carries the flag '{f.Code}' ({f.Label ?? "not described"}) carry it too."),
+                .. passedBreaks.Select(f => $"When the method changes in a series used in the calculation, the computed values are marked too: '{f.Code}' ({f.Label ?? "not described"})."),
+            ],
+            FlagLabels: flags.Where(f => f.Label is not null).ToDictionary(f => f.Code, f => f.Label!, StringComparer.Ordinal),
             Licence: InheritedLicence(used),
-            SeriesBreakFlags: [.. carried.Where(f => f.SeriesBreak == true).Select(f => f.Code)],
-            CoverageGapFlags: [.. carried.Where(f => f.CoverageGap == true).Select(f => f.Code)]);
+            SeriesBreakFlags: [.. flags.Where(f => f.SeriesBreak == true).Select(f => f.Code)],
+            CoverageGapFlags: [.. flags.Where(f => f.CoverageGap == true).Select(f => f.Code)],
+            SmallGroupFlags: small ? [.. flags.Where(f => f.SmallGroup == true).Select(f => f.Code)] : null);
 
         return new DatasetBuildOutput(draft, observations);
     }
 
     /// <summary>
-    /// Says which input flags the ratios do not carry (only <see cref="RatioDefinition.CarriedFlags"/> are), so a
-    /// flag never disappears without a trace in the build report.
+    /// Says which input flags the ratios do not carry (only breaks in the series and
+    /// <see cref="RatioDefinition.CarriedFlags"/> are), so a flag never disappears without a trace in the build report.
     /// </summary>
     private void ReportFlagsNotCarried(IReadOnlyDictionary<string, PublishedDataset> inputs, IssueLog issues)
     {
@@ -198,7 +228,7 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             foreach (var (input, carries) in terms)
             {
                 var dropped = (inputs[input.DatasetId].Info.Flags ?? [])
-                    .Where(f => carries?.Contains(f.Code, StringComparer.Ordinal) != true)
+                    .Where(f => f.SeriesBreak != true && carries?.Contains(f.Code, StringComparer.Ordinal) != true)
                     .Select(f => $"'{f.Code}' ({f.Count})")
                     .ToList();
                 if (dropped.Count > 0)
@@ -227,10 +257,18 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
     }
 
     /// <summary>Computes one ratio for every place and period of the numerator; gaps are reported, never filled.</summary>
+    /// <param name="levelOf">A place's level, for <see cref="RatioSmallGroup.UnrankedAt"/>.</param>
+    /// <param name="breaks">
+    /// The flag codes that mark a break in an input's series: they pass to the ratio. A denominator's break passes to the
+    /// place's first value divided by that period (not to all four quarters of a year); a snapshot's never does, since every
+    /// value is divided by the same number.
+    /// </param>
     public static List<Observation> Compute(
-        RatioDefinition ratio, IReadOnlyList<Observation> numerator, IReadOnlyList<Observation> denominator, IssueLog issues)
+        RatioDefinition ratio, IReadOnlyList<Observation> numerator, IReadOnlyList<Observation> denominator, IssueLog issues,
+        Func<string, string?>? levelOf = null, IReadOnlySet<string>? breaks = null)
     {
-        var denominators = denominator.ToDictionary(o => (o.GeoId, o.Period), o => o.Value);
+        breaks ??= new HashSet<string>(StringComparer.Ordinal);
+        var denominators = denominator.ToDictionary(o => (o.GeoId, o.Period));
         var snapshot = ratio.SnapshotDenominator ? SnapshotPeriod(ratio, denominator) : null;
         var result = new List<Observation>();
         var noPeriod = new SortedSet<string>(StringComparer.Ordinal);
@@ -241,6 +279,11 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         var bothZero = 0;
 
         var denominatorPlaces = ratio.DenominatorPlacesOnly ? denominator.Select(o => o.GeoId).ToHashSet(StringComparer.Ordinal) : null;
+        // Where a break of the denominator starts: the place's first period divided by it.
+        var denominatorBreaks = numerator
+            .Where(n => !ratio.SnapshotDenominator && ratio.DenominatorPeriod(n.Period) is { } p && denominators.TryGetValue((n.GeoId, p), out var by) && HasBreak(by.Flag, breaks))
+            .GroupBy(n => (n.GeoId, Period: ratio.DenominatorPeriod(n.Period)!))
+            .ToDictionary(g => (g.Key.GeoId, g.Select(n => n.Period).Min(StringComparer.Ordinal)!), g => denominators[g.Key].Flag);
         foreach (var n in numerator.Where(o => (ratio.Places is null || ratio.Places(o.GeoId)) && (denominatorPlaces is null || denominatorPlaces.Contains(o.GeoId))))
         {
             var period = ratio.DenominatorPeriod(n.Period);
@@ -252,12 +295,13 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
             period = snapshot ?? period;
 
-            if (!denominators.TryGetValue((n.GeoId, period), out var d))
+            if (!denominators.TryGetValue((n.GeoId, period), out var divisor))
             {
                 missing.Add($"{n.GeoId} ({period})");
                 continue;
             }
 
+            var d = divisor.Value;
             if (d <= 0)
             {
                 zero.Add($"{n.GeoId} ({period})");
@@ -277,7 +321,10 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                 negativeKept++;
             }
 
-            var flag = n.Flag is { } code && ratio.CarriedFlags?.Contains(code, StringComparer.Ordinal) == true ? code : null;
+            var flag = RatioFlags.Join(breaks,
+                Passing(n.Flag, ratio.CarriedFlags, breaks),
+                denominatorBreaks.GetValueOrDefault((n.GeoId, n.Period)),
+                ratio.SmallGroup?.FlagOf(d, levelOf?.Invoke(n.GeoId)));
             result.Add(new Observation(ratio.Indicator.Id, n.GeoId, n.Period, value, flag));
         }
 
@@ -310,8 +357,47 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
             issues.Info("derived.negative-kept", $"{name}: {negativeKept} values are below zero; the spec allows them (a balance).");
         }
 
+        ReportBreaksWithoutValue(ratio, numerator, denominator, result, breaks, issues);
+        var smallCount = result.Count(o => RatioFlags.Has(o.Flag, SmallGroups.Flag));
+        if (smallCount > 0)
+        {
+            issues.Info("derived.small-group", $"{name}: {smallCount} values rest on fewer than {SmallGroups.Least} people or firms, or are of a level where it is never ranked: published with the flag '{SmallGroups.Flag}', not ranked (ADR-0103).");
+        }
+
         issues.Info("derived.summary", $"{name}: {result.Count} values computed from {numerator.Count} numerator values.");
         return result;
+    }
+
+    /// <summary>An input's flag as far as it passes to the value: a break in the series, or a code the ratio carries.</summary>
+    private static string? Passing(string? flag, IReadOnlyCollection<string>? carried, IReadOnlySet<string> breaks) =>
+        flag is not null && (carried?.Contains(flag, StringComparer.Ordinal) == true || HasBreak(flag, breaks)) ? flag : null;
+
+    private static bool HasBreak(string? flag, IReadOnlySet<string> breaks) => flag is not null && RatioFlags.Parts(flag).Any(breaks.Contains);
+
+    /// <summary>
+    /// Warns of an input's break that no value can show: the ratio has values before and after it but none in its period, so
+    /// a change across it would look like one within a single method.
+    /// </summary>
+    private static void ReportBreaksWithoutValue(
+        RatioDefinition ratio, IReadOnlyList<Observation> numerator, IReadOnlyList<Observation> denominator, List<Observation> result,
+        IReadOnlySet<string> breaks, IssueLog issues)
+    {
+        var periods = result.Select(o => o.Period).Distinct(StringComparer.Ordinal).ToList();
+        IEnumerable<string> Lost(IEnumerable<Observation> input, Func<string, string?> inputPeriod)
+        {
+            var used = periods.Select(inputPeriod).OfType<string>().ToList();
+            return input.Where(o => HasBreak(o.Flag, breaks)).Select(o => o.Period).Distinct(StringComparer.Ordinal)
+                .Where(b => !used.Contains(b, StringComparer.Ordinal)
+                    && used.Exists(p => string.CompareOrdinal(p, b) < 0) && used.Exists(p => string.CompareOrdinal(p, b) > 0));
+        }
+
+        var lost = Lost(numerator, p => p).Concat(ratio.SnapshotDenominator ? [] : Lost(denominator, ratio.DenominatorPeriod))
+            .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        if (lost.Count > 0)
+        {
+            issues.Warning("derived.break-without-value",
+                $"{ratio.Indicator.Name}: an input's series breaks in {string.Join(", ", lost)}, where the ratio has no value to carry the flag; values before and after it cannot be compared.");
+        }
     }
 
     /// <summary>The one period of a snapshot denominator; a denominator with none or several cannot be one.</summary>
@@ -326,28 +412,30 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
     /// <summary>
     /// The values of a numerator or denominator: a plain input's own observations (with their flags), or the signed sum
-    /// of its terms (see <see cref="Combine"/>).
+    /// of its terms (see <see cref="Combine"/>). <paramref name="breaks"/>: the codes that mark a break in an input.
     /// </summary>
     private static List<Observation> Operand(
         IReadOnlyDictionary<string, PublishedDataset> inputs, RatioOperand operand, IReadOnlyCollection<string>? carriedFlags,
-        Func<string, bool>? usedPeriods, string ratioName, IssueLog issues)
+        IReadOnlySet<string> breaks, Func<string, bool>? usedPeriods, string ratioName, IssueLog issues)
     {
-        var terms = operand.Terms.Select(t => Indicator(inputs, t.Input, ratioName, issues)).ToList();
-        return operand.IsSingle ? terms[0] : Combine(operand, terms, carriedFlags, ratioName, issues, usedPeriods);
+        var terms = operand.Terms.Select(t => Indicator(inputs, t.Input, breaks, ratioName, issues)).ToList();
+        return operand.IsSingle ? terms[0] : Combine(operand, terms, carriedFlags, ratioName, issues, usedPeriods, breaks);
     }
 
     /// <summary>
     /// Adds up the terms of a signed sum (each term's values in <paramref name="terms"/>, in term order) per place and
     /// period. A period only some terms have gets no value (reported once per term); a place lacking a term in a period
     /// every term has gets no value and is counted in the report, never summed from fewer terms. The sum carries the
-    /// first of its terms' flags that <paramref name="carriedFlags"/> lists, else none. <paramref name="usedPeriods"/>, when
+    /// first of its terms' flags that <paramref name="carriedFlags"/> lists and every break of a term
+    /// (<paramref name="breaks"/>), else none. <paramref name="usedPeriods"/>, when
     /// given, names the periods the ratio divides (its period rule): a place lacking a term in another period is not
     /// reported, since that period gets no value anyway (the ratio reports it once as having no denominator period).
     /// </summary>
     public static List<Observation> Combine(
         RatioOperand operand, IReadOnlyList<IReadOnlyList<Observation>> terms, IReadOnlyCollection<string>? carriedFlags, string ratioName, IssueLog issues,
-        Func<string, bool>? usedPeriods = null)
+        Func<string, bool>? usedPeriods = null, IReadOnlySet<string>? breaks = null)
     {
+        breaks ??= new HashSet<string>(StringComparer.Ordinal);
         ArgumentNullException.ThrowIfNull(operand);
         ArgumentNullException.ThrowIfNull(terms);
         if (terms.Count != operand.Terms.Count)
@@ -392,7 +480,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
             var values = Enumerable.Range(0, terms.Count).Select(i => byTerm[i][key]).ToList();
             var sum = values.Select((o, i) => operand.Terms[i].Sign * o.Value).Sum();
-            var flag = values.Select(o => o.Flag).FirstOrDefault(f => f is not null && carriedFlags?.Contains(f, StringComparer.Ordinal) == true);
+            var carried = values.Select(o => o.Flag).FirstOrDefault(f => f is not null && carriedFlags?.Contains(f, StringComparer.Ordinal) == true);
+            var flag = RatioFlags.Join(breaks, [.. values.Select(o => o.Flag).Where(f => HasBreak(f, breaks)), carried]);
             result.Add(new Observation(described, key.GeoId, key.Period, Math.Round(sum, 6, MidpointRounding.AwayFromZero), flag));
         }
 
@@ -427,7 +516,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
         return string.Join(", ", parts);
     }
 
-    private static List<Observation> Indicator(IReadOnlyDictionary<string, PublishedDataset> inputs, InputIndicator input, string ratioName, IssueLog issues)
+    private static List<Observation> Indicator(
+        IReadOnlyDictionary<string, PublishedDataset> inputs, InputIndicator input, IReadOnlySet<string> breaks, string ratioName, IssueLog issues)
     {
         var dataset = inputs[input.DatasetId];
         if (input.Parts.FirstOrDefault(p => dataset.Info.Indicators.All(i => i.Id != p)) is { } unknown)
@@ -437,16 +527,18 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
 
         var parts = input.Parts.ToHashSet(StringComparer.Ordinal);
         var observations = dataset.Observations.Where(o => parts.Contains(o.IndicatorId)).ToList();
-        return input.Plus is { Count: > 0 } ? Sum(input, observations, ratioName, issues) : observations;
+        return input.Plus is { Count: > 0 } ? Sum(input, observations, ratioName, issues, breaks) : observations;
     }
 
     /// <summary>
     /// Adds up the parts of <paramref name="input"/> per place and period (see <see cref="InputIndicator"/>): a period
-    /// without the first part has no sum; a place without one of the parts the period has is reported, not summed. Sums
-    /// carry no flag.
+    /// without the first part has no sum; a place without one of the parts the period has is reported, not summed. A sum
+    /// carries the breaks of its parts (<paramref name="breaks"/>), no other flag.
     /// </summary>
-    public static List<Observation> Sum(InputIndicator input, IReadOnlyList<Observation> observations, string ratioName, IssueLog issues)
+    public static List<Observation> Sum(
+        InputIndicator input, IReadOnlyList<Observation> observations, string ratioName, IssueLog issues, IReadOnlySet<string>? breaks = null)
     {
+        breaks ??= new HashSet<string>(StringComparer.Ordinal);
         var result = new List<Observation>();
         var incomplete = new List<string>();
         foreach (var period in observations.GroupBy(o => o.Period, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
@@ -466,7 +558,8 @@ public sealed class RatioDatasetBuilder(RatioDatasetSpec spec) : IDerivedDataset
                     continue;
                 }
 
-                result.Add(new Observation(input.Describe(), place.Key, period.Key, Math.Round(values.Values.Sum(), 2, MidpointRounding.AwayFromZero)));
+                result.Add(new Observation(input.Describe(), place.Key, period.Key, Math.Round(values.Values.Sum(), 2, MidpointRounding.AwayFromZero),
+                    RatioFlags.Join(breaks, place.Select(o => o.Flag).Where(f => HasBreak(f, breaks)))));
             }
         }
 

@@ -23,6 +23,8 @@ with stations. County councils' indicators get none; objectives and beneficiarie
 
 - Package slugs are arbitrary: found by organisation `mdrap` plus title; licence checked per package. Hidden PNRR
   sheets are skipped.
+- Anghel Saligny's list of November 2026 pays requests in part: "Plăți parțiale" is the sum paid, "Valoarea solicitată"
+  the sum asked. The unpaid rest is reported (`source.part_paid`), and a part-paid request listed again is warned about.
 - A payment repeated in an overlapping later file counts once. ADIs, partnerships and national bodies (Apele Romane,
   hospitals, universities) are reported with their sums, never placed.
 - A row naming no county is placed only when one UAT in the country has the name; a bare county name is never

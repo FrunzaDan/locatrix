@@ -22,7 +22,7 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 import { CsvValue, downloadCsv, slug } from '../../../shared/export/export';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
-import { flagLegend } from '../../../shared/analytics/flags';
+import { flagLegend, isJudged } from '../../../shared/analytics/flags';
 import { formatNumber, formatPeriod, formatRank, formatValue } from '../../../core/i18n/format';
 import {
   comparisonText,
@@ -266,8 +266,8 @@ export class PlaceDossierComponent {
     /** Against a cited target (ADR-0057): the act, linked; the row already gives the country's value. */
     citation?: { text: string; url: string };
   } | null {
-    // A coverage gap ("none mapped", ADR-0027) is not a measurement to compare.
-    if (row.value === null || row.flag?.coverageGap) {
+    // A coverage gap (ADR-0027) or a small group (ADR-0103) is not judged against a reference.
+    if (row.value === null || !isJudged(row.flag)) {
       return null;
     }
     const reference = indicatorReference(

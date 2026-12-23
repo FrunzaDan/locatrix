@@ -1,0 +1,72 @@
+@if (earlier().length > 0) {
+  <h3
+    id="place-generations-ages"
+    i18n="Heading of a place's age groups in two years@@placeGenerations.ages.heading"
+  >
+    All ages, then and now
+  </h3>
+  @if (earlier().length > 1) {
+    <div
+      class="picks no-print"
+      role="group"
+      i18n-aria-label="
+        Accessible name of the buttons that pick the earlier year of the age
+        chart@@placeGenerations.ages.compare"
+      aria-label="Compare with"
+    >
+      @for (y of earlier(); track y) {
+        <button type="button" [attr.aria-pressed]="y === year()" (click)="year.set(y)">
+          {{ y }}
+        </button>
+      }
+    </div>
+  }
+  <p class="answer" aria-live="polite" data-testid="place-generations-sums">{{ sums() }}</p>
+  <table aria-labelledby="place-generations-ages" data-testid="place-generations-ages">
+    <thead>
+      <tr>
+        <th scope="col" i18n="Column of age groups@@placeGenerations.line.age">Age</th>
+        <td class="bar" aria-hidden="true"></td>
+        <th scope="col" class="num">
+          <span class="key full" aria-hidden="true"></span>{{ latest() }}
+        </th>
+        <th scope="col" class="num"><span class="key" aria-hidden="true"></span>{{ year() }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.from) {
+        <tr [class.picked]="r.picked">
+          <th scope="row">{{ r.label }}</th>
+          <td class="bar" aria-hidden="true">
+            <span class="track"
+              ><span class="fill" [style.width.%]="r.fill"></span
+              ><span class="outline" [style.width.%]="r.outline"></span
+            ></span>
+          </td>
+          <td class="num now lx-num">{{ r.now }}</td>
+          <td class="num lx-num">{{ r.then }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p class="note">
+    <ng-container
+      i18n="
+        Under the age chart: whom the outlines show; YEAR e.g. 1992@@placeGenerations.ages.outline"
+      >The outlines show the people who had these ages in
+      {{
+        year()  // i18n(ph="year")
+      }}: other people, not the same ones.</ng-container
+    >
+    @if (anyPicked()) {
+      <ng-container
+        i18n="Under the age chart: what the row in bold is@@placeGenerations.ages.picked"
+      >
+        In bold: the generation chosen above.</ng-container
+      >
+    }
+  </p>
+  @if (flags(); as legend) {
+    <p class="note">{{ legend }}</p>
+  }
+}

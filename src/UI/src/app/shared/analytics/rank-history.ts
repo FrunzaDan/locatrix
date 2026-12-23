@@ -26,6 +26,8 @@ export interface RankPoint {
   /** Places ranked in the period (those with a measured value). */
   readonly of: number;
   readonly value: number;
+  /** The period of a break in the series since the place's previous ranked period (ADR-0106); absent when none. */
+  readonly changed?: string;
 }
 
 export interface RankHistory {
@@ -49,10 +51,17 @@ export function rankHistory(
   places: readonly RankInput[],
   direction?: IndicatorDirection,
   gapCodes?: ReadonlySet<string>,
+  breakCodes?: ReadonlySet<string>,
 ): RankHistory[] {
   const periods = index.periods(indicatorId, new Set(places.map((p) => p.id)));
   const points = new Map<string, RankPoint[]>(places.map((p) => [p.id, []]));
-  for (const period of periods) {
+  // The latest break in the series since each place's last rank (ADR-0106).
+  const changed = new Map<string, string>();
+  for (const period of index.periods(indicatorId)) {
+    markBreaks(index, indicatorId, period, places, breakCodes, changed);
+    if (!periods.includes(period)) {
+      continue;
+    }
     const byPeers = new Map<
       readonly string[],
       { ranks: Map<string, number>; values: Map<string, number>; of: number }
@@ -71,11 +80,43 @@ export function rankHistory(
       const rank = group.ranks.get(place.id);
       const value = group.values.get(place.id);
       if (rank !== undefined && value !== undefined) {
-        points.get(place.id)?.push({ period, rank, of: group.of, value });
+        const since = changed.get(place.id);
+        points.get(place.id)?.push({
+          period,
+          rank,
+          of: group.of,
+          value,
+          ...(since && points.get(place.id)!.length > 0 ? { changed: since } : {}),
+        });
+        changed.delete(place.id);
       }
     }
   }
   return places.map((p) => ({ id: p.id, points: points.get(p.id) ?? [] }));
+}
+
+/**
+ * Notes `period` for each place whose series breaks there: its value carries the flag, or it has none in that period and
+ * the places it is ranked among do.
+ */
+function markBreaks(
+  index: ObservationIndex,
+  indicatorId: string,
+  period: string,
+  places: readonly RankInput[],
+  breakCodes: ReadonlySet<string> | undefined,
+  changed: Map<string, string>,
+): void {
+  if (!breakCodes || !index.flagCodes(indicatorId, period).some((c) => breakCodes.has(c))) {
+    return;
+  }
+  const breaks = (id: string) => breakCodes.has(index.flag(indicatorId, id, period) ?? '');
+  for (const place of places) {
+    const own = index.value(indicatorId, place.id, period) !== undefined;
+    if (own ? breaks(place.id) : place.peers.some(breaks)) {
+      changed.set(place.id, period);
+    }
+  }
 }
 
 /** A place's move between its first and last ranked period. */
@@ -83,6 +124,8 @@ export interface RankMover {
   readonly id: string;
   readonly from: RankPoint;
   readonly to: RankPoint;
+  /** The method changed at this period, so the move is counted from the first rank after it; null: from the first. */
+  readonly changed: string | null;
   /** Places gained (positive: up the table, towards rank 1), lost (negative) or 0. */
   readonly places: number;
   readonly word: MoverWord;
@@ -95,7 +138,8 @@ export interface RankMovers {
 }
 
 /**
- * Change in rank between each place's first and last ranked period. With a direction, up the table is `better` and
+ * Change in rank between each place's first and last ranked period, or from the first one after the last break in the
+ * series (ADR-0106): two methods rank places differently. With a direction, up the table is `better` and
  * down is `worse` (rank 1 is the best); without one rank 1 is the highest value, so moving up is `up` and down `down`.
  */
 export function rankMovers(
@@ -105,7 +149,7 @@ export function rankMovers(
   const movers: RankMover[] = [];
   let skipped = 0;
   for (const h of history) {
-    const from = h.points[0];
+    const from = [...h.points].reverse().find((p) => p.changed) ?? h.points[0];
     const to = h.points.at(-1);
     if (!from || !to || from.period === to.period) {
       skipped++;
@@ -116,6 +160,7 @@ export function rankMovers(
       id: h.id,
       from,
       to,
+      changed: from.changed ?? null,
       places,
       word: moverWord(places, direction ? 'higher-is-better' : undefined),
     });

@@ -44,4 +44,5 @@ Places, never people; never a cause; no colour or rank. Web tab: [web-analytics]
 - Changes (ADR-0088, `LinkChanges`): a kept link whose periods are plain years gets the longest span of 3–10 years with
   X at px−s and Y at py−s, ≥ 30 places with all four values and every earlier value > 0; % change per side (the
   Correlation tab's change axes, coverage gaps left out) and Spearman ρ in `change` (`kind: percent`).
-  `LatestValues.ReadPeriods` reads only those years. Report `links.change`; counts toward the budget.
+  Never across a series break of a side (ADR-0106): a shorter span after it, or no `change`. `LatestValues.ReadPeriods`
+  reads only those years, all of them for a dataset with breaks. Report `links.change`; counts toward the budget.

@@ -5,7 +5,7 @@ Messages: area `comparePage`. Notes: `ai_docs/web-compare.md`.
 
 - `compare-places.ts`: reads `?places=`; every id left out gets an `lx-link-notice` sentence.
 - `compare-rows.ts`: the tables, filter by name, "only values every place has".
-- `compare-picker/`: "Add a place".
+- "Add a place": `shared/geography/place-picker/` (Find uses it too).
 
 ## Rules
 

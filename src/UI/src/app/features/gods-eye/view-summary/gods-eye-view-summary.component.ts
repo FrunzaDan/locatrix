@@ -16,6 +16,7 @@ import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { SourceInfo } from '../../../interfaces/catalog';
+import { rankedValues } from '../../../shared/analytics/coverage-gaps';
 import { ageText, clockText } from '../../../shared/live/live-summary';
 import { isTiled } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -177,7 +178,7 @@ export class GodsEyeViewSummaryComponent {
     if (!p || !option || this.notRanked() || !this.values.viewed()) {
       return null;
     }
-    const extremes = extremesInView(this.values.measured().measured, p.inView);
+    const extremes = extremesInView(rankedValues(this.values.measured()), p.inView);
     return extremes.valued > 0 ? extremes : null;
   });
   /** Places in view whose value is a coverage gap (ADR-0027): left out of the lists, said once. */

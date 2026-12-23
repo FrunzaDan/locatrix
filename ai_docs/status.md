@@ -1,24 +1,62 @@
-# Status (2026-12-22)
+# Status (2026-12-23)
 
 Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`. No wave is running.
 
 ## Snapshot
 
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last full build (every step, 2026-12-21): 306 steps, 0 failed, 0 stale, 562 s with web checks running beside
-  it (445 s alone with 301 steps), peak RSS 2.0 GB; a no-change plain build keeps 297 steps (geography and
+  fingerprint. Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.4 GB in 10,753 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22, equal to the local data): 268 datasets,
-  2,469 indicators, 26 overlays, 99 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 1.4 GB in 10,775 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 267 datasets,
+  2,464 indicators, 29 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
-- Pages: Dashboard (My places, saved views), Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
+- Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
   Compare (up to three places), Analytics (compare, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-23, the air at the nearest station (ADR-0108), not released: tested and reviewed. The review found stations registered again under a new
+code counted as closed (seven, 11 yearly means added); distances and limits are now compared as written. 513 station-year means against a separate
+reading of ANPM's files before that, 0 differences; datasets identical. .NET 3,064, web 3,212, lint, format, schema, i18n, production build; e2e only what
+this touches: 41 passed (`place-air`, `overlay-time`, `period-player`, childhood, train, here, dark mode). The full e2e suite was not run since the schools.
+Open: the pipeline does not check that a view's `layers` exist (a wrong id removes the view without a report; `place-air` would skip or fail).
+Drop-downs: a select opened again while its list still closes swallowed the click, or opened invisible with a key; fixed in `styles.scss`.
+
+2026-12-23, the ministry's schools on the map (ADR-0107), not released: three layers; datasets and the 26 earlier layers identical; 19,799 points
+recounted from the raw files. .NET 3,050, web 3,191 of 3,192, lint, format, i18n, production build; full e2e 374 passed, 2 skipped, 1 failed. Both
+failures pass alone: `evidence.spec.ts` "weighs 3,181 places in time" (56 ms, limit 40: the second time on this computer), and `overlay-time.spec.ts`
+"opens an otime link…" (the closing list of years swallowed the click; fixed, see above).
+
+2026-12-23, nine ideas for visitors (ADR-0104, 0105, 0106), not released: What is here, budget, generations, childhood climate, train
+to work, people bars, near where I work, the printed one-page summary, Check a claim; distances from where people live; no change across
+a break in a series, computed rates included. 38,297,191 figures compared with the data before the wave: 8 values moved (weekday
+transit averages, which depend on the build day); other differences are flags only. .NET 3,033 (then only content texts changed: content
+tests 62), web 3,187, lint, format, i18n. Full e2e on a production build of the final code: 367 passed, 2 skipped, 1 failed (it expected
+the old copied text of a claim); corrected, that file passes. Reviewed on screen by two agents who wrote none of it, findings fixed; the
+last fixes seen on a phone, dark, in Romanian. Not tried: a screen reader, a real phone. `src/UI/dist` is still the old build (VS Code's
+Playwright server held it): run `./build.sh`.
+Run again the same day, nothing changed: .NET, web, lint, format, i18n, build pass; full e2e 367 passed, 2 skipped, 1 failed:
+`place-page.spec.ts` "a county shows…" stood still for 6 minutes in the wait for animations (`e2e/axe.ts`). It passes alone
+(twice, 45 s) and beside three others (1 min); **cause not found**, so look at its trace first if it comes back.
+Then the owner's four answers (2026-12-23): ADRs 0105 and 0106 accepted, Check a claim in the sidebar, "In short" on the Overview, train
+limits kept. Web 3,189, lint, format, i18n, production build; full e2e 370 passed, 2 skipped, 0 failed. Seen on a phone, dark, Romanian.
+
+2026-12-22, the people behind each percentage (ADR-0103), not released yet: a share, rate or median of fewer than 20 people, pupils,
+births or firms is flagged, shown with its counts ("3 of 11 candidates") and three years together, and never ranked or judged. Values of
+all 267 datasets identical to the build before; counts give back the published share in 137,962 of 137,962 cases; every flag, rank and
+stand-out recomputed by a separate script, 0 differences. .NET 3001, web 2932, lint, format, i18n strict; e2e: only the specs of this
+part and the themes (5 passed); **the full e2e suite was not run**. Seen in a browser: phone, dark, Romanian.
+
+2026-12-22, figures known to be wrong withheld (ADR-0102), not released yet: pharmacy distances and the Saligny paid share
+withdrawn; no hospital distance where it could be over 1 km too long (509 UATs, 13 counties); budget totals below their
+own lines withheld; Saligny counts the part paid of a request (2026: 5.13 instead of 6.53 billion lei); a place page prints
+the open tab only. Every value compared with the release: 253 datasets identical, the other 14 changed only as intended.
+.NET 2993, web 2914; e2e 308 passed, 2 skipped, 2 failed (an old print test, a slow helper), both fixed and passing with
+every spec that uses the helper. The e2e ran on a copy of `src/UI`: VS Code's Playwright server held `dist`.
 
 2026-12-22, data release `data-2026-12-22T16-27-14Z` (owner's word), pinned in `data-bundle.json`; the downloaded copy is identical. Plain build of 315 steps, 0 errors, only timestamps
 changed; `../locatrix-data-bundles/2026-12-22T16-27-14Z` (212 MB, 10,783 files, 268 datasets), unpacked copy identical. Full e2e on
@@ -100,8 +138,8 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
   2015–2023 have no stated licence (O16); 27 old budget UAT names unmatched after 218 spelling aliases (kept in totals); payment names unplaced after 37
   spelling aliases (PNDL 35, PNRR 96 issue lines: names under another county's block, ambiguous or county-only; owner list in the roadmap); turnout above 100 % in 330 UAT
   rows, published as AEP gives them; SEAP places 21–45 % of a year's lei on UATs; POIM multi-county projects not
-  spread; 53 declared-check warnings in 21 datasets (source defects, worded so; local-budget totals printed smaller than their parts: 104 cells name the neighbouring column); climate 2023 grid change flagged as a series break; RAN positions
-  for 3.5 % of sites; locals 2008 not found (reCAPTCHA); Saligny paid share is per year, not cumulative; ANPM has no
+  spread; 53 declared-check warnings in 21 datasets (source defects, worded so); climate 2023 grid change flagged as a series break; RAN positions
+  for 3.5 % of sites; locals 2008 not found (reCAPTCHA); ANPM has no
   logo until www.anpm.ro resolves.
 - City GTFS: 26 feeds "licence not stated"; several end 2026-12-30/31 and will be left out (`gtfs.expired`); Ploiești
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
@@ -114,8 +152,7 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
 - A county's place page still has ~260 stand-out candidates: real extremes among ~2,000 indicators.
 - Tourism: 15 ski slopes and 11 resorts unplaced (the source names only an area); SITUR guides are names only, not
   counted; "-" bed places or spaces are no number: 2 UATs (Bilca, Cârna) have no bed-places value (`situr.no_number`).
-- e2e: full suite 993 s with the timing specs (target 480 s for the desktop part, 822 s now); `overlay-time.spec.ts:56`
-  failed once in 34 runs (the year select closed before the click); with a dozen agents building, place
+- e2e: full suite 993 s with the timing specs (target 480 s for the desktop part, 822 s now); with a dozen agents building, place
   pages and timetable specs time out.
 - Romanian of the new tabs and unit forms await the native review (O1).
 - Hosting: Cloudflare Workers prepared (O8, `Documentation/Hosting.md`), nothing deployed; CPU time and Range on the real

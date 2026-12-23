@@ -20,7 +20,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
-/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>events.json</c>), every id checked against this build's catalog
+/// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>events.json</c>, <c>views/*.json</c>), every id checked against this build's catalog
 /// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
 /// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
@@ -203,7 +203,8 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
             events is null
                 ? null
                 : [.. counter.KeepExamples(files, ContentFiles.Events, events.Events, e => e.Id, e => ContentChecks.Problems(e, catalog), "event")
-                    .OrderBy(e => e.Date, StringComparer.Ordinal)]);
+                    .OrderBy(e => e.Date, StringComparer.Ordinal)],
+            Views(files, catalog, counter, issues));
         if (!hasExamples)
         {
             return (content, [], counter.Read, counter.Published);
@@ -222,14 +223,24 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         return (content, examples, counter.Read, counter.Published);
     }
 
+    /// <summary>The written views (ADR-0104) without a problem; one with a problem is left out whole. Null without view files.</summary>
+    private static List<ContentView>? Views(IReadOnlyList<ContentFileText> files, ContentCatalog catalog, EntryCounter counter, IssueLog issues)
+    {
+        var views = files.Where(f => ContentFiles.ViewIdOf(f) is not null).ToList();
+        return views.Count == 0
+            ? null
+            : [.. views.SelectMany(file => counter.Keep<ContentView>(
+                file.Path, "view", Load<ViewContentFile>(file, issues) is { } v ? [new(ContentFiles.ViewIdOf(file)!, v.Figures, v.Texts)] : [],
+                (v, _) => $"'{v.Id}'", v => ContentChecks.Problems(v, catalog)))];
+    }
+
     private static T? Load<T>(IReadOnlyList<ContentFileText> files, string name, IssueLog issues)
+        where T : class =>
+        files.FirstOrDefault(f => ContentFiles.NameOf(f) == name && ContentFiles.ViewIdOf(f) is null) is { } file ? Load<T>(file, issues) : null;
+
+    private static T? Load<T>(ContentFileText file, IssueLog issues)
         where T : class
     {
-        if (files.FirstOrDefault(f => ContentFiles.NameOf(f) == name) is not { } file)
-        {
-            return null;
-        }
-
         try
         {
             return ContentFiles.Read<T>(file);
@@ -295,6 +306,12 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         {
             try
             {
+                if (ContentFiles.ViewIdOf(file) is not null)
+                {
+                    ids.UnionWith(ContentFiles.Read<ViewContentFile>(file).Figures.SelectMany(f => f.Refs).Select(r => r.DatasetId));
+                    continue;
+                }
+
                 switch (ContentFiles.NameOf(file))
                 {
                     case ContentFiles.Dashboard:

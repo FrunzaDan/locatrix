@@ -10,6 +10,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { formatNumber } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { rankedValues } from '../../../shared/analytics/coverage-gaps';
 import { isTiled } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { yearFilter } from '../../../shared/map/overlay-time';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -185,7 +186,10 @@ export class GodsEyeAreaReportComponent {
       return null;
     }
     const ids = [...(this.places()?.inside ?? []), ...(this.places()?.partly ?? [])];
-    const x = extremesInView(this.measured(), ids);
+    const x = extremesInView(
+      rankedValues({ measured: this.measured(), small: this.values.measured().small }),
+      ids,
+    );
     return x.valued > 1 ? x : null;
   });
 

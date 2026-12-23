@@ -54,12 +54,14 @@
     [busy]="playBusy()"
     (periodChange)="selectedPeriod.set($event)"
     (scaleChange)="scaleRange.set($event)"
+    (playingChange)="playing.set($event)"
   />
   <lx-value-view-control
     class="values"
     [options]="viewOptions()"
     [view]="valueView()"
     [unavailable]="viewed()?.unavailable ?? null"
+    [broken]="viewed()?.broken ?? null"
     (viewChange)="setValueView($event)"
   />
   @if (levelOptions().length > 1) {
@@ -174,13 +176,37 @@
         @if (swipeOn()) {
           <lx-explore-swipe-map [partner]="map() ?? null" [basemapStyle]="basemapStyle()" />
         }
+        @if (
+          outline.isLoading() ||
+          index.isLoading() ||
+          viewExtra.isLoading() ||
+          boundaries.isLoading()
+        ) {
+          <div class="loading-overlay">
+            <lx-view-state kind="loading" [message]="loadingMessage()" />
+          </div>
+        }
       </div>
-      @if (
-        outline.isLoading() || index.isLoading() || viewExtra.isLoading() || boundaries.isLoading()
-      ) {
-        <div class="loading-overlay">
-          <lx-view-state kind="loading" [message]="loadingMessage()" />
-        </div>
+      @if (option(); as o) {
+        @if (!swipeOn()) {
+          <!-- Its population file is read only once the bars are on screen. -->
+          @defer (on viewport) {
+            <lx-people-bars
+              class="people"
+              [scale]="scale()"
+              [viewed]="viewed()"
+              [option]="o"
+              [level]="mapLevel()"
+              [period]="selectedPeriod()"
+              [placeIds]="placeIds()"
+              [places]="placesNoun()"
+              [format]="formatFn()"
+              [playing]="playing()"
+            />
+          } @placeholder {
+            <div class="people people-room" aria-hidden="true"></div>
+          }
+        }
       }
     }
     @if (swipeOn()) {
@@ -332,7 +358,7 @@
 <lx-explore-top-bottom
   [rows]="rankingRows()"
   [period]="selectedPeriod() ?? null"
-  [rankingKey]="rankingKey()"
+  [moves]="rankMoves()"
   [rankOrder]="rankOrder()"
   [format]="formatFn()"
   [color]="barColor()"

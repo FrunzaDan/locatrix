@@ -31,6 +31,7 @@ import {
   referenceVerdictClass,
   verdictIcon,
   verdictOf,
+  unrankedIds,
 } from '../../../shared/colour/color-scale';
 import { isRanked, traitFormat, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
@@ -236,7 +237,7 @@ export class DatasetOverviewComponent {
 
   // The spread and the ends.
   protected readonly ranked = computed(() => isRanked(this.indicator()));
-  private readonly sorted = computed(() => sortedPlaces(this.values(), this.scale().gap?.ids));
+  private readonly sorted = computed(() => sortedPlaces(this.values(), unrankedIds(this.scale())));
   protected readonly placeCount = computed(() => this.sorted().length);
   protected readonly ends = computed(() => (this.ranked() ? placeEnds(this.sorted()) : null));
   protected readonly bins = computed(() => {

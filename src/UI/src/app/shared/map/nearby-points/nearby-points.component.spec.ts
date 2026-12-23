@@ -1,3 +1,4 @@
+import { ContentStore } from '../../../core/stores/content-store.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, of } from 'rxjs';
@@ -259,6 +260,21 @@ describe('PlaceNearbyComponent', () => {
     expect(source.asked).toEqual(['xx-stations']);
     expect(items(el)).toEqual(["Hilltop · Synoptic · inside the place's bounding box"]);
     expect(el.querySelector('[role="heading"]')?.getAttribute('aria-level')).toBe('3');
+  });
+
+  it('says what a ticked layer is known to lack, in the country’s words', async () => {
+    const { el, detect } = await renderPlace(north);
+    vi.spyOn(TestBed.inject(ContentStore), 'view').mockReturnValue({
+      text: (key) => (key === 'xx-stations' ? 'Positions are approximate.' : ''),
+      figures: [],
+    });
+    const gap = '[data-testid="nearby-gap-xx-stations"]';
+    expect(el.querySelector(gap)).toBeNull();
+    tick(el);
+    await detect();
+    expect(el.querySelector(gap)?.textContent?.trim()).toBe(
+      'Weather stations: Positions are approximate.',
+    );
   });
 
   it('hides a layer again when unticked and does not fetch it twice', async () => {

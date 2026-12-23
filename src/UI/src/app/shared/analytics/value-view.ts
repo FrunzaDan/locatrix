@@ -7,8 +7,10 @@ import {
 import { GeoLevel } from '../../interfaces/geography';
 import { ValueFlag, valueFlag } from './flags';
 import { isModelled } from '../../core/data/indicator-kind';
+import { formatPeriod } from '../../core/i18n/format';
 import { isCategorical } from '../indicators/indicator-traits';
 import { ObservationIndex } from './observation-index';
+import { ChangeBreak } from './series-breaks';
 import { changeNeeds, changeOption, changeValues } from './value-view-change';
 import { differenceNeeds, differenceOption, differenceValues } from './value-view-difference';
 import {
@@ -128,6 +130,17 @@ export interface ViewedValues {
    * drill-down: the municipalities' own population in place of a county one, ADR-0057); absent or null otherwise.
    */
   readonly notice?: string | null;
+  /**
+   * A change or difference that crosses a break in the series (ADR-0106), for every place (`unavailable` then says the
+   * same) or for some, which have no value; absent or null when none does.
+   */
+  readonly broken?: BrokenView | null;
+}
+
+/** Why changes are left out, in words, and the same view from the nearest start after the break (null: none yet). */
+export interface BrokenView {
+  readonly text: string;
+  readonly view: ValueView | null;
 }
 
 /** A choice inside a view option (a "since" period, a population indicator). */
@@ -243,6 +256,9 @@ export function viewValues(view: ValueView, inputs: ViewInputs): ViewedValues {
       : view.kind === 'difference'
         ? differenceValues(view, inputs)
         : perCapitaValues(view, inputs);
+  if (viewed !== null && typeof viewed === 'object' && 'start' in viewed) {
+    return acrossBreak(view, viewed, inputs);
+  }
   return typeof viewed === 'string' || viewed === null
     ? {
         ...publishedValues(inputs),
@@ -251,6 +267,26 @@ export function viewValues(view: ValueView, inputs: ViewInputs): ViewedValues {
           $localize`:Why a values option cannot be shown, while it is not part of the app yet@@values.control.notBuilt:This view is not available yet.`,
       }
     : viewed;
+}
+
+/** The published values, when every change the view asks for crosses a break in the series. */
+function acrossBreak(view: ValueView, why: ChangeBreak, inputs: ViewInputs): ViewedValues {
+  const to = formatPeriod(inputs.period);
+  const text = $localize`:Why a map of changes over time shows published values instead; why is one or more sentences, to a period, e.g. 2025@@seriesBreaks.change.published:${why.text}:why: The values of ${to}:to: are shown as published.`;
+  const from = why.start;
+  return {
+    ...publishedValues(inputs),
+    unavailable: text,
+    // A downloaded table or image has nothing else to say that the change was asked for.
+    notes: [text],
+    broken: {
+      text,
+      view:
+        from !== null && (view.kind === 'change' || view.kind === 'difference')
+          ? { kind: view.kind, from }
+          : null,
+    },
+  };
 }
 
 /** The values as published: exactly what the pages read from the index before the views existed. */

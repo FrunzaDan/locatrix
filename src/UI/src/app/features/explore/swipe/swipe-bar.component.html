@@ -53,6 +53,22 @@
   </button>
 </div>
 
+@if (swipe.broken(); as b) {
+  <div class="broken">
+    <p class="lx-muted" role="status">{{ b.text }}</p>
+    @if (b.start; as start) {
+      <button matButton="outlined" type="button" (click)="swipe.setPeriod(start.value)">
+        <lx-icon name="timeline" matButtonIcon /><ng-container
+          i18n="
+            Button under a map of changes that crosses a change of method: compares from the first
+            period of the new method instead, e.g. 2023@@seriesBreaks.change.pick"
+          >Compare from {{ start.label }}</ng-container
+        >
+      </button>
+    }
+  </div>
+}
+
 <div class="legends">
   @if (swipe.rightScale(); as shared) {
     <lx-map-legend

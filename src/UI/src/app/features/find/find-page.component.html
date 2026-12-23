@@ -42,6 +42,41 @@
         </mat-select>
       </mat-form-field>
     </div>
+    @if (result()) {
+      <p class="to-results">
+        {{ countText() }}
+        <a
+          [routerLink]="[]"
+          queryParamsHandling="preserve"
+          fragment="find-results"
+          i18n="
+            After the count of the results at the top of a search on a narrow screen; the link goes
+            down to them@@findNear.toResults"
+          >See the results</a
+        >
+      </p>
+    }
+
+    @if (around.offered() && centreLevel(); as centre) {
+      <div [class.around]="around.condition() && conditions().length > 0">
+        <lx-find-near
+          [near]="around.condition()"
+          [place]="around.place()"
+          [centreLevel]="centre"
+          [sameLevel]="level === centre"
+          [failed]="around.failed()"
+          [how]="around.how()"
+          [sources]="around.sources()"
+          (changed)="setNear($event)"
+          (removed)="setNear(null)"
+        />
+        @if (around.condition() && conditions().length > 0) {
+          <span class="and" i18n="Between two conditions of a search@@placeFinder.search.and"
+            >and</span
+          >
+        }
+      </div>
+    }
 
     @if (conditions().length > 0) {
       <ol class="conditions" role="list">
@@ -83,11 +118,17 @@
             For example:
           </p>
           <ul class="examples">
-            @for (e of examples(); track e.text) {
+            @for (e of examples(); track e.title) {
               <li>
-                <a [routerLink]="e.link.commands" [queryParams]="e.link.queryParams">{{
-                  e.text
-                }}</a>
+                <a
+                  [routerLink]="e.link.commands"
+                  [queryParams]="e.link.queryParams"
+                  (click)="opened()"
+                  >{{ e.title }}</a
+                >
+                @if (e.line) {
+                  <span class="lx-muted small example-line">{{ e.line }}</span>
+                }
               </li>
             }
           </ul>
@@ -108,7 +149,7 @@
           >Add condition</ng-container
         >
       </button>
-      @if (conditions().length > 0) {
+      @if (conditions().length > 0 || around.condition()) {
         <button matButton type="button" (click)="clear()">
           <lx-icon name="filter_alt_off" matButtonIcon />
           <ng-container
@@ -139,7 +180,13 @@
   } @else if (result(); as r) {
     <section class="lx-card results lx-enter-fade" aria-labelledby="find-results">
       <h2 id="find-results" class="count" aria-live="polite">{{ countText() }}</h2>
+      @if (question(); as q) {
+        <p class="question">{{ q.title }}</p>
+      }
       <p class="lx-muted small">{{ searchLine() }}</p>
+      @if (question()?.note; as note) {
+        <p class="lx-muted small">{{ note }}</p>
+      }
       @if (r.matches.length === 0) {
         <p class="none">
           <ng-container
@@ -151,11 +198,18 @@
           }
         </p>
       }
-      <div class="layout">
-        <lx-find-map class="map" [level]="level" [outcomes]="r.outcomes" [label]="mapLabel()" />
+      <div class="layout" [class.stacked]="columns().length > 2">
+        <lx-find-map
+          class="map"
+          [level]="level"
+          [outcomes]="r.outcomes"
+          [label]="mapLabel()"
+          [circle]="around.circle()"
+        />
         @if (r.matches.length > 0) {
           <lx-find-results
             class="table"
+            [distance]="!!around.condition()"
             [rows]="rows()"
             [columns]="columns()"
             [parentHeading]="parentHeading()"
@@ -164,6 +218,27 @@
           />
         }
       </div>
+      @if (r.unknown.length > 0) {
+        <details class="unknown" [open]="!!around.condition()">
+          <summary>{{ unknownText() }}</summary>
+          <p
+            class="lx-muted small"
+            i18n="Under the heading of the places a missing value leaves open@@findNear.unknownWhy"
+          >
+            The source gives no figure. That is not a 0, so it cannot be told whether every
+            condition is met.
+          </p>
+          <lx-find-results
+            [unknown]="true"
+            [distance]="!!around.condition()"
+            [rows]="unknownRows()"
+            [columns]="columns()"
+            [parentHeading]="parentHeading()"
+            [filename]="csvName()"
+            [notes]="csvNotes()"
+          />
+        </details>
+      }
     </section>
   }
 } @else {

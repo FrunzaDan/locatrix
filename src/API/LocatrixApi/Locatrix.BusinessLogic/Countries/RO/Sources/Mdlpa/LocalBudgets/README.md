@@ -26,13 +26,13 @@ They mean "local-budget spending only": what the money pays for is not verified.
 - 1999-2004 are "milioane lei" x 100 (ROL to RON, Law 348/2004).
 - 2015 names two sheets without a space (`totalORASE`, `totalCJ`), has a template sheet `macheta`, prints chapter 70.02
   as 69.02 and has an EU column coded "45.02+48.02" (own id). 2023 "total TARA" and Botosani insert unnumbered working
-  columns between 1 and 2: dropped, reported. Row totals that break identities are warned and published as printed.
+  columns between 1 and 2: dropped, reported. Row totals that break identities are warned; one more than 1 % below
+  its own lines is withheld (`value.total_withheld`), any other is published as printed.
 - Totals smaller than their parts are printed so, not misread: the total-expenditure cell holds the next column's
   amount in Prahova's towns 2008, Giurgiu's communes 2017 and Buzau's communes 2018; Buzau 2019 repeats the 2018 cells and Carei 2008 is blank. The warning names the neighbouring column;
-  capital and EU shares above 100 % follow (108 and 45 values, reported by the ratio's range check). Own revenue above
-  total revenue: total revenue printed 0 (Satu Mare and Suceava towns 2009, Suceava 2016, Talmaciu 2016-2017) or a
-  digit short (Belis 2007, Strehaia 2008), all warned; or negative EU
-  amounts (45.02, 48.02: returned pre-financing) in 2018, 2021 and 2024, where the identity holds.
+  all withheld, with every ratio of them. Total revenue printed 0 (Satu Mare and Suceava towns 2009, Suceava 2016, Talmaciu 2016-2017) or a
+  digit short (Belis 2007, Strehaia 2008) is withheld too. Own revenue above total revenue is left where negative EU
+  amounts (45.02, 48.02: returned pre-financing) are counted (2018, 2021 and 2024) and the identity holds.
 - Suceava 2017 labels its communes' subtotal "09": an unlabelled row equal to the county total minus the sections read
   is that last section (remark). Vrancea 2008 has no 11.02.04 column (info
   `source.summary_value`); a line with no national UAT value is `value.national_incomplete`.

@@ -63,6 +63,25 @@ html[data-theme='dark'] {
   html[data-theme='dark'] {
     color-scheme: light;
   }
+  /* The picture is taken at once: nothing may still be fading in. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  /* Bars and marks are backgrounds, which browsers leave out on paper: without them only half of a chart would print. */
+  lx-place-budget,
+  lx-place-generations,
+  lx-bar-list,
+  lx-composition-bar,
+  lx-place-neighbour-bars {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }
 
 :root {
@@ -1136,6 +1155,19 @@ div.mat-mdc-select-panel.mat-select-panel-animations-enabled.mat-select-panel-ex
   animation:
     _mat-select-exit var(--lx-motion-fast) linear forwards,
     lx-drop-out var(--lx-motion-fast) var(--lx-ease-in-out) forwards;
+}
+/*
+ * A select opened again while its panel still folds back: Material keeps the panel with its closing class, so it would
+ * stay open but invisible; and until the panel is gone its backdrop would swallow the click that opens it again.
+ */
+.mat-mdc-form-field:has(.mat-select-open)
+  div.mat-mdc-select-panel.mat-select-panel-animations-enabled.mat-select-panel-exit {
+  animation: none;
+}
+.mat-mdc-form-field:not(:has(.mat-select-open))
+  .cdk-overlay-popover:has(.mat-select-panel-exit)
+  .cdk-overlay-backdrop {
+  pointer-events: none;
 }
 .mat-mdc-menu-panel.mat-menu-panel-exit-animation:not(.mat-menu-panel-animations-disabled) {
   animation:

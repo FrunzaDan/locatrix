@@ -50,6 +50,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
 import { IndicatorSelectComponent } from '../../shared/indicators/indicator-select/indicator-select.component';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
+import { PeopleBarsComponent } from '../../shared/map/people-bars/people-bars.component';
 import { MapLegendComponent } from '../../shared/map/map-legend/map-legend.component';
 import { NearbyPointsComponent } from '../../shared/map/nearby-points/nearby-points.component';
 import { OverlayFeatureCardComponent } from './overlays/overlay-feature-card/overlay-feature-card.component';
@@ -149,6 +150,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     LinkNoticeComponent,
     LiveNearbyComponent,
     MapLegendComponent,
+    PeopleBarsComponent,
     MatAutocompleteModule,
     MatButton,
     MatButtonToggleModule,

@@ -36,7 +36,18 @@
   border-radius: var(--lx-radius-xs);
   border: 1px solid var(--lx-border);
 }
+.ring {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--lx-text);
+}
 .placeholder {
   aspect-ratio: 3 / 2;
   width: 100%;
+}
+@media (pointer: coarse) {
+  button {
+    min-height: 44px;
+  }
 }

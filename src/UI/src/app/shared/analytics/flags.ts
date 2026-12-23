@@ -16,6 +16,8 @@ export interface ValueFlag {
   readonly seriesBreak?: true;
   /** Present when the catalog marks the code as a coverage gap: not a measured value (ADR-0027). */
   readonly coverageGap?: true;
+  /** Present when the catalog marks the code as a small group: a real value, but never ranked or judged (ADR-0103). */
+  readonly smallGroup?: true;
 }
 
 /** A point of a time series with its source flag (trend charts). */
@@ -49,7 +51,18 @@ export function valueFlag(
     ...flag,
     ...(entry?.seriesBreak ? { seriesBreak: true as const } : {}),
     ...(entry?.coverageGap ? { coverageGap: true as const } : {}),
+    ...(entry?.smallGroup ? { smallGroup: true as const } : {}),
   };
+}
+
+/**
+ * Whether a value is compared with a reference in words ("Worse than Romania"): not a coverage gap, which is no
+ * measurement (ADR-0027), nor a share of a small group, which one person more would turn round (ADR-0103).
+ */
+export function isJudged(
+  flag: Pick<ValueFlag, 'coverageGap' | 'smallGroup'> | null | undefined,
+): boolean {
+  return !flag?.coverageGap && !flag?.smallGroup;
 }
 
 /** One place's time series of an indicator, each point with its source flag. */
@@ -124,8 +137,11 @@ export function changeFlags(
   );
 }
 
-/** Hover text of a flag: "Source flag “p”: provisional". */
+/** Hover text of a flag: "Source flag “p”: provisional"; a small group's is the app's own note, not a source's flag. */
 export function flagTitle(flag: ValueFlag): string {
+  if (flag.smallGroup) {
+    return flag.label;
+  }
   return flag.described
     ? $localize`:Hover text of a value's source flag with the source's label@@core.flags.title:Source flag “${flag.code}:code:”: ${flag.label}:label:`
     : $localize`:Hover text of a source flag without a description@@core.flags.titleUndescribed:Source flag “${flag.code}:code:”, not described by the source`;
@@ -149,9 +165,10 @@ export function flagLegend(flags: Iterable<ValueFlag | null | undefined>): strin
   }
   return [...byCode.values()]
     .sort((a, b) => a.code.localeCompare(b.code) || a.label.localeCompare(b.label))
-    .map(
-      (f) =>
-        `${f.code} = ${f.described ? f.label : $localize`:Legend entry of a flag code the source did not describe, after "x ="@@core.flags.undescribed:not described by the source`}`,
+    .map((f) =>
+      f.smallGroup
+        ? f.label
+        : `${f.code} = ${f.described ? f.label : $localize`:Legend entry of a flag code the source did not describe, after "x ="@@core.flags.undescribed:not described by the source`}`,
     )
     .join('; ');
 }

@@ -10,14 +10,22 @@ function split(text: string): readonly [number: string, unit: string] {
   return m ? [m[1], m[2]] : [text, ''];
 }
 
-/** Two formatted values as a range that says their unit once: "1.2 – 3.4 km", "1.2 thousand – 3.4 million lei". */
+/** Romanian puts "de" before a counted unit from 20 up ("8 farmacii", "958 de farmacii"): the unit is the same. */
+const LINKING_DE = /^([ \u00a0\u202f])de[ \u00a0\u202f]/;
+
+/**
+ * Two formatted values as a range that says their unit once: "1.2 – 3.4 km", "8 – 958 de farmacii", "1.2 thousand – 3.4
+ * million lei".
+ */
 export function rangeText(from: string, to: string): string {
-  if (from === to) {
-    return from;
-  }
+  return from === to ? from : `${rangeStart(from, to)} – ${to}`;
+}
+
+/** The first value of a range as it is written before the last: without its unit when both have the same. */
+export function rangeStart(from: string, to: string): string {
   const [low, lowUnit] = split(from);
   const [, highUnit] = split(to);
-  return lowUnit === highUnit ? `${low} – ${to}` : `${from} – ${to}`;
+  return lowUnit === highUnit || lowUnit === highUnit.replace(LINKING_DE, '$1') ? low : from;
 }
 
 /**

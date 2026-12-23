@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
@@ -22,6 +23,7 @@ public sealed class TempoModule : IPipelineModule
     {
         services.AddSingleton<TempoClient>();
         SpecKindRegistry.AddBuilders(services, Kinds, specs);
+        services.AddSingleton<IFacilityRegister>(sp => new TempoHospitalRegister(sp.GetRequiredService<TempoClient>(), specs));
         services.AddSingleton<IDatasetBuilder, TempoUatPopulationBuilder>();
         services.AddSingleton<IDatasetBuilder>(sp => TempoUatPopulationAgeBuilder.AgeGroupsBothSexes(sp.GetRequiredService<TempoClient>()));
     }

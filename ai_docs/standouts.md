@@ -19,6 +19,7 @@ far from what the level's link controls (size, wealth) predict, in `standouts/<C
 - Indicators: the links step's (`IndicatorPairs.NotTested` null), latest period with ≥ 30 places, minus sensitive ones,
   the controls, any other indicator of a control's dataset, and any indicator whose most common value is held by more
   than half the places ("mostly one value"; exactly half is fitted). The browser applies the same rules.
+  Coverage gaps and small groups (ADR-0103) are left out place by place, before the fit.
 - Fit: percentile ranks (ties averaged), least squares of the rank on the controls' ranks with an intercept, residual SD
   with n − k − 1, z = residual / SD, R². No spread → not fitted.
 - Per place: |z| ≥ 3 (`MinAbsZ`, same in the web's `STANDOUT_BANDS`; unrounded; owner, 2026-12-21), largest first, ties by indicator index, ≤ 10. Rounding: ranks 1 decimal, z 2, R² 3,

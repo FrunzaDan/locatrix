@@ -1,31 +1,9 @@
 import { catchError, forkJoin, map, Observable, of, take } from 'rxjs';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
-import { Bounds, GeoLevel } from '../../interfaces/geography';
-import { featureBounds } from '../map/geometry';
+import { GeoLevel } from '../../interfaces/geography';
+import { levelBoxes } from '../map/geometry';
 import { Locator, locator, unionBounds } from './place-preview';
-
-/** Every place's box at a level: the bounds file when tiled, else each polygon's. Both files are cached by the data source. */
-function boxesAt(
-  geography: GeographyStore,
-  catalog: CatalogStore,
-  level: GeoLevel,
-): Observable<ReadonlyMap<string, Bounds>> {
-  return catalog.boundaryTiles(level)
-    ? geography.bounds(level).pipe(map((b) => new Map(Object.entries(b.bounds))))
-    : geography.boundaries(level).pipe(
-        map((c) => {
-          const boxes = new Map<string, Bounds>();
-          for (const f of c.features) {
-            const box = featureBounds(f);
-            if (box) {
-              boxes.set(f.id, box);
-            }
-          }
-          return boxes;
-        }),
-      );
-}
 
 /**
  * The place's box inside the country's, from published boundaries already used by the page's maps: the place's level
@@ -44,8 +22,8 @@ export function placeLocator(
   if (!coarsest || !levels.includes(level)) {
     return of(null);
   }
-  const place$ = boxesAt(geography, catalog, level);
-  const country$ = level === coarsest ? place$ : boxesAt(geography, catalog, coarsest);
+  const place$ = levelBoxes(geography, catalog, level);
+  const country$ = level === coarsest ? place$ : levelBoxes(geography, catalog, coarsest);
   return forkJoin([place$.pipe(take(1)), country$.pipe(take(1))]).pipe(
     map(([places, countryBoxes]) => {
       const place = places.get(id);

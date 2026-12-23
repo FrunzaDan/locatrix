@@ -1,0 +1,19 @@
+{
+  "$schema": "../../Core/Sources/source.schema.json",
+  "id": "gisco-education",
+  "name": "Education services in Europe (positions of schools)",
+  "publisher": "Eurostat (GISCO)",
+  "url": "https://ec.europa.eu/eurostat/web/gisco/geodata/basic-services",
+  "licence": {
+    "id": "eurostat-reuse",
+    "name": "Eurostat reuse policy (commercial reuse with acknowledgement)",
+    "url": "https://ec.europa.eu/eurostat/help/copyright-notice",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Eurostat (GISCO), education services, © European Union; selected and changed by Clar. Eurostat is not responsible for the changes",
+  "checked": "2026-12-22",
+  "comments": [
+    "GISCO's page sets no download rules of its own for this dataset, so the Eurostat copyright notice applies: reuse for commercial or non-commercial purposes is authorised provided the source is acknowledged, changes are indicated and, for changed data, Eurostat's non-responsibility is stated. The notice excepts data of others: GISCO's source table gives Romania's rows as the Ministry of Education's school network (OGL-ROU-1.0; the package itself is CC BY 4.0 on data.gov.ro), which allows reuse too.",
+    "The file also has telephone numbers and e-mail addresses: never read."
+  ]
+}

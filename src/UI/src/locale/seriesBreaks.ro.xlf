@@ -47,5 +47,95 @@
         <target>Marcajul sursei în <ph id="0" equiv="period"/>: <ph id="1" equiv="label"/></target>
       </segment>
     </unit>
+    <unit id="seriesBreaks.change.why">
+      <notes>
+        <note category="description">Why a change over time is not given; from and to are periods, years one or more periods in words, label the source&apos;s words on what changed</note>
+      </notes>
+      <segment>
+        <source>No change from <ph id="0" equiv="from" disp="fromText"/> to <ph id="1" equiv="to" disp="toText"/> is given: the method changed in <ph id="2" equiv="years" disp="years"/>, so values before and after cannot be compared. Note on the data: <ph id="3" equiv="label" disp="label"/>.</source>
+        <target>Schimbarea dintre <ph id="0" equiv="from"/> și <ph id="1" equiv="to"/> nu este calculată: metoda s-a schimbat în <ph id="2" equiv="years"/>, așa că valorile de dinainte și de după nu se pot compara. Notă despre date: <ph id="3" equiv="label"/>.</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.noStart">
+      <notes>
+        <note category="description">After why a change over time is not given, when the new method has only the latest period</note>
+      </notes>
+      <segment>
+        <source>There is no earlier period with the new method yet.</source>
+        <target>Încă nu există o perioadă anterioară cu noua metodă.</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.start">
+      <notes>
+        <note category="description">After why a change over time is not given; start is the earliest period that can be compared, e.g. 2023</note>
+      </notes>
+      <segment>
+        <source>Choose <ph id="0" equiv="start" disp="text"/> or later as the start.</source>
+        <target>Alegeți ca început <ph id="0" equiv="start"/> sau mai târziu.</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.leftOut">
+      <notes>
+        <note category="description">Note of a map of changes over time when the change of some places crosses a break in the series; the count is &quot;1 place&quot;, &quot;3 places&quot;, why one or more sentences</note>
+      </notes>
+      <segment>
+        <source>Left out for a change of method: <ph id="0" equiv="places" disp="left"/>. <ph id="1" equiv="why" disp="why.text"/></source>
+        <target>Lăsate deoparte pentru că metoda s-a schimbat: <ph id="0" equiv="places"/>. <ph id="1" equiv="why"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.published">
+      <notes>
+        <note category="description">Why a map of changes over time shows published values instead; why is one or more sentences, to a period, e.g. 2025</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="why" disp="why.text"/> The values of <ph id="1" equiv="to" disp="to"/> are shown as published.</source>
+        <target><ph id="0" equiv="why"/> Vedeți valorile din <ph id="1" equiv="to"/>, așa cum sunt publicate.</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.pick">
+      <notes>
+        <note category="description">Button under a map of changes that crosses a change of method: compares from the first period of the new method instead, e.g. 2023</note>
+      </notes>
+      <segment>
+        <source>Compare from <ph id="0" equiv="INTERPOLATION" disp="{{ start.label }}"/></source>
+        <target>Comparați din <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.axis">
+      <notes>
+        <note category="description">Caveat; places left out of a computed % change because the way of measuring changed between the two periods; places such as 3 places, why one or more sentences</note>
+      </notes>
+      <segment>
+        <source>Left out of the % change of <ph id="0" equiv="indicator" disp="name"/>: <ph id="1" equiv="places" disp="places"/>. <ph id="2" equiv="why" disp="why.text"/></source>
+        <target>Lăsate deoparte la variația în % pentru „<ph id="0" equiv="indicator"/>”: <ph id="1" equiv="places"/>. <ph id="2" equiv="why"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.since">
+      <notes>
+        <note category="description">Under a figure that compares two periods, when the series is older but the way of measuring changed; period is when, e.g. 2012</note>
+      </notes>
+      <segment>
+        <source>From <ph id="0" equiv="period" disp="text"/>, when the method changed</source>
+        <target>Din <ph id="0" equiv="period"/>, când s-a schimbat metoda</target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.change.tile">
+      <notes>
+        <note category="description">A stat tile without a change over time; period is when the way of measuring changed, e.g. 2012</note>
+      </notes>
+      <segment>
+        <source>No change given: the method changed in <ph id="0" equiv="period" disp="period"/></source>
+        <target>Fără comparație: metoda s-a schimbat în <ph id="0" equiv="period"/></target>
+      </segment>
+    </unit>
+    <unit id="seriesBreaks.values.why">
+      <notes>
+        <note category="description">Beside two maps of one indicator in two periods, when the way of measuring changed between them; from and to are periods, years one or more periods in words, label the source&apos;s words on what changed</note>
+      </notes>
+      <segment>
+        <source>The method changed in <ph id="0" equiv="years" disp="years"/>, so the values of <ph id="1" equiv="from" disp="from"/> and <ph id="2" equiv="to" disp="to"/> cannot be compared, even where the colours are the same. Note on the data: <ph id="3" equiv="label" disp="label"/>.</source>
+        <target>Metoda s-a schimbat în <ph id="0" equiv="years"/>, așa că valorile din <ph id="1" equiv="from"/> și din <ph id="2" equiv="to"/> nu se pot compara, nici acolo unde culorile sunt aceleași. Notă despre date: <ph id="3" equiv="label"/>.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

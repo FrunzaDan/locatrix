@@ -1,0 +1,33 @@
+@if (sheet(); as s) {
+  <lx-place-sheet [place]="place()" [file]="s.file" [view]="s.view" />
+}
+<footer class="print-colophon">
+  @if (!sheet() && sources().length > 0) {
+    <h2 i18n="Heading of the sources and licences of a place's values@@placePage.page.sources">
+      Sources and licences
+    </h2>
+    <lx-source-attribution [sources]="sources()" />
+    <lx-data-disclaimer />
+  }
+  <p>
+    <ng-container
+      i18n="
+        Last lines of the printed place page; APP is the app's name, DATE the day it was
+        printed@@exports.print.printedFrom"
+      >Printed from
+      {{
+        appName // i18n(ph="app")
+      }}
+      on
+      {{
+        printedOn()  // i18n(ph="date")
+      }}.</ng-container
+    >
+  </p>
+  <p>
+    <ng-container i18n="Before the address of the printed page@@exports.print.link"
+      >Link:</ng-container
+    >
+    {{ link() }}
+  </p>
+</footer>

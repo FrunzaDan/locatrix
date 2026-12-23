@@ -24,8 +24,12 @@ public sealed record MdlpaListRow(string Name, string Type, double Lei, string T
 /// </summary>
 public sealed record MdlpaListSheet(string Sheet, string CountyLabel, IReadOnlyList<MdlpaListRow> Rows, double? Total, int Invalid, string? Years = null);
 
-/// <summary>One payment of a payment list: beneficiary, county as written (or carried down), lei, payment date, request id.</summary>
-public sealed record MdlpaPaymentRow(string Beneficiary, string CountyLabel, double Lei, DateOnly? Date, string? RequestId);
+/// <summary>One payment of a payment list: beneficiary, county as written (or carried down), lei paid, payment date, request id.</summary>
+public sealed record MdlpaPaymentRow(string Beneficiary, string CountyLabel, double Lei, DateOnly? Date, string? RequestId)
+{
+    /// <summary>The sum the request asked for, when the file also gives what was paid of it (<see cref="Lei"/>); else null.</summary>
+    public double? Requested { get; init; }
+}
 
 /// <summary>
 /// The payment rows of one sheet (a row under an explanation naming no county has an empty county), and the rows with money
@@ -35,6 +39,12 @@ public sealed record MdlpaPaymentSheet(string Sheet, IReadOnlyList<MdlpaPaymentR
 {
     /// <summary>Explanations that name no county known to the reader (their rows, with an empty county, are counted in <see cref="NoCounty"/>).</summary>
     public IReadOnlyList<string> UnknownExplanations { get; init; } = [];
+
+    /// <summary>Requests of a sheet with a partial-payment column whose cell there holds no sum: what was paid is unknown.</summary>
+    public int NoPartialSum { get; init; }
+
+    /// <summary>The lei those requests asked for.</summary>
+    public double NoPartialSumLei { get; init; }
 }
 
 /// <summary>
@@ -315,7 +325,8 @@ public static partial class MdlpaFiles
 
     /// <summary>
     /// Reads one sheet of a payment list. Two layouts: Anghel Saligny's (columns "Județ", "UAT", "Nr. … Anexa 4 MDLPA" (the
-    /// transfer request) and "Valoarea solicitată ptr decontare", the sum transferred) and PNDL's and PNRR's ("Beneficiar",
+    /// transfer request) and "Valoarea solicitată ptr decontare", the sum requested, which is the sum paid unless the sheet
+    /// also has "Plăți parțiale", the part of it paid) and PNDL's and PNRR's ("Beneficiar",
     /// "Suma"/"SUMA PLĂTITĂ", "Explicaţii"/"OBIECTIV" naming the county on the first row of each county, "Data"). Only
     /// numbered rows are payments; rows with a sum but no number (subtotals such as "14 obiective PNDL I") are counted
     /// apart. Null when the sheet has neither header.
@@ -333,7 +344,8 @@ public static partial class MdlpaFiles
             {
                 var county = Array.FindIndex(keys, k => k is "JUDET" or "JUDETUL");
                 var request = Array.FindIndex(keys, k => k.Contains("ANEXA 4 MDLPA", StringComparison.Ordinal));
-                return ReadSalignyPayments(sheetName, rows, r, county, uat, requested, request);
+                var partial = Array.FindIndex(keys, k => k.StartsWith("PLATI PARTIAL", StringComparison.Ordinal));
+                return ReadSalignyPayments(sheetName, rows, r, county, uat, requested, request, partial);
             }
 
             var beneficiary = Array.IndexOf(keys, "BENEFICIAR");
@@ -349,11 +361,11 @@ public static partial class MdlpaFiles
         return null;
     }
 
-    private static MdlpaPaymentSheet ReadSalignyPayments(string sheetName, IReadOnlyList<string[]> rows, int header, int county, int uat, int requested, int request)
+    private static MdlpaPaymentSheet ReadSalignyPayments(string sheetName, IReadOnlyList<string[]> rows, int header, int county, int uat, int requested, int request, int partial)
     {
         var payments = new List<MdlpaPaymentRow>();
-        int unnumbered = 0, noCounty = 0;
-        double unnumberedLei = 0, noCountyLei = 0;
+        int unnumbered = 0, noCounty = 0, noPartial = 0;
+        double unnumberedLei = 0, noCountyLei = 0, noPartialLei = 0;
         foreach (var cells in rows.Skip(header + 1))
         {
             string Cell(int i) => i >= 0 && i < cells.Length ? cells[i].Trim() : "";
@@ -376,12 +388,26 @@ public static partial class MdlpaFiles
                 continue;
             }
 
+            // With a partial-payment column, only that part of the request was paid; an unreadable cell is no payment known.
+            double? asked = null;
+            if (partial >= 0)
+            {
+                if (!TryLei(Cell(partial), out var paid))
+                {
+                    noPartial++;
+                    noPartialLei += lei;
+                    continue;
+                }
+
+                (asked, lei) = (lei, paid);
+            }
+
             var id = Cell(request);
             var slash = id.IndexOf('/', StringComparison.Ordinal);
-            payments.Add(new MdlpaPaymentRow(Cell(uat), Cell(county), lei, null, id.Length == 0 ? null : (slash > 0 ? id[..slash] : id).Trim()));
+            payments.Add(new MdlpaPaymentRow(Cell(uat), Cell(county), lei, null, id.Length == 0 ? null : (slash > 0 ? id[..slash] : id).Trim()) { Requested = asked });
         }
 
-        return new MdlpaPaymentSheet(sheetName, payments, unnumbered, unnumberedLei, noCounty, noCountyLei);
+        return new MdlpaPaymentSheet(sheetName, payments, unnumbered, unnumberedLei, noCounty, noCountyLei) { NoPartialSum = noPartial, NoPartialSumLei = noPartialLei };
     }
 
     private static MdlpaPaymentSheet ReadBeneficiaryPayments(string sheetName, IReadOnlyList<string[]> rows, int header, int beneficiary, int sum, int explanation, int date, IReadOnlyCollection<string> countyKeys)

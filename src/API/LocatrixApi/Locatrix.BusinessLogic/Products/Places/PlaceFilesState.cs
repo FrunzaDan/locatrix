@@ -102,7 +102,7 @@ public sealed record PlaceFilesState(
 
     /// <summary>
     /// What a dataset's entries depend on besides the geography and the bands: its version (values, credits) and the
-    /// indicators' ids, directions and decimals and the coverage-gap flags, which rank, order and round the latest
+    /// indicators' ids, directions and decimals and the coverage-gap and small-group flags, which rank, order and round the latest
     /// values but are not part of the version.
     /// </summary>
     /// <remarks>
@@ -117,7 +117,7 @@ public sealed record PlaceFilesState(
         var meta = new
         {
             indicators = dataset.Indicators.Select(i => IndicatorKey(i, dataset.Indicators)),
-            gaps = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).Order(StringComparer.Ordinal),
+            gaps = (dataset.Flags ?? []).Where(f => f.CoverageGap == true || f.SmallGroup == true).Select(f => f.Code).Order(StringComparer.Ordinal),
         };
         var year = buildYear is { } y && dataset.Indicators.Any(ModelledPeriods.IsModelled) ? $":y{y}" : "";
         return $"{dataset.Version}:{Hash(JsonSerializer.SerializeToUtf8Bytes(meta, Compact))}{year}";

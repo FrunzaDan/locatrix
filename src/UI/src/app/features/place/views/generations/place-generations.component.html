@@ -1,0 +1,174 @@
+@if (picked(); as g) {
+  <section class="lx-card" aria-labelledby="place-generations" data-testid="place-generations">
+    <h2 id="place-generations"><lx-icon class="lx-head-icon" [name]="icon" />{{ title }}</h2>
+    <p
+      class="lx-card-subtitle"
+      i18n="
+        Under the heading of a place's generations: what the view answers@@placeGenerations.intro"
+    >
+      How many people born in the same years are registered here, and how many children will reach
+      school age.
+    </p>
+
+    <label class="picker">
+      <span i18n="Label of the list of five-year generations@@placeGenerations.pick.label"
+        >Year of birth</span
+      >
+      <select (change)="pick($event)" data-testid="place-generations-born">
+        @for (o of options(); track o.id) {
+          <option [value]="o.id" [selected]="o.id === g.id">{{ o.text }}</option>
+        }
+      </select>
+    </label>
+
+    <div aria-live="polite">
+      @if (sentence(); as text) {
+        <p class="answer" data-testid="place-generations-answer">{{ text }}</p>
+      } @else {
+        <p
+          class="answer"
+          data-testid="place-generations-answer"
+          i18n="
+            In place of a generation's comparison in words when a count is below
+            20@@placeGenerations.line.small"
+        >
+          Fewer than 20 people in one of these years: too few to compare, so only the numbers are
+          shown.
+        </p>
+      }
+    </div>
+
+    <div class="chart" aria-hidden="true">
+      <div class="plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polyline [attr.points]="path()" />
+        </svg>
+        @for (p of line(); track p.year) {
+          <span class="dot" [style.left.%]="p.x" [style.bottom.%]="p.y"></span>
+          <span class="count lx-num" [style.left.%]="p.x" [style.bottom.%]="p.y"
+            ><span [class.wide]="p.short">{{ p.text }}</span>
+            @if (p.short) {
+              <span class="narrow">{{ p.short }}</span>
+            }
+          </span>
+        }
+      </div>
+      <ol class="years">
+        @for (p of line(); track p.year) {
+          <li>
+            <strong>{{ p.year }}</strong>
+            <span>{{ p.from }}–{{ p.to }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+    <p
+      class="note"
+      i18n="Under a generation's line: what stands under each point@@placeGenerations.line.axis"
+    >
+      Under each year: the ages of this generation on 1 January.
+    </p>
+    <div class="lx-visually-hidden">
+      <table>
+        <caption
+          i18n="Caption of the table behind a generation's line@@placeGenerations.line.caption"
+        >
+          People born in
+          {{
+            g.bornFrom  // i18n(ph="from")
+          }}–{{
+            g.bornTo // i18n(ph="to")
+          }}
+          registered here
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" i18n="Head of a column of years@@placeGenerations.line.year">Year</th>
+            <th scope="col" i18n="Column of age groups@@placeGenerations.line.age">Age</th>
+            <th
+              scope="col"
+              i18n="
+                Head of the column of people registered in a place@@placeGenerations.line.people"
+            >
+              People registered here
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of g.points; track p.year) {
+            <tr>
+              <th scope="row">{{ p.year }}</th>
+              <td>{{ p.from }}–{{ p.to }}</td>
+              <td>{{ format(p.value) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @for (note of notes(); track note) {
+      <p class="note">{{ note }}</p>
+    }
+    @if (!compared()?.childhood) {
+      <p
+        class="note"
+        i18n="
+          Under the line of a generation that was over 14 in the first
+          year@@placeGenerations.line.grown"
+      >
+        The figures do not reach back to this generation’s childhood.
+      </p>
+    }
+    <p
+      class="note"
+      i18n="What a change of a generation's count is made of@@placeGenerations.line.what"
+    >
+      A change counts people who registered here, people who moved their registration away and
+      people who died. The figures do not say how many of each.
+    </p>
+    @if (view()?.text('registered'); as text) {
+      <p class="note">{{ text }}</p>
+    }
+    <details>
+      <summary i18n="Opens why a generation's line has few points@@placeGenerations.line.whyAsk">
+        Why only every fifth year?
+      </summary>
+      <p
+        class="note"
+        i18n="Why a generation's line has a point every five years only@@placeGenerations.line.why"
+      >
+        People are counted in five-year age groups. Every five years a generation moves whole into
+        the next group; in between it is split over two.
+      </p>
+    </details>
+    @if (flags(); as legend) {
+      <p class="note">{{ legend }}</p>
+    }
+
+    @if (ages(); as figures) {
+      <lx-age-chart [figures]="figures" [generation]="g" />
+    }
+    @if (ageSource(); as s) {
+      <lx-source-chip
+        [sources]="s.sources"
+        [datasetId]="s.datasetId"
+        [indicatorId]="s.indicatorId"
+      />
+    }
+
+    @if (coming(); as children) {
+      <lx-children-coming
+        [children]="children"
+        [school]="view()?.text('school') ?? ''"
+        [counted]="view()?.text('births') ?? ''"
+      />
+      @if (birthSource(); as s) {
+        <lx-source-chip
+          [sources]="s.sources"
+          [datasetId]="s.datasetId"
+          [indicatorId]="s.indicatorId"
+        />
+      }
+    }
+  </section>
+}

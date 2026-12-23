@@ -1,11 +1,14 @@
-# Handoff (2026-12-21)
+# Handoff (2026-12-23)
 
 ## Opening prompt for the next session
 
-> Read CLAUDE.md, ai_docs/index.md, this file and ai_docs/status.md, then wait for what I ask. Git is mine.
+> Read CLAUDE.md, ai_docs/index.md, this file, ai_docs/status.md and Documentation/Roadmap/roadmap.md. The owner's answers to
+> "Ideas for visitors" in the roadmap come first. Git is mine.
 
 ## Where it stopped
 
+- **Nine ideas for visitors, 2026-12-23:** done and tested, uncommitted, unreleased. The owner reads the Romanian (494 texts and the
+  printed sentences of 34 places) in `../locatrix-wave-paused-2026-12-22/reports/`; delete that folder after that.
 - Relations wave: **no browser look** (first thing to do: the Relations tab and the 2D ladder on UATs,
   light/dark/phone/ro). Its owner items were decided 2026-12-17 (roadmap). Assumed choices: roadmap rows
   "Wave F", "Wave F2", "Wave F3", "Leftovers", "Leftovers 2"; state and issues in [status](status.md).

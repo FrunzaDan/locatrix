@@ -19,10 +19,17 @@ public sealed record SeriesSummary(
     CoSummary? Co = null,
     SampledSummary? Sampled = null)
 {
+    /// <summary>The share of the reporting period with a valid value. A period can be a part of the year only.</summary>
     public double Capture => Expected == 0 ? 0 : (double)Valid / Expected;
 
-    /// <summary>Directive 2008/50/EC Annex XI A: an annual mean needs 90 % of the hourly (or daily) values.</summary>
-    public bool MeetsAnnualCapture => Capture >= AirQualityMeasurements.MinCapture;
+    /// <summary>
+    /// The share of the calendar year's hours (or days) with a valid value: a station that starts in May has a full
+    /// reporting period, but no year.
+    /// </summary>
+    public double YearCapture(int year) => (double)Valid / ((DateTime.IsLeapYear(year) ? 366 : 365) * (Aggregation == "hour" ? 24 : 1));
+
+    /// <summary>Directive 2008/50/EC Annex XI A: an annual mean needs 90 % of the year's hourly (or daily) values.</summary>
+    public bool MeetsAnnualCapture(int year) => YearCapture(year) >= AirQualityMeasurements.MinCapture;
 }
 
 /// <summary>

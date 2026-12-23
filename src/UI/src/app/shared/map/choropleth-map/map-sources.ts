@@ -7,7 +7,8 @@ import {
 } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
 import { BoundaryCollection } from '../../../interfaces/geography';
-import { isTiled, MapBoundaries, MapTileSource } from './map-types';
+import { MapBoundaries, MapTileSource } from './map-types';
+import { isTiled } from '../geometry';
 
 /**
  * Where the map's polygons come from: a GeoJSON collection, or a PMTiles archive read with HTTP Range requests

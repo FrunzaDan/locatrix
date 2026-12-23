@@ -50,4 +50,24 @@ describe('findCsv', () => {
       rows: [['XX1', 'North', 'XX', 'Testland', 6.5, 'p', 100, null, 300]],
     });
   });
+
+  it('has the distance in km of a search around a place', () => {
+    const row: FindRow = {
+      id: 'L1',
+      name: 'Alder',
+      parentId: null,
+      parentName: '',
+      km: 10.5678,
+      values: [],
+      flags: [],
+      parentValues: [],
+    };
+    expect(findCsv([row, { ...row, km: undefined }], [], true)).toEqual({
+      header: ['id', 'name', 'parent_id', 'parent', 'distance_km'],
+      rows: [
+        ['L1', 'Alder', null, '', 10.6],
+        ['L1', 'Alder', null, '', null],
+      ],
+    });
+  });
 });

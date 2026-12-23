@@ -1,7 +1,8 @@
-import { headline, laggedPeriod, rankAt, rankChange, rankMap } from './insights';
+import { headline, rankAt, rankChange, rankMap } from './insights';
 import { ObservationIndex } from './observation-index';
 
 describe('insights', () => {
+  const plain = { id: 'd' };
   const index = new ObservationIndex({
     datasetId: 'd',
     version: 'v',
@@ -19,13 +20,15 @@ describe('insights', () => {
   });
 
   it('headlines a "%" or "percent" indicator in percentage points, any other unit in percent', () => {
-    expect(headline(index, 'rate', 'RO', 1, '%')?.deltaKind).toBe('pp');
-    expect(headline(index, 'rate', 'RO', 1, '%')?.delta).toBeCloseTo(-0.2, 10);
-    expect(headline(index, 'rate', 'RO', 1, 'percent')?.deltaKind).toBe('pp');
-    expect(headline(index, 'rate', 'RO', 1, '% of area')?.deltaKind).toBe('pp');
-    expect(headline(index, 'pop', 'A', 1, 'persons')?.deltaKind).toBe('%');
+    expect(headline(index, 'rate', 'RO', () => '2025-05', '%', plain)?.deltaKind).toBe('pp');
+    expect(headline(index, 'rate', 'RO', () => '2025-05', '%', plain)?.delta).toBeCloseTo(-0.2, 10);
+    expect(headline(index, 'rate', 'RO', () => '2025-05', 'percent', plain)?.deltaKind).toBe('pp');
+    expect(headline(index, 'rate', 'RO', () => '2025-05', '% of area', plain)?.deltaKind).toBe(
+      'pp',
+    );
+    expect(headline(index, 'pop', 'A', () => '2015', 'persons', plain)?.deltaKind).toBe('%');
     // A count: its value and the percent change of the latest period.
-    const pop = headline(index, 'pop', 'RO', 1, 'persons');
+    const pop = headline(index, 'pop', 'RO', () => '2015', 'persons', plain);
     expect(pop?.value).toBe(290);
     expect(pop?.delta).toBeCloseTo(-3.333, 2);
   });
@@ -42,14 +45,38 @@ describe('insights', () => {
   });
 
   it('ranks entities by percent change', () => {
-    const ranked = rankChange(index, 'pop', '2015', '2025', ['A', 'B']);
+    const ranked = rankChange(index, 'pop', '2015', '2025', ['A', 'B'], plain);
     expect(ranked[0]).toEqual({ geoId: 'A', value: 10 });
     expect(ranked[1].value).toBeCloseTo(-10);
   });
 
-  it('finds lagged periods within the indicator period list', () => {
-    expect(laggedPeriod(index, 'pop', '2025', 1)).toBe('2015');
-    expect(laggedPeriod(index, 'pop', '2015', 1)).toBeUndefined();
+  it('compares a headline with nothing when the earlier period has no value', () => {
+    for (const earlier of [undefined, '2014']) {
+      const pop = headline(index, 'pop', 'A', () => earlier, 'persons', plain);
+      expect(pop).toMatchObject({ value: 110, comparePeriod: undefined, delta: undefined });
+    }
+  });
+
+  it('leaves small groups and coverage gaps out of a ranking by change', () => {
+    const flagged = new ObservationIndex({
+      datasetId: 'd',
+      version: 'v',
+      columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+      rows: [
+        ['pass', 'A', '2024', 50, null],
+        ['pass', 'A', '2025', 60, null],
+        ['pass', 'B', '2024', 10, 's'],
+        ['pass', 'B', '2025', 90, null],
+        ['pass', 'C', '2024', 10, null],
+        ['pass', 'C', '2025', 0, 'n'],
+      ],
+    });
+    const flags = [
+      { code: 's', label: 'small group', count: 1, smallGroup: true as const },
+      { code: 'n', label: 'none mapped', count: 1, coverageGap: true as const },
+    ];
+    const ranked = rankChange(flagged, 'pass', '2024', '2025', ['A', 'B', 'C'], { id: 'd', flags });
+    expect(ranked.map((r) => r.geoId)).toEqual(['A']);
   });
 });
 
@@ -67,5 +94,30 @@ describe('rankMap', () => {
       ['c', 2],
       ['d', 4],
     ]);
+  });
+
+  it('gives no change across a break in the series, and one from the year that carries its flag', () => {
+    const dataset = {
+      id: 'd',
+      flags: [{ code: 'g', label: 'another grid', count: 2, seriesBreak: true as const }],
+    };
+    const frost = new ObservationIndex({
+      datasetId: 'd',
+      version: 'v',
+      columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+      rows: [
+        ['frost', 'RO', '2022', 102.28, null],
+        ['frost', 'RO', '2023', 75.8, 'g'],
+        ['frost', 'RO', '2025', 83.12, null],
+      ],
+    });
+    const across = headline(frost, 'frost', 'RO', () => '2022', 'days', dataset);
+    expect(across?.delta).toBeUndefined();
+    expect(across?.broken?.period).toBe('2023');
+    const within = headline(frost, 'frost', 'RO', () => '2023', 'days', dataset);
+    expect(within?.delta).toBeCloseTo(9.657, 3);
+    expect(within?.broken).toBeUndefined();
+    expect(rankChange(frost, 'frost', '2022', '2025', ['RO'], dataset)).toEqual([]);
+    expect(rankChange(frost, 'frost', '2023', '2025', ['RO'], dataset)).toHaveLength(1);
   });
 });

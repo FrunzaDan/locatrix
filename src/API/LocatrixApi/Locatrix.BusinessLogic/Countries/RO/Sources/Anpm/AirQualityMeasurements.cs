@@ -521,11 +521,11 @@ public static class AirQualityMeasurements
     /// pollutant; then the lowest sampling-point id), when a station measures a pollutant with more than one instrument.
     /// </summary>
     public static Dictionary<string, Dictionary<string, SeriesSummary>> ByStation(
-        IEnumerable<SeriesSummary> series, IReadOnlyDictionary<string, string> stationBySamplingPoint, ICollection<string> unmatched)
+        IEnumerable<SeriesSummary> series, int year, IReadOnlyDictionary<string, string> stationBySamplingPoint, ICollection<string> unmatched)
     {
         var result = new Dictionary<string, Dictionary<string, SeriesSummary>>(StringComparer.Ordinal);
         foreach (var s in series
-                     .OrderByDescending(s => s.Sampled?.Coverage ?? s.Capture)
+                     .OrderByDescending(s => s.Sampled?.Coverage ?? s.YearCapture(year))
                      .ThenBy(s => s.SamplingPoint, StringComparer.Ordinal))
         {
             if (!stationBySamplingPoint.TryGetValue(s.SamplingPoint, out var station))

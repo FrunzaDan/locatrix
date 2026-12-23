@@ -125,6 +125,8 @@
     "beds": "paturi",
     "buildings": "clădiri",
     "candidates": "candidați",
+    "small group (fewer than 20), not ranked": "grup mic (sub 20), fără loc în clasament",
+    "A value computed from fewer than 20 people or firms is marked as a small group: it is published, but it has no rank and is not among the stand-outs, because one person or firm more or less changes it a lot.": "O valoare calculată din mai puțin de 20 de persoane sau firme este marcată ca grup mic. O publicăm, dar nu are loc în clasament și nu apare printre valorile care se remarcă, pentru că o singură persoană sau firmă în plus ori în minus o schimbă mult.",
     "doctors": "medici",
     "dwellings": "locuințe",
     "inhabitants per km²": "locuitori pe km²",
@@ -150,6 +152,8 @@
     "°C": "°C"
   },
   "patterns": {
+    "When the method changes in a series used in the calculation, the computed values are marked too: '{flag}' ({label:t}).": "Când metoda se schimbă într-una dintre seriile din care se face calculul, și valorile calculate au marcajul: „{flag}” ({label:t}).",
+    "{label:t}, small group (fewer than 20), not ranked": "{label:t}, grup mic (sub 20), fără loc în clasament",
     "Computed by Clar from: {inputs:ls}.": "Calculat de Clar din: {inputs:ls}.",
     "{dataset} (version {version})": "{dataset} (versiunea {version})",
     "{count:nd} source files in total; first 20 listed.": "{count:nd} fișiere-sursă în total; sunt listate primele 20.",

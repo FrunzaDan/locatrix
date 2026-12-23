@@ -35,7 +35,7 @@ import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.com
 import { ValueFlagComponent } from '../../shared/ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { compareLink, datasetLink, placeLink } from '../../shared/url/app-links';
-import { ComparePickerComponent } from './compare-picker/compare-picker.component';
+import { PlacePickerComponent } from '../../shared/geography/place-picker/place-picker.component';
 import {
   CompareSelection,
   MAX_PLACES,
@@ -73,7 +73,7 @@ interface PlaceHead {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ScrollHintDirective,
-    ComparePickerComponent,
+    PlacePickerComponent,
     IconComponent,
     ValueDetailsButtonComponent,
     LinkNoticeComponent,
@@ -288,7 +288,7 @@ export class ComparePageComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
   private pickerField(): HTMLElement | null {
-    return this.host.querySelector<HTMLElement>('lx-compare-picker input');
+    return this.host.querySelector<HTMLElement>('lx-place-picker input');
   }
   private removeButtons(): HTMLElement[] {
     return [...this.host.querySelectorAll<HTMLElement>('.place .remove')];
@@ -321,6 +321,8 @@ export class ComparePageComponent {
         return $localize`:Under a row of the Compare page with sensitive or categorical values, which are shown but never compared@@comparePage.note.unranked:Shown as published, not ranked or compared.`;
       case 'gap':
         return $localize`:Under a row of the Compare page when a value is a coverage gap, so the values are not compared@@comparePage.note.gap:A value is a coverage gap, so they are not compared.`;
+      case 'small':
+        return $localize`:Under a row of the Compare page when a value is a share or rate of too few people or firms, so the values are not compared@@smallGroups.compare.note:A value is of too few people or firms, so they are not compared.`;
       case 'periods':
         return $localize`:Under a row of the Compare page when the places' latest periods differ@@comparePage.note.periods:The latest periods differ, so they are not compared.`;
       default:

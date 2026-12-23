@@ -46,7 +46,7 @@ function row(
     },
     latest: {
       period: options.period ?? '2025',
-      value: 1,
+      value: 100,
       of: 40,
       percentile: options.meter === null ? null : (options.meter ?? 0.5) * 100,
       tied: options.tied,
@@ -162,6 +162,25 @@ describe('the Overview’s choices', () => {
     expect(tiles[0].first).toEqual({ period: '2000', value: 0, flag: null });
     expect(tiles[0].last.period).toBe('2008');
     expect(tiles[0].change).toBe(8);
+  });
+
+  it('starts a tile at the first value after a break in the series', () => {
+    const broken = (id: string, flags: readonly (string | null)[]) => {
+      const view = row(id, { id }, { points: flags.length });
+      const dataset = {
+        ...view.row.dataset,
+        flags: [{ code: 'b', label: 'x', seriesBreak: true }],
+      };
+      const series = view.row.series.map((p, i) => ({ ...p, flag: flags[i] }));
+      return { ...view, row: { ...view.row, dataset, series } } as unknown as RowView;
+    };
+    const rows = [broken('a', [null, 'b', null, null]), broken('b', [null, null, 'b'])];
+    const tiles = trendTiles(categoryHighlights([section('a', rows)], 2026));
+    expect(tiles.map((t) => [t.view.row.dataset.id, t.first.period, t.change])).toEqual([
+      ['a', '2001', 2],
+      // The new method has one value: no change to give.
+      ['b', '2002', null],
+    ]);
   });
 
   it('compares the place with its neighbours that have a value, largest first', () => {

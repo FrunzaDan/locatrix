@@ -1,0 +1,242 @@
+@if (view(); as v) {
+  <section class="lx-card" aria-labelledby="place-budget-heading" data-testid="place-budget">
+    <h2 id="place-budget-heading">
+      <lx-icon class="lx-head-icon" name="account_balance" />{{ title }}
+    </h2>
+
+    @if (split(); as s) {
+      <div aria-live="polite">
+        <p
+          class="lx-card-subtitle"
+          data-testid="budget-intro"
+          i18n="
+            Under the heading of a place's budget; HUNDRED is e.g. 100 lei, YEARS e.g. 2023, 2024
+            and 2025@@placeBudget.intro"
+        >
+          How every
+          {{
+            hundred() // i18n(ph="hundred")
+          }}
+          spent from the local budget in
+          {{
+            yearsText() // i18n(ph="years")
+          }}
+          were split.
+        </p>
+        @if (compared()) {
+          <p class="note" data-testid="budget-compared">
+            {{ comparedWith() }}
+            <ng-container
+              i18n="
+                Beside the places a budget is compared with: how they are counted, and why only one
+                year is shown@@placeBudget.comparedHow"
+              >Their money is added together and split in the same way. Only the latest year is
+              shown here, on both sides: one big project can change a single year a
+              lot.</ng-container
+            >
+            {{ comparedNote() }}
+          </p>
+        } @else if (shownYears().length > 1) {
+          <p class="note" i18n="Why a place's budget is of several years@@placeBudget.together">
+            The years are added together, because one big project can change a single year a lot.
+          </p>
+        }
+      </div>
+      @if (levelNote(); as text) {
+        <p class="note">{{ text }}</p>
+      }
+
+      <ul class="parts">
+        @for (r of s.rows; track r.id) {
+          <li class="part" data-testid="budget-part">
+            <span class="name">
+              {{ r.label }}
+              @if (r.about) {
+                <span class="about">{{ r.about }}</span>
+              }
+            </span>
+            <span class="track" aria-hidden="true">
+              <span class="fill" [style.width.%]="width(r.share)"></span>
+              @if (r.others !== null) {
+                <span class="mark" [style.left.%]="width(r.others)"></span>
+              }
+            </span>
+            <span class="value">
+              <strong class="lx-num">{{ ofHundred(r.share) }}</strong>
+              <span class="sum lx-num">{{ amount(r.amount) }}</span>
+              @if (r.others !== null) {
+                <span class="other lx-num">{{ othersLabel() }}: {{ ofHundred(r.others) }}</span>
+              }
+            </span>
+          </li>
+        }
+        @if (s.rest; as r) {
+          <li class="part" data-testid="budget-rest">
+            <span class="name">
+              <ng-container
+                i18n="
+                  The last bar of a budget chart: the total less the parts shown@@placeBudget.rest"
+                >Everything else</ng-container
+              >
+              @if (restLabels(); as text) {
+                <span class="about">{{ text }}</span>
+              }
+            </span>
+            <span class="track" aria-hidden="true">
+              <span class="fill rest" [style.width.%]="width(r.share)"></span>
+              @if (r.others !== null) {
+                <span class="mark" [style.left.%]="width(r.others)"></span>
+              }
+            </span>
+            <span class="value">
+              <strong class="lx-num">{{ ofHundred(r.share) }}</strong>
+              <span class="sum lx-num">{{ amount(r.amount) }}</span>
+              @if (r.others !== null) {
+                <span class="other lx-num">{{ othersLabel() }}: {{ ofHundred(r.others) }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+      @if (compared()) {
+        <p class="note key" aria-hidden="true"><span class="mark"></span>{{ othersLabel() }}</p>
+      }
+
+      <p data-testid="budget-total">
+        <ng-container
+          i18n="
+            The total of a place's budget; YEARS is e.g. 2023, 2024 and 2025, TOTAL e.g. 40,529,750
+            lei@@placeBudget.total"
+          >Spent in
+          {{
+            yearsText()  // i18n(ph="years")
+          }}:
+          {{
+            totalText()  // i18n(ph="total")
+          }}.</ng-container
+        >&ngsp;
+        @if (perHead(); as amountPerHead) {
+          <ng-container
+            i18n="
+              After the total of a place's budget; AMOUNT is e.g. 4,823 lei@@placeBudget.perHead"
+            >That is
+            {{
+              amountPerHead // i18n(ph="amount")
+            }}
+            a year for each person registered here.</ng-container
+          >
+        }
+      </p>
+      @if (zeroText(); as text) {
+        <p
+          class="note"
+          i18n="
+            Parts of a budget the source has as 0; PARTS is e.g. health and energy@@placeBudget.zero"
+        >
+          The source has 0 for:
+          {{
+            text  // i18n(ph="parts")
+          }}.
+        </p>
+      }
+      @if (s.rest && s.rest.amount < 0) {
+        <p
+          class="note"
+          i18n="Explains an amount below zero in a place's budget@@placeBudget.negative"
+        >
+          An amount is below zero when more money came back from earlier years than was spent.
+        </p>
+      }
+    } @else {
+      <p data-testid="budget-none">
+        @if (years().used.length > 0) {
+          <ng-container
+            i18n="
+              Instead of a place's budget chart: the parts add up to more than the
+              total@@placeBudget.belowZero"
+            >This budget cannot be split into parts of a hundred: the source has an amount below
+            zero, because money came back from earlier years, and the other parts add up to more
+            than the total.</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="
+              Instead of a place's budget chart: no year can be used; the reasons
+              follow@@placeBudget.none"
+            >We cannot show how this budget is split.</ng-container
+          >
+        }
+      </p>
+    }
+
+    @for (y of years().leftOut; track y.year) {
+      <p class="note" data-testid="budget-left-out">{{ leftOutText(y) }}</p>
+    }
+
+    @if (split() && compareLabel(); as label) {
+      <div class="compare no-print">
+        <button
+          matButton="outlined"
+          type="button"
+          data-testid="budget-compare"
+          [disabled]="othersFile.isLoading()"
+          (click)="toggle()"
+        >
+          @if (othersFile.isLoading()) {
+            <ng-container i18n="On a button while a comparison loads@@placeBudget.loading"
+              >Loading…</ng-container
+            >
+          } @else if (othersFile.error()) {
+            <ng-container i18n="Loads a budget comparison again@@placeBudget.retry"
+              >Try again</ng-container
+            >
+          } @else if (comparing()) {
+            <ng-container i18n="Closes a budget comparison@@placeBudget.close"
+              >Close the comparison</ng-container
+            >
+          } @else {
+            {{ label }}
+          }
+        </button>
+        <span role="status">
+          @if (othersFile.error()) {
+            <ng-container i18n="A budget comparison did not load@@placeBudget.failed"
+              >The comparison could not be loaded.</ng-container
+            >
+          } @else if (others() && !compared()) {
+            <ng-container i18n="No other place has a similar number of people@@placeBudget.nobody"
+              >No other place is of a similar size.</ng-container
+            >
+          }
+        </span>
+      </div>
+    }
+
+    <p class="note">{{ v.text('who-pays') }}</p>
+    @if (split()) {
+      <p class="note" i18n="How the budget figures of a place are worked out@@placeBudget.how">
+        Sums and shares are computed by Clar from the published amounts, not adjusted for inflation.
+        Rounded shares may add up to a little more or less than 100.
+      </p>
+    }
+    @if (flags(); as text) {
+      <p class="note">{{ text }}</p>
+    }
+    <div class="sources">
+      <lx-source-chip
+        [compact]="true"
+        [sources]="budgetSources()"
+        [datasetId]="total()?.datasetId"
+        [indicatorId]="total()?.indicatorId"
+      />
+      @if (people(); as p) {
+        <lx-source-chip
+          [compact]="true"
+          [sources]="peopleSources()"
+          [datasetId]="p.datasetId"
+          [indicatorId]="p.indicatorId"
+        />
+      }
+    </div>
+  </section>
+}

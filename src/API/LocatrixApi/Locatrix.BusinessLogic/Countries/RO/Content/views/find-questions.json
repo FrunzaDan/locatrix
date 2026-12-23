@@ -1,0 +1,122 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "basics-doctor",
+      "group": "basics",
+      "refs": [{ "datasetId": "ro-medical-staff-uat", "indicatorId": "family_doctors" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "basics-pharmacy",
+      "group": "basics",
+      "refs": [{ "datasetId": "ro-health-units-uat", "indicatorId": "pharmacies" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "basics-kindergarten",
+      "group": "basics",
+      "refs": [{ "datasetId": "ro-school-population", "indicatorId": "children_kindergarten" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "basics-water",
+      "group": "basics",
+      "refs": [{ "datasetId": "ro-water-network-uat", "indicatorId": "water_network_km" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "basics-sewer",
+      "group": "basics",
+      "refs": [{ "datasetId": "ro-sewer-network-uat", "indicatorId": "sewer_network_km" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "growing-moves",
+      "group": "growing",
+      "refs": [{ "datasetId": "ro-population-change-rates", "indicatorId": "net_domicile_migration_per_1000" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "growing-homes",
+      "group": "growing",
+      "refs": [{ "datasetId": "ro-dwellings-per-capita", "indicatorId": "dwellings_completed_per_1000" }],
+      "op": "gt-country"
+    },
+    {
+      "id": "train-calls",
+      "group": "train",
+      "refs": [{ "datasetId": "ro-rail-service", "indicatorId": "rail_train_calls_weekday" }],
+      "op": "gt",
+      "number": 10
+    },
+    {
+      "id": "train-doctor",
+      "group": "train",
+      "refs": [{ "datasetId": "ro-medical-staff-uat", "indicatorId": "family_doctors" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "train-kindergarten",
+      "group": "train",
+      "refs": [{ "datasetId": "ro-school-population", "indicatorId": "children_kindergarten" }],
+      "op": "gt",
+      "number": 0
+    },
+    {
+      "id": "nature-area",
+      "group": "nature",
+      "refs": [{ "datasetId": "ro-protected-area-share", "indicatorId": "natura2000_share" }],
+      "op": "gt",
+      "number": 30
+    },
+    {
+      "id": "nature-beds",
+      "group": "nature",
+      "refs": [{ "datasetId": "ro-situr-accommodation", "indicatorId": "bed_places" }],
+      "op": "gt",
+      "number": 0
+    }
+  ],
+  "texts": {
+    "basics": {
+      "en": "The basics, in the locality itself",
+      "ro": "Strictul necesar, chiar în localitate"
+    },
+    "basics-note": {
+      "en": "INS counts pharmacy points apart, so a locality with only a pharmacy point does not meet this search. The networks are public pipes in the locality; not every home is connected to them.",
+      "ro": "INS numără separat punctele farmaceutice, așa că o localitate care are doar un punct farmaceutic nu îndeplinește condițiile. Rețelele sunt conductele publice din localitate; nu toate casele sunt racordate la ele."
+    },
+    "growing": {
+      "en": "Places people move to, with new homes",
+      "ro": "Localități unde se mută lumea și se construiesc locuințe"
+    },
+    "growing-note": {
+      "en": "Only registered changes of address are counted. People who moved without changing their address are not in the figure.",
+      "ro": "Se numără doar schimbările de domiciliu înregistrate. Cine s-a mutat fără să-și schimbe domiciliul nu apare în cifră."
+    },
+    "train": {
+      "en": "With trains on weekdays, a family doctor and a kindergarten",
+      "ro": "Cu trenuri în zilele lucrătoare, medic de familie și grădiniță"
+    },
+    "train-note": {
+      "en": "A train that stops at two stations of the same locality counts twice. The figure does not say where the trains go.",
+      "ro": "Un tren care oprește în două stații din aceeași localitate se numără de două ori. Cifra nu arată unde merg trenurile."
+    },
+    "nature": {
+      "en": "A night close to nature",
+      "ro": "O noapte aproape de natură"
+    },
+    "nature-note": {
+      "en": "Natura 2000 sites are areas protected for their species and habitats. Only the beds of classified accommodation are counted.",
+      "ro": "Siturile Natura 2000 sunt zone protejate pentru speciile și habitatele lor. Se numără doar locurile din unitățile de cazare clasificate."
+    }
+  }
+}

@@ -36,7 +36,7 @@ function row(
     ...indicator,
   };
   const period = options.period ?? '2024';
-  const value = options.value ?? 1;
+  const value = options.value ?? 100;
   return {
     row: {
       dataset: { id: dataset, indicators: [definition], sourceIds: [`src-${dataset}`] },

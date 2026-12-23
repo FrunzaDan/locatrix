@@ -91,6 +91,7 @@ internal sealed partial class KnowledgeChecks
             [
                 .. known.Contains(s.Concept) ? Array.Empty<string>() : [$"'{s.Concept}' is not a published concept"],
                 .. ContentChecks.TextProblems("ask", s.Ask, _catalog),
+                .. s.None is { } none ? ContentChecks.TextProblems("none", none, _catalog) : [],
             ])).ToList();
             if (Passes(path, $"theme '{theme.Id}'",
             [

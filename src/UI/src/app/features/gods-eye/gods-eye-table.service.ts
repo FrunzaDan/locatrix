@@ -6,6 +6,7 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { bivariateCellShort, bivariateCellText } from '../../shared/analytics/bivariate';
 import { creditLines, credits, datasetCredit } from '../../core/data/download-credits';
+import { rankedValues } from '../../shared/analytics/coverage-gaps';
 import { valueFlag } from '../../shared/analytics/flags';
 import { formatPeriod } from '../../core/i18n/format';
 import { rankOrder } from '../../shared/analytics/insights';
@@ -92,9 +93,12 @@ export class GodsEyeTable {
     const option = this.choice.option();
     const viewed = this.values.viewed();
     const values = this.values.shownValues();
-    // Coverage gaps ("none mapped", ADR-0027) get no rank.
+    // Coverage gaps ("none mapped", ADR-0027) and small groups (ADR-0103) get no rank.
     const ranks = new Map(
-      rankedPlaceIds(this.values.measured().measured, this.ranksBy()).map((id, i) => [id, i + 1]),
+      rankedPlaceIds(rankedValues(this.values.measured()), this.ranksBy()).map((id, i) => [
+        id,
+        i + 1,
+      ]),
     );
     const fine = level === this.levels.fineLevel();
     // Bivariate map: the second indicator's value and flag, and what each place's colour means.

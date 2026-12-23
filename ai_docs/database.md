@@ -12,10 +12,11 @@ version and SHA-256; `tools/data/pack.sh`, `fetch.sh`). PostgreSQL + PostGIS arr
   `overlays[]`, `scenes?`, `live[]`. Split off: `catalog-details.json`, `catalog-texts/<lang>.json` (+ `.details`),
   `catalog-descriptions/<datasetId>[.<lang>].json`; core written last (`Core/Publishing/CatalogFiles`).
 - `geo/<CC>/entities.json` (`formerIds`, ADR-0023), `codes.json` (each place's codes, not read by the app), `boundaries-<level>.geojson`; UATs also `boundaries-lau.pmtiles`
-  + `bounds-lau.json` (ADR-0016).
+  + `bounds-lau.json` (ADR-0016) and `centres.json` (ADR-0105; catalog `countries[].centres`: path, level, sources).
 - `datasets/<id>/observations.json` (contract 5): `indicators`, `places`, `periods`, `flags?` and `series`, one per
   indicator and period (its `places` as distances when under half have a value); catalog `flags` give
-  `{code, label, count}` in the source's words, `seriesBreak` / `coverageGap` (ADR-0009, ADR-0027). Over 96 KiB it is a
+  `{code, label, count}` in the source's words, `seriesBreak` / `coverageGap` / `smallGroup` (ADR-0009, 0027, 0103). A
+  computed value with several flags has one joined code ("a+b") with all their marks (`RatioFlags`, ADR-0106). Over 96 KiB it is a
   manifest (`parts`, `coverage`, `earlier`) with the values in `datasets/<id>/years/<yyyy>.json`.
 - `overlays/<id>/features.geojson` (declared properties only) and `tiles.pmtiles` (Range requests; warns over 10 MB).
   A large point overlay: latest year in GeoJSON, every year in PMTiles (ADR-0045); its entry has `fileFeatureCount` and,

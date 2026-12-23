@@ -1,0 +1,85 @@
+:host {
+  display: block;
+  padding: 0 0 16px;
+}
+p {
+  margin: 0;
+}
+// Neutral on purpose: a claim that holds is neither good nor bad.
+.lead {
+  margin-bottom: 4px;
+  font-size: var(--lx-fs-lg);
+  font-weight: 600;
+}
+.figures {
+  max-width: 70ch;
+  font-size: var(--lx-fs-lg);
+  line-height: 1.45;
+}
+h4 {
+  margin: 16px 0 4px;
+  font-size: var(--lx-fs-md);
+  font-weight: 600;
+}
+.note {
+  margin-top: 4px;
+  max-width: 80ch;
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+}
+.scroll {
+  max-width: 640px;
+  margin-top: 12px;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lx-fs-base);
+}
+th,
+td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--lx-border);
+  font-weight: 400;
+  text-align: left;
+}
+thead th {
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
+.lx-num {
+  padding-right: 0;
+  text-align: right;
+}
+// The number stays whole; its flag wraps under it, so a long one never pushes the table past the screen.
+.value {
+  display: block;
+  white-space: nowrap;
+}
+tbody a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  button {
+    min-height: 44px;
+  }
+  textarea {
+    flex: 1 1 100%;
+    max-width: 640px;
+    padding: 8px;
+    font: inherit;
+    font-size: var(--lx-fs-md);
+    color: var(--lx-text);
+    background: var(--lx-surface);
+    border: 1px solid var(--lx-border);
+    border-radius: var(--lx-radius-md);
+  }
+}

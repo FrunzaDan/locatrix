@@ -8,11 +8,13 @@ The education ministry's school network (SIIIR), exam results reduced to totals 
 
 - `edu-exam-results` - Ministerul Educatiei via data.gov.ro - CC-BY-4.0; `edu-exam-results-ogl` - same - OGL-ROU-1.0.
 - `edu-school-network`, `edu-teachers` - same publisher - CC-BY-4.0.
+- `gisco-education` (Eurostat reuse policy, in `Sources/Gisco`), `edu-school-positions` (the ministry, 2017, OGL-ROU-1.0): positions.
 
 ## Builds
 
 `ro-school-network`, `ro-baccalaureate`, `ro-national-evaluation`, `ro-teachers-by-grade`; ratios
-`ro-education-per-capita`, `ro-pupils-per-teacher-county`.
+`ro-education-per-capita`, `ro-pupils-per-teacher-county`. Layers `ro-edu-kindergartens`, `ro-edu-schools`,
+`ro-edu-schools-high` (`SchoolSitesOverlayBuilder`, ADR-0107): the network's units at the positions `SchoolPositions` accepts.
 
 ## Known source defects
 
@@ -23,6 +25,8 @@ The education ministry's school network (SIIIR), exam results reduced to totals 
 - School network records (ADR-0083): one per counted unit; `Ref` = SIIIR code. Phones and e-mails not read.
 - Bac 2015 session 2 gives internal school numbers, linked to SIIIR through session 1 candidate codes and published
   only if one-to-one (not so far: `exam.school_code_map`).
+- Positions: both files are geocoded addresses. Some lie in another county, some put a whole town on one point; the
+  ministry's file spreads the units of one address by small steps of longitude. Eurostat's codes lack the leading zero.
 - Teachers: ages sit below the header (2024-25), above it (2025-26) or as one total (2020-21); 2020-21 national total
   differs by 3 from the county sum (reported). County only.
 

@@ -17,7 +17,8 @@ public sealed record MdlpaPaymentFile(CkanPackage Package, CkanResource Resource
 /// Payments MDLPA made under one programme, per UAT (and county council) and calendar year, from its payment lists on
 /// data.gov.ro (one workbook per payment date, packages found by title, ADR-0046). A row is placed on its UAT by name inside
 /// its county, a county council on its county, anything else reported with its lei. Overlapping files (MDLPA re-publishes
-/// a period's payments in a later file) are counted once: a Saligny row by its transfer request ("ASA4-…") and sum, a PNDL or
+/// a period's payments in a later file) are counted once: a Saligny row by its transfer request ("ASA4-…") and sum (the part paid, where the file gives one; a part-paid request
+/// that comes back in a later sheet is warned about), a PNDL or
 /// PNRR row by county, beneficiary, sum and date (as many times as the file that lists it most often). Designer and builder
 /// firms in the Saligny files are never read.
 /// </summary>
@@ -245,7 +246,9 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
                 string.Create(CultureInfo.InvariantCulture, $"{Programme}, {fileName}: {sheet.Unnumbered} rows with a sum but no row number ({sheet.UnnumberedLei:N2} lei: totals and subtotals) are not payments; not counted."), filePeriod);
         }
 
+        ReportPartPaid(context, sheet, fileName, filePeriod);
         var inFile = new Dictionary<string, int>(StringComparer.Ordinal);
+        var partPaid = new HashSet<string>(StringComparer.Ordinal);
         foreach (var row in sheet.Rows)
         {
             context.RowsRead++;
@@ -255,6 +258,21 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
             var key = row.RequestId is { Length: > 0 } request
                 ? $"{request}|{cents}"
                 : $"{NameNormalizer.Key(row.CountyLabel)}|{NameNormalizer.Key(row.Beneficiary)}|{cents}|{row.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? period}";
+            if (row.RequestId is { Length: > 0 } id)
+            {
+                // The later sum may be the rest, or the same payment again: counted as any other row, but someone must look.
+                if (seen.ContainsKey(PartPaidKey(id)))
+                {
+                    context.Issues.Warning("source.part_paid_again", string.Create(CultureInfo.InvariantCulture,
+                        $"{Programme}, {fileName}: request {id} of '{row.Beneficiary}' was paid in part in an earlier list and is listed again with {row.Lei:N2} lei; check that this is the rest and not the same payment."), period);
+                }
+
+                if (row.Requested > row.Lei)
+                {
+                    partPaid.Add(PartPaidKey(id));
+                }
+            }
+
             var occurrence = inFile[key] = inFile.GetValueOrDefault(key) + 1;
             if (occurrence <= seen.GetValueOrDefault(key))
             {
@@ -282,6 +300,31 @@ public abstract class MdlpaPaymentsBuilder : IDatasetBuilder, IRomaniaSpecific
             }
 
             ledger.Add(ledger.Place(county, row.Beneficiary), county, row.Beneficiary, null, period, tally, (Paid.Id, PaidCouncil.Id), row.Lei);
+        }
+
+        foreach (var key in partPaid)
+        {
+            seen[key] = 1;
+        }
+    }
+
+    /// <summary>The key of a part-paid request among the payments seen (no payment's own key starts this way).</summary>
+    private static string PartPaidKey(string requestId) => $"part|{requestId}";
+
+    /// <summary>Reports what a sheet with a partial-payment column leaves unpaid, and its requests whose paid part is unreadable.</summary>
+    private void ReportPartPaid(BuildContext context, MdlpaPaymentSheet sheet, string fileName, string period)
+    {
+        var part = sheet.Rows.Where(r => r.Requested > r.Lei).ToList();
+        if (part.Count > 0)
+        {
+            context.Issues.Info("source.part_paid", string.Create(CultureInfo.InvariantCulture,
+                $"{Programme}, {fileName}, sheet '{sheet.Sheet}': {part.Count:N0} requests were paid in part: {part.Sum(r => r.Lei):N2} of {part.Sum(r => r.Requested!.Value):N2} lei requested; the other {part.Sum(r => r.Requested!.Value - r.Lei):N2} lei are not counted as paid."), period);
+        }
+
+        if (sheet.NoPartialSum > 0)
+        {
+            context.Issues.Warning("source.part_paid_unread", string.Create(CultureInfo.InvariantCulture,
+                $"{Programme}, {fileName}, sheet '{sheet.Sheet}': {sheet.NoPartialSum:N0} requests ({sheet.NoPartialSumLei:N2} lei requested) have no readable sum in the partial-payment column; not counted as paid."), period);
         }
     }
 
@@ -333,7 +376,7 @@ public sealed class MdlpaSalignyPaymentsBuilder : MdlpaPaymentsBuilder
         "Lei MDLPA paid under the Anghel Saligny national investment programme to each municipality, town and commune, and to county councils, per calendar year, from MDLPA's payment lists on data.gov.ro. Payments, not allocations.",
         Categories.PublicMoney, ["Anghel Saligny", "payments", "public money", "MDLPA", "uat"],
         sourceIds, TemporalResolution.Annual, "Several lists a month", [Paid, PaidCouncil], urls, retrieved, updated,
-        [.. notes, "Each payment is the column \"Valoarea solicitată ptr decontare\" (the sum MDLPA transfers for a request); under OUG 87/2025 the files also give the invoice value with the beneficiary's 20 % share, which is not counted. A request listed in more than one file is counted once.", .. CommonNotes]);
+        [.. notes, "Each payment is the sum of one transfer request (\"Valoarea solicitată ptr decontare\"). Where a file also has the column \"Plăți parțiale\" (the list of November 2026), only the part paid is counted; the rest is not, until a later list shows it paid. Under OUG 87/2025 the files also give the invoice value with the beneficiary's 20 % share, which is not counted. A request listed in more than one file with the same sum is counted once.", .. CommonNotes]);
 }
 
 /// <summary>PNDL payments, 2019-11 on (OGL-ROU-1.0 to 2020-06, CC BY 4.0 after); the county from each block's explanation.</summary>

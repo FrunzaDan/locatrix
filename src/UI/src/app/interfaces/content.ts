@@ -49,6 +49,36 @@ export interface CountryContentArtifact {
    * (ADR-0070): absent means none.
    */
   readonly events?: readonly ContentEvent[];
+  /** What the app's written views are filled with in this country (ADR-0104); a view that is absent is not shown. */
+  readonly views?: readonly ContentView[];
+}
+
+/** Which published figures a written view uses in a country, and the words only the country can give; never a value. */
+export interface ContentView {
+  readonly id: string;
+  readonly figures: readonly ContentFigure[];
+  readonly texts?: Readonly<Record<string, ContentText>>;
+}
+
+export interface ContentFigure {
+  readonly id: string;
+  /** The published indicators it is made of, in order; empty for a figure made of the points of its `layers`. */
+  readonly refs: readonly ContentIndicator[];
+  /** What it is called here; absent: the indicator's own name. */
+  readonly label?: ContentText;
+  readonly icon?: string;
+  /** The question or part of the view it belongs to. */
+  readonly group?: string;
+  /** How it is compared, with `number` (a condition of Find). */
+  readonly op?: string;
+  readonly number?: number;
+  /** What it covers (ages, years); `from` without `to`: and over. */
+  readonly from?: number;
+  readonly to?: number;
+  /** The map layers (overlay ids) that show where the things it counts are. */
+  readonly layers?: readonly string[];
+  /** Its other words by key (`zero`, `none`, `note`). */
+  readonly texts?: Readonly<Record<string, ContentText>>;
 }
 
 /** A key event of the country's history (joining an alliance, a union): a date with its official source, never a value. */

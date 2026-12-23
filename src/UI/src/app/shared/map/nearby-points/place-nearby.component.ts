@@ -13,6 +13,8 @@ import { map, Observable } from 'rxjs';
 import { OverlayCollection, OverlayInfo } from '../../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
+import { featureNamer, MAP_GAPS_VIEW } from '../../../core/stores/country-content';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { featureBounds } from '../geometry';
@@ -69,6 +71,11 @@ type FileState = OverlayCollection | 'loading' | 'failed';
             </label>
           }
         </fieldset>
+        @for (gap of gaps(); track gap.id) {
+          <p class="lx-muted gap" [attr.data-testid]="'nearby-gap-' + gap.id">
+            {{ gap.title }}: {{ gap.why }}
+          </p>
+        }
         @if (ticked().size > 0) {
           @if (boxState() === 'loading') {
             <p class="lx-muted" i18n="The place's extent is loading@@nearby.place.boxLoading">
@@ -126,6 +133,10 @@ type FileState = OverlayCollection | 'loading' | 'failed';
       font-size: var(--lx-fs-sm);
       font-variant-numeric: tabular-nums;
     }
+    .gap {
+      margin: 0 0 8px;
+      font-size: var(--lx-fs-sm);
+    }
     .layer-choice input {
       width: 18px;
       height: 18px;
@@ -139,6 +150,7 @@ export class PlaceNearbyComponent {
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly dataSource = inject(LocatrixDataSource);
+  private readonly content = inject(ContentStore);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Point overlays the app can list (GeoJSON, not tiles), in catalog order. */
@@ -157,6 +169,8 @@ export class PlaceNearbyComponent {
     computation: () => new Set(),
   });
   private readonly files = signal<ReadonlyMap<string, FileState>>(new Map());
+  /** The country's words for points without a name of their own, as on the map page. */
+  private readonly named = computed(() => featureNamer(this.content.view(MAP_GAPS_VIEW)));
 
   private readonly boxResource = rxResource({
     params: () =>
@@ -170,14 +184,28 @@ export class PlaceNearbyComponent {
 
   protected readonly layers = computed<NearbyLayerInput[]>(() => {
     const files = this.files();
+    const named = this.named();
     const ticked = this.ticked();
+    const stateOf = (id: string) => {
+      const state = files.get(id);
+      return typeof state === 'object' ? named(state) : state;
+    };
     return this.pointOverlays().map((info) => ({
       info,
       // A tiled layer has no file to wait for: it is named as not listed once the reader asks for any layer.
       active: isListable(info) ? ticked.has(info.id) : ticked.size > 0,
-      state: files.get(info.id),
+      state: stateOf(info.id),
       year: null,
     }));
+  });
+
+  /** What each ticked layer is known to lack, in the country's words. */
+  protected readonly gaps = computed(() => {
+    const view = this.content.view(MAP_GAPS_VIEW);
+    return this.listable()
+      .filter((o) => this.ticked().has(o.id))
+      .map((o) => ({ id: o.id, title: o.title, why: view?.text(o.id) ?? '' }))
+      .filter((gap) => gap.why);
   });
 
   /** What the checkboxes do: nothing is fetched until one is ticked. */

@@ -21,6 +21,8 @@
         <EmbeddedResource Include="Countries\*\scenes.json;Countries\*\checks.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
         <!-- Country content (ADR-0063): Countries/<CC>/Content/{dashboard,correlations,groups,gaps,events}.json, read by ContentStep. -->
         <EmbeddedResource Include="Countries\*\Content\*.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
+        <!-- The figures and words of the app's written views (ADR-0104): Countries/<CC>/Content/views/<view id>.json. -->
+        <EmbeddedResource Include="Countries\*\Content\views\*.json" LogicalName="Locatrix.BusinessLogic.%(Identity)" />
     </ItemGroup>
 
     <ItemGroup>

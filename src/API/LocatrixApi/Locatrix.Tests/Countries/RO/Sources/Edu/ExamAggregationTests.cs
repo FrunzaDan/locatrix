@@ -1,4 +1,5 @@
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Countries.RO.Sources.Edu;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Observations;
@@ -92,8 +93,9 @@ public class ExamAggregationTests
         var observations = ExamResultsBuilder.Observations(
             ExamResultsBuilder.NationalEvaluationSpec.Indicators, byGeo, "2026", TestGeography.Create(), issues, "EN 2026");
 
-        Assert.Contains(new Observation("en_share_average_5", "RO_1017", "2026", 78.5714), observations); // 11 / 14
-        Assert.Contains(new Observation("en_mean_average", "RO_1017", "2026", 6.7857), observations); // 95 / 14
+        Assert.Contains(new Observation("en_share_average_5", "RO_1017", "2026", 78.5714, SmallGroups.Flag), observations); // 11 / 14: a small group (ADR-0103)
+        Assert.Contains(new Observation("en_mean_average", "RO_1017", "2026", 6.7857, SmallGroups.Flag), observations); // 95 / 14
+        Assert.Contains(new Observation("en_candidates_present", "RO_1017", "2026", 14), observations); // a count is never flagged
         Assert.Contains(new Observation("en_share_average_5", "RO121", "2026", 65.3846), observations); // 17 / 26
         Assert.Equal(15, observations.Count);
         Assert.Empty(issues.Issues);

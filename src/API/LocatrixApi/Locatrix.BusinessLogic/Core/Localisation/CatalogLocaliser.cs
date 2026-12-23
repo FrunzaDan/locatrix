@@ -149,6 +149,11 @@ public static class CatalogLocaliser
                     yield return (i.Unit, $"{d.Id}/{i.Id} unit");
                 }
 
+                if (i.Counts?.Unit is { } counted)
+                {
+                    yield return (counted, $"{d.Id}/{i.Id} counts unit");
+                }
+
                 if (i.Formula is { } formula)
                 {
                     yield return (formula, $"{d.Id}/{i.Id} formula");

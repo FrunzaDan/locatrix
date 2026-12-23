@@ -17,6 +17,21 @@
   flex: 1 1 260px;
 }
 
+// The method changed between the two periods: said before the legend they share.
+.broken {
+  margin-top: 12px;
+
+  p {
+    max-width: 72ch;
+    margin: 0;
+    font-size: var(--lx-fs-md);
+  }
+  button {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+}
+
 .legends {
   display: flex;
   flex-wrap: wrap;

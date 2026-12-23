@@ -32,7 +32,11 @@
         { "concept": "family-doctors", "ask": { "en": "How many family doctors are there?", "ro": "Câți medici de familie sunt aici?" } },
         { "concept": "doctors-and-nurses", "ask": { "en": "How many doctors and nurses work here?", "ro": "Câți medici și asistenți medicali lucrează aici?" } },
         { "concept": "pharmacies", "ask": { "en": "How many pharmacies are there?", "ro": "Câte farmacii sunt?" } },
-        { "concept": "distance-to-care", "ask": { "en": "How far away are the hospital and the pharmacy?", "ro": "Cât de departe sunt spitalul și farmacia?" } },
+        { "concept": "distance-to-care", "ask": { "en": "How far away is the hospital?", "ro": "Cât de departe este spitalul?" },
+          "none": {
+            "en": "No distance is shown here: the map we measure on lacks a hospital that INS counts nearby, so the distance could come out too long.",
+            "ro": "Nu afișăm distanța aici: de pe harta pe care măsurăm lipsește un spital din apropiere, numărat de INS, așa că distanța ar putea ieși prea mare."
+          } },
         { "concept": "hospital-beds", "ask": { "en": "How many hospital beds are there?", "ro": "Câte paturi de spital sunt?" } },
         { "concept": "health-spending", "ask": { "en": "How much does the local budget spend on health?", "ro": "Câți bani din bugetul local merg la sănătate?" } },
         { "concept": "deaths", "ask": { "en": "How many people die in a year?", "ro": "Câți oameni mor într-un an?" } }

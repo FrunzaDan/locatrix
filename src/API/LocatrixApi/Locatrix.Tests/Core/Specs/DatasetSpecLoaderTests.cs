@@ -378,6 +378,17 @@ public class DatasetSpecLoaderTests
         Assert.Contains("code 'Census' must be lower_snake_case",
             Problem(TempoPath, Edit(Tempo, o => o["seriesBreaks"] = new JsonArray(Break(2011, "Census", "x")))), StringComparison.Ordinal);
         Assert.Contains("seriesBreak", Problem(TempoPath, Edit(Tempo, o => o["seriesBreak"] = Break(2011, "a", "x"))), StringComparison.Ordinal);
+
+        // A break of one indicator stands with it: the same rules, and one a year with the file's own.
+        var single = Load((TempoPath, Edit(Tempo, o => o["indicators"]![0]!["seriesBreaks"] = new JsonArray(Break(2011, "public_added", "public too")))));
+        var spec = Assert.Single(single.Of<TempoLocalitySpec>());
+        Assert.Null(spec.SeriesBreaks);
+        Assert.Equal(new SeriesBreak(2011, "public_added", "public too"), Assert.Single(spec.Indicators[0].SeriesBreaks!));
+        Assert.Contains("'seriesBreaks' year '2011' is listed twice", Problem(TempoPath, Edit(Tempo, o =>
+        {
+            o["seriesBreaks"] = new JsonArray(Break(2011, "a", "x"));
+            o["indicators"]![0]!["seriesBreaks"] = new JsonArray(Break(2011, "b", "y"));
+        })), StringComparison.Ordinal);
     }
 
     [Fact]

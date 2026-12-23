@@ -7,6 +7,7 @@ import {
   Signal,
   WritableSignal,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -41,6 +42,8 @@ interface AxisControls {
   readonly changeHint: string | null;
   readonly fromPeriods: readonly PeriodOption[];
   readonly from: string | undefined;
+  /** Changes left out because the series breaks between the two periods, and the start to take instead (ADR-0106). */
+  readonly broken: { readonly text: string; readonly start: PeriodOption | null } | null;
   readonly log: boolean;
   /** Why a log scale is not possible, else null. */
   readonly logHint: string | null;
@@ -83,6 +86,7 @@ interface PeriodOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
+    MatButtonModule,
     MatButtonToggleModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -176,12 +180,33 @@ export class CorrelationControlsComponent {
           .filter((p) => !!period && p < period)
           .map((p) => ({ label: formatPeriod(p), value: p })),
         from: change?.from,
+        broken: this.brokenChange(key, periods),
         log: this.data.logOn()[key],
         logHint: blocked[key] > 0 ? logBlockedText(AXIS_NAMES[key], blocked[key]) : null,
         combine: this.combineControls(key),
       };
     });
   });
+
+  private brokenChange(key: AxisKey, periods: readonly string[]): AxisControls['broken'] {
+    const why = this.valuesOf(key).change?.why;
+    const start = why?.start;
+    return why
+      ? {
+          text: why.text,
+          start:
+            start && periods.includes(start) ? { label: formatPeriod(start), value: start } : null,
+        }
+      : null;
+  }
+
+  private valuesOf(key: AxisKey) {
+    return key === 'x'
+      ? this.data.xValues()
+      : key === 'y'
+        ? this.data.yValues()
+        : this.data.zValues();
+  }
 
   /** One axis's computed value: operation, B, B's period, the formula and the places left out (ADR-0092). */
   private combineControls(key: AxisKey): CombineControls {
@@ -190,9 +215,7 @@ export class CorrelationControlsComponent {
     const b = c.withOption();
     const unitsDiffer = !!a && !!b && !mayMinus(a.indicator, b.indicator);
     const active = c.active();
-    const values =
-      key === 'x' ? this.data.xValues() : key === 'y' ? this.data.yValues() : this.data.zValues();
-    const combined = active ? values.combined : null;
+    const combined = active ? this.valuesOf(key).combined : null;
     return {
       op: c.op(),
       ops: AXIS_OPS.map((op) => ({

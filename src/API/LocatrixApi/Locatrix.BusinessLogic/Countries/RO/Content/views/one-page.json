@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "registered": {
+      "en": "INS counts the Romanian citizens with an address here in their identity papers, on 1 January. Not all of them live here, and not everyone who lives here is among them.",
+      "ro": "INS numără cetățenii români care au în acte o adresă de aici, la 1 ianuarie. Nu toți locuiesc aici, iar unii dintre cei care locuiesc aici nu sunt numărați."
+    },
+    "exams": {
+      "en": "Candidates are counted where their school is, not where they live.",
+      "ro": "Candidații sunt numărați unde au școala, nu unde locuiesc."
+    }
+  },
+  "figures": [
+    {
+      "id": "registered",
+      "group": "people",
+      "refs": [{ "datasetId": "ro-population-uat", "indicatorId": "population_domicile" }]
+    },
+    {
+      "id": "grade-8-exam",
+      "group": "exam",
+      "refs": [{ "datasetId": "ro-national-evaluation", "indicatorId": "en_share_average_5" }],
+      "label": {
+        "en": "National evaluation (grade 8): average of at least 5",
+        "ro": "Evaluarea Națională (clasa a VIII-a): medie de cel puțin 5"
+      },
+      "texts": {
+        "did": {
+          "en": "had an average of at least 5 at the national evaluation, the exam at the end of grade 8",
+          "ro": "au luat cel puțin media 5 la Evaluarea Națională, examenul de la sfârșitul clasei a VIII-a"
+        },
+        "did-one": {
+          "en": "had an average of at least 5 at the national evaluation, the exam at the end of grade 8",
+          "ro": "a luat cel puțin media 5 la Evaluarea Națională, examenul de la sfârșitul clasei a VIII-a"
+        }
+      }
+    },
+    {
+      "id": "baccalaureate",
+      "group": "exam",
+      "refs": [{ "datasetId": "ro-baccalaureate", "indicatorId": "bac_pass_rate" }],
+      "label": { "en": "Baccalaureate, first session: passed", "ro": "Bacalaureat, prima sesiune: au promovat" },
+      "texts": {
+        "did": {
+          "en": "passed the first session of the baccalaureate, the exam at the end of high school",
+          "ro": "au promovat prima sesiune a Bacalaureatului, examenul de la sfârșitul liceului"
+        },
+        "did-one": {
+          "en": "passed the first session of the baccalaureate, the exam at the end of high school",
+          "ro": "a promovat prima sesiune a Bacalaureatului, examenul de la sfârșitul liceului"
+        }
+      }
+    },
+    {
+      "id": "residents",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-census-2021-uat", "indicatorId": "resident_population" }],
+      "label": { "en": "People living here, at the census", "ro": "Locuitori, la recensământ" }
+    },
+    {
+      "id": "births",
+      "group": "births",
+      "refs": [{ "datasetId": "ro-vital-events-uat", "indicatorId": "live_births" }],
+      "label": { "en": "Births", "ro": "Nașteri" }
+    },
+    {
+      "id": "deaths",
+      "group": "deaths",
+      "refs": [{ "datasetId": "ro-vital-events-uat", "indicatorId": "deaths" }],
+      "label": { "en": "Deaths", "ro": "Decese" }
+    },
+    {
+      "id": "employees",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-employees-uat", "indicatorId": "employees_average" }],
+      "label": { "en": "Employees who work here", "ro": "Salariați care lucrează aici" }
+    },
+    {
+      "id": "unemployed",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-registered-unemployed-uat", "indicatorId": "unemployed_registered" }],
+      "label": { "en": "Registered unemployed, in December", "ro": "Șomeri înregistrați, în decembrie" }
+    },
+    {
+      "id": "gdp",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-gdp-nuts3", "indicatorId": "gdp_per_inhabitant" }]
+    },
+    {
+      "id": "life-expectancy",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-life-expectancy-nuts2", "indicatorId": "life_expectancy_birth" }]
+    },
+    {
+      "id": "employment-rate",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-employment-rate-nuts2", "indicatorId": "employment_rate_y20_64" }]
+    },
+    {
+      "id": "pension",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-average-pension-county", "indicatorId": "average_pension_state_insurance" }]
+    },
+    {
+      "id": "area",
+      "group": "more",
+      "refs": [{ "datasetId": "ro-uat-area", "indicatorId": "area_km2" }]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { formatPeriod } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
 import { valueOf } from '../../../core/stores/resource-value';
+import { breaksBetween, changeBreak, startAfter } from '../../../shared/analytics/series-breaks';
+import { SeriesBreak } from '../../../shared/analytics/flags';
 import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
@@ -25,7 +27,14 @@ import { Choice, ON, resolveChoice } from '../analytics-url-state';
 import { populationPeriod } from '../correlation/correlation-options';
 import { changeModes, offeredMeasures, sizeControl } from './gaps-measures';
 import { periodValues } from './gaps-report';
-import { loadedRows, seriesFile, seriesRows, seriesWeighting, shownPeriods } from './gaps-series';
+import {
+  loadedRows,
+  seriesFile,
+  SeriesRows,
+  seriesRows,
+  seriesWeighting,
+  shownPeriods,
+} from './gaps-series';
 import { CATCH_NEEDS_TWO, GapMeasure } from './gaps-texts';
 import { weightNeeds, weightReason, weightSources } from './gaps-weights';
 
@@ -240,7 +249,7 @@ export class GapsSelection {
    * Every period's measures and break, and the coverage gaps left out: from the file when it is used, else computed from
    * every period's loaded values.
    */
-  readonly rows = computed(() => {
+  readonly rows: Signal<SeriesRows> = computed(() => {
     const file = this.fileRows();
     return this.fromFile() && file ? file : loadedRows(this.periodValues());
   });
@@ -306,14 +315,39 @@ export class GapsSelection {
   /** The latest period: the end of every change. */
   readonly end = computed(() => this.periods().at(-1) ?? null);
   readonly fromOptions = computed(() => this.periods().slice(0, -1));
+  /** The breaks in the indicator's series, oldest first, once its measures are known. */
+  private readonly seriesBreaks = computed<readonly SeriesBreak[]>(
+    () =>
+      this.rows().rows.flatMap((r) =>
+        r.breakFlag ? [{ period: r.summary.period, flag: r.breakFlag }] : [],
+      ),
+    { equal: (a, b) => a.map((x) => x.period).join() === b.map((x) => x.period).join() },
+  );
+  /** The latest break between two periods; null when both were measured the same way. */
+  lastBreak(from: string, to: string): string | null {
+    return breaksBetween(this.seriesBreaks(), from, to).at(-1)?.period ?? null;
+  }
+  /** The earliest start whose changes cross no break in the series (ADR-0106); null when there is none. */
+  private readonly firstStart = computed<string | null>(() => {
+    const end = this.end();
+    return end ? startAfter(this.seriesBreaks(), end) : null;
+  });
+  /** Why the changes since the start are not given: the series breaks before the latest period; null when it does not. */
+  readonly changeBroken = computed(() => {
+    const from = this.from();
+    const end = this.end();
+    const crossed = from && end ? breaksBetween<SeriesBreak>(this.seriesBreaks(), from, end) : [];
+    return from && end && crossed.length > 0 ? changeBreak(crossed, from, end) : null;
+  });
   readonly fromChoice = computed<Choice<string>>(() => {
     if (!this.periodsKnown()) {
       return { value: this.link.gapfrom() ?? null, rejected: null };
     }
     const options = this.fromOptions();
+    const first = this.firstStart() ?? options[0] ?? null;
     return this.catchOn()
-      ? resolveChoice(this.link.gapfrom(), options, options[0] ?? null)
-      : { value: options[0] ?? null, rejected: null };
+      ? resolveChoice(this.link.gapfrom(), options, first)
+      : { value: first, rejected: null };
   });
   readonly from = linkedSignal<string | null>(() => this.fromChoice().value);
   readonly fromSelectOptions = computed(() =>

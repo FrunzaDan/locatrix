@@ -277,7 +277,7 @@
       "additionalProperties": false
     },
     "PlaceLatest": {
-      "description": "The place's latest value of an indicator and where it sits among its peers in that period. Ranks follow the indicator's direction (rank 1 = best; without a direction, the highest) and leave out values whose flag is a coverage gap (ADR-0015, ADR-0027), as the web app's ranks do.",
+      "description": "The place's latest value of an indicator and where it sits among its peers in that period. Ranks follow the indicator's direction (rank 1 = best; without a direction, the highest) and leave out values whose flag is a coverage gap (ADR-0015, ADR-0027) or a small group (ADR-0103), as the web app's ranks do.",
       "type": "object",
       "properties": {
         "period": {
@@ -293,11 +293,11 @@
           "type": "string"
         },
         "rank": {
-          "description": "Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when the value is a coverage gap.",
+          "description": "Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when the value is a coverage gap or of a small group.",
           "type": "integer"
         },
         "of": {
-          "description": "Number of peers with a value in that period (coverage gaps left out).",
+          "description": "Number of peers with a value in that period (coverage gaps and small groups left out).",
           "type": "integer"
         },
         "percentile": {
@@ -325,7 +325,7 @@
           "type": "string"
         },
         "average": {
-          "description": "Mean of the peers' values in that period (coverage gaps left out): the reference of a total.",
+          "description": "Mean of the peers' values in that period (coverage gaps and small groups left out): the reference of a total.",
           "type": "number"
         }
       },

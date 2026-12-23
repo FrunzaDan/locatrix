@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeViews" area (ADR-0026, ai_docs/i18n.md): ids start with "placeViews.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeViews.title.budget">
+      <notes>
+        <note category="description">Title of a view on a place's page - how each 100 of the currency the local budget spends is split</note>
+      </notes>
+      <segment>
+        <source>Where the local budget goes</source>
+        <target>Pe ce se duc banii din bugetul local</target>
+      </segment>
+    </unit>
+    <unit id="placeViews.title.generations">
+      <notes>
+        <note category="description">Title of a view on a place's page - how many people of each generation are registered there, over the years</note>
+      </notes>
+      <segment>
+        <source>Your generation here</source>
+        <target>Generațiile de aici</target>
+      </segment>
+    </unit>
+    <unit id="placeViews.title.childhood">
+      <notes>
+        <note category="description">Title of a view on a place's page - the weather in the reader's childhood years against the last years</note>
+      </notes>
+      <segment>
+        <source>The climate of your childhood</source>
+        <target>Clima din copilărie</target>
+      </segment>
+    </unit>
+    <unit id="placeViews.title.air">
+      <notes><note category="description">Title of a view on a place&apos;s page - yearly means of polluted air at the nearest measuring station</note>
+      </notes>
+      <segment>
+        <source>The air at the nearest station</source>
+        <target>Aerul la cea mai apropiată stație</target>
+      </segment>
+    </unit>
+    <unit id="placeViews.title.train">
+      <notes>
+        <note category="description">Title of a view on a place's page - direct trains to places with more jobs, there and back</note>
+      </notes>
+      <segment>
+        <source>By train to work</source>
+        <target>Cu trenul la muncă</target>
+      </segment>
+    </unit>
+    <unit id="placeViews.links.heading">
+      <notes>
+        <note category="description">Heading of the links from a place's Overview to its written views (where the budget goes, your generation)</note>
+      </notes>
+      <segment>
+        <source>Told in plain words</source>
+        <target>Pe înțelesul tuturor</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

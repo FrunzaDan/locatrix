@@ -91,8 +91,8 @@ const { dataset, indicator, context, inputs, artifact } = setup();
 
 function viewed(from: string, over: Partial<ViewInputs> = {}): ViewedValues {
   const result = differenceValues({ kind: 'difference', from }, { ...inputs, ...over });
-  if (typeof result === 'string') {
-    throw new Error(result);
+  if (typeof result === 'string' || 'start' in result) {
+    throw new Error(typeof result === 'string' ? result : result.text);
   }
   return result;
 }
@@ -119,8 +119,13 @@ describe('difference view', () => {
     ).toBeNull();
   });
 
-  it('asks for the main dataset in the `from` period only', () => {
+  it('asks for the `from` period, and of a dataset with a series break for those between', () => {
     expect(differenceNeeds({ kind: 'difference', from: '2020' }, context)).toEqual([
+      { datasetId: dataset.id, periods: ['2020', '2022'] },
+    ]);
+    const plain = { ...dataset, flags: [] };
+    const other = { ...context, subject: { ...context.subject, dataset: plain } };
+    expect(differenceNeeds({ kind: 'difference', from: '2020' }, other)).toEqual([
       { datasetId: dataset.id, periods: ['2020'] },
     ]);
     expect(differenceNeeds({ kind: 'difference', from: '2024' }, context)).toEqual([]);
@@ -178,8 +183,8 @@ describe('difference view', () => {
     expect(v.notes[0]).toContain(`${dataset.id}/share`);
     expect(v.notes[1]).toBe(
       'Left out: 1 place with a value in only one of the two periods, 1 place whose value in either period ' +
-        'is a coverage gap (not a measured value), 1 place with a series break at either end (the two values are ' +
-        'not comparable).',
+        'is a coverage gap (not a measured value), 1 place with a series break between the two periods (the ' +
+        'two values are not comparable).',
     );
   });
 
@@ -216,12 +221,13 @@ describe('difference view', () => {
   });
 
   it('writes the three CSV input columns and reads `from` from the extra index', () => {
-    const year = (y: string) =>
+    const years = (...held: string[]) =>
       new ObservationIndex(
-        { ...artifact, rows: artifact.rows.filter((r) => r[2] === y) },
-        new Set([y]),
+        { ...artifact, rows: artifact.rows.filter((r) => held.includes(r[2])) },
+        new Set(held),
       );
-    const v = viewed('2020', { index: year('2024'), extra: new Map([[dataset.id, year('2020')]]) });
+    const extra = new Map([[dataset.id, years('2020', '2022')]]);
+    const v = viewed('2020', { index: years('2024'), extra });
     expect(v.value('XX1')).toBe(2);
     expect(v.csvColumns.map((c) => c.header)).toEqual([
       'value_a (2020, published)',
@@ -230,7 +236,7 @@ describe('difference view', () => {
     expect(v.csvColumns.map((c) => c.value('XX1'))).toEqual([4, 6]);
     expect(v.csvColumns.map((c) => c.value('XX7'))).toEqual([null, null]);
     expect(
-      differenceValues({ kind: 'difference', from: '2020' }, { ...inputs, index: year('2024') }),
+      differenceValues({ kind: 'difference', from: '2020' }, { ...inputs, index: years('2024') }),
     ).toMatch(/could not both be loaded/);
   });
 

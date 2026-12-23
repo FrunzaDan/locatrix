@@ -100,6 +100,14 @@ export interface IndicatorView {
   readonly place?: string | null;
 }
 
+/** God's Eye on a place with these map layers on. */
+export function mapLayersLink(layerIds: readonly string[], placeId: string): AppLink {
+  return {
+    commands: ['/gods-eye'],
+    queryParams: params({ overlays: layerIds.join(','), place: placeId }),
+  };
+}
+
 /** Explore with one indicator (`?dataset&indicator&level&period&place`). */
 export function exploreLink(ref: IndicatorRef, view: IndicatorView = {}): AppLink {
   return {

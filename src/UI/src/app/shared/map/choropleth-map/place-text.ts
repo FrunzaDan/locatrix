@@ -6,13 +6,15 @@ import {
   comparisonWithValue,
   ScaleReference,
   verdictOf,
+  unrankedIds,
 } from '../../colour/color-scale';
 import { formatRank } from '../../../core/i18n/format';
 import { withoutParent } from '../../geography/place-names';
 import { HoverCardModel, HoverPosition, shareOf } from '../../hover-card/hover-card';
 import { placeRank, PlaceRank, placeSummary, rankedPlaceIds } from '../map-places';
 import { placeIds } from './map-sources';
-import { isTiled, MapBoundaries } from './map-types';
+import { MapBoundaries } from './map-types';
+import { isTiled } from '../geometry';
 
 /**
  * What the map says about a place, in its tooltip and to screen readers: its name, value (or both values), flag,
@@ -59,19 +61,19 @@ export class PlaceText {
     if (this.inputs.describePlace() || this.inputs.scale().unranked) {
       return [];
     }
-    // Coverage gaps ("none mapped", ADR-0027) are not measurements: they get no rank.
-    const gaps = this.inputs.scale().gap?.ids;
-    const values = gaps
-      ? new Map([...this.inputs.values()].filter(([id]) => !gaps.has(id)))
+    // Coverage gaps ("none mapped", ADR-0027) and small groups (ADR-0103) get no rank.
+    const left = unrankedIds(this.inputs.scale());
+    const values = left
+      ? new Map([...this.inputs.values()].filter(([id]) => !left.has(id)))
       : this.inputs.values();
     return rankedPlaceIds(values, this.inputs.direction());
   });
 
-  /** The lowest and highest measured value (coverage gaps left out), for the card's bar; null for fewer than two. */
+  /** The lowest and highest ranked value (coverage gaps and small groups left out), for the card's bar; null for fewer than two. */
   private readonly extent = computed(() => {
-    const gaps = this.inputs.scale().gap?.ids;
+    const left = unrankedIds(this.inputs.scale());
     const values = [...this.inputs.values()]
-      .filter(([id, v]) => Number.isFinite(v) && !gaps?.has(id))
+      .filter(([id, v]) => Number.isFinite(v) && !left?.has(id))
       .map(([, v]) => v);
     return values.length > 1 ? { low: Math.min(...values), high: Math.max(...values) } : null;
   });
@@ -80,7 +82,7 @@ export class PlaceText {
 
   /**
    * The hover card of a place (idea 1): name, parent, the tooltip lines, and, for a ranked value (not sensitive or
-   * categorical, not a bivariate cell, not a coverage gap), where it falls between the lowest and highest shown with
+   * categorical, not a bivariate cell, not a coverage gap or small group), where it falls between the lowest and highest shown with
    * the reference marked, and its rank in words.
    */
   card(id: string, featureName?: string): HoverCardModel {
@@ -90,7 +92,7 @@ export class PlaceText {
     const ranked =
       !scale.unranked &&
       !this.inputs.describePlace() &&
-      !scale.gap?.ids.has(id) &&
+      !unrankedIds(scale)?.has(id) &&
       value !== undefined &&
       extent !== null;
     const format = this.inputs.format();
@@ -169,7 +171,7 @@ export class PlaceText {
           values.get(id) ?? null,
           this.inputs.flagOf()?.(id) ?? null,
           this.inputs.format(),
-          scale.gap?.ids.has(id) ? undefined : scale.reference,
+          unrankedIds(scale)?.has(id) ? undefined : scale.reference,
         )
       : [];
   }

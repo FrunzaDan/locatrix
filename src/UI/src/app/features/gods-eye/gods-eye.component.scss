@@ -371,6 +371,13 @@
   }
 }
 
+/* The places and the people of each colour, under the legend. */
+.people {
+  margin-bottom: 8px;
+}
+.people-room {
+  height: 172px;
+}
 /* The fill indicator's sources and its way to Explore, under the legend (UX wave). */
 .layer-source {
   display: flex;

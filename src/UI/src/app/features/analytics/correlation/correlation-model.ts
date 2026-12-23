@@ -1,5 +1,6 @@
 import { Signal } from '@angular/core';
 import { MeasuredValues } from '../../../shared/analytics/coverage-gaps';
+import { ChangeBreak } from '../../../shared/analytics/series-breaks';
 import { ScatterPoint } from '../../../shared/charts/scatter-chart/scatter-chart.component';
 
 /** A scatter needs at least this many places: levels with fewer are not offered. */
@@ -53,6 +54,9 @@ export interface AxisChange extends ChangePeriods {
   readonly end: ReadonlyMap<string, number>;
   readonly missing: number;
   readonly nonPositiveBase: number;
+  /** Places left out because the method changed between the two periods (ADR-0106), and why; null when none. */
+  readonly broken: number;
+  readonly why: ChangeBreak | null;
 }
 
 /**

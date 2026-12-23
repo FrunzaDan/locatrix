@@ -32,6 +32,14 @@ describe('rankSteps', () => {
     expect(steps.get('2024')).toBe(0);
     expect(steps.has('2020')).toBe(false);
   });
+  it('makes no step across a break in the series', () => {
+    const steps = rankSteps([
+      point('2022', 9),
+      { ...point('2023', 5), changed: '2023' },
+      point('2024', 4),
+    ]);
+    expect([...steps]).toEqual([['2024', 1]]);
+  });
   it('is empty for one or no point', () => {
     expect(rankSteps([point('2020', 1)]).size).toBe(0);
     expect(rankSteps([]).size).toBe(0);

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeAir" area (ADR-0026, ai_docs/i18n.md): ids start with "placeAir.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeAir.card.intro">
+      <notes><note category="description">First line of the view about the air at the nearest measuring station, on a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source>What the official stations closest to here measured, year by year, beside the EU limits.</source>
+        <target>Ce au măsurat, an de an, stațiile oficiale cele mai apropiate de aici, alături de limitele UE.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.card.loading">
+      <notes><note category="description">Shown while the air stations&apos; file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the stations…</source>
+        <target>Se încarcă stațiile…</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.failed">
+      <notes><note category="description">The air stations&apos; file failed to load</note>
+      </notes>
+      <segment>
+        <source>The stations could not be loaded.</source>
+        <target>Stațiile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.far.nearest">
+      <notes><note category="description">The nearest station with a yearly mean when it is far: its short name, the locality it is in and the distance</note>
+      </notes>
+      <segment>
+        <source>The nearest one that has is <ph id="0" equiv="INTERPOLATION"/>, in <ph id="1" equiv="INTERPOLATION_1"/>, <ph id="2" equiv="INTERPOLATION_2"/> away.</source>
+        <target>Cea mai apropiată stație care are este <ph id="0" equiv="INTERPOLATION"/> (<ph id="1" equiv="INTERPOLATION_1"/>), la <ph id="2" equiv="INTERPOLATION_2"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.far.none">
+      <notes><note category="description">No station near the place has a yearly mean of the pollutant; the distance e.g. 10 km, the years e.g. 2021–2024</note>
+      </notes>
+      <segment>
+        <source>No official station still in use within <ph id="0" equiv="INTERPOLATION"/> has a yearly mean for <ph id="1" equiv="INTERPOLATION_1"/>.</source>
+        <target>Nicio stație oficială aflată încă în funcțiune pe o rază de <ph id="0" equiv="INTERPOLATION"/> nu are o medie anuală pentru <ph id="1" equiv="INTERPOLATION_1"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.latest.year">
+      <notes><note category="description">After a yearly mean, the year it is of, e.g. in 2024</note>
+      </notes>
+      <segment>
+        <source>yearly mean in <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>media anuală în <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeAir.map">
+      <notes><note category="description">Link to the map with the air stations around the place</note>
+      </notes>
+      <segment>
+        <source>See the stations on the map</source>
+        <target>Vedeți stațiile pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.more.limits">
+      <notes><note category="description">Opens the limits a pollutant is compared with</note>
+      </notes>
+      <segment>
+        <source>The limits</source>
+        <target>Limitele</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.more.stations">
+      <notes><note category="description">Opens the limits a pollutant is compared with and the other stations near; the number of stations</note>
+      </notes>
+      <segment>
+        <source>The limits and the other stations nearby (<ph id="0" equiv="INTERPOLATION"/>)</source>
+        <target>Limitele și celelalte stații din apropiere (<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.noPosition">
+      <notes><note category="description">The place has no published position to measure from</note>
+      </notes>
+      <segment>
+        <source>The position of this locality is not published, so no distance can be measured.</source>
+        <target>Poziția acestei localități nu este publicată, așa că nu putem măsura nicio distanță.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.none.lead">
+      <notes><note category="description">When no station near the place has a yearly mean of any of the pollutants; the distance e.g. 10 km</note>
+      </notes>
+      <segment>
+        <source>No official station still in use within <ph id="0" equiv="INTERPOLATION"/> has a yearly mean for any of these. We do not know how clean or polluted the air is here.</source>
+        <target>Nicio stație oficială aflată încă în funcțiune pe o rază de <ph id="0" equiv="INTERPOLATION"/> nu are o medie anuală pentru vreunul dintre acești poluanți. Nu știm cât de curat sau de poluat este aerul aici.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.notes.around">
+      <notes><note category="description">What a station&apos;s values say about a place</note>
+      </notes>
+      <segment>
+        <source>A station measures the air around it. A few streets away, or in another village, the air can be different.</source>
+        <target>O stație măsoară aerul din jurul ei. La câteva străzi distanță sau în alt sat, aerul poate fi diferit.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.notes.dash">
+      <notes><note category="description">What a dash in the table of yearly means is</note>
+      </notes>
+      <segment>
+        <source>A dash (–) means that the station did not measure it there that year, or had valid values for less than 90% of the year.</source>
+        <target>O liniuță (–) înseamnă că stația nu a măsurat acolo poluantul în anul respectiv sau că a avut valori valide pentru mai puțin de 90 % din an.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.notes.distance">
+      <notes><note category="description">How the distance to a station is measured and that its limit is the site&apos;s own choice; e.g. 10 km</note>
+      </notes>
+      <segment>
+        <source>Distances are in a straight line from where people live in the locality. The limit of <ph id="0" equiv="INTERPOLATION"/> is our choice, not an official one.</source>
+        <target>Distanțele sunt măsurate în linie dreaptă, de acolo unde locuiesc oamenii din localitate. Limita de <ph id="0" equiv="INTERPOLATION"/> este alegerea noastră, nu una oficială.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.others.station">
+      <notes><note category="description">Head of a column of stations</note>
+      </notes>
+      <segment>
+        <source>Station</source>
+        <target>Stația</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.station.away">
+      <notes><note category="description">How far a station is from where people live in the locality, e.g. 2.3 km away</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="INTERPOLATION"/> away</source>
+        <target>la <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeAir.station.here">
+      <notes><note category="description">The station is in the page&apos;s locality</note>
+      </notes>
+      <segment>
+        <source>in this locality</source>
+        <target>în această localitate</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.station.name">
+      <notes><note category="description">Before the short name of an air measuring station, e.g. Station SB-1</note>
+      </notes>
+      <segment>
+        <source>Station <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>Stația <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeAir.station.type">
+      <notes><note category="description">What is near an air station (traffic, industry), as the source classifies it</note>
+      </notes>
+      <segment>
+        <source>type: <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>tip: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeAir.withoutMean">
+      <notes><note category="description">Stations close to the place that measure the pollutant but had no or too few valid values; a list of names with distances</note>
+      </notes>
+      <segment>
+        <source>Closer, but without enough valid measurements for a yearly mean in any of these years: <ph id="0" equiv="INTERPOLATION"/>.</source>
+        <target>Mai aproape, dar fără destule măsurători valide pentru o medie anuală în vreunul dintre acești ani: <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.years.caption">
+      <notes><note category="description">Caption of a table of yearly means; the unit e.g. µg/m³</note>
+      </notes>
+      <segment>
+        <source>Yearly mean, <ph id="0" equiv="INTERPOLATION"/></source>
+        <target>Media anuală, <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeAir.none.list">
+      <notes>
+        <note category="description">Before a list of the nearest station for each pollutant</note>
+      </notes>
+      <segment>
+        <source>The nearest stations with a yearly mean from <ph id="0" equiv="INTERPOLATION"/>:</source>
+        <target>Cele mai apropiate stații cu o medie anuală din <ph id="0" equiv="INTERPOLATION"/>:</target>
+      </segment>
+    </unit>
+    <unit id="placeAir.notes.types">
+      <notes>
+        <note category="description">What the types of air stations mean</note>
+      </notes>
+      <segment>
+        <source>The type says what is near the station: a busy road, industry, or neither (background).</source>
+        <target>Tipul spune ce se află lângă stație: un drum circulat, industrie sau niciuna dintre ele (fond).</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

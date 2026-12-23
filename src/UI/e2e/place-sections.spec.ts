@@ -164,8 +164,8 @@ async function expectNoChecksYet(page: Page): Promise<void> {
 }
 
 /**
- * Opens the Data tab and checks Two sources. `built`: every tab was built (`buildEveryPlaceTab`, as a print), which
- * also asks for checks.json, so the test checked it was not loaded before that (`expectNoChecksYet`).
+ * Opens the Data tab and checks Two sources. `built`: other tabs were built before (`buildEveryPlaceTab`), and the test
+ * checked that checks.json was not loaded before that (`expectNoChecksYet`).
  */
 async function checkTwoSources(
   page: Page,

@@ -254,6 +254,9 @@ public class OnrcTests
         // The country: 0 (14/10/2026), 5 (15/02/2021), 8, 35: position 2 → 5.
         Assert.Equal(5, Median("RO")!.Value);
         Assert.Null(Median("RO_1213")); // no firm in operation
+        // Two firms: a small group, published and not ranked (ADR-0103); the counts carry no flag.
+        Assert.Equal("small_group", Median("RO_179132")!.Flag);
+        Assert.All(observations.Where(o => o.IndicatorId != "onrc_median_age"), o => Assert.Null(o.Flag));
         Assert.Equal(1, observations.Single(o => o.IndicatorId == "onrc_age_20_plus" && o.GeoId == "RO").Value);
         Assert.Equal(1, observations.Single(o => o.IndicatorId == "onrc_age_under_1" && o.GeoId == "RO").Value);
     }

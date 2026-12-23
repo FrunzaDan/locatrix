@@ -1030,5 +1030,23 @@
       </segment>
     </unit>
 
+    <unit id="analyst.answer.nearestUnknown">
+      <notes>
+        <note category="description">Answer of the command box when a distance would be wrong, because the map lacks points in the place asked about; layer is a map layer&apos;s title, place a place&apos;s name, why a sentence</note>
+      </notes>
+      <segment>
+        <source>We cannot say which point of <ph id="0" equiv="layer" disp="layer"/> is nearest to <ph id="1" equiv="place" disp="place"/>. <ph id="2" equiv="why" disp="why"/></source>
+        <target>Nu putem spune care este cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="place"/>. <ph id="2" equiv="why"/></target>
+      </segment>
+    </unit>
+    <unit id="analyst.answer.nearestOnMap">
+      <notes>
+        <note category="description">Answer of the command box naming the nearest point of a layer known to lack some places; layer is its title, from a place or the centre of the view, name the point&apos;s name, distance in km</note>
+      </notes>
+      <segment>
+        <source>On the map, the nearest point of <ph id="0" equiv="layer" disp="layer"/> to <ph id="1" equiv="from" disp="from"/> is <ph id="2" equiv="name" disp="name"/>, <ph id="3" equiv="distance" disp="distance"/> in a straight line; there may be a nearer one the map does not show.</source>
+        <target>Pe hartă, cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă; poate exista unul mai apropiat, care lipsește de pe hartă.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

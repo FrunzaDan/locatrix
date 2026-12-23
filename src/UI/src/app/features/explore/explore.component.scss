@@ -89,6 +89,18 @@
     height: 560px;
     border-radius: 0;
   }
+  // Under the map and its legend: the places and the people of each colour.
+  .people {
+    padding: 12px 16px 4px;
+    border-top: 1px solid var(--lx-border);
+
+    &:empty:not(.people-room) {
+      display: none;
+    }
+  }
+  .people-room {
+    height: 132px;
+  }
   .map-footer {
     display: flex;
     flex-wrap: wrap;
@@ -103,7 +115,7 @@
 
 .loading-overlay {
   position: absolute;
-  inset: 0 0 44px;
+  inset: 0;
   display: grid;
   place-items: center;
   background: var(--lx-veil);

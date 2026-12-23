@@ -25,6 +25,8 @@ Overlay `ro-weather-stations` (2025 temperatures, precipitation); six `roadapt-c
   county B's value (reported). Percentiles are across models (found from the data, undocumented). `tr` contradicts its
   definition (lower than `txge35`): not used. No national value.
 - Grids: the grid changes by year, and so does the observation window: listed per year in the report. No CRS (read as WGS 84).
+- Grids from 2023 against 38 ANM stations (45 drawn, those with enough years; 2026-12-22): hot days and `tmax_mean` fit as before (no break flag); `frost_days` come out about 12 a
+  year too few and `tmin_mean` about 0.7 °C too high (night hours only). Do not compare those two across 2023.
 - Grids: temperature files' `description` is the precipitation text; `history` holds a person's name and e-mail
   (never copied). Some precipitation cells lack days (left out of that year, reported).
 

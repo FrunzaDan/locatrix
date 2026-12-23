@@ -14,3 +14,19 @@
 <lx-pin-place [placeId]="placeId()" />
 <!-- UX wave 7 share (ADR-0080) -->
 <lx-share-place [placeId]="placeId()" />
+@if (hasSheet()) {
+  <button
+    matButton="outlined"
+    type="button"
+    data-testid="place-print-sheet"
+    (click)="print.print()"
+  >
+    <lx-icon name="print" matButtonIcon />
+    <ng-container
+      i18n="
+        Button on a place's page that prints a summary of the place, one or two
+        pages@@placeSheet.button.print"
+      >Print a summary</ng-container
+    >
+  </button>
+}

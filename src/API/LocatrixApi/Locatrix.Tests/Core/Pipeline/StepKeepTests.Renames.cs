@@ -65,6 +65,27 @@ public partial class StepKeepTests
         Assert.True(store.Files.ContainsKey("overlays/quakes/features.geojson"));
     }
 
+    [Fact]
+    public async Task A_withdrawn_overlay_leaves_the_catalog_and_its_files_go_while_one_nobody_builds_stays()
+    {
+        var (store, raw, people, ratio) = Setup();
+        var ct = TestContext.Current.CancellationToken;
+        await RenameRunner(raw, store, people, ratio, new Pack(), new QuakeLayer("quakes")).RunAsync(new PipelineOptions(null), ct);
+
+        // Its builder is gone: the entry and its files stay (ADR-0034), and the changelog says it was removed.
+        await RenameRunner(raw, store, people, ratio, new Pack(), new QuakeLayer("xf-other")).RunAsync(new PipelineOptions(null), ct);
+        Assert.Contains(JsonSerializer.Deserialize<PublishedCatalog>(store.Files["catalog.json"], Web)!.Overlays!, o => o.Id == "quakes");
+
+        await RenameRunner(raw, store, people, ratio, new RenamingPack(new Pack(), CountryPacks.NoFormerIds, ["quakes"]), new QuakeLayer("xf-other"))
+            .RunAsync(new PipelineOptions(null), ct);
+
+        Assert.Equal("xf-other", Assert.Single(JsonSerializer.Deserialize<PublishedCatalog>(store.Files["catalog.json"], Web)!.Overlays!).Id);
+        Assert.DoesNotContain(store.Files.Keys, k => k.StartsWith("overlays/quakes/", StringComparison.Ordinal));
+        Assert.DoesNotContain(Report(store).Steps, s => s.Id == "quakes");
+        var changelog = JsonSerializer.Deserialize<ChangelogArtifact>(store.Files[PublishedChangelog.FileName], Web)!;
+        Assert.Single(changelog.Entries, e => e.Id == "quakes" && e.Change == ChangelogChanges.Removed);
+    }
+
     private static PipelineRunner RenameRunner(
         IRawStore raw, MemoryArtifactStore store, PeopleBuilder people, ShareBuilder ratio, ICountryPack pack, IOverlayBuilder overlay)
     {
@@ -92,8 +113,9 @@ public partial class StepKeepTests
         }
     }
 
-    /// <summary>A pack with former ids (ADR-0063), otherwise <paramref name="inner"/>.</summary>
-    private sealed class RenamingPack(ICountryPack inner, IReadOnlyDictionary<string, IReadOnlyList<string>> formerIds) : ICountryPack
+    /// <summary>A pack with former ids (ADR-0063) or withdrawn ones (ADR-0102), otherwise <paramref name="inner"/>.</summary>
+    private sealed class RenamingPack(
+        ICountryPack inner, IReadOnlyDictionary<string, IReadOnlyList<string>> formerIds, IReadOnlyCollection<string>? withdrawn = null) : ICountryPack
     {
         public string Code => inner.Code;
 
@@ -114,6 +136,8 @@ public partial class StepKeepTests
         public IReadOnlyList<CategoryInfo> Categories => inner.Categories;
 
         public IReadOnlyDictionary<string, IReadOnlyList<string>> FormerIds => formerIds;
+
+        public IReadOnlyCollection<string> WithdrawnIds => withdrawn ?? [];
 
         public Task<GeographyReference> LoadGeographyAsync(IRawStore raw, IssueLog issues, CancellationToken ct) => inner.LoadGeographyAsync(raw, issues, ct);
 

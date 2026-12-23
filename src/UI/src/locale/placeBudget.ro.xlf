@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeBudget" area (ADR-0026, ai_docs/i18n.md): ids start with "placeBudget.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeBudget.intro">
+      <notes>
+        <note category="description">Under the heading of a place&apos;s budget; HUNDRED is e.g. 100 lei, YEARS e.g. 2023, 2024
+            and 2025</note>
+      </notes>
+      <segment>
+        <source> How every <ph id="0" equiv="HUNDRED" disp="{{
+            hundred() // i18n(ph=&quot;hundred&quot;)
+          }}"/> spent from the local budget in <ph id="1" equiv="YEARS" disp="{{
+            yearsText() // i18n(ph=&quot;years&quot;)
+          }}"/> were split. </source>
+        <target> Cât a mers pentru fiecare domeniu din <ph id="0" equiv="HUNDRED" disp="{{
+            hundred() // i18n(ph=&quot;hundred&quot;)
+          }}"/> cheltuiți din bugetul local în <ph id="1" equiv="YEARS" disp="{{
+            yearsText() // i18n(ph=&quot;years&quot;)
+          }}"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.comparedHow">
+      <notes>
+        <note category="description">Beside the places a budget is compared with: how they are counted, and why only one
+                year is shown</note>
+      </notes>
+      <segment>
+        <source>Their money is added together and split in the same way. Only the latest year is shown here, on both sides: one big project can change a single year a lot.</source>
+        <target>Banii lor sunt adunați și împărțiți la fel. Aici vedeți doar cel mai recent an, de ambele părți: un singur proiect mare poate schimba mult cifrele unui an.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.together">
+      <notes>
+        <note category="description">Why a place&apos;s budget is of several years</note>
+      </notes>
+      <segment>
+        <source> The years are added together, because one big project can change a single year a lot. </source>
+        <target> Anii sunt adunați, pentru că un singur proiect mare poate schimba mult cifrele unui an. </target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.rest">
+      <notes>
+        <note category="description">The last bar of a budget chart: the total less the parts shown</note>
+      </notes>
+      <segment>
+        <source>Everything else</source>
+        <target>Restul</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.total">
+      <notes>
+        <note category="description">The total of a place&apos;s budget; YEARS is e.g. 2023, 2024 and 2025, TOTAL e.g. 40,529,750
+            lei</note>
+      </notes>
+      <segment>
+        <source>Spent in <ph id="0" equiv="YEARS" disp="{{
+            yearsText()  // i18n(ph=&quot;years&quot;)
+          }}"/>: <ph id="1" equiv="TOTAL" disp="{{
+            totalText()  // i18n(ph=&quot;total&quot;)
+          }}"/>.</source>
+        <target>Cheltuieli în <ph id="0" equiv="YEARS" disp="{{
+            yearsText()  // i18n(ph=&quot;years&quot;)
+          }}"/>: <ph id="1" equiv="TOTAL" disp="{{
+            totalText()  // i18n(ph=&quot;total&quot;)
+          }}"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.perHead">
+      <notes>
+        <note category="description">After the total of a place&apos;s budget; AMOUNT is e.g. 4,823 lei</note>
+      </notes>
+      <segment>
+        <source>That is <ph id="0" equiv="AMOUNT" disp="{{
+              amountPerHead // i18n(ph=&quot;amount&quot;)
+            }}"/> a year for each person registered here.</source>
+        <target>Înseamnă <ph id="0" equiv="AMOUNT" disp="{{
+              amountPerHead // i18n(ph=&quot;amount&quot;)
+            }}"/> pe an pentru fiecare persoană cu domiciliul aici.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.zero">
+      <notes>
+        <note category="description">Parts of a budget the source has as 0; PARTS is e.g. health and energy</note>
+      </notes>
+      <segment>
+        <source> The source has 0 for: <ph id="0" equiv="PARTS" disp="{{
+            text  // i18n(ph=&quot;parts&quot;)
+          }}"/>. </source>
+        <target> La sursă apare 0 pentru: <ph id="0" equiv="PARTS" disp="{{
+            text  // i18n(ph=&quot;parts&quot;)
+          }}"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.negative">
+      <notes>
+        <note category="description">Explains an amount below zero in a place&apos;s budget</note>
+      </notes>
+      <segment>
+        <source> An amount is below zero when more money came back from earlier years than was spent. </source>
+        <target> O sumă este sub zero când s-au recuperat din anii trecuți mai mulți bani decât s-au cheltuit. </target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.belowZero">
+      <notes>
+        <note category="description">Instead of a place&apos;s budget chart: the parts add up to more than the
+              total</note>
+      </notes>
+      <segment>
+        <source>This budget cannot be split into parts of a hundred: the source has an amount below zero, because money came back from earlier years, and the other parts add up to more than the total.</source>
+        <target>Acest buget nu poate fi împărțit în părți dintr-o sută: la sursă apare o sumă sub zero, pentru că s-au recuperat bani din anii trecuți, iar celelalte părți adunate depășesc totalul.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.none">
+      <notes>
+        <note category="description">Instead of a place&apos;s budget chart: no year can be used; the reasons
+              follow</note>
+      </notes>
+      <segment>
+        <source>We cannot show how this budget is split.</source>
+        <target>Nu putem arăta cum se împarte acest buget.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.loading">
+      <notes>
+        <note category="description">On a button while a comparison loads</note>
+      </notes>
+      <segment>
+        <source>Loading…</source>
+        <target>Se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.retry">
+      <notes>
+        <note category="description">Loads a budget comparison again</note>
+      </notes>
+      <segment>
+        <source>Try again</source>
+        <target>Încercați din nou</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.close">
+      <notes>
+        <note category="description">Closes a budget comparison</note>
+      </notes>
+      <segment>
+        <source>Close the comparison</source>
+        <target>Închideți comparația</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.failed">
+      <notes>
+        <note category="description">A budget comparison did not load</note>
+      </notes>
+      <segment>
+        <source>The comparison could not be loaded.</source>
+        <target>Comparația nu a putut fi încărcată.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.nobody">
+      <notes>
+        <note category="description">No other place has a similar number of people</note>
+      </notes>
+      <segment>
+        <source>No other place is of a similar size.</source>
+        <target>Nicio altă localitate nu are o mărime apropiată.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.how">
+      <notes>
+        <note category="description">How the budget figures of a place are worked out</note>
+      </notes>
+      <segment>
+        <source> Sums and shares are computed by Clar from the published amounts, not adjusted for inflation. Rounded shares may add up to a little more or less than 100. </source>
+        <target> Sumele și ponderile sunt calculate de Clar din sumele publicate, fără ajustare cu inflația. Fiind rotunjite, părțile adunate pot da puțin mai mult sau mai puțin de 100. </target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.comparedRange">
+      <notes>
+        <note category="description">Under a budget chart, the places it is compared with; count is e.g. 1,567 municipalities, to is e.g. 4,999 people</note>
+      </notes>
+      <segment>
+        <source>Compared with <ph id="0" equiv="count" disp="count"/>, each with <ph id="1" equiv="from" disp="formatNumber(from)"/> to <ph id="2" equiv="to" disp="formatValue(to, &apos;persons&apos;)"/> registered.</source>
+        <target>Comparație cu <ph id="0" equiv="count" disp="count"/>, fiecare cu <ph id="1" equiv="from" disp="formatNumber(from)"/>–<ph id="2" equiv="to" disp="formatValue(to, &apos;persons&apos;)"/> cu domiciliul acolo.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.comparedMost">
+      <notes>
+        <note category="description">Under a budget chart, the places it is compared with; to is e.g. 1,999 people</note>
+      </notes>
+      <segment>
+        <source>Compared with <ph id="0" equiv="count" disp="count"/>, each with at most <ph id="1" equiv="to" disp="formatValue(to, &apos;persons&apos;)"/> registered.</source>
+        <target>Comparație cu <ph id="0" equiv="count" disp="count"/>, fiecare cu cel mult <ph id="1" equiv="to" disp="formatValue(to, &apos;persons&apos;)"/> cu domiciliul acolo.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.comparedLeast">
+      <notes>
+        <note category="description">Under a budget chart, the places it is compared with; from is e.g. 500,000 people</note>
+      </notes>
+      <segment>
+        <source>Compared with <ph id="0" equiv="count" disp="count"/>, each with at least <ph id="1" equiv="from" disp="formatValue(from, &apos;persons&apos;)"/> registered.</source>
+        <target>Comparație cu <ph id="0" equiv="count" disp="count"/>, fiecare cu cel puțin <ph id="1" equiv="from" disp="formatValue(from, &apos;persons&apos;)"/> cu domiciliul acolo.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.comparedAll">
+      <notes>
+        <note category="description">Under a budget chart, the places it is compared with; count is e.g. 41 counties</note>
+      </notes>
+      <segment>
+        <source>Compared with <ph id="0" equiv="count" disp="count"/>.</source>
+        <target>Comparație cu <ph id="0" equiv="count" disp="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.underOne">
+      <notes>
+        <note category="description">How many of each hundred go to a small part of a budget; one is e.g. 1 leu</note>
+      </notes>
+      <segment>
+        <source>less than <ph id="0" equiv="one" disp="one"/></source>
+        <target>mai puțin de <ph id="0" equiv="one" disp="one"/></target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.withheld">
+      <notes>
+        <note category="description">Why a year is not in a place&apos;s budget figures (a total smaller than its own lines is hidden, ADR-0102)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="year" disp="year"/> is not counted: the total in the source is missing or smaller than the amounts it is made of, so we do not show it.</source>
+        <target>Anul <ph id="0" equiv="year" disp="year"/> nu este inclus: totalul de la sursă lipsește sau este mai mic decât sumele din care este format, așa că nu îl arătăm.</target>
+      </segment>
+    </unit>
+    <unit id="placeBudget.missing">
+      <notes>
+        <note category="description">Why a year is not in a place&apos;s budget figures (an amount is missing)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="year" disp="year"/> is not counted: the source does not list all the amounts for this place.</source>
+        <target>Anul <ph id="0" equiv="year" disp="year"/> nu este inclus: la sursă nu apar toate sumele pentru acest loc.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

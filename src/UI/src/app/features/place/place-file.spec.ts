@@ -63,7 +63,7 @@ function row(
   const entry: PlaceIndicator = {
     id,
     values: [latest?.value ?? null],
-    ...(latest ? { latest: { period: '2024', value: 1, of: 40, ...latest } } : {}),
+    ...(latest ? { latest: { period: '2024', value: 100, of: 40, ...latest } } : {}),
   };
   return {
     dataset,
@@ -178,6 +178,20 @@ describe('standOuts', () => {
     // 11 of 40 places (27.5 %) hold this value; 10 of 40 (25 %) is still a stand-out.
     expect(standOuts([row('zeros', { rank: 30, tied: 10, percentile: 0 })])).toEqual([]);
     expect(standOuts([row('few', { rank: 31, tied: 9, percentile: 0 })]).length).toBe(1);
+  });
+
+  it('never leads the low list with a count of a few ("1 firm"), and keeps a low share (ADR-0103)', () => {
+    const firms = row('firms', { value: 1, rank: 40, percentile: 0 });
+    const count = {
+      ...firms,
+      indicator: { ...firms.indicator, aggregation: 'sum' as const, decimals: 0 },
+    };
+    const share = {
+      ...firms,
+      indicator: { ...firms.indicator, aggregation: 'none' as const, decimals: 1 },
+    };
+    expect(standOuts([count])).toEqual([]);
+    expect(standOuts([share]).map((s) => s.side)).toEqual(['bottom']);
   });
 
   it('takes another share and peer count', () => {

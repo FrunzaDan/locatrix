@@ -365,7 +365,7 @@ public sealed class LinksStep : IPipelineStep
 
     /// <summary>
     /// Tests each kept link on changes (ADR-0088, <see cref="LinkChanges"/>): reads only the periods the links' sides
-    /// need (their own and 3–10 years before), coverage gaps left out, and sets <see cref="IndicatorLink.Change"/>.
+    /// need (their own and 3–10 years before; every year of a dataset with breaks), coverage gaps left out, and sets <see cref="IndicatorLink.Change"/>.
     /// One <see cref="ChangeCode"/> line per level with the counts; a dataset that cannot be read is a warning and its
     /// links have no change test, as are the datasets not read once the reads passed the time budget (a
     /// <see cref="BudgetCode"/> warning).
@@ -376,11 +376,12 @@ public sealed class LinksStep : IPipelineStep
     {
         var timer = Stopwatch.StartNew();
         var needs = new Dictionary<string, Dictionary<(string Indicator, string Level), HashSet<string>>>(StringComparer.Ordinal);
+        var withBreaks = published.Where(d => (d.Flags ?? []).Any(f => f.SeriesBreak == true)).Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var level in levels)
         {
             foreach (var side in level.Links.SelectMany(l => new[] { l.X, l.Y }))
             {
-                var periods = LinkChanges.PeriodsToRead(side.Period).ToList();
+                var periods = LinkChanges.PeriodsToRead(side.Period, withBreaks.Contains(side.DatasetId)).ToList();
                 if (periods.Count == 0)
                 {
                     continue;
@@ -439,12 +440,16 @@ public sealed class LinksStep : IPipelineStep
             double[]? At(LinkSide side, string period) =>
                 reads.TryGetValue(side.DatasetId, out var read) && read.Values.TryGetValue((side.IndicatorId, level.Level, period), out var values) ? values : null;
 
+            bool BreakAt(LinkSide side, string period) =>
+                reads.TryGetValue(side.DatasetId, out var read) && read.Breaks.Contains((side.IndicatorId, level.Level, period));
+
             var counts = new Dictionary<LinkChangeOutcome, int>();
             var spans = new Dictionary<int, int>();
             var links = new List<IndicatorLink>(level.Links.Count);
             foreach (var link in level.Links)
             {
-                var (change, outcome) = LinkChanges.Test(link.X.Period, link.Y.Period, p => At(link.X, p), p => At(link.Y, p), _options.MinPlaces);
+                var (change, outcome) = LinkChanges.Test(link.X.Period, link.Y.Period, p => At(link.X, p), p => At(link.Y, p), _options.MinPlaces,
+                    p => BreakAt(link.X, p), p => BreakAt(link.Y, p));
                 counts[outcome] = counts.GetValueOrDefault(outcome) + 1;
                 if (change is not null)
                 {
@@ -461,6 +466,7 @@ public sealed class LinksStep : IPipelineStep
                 $"(% change over the longest span of {LinkChanges.MinSpan}–{LinkChanges.MaxSpan} years with {_options.MinPlaces} or more places having all four values, every earlier value above 0; " +
                 $"spans {(spans.Count == 0 ? "none" : string.Join(", ", spans.OrderByDescending(s => s.Key).Select(s => $"{s.Key} y: {s.Value}")))}); " +
                 $"skipped for periods (not plain years, or no earlier year {LinkChanges.MinSpan}–{LinkChanges.MaxSpan} years back on both sides): {counts.GetValueOrDefault(LinkChangeOutcome.Periods)}; " +
+                $"skipped for a break in a side's series inside every span: {counts.GetValueOrDefault(LinkChangeOutcome.Break)}; " +
                 $"skipped for places (fewer than {_options.MinPlaces} with all four values): {counts.GetValueOrDefault(LinkChangeOutcome.Places)}; " +
                 $"skipped for an earlier value at or below 0: {counts.GetValueOrDefault(LinkChangeOutcome.NotPositive)}; " +
                 $"{country}: {files} files ({megabytes:0.0} MB) read for changes, {timer.Elapsed.TotalSeconds:0.0} s in all."), $"{country}/{level.Level}");

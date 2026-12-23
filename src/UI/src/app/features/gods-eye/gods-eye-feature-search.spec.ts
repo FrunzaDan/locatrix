@@ -2,7 +2,8 @@ import { map, Observable, throwError } from 'rxjs';
 import { Catalog } from '../../interfaces/catalog';
 import { SearchIndexArtifact } from '../../interfaces/search-index';
 import { OverlayDataSource } from '../../testing/gods-eye-overlay-data';
-import { openGodsEye } from '../../testing/gods-eye-page';
+import { openGodsEye, TwoLevelDataSource } from '../../testing/gods-eye-page';
+import { measuredPlaces } from './command/command-match';
 import { GodsEyePlace } from './gods-eye-place.service';
 
 // God's Eye's search of overlay features (ADR-0075): loaded on the first text, listed after the places, chosen to
@@ -30,6 +31,29 @@ class SearchIndexDataSource extends OverlayDataSource {
     return this.fails ? throwError(() => new Error('offline')) : super.searchIndex(countryCode);
   }
 }
+
+describe("God's Eye place search", () => {
+  it('knows a town by its name without its kind, so distances start there before its county', async () => {
+    const source = new TwoLevelDataSource();
+    const geography = source.geography.bind(source);
+    source.geography = (country) =>
+      geography(country).pipe(
+        map((g) => ({
+          ...g,
+          entities: g.entities.map((e) =>
+            e.id === 'XX_11' ? { ...e, name: 'Townland North', kind: 'town' } : e,
+          ),
+        })),
+      );
+    const { state } = await openGodsEye('/gods-eye', source);
+    const found = state(GodsEyePlace).searchPlaces('north');
+    expect(found.map((p) => [p.name, p.town])).toEqual([
+      ['North', undefined],
+      ['Townland North', 'north'],
+    ]);
+    expect(measuredPlaces(found).map((p) => p.label)).toEqual(['Townland North', 'North (region)']);
+  });
+});
 
 describe("God's Eye feature search", () => {
   const type = async (el: HTMLElement, stable: () => Promise<void>, text: string) => {

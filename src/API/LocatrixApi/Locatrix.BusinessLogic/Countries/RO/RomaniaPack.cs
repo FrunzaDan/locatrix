@@ -112,6 +112,12 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
     ];
 
     /// <summary>
+    /// <c>ro-programme-paid-share</c> (2026-12-22): Anghel Saligny's payments as a share of the allocation list of November
+    /// 2022, which later allocations outgrew, so it was no share of what a municipality was allocated (ADR-0102).
+    /// </summary>
+    public IReadOnlyCollection<string> WithdrawnIds { get; } = ["ro-programme-paid-share"];
+
+    /// <summary>
     /// Overlays renamed by contract v4 (ADR-0063, wave M5 agent I): every country-scoped id starts with "ro-". The
     /// OpenStreetMap point layers also end in "-points", apart from the count datasets of the same elements
     /// (<c>ro-osm-schools</c>). Links that name a former id still open the layer (the web app rewrites them).

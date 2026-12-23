@@ -1,0 +1,109 @@
+// The two tables with bars of "Your generation here": the age groups and the births.
+:host {
+  display: block;
+}
+h3 {
+  margin: 24px 0 8px;
+  font-size: var(--lx-fs-lg);
+}
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  button {
+    min-width: 64px;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid var(--lx-border);
+    border-radius: var(--lx-radius);
+    background: var(--lx-surface);
+    color: var(--lx-text);
+    font: inherit;
+    font-size: var(--lx-fs-md);
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      border-color: var(--lx-accent);
+      color: var(--lx-accent);
+      font-weight: 600;
+    }
+  }
+}
+.answer {
+  margin: 0 0 8px;
+  max-width: 70ch;
+}
+table {
+  width: 100%;
+  max-width: 720px;
+  border-collapse: collapse;
+  font-size: var(--lx-fs-md);
+}
+th,
+td {
+  padding: 2px 0;
+  font-weight: 400;
+  text-align: left;
+}
+thead th {
+  padding-bottom: 4px;
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
+.bar {
+  width: 100%;
+  padding: 2px 12px;
+}
+th,
+.num {
+  white-space: nowrap;
+}
+.num {
+  padding-left: 12px;
+  text-align: right;
+}
+.picked {
+  th,
+  .now {
+    font-weight: 700;
+  }
+}
+.track {
+  position: relative;
+  display: block;
+  height: 14px;
+}
+.fill,
+.outline {
+  position: absolute;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  border-radius: var(--lx-radius-xs);
+}
+.fill {
+  background: var(--lx-accent);
+  opacity: 0.75;
+}
+.outline {
+  border: 1.5px solid var(--lx-text);
+}
+.key {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1.5px solid var(--lx-text);
+  border-radius: var(--lx-radius-xs);
+  &.full {
+    border: 0;
+    background: var(--lx-accent);
+    opacity: 0.75;
+  }
+}
+.note {
+  margin: 4px 0 0;
+  max-width: 90ch;
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}

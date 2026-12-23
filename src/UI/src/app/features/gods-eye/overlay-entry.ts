@@ -24,7 +24,7 @@ import {
 } from '../../shared/map/overlay-time';
 import { SEQUENTIAL } from '../../core/theme/palette';
 import { lowerFirst } from '../../core/i18n/text';
-import { BAND_STYLE, bandOf, bandRangeText } from './overlays/value-bands';
+import { BAND_STYLE, bandOf, shownBand, bandRangeText } from '../../shared/map/value-bands';
 import {
   MapFeatureLayer,
   MapTileSource,
@@ -251,9 +251,8 @@ export function propertyText(
   value: OverlayFeature['properties'][string],
 ): string {
   const text = overlayValueText(info, property, value);
-  return property.bands && typeof value === 'number'
-    ? `${text} (${lowerFirst(bandOf(property.bands, value).label)})`
-    : text;
+  const band = typeof value === 'number' ? shownBand(property, value) : null;
+  return band ? `${text} (${lowerFirst(band.label)})` : text;
 }
 
 /** Three round values across a size domain for the size legend (e.g. 2.5–8 → 3, 5, 7). */

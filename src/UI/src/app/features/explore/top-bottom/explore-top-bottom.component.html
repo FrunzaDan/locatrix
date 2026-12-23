@@ -23,6 +23,21 @@
               the placeholder is a period@@exploreRace.since"
             >arrows show ranks moved since {{ since }}</ng-container
           >
+        } @else if (broken(); as b) {
+          ·
+          <ng-container
+            i18n="
+              Under the top and bottom chart, instead of the arrows; SINCE is the period shown
+              before, YEARS when the way of measuring changed@@exploreRace.broken"
+            >ranks moved since
+            {{
+              b.since // i18n(ph="since")
+            }}
+            are not shown: the method changed in
+            {{
+              b.years // i18n(ph="years")
+            }}</ng-container
+          >
         }
       </p>
     </div>

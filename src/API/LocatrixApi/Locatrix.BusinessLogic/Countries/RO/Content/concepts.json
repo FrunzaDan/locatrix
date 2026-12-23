@@ -699,16 +699,15 @@
     },
     {
       "id": "distance-to-care",
-      "name": { "en": "Distance to a hospital or pharmacy", "ro": "Distanța până la spital sau farmacie" },
+      "name": { "en": "Distance to a hospital", "ro": "Distanța până la spital" },
       "description": {
-        "en": "How far residents live from the nearest hospital and the nearest pharmacy, in a straight line.",
-        "ro": "Cât de departe locuiesc oamenii, în linie dreaptă, de cel mai apropiat spital și de cea mai apropiată farmacie."
+        "en": "How far residents live from the nearest hospital, in a straight line.",
+        "ro": "Cât de departe locuiesc oamenii, în linie dreaptă, de cel mai apropiat spital."
       },
       "lead": [
         { "dataset": "ro-osm-health-distance", "indicator": "hospital_distance_km" },
-        { "dataset": "ro-osm-health-distance", "indicator": "pharmacy_distance_km" },
-        { "dataset": "ro-osm-health-distance", "indicator": "hospital_beyond_20km_share" },
-        { "dataset": "ro-osm-health-distance", "indicator": "pharmacy_beyond_5km_share" }
+        { "dataset": "ro-osm-health-distance", "indicator": "hospital_beyond_10km_share" },
+        { "dataset": "ro-osm-health-distance", "indicator": "hospital_beyond_20km_share" }
       ],
       "indicators": [
         { "dataset": "ro-osm-health-distance", "indicator": "*" }

@@ -136,16 +136,19 @@ h4 {
   margin: 0 0 12px;
 }
 
-// Text for print only (the colophon): not on screen.
-.print-only {
-  display: none;
-}
-
-// The place page printed as a report (wave 11, agent Q; roadmap D7): headline values, values by category, credits,
-// date and link; nothing interactive. The shell's chrome is hidden by its own print rule.
+// The place page printed as a report (wave 11, agent Q; roadmap D7): one page about the place for the Overview
+// (`lx-place-print` has it then), else the tab that is open; nothing interactive. The shell's chrome is hidden by its own print rule.
 @media print {
-  .print-only {
-    display: block;
+  :host:has(> lx-place-print.has-sheet) {
+    gap: 0;
+    .hero-facts,
+    lx-place-breadcrumbs,
+    .tab-panels {
+      display: none;
+    }
+    lx-page-header {
+      margin-bottom: 4px;
+    }
   }
   .no-print,
   .image-export,
@@ -160,16 +163,6 @@ h4 {
   a {
     color: inherit;
     text-decoration: none;
-  }
-  .print-colophon {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--lx-border);
-    font-size: var(--lx-fs-sm);
-    overflow-wrap: anywhere;
-    p {
-      margin: 0 0 4px;
-    }
   }
 }
 
@@ -202,7 +195,7 @@ h4 {
 }
 
 // The tabs' panels (2026-12-09): one shown at a time; the new one fades in from the side travelled
-// (`--lx-tab-dir`: -1 from the left, 1 from the right, 0 at first). Every panel prints.
+// (`--lx-tab-dir`: -1 from the left, 1 from the right, 0 at first). Only the tab shown prints.
 .tab-panels {
   display: block;
   min-width: 0;
@@ -225,11 +218,7 @@ h4 {
   }
 }
 @media print {
-  .tab-panel,
-  .tab-panel[hidden] {
-    display: flex !important;
-    flex-direction: column;
-    gap: 16px;
+  .tab-panel:not([hidden]) {
     animation: none;
   }
 }

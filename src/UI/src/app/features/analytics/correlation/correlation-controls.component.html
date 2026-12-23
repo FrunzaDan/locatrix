@@ -94,6 +94,26 @@
           />
         }
       </div>
+      @if (a.broken; as b) {
+        <div class="axis-hints" role="status">
+          <p class="option-hint lx-muted">{{ b.text }}</p>
+        </div>
+        @if (b.start; as start) {
+          <button
+            matButton="outlined"
+            type="button"
+            class="axis-nearest"
+            (click)="setFrom(a.key, start.value)"
+          >
+            <lx-icon name="timeline" matButtonIcon /><ng-container
+              i18n="
+                Button under a map of changes that crosses a change of method: compares from the
+                first period of the new method instead, e.g. 2023@@seriesBreaks.change.pick"
+              >Compare from {{ start.label }}</ng-container
+            >
+          </button>
+        }
+      }
       @if (a.changeHint || a.logHint) {
         <div class="axis-hints">
           @if (a.changeHint) {

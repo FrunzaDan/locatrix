@@ -11,6 +11,12 @@ public sealed partial class ExamResultsBuilder
     /// <summary>The derived levels of every exam indicator (county and country).</summary>
     private static readonly IReadOnlyList<string> Derived = [GeoLevels.Nuts3, GeoLevels.Country];
 
+    private const string NationalEvaluationId = "ro-national-evaluation";
+    private const string BaccalaureateId = "ro-baccalaureate";
+
+    /// <summary>The candidates who reached the mark and those present, behind a percentage (ADR-0103).</summary>
+    private static IndicatorCounts Counts(string dataset, string count, string of) => new(new CountRef(dataset, count), new CountRef(dataset, of), 100);
+
     /// <summary>Evaluarea Națională (end of grade 8): enrolment, attendance, mean final average, share with at least 5.</summary>
     public static ExamResultsBuilder NationalEvaluation(IRawStore raw, IComputeCache? cache = null) => new(raw, NationalEvaluationSpec, cache);
 
@@ -18,7 +24,7 @@ public sealed partial class ExamResultsBuilder
     public static ExamResultsBuilder Baccalaureate(IRawStore raw, IComputeCache? cache = null) => new(raw, BaccalaureateSpec, cache);
 
     public static ExamSpec NationalEvaluationSpec { get; } = new(
-        "ro-national-evaluation",
+        NationalEvaluationId,
         "Evaluarea Națională",
         "National evaluation (grade 8): results per municipality (UAT)",
         "Results of the Evaluarea Națională at the end of grade 8 (Romanian, mathematics and, for minority-language schools, the mother tongue) per municipality, town and commune, by the location of the candidates' schools: candidates, the mean final average and the share with an average of at least 5, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Clar from the counts.",
@@ -41,7 +47,8 @@ public sealed partial class ExamResultsBuilder
                         ExamBase.Present, t => t.Passed),
                     new(new IndicatorDefinition("en_share_average_5", "Share of candidates with an average of at least 5",
                         "Candidates with a final average of 5 or more, as a share of the candidates present (the Ministry's measure).", "%", Aggregation.None, 1, Derived,
-                        Direction: IndicatorDirection.HigherIsBetter),
+                        Direction: IndicatorDirection.HigherIsBetter,
+                        Counts: Counts(NationalEvaluationId, "en_candidates_average_5", "en_candidates_present")),
                         ExamBase.Present, t => 100.0 * t.Passed / t.Present),
                     new(new IndicatorDefinition("en_mean_average", "Mean final average",
                         "Mean of the present candidates' final averages (after appeals), on the 1–10 scale.", "points (1–10)", Aggregation.None, 2, Derived,
@@ -58,7 +65,7 @@ public sealed partial class ExamResultsBuilder
         ]);
 
     public static ExamSpec BaccalaureateSpec { get; } = new(
-        "ro-baccalaureate",
+        BaccalaureateId,
         "Bacalaureat",
         "Baccalaureate: results per municipality (UAT)",
         "Results of the Bacalaureat per municipality, town and commune, by the location of the candidates' high schools, for the first (June–July) and the second (August) session separately: candidates enrolled, present and passed, and the pass rate, from the Ministry of Education's pseudonymised candidate records. County and national values are computed by Clar from the counts.",
@@ -78,7 +85,8 @@ public sealed partial class ExamResultsBuilder
                         ExamBase.Present, t => t.Passed),
                     new(new IndicatorDefinition("bac_pass_rate", "Pass rate",
                         "Candidates passed as a share of the candidates present, eliminated ones included (the Ministry's definition).", "%", Aggregation.None, 1, Derived,
-                        Direction: IndicatorDirection.HigherIsBetter),
+                        Direction: IndicatorDirection.HigherIsBetter,
+                        Counts: Counts(BaccalaureateId, "bac_candidates_passed", "bac_candidates_present")),
                         ExamBase.Present, t => 100.0 * t.Passed / t.Present),
                 ],
                 Required: true),
@@ -95,7 +103,8 @@ public sealed partial class ExamResultsBuilder
                         ExamBase.Present, t => t.Passed),
                     new(new IndicatorDefinition("bac_s2_pass_rate", "Session 2: pass rate",
                         "Session 2 candidates passed as a share of those present, eliminated ones included. Not comparable with the session 1 rate: session 2 candidates are mostly those who failed before.", "%", Aggregation.None, 1, Derived,
-                        Direction: IndicatorDirection.HigherIsBetter),
+                        Direction: IndicatorDirection.HigherIsBetter,
+                        Counts: Counts(BaccalaureateId, "bac_s2_candidates_passed", "bac_s2_candidates_present")),
                         ExamBase.Present, t => 100.0 * t.Passed / t.Present),
                 ],
                 Required: false,

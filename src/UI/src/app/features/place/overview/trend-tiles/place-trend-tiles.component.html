@@ -12,7 +12,8 @@
     i18n="What the small charts of a place's values over time show@@placeOverview.trends.intro"
   >
     Key values with the longest series: the first and the latest published value, and the line
-    between them. The arrow says only which way the value went.
+    between them. Where the method changed, they start with the first value of the new method. The
+    arrow says only which way the value went.
   </p>
   <ul class="tiles lx-stagger">
     @for (t of tiles(); track t.view.row.indicator.id; let i = $index) {
@@ -24,7 +25,9 @@
           >{{ t.view.row.indicator.name }}</a
         >
         <div class="tile-main">
-          <lx-icon class="tile-arrow" [name]="changeIcon(t.change)" [size]="22" />
+          @if (t.change !== null) {
+            <lx-icon class="tile-arrow" [name]="changeIcon(t.change)" [size]="22" />
+          }
           @if (t.view.explore; as q) {
             <a class="tile-value lx-num" routerLink="/explore" [queryParams]="q">{{
               t.view.value
@@ -46,10 +49,12 @@
           [height]="44"
         />
         <span class="tile-ends">
-          <span>{{ periodOf(t.first.period) }}: {{ formatOf(t.view, t.first.value) }}</span>
+          @if (t.change !== null) {
+            <span>{{ periodOf(t.first.period) }}: {{ formatOf(t.view, t.first.value) }}</span>
+          }
           <span>{{ periodOf(t.last.period) }}: {{ formatOf(t.view, t.last.value) }}</span>
         </span>
-        @if (flagAt(t.view, t.first.period); as f) {
+        @if (t.change !== null && flagAt(t.view, t.first.period); as f) {
           <span class="tile-flag"><lx-value-flag [flag]="f" /></span>
         }
         @if (flagAt(t.view, t.last.period); as f) {

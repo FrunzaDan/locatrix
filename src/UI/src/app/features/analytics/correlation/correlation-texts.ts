@@ -5,6 +5,7 @@ import type {
   TrendStep,
 } from './correlation-reading';
 import { PERCENT_CHANGE_FORMULA } from '../../../shared/analytics/computed-values';
+import { ChangeBreak } from '../../../shared/analytics/series-breaks';
 import { differenceSize } from '../../../shared/analytics/value-view-difference';
 import { formatNumber, formatPercent } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
@@ -296,6 +297,8 @@ export function changeExclusions(
   from: string,
   missing: number,
   nonPositiveBase: number,
+  broken: number,
+  why: ChangeBreak | null,
 ): string[] {
   const lines: string[] = [];
   if (missing > 0) {
@@ -308,6 +311,12 @@ export function changeExclusions(
     const places = placeCount(nonPositiveBase);
     lines.push(
       $localize`:Caveat; places left out of a computed % change because the earlier value is 0 or below; places such as 3 places@@data.correlationPanel.changeBase:Left out of the % change of ${name}:indicator:: ${places}:places: whose ${from}:from: value is 0 or below (a % change needs a base above 0).`,
+    );
+  }
+  if (why) {
+    const places = placeCount(broken);
+    lines.push(
+      $localize`:Caveat; places left out of a computed % change because the way of measuring changed between the two periods; places such as 3 places, why one or more sentences@@seriesBreaks.change.axis:Left out of the % change of ${name}:indicator:: ${places}:places:. ${why.text}:why:`,
     );
   }
   return lines;

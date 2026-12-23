@@ -24,3 +24,11 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `analytics-gallery` "moves the dots" (timing project) checks that a step keeps the same ECharts chart (its
   `_echarts_instance_` id), not pictures of the move: under SwiftShader a frame of thousands of dots takes 300–900 ms.
   The move's settings are unit-tested.
+- Written views and their neighbours: `place-here`, `place-budget`, `place-generations`, `place-childhood`, `place-air`, `place-train`, `people-bars`,
+  `small-groups`; the distance search is in `find.spec.ts`. `place-sheet`: the printed summary (pages, requests, button, Romanian,
+  a place with several budgets); `place-print`: what the other tabs print;
+  `place-claims`: link, ranks, copy, search, Romanian at 360 px. The 25 places around Sibiu in `find.spec.ts` come from `centres.json`.
+- `change-breaks`: no change across a break (Explore, CSV, embed, God's Eye, correlation, 360 px in Romanian).
+- `honest-maps`: nearest on an incomplete map, a town before its county, rank moves and two periods across a break, people-bars sentences,
+  44 px buttons on Find.
+- `overlay-time` "opens the years again…": stretches the closing of a select, so a lost click or an invisible list fails every time.

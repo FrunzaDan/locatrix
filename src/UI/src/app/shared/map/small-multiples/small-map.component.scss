@@ -35,6 +35,19 @@
   stroke: var(--lx-text);
   stroke-width: 1.6;
 }
+.ring,
+.centre {
+  pointer-events: none;
+}
+.ring {
+  fill: none;
+  stroke: var(--lx-text);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+.centre {
+  fill: var(--lx-text);
+}
 .active {
   stroke: var(--lx-accent);
   stroke-width: 2;

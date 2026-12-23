@@ -88,13 +88,6 @@ export interface MapTileBoundaries extends MapTileSource {
 /** The filled places: a GeoJSON collection or a tile archive. */
 export type MapBoundaries = BoundaryCollection | MapTileBoundaries;
 
-/** Whether boundaries come from vector tiles rather than a GeoJSON collection. */
-export function isTiled(
-  boundaries: BoundaryCollection | MapTileSource,
-): boundaries is MapTileSource {
-  return 'url' in boundaries;
-}
-
 export interface MapBand {
   readonly upTo: number | null;
   readonly color: string;

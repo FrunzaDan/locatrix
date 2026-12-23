@@ -62,7 +62,10 @@
     }
     @if (chosen().length < max) {
       <div class="lx-card add">
-        <lx-compare-picker
+        <lx-place-picker
+          label="Add a place"
+          i18n-label="
+            Label of the field that finds a place to add to the comparison@@comparePage.picker.label"
           [levels]="pickerLevels()"
           [exclude]="chosenIds()"
           (picked)="add($event)"

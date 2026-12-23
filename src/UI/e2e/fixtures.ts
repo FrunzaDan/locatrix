@@ -302,17 +302,25 @@ export async function openPlaceTabOf(page: Page, part: Locator): Promise<Locator
 }
 
 /**
- * Builds every panel of the place page, still hidden: a tab's panel is built when first opened or when printing is
- * coming (`builtTabs`, ADR-0078 amendment), and `beforeprint` builds them all. For a test that looks at every tab.
+ * Builds every panel of the place page: a tab's panel is built when first opened (`builtTabs`, ADR-0078 amendment), so
+ * each one not built yet is opened, then the one that was open. For a test that looks at every tab.
  */
 export async function buildEveryPlaceTab(page: Page): Promise<void> {
-  await expect(page.locator('#place-tab-panels')).toBeAttached();
-  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  const panels = page.locator('#place-tab-panels > div.tab-panel');
+  await expect(panels.first()).toBeAttached();
+  const { unbuilt, open } = await panels.evaluateAll((all) => ({
+    unbuilt: all
+      .filter((el) => el.childElementCount === 0)
+      .map((el) => el.getAttribute('data-tab-panel')!),
+    open: all.find((el) => !el.hasAttribute('hidden'))!.getAttribute('data-tab-panel')!,
+  }));
+  for (const id of unbuilt.length > 0 ? [...unbuilt, open] : []) {
+    await openPlaceTab(page, id);
+  }
 }
 
 /**
- * Shows every panel of the place page at once, as the page was before its tabs (and as it prints, in screen styles),
- * for one axe run over the whole page: axe skips hidden panels, and one run per tab walks the ~47k-element page each
+ * Shows every panel of the place page at once, as the page was before its tabs, for one axe run over the whole page: axe skips hidden panels, and one run per tab walks the ~47k-element page each
  * time (over 180 s). Returns the function that hides them again; the app re-hides them on the next change of tab.
  */
 export async function showEveryPlaceTab(page: Page): Promise<() => Promise<void>> {

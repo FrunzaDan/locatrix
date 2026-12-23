@@ -77,6 +77,17 @@ export class ObservationIndex {
     return position < 0 ? undefined : block.table.flagAt(block.series, position);
   }
 
+  /** The status flags some value of an indicator carries in one period (none for most), without reading its places. */
+  flagCodes(indicatorId: string, period: string): readonly string[] {
+    const block = this.blocks.get(indicatorId)?.get(period);
+    const flags = block?.series.flags ?? null;
+    if (!block || flags === null) {
+      return [];
+    }
+    const used = typeof flags === 'number' ? [flags] : [...new Set(flags)];
+    return used.flatMap((f) => (f === null ? [] : [block.table.flags[f]]));
+  }
+
   /** Time series of one entity, sorted by period. */
   series(indicatorId: string, geoId: string): SeriesPoint[] {
     const points: SeriesPoint[] = [];

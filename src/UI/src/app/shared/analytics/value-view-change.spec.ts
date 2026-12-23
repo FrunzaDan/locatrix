@@ -57,8 +57,8 @@ const inputs: ViewInputs = {
 
 function viewed(from: string, over: Partial<ViewInputs> = {}): ViewedValues {
   const result = changeValues({ kind: 'change', from }, { ...inputs, ...over });
-  if (typeof result === 'string') {
-    throw new Error(result);
+  if (typeof result === 'string' || 'start' in result) {
+    throw new Error(typeof result === 'string' ? result : result.text);
   }
   return result;
 }
@@ -233,5 +233,95 @@ describe('change view', () => {
     expect(changeValues({ kind: 'change', from: '2020' }, { ...inputs, index: zeros })).toMatch(
       /No place/,
     );
+  });
+});
+
+// Frost days as published (ANM grids), whose method changed in 2023: the flag sits on 2023 only.
+describe('change view across a break in the series', () => {
+  const broken = {
+    ...dataset,
+    periods: ['2022', '2023', '2024', '2025'],
+    flags: [{ code: 'g', label: 'another grid', count: 3, seriesBreak: true as const }],
+  };
+  const frost: Record<string, readonly number[]> = {
+    XX: [102.28, 75.8, 76.53, 83.12],
+    XX1: [114.07, 93.74, 87.27, 91.85],
+    XX2: [140.7, 113.38, 118.11, 119.69],
+  };
+  const series = (unflagged: readonly string[] = []) =>
+    new ObservationIndex({
+      ...artifact,
+      rows: Object.entries(frost).flatMap(([id, values]) =>
+        values.map((v, i): ObservationRow => [
+          'population',
+          id,
+          broken.periods[i],
+          v,
+          i === 1 && !unflagged.includes(id) ? 'g' : null,
+        ]),
+      ),
+    });
+  const at = (period: string, over: Partial<ViewInputs> = {}): ViewInputs => {
+    const here = { ...subject, dataset: broken, period };
+    return {
+      ...inputs,
+      ...here,
+      index: series(),
+      context: { ...context, subject: here, periods: [...broken.periods].reverse() },
+      ...over,
+    };
+  };
+
+  it('asks for the periods between too, where the flag may sit', () => {
+    expect(changeNeeds({ kind: 'change', from: '2022' }, at('2025').context)).toEqual([
+      { datasetId: dataset.id, periods: ['2022', '2023', '2024'] },
+    ]);
+  });
+
+  it('gives no change from 2022 to 2025: the published values, why, and the nearest start', () => {
+    const v = viewValues({ kind: 'change', from: '2022' }, at('2025'));
+    expect(v.computed).toBe(false);
+    expect(v.label).toBeNull();
+    expect(v.value('XX1')).toBe(91.85);
+    expect(v.unavailable).toContain('the method changed in 2023');
+    expect(v.unavailable).toContain('another grid');
+    expect(v.unavailable).toContain('The values of 2025 are shown as published.');
+    // The downloads say it too.
+    expect(v.notes).toEqual([v.unavailable]);
+    expect(v.broken?.view).toEqual({ kind: 'change', from: '2023' });
+  });
+
+  it('gives the change within the new method, from the year that carries the flag', () => {
+    const v = viewValues({ kind: 'change', from: '2023' }, at('2025'));
+    expect(v.unavailable).toBeNull();
+    expect(v.broken ?? null).toBeNull();
+    expect(v.value('XX1')).toBeCloseTo(pct(93.74, 91.85), 10);
+    expect(v.countryValue).toBeCloseTo(pct(75.8, 83.12), 10);
+    expect(v.flag('XX1')).toBeNull();
+  });
+
+  it('has no start to offer while the new method has one year', () => {
+    const v = viewValues({ kind: 'change', from: '2022' }, at('2023'));
+    expect(v.broken?.view).toBeNull();
+    expect(v.unavailable).toContain('no earlier period with the new method');
+  });
+
+  it('leaves out only the places whose series breaks, and says so', () => {
+    const v = viewValues({ kind: 'change', from: '2022' }, at('2025', { index: series(['XX2']) }));
+    expect(v.value('XX1')).toBeUndefined();
+    expect(v.value('XX2')).toBeCloseTo(pct(140.7, 119.69), 10);
+    expect(v.countryValue).toBeUndefined();
+    expect(v.flag('XX1')).toEqual(
+      expect.objectContaining({ label: 'another grid, 2023', seriesBreak: true }),
+    );
+    expect(v.broken?.text).toContain('1 place');
+    expect(v.broken?.view).toEqual({ kind: 'change', from: '2023' });
+    expect(v.notes.at(-1)).toBe(v.broken?.text);
+  });
+
+  it('does not compute while a period between is not loaded', () => {
+    const only = new ObservationIndex(series().artifact, new Set(['2022', '2025']));
+    const v = viewValues({ kind: 'change', from: '2022' }, at('2025', { index: only }));
+    expect(v.unavailable).toContain('could not both be loaded');
   });
 });

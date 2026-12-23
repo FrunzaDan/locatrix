@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeGenerations" area (ADR-0026, ai_docs/i18n.md): ids start with "placeGenerations.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeGenerations.ages.heading">
+      <notes>
+        <note category="description">Heading of a place&apos;s age groups in two years</note>
+      </notes>
+      <segment>
+        <source> All ages, then and now </source>
+        <target> Toate vârstele, atunci și acum </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.ages.compare">
+      <notes>
+        <note category="description">Accessible name of the buttons that pick the earlier year of the age
+        chart</note>
+      </notes>
+      <segment>
+        <source>Compare with</source>
+        <target>Comparați cu</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.age">
+      <notes>
+        <note category="description">Column of age groups</note>
+      </notes>
+      <segment>
+        <source>Age</source>
+        <target>Vârstă</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.ages.outline">
+      <notes>
+        <note category="description">Under the age chart: whom the outlines show; YEAR e.g. 1992</note>
+      </notes>
+      <segment>
+        <source>The outlines show the people who had these ages in <ph id="0" equiv="YEAR" disp="{{
+        year()  // i18n(ph=&quot;year&quot;)
+      }}"/>: other people, not the same ones.</source>
+        <target>Contururile arată persoanele care aveau aceste vârste în <ph id="0" equiv="YEAR" disp="{{
+        year()  // i18n(ph=&quot;year&quot;)
+      }}"/>: sunt alți oameni, nu aceiași.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.ages.picked">
+      <notes>
+        <note category="description">Under the age chart: what the row in bold is</note>
+      </notes>
+      <segment>
+        <source> In bold: the generation chosen above.</source>
+        <target> Cu litere îngroșate: generația aleasă mai sus.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.heading">
+      <notes>
+        <note category="description">Heading of the births of the last years by the year the children reach the school
+      age</note>
+      </notes>
+      <segment>
+        <source> Children reaching school age </source>
+        <target> Copiii care ajung la vârsta școlii </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.born">
+      <notes>
+        <note category="description">Head of the column of birth years</note>
+      </notes>
+      <segment>
+        <source> Born in </source>
+        <target> Născuți în </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.children">
+      <notes>
+        <note category="description">Head of the column of children born in a year</note>
+      </notes>
+      <segment>
+        <source> Children </source>
+        <target> Copii </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.small">
+      <notes>
+        <note category="description">Under births of which some years are below 20</note>
+      </notes>
+      <segment>
+        <source> Numbers below 20 can change a lot from one year to the next. </source>
+        <target> Numerele sub 20 se pot schimba mult de la un an la altul. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.not">
+      <notes>
+        <note category="description">Under the births of a place: births are not pupils</note>
+      </notes>
+      <segment>
+        <source> These are births to mothers from here, not the children who will live here then: families move. </source>
+        <target> Acestea sunt nașteri ale mamelor de aici, nu copiii care vor locui aici atunci: familiile se mută. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.agedYoung">
+      <notes>
+        <note category="description">An age group under 20, after &quot;236 children&quot; (Romanian de 10–14 ani)</note>
+      </notes>
+      <segment>
+        <source>aged <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/></source>
+        <target>de <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> ani</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.aged">
+      <notes>
+        <note category="description">An age group from 20 up, after &quot;196 people&quot; (Romanian de 25–29 de ani)</note>
+      </notes>
+      <segment>
+        <source>aged <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/></source>
+        <target>de <ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> de ani</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.childrenFew">
+      <notes>
+        <note category="description">A count of children with their ages; Romanian form for 101–119, without &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> children <ph id="1" equiv="ages" disp="ages"/></source>
+        <target><ph id="0" equiv="count" disp="n"/> copii <ph id="1" equiv="ages" disp="ages"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.children">
+      <notes>
+        <note category="description">A count of children with their ages; Romanian form with &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> children <ph id="1" equiv="ages" disp="ages"/></source>
+        <target><ph id="0" equiv="count" disp="n"/> de copii <ph id="1" equiv="ages" disp="ages"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.peopleFew">
+      <notes>
+        <note category="description">A count of people with their ages; Romanian form for 101–119, without &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> people <ph id="1" equiv="ages" disp="ages"/></source>
+        <target><ph id="0" equiv="count" disp="n"/> persoane <ph id="1" equiv="ages" disp="ages"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.words.people">
+      <notes>
+        <note category="description">A count of people with their ages; Romanian form with &quot;de&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> people <ph id="1" equiv="ages" disp="ages"/></source>
+        <target><ph id="0" equiv="count" disp="n"/> de persoane <ph id="1" equiv="ages" disp="ages"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.pick.optionYoung">
+      <notes>
+        <note category="description">A generation in the picker, under 20 now; BORN e.g. 2011–2015</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="born" disp="born"/>, aged <ph id="1" equiv="from" disp="from"/> to <ph id="2" equiv="to" disp="to"/> in <ph id="3" equiv="year" disp="latest"/></source>
+        <target><ph id="0" equiv="born" disp="born"/>, <ph id="1" equiv="from" disp="from"/>–<ph id="2" equiv="to" disp="to"/> ani în <ph id="3" equiv="year" disp="latest"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.pick.option">
+      <notes>
+        <note category="description">A generation in the picker, 20 or older now; BORN e.g. 1996–2000</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="born" disp="born"/>, aged <ph id="1" equiv="from" disp="from"/> to <ph id="2" equiv="to" disp="to"/> in <ph id="3" equiv="year" disp="latest"/></source>
+        <target><ph id="0" equiv="born" disp="born"/>, <ph id="1" equiv="from" disp="from"/>–<ph id="2" equiv="to" disp="to"/> de ani în <ph id="3" equiv="year" disp="latest"/></target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.now">
+      <notes>
+        <note category="description">A generation at an earlier year and at the latest one; WHO e.g. 236 children aged 10 to 14</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="from" disp="from"/>, <ph id="1" equiv="who" disp="a"/> were registered here. In <ph id="2" equiv="to" disp="to"/>, <ph id="3" equiv="whoNow" disp="b"/> are.</source>
+        <target>În <ph id="0" equiv="from" disp="from"/> aveau domiciliul aici <ph id="1" equiv="who" disp="a"/>. În <ph id="2" equiv="to" disp="to"/> au domiciliul aici <ph id="3" equiv="whoNow" disp="b"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.past">
+      <notes>
+        <note category="description">A generation at two past years; WHO e.g. 236 children aged 10 to 14</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="from" disp="from"/>, <ph id="1" equiv="who" disp="a"/> were registered here. In <ph id="2" equiv="to" disp="to"/>, <ph id="3" equiv="whoNow" disp="b"/> were.</source>
+        <target>În <ph id="0" equiv="from" disp="from"/> aveau domiciliul aici <ph id="1" equiv="who" disp="a"/>. În <ph id="2" equiv="to" disp="to"/> aveau domiciliul aici <ph id="3" equiv="whoNow" disp="b"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.same">
+      <notes>
+        <note category="description">The two counts of a generation are equal</note>
+      </notes>
+      <segment>
+        <source>The number is the same.</source>
+        <target>Numărul este același.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.fewer">
+      <notes>
+        <note category="description">After the two counts of a generation</note>
+      </notes>
+      <segment>
+        <source>That is <ph id="0" equiv="count" disp="n"/> fewer.</source>
+        <target>Diferența: <ph id="0" equiv="count" disp="n"/> în minus.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.more">
+      <notes>
+        <note category="description">After the two counts of a generation</note>
+      </notes>
+      <segment>
+        <source>That is <ph id="0" equiv="count" disp="n"/> more.</source>
+        <target>Diferența: <ph id="0" equiv="count" disp="n"/> în plus.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.endsEarly">
+      <notes>
+        <note category="description">Why an old generation has no recent count; AGE e.g. 85</note>
+      </notes>
+      <segment>
+        <source>From the age of <ph id="0" equiv="age" disp="openFrom"/> everyone is counted in one group, so this generation can be followed only up to <ph id="1" equiv="year" disp="year"/>.</source>
+        <target>De la <ph id="0" equiv="age" disp="openFrom"/> de ani în sus, toți sunt numărați într-o singură grupă, așa că generația aceasta poate fi urmărită doar până în <ph id="1" equiv="year" disp="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.cut">
+      <notes>
+        <note category="description">Why the years before a sudden fall are left out</note>
+      </notes>
+      <segment>
+        <source>The years before <ph id="0" equiv="to" disp="toYear"/> are left out. From 1 January <ph id="1" equiv="from" disp="fromYear"/> to 1 January <ph id="2" equiv="to" disp="toYear"/> the number of people registered here, of all ages, went from <ph id="3" equiv="before" disp="a"/> to <ph id="4" equiv="after" disp="b"/>, so the earlier figures may describe a larger area.</source>
+        <target>Anii dinainte de <ph id="2" equiv="to" disp="toYear"/> sunt lăsați deoparte. De la 1 ianuarie <ph id="1" equiv="from" disp="fromYear"/> la 1 ianuarie <ph id="2" equiv="to" disp="toYear"/>, numărul persoanelor cu domiciliul aici, de toate vârstele, a trecut de la <ph id="3" equiv="before" disp="a"/> la <ph id="4" equiv="after" disp="b"/>, deci cifrele mai vechi pot descrie un teritoriu mai mare.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.rise">
+      <notes>
+        <note category="description">A sudden rise the reader should know of</note>
+      </notes>
+      <segment>
+        <source>From 1 January <ph id="0" equiv="from" disp="fromYear"/> to 1 January <ph id="1" equiv="to" disp="toYear"/> the number of people registered here, of all ages, rose from <ph id="2" equiv="before" disp="a"/> to <ph id="3" equiv="after" disp="b"/>.</source>
+        <target>De la 1 ianuarie <ph id="0" equiv="from" disp="fromYear"/> la 1 ianuarie <ph id="1" equiv="to" disp="toYear"/>, numărul persoanelor cu domiciliul aici, de toate vârstele, a crescut de la <ph id="2" equiv="before" disp="a"/> la <ph id="3" equiv="after" disp="b"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.ages.sums">
+      <notes>
+        <note category="description">Children and older people in two years, sums of the age groups</note>
+      </notes>
+      <segment>
+        <source>Children up to 14: <ph id="0" equiv="childrenThen" disp="children[0]"/> in <ph id="1" equiv="from" disp="from"/>, <ph id="2" equiv="childrenNow" disp="children[1]"/> in <ph id="3" equiv="to" disp="to"/>. People aged 65 and over: <ph id="4" equiv="olderThen" disp="older[0]"/> in <ph id="5" equiv="from" disp="from"/>, <ph id="6" equiv="olderNow" disp="older[1]"/> in <ph id="7" equiv="to" disp="to"/>.</source>
+        <target>Copii până la 14 ani: <ph id="0" equiv="childrenThen" disp="children[0]"/> în <ph id="5" equiv="from" disp="from"/>, <ph id="2" equiv="childrenNow" disp="children[1]"/> în <ph id="7" equiv="to" disp="to"/>. Persoane de 65 de ani și peste: <ph id="4" equiv="olderThen" disp="older[0]"/> în <ph id="5" equiv="from" disp="from"/>, <ph id="6" equiv="olderNow" disp="older[1]"/> în <ph id="7" equiv="to" disp="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.ages.open">
+      <notes>
+        <note category="description">The last age group in a column of ages, e.g. 85 and over</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="age" disp="from"/> and over</source>
+        <target><ph id="0" equiv="age" disp="from"/> și peste</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.first">
+      <notes>
+        <note category="description">Births of one year and the year these children reach the school age; AGE e.g. 6</note>
+      </notes>
+      <segment>
+        <source>Children born in <ph id="0" equiv="born" disp="born"/>: <ph id="1" equiv="count" disp="n"/>. They turn <ph id="2" equiv="age" disp="age"/> in <ph id="3" equiv="turns" disp="turns"/>.</source>
+        <target>Copii născuți în <ph id="0" equiv="born" disp="born"/>: <ph id="1" equiv="count" disp="n"/>. Împlinesc <ph id="2" equiv="age" disp="age"/> ani în <ph id="3" equiv="turns" disp="turns"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.change">
+      <notes>
+        <note category="description">Births in the first and in the latest year with figures</note>
+      </notes>
+      <segment>
+        <source>Births: <ph id="0" equiv="first" disp="a"/> in <ph id="1" equiv="from" disp="first.born"/>, <ph id="2" equiv="last" disp="b"/> in <ph id="3" equiv="to" disp="last.born"/>.</source>
+        <target>Nașteri: <ph id="0" equiv="first" disp="a"/> în <ph id="1" equiv="from" disp="first.born"/>, <ph id="2" equiv="last" disp="b"/> în <ph id="3" equiv="to" disp="last.born"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.births.turns">
+      <notes>
+        <note category="description">Head of the column of years in which children reach the school age; AGE e.g. 6</note>
+      </notes>
+      <segment>
+        <source>Turn <ph id="0" equiv="age" disp="age"/> in</source>
+        <target>Împlinesc <ph id="0" equiv="age" disp="age"/> ani în</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.intro">
+      <notes>
+        <note category="description">Under the heading of a place&apos;s generations: what the view answers</note>
+      </notes>
+      <segment>
+        <source> How many people born in the same years are registered here, and how many children will reach school age. </source>
+        <target> Câți oameni născuți în aceiași ani au domiciliul aici și câți copii vor ajunge la vârsta școlii. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.pick.label">
+      <notes>
+        <note category="description">Label of the list of five-year generations</note>
+      </notes>
+      <segment>
+        <source>Year of birth</source>
+        <target>Anul nașterii</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.small">
+      <notes>
+        <note category="description">In place of a generation&apos;s comparison in words when a count is below
+            20</note>
+      </notes>
+      <segment>
+        <source> Fewer than 20 people in one of these years: too few to compare, so only the numbers are shown. </source>
+        <target> În unul dintre acești ani sunt sub 20 de persoane: prea puține pentru o comparație, așa că arătăm doar numerele. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.axis">
+      <notes>
+        <note category="description">Under a generation&apos;s line: what stands under each point</note>
+      </notes>
+      <segment>
+        <source> Under each year: the ages of this generation on 1 January. </source>
+        <target> Sub fiecare an: vârstele acestei generații la 1 ianuarie. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.caption">
+      <notes>
+        <note category="description">Caption of the table behind a generation&apos;s line</note>
+      </notes>
+      <segment>
+        <source> People born in <ph id="0" equiv="FROM" disp="{{
+            g.bornFrom  // i18n(ph=&quot;from&quot;)
+          }}"/>–<ph id="1" equiv="TO" disp="{{
+            g.bornTo // i18n(ph=&quot;to&quot;)
+          }}"/> registered here </source>
+        <target> Persoane născute în <ph id="0" equiv="FROM" disp="{{
+            g.bornFrom  // i18n(ph=&quot;from&quot;)
+          }}"/>–<ph id="1" equiv="TO" disp="{{
+            g.bornTo // i18n(ph=&quot;to&quot;)
+          }}"/>, cu domiciliul aici </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.year">
+      <notes>
+        <note category="description">Head of a column of years</note>
+      </notes>
+      <segment>
+        <source>Year</source>
+        <target>An</target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.people">
+      <notes>
+        <note category="description">Head of the column of people registered in a place</note>
+      </notes>
+      <segment>
+        <source> People registered here </source>
+        <target> Persoane cu domiciliul aici </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.grown">
+      <notes>
+        <note category="description">Under the line of a generation that was over 14 in the first
+          year</note>
+      </notes>
+      <segment>
+        <source> The figures do not reach back to this generation’s childhood. </source>
+        <target> Cifrele nu ajung până la copilăria acestei generații. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.what">
+      <notes>
+        <note category="description">What a change of a generation&apos;s count is made of</note>
+      </notes>
+      <segment>
+        <source> A change counts people who registered here, people who moved their registration away and people who died. The figures do not say how many of each. </source>
+        <target> În diferență intră cei care și-au mutat domiciliul aici, cei care l-au mutat în altă parte și cei care au murit. Cifrele nu spun câți sunt din fiecare. </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.whyAsk">
+      <notes>
+        <note category="description">Opens why a generation&apos;s line has few points</note>
+      </notes>
+      <segment>
+        <source> Why only every fifth year? </source>
+        <target> De ce doar din cinci în cinci ani? </target>
+      </segment>
+    </unit>
+    <unit id="placeGenerations.line.why">
+      <notes>
+        <note category="description">Why a generation&apos;s line has a point every five years only</note>
+      </notes>
+      <segment>
+        <source> People are counted in five-year age groups. Every five years a generation moves whole into the next group; in between it is split over two. </source>
+        <target> Oamenii sunt numărați pe grupe de vârstă de câte cinci ani. La fiecare cinci ani, generația trece întreagă în grupa următoare; între timp este împărțită între două grupe. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

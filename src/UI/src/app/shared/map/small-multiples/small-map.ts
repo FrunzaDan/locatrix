@@ -20,6 +20,19 @@ export interface SmallMapLayout {
   readonly width: number;
   readonly height: number;
   readonly shapes: readonly SmallMapShape[];
+  /** Where a position falls: its units from the west and north edges are `x` and `y` per degree. Absent when empty. */
+  readonly frame?: {
+    readonly west: number;
+    readonly north: number;
+    readonly x: number;
+    readonly y: number;
+  };
+}
+
+/** A circle to draw over a small map: its centre [lng, lat] and its radius in km. */
+export interface SmallMapCircle {
+  readonly center: readonly [number, number];
+  readonly radiusKm: number;
 }
 
 /** The width of a small map in its own units (its `viewBox`); the drawing scales to any size on the page. */
@@ -90,7 +103,7 @@ export function layoutShapes(
       },
     ];
   });
-  return { width, height, shapes };
+  return { width, height, shapes, frame: { west: minLon, north: maxLat, x: shrink * k, y: k } };
 }
 
 /** The ring without the points closer than {@link MIN_STEP} to the last kept one (the last point always kept). */
@@ -130,6 +143,27 @@ export function cachedLayout(features: readonly BoundaryFeature[]): SmallMapLayo
     layouts.set(features, layout);
   }
   return layout;
+}
+
+const KM_PER_DEGREE = (Math.PI * 6371.0088) / 180;
+
+/** The circle in the map's units (an ellipse: the projection is true only at its middle latitude); null when empty. */
+export function circleOn(
+  layout: Pick<SmallMapLayout, 'frame'>,
+  circle: SmallMapCircle,
+): { readonly cx: number; readonly cy: number; readonly rx: number; readonly ry: number } | null {
+  const frame = layout.frame;
+  if (!frame) {
+    return null;
+  }
+  const [lng, lat] = circle.center;
+  const degrees = circle.radiusKm / KM_PER_DEGREE;
+  return {
+    cx: round((lng - frame.west) * frame.x),
+    cy: round((frame.north - lat) * frame.y),
+    rx: round((degrees / Math.cos((lat * Math.PI) / 180)) * frame.x),
+    ry: round(degrees * frame.y),
+  };
 }
 
 /** Where the tooltip of a shape sits, in % of the map's box: above the middle of the shape's box. */

@@ -180,5 +180,11 @@
     "area of IGSU's high-depth 10-year flood zones ÷ total area × 100, from the polygons": "suprafața din zonele inundabile o dată la 10 ani (IGSU), cu adâncime mare ÷ suprafața totală × 100, din poligoane",
     "area of IGSU's low-depth 10-year flood zones ÷ total area × 100, from the polygons": "suprafața din zonele inundabile o dată la 10 ani (IGSU), cu adâncime mică ÷ suprafața totală × 100, din poligoane",
     "area of IGSU's medium-depth 10-year flood zones ÷ total area × 100, from the polygons": "suprafața din zonele inundabile o dată la 10 ani (IGSU), cu adâncime medie ÷ suprafața totală × 100, din poligoane"
+  },
+  "patterns": {
+    "PM10 annual mean in {year}": "Media anuală PM10 în {year}",
+    "PM2.5 annual mean in {year}": "Media anuală PM2.5 în {year}",
+    "NO2 annual mean in {year}": "Media anuală NO2 în {year}",
+    "PM10, PM2.5 and NO2 also have annual means from {from} to {to}, by the same rules, for the stations still open. A year is left out where a station had too few valid values, did not measure the pollutant, or stood more than {km} km from where it is now.": "Pentru PM10, PM2.5 și NO2 sunt și mediile anuale din {from}–{to}, după aceleași reguli, la stațiile încă în funcțiune. Un an lipsește dacă stația a avut prea puține valori valide, nu a măsurat poluantul sau se afla la peste {km} km de locul de acum."
   }
 }

@@ -1,14 +1,16 @@
 import { DashboardContent } from '../../core/config/country-content.constants';
+import { DatasetInfo } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { DatasetOutline } from '../../shared/analytics/dataset-outline';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
+import { spanPeriods } from '../../shared/analytics/series-breaks';
 
 /** What a key figure or a ranking reads of its dataset. */
 export interface TileSpec {
   readonly indicatorId: string;
   /** The level whose latest period it shows. */
   readonly level: GeoLevel;
-  /** How many of the indicator's periods back it compares with; null when it compares nothing. */
+  /** How far back it compares, in the indicator's own periods (`periodBefore`); null when it compares nothing. */
   readonly lag: number | null;
 }
 
@@ -58,14 +60,26 @@ export function periodsAtAnyLevel(
   return [...new Set(levels.flatMap((l) => outline.periods(indicatorId, l, anywhere)))].sort();
 }
 
-/** The period `lag` steps before `period`; undefined when the list does not go back that far. */
+/**
+ * The period `lag` before `period`. Months and quarters are counted on the calendar, so 12 months back is the same month
+ * even when the source skipped one; any other period (a year, a school year) by its place in the list. Undefined when
+ * that period is not published.
+ */
 export function periodBefore(
   periods: readonly string[],
   period: string,
   lag: number,
 ): string | undefined {
-  const at = periods.indexOf(period) - lag;
-  return at >= 0 ? periods[at] : undefined;
+  const [, year, quarter, part] = /^(\d{4})-(Q?)(\d{1,2})$/.exec(period) ?? [];
+  if (!year) {
+    const at = periods.indexOf(period) - lag;
+    return at >= 0 ? periods[at] : undefined;
+  }
+  const perYear = quarter ? 4 : 12;
+  const at = Number(year) * perYear + Number(part) - 1 - lag;
+  const step = String((at % perYear) + 1).padStart(quarter ? 1 : 2, '0');
+  const before = `${Math.floor(at / perYear)}-${quarter}${step}`;
+  return periods.includes(before) ? before : undefined;
 }
 
 /** The periods the tiles of a dataset published per year show: each one's latest and the one it is compared with. */
@@ -73,6 +87,7 @@ export function tilePeriods(
   outline: DatasetOutline,
   specs: readonly TileSpec[],
   levels: readonly GeoLevel[],
+  dataset?: Pick<DatasetInfo, 'flags'>,
 ): string[] {
   const shown = new Set<string>();
   for (const { indicatorId, level, lag } of specs) {
@@ -81,26 +96,12 @@ export function tilePeriods(
       continue;
     }
     shown.add(latest);
-    const compared =
-      lag === null
-        ? undefined
-        : periodBefore(periodsAtAnyLevel(outline, indicatorId, levels), latest, lag);
+    const periods = periodsAtAnyLevel(outline, indicatorId, levels);
+    const compared = lag === null ? undefined : periodBefore(periods, latest, lag);
     if (compared) {
-      shown.add(compared);
+      // Of a series that breaks, the periods between too: the break's flag may sit there (ADR-0106).
+      spanPeriods(dataset, periods, compared, latest).forEach((p) => shown.add(p));
     }
   }
   return [...shown].sort();
-}
-
-/**
- * `lag` counted in the periods loaded: how many of them lie between the place's latest period and the one `lag`
- * published periods before it. Infinity when there is none, so nothing is compared.
- */
-export function loadedLag(data: TileData, indicatorId: string, geoId: string, lag: number): number {
-  const latest = data.index.series(indicatorId, geoId).at(-1)?.period;
-  const compared = latest && periodBefore(data.periods(indicatorId), latest, lag);
-  const loaded = data.index.periods(indicatorId);
-  return latest && compared && loaded.includes(compared)
-    ? loaded.indexOf(latest) - loaded.indexOf(compared)
-    : Infinity;
 }

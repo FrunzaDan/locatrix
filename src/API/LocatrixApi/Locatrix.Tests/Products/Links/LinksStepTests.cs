@@ -99,6 +99,38 @@ public class LinksStepTests
     }
 
     [Fact]
+    public void A_link_is_not_tested_on_a_change_across_a_break_in_a_sides_series()
+    {
+        var store = new MemoryStore();
+        ICountryPack[] packs = [new Pack()];
+        var step = new LinksStep(store, new ArtifactPublisher(store, packs), packs, [], LinkScanOptions.Default);
+        DatasetInfo Yearly(string id, string? breakYear, Func<int, int, double> value)
+        {
+            var rows = Enumerable.Range(0, Uats).SelectMany(p => Enumerable.Range(2017, 8).Select(year => (p, year.ToString(CultureInfo.InvariantCulture), value(p, year)))).ToList();
+            var dataset = Publish(store, id, [Indicator("rate_" + id)], rows.Select(r => ("rate_" + id, r.p, r.Item2, r.Item3)));
+            if (breakYear is null)
+            {
+                return dataset;
+            }
+
+            store.Files[dataset.ObservationsPath] = ObservationFiles.Year(id, breakYear, rows.Select(r => new Observation("rate_" + id, Uat(r.p), r.Item2, r.Item3, r.Item2 == breakYear ? "definition_changed" : null)));
+            return dataset with { Flags = [new ObservationFlag("definition_changed", "break in series: x", Uats, SeriesBreak: true)] };
+        }
+
+        double Jobs(int p, int year) => 10 + p + (year - 2014) * (p % 7) * 0.5 + Noise(7, p);
+        double Money(int p, int year) => 100 + 3 * p + (year - 2014) * (p % 7) * 4 + Noise(8, p) * 5;
+        LinkChange? ChangeWith(string? breakYear)
+        {
+            step.Run(new Dictionary<string, GeographyReference> { ["XF"] = Geography() }, [Yearly("jobs", breakYear, Jobs), Yearly("money", null, Money)], BuildTime, TestContext.Current.CancellationToken);
+            return Assert.Single(JsonSerializer.Deserialize<LinksArtifact>(store.Files[LinksStep.FileName], Web)!.Levels.Single().Links).Change;
+        }
+
+        Assert.Equal("2017", ChangeWith(null)!.FromX);
+        Assert.Equal("2020", ChangeWith("2020")!.FromX); // the first year of the new method starts the span
+        Assert.Null(ChangeWith("2023")); // a year no span starts in: read all the same
+    }
+
+    [Fact]
     public void Kept_links_are_tested_on_changes_from_the_years_they_need_without_coverage_gaps()
     {
         var store = new MemoryStore();

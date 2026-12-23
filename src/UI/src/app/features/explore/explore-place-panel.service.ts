@@ -11,6 +11,7 @@ import {
   referenceVerdictClass,
   verdictIcon,
   verdictOf,
+  unrankedIds,
 } from '../../shared/colour/color-scale';
 import { bandRankWords } from '../../shared/analytics/distribution';
 import { flaggedSeries } from '../../shared/analytics/flags';
@@ -24,6 +25,7 @@ import { ExploreRankings } from './explore-rankings.service';
 import { ExploreSelection } from './explore-selection.service';
 import { ExploreValues } from './explore-values.service';
 import { ExploreWords } from './explore-words.service';
+import { rankedValues } from '../../shared/analytics/coverage-gaps';
 
 /**
  * The side panel of the selected place: its value, rank, comparison with the reference, trend, distribution among the
@@ -158,9 +160,10 @@ export class ExplorePlacePanel {
     const viewed = this.values.viewed();
     const value = this.values.shownValues().get(entity.id);
     const reference = this.values.scale().reference;
-    const gap = this.values.measured().gaps.has(entity.id);
+    // No verdict in words on a coverage gap or a small group (ADR-0103).
+    const judged = !unrankedIds(this.values.scale())?.has(entity.id);
     const verdict =
-      reference && value !== undefined && entity.id !== country?.id && !gap
+      reference && value !== undefined && entity.id !== country?.id && judged
         ? verdictOf(value, reference.value, reference.direction)
         : undefined;
     const formatFn = this.values.formatFn();
@@ -190,7 +193,7 @@ export class ExplorePlacePanel {
             }
           : undefined,
       rank: row?.rank ?? undefined,
-      of: this.values.measured().measured.size,
+      of: rankedValues(this.values.measured()).size,
       flag:
         this.selection.selectedPeriod() !== undefined ? (viewed?.flag(entity.id) ?? null) : null,
       inputs: viewed?.describe?.(entity.id) ?? null,
@@ -204,17 +207,13 @@ export class ExplorePlacePanel {
     };
   });
 
-  /** Where the selected place's value sits among the places shown (roadmap D3); null without a measured value. */
+  /** Where the selected place's value sits among the places shown (roadmap D3); null without a ranked value. */
   readonly selectedDistribution = computed<EntityDistribution | null>(() => {
     const id = this.selection.selectedId();
     const option = this.selection.option();
-    const measured = this.values.measured().measured;
+    const ranked = rankedValues(this.values.measured());
     // Category codes have no distribution (ADR-0048).
-    return id &&
-      option &&
-      measured.has(id) &&
-      measured.size >= 2 &&
-      !isCategorical(option.indicator)
+    return id && option && ranked.has(id) && ranked.size >= 2 && !isCategorical(option.indicator)
       ? {
           values: this.values.shownValues(),
           scale: this.values.scale(),

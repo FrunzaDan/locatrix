@@ -74,6 +74,9 @@
                   v.row.indicator.name
                 }}</a>, {{ v.period }}
               </span>
+              @if (v.counts; as counts) {
+                <span class="counts">{{ counts }}</span>
+              }
               @if (v.flag; as flag) {
                 <lx-value-flag [flag]="flag" />
               }
@@ -104,6 +107,9 @@
             </div>
             <div class="reading">
               <ul>
+                @if (v.pooled; as pooled) {
+                  <li>{{ pooled }}</li>
+                }
                 @if (v.percentile || v.rank) {
                   <li>
                     @if (v.percentile) {
@@ -151,6 +157,8 @@
                 />
               </div>
             </div>
+          } @else if (s.withheld; as none) {
+            <p class="none lx-muted">{{ none }}</p>
           } @else {
             <p
               class="none lx-muted"

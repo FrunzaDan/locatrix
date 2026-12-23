@@ -1,9 +1,11 @@
+using System.Text.Json;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Overlays;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Core.Specs;
+using Locatrix.BusinessLogic.Products.Content;
 using Locatrix.BusinessLogic.Products.Ratios;
 using Locatrix.Tests.Architecture;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,7 +48,7 @@ public class PipelineModulesTests
 
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
             Assert.All(DatasetSpecs.Embedded.Files, f => Assert.Contains(f.DatasetId, ids));
-            Assert.Equal(["checks", "clusters", "content", "gaps-series", "knowledge", "links", "logos", "relations", "representation", "search-index", "standouts", "timetable-stops", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
+            Assert.Equal(["checks", "clusters", "content", "gaps-series", "knowledge", "links", "logos", "place-centres", "relations", "representation", "search-index", "standouts", "timetable-stops", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
         }
         finally
         {
@@ -87,6 +89,12 @@ public class PipelineModulesTests
                 ["air-quality-stations", "earthquakes", "firms-fire-detections", "osm-fuel-charging", "osm-hospitals", "osm-pharmacies",
                  "osm-schools", "osm-transport-stops", "rail-stations", "weather-stations", "wikidata-monuments"],
                 pack.FormerIds.Values.SelectMany(f => f).Order(StringComparer.Ordinal));
+            // The layers a written view links to (ADR-0104, ADR-0107) are overlays a builder makes.
+            var linked = ContentFiles.EmbeddedFiles([pack]).Where(f => f.Path.Contains("/views/", StringComparison.Ordinal))
+                .SelectMany(f => JsonDocument.Parse(f.Json).RootElement.GetProperty("figures").EnumerateArray())
+                .SelectMany(f => f.TryGetProperty("layers", out var l) ? l.EnumerateArray().Select(x => x.GetString()!) : []).ToList();
+            Assert.NotEmpty(linked);
+            Assert.All(linked, id => Assert.Contains(id, overlays));
             Assert.All(overlays.Where(id => id.StartsWith("ro-osm-", StringComparison.Ordinal)), id => Assert.EndsWith("-points", id, StringComparison.Ordinal));
         }
         finally

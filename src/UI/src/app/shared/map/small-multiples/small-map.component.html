@@ -21,6 +21,10 @@
     @if (selectedShape(); as s) {
       <path class="selected" [attr.d]="s.d" />
     }
+    @if (ring(); as r) {
+      <ellipse class="ring" [attr.cx]="r.cx" [attr.cy]="r.cy" [attr.rx]="r.rx" [attr.ry]="r.ry" />
+      <circle class="centre" [attr.cx]="r.cx" [attr.cy]="r.cy" r="2" />
+    }
     @if (activeShape(); as s) {
       <path class="active" [attr.d]="s.d" />
     }

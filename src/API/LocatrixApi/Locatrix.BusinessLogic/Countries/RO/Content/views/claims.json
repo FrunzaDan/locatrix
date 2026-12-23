@@ -1,0 +1,651 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "texts": {
+    "by": {
+      "en": "INS",
+      "ro": "INS"
+    },
+    "ro-population-uat": {
+      "en": "INS counts, on 1 January, the Romanian citizens whose identity papers give an address here. Some of them live elsewhere, in the country or abroad, and some people who live here have their address elsewhere.",
+      "ro": "INS numără, la 1 ianuarie, cetățenii români care au în acte o adresă de aici. Unii dintre ei locuiesc în altă parte, în țară sau în străinătate, iar unii oameni care locuiesc aici au domiciliul în altă parte."
+    },
+    "ro-population-age-uat": {
+      "en": "INS counts, on 1 January, the people whose identity papers give an address here, by age.",
+      "ro": "INS numără, la 1 ianuarie, persoanele care au în acte o adresă de aici, pe vârste."
+    },
+    "ro-census-2021-uat": {
+      "en": "The census counted, on 1 December 2021, the people who had lived here for at least 12 months, whatever their papers say.",
+      "ro": "Recensământul a numărat, la 1 decembrie 2021, persoanele care locuiau aici de cel puțin 12 luni, indiferent de adresa din acte."
+    },
+    "ro-vital-events-uat": {
+      "en": "INS counts a birth where the mother has her domicile or usual residence. The figures of the last years may still change: INS adds the births that are registered late.",
+      "ro": "INS numără o naștere acolo unde mama are domiciliul sau reședința obișnuită. Cifrele din ultimii ani se mai pot schimba, pentru că INS adaugă și nașterile înregistrate târziu."
+    },
+    "ro-domicile-migration-uat": {
+      "en": "INS counts the people who changed the address in their identity papers, moves to and from other countries included.",
+      "ro": "INS numără persoanele care și-au schimbat adresa din acte, inclusiv mutările în și din alte țări."
+    },
+    "ro-domicile-migration-uat-nuts3": {
+      "en": "INS counts the people who changed the address in their identity papers, moves to and from other countries included. A move between two localities of the county counts as a departure and as an arrival.",
+      "ro": "INS numără persoanele care și-au schimbat adresa din acte, inclusiv mutările în și din alte țări. O mutare între două localități din județ se numără și la plecări, și la sosiri."
+    },
+    "ro-medical-staff-uat": {
+      "en": "INS counts each doctor once, where they have their main job.",
+      "ro": "INS numără fiecare medic o singură dată, acolo unde are locul de muncă principal."
+    },
+    "ro-local-budget-uat": {
+      "en": "What was paid in the year from the town hall’s budget.",
+      "ro": "Ce s-a plătit în acel an din bugetul primăriei."
+    },
+    "ro-local-budget-uat-RO_179132": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "ro-local-budget-uat-RO321": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "ro-local-budget-uat-nuts3": {
+      "en": "All the town halls in the county, added together. The county council has its own budget, which is not counted here.",
+      "ro": "Toate primăriile din județ, adunate. Consiliul județean are bugetul lui, care nu este inclus aici."
+    },
+    "ro-local-budget-uat-country": {
+      "en": "All the town halls in the country, added together. The county councils and the state have their own budgets, which are not counted here. In București, money passed between the city and its sectors is counted twice.",
+      "ro": "Toate primăriile din țară, adunate. Consiliile județene și statul au bugetele lor, care nu sunt incluse aici. La București, banii trecuți între municipiu și sectoare sunt numărați de două ori."
+    },
+    "ro-local-budget-per-capita": {
+      "en": "What was paid from the budgets of the town halls, divided by the people registered in the same place.",
+      "ro": "Ce s-a plătit din bugetele primăriilor, împărțit la numărul oamenilor cu domiciliul în același loc."
+    },
+    "ro-local-budget-per-capita-RO_179132": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "ro-local-budget-per-capita-RO321": {
+      "en": "The city's general budget and the budgets of the six sectors, added together. Money passed from one to another is counted twice.",
+      "ro": "Bugetul general al municipiului și bugetele celor șase sectoare, adunate. Banii trecuți dintr-un buget în altul sunt numărați de două ori."
+    },
+    "ro-local-budget-per-capita-nuts3": {
+      "en": "All the town halls in the county, added together. The county council has its own budget, which is not counted here.",
+      "ro": "Toate primăriile din județ, adunate. Consiliul județean are bugetul lui, care nu este inclus aici."
+    },
+    "ro-national-evaluation": {
+      "en": "The exam at the end of grade 8: how many of the candidates present had an average of at least 5. They are counted where the school is, not where they live.",
+      "ro": "Evaluarea Națională, la sfârșitul clasei a VIII-a: câți dintre candidații prezenți au avut media cel puțin 5. Sunt numărați unde este școala, nu unde locuiesc."
+    },
+    "ro-absent-population-share": {
+      "en": "People registered here minus people living here at the 2021 census, for every 100 registered. It is a difference, not a count of those who left: some people live here without being registered here.",
+      "ro": "Oamenii cu domiciliul aici minus cei care locuiau aici la recensământul din 2021, la 100 de oameni cu domiciliul aici. Este o diferență, nu numărul celor plecați: unii locuiesc aici fără să aibă domiciliul aici."
+    },
+    "ro-gdp-nuts3": {
+      "en": "GDP is the value of what is produced here in a year, not what people earn.",
+      "ro": "PIB este valoarea a ceea ce se produce aici într-un an, nu ce câștigă oamenii."
+    },
+    "among-lau": {
+      "en": "the municipalities of the county",
+      "ro": "UAT-urile din județ"
+    },
+    "among-nuts3": {
+      "en": "the counties",
+      "ro": "județele țării"
+    }
+  },
+  "figures": [
+    {
+      "id": "halved",
+      "op": "halved",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "texts": {
+        "claim": {
+          "en": "The population has halved",
+          "ro": "Populația s-a înjumătățit"
+        },
+        "cannot": {
+          "en": "The figures do not say why the number changed. Births, deaths and moves all count.",
+          "ro": "Cifrele nu spun de ce s-a schimbat numărul. Contează și nașterile, și decesele, și mutările."
+        }
+      }
+    },
+    {
+      "id": "growing",
+      "op": "growing",
+      "number": 10,
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "texts": {
+        "claim": {
+          "en": "The population is growing",
+          "ro": "Populația crește"
+        },
+        "cannot": {
+          "en": "The answer can depend on the year you compare with, so two years are shown.",
+          "ro": "Răspunsul poate depinde de anul cu care comparați, așa că vedeți doi ani."
+        }
+      }
+    },
+    {
+      "id": "older",
+      "op": "more",
+      "refs": [
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_65_69"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_70_74"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_75_79"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_80_84"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_85_plus"
+        }
+      ],
+      "label": {
+        "en": "aged 65 and over",
+        "ro": "de 65 de ani și peste"
+      },
+      "texts": {
+        "where": {
+          "en": "Registered here",
+          "ro": "Cu domiciliul aici"
+        },
+        "claim": {
+          "en": "There are more old people than children",
+          "ro": "Sunt mai mulți bătrâni decât copii"
+        },
+        "cannot": {
+          "en": "The two sources count different people, in different years: addresses on paper, and people who live here.",
+          "ro": "Cele două surse numără oameni diferiți, în ani diferiți: adresele din acte și oamenii care locuiesc aici."
+        }
+      }
+    },
+    {
+      "id": "older-children",
+      "group": "older",
+      "refs": [
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_0_4"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_5_9"
+        },
+        {
+          "datasetId": "ro-population-age-uat",
+          "indicatorId": "age_10_14"
+        }
+      ],
+      "label": {
+        "en": "aged 0 to 14",
+        "ro": "de 0–14 ani"
+      }
+    },
+    {
+      "id": "older-living",
+      "group": "older",
+      "texts": {
+        "where": {
+          "en": "Living here at the census",
+          "ro": "Locuiau aici la recensământ"
+        },
+        "missing": {
+          "en": "The census gives no ages for this place, so only the registered addresses are compared.",
+          "ro": "Recensământul nu dă vârstele pentru această localitate, așa că se compară doar adresele din acte."
+        }
+      },
+      "refs": [
+        {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "population_65_plus"
+        }
+      ]
+    },
+    {
+      "id": "older-children-living",
+      "group": "older",
+      "refs": [
+        {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "population_0_14"
+        }
+      ]
+    },
+    {
+      "id": "births",
+      "op": "fewer",
+      "number": 10,
+      "refs": [
+        {
+          "datasetId": "ro-vital-events-uat",
+          "indicatorId": "live_births"
+        }
+      ],
+      "label": {
+        "en": "Births",
+        "ro": "Nașteri"
+      },
+      "texts": {
+        "claim": {
+          "en": "Fewer children are born than ten years ago",
+          "ro": "Se nasc mai puțini copii decât acum zece ani"
+        },
+        "cannot": {
+          "en": "Births do not say how many children live here: families move in and out.",
+          "ro": "Nașterile nu spun câți copii locuiesc aici: familiile se mută."
+        }
+      }
+    },
+    {
+      "id": "leaving",
+      "op": "moves",
+      "number": 10,
+      "refs": [
+        {
+          "datasetId": "ro-domicile-migration-uat",
+          "indicatorId": "domicile_departures"
+        }
+      ],
+      "texts": {
+        "claim": {
+          "en": "More people leave than come",
+          "ro": "Mai mulți oameni pleacă decât vin"
+        },
+        "cannot": {
+          "en": "People who leave but keep their address here on paper do not appear, even if they have worked abroad for years.",
+          "ro": "Cei care pleacă, dar își păstrează domiciliul aici, nu apar, chiar dacă lucrează de ani de zile în străinătate."
+        }
+      }
+    },
+    {
+      "id": "leaving-arrivals",
+      "group": "leaving",
+      "refs": [
+        {
+          "datasetId": "ro-domicile-migration-uat",
+          "indicatorId": "domicile_arrivals"
+        }
+      ]
+    },
+    {
+      "id": "leaving-emigrants",
+      "group": "leaving",
+      "refs": [
+        {
+          "datasetId": "ro-domicile-migration-uat",
+          "indicatorId": "emigrants"
+        }
+      ],
+      "label": {
+        "en": "Of the departures: permanent emigrants",
+        "ro": "Dintre plecări: emigranți definitivi"
+      }
+    },
+    {
+      "id": "papers",
+      "op": "below",
+      "refs": [
+        {
+          "datasetId": "ro-census-2021-uat",
+          "indicatorId": "resident_population"
+        }
+      ],
+      "label": {
+        "en": "Living here at the census",
+        "ro": "Locuiau aici la recensământ"
+      },
+      "texts": {
+        "claim": {
+          "en": "Fewer people live here than the papers say",
+          "ro": "Aici locuiesc mai puțini oameni decât apar în acte"
+        },
+        "cannot": {
+          "en": "The two counts are eleven months apart. They do not say where the others live: some are elsewhere in the country, some abroad.",
+          "ro": "Între cele două numărători sunt unsprezece luni. Ele nu spun unde locuiesc ceilalți: unii în altă parte în țară, alții în străinătate."
+        }
+      }
+    },
+    {
+      "id": "papers-registered",
+      "group": "papers",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "label": {
+        "en": "Registered here",
+        "ro": "Cu domiciliul aici"
+      }
+    },
+    {
+      "id": "smallest",
+      "op": "lowest-named",
+      "refs": [
+        {
+          "datasetId": "ro-population-uat",
+          "indicatorId": "population_domicile"
+        }
+      ],
+      "label": {
+        "en": "Registered here",
+        "ro": "Cu domiciliul aici"
+      },
+      "texts": {
+        "claim-lau": {
+          "en": "It has the fewest people in the county",
+          "ro": "Are cei mai puțini locuitori din județ"
+        },
+        "claim-nuts3": {
+          "en": "It has the fewest people in the country",
+          "ro": "Are cei mai puțini locuitori din țară"
+        },
+        "cannot": {
+          "en": "It is the number of people registered here, not the size of the territory.",
+          "ro": "Este numărul oamenilor cu domiciliul aici, nu mărimea teritoriului."
+        }
+      }
+    },
+    {
+      "id": "oldest",
+      "op": "highest",
+      "refs": [
+        {
+          "datasetId": "ro-population-age-structure",
+          "indicatorId": "share_65_plus"
+        }
+      ],
+      "texts": {
+        "claim-lau": {
+          "en": "It has the oldest population in the county",
+          "ro": "Are cea mai îmbătrânită populație din județ"
+        },
+        "claim-nuts3": {
+          "en": "It has the oldest population in the country",
+          "ro": "Are cea mai îmbătrânită populație din țară"
+        },
+        "cannot": {
+          "en": "It is the share of people aged 65 and over among those registered here, not among those who live here.",
+          "ro": "Este ponderea persoanelor de 65 de ani și peste dintre cei cu domiciliul aici, nu dintre cei care locuiesc aici."
+        }
+      }
+    },
+    {
+      "id": "doctor",
+      "op": "zero",
+      "refs": [
+        {
+          "datasetId": "ro-medical-staff-uat",
+          "indicatorId": "family_doctors"
+        }
+      ],
+      "texts": {
+        "claim-lau": {
+          "en": "There is no doctor here",
+          "ro": "Aici nu este niciun medic"
+        },
+        "cannot": {
+          "en": "The figures do not say whether a doctor comes here from another locality, or how far the nearest one is.",
+          "ro": "Cifrele nu spun dacă vine aici un medic din altă localitate sau cât de departe este cel mai apropiat."
+        }
+      }
+    },
+    {
+      "id": "doctor-all",
+      "group": "doctor",
+      "refs": [
+        {
+          "datasetId": "ro-medical-staff-uat",
+          "indicatorId": "doctors"
+        }
+      ],
+      "label": {
+        "en": "Doctors, family doctors included",
+        "ro": "Medici, inclusiv medicii de familie"
+      }
+    },
+    {
+      "id": "budget",
+      "op": "change",
+      "number": 10,
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat",
+          "indicatorId": "local_budget_expenditure"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Development (MDLPA)",
+          "ro": "Ministerul Dezvoltării (MDLPA)"
+        },
+        "claim": {
+          "en": "The local budget has grown",
+          "ro": "Bugetul local a crescut"
+        },
+        "cannot": {
+          "en": "The sums are in the lei of each year. Prices rose too, so more lei do not always buy more. One big project can change a single year a lot.",
+          "ro": "Sumele sunt în leii fiecărui an. Au crescut și prețurile, așa că mai mulți lei nu cumpără mereu mai mult. Un singur proiect mare poate schimba mult cifrele unui an."
+        }
+      }
+    },
+    {
+      "id": "budget-person",
+      "group": "budget",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "expenditure_per_capita"
+        }
+      ]
+    },
+    {
+      "id": "spends-least",
+      "op": "low",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "expenditure_per_capita"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Development (MDLPA)",
+          "ro": "Ministerul Dezvoltării (MDLPA)"
+        },
+        "claim-lau": {
+          "en": "It spends the least per person in the county",
+          "ro": "Cheltuiește cel mai puțin pe locuitor din județ"
+        },
+        "claim-nuts3": {
+          "en": "It spends the least per person in the country",
+          "ro": "Cheltuiește cel mai puțin pe locuitor din țară"
+        },
+        "cannot": {
+          "en": "It says how much was spent for each person, not how well. One big project can change a single year a lot.",
+          "ro": "Arată cât s-a cheltuit pentru fiecare om, nu cât de bine. Un singur proiect mare poate schimba mult cifrele unui an."
+        }
+      }
+    },
+    {
+      "id": "school-below",
+      "op": "country",
+      "refs": [
+        {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_share_average_5"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Education",
+          "ro": "Ministerul Educației"
+        },
+        "claim": {
+          "en": "School results are below the country’s",
+          "ro": "Rezultatele școlare sunt sub cele pe țară"
+        },
+        "cannot": {
+          "en": "It is one exam in one year. It does not say how good the teaching is.",
+          "ro": "Este un singur examen, dintr-un singur an. Nu spune cât de bine se predă."
+        }
+      }
+    },
+    {
+      "id": "school-worst",
+      "op": "lowest",
+      "refs": [
+        {
+          "datasetId": "ro-national-evaluation",
+          "indicatorId": "en_share_average_5"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Education",
+          "ro": "Ministerul Educației"
+        },
+        "claim-lau": {
+          "en": "School results are the worst in the county",
+          "ro": "Rezultatele școlare sunt cele mai slabe din județ"
+        },
+        "claim-nuts3": {
+          "en": "School results are the worst in the country",
+          "ro": "Rezultatele școlare sunt cele mai slabe din țară"
+        },
+        "cannot": {
+          "en": "It is one exam in one year. It does not say how good the teaching is.",
+          "ro": "Este un singur examen, dintr-un singur an. Nu spune cât de bine se predă."
+        }
+      }
+    },
+    {
+      "id": "poorest",
+      "op": "none",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-per-capita",
+          "indicatorId": "own_revenue_per_capita"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Development (MDLPA)",
+          "ro": "Ministerul Dezvoltării (MDLPA)"
+        },
+        "claim-lau": {
+          "en": "It is the poorest place in the county",
+          "ro": "Este cea mai săracă localitate din județ"
+        },
+        "claim-nuts3": {
+          "en": "It is the poorest county",
+          "ro": "Este cel mai sărac județ"
+        },
+        "cannot": {
+          "en": "We have no published figure for the income of the people in each locality or county. Household income is published only by region. The town hall’s own revenue is not what people earn.",
+          "ro": "Nu avem nicio cifră publicată pentru venitul oamenilor din fiecare localitate sau județ. Venitul gospodăriilor se publică doar pe regiuni. Veniturile proprii ale primăriei nu sunt ce câștigă oamenii."
+        }
+      }
+    },
+    {
+      "id": "poorest-gdp",
+      "group": "poorest",
+      "refs": [
+        {
+          "datasetId": "ro-gdp-nuts3",
+          "indicatorId": "gdp_per_inhabitant"
+        }
+      ]
+    },
+    {
+      "id": "abroad",
+      "op": "none",
+      "refs": [
+        {
+          "datasetId": "ro-absent-population-share",
+          "indicatorId": "absent_population_share"
+        }
+      ],
+      "label": {
+        "en": "Gap between people registered here and people living here",
+        "ro": "Diferența dintre cei cu domiciliul aici și cei care locuiau aici"
+      },
+      "texts": {
+        "negative": {
+          "en": "Below zero: at the census more people were living here than had their address here.",
+          "ro": "Sub zero: la recensământ locuiau aici mai mulți oameni decât aveau domiciliul aici."
+        },
+        "claim": {
+          "en": "Half of the people are abroad",
+          "ro": "Jumătate dintre oameni sunt plecați în străinătate"
+        },
+        "cannot": {
+          "en": "We have no published figure for how many people from here are abroad. The nearest one also counts those who live elsewhere in Romania.",
+          "ro": "Nu avem nicio cifră publicată despre câți oameni de aici sunt în străinătate. Cea mai apropiată îi numără și pe cei care locuiesc în altă parte în România."
+        }
+      }
+    },
+    {
+      "id": "crime",
+      "op": "none",
+      "refs": [
+        {
+          "datasetId": "ro-offences-solved-police-county",
+          "indicatorId": "offences_solved_police"
+        }
+      ],
+      "texts": {
+        "claim-lau": {
+          "en": "There is more and more crime here",
+          "ro": "Aici sunt tot mai multe infracțiuni"
+        },
+        "cannot": {
+          "en": "We have police figures only for whole counties, regions and the country. The figure of a county says nothing about one locality.",
+          "ro": "Avem cifre de la poliție doar pentru județe întregi, regiuni și țară. Cifra unui județ nu spune nimic despre o singură localitate."
+        }
+      }
+    },
+    {
+      "id": "waste",
+      "op": "none",
+      "refs": [
+        {
+          "datasetId": "ro-local-budget-uat",
+          "indicatorId": "local_budget_expenditure"
+        }
+      ],
+      "texts": {
+        "by": {
+          "en": "Ministry of Development (MDLPA)",
+          "ro": "Ministerul Dezvoltării (MDLPA)"
+        },
+        "claim-lau": {
+          "en": "The town hall wastes money",
+          "ro": "Primăria risipește banii"
+        },
+        "cannot": {
+          "en": "The accounts say how much was spent and on what. They do not say whether it was needed or whether the price was right.",
+          "ro": "Conturile arată cât s-a cheltuit și pe ce. Nu spun dacă era nevoie sau dacă prețul a fost corect."
+        }
+      }
+    }
+  ]
+}

@@ -29,7 +29,7 @@ import { themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { IndicatorOption, parseIndicatorKey } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
-import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
+import { rankedValuesAt } from '../../../shared/analytics/coverage-gaps';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import {
@@ -333,8 +333,8 @@ export class StandoutsPanelComponent {
     ) {
       return null;
     }
-    const all = index.valuesAt(option.indicator.id, period, this.placeIds());
-    return splitCoverageGaps(all, index, option.dataset, option.indicator.id, period).measured;
+    // As the pipeline's fit: without coverage gaps and small groups (ADR-0103).
+    return rankedValuesAt(index, option, period, this.placeIds());
   });
   private readonly controlValues = computed<ReadonlyMap<string, number>[] | null>(() => {
     const indexes = valueOf(this.controlIndexes);
@@ -345,13 +345,7 @@ export class StandoutsPanelComponent {
     const values = controls.map((c) => {
       const index = indexes.get(c.option!.dataset.id);
       return index && index.holds(c.period)
-        ? splitCoverageGaps(
-            index.valuesAt(c.option!.indicator.id, c.period, this.placeIds()),
-            index,
-            c.option!.dataset,
-            c.option!.indicator.id,
-            c.period,
-          ).measured
+        ? rankedValuesAt(index, c.option!, c.period, this.placeIds())
         : null;
     });
     return values.every((v) => v !== null) ? (values as ReadonlyMap<string, number>[]) : null;

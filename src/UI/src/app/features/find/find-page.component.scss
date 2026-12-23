@@ -58,6 +58,32 @@ h2 {
     vertical-align: top;
   }
 }
+.example-line {
+  display: block;
+}
+.results > p,
+.unknown p {
+  margin: 0;
+}
+.around {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: -8px; // as close to the first condition as the conditions are to each other
+}
+.question {
+  margin: 0;
+  font-weight: 600;
+}
+.unknown summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 2px;
+  }
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -82,8 +108,34 @@ h2 {
   gap: 16px;
   align-items: start;
 }
+// A table of three or more values needs the card's whole width: beside the map it scrolled sideways at 1280 px.
+.layout.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  .map {
+    max-width: 480px; // a map of a few places is tall: wider, it pushed the table a screen down
+  }
+}
+// The results start far down a phone when a search has several conditions.
+.to-results {
+  display: none;
+  margin: 0;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--lx-accent);
+  }
+}
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .to-results {
+    display: block;
+  }
+}
+@media (pointer: coarse) {
+  .actions button {
+    min-height: 44px;
   }
 }

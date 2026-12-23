@@ -83,6 +83,10 @@ fieldset.levels {
     grid-template-columns: 1fr;
   }
 }
+.axis-nearest {
+  justify-self: start;
+  min-height: 44px;
+}
 .axis-hints {
   display: grid;
   gap: 4px;

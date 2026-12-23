@@ -492,7 +492,10 @@ export class EmbedMapComponent {
       this.viewOptions(),
       name,
     );
-    return [...parts, ...(values ? [values] : [])].join(' ') || null;
+    // Why a computed view is not shown, or leaves places out (a break in the series, ADR-0106).
+    const viewed = this.viewed();
+    const why = viewed?.unavailable ?? viewed?.broken?.text;
+    return [...parts, ...(values ? [values] : []), ...(why ? [why] : [])].join(' ') || null;
   });
 
   /** "View on Clar": Explore with the view shown here, as an absolute URL. */

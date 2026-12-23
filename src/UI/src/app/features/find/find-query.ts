@@ -5,7 +5,8 @@
  *
  * One `c` parameter holds every condition, joined with commas (catalog ids hold no `.`, `:` or `,`), so a search is
  * one `AppLink` query (`findLink`). `op` is one of {@link FIND_OPS}; only `gt` and `lt` take a number. A part that cannot
- * be used is left out and named in a notice (`FindProblem`), never an error.
+ * be used is left out and named in a notice (`FindProblem`), never an error. `near=<place id>:<km>` keeps the places
+ * close to one place (`near/find-near.ts`); an address without it searches the whole country, as before it existed.
  */
 
 /** How a place's value is tested. */
@@ -69,10 +70,11 @@ export function writeCondition(c: FindCondition): string {
   return needsValue(c.op) && c.value !== undefined ? `${head}:${c.value}` : head;
 }
 
-/** The query of a search (`level` and `c`), empty values left out so the page applies its defaults. */
+/** The query of a search (`level`, `c` and `near`, as `writeNear` gives it), empty values left out so the page applies its defaults. */
 export function writeFindQuery(
   level: string | null | undefined,
   conditions: readonly FindCondition[],
+  near?: string | null,
 ): Record<string, string> {
   const query: Record<string, string> = {};
   if (level) {
@@ -80,6 +82,9 @@ export function writeFindQuery(
   }
   if (conditions.length > 0) {
     query['c'] = conditions.map(writeCondition).join(',');
+  }
+  if (near) {
+    query['near'] = near;
   }
   return query;
 }
@@ -129,7 +134,8 @@ export interface ParsedFind {
 
 const OPS = new Set<string>(FIND_OPS);
 
-function isOp(text: string): text is FindOp {
+/** Whether a text names a test. */
+export function isOp(text: string): text is FindOp {
   return OPS.has(text);
 }
 

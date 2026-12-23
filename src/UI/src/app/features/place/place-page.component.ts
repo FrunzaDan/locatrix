@@ -9,7 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, filter, forkJoin, map, of } from 'rxjs';
 import { Title } from '@angular/platform-browser';
@@ -23,7 +23,7 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
-import { formatDate, formatNumber, formatPercent, formatPeriod } from '../../core/i18n/format';
+import { formatNumber, formatPercent, formatPeriod } from '../../core/i18n/format';
 import { placeHeadlines, STAND_OUT_MIN_PEERS, STAND_OUT_SHARE } from './place-file';
 import {
   AncestorPlace,
@@ -35,7 +35,12 @@ import {
 import { categoryIcon } from '../../shared/indicators/data-icons';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { appLanguage } from '../../core/i18n/locale';
-import { builtTabs, followTabChanges, openTabOfFragment, watchPrint } from './place-tab-effects';
+import {
+  builtTabs,
+  followTabChanges,
+  openTabOfFragment,
+  printedSources,
+} from './place-tab-effects';
 import { localiseChecks } from '../../shared/analytics/two-source-checks';
 import { valueOf } from '../../core/stores/resource-value';
 import { listInWords, lowerFirst } from '../../core/i18n/text';
@@ -47,9 +52,11 @@ import { SourceAttributionComponent } from '../../shared/ui/source-attribution/s
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
 import { TabBarComponent } from '../../shared/ui/tab-bar/tab-bar.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { PlacePrintComponent } from './sheet/place-print.component';
 import { PlaceRepresentationComponent } from './representation/place-representation.component';
 import { PlaceTwinsComponent } from './twins/place-twins.component';
 import { PlaceStandoutsComponent } from './standouts/place-standouts.component';
+import { PlaceViewsComponent } from './views/place-views.component';
 import { PlaceInsideMapsComponent } from './inside-maps/place-inside-maps.component';
 import { PlaceNearbyComponent } from '../../shared/map/nearby-points/place-nearby.component';
 import { ChildPlace, PlaceChildrenTableComponent } from './place-children-table.component';
@@ -89,6 +96,7 @@ import { CheckView, ChildGroup, SectionView, StandOutView } from './place-page.v
 import { PlaceDatasetComponent } from './place-dataset.component';
 import { ImageExportComponent } from '../../shared/export/image-export/image-export.component';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
+import { closeInSize } from './close-in-size';
 import { PlaceNames } from '../../shared/geography/place-names';
 
 /**
@@ -117,9 +125,11 @@ import { PlaceNames } from '../../shared/geography/place-names';
     PlaceDatasetComponent,
     PlaceInsideMapsComponent,
     PlaceNearbyComponent,
+    PlacePrintComponent,
     PlaceRepresentationComponent,
     PlaceTwinsComponent,
     PlaceStandoutsComponent,
+    PlaceViewsComponent,
     TabBarComponent,
     PlaceOverviewComponent,
     RankPlotComponent,
@@ -151,17 +161,10 @@ export class PlacePageComponent {
   private readonly title = inject(Title);
   protected readonly appName = inject(APP_CONFIG).appName;
   private readonly content = inject(ContentStore);
-  private readonly document = inject(DOCUMENT);
-  /** The last navigation that ended: the address and the tab's title were written anew (a tab, a fragment, a place). */
+  /** The last navigation that ended: the tab's title was written anew (a tab, a fragment, a place). */
   private readonly navigated = toSignal(
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)),
   );
-  /** For the printed page's last lines (shown in print only): the day it is printed and the page's address. */
-  protected readonly printedOn = formatDate(new Date().toISOString());
-  protected readonly pageLink = computed(() => {
-    this.navigated();
-    return this.document.location.href;
-  });
 
   protected readonly standOutShare = formatPercent(STAND_OUT_SHARE / 100);
   protected readonly standOutPeers = formatNumber(STAND_OUT_MIN_PEERS);
@@ -184,7 +187,7 @@ export class PlacePageComponent {
   });
   /** The place file; null when the catalog lists none for the level; undefined while loading or after an error. */
   protected readonly place = computed(() => valueOf(this.file));
-  protected readonly fileLoading = this.file.isLoading;
+  protected readonly loading = computed(() => this.file.isLoading() || this.catalog.isLoading());
   protected readonly fileError = this.file.error;
 
   protected readonly level = computed(() => this.entity()?.level);
@@ -357,7 +360,7 @@ export class PlacePageComponent {
   /** The population band the place is ranked in among places of a similar size ("Similar size, population 1,512–2,480 (2026)"). */
   protected readonly populationBand = computed(() => {
     const band = this.place()?.peers.band;
-    if (!band || this.isCountry()) {
+    if (!band || this.isCountry() || !closeInSize(band)) {
       return null;
     }
     const from = formatNumber(band.from);
@@ -481,16 +484,11 @@ export class PlacePageComponent {
       ...new Set(this.sectionDatasetViews().flatMap((d) => d.dataset.sourceIds)),
     ]),
   );
+  protected readonly printedSources = printedSources(this.active, this.sections, this.sources);
 
-  /** Set once the Data tab was opened or the page is printed (`checks.json` loads then); never unset. */
-  private readonly checksWanted = signal(false);
-  private readonly watchChecks = effect(() => {
-    if (this.active() === DATA_TAB) {
-      this.checksWanted.set(true);
-    }
-  });
+  /** `checks.json`, once the Data tab was opened. */
   private readonly checksFile = rxResource({
-    params: () => (this.checksWanted() ? true : undefined),
+    params: () => (this.built(DATA_TAB) ? true : undefined),
     stream: () => this.dataSource.checks().pipe(catchError(() => of(null))),
   });
   /**
@@ -560,8 +558,6 @@ export class PlacePageComponent {
         })),
       ),
     );
-    // A page printed before its Data tab was opened still prints "Two sources".
-    watchPrint(() => this.checksWanted.set(true));
     const fragment = openTabOfFragment(
       this.tab,
       computed(() => !!this.place()),

@@ -26,7 +26,8 @@ Always: steps 1, 4, 7–9 below. A bad spec file stops the build at start-up (ex
    `DerivedLevels`), observations, source URLs, `RetrievedAt`, notes. `IndicatorIds` lists every indicator up front.
 3. Register it in the module class; list its ids in the README. Parsers `public static`, tested on real lines.
 4. `build --only <id>`, read `build-report.json`, check values by hand against the source. The web app needs no change.
-5. Ratios (ADR-0012): `plus` sums lines, `snapshotDenominator`, `excludePlaces`, `carriedFlags`; signed sums
+5. Ratios (ADR-0012): `plus` sums lines, `snapshotDenominator`, `excludePlaces`, `carriedFlags` (series breaks pass by
+   themselves, `RatioFlags`; two flags join as `a+b`), `smallGroup` (people or firms below the line: always, ADR-0103); signed sums
    `{"sum": [{input}, {input, "sign": -1}]}` (2–4 terms); `allowNegative`; `fromYear`/`toYear`. A rate with a
    defensibly better side gets `direction` (ADR-0015); a total only `lower-is-better`, when it counts something bad
    (ADR-0097; `BadThingsAreNotGreenTests`). A ratio name must not contain ": ".

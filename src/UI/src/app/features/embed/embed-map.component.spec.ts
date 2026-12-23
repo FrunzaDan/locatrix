@@ -4,6 +4,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { provideFakeData } from '../../testing/fake-data-source';
+import { BrokenSeries } from '../../testing/broken-series';
 import { FlaggedDataSource } from '../../testing/flagged-data';
 import { IndicatorLevels } from '../../testing/indicator-levels';
 import {
@@ -162,5 +163,15 @@ describe('EmbedMapComponent', () => {
     expect(el.querySelector('.notice')?.textContent?.trim()).toBe(
       'Regional share has no values by province; it has values by area.',
     );
+  });
+
+  it('shows the published values and says why when the method changed between the two years', async () => {
+    const url = '/embed/map?dataset=xx-frost&indicator=frost&level=nuts3&period=2025&values=change';
+    const { el, map, go } = await open(`${url}&from=2022`, new BrokenSeries());
+    expect(map().values().get('XX1')).toBe(91.85);
+    expect(el.querySelector('.notice')?.textContent).toContain('the method changed in 2023');
+    await go(`${url}&from=2023`);
+    expect(map().values().get('XX1')).toBeCloseTo((91.85 / 93.74 - 1) * 100, 10);
+    expect(el.querySelector('.notice')).toBeNull();
   });
 });

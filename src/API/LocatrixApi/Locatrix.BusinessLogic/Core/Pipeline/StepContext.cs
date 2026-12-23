@@ -174,7 +174,8 @@ public sealed class StepContext
     /// <summary>
     /// Datasets and overlays not rebuilt in this run (<c>--only</c>) keep their previous catalog entry and build-report step;
     /// so do entries whose builder no longer exists (ADR-0034), unless the entry was renamed: an entry under a former id
-    /// of one this catalog has (<see cref="ICountryPack.FormerIds"/>, ADR-0063) is dropped, with its report step. While
+    /// of one this catalog has (<see cref="ICountryPack.FormerIds"/>, ADR-0063) is dropped, with its report step; so is one the
+    /// pack withdrew (<see cref="ICountryPack.WithdrawnIds"/>, ADR-0102). While
     /// the renamed one has never published (its first build failed), the entry under the former id stays.
     /// </summary>
     public void CarryOverUnbuilt()
@@ -188,10 +189,11 @@ public sealed class StepContext
         var overlays = (Previous.Overlays ?? []).Where(o => !BuiltIds.Contains(o.Id)).ToList();
         var current = Datasets.Select(d => (d.CountryCode, d.Id)).Concat(datasets.Select(d => (d.CountryCode, d.Id)))
             .Concat(Overlays.Select(o => (o.CountryCode, o.Id))).Concat(overlays.Select(o => (o.CountryCode, o.Id)));
-        var renamed = current.SelectMany(e => CountryPacks.FormerIdsOf(Packs, e.CountryCode, e.Id) ?? [])
+        var dropped = current.SelectMany(e => CountryPacks.FormerIdsOf(Packs, e.CountryCode, e.Id) ?? [])
+            .Concat(CountryPacks.WithdrawnIdsOf(Packs))
             .ToHashSet(StringComparer.Ordinal);
-        Datasets.AddRange(datasets.Where(d => !renamed.Contains(d.Id)));
-        Overlays.AddRange(overlays.Where(o => !renamed.Contains(o.Id)));
+        Datasets.AddRange(datasets.Where(d => !dropped.Contains(d.Id)));
+        Overlays.AddRange(overlays.Where(o => !dropped.Contains(o.Id)));
         var keptIds = Datasets.Select(d => d.Id).Concat(Overlays.Select(o => o.Id))
             .Where(id => !BuiltIds.Contains(id)).ToHashSet(StringComparer.Ordinal);
         Steps.AddRange(PreviousReport?.Steps.Where(s => keptIds.Contains(s.Id)).Select(s => StepExecutor.WithFreshness(s, Freshness)) ?? []);

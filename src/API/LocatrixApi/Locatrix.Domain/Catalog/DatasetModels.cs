@@ -55,12 +55,17 @@ public sealed record DatasetInfo(
 /// is known to be incomplete: a 0 that means "none recorded" (no pharmacy mapped in OpenStreetMap), not a measured
 /// zero. The web app keeps the value but leaves it out of colour classes and ranks (ADR-0027); null otherwise.
 /// </param>
+/// <param name="SmallGroup">
+/// True when the code marks a value of too few people or firms to be ranked (ADR-0103): a real value, shown and coloured,
+/// but left out of ranks, stand-outs and verdicts; null otherwise.
+/// </param>
 public sealed record ObservationFlag(
     string Code,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Label,
     int Count,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SeriesBreak = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CoverageGap = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CoverageGap = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? SmallGroup = null);
 
 /// <param name="Description">
 /// In memory only (ADR-0044, 2026-12-04 amendment): what the indicator measures, in English. Published in
@@ -107,6 +112,7 @@ public sealed record ObservationFlag(
 /// <param name="Reference">
 /// A cited target or limit the indicator is measured against (ADR-0057); requires a <see cref="Direction"/>. Null otherwise.
 /// </param>
+/// <param name="Counts">The two published counts a share or rate is made of (ADR-0103), so the web app can write "3 of 11". Null otherwise.</param>
 public sealed record IndicatorDefinition(
     string Id,
     string Name,
@@ -127,7 +133,27 @@ public sealed record IndicatorDefinition(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Concept = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CitedReference? Reference = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SourceTable? Table = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorListing? Listing = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorListing? Listing = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IndicatorCounts? Counts = null);
+
+/// <summary>
+/// The counts behind a share or a rate (ADR-0103): value = <paramref name="Count"/> ÷ <paramref name="Of"/> ×
+/// <paramref name="Scale"/>, both of the value's own period, so several periods can be added up before dividing.
+/// </summary>
+/// <param name="Count">The numerator: the candidates who passed.</param>
+/// <param name="Of">The denominator: the candidates present.</param>
+/// <param name="Scale">100 for a percentage, 1,000 for a rate per 1,000.</param>
+/// <param name="Unit">What <paramref name="Of"/> counts, in English ("live births"), where its indicator's unit says less; null: that unit.</param>
+public sealed record IndicatorCounts(
+    CountRef Count,
+    CountRef Of,
+    double Scale,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Unit = null);
+
+/// <summary>A published count, by its dataset and indicator ids.</summary>
+/// <param name="Dataset">The dataset id.</param>
+/// <param name="Indicator">The indicator id in that dataset.</param>
+public sealed record CountRef(string Dataset, string Indicator);
 
 /// <summary>
 /// The source's own table a value comes from (ADR-0084): a TEMPO matrix, a Eurostat dataset, a data.gov.ro resource, so

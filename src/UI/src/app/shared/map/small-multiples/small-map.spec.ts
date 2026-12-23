@@ -1,6 +1,7 @@
 import { BoundaryFeature } from '../../../interfaces/geography';
 import {
   cachedLayout,
+  circleOn,
   featureRings,
   layoutShapes,
   rovingIndex,
@@ -43,6 +44,17 @@ describe('small map layout', () => {
       },
     };
     expect(featureRings(multi)).toHaveLength(2);
+  });
+
+  it('draws a circle at its centre with its radius in km', () => {
+    const layout = layoutShapes([square('a', 0), square('b', 1)], 200);
+    // One degree is 100 units and 111.2 km at the equator.
+    const at = circleOn(layout, { center: [1, 0.5], radiusKm: 55.6 });
+    expect(at?.cx).toBeCloseTo(100, 0);
+    expect(at?.cy).toBeCloseTo(50, 0);
+    expect(at?.rx).toBeCloseTo(50, 0);
+    expect(at?.ry).toBeCloseTo(50, 0);
+    expect(circleOn(layoutShapes([]), { center: [1, 0.5], radiusKm: 5 })).toBeNull();
   });
 
   it('lays the features out in one frame, north up, keeping their shapes', () => {

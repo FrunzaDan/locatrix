@@ -1,5 +1,8 @@
 import { BELOW_YELLOWS, ratingColor } from '../../../core/theme/palette';
+import { Bounds, BoundaryFeature } from '../../../interfaces/geography';
 import { ColorScale } from '../../../shared/colour/color-scale';
+import { featureBounds } from '../../../shared/map/geometry';
+import { SmallMapCircle } from '../../../shared/map/small-multiples/small-map';
 
 /**
  * The colours of the Find places map (UX wave 7, ADR-0080): a place meeting every condition green, one failing a
@@ -7,9 +10,26 @@ import { ColorScale } from '../../../shared/colour/color-scale';
  * so never red.
  */
 
-/** The value a place gets on the map: 1 meets all conditions, 0 fails one; a place that cannot be told has none. */
-export function mapValues(outcomes: ReadonlyMap<string, boolean | null>): Map<string, number> {
+/** The value of the place a search is made around: it is not tested. */
+export const CENTRE_VALUE = -1;
+
+/** A search around a place, as the map draws it. */
+export interface FindCircle extends SmallMapCircle {
+  readonly placeId: string;
+}
+
+/**
+ * The value a place gets on the map: 1 meets all conditions, 0 fails one, {@link CENTRE_VALUE} the place searched
+ * around; a place that cannot be told has none.
+ */
+export function mapValues(
+  outcomes: ReadonlyMap<string, boolean | null>,
+  centreId?: string,
+): Map<string, number> {
   const values = new Map<string, number>();
+  if (centreId !== undefined && !outcomes.has(centreId)) {
+    values.set(centreId, CENTRE_VALUE);
+  }
   for (const [id, outcome] of outcomes) {
     if (outcome !== null) {
       values.set(id, outcome ? 1 : 0);
@@ -33,4 +53,21 @@ export function matchScale(noData: string): ColorScale {
     colorFor: (value) => (value === undefined ? noData : value > 0 ? MATCH_COLOR : OTHER_COLOR),
     unranked: true,
   };
+}
+
+/** The boundaries that reach into the circle's box, so the map shows the area searched and not the whole country. */
+export function featuresNear(
+  features: readonly BoundaryFeature[],
+  circle: SmallMapCircle,
+): readonly BoundaryFeature[] {
+  const [lng, lat] = circle.center;
+  const dLat = circle.radiusKm / 111.2;
+  const dLng = dLat / Math.max(Math.cos((lat * Math.PI) / 180), 0.01);
+  const area: Bounds = [lng - dLng, lat - dLat, lng + dLng, lat + dLat];
+  return features.filter((f) => {
+    const box = featureBounds(f);
+    return (
+      !!box && box[0] <= area[2] && box[2] >= area[0] && box[1] <= area[3] && box[3] >= area[1]
+    );
+  });
 }

@@ -230,6 +230,9 @@
                   ><strong>{{ moverText(m.places) }}</strong></span
                 >
                 <span class="mover-span lx-muted lx-num">{{ movedSpan(m.from, m.to) }}</span>
+                @if (m.changed) {
+                  <span class="mover-span lx-muted">{{ sinceMethodText(m.changed) }}</span>
+                }
               </span>
             </li>
           }
@@ -238,9 +241,11 @@
           <p
             class="flag-legend lx-muted"
             i18n="
-              Under the movers when a place has a rank in one period only@@compareUx.rank.skipped"
+              Under the movers when a place has a rank in one period only, or in one only since a
+              change of method@@compareUx.rank.skipped"
           >
-            A place with a rank in one period only has no move to show.
+            No move is shown for a place ranked in one period only, or only once since the method
+            changed.
           </p>
         }
       </div>

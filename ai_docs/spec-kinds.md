@@ -19,8 +19,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   browser page. Optional `listing` (`{}` or `{"related": {"dataset", "indicator"}}`) on a summed count that is not money
   marks a count whose source gives only totals (`SpecFileChecker.ListingOf`); the catalog drops a related list that is
   not published (`items.related-missing`).
-- `tempo-locality` / `tempo-county`: TEMPO matrices by locality or county. `tempo-county` sums regions from complete
-  counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
+- `tempo-locality` / `tempo-county`: TEMPO matrices by locality or county; `indicators[].seriesBreaks` for one
+  indicator (moved to the next year with values). `tempo-county` sums regions from complete counties, maps odd labels with `places` (with a published note), takes `fixed` (dimension → one option; one category
   dimension per file). `yearOption: "Anul"` reads only yearly options of a mixed period dimension. Only the first
   unit option is read.
 - `tempo-national`: TEMPO matrices without a place dimension (country only). Each indicator's `at` names one option per
@@ -29,6 +29,8 @@ builder; plus the `checks` block (ADR-0055). How to add data: [pipeline-specs](p
   `seriesBreaks`; an unfixed multi-code dimension stops the step.
 - `ratio`: period rules `same-year`, `next-year`, `previous-year`, `year-of-quarter`, `year-of-month`, `school-year-ending-in`,
   `school-year-population`, `ins-school-year-label`; `denominatorPlacesOnly`, `fromYear` (members: pipeline-specs).
+  `smallGroup` (ADR-0103) where the denominator counts people or firms: `{}` flags values over fewer than 20; `counts` names
+  both counts for "3 of 11" (plain inputs, `same-year`), `unit` what is counted, `unrankedAt` + `label` levels never ranked.
 - `osm-count` (ADR-0036): `match`/`except` tag conditions, `mergeNested`.
 - `point-count` (ADR-0045): `overlay`, `dateProperty` or `snapshotPeriod`, filters `equals`/`in`/`atLeast`/`atMost`
   (checked against the overlay's declared properties), `zero` `none-recorded` | `coverage-gap`; points outside every

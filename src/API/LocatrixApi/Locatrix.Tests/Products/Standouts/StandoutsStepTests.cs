@@ -95,6 +95,22 @@ public class StandoutsStepTests
     }
 
     [Fact]
+    public void A_small_group_is_not_fitted_and_never_stands_out()
+    {
+        var (store, step, datasets) = Setup(withWealth: true);
+        var rates = datasets.Single(d => d.Id == "rates");
+        store.Files[rates.ObservationsPath!] = ObservationFiles.Whole("rates", "v2", Enumerable.Range(0, Uats)
+            .Select(p => new Observation("rate", Uat(p), "2024", Rate(p), p == Odd ? SmallGroups.Flag : null)));
+        var flagged = rates with { Flags = [new ObservationFlag(SmallGroups.Flag, SmallGroups.Label, 1, SmallGroup: true)] };
+
+        step.Run(Geographies(), [.. datasets.Select(d => d.Id == "rates" ? flagged : d)], BuildTime, TestContext.Current.CancellationToken);
+
+        var file = JsonSerializer.Deserialize<StandoutsArtifact>(store.Files[LauFile], Web)!;
+        Assert.Equal(Uats - 1, Assert.Single(file.Indicators, i => i.IndicatorId == "rate").N);
+        Assert.DoesNotContain(file.Places, p => p.Id == Uat(Odd));
+    }
+
+    [Fact]
     public void A_link_control_the_pack_leaves_out_of_the_stand_outs_changes_nothing()
     {
         // Relations wave: age is a link control, the stand-outs fit on size and wealth only (StandoutControlIds).

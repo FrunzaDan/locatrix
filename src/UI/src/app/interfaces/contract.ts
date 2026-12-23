@@ -22,6 +22,7 @@ import type {
   AxisCombine,
   ContentAxis,
   ContentEvent,
+  ContentFigure,
   ContentExamplesArtifact,
   ContentIndicator,
   ContentKpi,
@@ -33,6 +34,7 @@ import type {
   GapsExample,
   GapsMeasure,
   GroupsExample,
+  ContentView,
 } from './content';
 import type {
   Constituency,
@@ -128,6 +130,8 @@ import type {
   BoundsArtifact,
   GeoEntity,
   GeographyArtifact,
+  PlaceCentresArtifact,
+  PlaceCentresFile,
 } from './geography';
 import type {
   ObservationPart,
@@ -187,6 +191,9 @@ export type ContractChecks = [
   Expect<Mirrors<BoundaryFeature, Published.BoundaryFeature>>,
   Expect<Mirrors<BoundsArtifact, Published.BoundsFile>>,
   Expect<Fits<Published.Bbox, Bounds>>,
+  // geo/<CC>/centres.json
+  Expect<Mirrors<PlaceCentresArtifact, Published.PlaceCentresArtifact>>,
+  Expect<Mirrors<PlaceCentresFile, Published.PlaceCentresFile>>,
   // datasets/<id>/observations.json (one file or a manifest) and years/<yyyy>.json
   Expect<Mirrors<ObservationsFile, Published.ObservationsFile>>,
   Expect<Mirrors<ObservationsManifest, Published.ObservationsManifest>>,
@@ -267,6 +274,8 @@ export type ContractChecks = [
   Expect<Mirrors<ContentRanking, Published.ContentRanking>>,
   // The optional `events` member (ADR-0093).
   Expect<Mirrors<ContentEvent, Published.ContentEvent>>,
+  Expect<Mirrors<ContentView, Published.ContentView>>,
+  Expect<Mirrors<ContentFigure, Published.ContentFigure>>,
   Expect<Mirrors<CorrelationExample, Published.CorrelationExample>>,
   Expect<Mirrors<GroupsExample, Published.GroupsExample>>,
   // Wave 21: the optional `gaps` member (ADR-0070).

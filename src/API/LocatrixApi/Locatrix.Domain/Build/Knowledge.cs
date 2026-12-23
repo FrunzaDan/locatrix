@@ -102,4 +102,10 @@ public sealed record KnowledgeTheme(
 /// <summary>One step of a theme.</summary>
 /// <param name="Concept">The id of a concept of the same file.</param>
 /// <param name="Ask">The step's own question per language ("How many pupils are there?").</param>
-public sealed record KnowledgeThemeStep(string Concept, IReadOnlyDictionary<string, string> Ask);
+/// <param name="None">
+/// Why a place may have no figure here, per language, where the app withholds some (ADR-0102); absent: no source publishes one.
+/// </param>
+public sealed record KnowledgeThemeStep(
+    string Concept,
+    IReadOnlyDictionary<string, string> Ask,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? None = null);

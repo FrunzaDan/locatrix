@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Locatrix country content: a written view (ADR-0063, ADR-0104)",
+  "description": "A country's Countries/<CC>/Content/views/<view id>.json: which published indicators a written view of the web app uses in this country, and the words only this country can give (who counts what). The app knows the view by the file's name. Never a value: every number comes from the datasets. Published as the optional views member of content/<CC>.json (ADR-0070). Read strictly by ContentFiles; a view with a problem (an unknown dataset or indicator, a missing text, an id listed twice) is left out whole and reported as an error (content.invalid). This schema documents the same format for people and editors; ContentStepTests keeps the two in step and validates the committed files against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "figures"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/figure"
+      }
+    },
+    "texts": {
+      "$ref": "#/$defs/texts"
+    }
+  },
+  "$defs": {
+    "text": {
+      "description": "A text in English and every catalog language, e.g. {\"en\": \"Family doctors\", \"ro\": \"Medici de familie\"}.",
+      "type": "object",
+      "required": [
+        "en"
+      ],
+      "propertyNames": {
+        "pattern": "^[a-z]{2}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "texts": {
+      "description": "Texts by key; the view's README says which keys it reads.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasetId",
+        "indicatorId"
+      ],
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "indicatorId": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "Kebab-case id, once per view, never shown."
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/indicator"
+          },
+          "description": "The published indicators it is made of, in order. Empty only for a figure made of the points of its map layers."
+        },
+        "label": {
+          "$ref": "#/$defs/text",
+          "description": "What it is called here, when the indicator's own name does not do."
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "A Material Symbols name the web app knows."
+        },
+        "group": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "The question or part of the view it belongs to."
+        },
+        "op": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "How it is compared (a condition of Find)."
+        },
+        "number": {
+          "type": "number",
+          "description": "The number it is compared with, or another setting the view names."
+        },
+        "from": {
+          "type": "number",
+          "description": "The start of what it covers (an age, a year)."
+        },
+        "to": {
+          "type": "number",
+          "description": "The end of what it covers; left out with from: and over."
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "description": "Ids of the map layers that show where the things it counts are."
+        },
+        "texts": {
+          "$ref": "#/$defs/texts"
+        }
+      }
+    }
+  }
+}

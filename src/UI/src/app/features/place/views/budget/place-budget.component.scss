@@ -1,0 +1,112 @@
+:host {
+  display: block;
+}
+p {
+  margin: 0 0 8px;
+}
+.note {
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+}
+.parts {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+// Narrow: the name and the value on one line, the bar under them.
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: start;
+}
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.about,
+.sum,
+.other {
+  display: block;
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
+.value {
+  text-align: right;
+}
+.track {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  position: relative;
+  height: 12px;
+  border-radius: var(--lx-radius-sm);
+  background: var(--lx-track);
+}
+// One colour for every part: a larger share is neither better nor worse.
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lx-accent);
+  transition: width var(--lx-motion-slow) var(--lx-ease-out);
+}
+.fill.rest {
+  background: var(--lx-text-secondary);
+}
+.mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: var(--lx-radius-xs);
+  background: var(--lx-text);
+  box-shadow: 0 0 0 1px var(--lx-panel-solid);
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .mark {
+    position: static;
+    height: 18px;
+    margin: 0;
+  }
+}
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 12px 0;
+  button {
+    min-height: 44px;
+  }
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+// Wide: one grid for the whole list, so every bar starts and ends at the same place and lengths can be compared.
+@media (min-width: 720px) {
+  .parts {
+    grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
+  }
+  .part {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .track {
+    grid-row: auto;
+    grid-column: auto;
+    margin-top: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

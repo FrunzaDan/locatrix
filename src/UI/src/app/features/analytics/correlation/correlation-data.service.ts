@@ -10,6 +10,7 @@ import { settledFor, valueOf } from '../../../core/stores/resource-value';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { percentChanges } from '../../../shared/analytics/computed-values';
+import { spanPeriods } from '../../../shared/analytics/series-breaks';
 import { PlaceNames } from '../../../shared/geography/place-names';
 import {
   isYear,
@@ -19,6 +20,7 @@ import {
   shiftYear,
 } from './correlation-options';
 import { Choice, ON } from '../analytics-url-state';
+import { changesAcross } from './axis-change';
 import { changeLabel } from './correlation-texts';
 import { AxisKey, AxisValues, ChangePeriods, CorrelationPoint } from './correlation-model';
 import { CorrelationSelection } from './correlation-selection.service';
@@ -41,12 +43,23 @@ export class CorrelationData {
 
   // ---- Observations ----
 
+  /** The periods an axis shows: its own, or those of a % change with the ones between where the series may break. */
+  private span(key: AxisKey): readonly (string | undefined)[] {
+    const s = this.selection;
+    const [option, periods, change, period] =
+      key === 'x'
+        ? [s.xBase(), s.xPeriodList(), s.xChange(), s.xPeriod()]
+        : key === 'y'
+          ? [s.yBase(), s.yPeriodList(), s.yChange(), s.yPeriod()]
+          : [s.zBase(), s.zPeriodList(), s.zChange(), s.zPeriod()];
+    return change ? spanPeriods(option?.dataset, periods, change.from, change.to) : [period];
+  }
+
   /** Each axis's observations: only the years shown of a dataset published per year (ADR-0009 amendment). */
   private readonly xRequest = computed(
     () =>
       yearsRequest(valueOf(this.selection.xOutline), this.selection.xBase()?.dataset.id, [
-        this.selection.xPeriod(),
-        this.selection.xFrom(),
+        ...this.span('x'),
       ]),
     { equal: sameYearsRequest },
   );
@@ -57,8 +70,7 @@ export class CorrelationData {
       const xp = s.xPeriod();
       const lagged = s.lagOn() && isYear(xp) ? s.lagList().map((k) => shiftYear(xp, k)) : [];
       return yearsRequest(valueOf(s.yOutline), s.yBase()?.dataset.id, [
-        s.yPeriod(),
-        s.yFrom(),
+        ...this.span('y'),
         ...lagged,
       ]);
     },
@@ -67,8 +79,7 @@ export class CorrelationData {
   private readonly zRequest = computed(
     () =>
       yearsRequest(valueOf(this.selection.zOutline), this.selection.zBase()?.dataset.id, [
-        this.selection.zPeriod(),
-        this.selection.zFrom(),
+        ...this.span('z'),
       ]),
     { equal: sameYearsRequest },
   );
@@ -96,10 +107,13 @@ export class CorrelationData {
     const request = computed(
       () => {
         const c = combine.active();
-        return yearsRequest(valueOf(combine.outline), c?.b.dataset.id, [
-          c?.bPeriod,
-          c?.bFrom ?? undefined,
-        ]);
+        return yearsRequest(
+          valueOf(combine.outline),
+          c?.b.dataset.id,
+          c?.bFrom
+            ? spanPeriods(c.b.dataset, combine.periodList(), c.bFrom, c.bPeriod)
+            : [c?.bPeriod],
+        );
       },
       { equal: sameYearsRequest },
     );
@@ -496,7 +510,20 @@ export class CorrelationData {
     }
     const start = at(change.from, combine?.bFrom ?? undefined);
     const gaps = new Set([...start.gaps, ...end.gaps]);
-    const changes = percentChanges(start.measured, end.measured, gaps);
+    const across = changesAcross(
+      [
+        { index, option, from: change.from, to: change.to },
+        { index: withIndex, option: combine?.b, from: combine?.bFrom, to: combine?.bPeriod },
+      ],
+      change,
+      start.measured,
+      end.measured,
+    );
+    const changes = percentChanges(
+      start.measured,
+      end.measured,
+      new Set([...gaps, ...across.places]),
+    );
     return {
       measured: changes.values,
       gaps,
@@ -507,6 +534,8 @@ export class CorrelationData {
         end: end.measured,
         missing: changes.missing,
         nonPositiveBase: changes.nonPositiveBase,
+        broken: across.places.size,
+        why: across.why,
       },
       combined: end.combined,
     };

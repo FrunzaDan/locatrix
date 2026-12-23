@@ -127,7 +127,7 @@
       { "level": "nuts3", "atLeast": 42 }
     ],
     "comments": [
-      "Shares above 100 % (108 capital, 45 EU-project values, 2008 and 2017-2019) are the source's: the Ministry's Annex 24 defines total expenditure as the sum of the titles (2008 column 13 \"CHELTUIELI TOTALE (col.14+...+22)\", 2016-2018 column 15 \"(col.16+17+...+28)\"), but in Prahova's towns 2008 (e.g. RO_130954 Azuga: 20,000 against capital 1,926,780), Giurgiu's communes 2017 and Buzau's communes 2018-2019 the cell holds another column's amount (checked against the raw workbooks, 2026-12-14; see Mdlpa/LocalBudgets/README.md). Each row is warned in the update report and published as printed; the check is not loosened."
+      "A share above 100 % would be the source's: the Ministry's Annex 24 defines total expenditure as the sum of the titles (2008 column 13 \"CHELTUIELI TOTALE (col.14+...+22)\", 2016-2018 column 15 \"(col.16+17+...+28)\"), but in Prahova's towns 2008 (e.g. RO_130954 Azuga: 20,000 against capital 1,926,780), Giurgiu's communes 2017 and Buzau's communes 2018-2019 the cell holds another column's amount (checked against the raw workbooks, 2026-12-14; see Mdlpa/LocalBudgets/README.md). Such totals are withheld (value.total_withheld), so the shares made with them have no value; the check stays for whatever slips through."
     ]
   }
 }

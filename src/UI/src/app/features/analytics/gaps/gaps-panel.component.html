@@ -167,6 +167,9 @@
           ></span
         >
         <span class="chip-value lx-num">{{ c.value }}</span>
+        @if (c.since; as since) {
+          <span class="chip-sub lx-muted">{{ since }}</span>
+        }
       </div>
     }
   </div>
@@ -458,6 +461,19 @@
             <p class="hint lx-muted">{{ hint }}</p>
           }
         </div>
+        <p class="hint lx-muted" role="status">{{ catchBroken()?.text }}</p>
+        @if (catchBroken(); as b) {
+          @if (b.start) {
+            <button matButton="outlined" type="button" class="nearest" (click)="from.set(b.start)">
+              <lx-icon name="timeline" matButtonIcon /><ng-container
+                i18n="
+                  Button under a map of changes that crosses a change of method: compares from the
+                  first period of the new method instead, e.g. 2023@@seriesBreaks.change.pick"
+                >Compare from {{ b.label }}</ng-container
+              >
+            </button>
+          }
+        }
         @if (catchChips(); as c) {
           <div class="stat-chips" aria-live="polite">
             <div class="chip">

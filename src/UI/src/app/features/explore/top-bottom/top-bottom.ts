@@ -1,3 +1,4 @@
+import { SeriesBreak } from '../../../shared/analytics/flags';
 import { GeoValueRow } from '../../../shared/ui/geo-value-table/geo-value-table.component';
 
 /** How many places each end of the ranking shows. */
@@ -100,6 +101,12 @@ export interface RankSnapshot {
 export interface RankSince {
   readonly period: string;
   readonly ranks: ReadonlyMap<string, number>;
+}
+
+/** What the chart says about moves: from which period, and the breaks in the series (ADR-0106) that rule them out. */
+export interface RankMoves extends RankSince {
+  /** The method changed between that period and the one shown: the two rankings are not of the same thing. */
+  readonly breaks: readonly SeriesBreak[];
 }
 
 /**

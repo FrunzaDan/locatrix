@@ -22,7 +22,7 @@ namespace Locatrix.Tests.Products.Content;
 /// records agree, a valid file is published whole, an entry with an unknown id is left out and reported, and the
 /// published files match the generated schemas.
 /// </summary>
-public class ContentStepTests
+public partial class ContentStepTests
 {
     private static readonly string Folder = Path.Combine(
         RepoPaths.Root, "src", "API", "LocatrixApi", "Locatrix.BusinessLogic", "Products", "Content");
@@ -39,18 +39,19 @@ public class ContentStepTests
         Assert.Equal(
             ["Countries/RO/Content/dashboard.json", "Countries/RO/Content/correlations.json", "Countries/RO/Content/groups.json", "Countries/RO/Content/gaps.json",
              "Countries/RO/Content/events.json"],
-            files.Select(f => f.Path));
+            files.Where(f => ContentFiles.ViewIdOf(f) is null).Select(f => f.Path));
         foreach (var file in files)
         {
-            var name = ContentFiles.NameOf(file).Replace(".json", ".schema.json", StringComparison.Ordinal);
+            var view = ContentFiles.ViewIdOf(file) is not null;
+            var name = view ? "view.schema.json" : ContentFiles.NameOf(file).Replace(".json", ".schema.json", StringComparison.Ordinal);
             using var schema = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, name)));
             using var document = JsonDocument.Parse(file.Json);
             Assert.Empty(new JsonSchemaValidator(schema.RootElement).Validate(document.RootElement));
-            Assert.Equal($"../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
+            Assert.Equal($"{(view ? "../" : "")}../../../Products/Content/{name}", document.RootElement.GetProperty("$schema").GetString());
         }
 
         Assert.Equal(236, ContentFiles.Read<CorrelationsContentFile>(files[1]).Correlations.Count);
-        Assert.Equal(40, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
+        Assert.Equal(38, ContentFiles.Read<GroupsContentFile>(files[2]).Groups.Count);
         Assert.Equal(21, ContentFiles.Read<GapsContentFile>(files[3]).Gaps.Count);
     }
 
@@ -131,6 +132,9 @@ public class ContentStepTests
         { "gaps.schema.json", "indicator", typeof(ContentIndicator) },
         { "events.schema.json", "", typeof(EventsContentFile) },
         { "events.schema.json", "event", typeof(ContentEvent) },
+        { "view.schema.json", "", typeof(ViewContentFile) },
+        { "view.schema.json", "figure", typeof(ContentFigure) },
+        { "view.schema.json", "indicator", typeof(ContentIndicator) },
     };
 
     /// <summary>

@@ -35,5 +35,15 @@
   @if (disabledReason(); as reason) {
     <p class="hint lx-muted" [id]="hintId">{{ reason }}</p>
   }
-  <p class="hint lx-muted" role="status">{{ unavailable() }}</p>
+  <p class="hint lx-muted" role="status">{{ unavailable() ?? broken()?.text }}</p>
+  @if (nearest(); as n) {
+    <button matButton="outlined" type="button" class="nearest" (click)="viewChange.emit(n.view)">
+      <lx-icon name="timeline" matButtonIcon /><ng-container
+        i18n="
+          Button under a map of changes that crosses a change of method: compares from the first
+          period of the new method instead, e.g. 2023@@seriesBreaks.change.pick"
+        >Compare from {{ n.period }}</ng-container
+      >
+    </button>
+  }
 }

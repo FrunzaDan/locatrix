@@ -104,7 +104,7 @@ public sealed class DerivedStep(IDerivedDatasetBuilder builder, SpecChecks specC
             {
                 var observations = context.Publisher.ReadObservations(info);
                 rowsRead += observations.Count;
-                inputs[id] = new PublishedDataset(info, observations);
+                inputs[id] = new PublishedDataset(info, observations, place => geography.Matcher.ById(place)?.Level);
             }
         }
 

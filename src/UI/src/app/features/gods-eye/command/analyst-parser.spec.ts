@@ -335,6 +335,24 @@ describe('analyst questions', () => {
   });
 
   describe('nearest', () => {
+    it('finds a layer by the words people ask for it by, after those of the titles', () => {
+      const overlays = [
+        {
+          id: 'ours',
+          title: 'Școli până în clasa a VIII-a',
+          words: 'școală, școală primară',
+          on: false,
+        },
+        { id: 'town', title: 'Școala de dans', on: false },
+      ];
+      const found = (text: string) =>
+        ask('nearest', text, context({ overlays })).questions.map((q) =>
+          q.kind === 'nearest' ? q.layer.id : null,
+        );
+      expect(found('scoala')).toEqual(['town', 'ours']);
+      expect(found('școală primară')).toEqual(['ours']);
+    });
+
     it('measures from a place, from here, or from the view by default', () => {
       expect(first('nearest', 'hospital to Cluj')).toEqual({
         kind: 'nearest',

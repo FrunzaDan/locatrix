@@ -15,6 +15,8 @@ export interface ThemeStep {
   readonly concept: KnowledgeConcept;
   readonly name: string;
   readonly ask: string;
+  /** Said where the place has no figure, when the app withholds some (ADR-0102); absent: no source publishes one. */
+  readonly none?: string;
 }
 
 export interface Theme {
@@ -63,7 +65,16 @@ export class KnowledgeService {
       question: this.text(t.question),
       steps: t.steps.flatMap((s) => {
         const concept = index?.concepts.get(s.concept);
-        return concept ? [{ concept, name: this.text(concept.name), ask: this.text(s.ask) }] : [];
+        return concept
+          ? [
+              {
+                concept,
+                name: this.text(concept.name),
+                ask: this.text(s.ask),
+                ...(s.none ? { none: this.text(s.none) } : {}),
+              },
+            ]
+          : [];
       }),
     }));
   });

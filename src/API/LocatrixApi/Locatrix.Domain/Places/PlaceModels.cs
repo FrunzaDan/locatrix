@@ -84,20 +84,20 @@ public sealed record PlaceIndicator(
 /// <summary>
 /// The place's latest value of an indicator and where it sits among its peers in that period. Ranks follow the
 /// indicator's direction (rank 1 = best; without a direction, the highest) and leave out values whose flag is a
-/// coverage gap (ADR-0015, ADR-0027), as the web app's ranks do.
+/// coverage gap (ADR-0015, ADR-0027) or a small group (ADR-0103), as the web app's ranks do.
 /// </summary>
 /// <param name="Period">The place's latest period with a value.</param>
 /// <param name="Value">The value in that period.</param>
 /// <param name="Flag">Its source status flag; null when none.</param>
-/// <param name="Rank">Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when the value is a coverage gap.</param>
-/// <param name="Of">Number of peers with a value in that period (coverage gaps left out).</param>
+/// <param name="Rank">Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when the value is a coverage gap or of a small group.</param>
+/// <param name="Of">Number of peers with a value in that period (coverage gaps and small groups left out).</param>
 /// <param name="Percentile">Share of the other peers strictly worse (or lower) than this place, 0–100, one decimal: (of − rank − tied) ÷ (of − 1) × 100, so peers with the same value count as neither; null when fewer than two peers or no rank.</param>
 /// <param name="Tied">Number of other peers with the same value in that period; null when none or no rank.</param>
 /// <param name="BandRank">Rank among the peers in the same population band, as <paramref name="Rank"/>; null without a band.</param>
 /// <param name="BandOf">Number of peers in the band with a value in that period; null without a band.</param>
 /// <param name="CountryValue">The country's value in that period, when published.</param>
 /// <param name="CountryFlag">The country value's source status flag; null when none.</param>
-/// <param name="Average">Mean of the peers' values in that period (coverage gaps left out): the reference of a total.</param>
+/// <param name="Average">Mean of the peers' values in that period (coverage gaps and small groups left out): the reference of a total.</param>
 public sealed record PlaceLatest(
     string Period,
     double Value,

@@ -1,0 +1,205 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "family-doctors",
+      "refs": [{ "datasetId": "ro-medical-staff-uat", "indicatorId": "family_doctors" }],
+      "label": { "en": "Family doctors", "ro": "Medici de familie" },
+      "icon": "stethoscope",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": { "en": "With their main job here.", "ro": "Cu locul de muncă principal aici." },
+        "zero": {
+          "en": "INS counts 0 family doctors with their main job here.",
+          "ro": "INS numără 0 medici de familie cu locul de muncă principal aici."
+        },
+        "none": { "en": "INS gives no figure for this locality.", "ro": "INS nu dă nicio cifră pentru această localitate." }
+      }
+    },
+    {
+      "id": "pharmacies",
+      "refs": [{ "datasetId": "ro-health-units-uat", "indicatorId": "pharmacies" }],
+      "label": { "en": "Pharmacies", "ro": "Farmacii" },
+      "icon": "local_pharmacy",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "zero": {
+          "en": "INS counts 0 pharmacies here. Pharmacy points are counted apart.",
+          "ro": "INS numără aici 0 farmacii. Punctele farmaceutice sunt numărate separat."
+        },
+        "none": { "en": "INS gives no figure for this locality.", "ro": "INS nu dă nicio cifră pentru această localitate." }
+      }
+    },
+    {
+      "id": "pharmacy-points",
+      "refs": [{ "datasetId": "ro-health-units-uat", "indicatorId": "pharmacy_points" }],
+      "label": { "en": "Pharmacy points", "ro": "Puncte farmaceutice" },
+      "icon": "medication",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": {
+          "en": "They sell medicines too; INS counts them apart from pharmacies.",
+          "ro": "Vând și ele medicamente; INS le numără separat de farmacii."
+        },
+        "zero": { "en": "INS counts 0 pharmacy points here.", "ro": "INS numără aici 0 puncte farmaceutice." },
+        "none": { "en": "INS gives no figure for this locality.", "ro": "INS nu dă nicio cifră pentru această localitate." }
+      }
+    },
+    {
+      "id": "kindergarten",
+      "refs": [{ "datasetId": "ro-school-population", "indicatorId": "children_kindergarten" }],
+      "label": { "en": "Children in kindergarten", "ro": "Copii în grădinițe" },
+      "icon": "child_care",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": { "en": "Enrolled here at the start of the school year.", "ro": "Înscriși aici la începutul anului școlar." },
+        "zero": {
+          "en": "INS counts 0 children enrolled in kindergartens here.",
+          "ro": "INS numără aici 0 copii înscriși în grădinițe."
+        },
+        "none": { "en": "INS gives no figure for this locality.", "ro": "INS nu dă nicio cifră pentru această localitate." }
+      }
+    },
+    {
+      "id": "schools",
+      "refs": [{ "datasetId": "ro-school-network", "indicatorId": "education_units" }],
+      "label": { "en": "Schools and kindergartens", "ro": "Școli și grădinițe" },
+      "icon": "menu_book",
+      "layers": ["ro-edu-kindergartens", "ro-edu-schools", "ro-edu-schools-high"],
+      "texts": {
+        "by": { "en": "Ministry of Education", "ro": "Ministerul Educației" },
+        "note": {
+          "en": "In the ministry’s school network, public and private. Units that belong to another school are counted too.",
+          "ro": "În rețeaua școlară a ministerului, de stat și private. Sunt numărate și unitățile care aparțin de altă școală."
+        },
+        "zero": {
+          "en": "The ministry’s school network lists 0 schools and kindergartens here.",
+          "ro": "În rețeaua școlară a ministerului apar aici 0 școli și grădinițe."
+        },
+        "none": {
+          "en": "The ministry gives no figure for this locality.",
+          "ro": "Ministerul nu dă nicio cifră pentru această localitate."
+        }
+      }
+    },
+    {
+      "id": "pupils",
+      "refs": [{ "datasetId": "ro-school-population", "indicatorId": "pupils_preuniversity" }],
+      "label": { "en": "Pupils", "ro": "Elevi" },
+      "icon": "school",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": {
+          "en": "Enrolled here, from primary to post-secondary school.",
+          "ro": "Înscriși aici, de la școala primară la școala postliceală."
+        },
+        "zero": { "en": "INS counts 0 pupils enrolled here.", "ro": "INS numără aici 0 elevi înscriși." },
+        "none": { "en": "INS gives no figure for this locality.", "ro": "INS nu dă nicio cifră pentru această localitate." }
+      }
+    },
+    {
+      "id": "water",
+      "refs": [{ "datasetId": "ro-water-network-uat", "indicatorId": "water_network_km" }],
+      "label": { "en": "Drinking-water network", "ro": "Rețea de apă potabilă" },
+      "icon": "water_drop",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": {
+          "en": "Length of the pipes, without the links to buildings.",
+          "ro": "Lungimea conductelor, fără legăturile până la clădiri."
+        },
+        "zero": {
+          "en": "INS counts 0 km of public drinking-water network here.",
+          "ro": "INS înregistrează aici 0 km de rețea publică de apă potabilă."
+        },
+        "none": {
+          "en": "This locality is not in INS’s table of public drinking-water networks.",
+          "ro": "Localitatea nu apare în tabelul INS cu rețelele publice de apă potabilă."
+        }
+      }
+    },
+    {
+      "id": "sewer",
+      "refs": [{ "datasetId": "ro-sewer-network-uat", "indicatorId": "sewer_network_km" }],
+      "label": { "en": "Sewer network", "ro": "Rețea de canalizare" },
+      "icon": "plumbing",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": {
+          "en": "Length of the pipes, without the links to buildings.",
+          "ro": "Lungimea conductelor, fără legăturile până la clădiri."
+        },
+        "zero": {
+          "en": "INS counts 0 km of public sewer network here.",
+          "ro": "INS înregistrează aici 0 km de rețea publică de canalizare."
+        },
+        "none": {
+          "en": "This locality is not in INS’s table of public sewer networks.",
+          "ro": "Localitatea nu apare în tabelul INS cu rețelele publice de canalizare."
+        }
+      }
+    },
+    {
+      "id": "gas",
+      "refs": [{ "datasetId": "ro-natural-gas-uat", "indicatorId": "gas_network_km" }],
+      "label": { "en": "Gas network", "ro": "Rețea de gaze" },
+      "icon": "mode_heat",
+      "texts": {
+        "by": { "en": "INS", "ro": "INS" },
+        "note": {
+          "en": "Length of the pipes, without the links to buildings.",
+          "ro": "Lungimea conductelor, fără legăturile până la clădiri."
+        },
+        "zero": {
+          "en": "INS counts 0 km of gas distribution network here.",
+          "ro": "INS înregistrează aici 0 km de rețea de distribuție a gazelor."
+        },
+        "none": {
+          "en": "This locality is not in INS’s table of gas distribution networks.",
+          "ro": "Localitatea nu apare în tabelul INS cu rețelele de distribuție a gazelor."
+        }
+      }
+    },
+    {
+      "id": "gas-supplied",
+      "refs": [{ "datasetId": "ro-natural-gas-uat", "indicatorId": "gas_supplied" }],
+      "group": "gas",
+      "texts": {
+        "also": {
+          "en": "INS does list natural gas supplied to consumers here",
+          "ro": "INS înregistrează totuși gaze naturale distribuite consumatorilor de aici"
+        }
+      }
+    },
+    {
+      "id": "trains",
+      "refs": [
+        { "datasetId": "ro-rail-service", "indicatorId": "rail_train_calls_weekday" },
+        { "datasetId": "ro-rail-service", "indicatorId": "rail_stations" }
+      ],
+      "label": { "en": "Trains", "ro": "Trenuri" },
+      "icon": "train",
+      "texts": {
+        "by": { "en": "Railway timetables", "ro": "Mersul trenurilor" },
+        "note": {
+          "en": "On an average weekday. A train that stops at two stations here counts twice.",
+          "ro": "În medie, într-o zi lucrătoare. Un tren care oprește în două stații de aici se numără de două ori."
+        },
+        "zero": {
+          "en": "The published railway timetables have no station with passenger trains here.",
+          "ro": "În mersul trenurilor publicat nu apare aici nicio stație cu trenuri de călători."
+        },
+        "none": {
+          "en": "The published railway timetables give no figure for this locality.",
+          "ro": "Mersul trenurilor publicat nu dă nicio cifră pentru această localitate."
+        }
+      }
+    }
+  ],
+  "texts": {
+    "note": {
+      "en": "Each figure is what a national source counts in this locality, not what people can reach from it. The next locality may have what is not counted here.",
+      "ro": "Fiecare cifră arată ce numără o sursă națională în această localitate, nu ce este la îndemâna locuitorilor. Localitatea vecină poate avea ce nu este numărat aici."
+    }
+  }
+}

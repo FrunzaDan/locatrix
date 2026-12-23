@@ -55,6 +55,7 @@
         "indicator": "onrc_not_removed"
       },
       "scale": 100,
+      "smallGroup": {},
       "period": "previous-year",
       "periodRule": {
         "en": "Firms removed in a year are divided by the firms not removed at its start, taken from the ONRC data that stand for 1 January (listed under the previous year in the source dataset).",

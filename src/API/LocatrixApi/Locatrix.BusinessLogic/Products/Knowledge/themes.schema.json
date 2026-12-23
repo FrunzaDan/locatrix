@@ -89,6 +89,10 @@
         "ask": {
           "$ref": "#/$defs/text",
           "description": "The step's own short question; it must fit every form the concept's leading indicators have (a rate or a total)."
+        },
+        "none": {
+          "$ref": "#/$defs/text",
+          "description": "Shown to a place without a figure, where the app withholds some (ADR-0102): why. Without it the page says that no source publishes one."
         }
       }
     }

@@ -1,0 +1,274 @@
+@if (files.isLoading()) {
+  <lx-view-state
+    kind="loading"
+    skeleton="table"
+    message="Loading the timetable…"
+    i18n-message="Shown while the timetable file loads@@timetable.panel.loading"
+  />
+} @else if (plan(); as p) {
+  <label class="day">
+    <span i18n="Label of the date whose trains are listed@@placeTrain.day.label">Day</span>
+    <input
+      #date
+      type="date"
+      data-testid="train-day"
+      [min]="timetable()!.validFrom"
+      [max]="timetable()!.validTo"
+      [value]="day()"
+      (change)="onDay(date.value)"
+      (blur)="date.value = day()"
+    />
+  </label>
+  @if (todayOutside()) {
+    <p
+      class="small"
+      data-testid="train-outside"
+      i18n="Said when the published timetable does not cover today@@placeTrain.day.outside"
+    >
+      This timetable does not cover today. We start with the nearest working day it covers.
+    </p>
+  }
+
+  @if (rows().length > 0) {
+    <table>
+      <caption>
+        <ng-container
+          i18n="
+            Title of the table of trains; the date with its weekday, e.g. Wednesday, 23 December
+            2026@@placeTrain.table.caption"
+          >Direct trains on {{ dayText() }}</ng-container
+        >
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">
+            <span i18n="Column of the morning trains to the place of work@@placeTrain.table.there"
+              >There</span
+            >&ngsp;
+            <span
+              class="hours"
+              i18n="Under the column of morning trains: when they arrive@@placeTrain.table.arrives"
+              >arriving {{ thereHours().from }}–{{ thereHours().to }}</span
+            >
+          </th>
+          <th scope="col">
+            <span i18n="Column of the afternoon trains back home@@placeTrain.table.back">Back</span
+            >&ngsp;
+            <span
+              class="hours"
+              i18n="Under the column of afternoon trains: when they leave@@placeTrain.table.leaves"
+              >leaving {{ backHours().from }}–{{ backHours().to }}</span
+            >
+          </th>
+        </tr>
+      </thead>
+      @for (row of rows(); track row.id) {
+        <tbody [attr.data-place]="row.id">
+          <tr>
+            <th scope="rowgroup" colspan="2">
+              <a [routerLink]="row.link">{{ row.name }}</a>&ngsp;
+              <span class="jobs">{{ row.jobs }}</span>
+              @if (row.flag; as flag) {
+                <lx-value-flag [flag]="flag" />
+              }
+            </th>
+          </tr>
+          <tr>
+            @for (cell of row.cells; track cell.way) {
+              <td [attr.data-way]="cell.way">
+                @if (cell.stations) {
+                  <span class="stations">{{ cell.stations }}</span>
+                }
+                <ul>
+                  @for (ride of cell.rides; track $index) {
+                    <li>
+                      <span class="lx-num">{{ ride.departs }} → {{ ride.arrives }}</span>
+                      @if (ride.stations) {
+                        <span class="stations">{{ ride.stations }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (cell.hidden > 0) {
+                  <span
+                    class="stations"
+                    i18n="
+                      Under the first trains of a cell, how many more there
+                      are@@placeTrain.table.hidden"
+                    >{cell.hidden, plural,
+                      =1 {and 1 more train}
+                      other {and {{ cell.hidden }} more trains}
+                    }</span
+                  >
+                }
+              </td>
+            }
+          </tr>
+        </tbody>
+      }
+    </table>
+    @if (anyHidden()) {
+      <button
+        matButton
+        type="button"
+        data-testid="train-show-all"
+        [attr.aria-expanded]="showAll()"
+        (click)="showAll.set(!showAll())"
+      >
+        @if (showAll()) {
+          <ng-container i18n="Button that shortens the lists of trains@@placeTrain.table.fewer"
+            >Show fewer trains</ng-container
+          >
+        } @else {
+          <ng-container i18n="Button that lists every train of the table@@placeTrain.table.all"
+            >Show all trains</ng-container
+          >
+        }
+      </button>
+    }
+    @if (p.count > rows().length) {
+      <p
+        class="small"
+        data-testid="train-count"
+        i18n="
+          Under the table: only the places with the most trains are listed@@placeTrain.table.count"
+      >
+        Such localities in all: {{ p.count }}. These are the ones with the most trains.
+      </p>
+    }
+  } @else {
+    <p class="none" data-testid="train-none">
+      <strong>{{ dayText() }}</strong>
+      <br />
+      <ng-container
+        i18n="
+          Said in place of the table when no direct train meets the conditions@@placeTrain.none.text"
+        >On this day the timetable has no direct trains from here that suit a working day in such a
+        locality: there in the morning, back in the afternoon.</ng-container
+      >
+    </p>
+  }
+  @if (noTrainBack()) {
+    <p
+      class="small"
+      data-testid="train-no-back"
+      i18n="
+        Places a morning train reaches without a direct train back in the afternoon; a list of
+        names@@placeTrain.none.back"
+    >
+      With a morning train there, but no direct train back between {{ backHours().from }} and
+      {{ backHours().to }}: {{ noTrainBack() }}.
+    </p>
+  }
+  <p class="small">
+    <ng-container
+      i18n="
+        Under the table of trains: what it leaves out and what to check@@placeTrain.notes.trainsOnly"
+      >Only trains, no buses or cars. Times may change: check with the railway operator before you
+      travel.</ng-container
+    >
+  </p>
+
+  <details class="lx-details">
+    <summary>
+      <ng-container
+        i18n="Opens how the places and trains of the table are chosen@@placeTrain.how.title"
+        >How we choose the localities and the trains</ng-container
+      ><lx-icon class="lx-chevron" name="expand_more" [size]="18" />
+    </summary>
+    <ul class="how">
+      <li>
+        <ng-container
+          i18n="
+            What the number under a place's name is (a published ratio: its unit and year) and how
+            high it must be@@placeTrain.how.jobs"
+          >The number under a locality’s name: {{ unit() }} ({{ jobsPeriod() }}). It must be at
+          least {{ enough() }}, or at least {{ more() }} higher than here.</ng-container
+        >&ngsp;
+        @if (here(); as own) {
+          <ng-container i18n="The same published ratio in the page's place@@placeTrain.how.here"
+            >Here: {{ own.text }}.</ng-container
+          >
+          @if (own.flag; as flag) {
+            <lx-value-flag [flag]="flag" />
+          }
+        } @else {
+          <ng-container i18n="The ratio has no published value here@@placeTrain.how.noValueHere"
+            >There is no published figure for this place.</ng-container
+          >
+        }
+      </li>
+      <li
+        i18n="
+          Which trains count: arrival hours there, departure hours back and the longest
+          ride@@placeTrain.how.trains"
+      >
+        A direct train must arrive there between {{ thereHours().from }} and {{ thereHours().to }},
+        and another must leave for here between {{ backHours().from }} and {{ backHours().to }}. No
+        ride is longer than {{ longestRide() }} min.
+      </li>
+      <li i18n="Which day the table starts with@@placeTrain.how.day">
+        We start with the next Monday-to-Friday day that has about as many trains as usual.
+      </li>
+      <li>
+        <ng-container i18n="The names of the place's railway stations@@placeTrain.how.stations"
+          >Stations here: {{ stationNames() }}</ng-container
+        ><br />
+        <ng-container
+          i18n="
+            Which station of a place with several is shown for a train@@placeTrain.how.oneStation"
+          >Where a train stops at several stations of a locality, we show the one where most trains
+          stop.</ng-container
+        >
+      </li>
+      @if (unsure()) {
+        <li
+          data-testid="train-unsure"
+          i18n="Stations whose position may be wrong; a list of names@@placeTrain.how.unsure"
+        >
+          The position of these stations may be wrong, so they may lie in another locality:
+          {{ unsure() }}.
+        </li>
+      }
+      @for (note of notes(); track note) {
+        <li>{{ note }}</li>
+      }
+      <li i18n="The railway operators whose timetables were read@@placeTrain.how.operators">
+        Operators in this timetable: {{ operators() }}.
+      </li>
+    </ul>
+  </details>
+
+  @if (validity(); as v) {
+    <p
+      class="small"
+      data-testid="train-validity"
+      i18n="
+        The timetable's year, its first and last day, and when it was
+        downloaded@@placeTrain.notes.validity"
+    >
+      Timetable {{ timetable()!.period }}, valid from {{ v.from }} to {{ v.to }}, downloaded on
+      {{ readOn() }}.
+    </p>
+  }
+  <div class="sources">
+    <lx-source-chip [sources]="timetableSources()" [datasetId]="timetableDataset()?.id" />
+    <lx-source-chip
+      [sources]="jobsSources()"
+      [datasetId]="settings().jobs.datasetId"
+      [indicatorId]="settings().jobs.indicatorId"
+    />
+  </div>
+} @else if (files.error()) {
+  <lx-view-state
+    kind="error"
+    message="The timetable could not be loaded."
+    i18n-message="The timetable file failed to load@@timetable.panel.failed"
+  >
+    <button action matButton="outlined" type="button" (click)="files.reload()">
+      <ng-container i18n="Button that loads the relations file again@@relations.panel.retry"
+        >Try again</ng-container
+      >
+    </button>
+  </lx-view-state>
+}

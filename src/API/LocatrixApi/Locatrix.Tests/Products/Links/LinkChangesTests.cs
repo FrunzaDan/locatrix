@@ -75,6 +75,24 @@ public class LinkChangesTests
     }
 
     [Fact]
+    public void A_span_with_a_break_in_a_sides_series_gives_way_to_a_shorter_one()
+    {
+        // X counts something else from 2018: 2014–2024 crosses it, 2018–2024 does not (the flag sits on the first new value).
+        var (change, outcome) = LinkChanges.Test("2024", "2024", Years(2014, 2024, Rate), Years(2014, 2024, Revenue), 30, p => p == "2018");
+        Assert.Equal((LinkChangeOutcome.Tested, "2018", "2018"), (outcome, change!.FromX, change.FromY));
+
+        // Y broke in 2023, a year no span starts in, or in the last year: no span is left.
+        foreach (var year in new[] { "2023", "2024" })
+        {
+            var (none, why) = LinkChanges.Test("2024", "2024", Years(2014, 2024, Rate), Years(2014, 2024, Revenue), 30, null, p => p == year);
+            Assert.Equal((null, LinkChangeOutcome.Break), (none, why));
+        }
+
+        // A dataset with breaks is read for the years between too.
+        Assert.Equal(["2024", "2023", "2022", "2021"], LinkChanges.PeriodsToRead("2024", hasBreaks: true).Take(4));
+    }
+
+    [Fact]
     public void Rho_of_the_changes_matches_the_hand_computed_value_and_keeps_its_sign()
     {
         // X 10 20 40 50 → 11 30 40 40: +10 +50 0 −20 %; Y 100 ×4 → 90 120 105 80: −10 +20 +5 −20 %.

@@ -1,8 +1,10 @@
-import { FeaturedIndicators } from '../../interfaces/catalog';
+import { FeaturedIndicators, OverlayCollection } from '../../interfaces/catalog';
 import {
   ContentAxis,
   ContentExamplesArtifact,
+  ContentFigure,
   ContentText,
+  ContentView,
   CountryContentArtifact,
 } from '../../interfaces/content';
 import { GeoLevel } from '../../interfaces/geography';
@@ -26,6 +28,73 @@ import { SOURCE_LANGUAGE } from '../i18n/locale';
 /** A published text in `language`, English when it has none (the build checks every catalog language is there). */
 export function contentText(text: ContentText, language: string): string {
   return text[language] ?? text[SOURCE_LANGUAGE] ?? '';
+}
+
+/** A written view (ADR-0104) with its words in one language. */
+export interface WrittenView {
+  readonly figures: readonly WrittenFigure[];
+  /** The view's own words by key; '' for a key the country gives none for. */
+  readonly text: (key: string) => string;
+}
+
+export interface WrittenFigure extends Omit<ContentFigure, 'label' | 'texts'> {
+  readonly label: string | null;
+  /** Its words by key; '' for a key it has none for. */
+  readonly text: (key: string) => string;
+}
+
+/** The view `id` of the country's content in `language`; undefined where the country has none: it is not shown then. */
+export function writtenView(
+  content: CountryContentArtifact | undefined,
+  id: string,
+  language: string,
+): WrittenView | undefined {
+  const view = content?.views?.find((v) => v.id === id);
+  const words = (texts: ContentView['texts']) => (key: string) =>
+    texts?.[key] ? contentText(texts[key], language) : '';
+  return view
+    ? {
+        text: words(view.texts),
+        figures: view.figures.map(({ label, texts, ...figure }) => ({
+          ...figure,
+          label: label ? contentText(label, language) : null,
+          text: words(texts),
+        })),
+      }
+    : undefined;
+}
+
+/** The view on what the map layers lack: known gaps, and words for features without a name. */
+export const MAP_GAPS_VIEW = 'map-gaps';
+
+/**
+ * Gives the features of a layer the words of `view` for a name it has a text for: what the build calls a feature its
+ * source leaves unnamed ("Unnamed pharmacy") is the same in every language of the published file. A file without such
+ * names stays the same object; the same file always gives the same object.
+ */
+export function featureNamer(
+  view: WrittenView | undefined,
+): (file: OverlayCollection) => OverlayCollection {
+  const done = new WeakMap<OverlayCollection, OverlayCollection>();
+  return (file) => {
+    const before = done.get(file);
+    if (before || !view) {
+      return before ?? file;
+    }
+    let changed = false;
+    const features = file.features.map((f) => {
+      const { name } = f.properties;
+      const words = typeof name === 'string' ? view.text(name) : '';
+      if (!words || words === name) {
+        return f;
+      }
+      changed = true;
+      return { ...f, properties: { ...f.properties, name: words } };
+    });
+    const named = changed ? { ...file, features } : file;
+    done.set(file, named);
+    return named;
+  };
 }
 
 /** Level id → its word in `language` ("Județe"). */

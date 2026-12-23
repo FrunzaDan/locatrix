@@ -36,3 +36,4 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
   place uses the same numbers (`panel-room.ts`): change them together. Too narrow for the bar between the panels, it
   takes a row of its own and the right column ends above it (`GodsEyePanels.timelineHeight`, measured). The phone's
   sheet has its height from `SHEET` there.
+- Days and times of a timetable: `shared/timetable/timetable-days.ts`, shared with the place page.

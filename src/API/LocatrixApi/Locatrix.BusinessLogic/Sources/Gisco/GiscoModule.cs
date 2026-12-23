@@ -1,3 +1,4 @@
+using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Countries;
 using Locatrix.BusinessLogic.Core.Modules;
 using Locatrix.BusinessLogic.Core.Overlays;
@@ -8,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Sources.Gisco;
 
 /// <summary>
-/// GISCO's census population grid: the grid dataset and overlay.
+/// GISCO's census population grid: the grid dataset and overlay, and the places' centres (ADR-0105).
 /// </summary>
 public sealed class GiscoModule : IPipelineModule
 {
@@ -22,5 +23,6 @@ public sealed class GiscoModule : IPipelineModule
     {
         services.AddSingleton<IDatasetBuilder>(sp => new PopulationGridBuilder(CountryIds.DefaultCountry(sp)));
         services.AddSingleton<IOverlayBuilder>(sp => new PopulationGridOverlayBuilder(CountryIds.DefaultCountry(sp)));
+        services.AddSingleton<IPipelineStep>(sp => new PlaceCentresStep(sp.GetRequiredService<IArtifactStore>(), CountryIds.DefaultCountry(sp)));
     }
 }

@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  background: var(--lx-surface);
+}
+.set {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: start;
+}
+.km {
+  width: 100%;
+}
+.hint {
+  color: var(--lx-text-secondary);
+}
+.from {
+  margin: 0;
+  padding-top: 13px; // on the line of the number in its 48 px field
+  line-height: 22px;
+  overflow-wrap: break-word;
+}
+.remove {
+  margin-top: 4px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.line {
+  margin: 0;
+  font-size: var(--lx-fs-md);
+  color: var(--lx-text-secondary);
+  &.problem {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--lx-text);
+  }
+}
+// Phones: the place goes under the kilometres, whole.
+@media (max-width: 720px) {
+  .set {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .from {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}
+@media (pointer: coarse) {
+  .remove {
+    --mat-icon-button-state-layer-size: 44px;
+  }
+}

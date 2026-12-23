@@ -31,6 +31,7 @@ describe('find-query', () => {
       c: 'xx-jobs.rate:gt:5.5,xx-pop.population:top-tenth,xx-pop.population:lt:-3',
     });
     expect(writeFindQuery(null, [])).toEqual({});
+    expect(writeFindQuery('lau', [], 'L1:25')).toEqual({ level: 'lau', near: 'L1:25' });
   });
 
   it('round-trips a search through the address', () => {

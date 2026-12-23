@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Core/Sources/source.schema.json",
+  "id": "edu-school-positions",
+  "name": "Geographic coordinates of schools (2017)",
+  "publisher": "Ministerul Educației via data.gov.ro",
+  "url": "https://data.gov.ro/dataset/coordonate-geografice-unitati-de-invatamant-geocodare",
+  "licence": {
+    "id": "OGL-ROU-1.0",
+    "name": "Open Government Licence Romania 1.0 (OGL-ROU-1.0)",
+    "url": "https://data.gov.ro/pages/licence",
+    "commercialUse": "allowed"
+  },
+  "attribution": "Source: Ministry of Education, geographic coordinates of schools (2017), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)",
+  "checked": "2026-12-23",
+  "comments": [
+    "Package coordonate-geografice-unitati-de-invatamant-geocodare (uk-ogl on CKAN, 2017-03-27): one position per SIIIR code of the 2016-2017 network, geocoded by the ministry from postal addresses; its text warns that addresses cannot always be geocoded correctly. The licence is re-checked on every build."
+  ],
+  "logo": { "from": "https://www.edu.ro/" }
+}

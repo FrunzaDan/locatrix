@@ -182,6 +182,23 @@ public class PlaceFilesTests
     }
 
     [Fact]
+    public void A_small_group_keeps_its_value_and_flag_but_no_rank_and_is_not_counted()
+    {
+        var world = PlaceWorld.Create();
+        world.Publish(PassRates());
+        world.Build(Day1);
+
+        var flag = Assert.Single(world.Datasets.Single(d => d.Id == "xx-pass").Flags!);
+        Assert.Equal((SmallGroups.Flag, SmallGroups.Label, 3, true), (flag.Code, flag.Label, flag.Count, flag.SmallGroup));
+        PlaceLatest Latest(int i) => world.Place("lau", $"XX_{i}").Datasets.Single(d => d.Id == "xx-pass").Indicators.Single().Latest!;
+        var small = Latest(60);
+        Assert.Equal((60, SmallGroups.Flag, (int?)null, (double?)null, (int?)null), (small.Value, small.Flag, small.Rank, small.Percentile, small.BandRank));
+        // U57 is the best of the 57 ranked ones, and the average is theirs.
+        var best = Latest(57);
+        Assert.Equal((1, 57, 100.0, 29.0), (best.Rank, best.Of, best.Percentile, best.Average));
+    }
+
+    [Fact]
     public void Sensitive_and_categorical_indicators_get_no_rank_percentile_or_band_rank()
     {
         var world = PlaceWorld.Create();

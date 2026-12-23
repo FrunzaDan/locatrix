@@ -51,13 +51,17 @@ class RowsDataSource extends PerYearDataSource {
   constructor(
     private readonly rows: readonly ObservationRow[],
     private readonly split: boolean,
+    private readonly breaks = false,
   ) {
     super();
   }
 
   override catalog() {
     const periods = [...new Set(this.rows.map((r) => r[2]))].sort();
-    const flags = [{ code: 'p', label: 'provisional', count: 1 }];
+    const flags = [
+      { code: 'p', label: 'provisional', count: 1 },
+      ...(this.breaks ? [{ code: 'g', label: 'another grid', count: 1, seriesBreak: true }] : []),
+    ] as const;
     const base = testDataset({ periods, flags });
     return super.catalog().pipe(map((catalog) => ({ ...catalog, datasets: [base] })));
   }
@@ -99,7 +103,7 @@ function manifestOf(rows: readonly ObservationRow[]): ObservationsManifest {
 }
 
 /** The key figure and the rankings as the page shows them, and the years it fetched. */
-async function tiles(rows: readonly ObservationRow[], lag: number, split: boolean) {
+async function tiles(rows: readonly ObservationRow[], lag: number, split: boolean, breaks = false) {
   const content: Partial<CountryContentArtifact> = {
     kpis: [{ ...TEST_CONTENT.kpis[0], ref: REF, lag }],
     rankings: [
@@ -108,7 +112,7 @@ async function tiles(rows: readonly ObservationRow[], lag: number, split: boolea
       { ref: REF, title: { en: 'Fastest decline' }, mode: 'decline', lag },
     ],
   };
-  const source = new RowsDataSource(rows, split);
+  const source = new RowsDataSource(rows, split, breaks);
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
@@ -158,6 +162,32 @@ describe('Dashboard tiles of a dataset published per year', () => {
   });
 });
 
+describe('Dashboard tiles across a break in the series', () => {
+  /** One value a year; the method changed in 2022. */
+  const YEARLY: ObservationRow[] = [2020, 2021, 2022, 2023, 2024].flatMap((year, i) =>
+    ['XX', 'XX1', 'XX2'].map((geo, j): ObservationRow => {
+      const value = 100 * (j + 1) + i * (j + 3);
+      return [REF.indicatorId, geo, String(year), value, year === 2022 ? 'g' : null];
+    }),
+  );
+
+  it.each([false, true])('give no change and rank none (per year: %s)', async (split) => {
+    const { kpi, rankings, years } = await tiles(YEARLY, 3, split, true);
+    expect(kpi).toContain('No change given: the method changed in 2022');
+    expect(kpi).not.toContain('vs');
+    expect(rankings).toHaveLength(1);
+    // The years between are read too, for the flag sits there.
+    expect(years).toEqual(split ? ['2021', '2022', '2023', '2024'] : []);
+  });
+
+  it('compare within the new method, from the year that carries the flag', async () => {
+    const { kpi, rankings } = await tiles(YEARLY, 2, true, true);
+    expect(kpi).toContain('vs 2022');
+    expect(kpi).not.toContain('method');
+    expect(rankings).toHaveLength(3);
+  });
+});
+
 describe('tilePeriods', () => {
   const outline = manifestOutline(manifestOf(MONTHLY));
   const levels = ['country', 'nuts3'] as const;
@@ -180,5 +210,16 @@ describe('tilePeriods', () => {
   it('has no period before the first', () => {
     expect(periodBefore(['2023', '2024'], '2024', 1)).toBe('2023');
     expect(periodBefore(['2023', '2024'], '2024', 2)).toBeUndefined();
+  });
+
+  it('counts months and quarters on the calendar, also over one the source skipped', () => {
+    const months = ['2025-05', '2025-06', '2025-10', '2025-12', '2026-01', '2026-06'];
+    expect(periodBefore(months, '2026-06', 12)).toBe('2025-06');
+    expect(periodBefore(months, '2026-01', 1)).toBe('2025-12');
+    expect(periodBefore(months, '2025-12', 1)).toBeUndefined();
+    const quarters = ['2024-Q2', '2024-Q4', '2025-Q1', '2025-Q2'];
+    expect(periodBefore(quarters, '2025-Q2', 4)).toBe('2024-Q2');
+    expect(periodBefore(quarters, '2025-Q1', 1)).toBe('2024-Q4');
+    expect(periodBefore(['2020-2021', '2024-2025'], '2024-2025', 1)).toBe('2020-2021');
   });
 });

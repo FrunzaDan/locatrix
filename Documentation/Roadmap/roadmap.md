@@ -23,7 +23,10 @@ including the modularity layout (ADR-0062 amendment), the `-points` overlay name
 partitioning now" (ADR-0064).
 
 Leftovers from the waves:
-- **Business (wave 24):** no small-count threshold; seat ≠ place of activity; MF 2025 still filling yet used by Links
+- **Ideas for visitors (2026-12-23):** raw station names in Bucharest's trains; a birth year out of range in the address is ignored
+  silently; the swipe bar gives no warning if the years between fail to load; "Unnamed pharmacy" stays English in the downloaded
+  file; "What is here" is about 1,100 px tall on a phone, before the map.
+- **Business (wave 24):** shares over fewer than 20 firms not ranked (ADR-0103); seat ≠ place of activity; MF 2025 still filling yet used by Links
   found; ANAF files 2018–2024 not read (46 % of 2008 MF filers counted nationally only); no foreign-parent ratio;
   sole traders could be added to ONRC registrations. Not opened in a browser.
 - **Roads (wave 23):** 22 of 83 sections have no opening year (229.8 km); 15 ski slopes and 11 resorts unplaced
@@ -41,8 +44,7 @@ Leftovers from the waves:
   layers are hard to find; a key figure's comparison counts published periods, so a missing month would shift the 12-month comparison (unemployment); Explore's swipe picker still filters by the
   dataset's levels, not the indicator's.
 - **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a `match`
-  flag on Groups examples (`gmatch`); local-budget totals printed smaller than their parts withheld, not published
-  (still in the build report); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
+  flag on Groups examples (`gmatch`); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
   ranks (O3); TEMPO county sum checks scoped to indicators every county has (wave 18); the ODbL line in Analytics
   CSVs with OSM-derived values (O4).
 
@@ -71,6 +73,12 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Options |
 |---|---|---|
+| Ideas for visitors | The Romanian of the wave (`../locatrix-wave-paused-2026-12-22/reports/`), "UAT-uri" in the rank sentence | Owner reads, before a release |
+| Ideas for visitors | Budget beside similar places: 2025 only (three years are about 430 kB on a phone) | Keep / three years |
+| Ideas for visitors | People bars: registered people of the nearest year | Keep / residents of the 2021 census |
+| Ideas for visitors | The limit of 20 (ADR-0103) also for totals in other units (10 ha, 13 km) | Keep / people and firms only |
+| Ideas for visitors | Eurostat's 2013 break in the country's population, where the figures show no step | Keep the mark / leave it out |
+| Batch 3 | Air since 1998 per locality: not built. SatPM estimates (V6.GL.03 / V5.GL.07.02, CC BY 4.0), checked 2026-12-23 against our 50 PM2.5 stations of 2024: r = -0.06 / 0.28, mean error 3.1 / 3.2 µg/m³ | Decided 2026-12-23: "The air at the nearest station" instead, built and tested (ADR-0108); the 10 km limit confirmed by the owner |
 | O4 | Basemap/OSM leftovers not chosen | Clip margin, stops as tiles, operator names: none for now |
 | O8 | Production host | Cloudflare Workers (owner's preference 2026-12-21; prepared and checked locally, `Documentation/Hosting.md`): the first preview deploy decides / Firebase (prepared) / own server |
 | Licence | NASA's licence page answers 403 to tools | The owner reads it in a browser |
@@ -81,7 +89,7 @@ Other candidates (each needs its licence checked by the agent):
 | # | Decision | Work |
 |---|---|---|
 | Relations | At most 20 links per dataset per level (built 2026-12-22, ADR-0101; the owner raised it from ~10); a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Flag to build |
-| F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | Withholding to build |
+| F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | None |
 | Places | Payment and budget names that cannot be placed stay unplaced (kept in totals, `geo.unmatched`) | None |
 | O1 | The owner reviews the Romanian before release | Owner |
 | O2 | A ratio carries only the flags its spec names (`carriedFlags`) | None |

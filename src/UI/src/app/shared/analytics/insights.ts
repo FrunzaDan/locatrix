@@ -1,5 +1,7 @@
-import { IndicatorDirection } from '../../interfaces/catalog';
+import { DatasetInfo, IndicatorDirection } from '../../interfaces/catalog';
+import { isJudged, SeriesBreak, valueFlag } from './flags';
 import { ObservationIndex } from './observation-index';
+import { breaksInSpan } from './series-breaks';
 import { percentChange } from './stats';
 import { isPercentUnit } from './value-view-difference';
 
@@ -65,28 +67,29 @@ export function rankOrderLabel(order: 'best' | 'highest'): string {
     : $localize`:What rank 1 means in a ranking by value, e.g. Rank (1 = highest)@@places.insights.rankHighest:highest`;
 }
 
-/** The period `lag` steps before `period` in the indicator's period list (e.g. lag 12 on monthly data = a year earlier). */
-export function laggedPeriod(
-  index: ObservationIndex,
-  indicatorId: string,
-  period: string,
-  lag: number,
-): string | undefined {
-  const periods = index.periods(indicatorId);
-  const i = periods.indexOf(period);
-  return i - lag >= 0 ? periods[i - lag] : undefined;
-}
-
-/** Percent change per entity between two periods, ranked descending. Entities missing either value are skipped. */
+/**
+ * Percent change per entity between two periods, ranked descending. Entities missing either value are skipped, and those
+ * whose change crosses a break in the series (ADR-0106) or has an end that is no measurement or a small group's share
+ * (`isJudged`).
+ */
 export function rankChange(
   index: ObservationIndex,
   indicatorId: string,
   from: string,
   to: string,
   geoIds: Iterable<string>,
+  dataset: Pick<DatasetInfo, 'id' | 'flags'>,
 ): RankedValue[] {
   const result: RankedValue[] = [];
-  for (const geoId of geoIds) {
+  const places = [...geoIds];
+  const crossed = breaksInSpan([index], dataset, indicatorId, from, to, places);
+  for (const geoId of places) {
+    const judged = [from, to].every((p) =>
+      isJudged(valueFlag(dataset, index.flag(indicatorId, geoId, p))),
+    );
+    if (crossed.of(geoId) || !judged) {
+      continue;
+    }
     const change = percentChange(
       index.value(indicatorId, geoId, from),
       index.value(indicatorId, geoId, to),
@@ -105,15 +108,18 @@ export interface Headline {
   /** Percent change, or percentage-point difference when the unit is a percentage. */
   readonly delta?: number;
   readonly deltaKind: '%' | 'pp';
+  /** The break in the series between the two periods: there is no `delta` then (ADR-0106). */
+  readonly broken?: SeriesBreak;
 }
 
-/** Latest value of an entity plus its change versus `lag` periods earlier. */
+/** Latest value of an entity plus its change versus the period `before` gives for it, when that has a value. */
 export function headline(
   index: ObservationIndex,
   indicatorId: string,
   geoId: string,
-  lag: number,
+  before: (latest: string) => string | undefined,
   unit: string,
+  dataset: Pick<DatasetInfo, 'id' | 'flags'>,
 ): Headline | undefined {
   const series = index.series(indicatorId, geoId);
   const latest = series.at(-1);
@@ -121,13 +127,24 @@ export function headline(
     return undefined;
   }
   const deltaKind = isPercentUnit(unit) ? 'pp' : '%';
-  const comparePeriod = laggedPeriod(index, indicatorId, latest.period, lag);
-  const previous = comparePeriod ? index.value(indicatorId, geoId, comparePeriod) : undefined;
+  const earlier = before(latest.period);
+  const previous = earlier ? index.value(indicatorId, geoId, earlier) : undefined;
+  const comparePeriod = previous === undefined ? undefined : earlier;
+  const broken = comparePeriod
+    ? breaksInSpan([index], dataset, indicatorId, comparePeriod, latest.period, [geoId]).of(geoId)
+    : null;
   const delta =
-    previous === undefined
+    previous === undefined || broken
       ? undefined
       : deltaKind === 'pp'
         ? latest.value - previous
         : (percentChange(previous, latest.value) ?? undefined);
-  return { period: latest.period, value: latest.value, comparePeriod, delta, deltaKind };
+  return {
+    period: latest.period,
+    value: latest.value,
+    comparePeriod,
+    delta,
+    deltaKind,
+    ...(broken ? { broken } : {}),
+  };
 }

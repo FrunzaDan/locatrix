@@ -1,0 +1,292 @@
+@if (where().length > 0) {
+  <p class="where" data-testid="place-sheet-where">
+    @for (w of where(); track w.id) {
+      <span>{{ w.level }}: {{ w.name }}</span>
+    }
+  </p>
+}
+
+@if (said().length > 0) {
+  <section
+    class="said"
+    aria-label="In short"
+    i18n-aria-label="Name of the sentences at the top of a printed page@@placeSheet.head.said"
+    data-testid="place-sheet-said"
+  >
+    <ul>
+      @for (s of said(); track s.text) {
+        <li>{{ s.text }}</li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="parts">
+  @if (people(); as p) {
+    @let last = p.years[p.years.length - 1];
+    <section aria-labelledby="place-sheet-people" data-testid="place-sheet-people">
+      <h2
+        id="place-sheet-people"
+        i18n="Heading of the number of registered people a year@@placeSheet.head.people"
+      >
+        People registered here
+      </h2>
+      <!-- Drawn as SVG: browsers leave out background colours on paper. -->
+      <svg
+        class="chart"
+        [attr.viewBox]="'0 0 ' + bars().width + ' 100'"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        @for (b of bars().items; track b.year) {
+          <rect
+            [attr.x]="b.x + 0.1"
+            [attr.y]="100 - b.height"
+            width="0.8"
+            [attr.height]="b.height"
+          />
+        }
+      </svg>
+      <p class="ends">
+        <span
+          >{{ p.years[0].year }}: <strong>{{ number(p.years[0].value) }}</strong></span
+        >
+        @if (p.years.length > 1) {
+          <span
+            >{{ last.year }}: <strong>{{ number(last.value) }}</strong></span
+          >
+        }
+      </p>
+      @if (ages(); as a) {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" i18n="Head of the column of age groups@@placeSheet.ages.age">Age</th>
+              @if (a.first; as f) {
+                <th scope="col">{{ f.year }}</th>
+              }
+              <th scope="col">{{ a.last.year }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" i18n="An age group@@placeSheet.ages.children">Children up to 14</th>
+              @if (a.first; as f) {
+                <td>{{ number(f.children) }}</td>
+              }
+              <td>{{ number(a.last.children) }}</td>
+            </tr>
+            <tr>
+              <th scope="row" i18n="An age group@@placeSheet.ages.adults">Aged 15 to 64</th>
+              @if (a.first; as f) {
+                <td>{{ number(f.adults) }}</td>
+              }
+              <td>{{ number(a.last.adults) }}</td>
+            </tr>
+            <tr>
+              <th scope="row" i18n="An age group@@placeSheet.ages.older">Aged 65 and over</th>
+              @if (a.first; as f) {
+                <td>{{ number(f.older) }}</td>
+              }
+              <td>{{ number(a.last.older) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      }
+      @if (view().text('registered'); as text) {
+        <p class="note">{{ text }}</p>
+      }
+    </section>
+  }
+
+  @if (here().length > 0) {
+    <section aria-labelledby="place-sheet-here" data-testid="place-sheet-here">
+      <h2
+        id="place-sheet-here"
+        i18n="
+          Heading of the list of doctors, pharmacies, pupils, networks and trains counted in a
+          place@@placeHere.card.heading"
+      >
+        What is here
+      </h2>
+      <ul class="rows">
+        @for (item of here(); track item.id) {
+          <li>
+            <span>{{ item.label }}</span>
+            <span class="value"
+              ><strong>{{ item.value }}</strong
+              >&ngsp;
+              @if (item.state !== 'none') {
+                <span class="year">{{ item.period }}</span>
+              }
+            </span>
+            @if (item.state !== 'value') {
+              <span class="note">{{ item.note }} {{ item.more.join(' ') }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (more().length > 0) {
+    <section aria-labelledby="place-sheet-more" data-testid="place-sheet-more">
+      <h2 id="place-sheet-more" i18n="Heading of a few more figures@@placeSheet.head.more">
+        More figures
+      </h2>
+      <ul class="rows">
+        @for (row of more(); track row.id) {
+          <li>
+            <span>{{ row.label }}</span>
+            <span class="value"
+              ><strong>{{ row.value }}</strong> <span class="year">{{ period(row.period) }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (exams().length > 0) {
+    <section aria-labelledby="place-sheet-exams" data-testid="place-sheet-exams">
+      <h2 id="place-sheet-exams" i18n="Heading of the school exams@@placeSheet.head.exams">
+        School results
+      </h2>
+      @for (e of exams(); track e.exam.id) {
+        <h3>{{ e.exam.label }}</h3>
+        <p>
+          {{ period(e.exam.period) }}: <strong>{{ e.counts }}</strong> (<span class="whole">{{
+            e.share
+          }}</span
+          >{{ e.beside && '; ' }}<span class="whole">{{ e.beside }}</span
+          >)
+        </p>
+        @if (e.exam.smallNote) {
+          <p class="note">{{ e.exam.smallNote }}</p>
+        }
+        @if (e.pooled) {
+          <p>{{ e.pooled }}</p>
+        }
+      }
+      @if (view().text('exams'); as text) {
+        <p class="note">{{ text }}</p>
+      }
+    </section>
+  }
+
+  @if (budget(); as b) {
+    <section aria-labelledby="place-sheet-budget" data-testid="place-sheet-budget">
+      <h2 id="place-sheet-budget">
+        @if (b.one) {
+          <ng-container
+            i18n="
+              Heading of the local budget on a printed page; HUNDRED e.g. 100
+              lei@@placeSheet.head.budget"
+            >Of every
+            {{
+              b.hundred // i18n(ph="hundred")
+            }}
+            of the local budget</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="
+              Heading of several local budgets added together, on a printed page; HUNDRED e.g. 100
+              lei@@placeSheet.head.budgets"
+            >Of every
+            {{
+              b.hundred // i18n(ph="hundred")
+            }}
+            of the local budgets</ng-container
+          >
+        }
+      </h2>
+      <ul class="rows bars">
+        @for (part of b.parts; track part.label) {
+          <li>
+            <span>{{ part.label }}</span>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect [attr.width]="part.perHundred" height="10" />
+            </svg>
+            <strong class="value">{{ number(part.perHundred) }}</strong>
+          </li>
+        }
+        @if (b.rest > 0.5) {
+          <li>
+            <span
+              i18n="
+                The last bar of a budget chart: the total less the parts shown@@placeBudget.rest"
+              >Everything else</span
+            >
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+              <rect [attr.width]="b.rest" height="10" />
+            </svg>
+            <strong class="value">{{ number(b.rest) }}</strong>
+          </li>
+        }
+      </ul>
+      <p
+        i18n="
+          Under the parts of a local budget; YEARS e.g. 2023–2025, TOTAL e.g. 40,529,750
+          lei@@placeSheet.budget.total"
+      >
+        Spent in
+        {{
+          yearsText(b.years)  // i18n(ph="years")
+        }}, in all:
+        {{
+          b.total  // i18n(ph="total")
+        }}.
+      </p>
+      <p class="note">{{ b.notes.join(' ') }}</p>
+    </section>
+  }
+
+  @if (neighbours(); as names) {
+    <section aria-labelledby="place-sheet-around" data-testid="place-sheet-around">
+      <h2
+        id="place-sheet-around"
+        i18n="Heading of the names of the neighbouring places@@placeSheet.head.neighbours"
+      >
+        Neighbours
+      </h2>
+      <p>{{ names }}</p>
+      @if (similar(); as text) {
+        <p>
+          <strong
+            i18n="Before the number of places with as many people@@placeSheet.around.similarHead"
+            >Similar size:</strong
+          >
+          {{ text }}
+        </p>
+      }
+    </section>
+  }
+</div>
+
+<section class="sources" aria-labelledby="place-sheet-sources" data-testid="place-sheet-sources">
+  <h2
+    id="place-sheet-sources"
+    i18n="Heading of the sources and licences of a place's values@@placePage.page.sources"
+  >
+    Sources and licences
+  </h2>
+  <p>
+    @for (s of sources(); track s.id) {
+      <span class="source">{{ s.text }}</span>
+    }
+  </p>
+  <p>
+    <ng-container
+      i18n="
+        Which numbers of a printed page are worked out; APP is the app's
+        name@@placeSheet.sources.computed"
+      >Sums and shares are computed by
+      {{
+        appName // i18n(ph="app")
+      }}
+      from the published figures.</ng-container
+    >
+    {{ disclaimer }}
+  </p>
+</section>

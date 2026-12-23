@@ -36,6 +36,7 @@ public static partial class ArtifactSchemas
     public const string CatalogDescriptionsFile = "catalog-descriptions.schema.json";
     public const string Entities = "entities.schema.json";
     public const string Bounds = "bounds.schema.json";
+    public const string Centres = "centres.schema.json";
     public const string Boundaries = "boundaries.schema.json";
     public const string Observations = "observations.schema.json";
     public const string ObservationsManifest = "observations-manifest.schema.json";
@@ -97,6 +98,9 @@ public static partial class ArtifactSchemas
             Document(Bounds, "Locatrix place bounds (geo/<CC>/bounds-<level>.json)",
                 "Each place's bounding box at a tiled boundary level (ADR-0016, 2026-12-02 amendment; `BoundaryTiles.boundsPath`).",
                 omitsNull: true, docs, BoundsFile),
+            Document(Centres, "Locatrix place centres (geo/<CC>/centres.json)",
+                "The point of each lowest-level place that its residents live closest to on average: an inhabited 1 km² cell of the census grid, from which distances between places are measured (ADR-0105; `CountryInfo.centres`). Nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(PlaceCentresArtifact))),
             Document(Boundaries, "Locatrix boundaries (geo/<CC>/boundaries-<level>.geojson)",
                 "A boundary level as an RFC 7946 FeatureCollection with its credits as foreign members: one feature per place with its canonical id and name (ADR-0025 amendment).",
                 omitsNull: true, docs, BoundaryCollection),
@@ -240,6 +244,11 @@ public static partial class ArtifactSchemas
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(PlaceCentresArtifact), nameof(PlaceCentresArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(PlaceCentresArtifact), nameof(PlaceCentresArtifact.Level))] = Value(GeoLevel),
+        [(typeof(PlaceCentresArtifact), nameof(PlaceCentresArtifact.Version))] = Value(Version),
+        [(typeof(PlaceCentresArtifact), nameof(PlaceCentresArtifact.Centres))] = (_, s) => { s["additionalProperties"]!["minItems"] = 2; s["additionalProperties"]!["maxItems"] = 2; return s; },
+        [(typeof(PlaceCentresFile), nameof(PlaceCentresFile.Level))] = Value(GeoLevel),
         [(typeof(TimetableStopsArtifact), nameof(TimetableStopsArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(GeoCode), nameof(GeoCode.Scheme))] = Value(b => b.Ref("GeoCodeScheme", () => new JsonObject
         {

@@ -15,6 +15,7 @@ import { formatPeriod } from '../../../core/i18n/format';
 import { MIN_GROUP_SIZE } from '../../../shared/analytics/stats';
 import { valueOf } from '../../../core/stores/resource-value';
 import { PERCENT_CHANGE_FORMULA } from '../../../shared/analytics/computed-values';
+import { brokenNote } from '../../../shared/analytics/value-view-change';
 import { ImageFooter, TitleAxis, titleLabels } from '../../../shared/export/image-credits';
 import { lagLabel, withinGroupsCsvNote } from './correlation-texts';
 import { andList, AXIS_NAMES, AxisChange, AxisKey, AxisValues } from './correlation-model';
@@ -325,7 +326,8 @@ export class CorrelationExport {
     const key = option.key;
     const missing = change.missing;
     const base = change.nonPositiveBase;
-    return $localize`:CSV note on an axis showing a % change computed by Clar (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100@@data.correlationPanel.csv.computed:${name}:axis: axis: computed by Clar from published values, not published by the source: % change of ${indicator}:indicator: (${key}:key:) from ${change.from}:from: (a) to ${change.to}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:; left out: ${missing}:missing: places with a value in only one period, ${base}:base: places with a ${change.from}:from: value of 0 or below`;
+    const note = $localize`:CSV note on an axis showing a % change computed by Clar (ADR-0030); key is dataset/indicator, formula is (b − a) / a × 100@@data.correlationPanel.csv.computed:${name}:axis: axis: computed by Clar from published values, not published by the source: % change of ${indicator}:indicator: (${key}:key:) from ${change.from}:from: (a) to ${change.to}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:; left out: ${missing}:missing: places with a value in only one period, ${base}:base: places with a ${change.from}:from: value of 0 or below`;
+    return change.why ? `${note}. ${brokenNote(change.broken, change.why)}` : note;
   }
 }
 

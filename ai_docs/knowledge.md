@@ -27,7 +27,7 @@ come from the place files, coefficients from `links.json`.
 - Under each theme value, "What is it connected to?" opens its details at the connected data. Whether there is any comes
   from the knowledge file alone (`KnowledgeService.isConnected`), so the page never reads `links.json`.
 - A theme step takes the first `lead` with a value of the place's own, else of the place it lies in (named as such), else
-  another figure of the concept, else "no source". "Since" is the oldest value 3 to 10 years back, never across a
+  another figure of the concept, else the step's `none` text (why the app withholds it, ADR-0102), else "no source". "Since" is the oldest value 3 to 10 years back, never across a
   break. The question is a plain pair of the correlation examples, one inside the theme first.
 
 ## Adding data

@@ -33,7 +33,9 @@
 } @else if (!holding() && !chosenLevel()) {
   <lx-view-state kind="empty" [message]="noSharedLevelText()" />
 } @else if (!holding() && points().length < 3) {
-  <lx-view-state kind="empty" [message]="tooFewText()" />
+  @if (!refused()) {
+    <lx-view-state kind="empty" [message]="tooFewText()" />
+  }
 } @else {
   <div class="result" [class.busy]="holding()" [attr.aria-busy]="holding()">
     <lx-correlation-stats />

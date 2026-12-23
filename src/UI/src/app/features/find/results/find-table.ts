@@ -31,16 +31,21 @@ export interface FindRow extends SortableRow {
   readonly parentValues: readonly (number | undefined)[];
 }
 
-/** The CSV of the table: English column names and machine numbers (ADR-0026), one value and one flag column each. */
+/**
+ * The CSV of the table: English column names and machine numbers (ADR-0026), the distance in km for a search around a
+ * place, one value and one flag column per condition.
+ */
 export function findCsv(
   rows: readonly FindRow[],
   columns: readonly FindColumn[],
+  distance = false,
 ): { header: string[]; rows: CsvValue[][] } {
   const header = [
     'id',
     'name',
     'parent_id',
     'parent',
+    ...(distance ? ['distance_km'] : []),
     ...columns.flatMap((c) => {
       const head = `${c.datasetId}/${c.indicatorId} ${c.period}`;
       return c.parent
@@ -55,6 +60,7 @@ export function findCsv(
       r.name,
       r.parentId,
       r.parentName,
+      ...(distance ? [r.km === undefined ? null : Math.round(r.km * 10) / 10] : []),
       ...columns.flatMap((c, i) => {
         const cells: CsvValue[] = [r.values[i], r.flags[i]?.code ?? null];
         return c.parent ? [...cells, r.parentValues[i]] : cells;

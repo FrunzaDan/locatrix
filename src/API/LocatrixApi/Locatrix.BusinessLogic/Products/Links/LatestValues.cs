@@ -14,7 +14,10 @@ public sealed record LatestSeries(string IndicatorId, string Level, string Perio
 public sealed record LatestRead(IReadOnlyList<LatestSeries> Series, int FilesRead, long BytesRead);
 
 /// <summary>What <see cref="LatestValues.ReadPeriods"/> found: values by (indicator, level, period), and the files read.</summary>
-public sealed record PeriodRead(IReadOnlyDictionary<(string Indicator, string Level, string Period), double[]> Values, int FilesRead, long BytesRead);
+/// <param name="Breaks">The periods read where a value carries a flag the catalog marks as a break in the series (ADR-0106).</param>
+public sealed record PeriodRead(
+    IReadOnlyDictionary<(string Indicator, string Level, string Period), double[]> Values, int FilesRead, long BytesRead,
+    IReadOnlySet<(string Indicator, string Level, string Period)> Breaks);
 
 /// <summary>
 /// Reads the published observations of a dataset (ADR-0009) for the links step: only the wanted indicators at the
@@ -32,10 +35,11 @@ public static class LatestValues
     /// <param name="placeCounts">level → its number of places (the length of the value arrays).</param>
     /// <param name="skipCoverageGaps">Leave out values the catalog flags as coverage gaps (ADR-0027), as the browser's
     /// Clusters and Stand-outs tabs do; Links keeps them (documented there).</param>
+    /// <param name="skipSmallGroups">Leave out values of too few people or firms to be ranked (ADR-0103): the stand-outs.</param>
     public static LatestRead Read(
         IArtifactStore store, DatasetInfo dataset, IReadOnlySet<string> indicators,
         Func<string, (string Level, int Index)?> placeOf, IReadOnlyDictionary<string, int> placeCounts, int minPlaces,
-        bool skipCoverageGaps = false)
+        bool skipCoverageGaps = false, bool skipSmallGroups = false)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dataset);
@@ -44,10 +48,9 @@ public static class LatestValues
         ArgumentNullException.ThrowIfNull(placeCounts);
         var bytes = store.Read(dataset.ObservationsPath) ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
         var collected = new Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>>();
-        var gaps = skipCoverageGaps
-            ? (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal)
-            : [];
-        var filter = new RowFilter(indicators, null, gaps.Count > 0 ? gaps : null);
+        var skip = (dataset.Flags ?? []).Where(f => (skipCoverageGaps && f.CoverageGap == true) || (skipSmallGroups && f.SmallGroup == true))
+            .Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
+        var filter = new RowFilter(indicators, null, skip.Count > 0 ? skip : null);
         var root = ReadFile(bytes, dataset.ObservationsPath, filter, placeOf, collected);
         var filesRead = 1;
         long bytesRead = bytes.Length;
@@ -195,7 +198,8 @@ public static class LatestValues
         var filter = new RowFilter(
             wanted.Keys.Select(k => k.Indicator).ToHashSet(StringComparer.Ordinal),
             (indicator, level, period) => wanted.TryGetValue((indicator, level), out var periods) && periods.Contains(period),
-            gaps.Count > 0 ? gaps : null);
+            gaps.Count > 0 ? gaps : null,
+            (dataset.Flags ?? []).Where(f => f.SeriesBreak == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal));
         var bytes = store.Read(dataset.ObservationsPath) ?? throw new FileNotFoundException($"Published observations not found: {dataset.ObservationsPath}");
         var collected = new Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>>();
         var root = ReadFile(bytes, dataset.ObservationsPath, filter, placeOf, collected);
@@ -235,11 +239,18 @@ public static class LatestValues
             }
         }
 
-        return new PeriodRead(values, filesRead, bytesRead);
+        return new PeriodRead(values, filesRead, bytesRead, filter.Breaks);
     }
 
-    /// <summary>Which values a read keeps: the indicators, optionally only some (indicator, level, period), and not the flags listed.</summary>
-    private sealed record RowFilter(IReadOnlySet<string> Indicators, Func<string, string, string, bool>? Keep, IReadOnlySet<string>? SkipFlags);
+    /// <summary>
+    /// Which values a read keeps: the indicators, optionally only some (indicator, level, period), and not the flags listed.
+    /// <see cref="Breaks"/> collects where a value read carries one of <paramref name="BreakFlags"/>.
+    /// </summary>
+    private sealed record RowFilter(
+        IReadOnlySet<string> Indicators, Func<string, string, string, bool>? Keep, IReadOnlySet<string>? SkipFlags, IReadOnlySet<string>? BreakFlags = null)
+    {
+        public HashSet<(string Indicator, string Level, string Period)> Breaks { get; } = [];
+    }
 
     private static bool Resolved(
         Dictionary<(string Indicator, string Level), Dictionary<string, List<(int Index, double Value)>>> collected, (string, string) key, int minPlaces) =>
@@ -258,6 +269,11 @@ public static class LatestValues
                     || (filter.SkipFlags is { } skip && block.Flag(i) is { } flag && skip.Contains(flag)))
                 {
                     continue;
+                }
+
+                if (filter.BreakFlags is { Count: > 0 } breaks && block.Flag(i) is { } code && breaks.Contains(code))
+                {
+                    filter.Breaks.Add((block.Indicator, place.Level, block.Period));
                 }
 
                 if (!collected.TryGetValue((block.Indicator, place.Level), out var periods))

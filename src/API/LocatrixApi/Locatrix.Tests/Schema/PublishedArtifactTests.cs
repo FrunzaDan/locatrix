@@ -57,6 +57,7 @@ public partial class PublishedArtifactTests
         _ when relative.StartsWith("logos/", StringComparison.Ordinal) => null,
         _ when EntitiesPath().IsMatch(relative) => ArtifactSchemas.Entities,
         _ when CodesPath().IsMatch(relative) => ArtifactSchemas.GeoCodesFile,
+        _ when CentresPath().IsMatch(relative) => ArtifactSchemas.Centres,
         _ when BoundsPath().IsMatch(relative) => ArtifactSchemas.Bounds,
         _ when BoundariesPath().IsMatch(relative) => ArtifactSchemas.Boundaries,
         _ when ObservationsPath().IsMatch(relative) =>
@@ -238,6 +239,7 @@ public partial class PublishedArtifactTests
     public void Schema_choice_follows_the_artifact_paths()
     {
         Assert.Equal(ArtifactSchemas.Bounds, SchemaFor("geo/RO/bounds-lau.json"));
+        Assert.Equal(ArtifactSchemas.Centres, SchemaFor("geo/RO/centres.json"));
         Assert.Equal(ArtifactSchemas.Boundaries, SchemaFor("geo/RO/boundaries-nuts3.geojson"));
         Assert.Equal(ArtifactSchemas.ObservationsYear, SchemaFor("datasets/ro-x/years/2024.json"));
         Assert.Null(SchemaFor("overlays/x/tiles.pmtiles"));
@@ -299,6 +301,9 @@ public partial class PublishedArtifactTests
 
     [GeneratedRegex(@"^places/[A-Z]{2}/contents\.json$")]
     private static partial Regex PlaceContentsPath();
+
+    [GeneratedRegex(@"^geo/[A-Z]{2}/centres\.json$")]
+    private static partial Regex CentresPath();
 
     [GeneratedRegex(@"^geo/[A-Z]{2}/bounds-[a-z0-9]+\.json$")]
     private static partial Regex BoundsPath();

@@ -160,7 +160,7 @@ public class KnowledgeStepTests
         var themes = """
             { "themes": [
               { "id": "one", "icon": "school", "title": { "en": "One", "ro": "Unu" }, "question": { "en": "What?", "ro": "Ce?" },
-                "steps": [{ "concept": "teachers", "ask": { "en": "How many?", "ro": "Câți?" } }, { "concept": "gone", "ask": { "en": "What?", "ro": "Ce?" } }] },
+                "steps": [{ "concept": "teachers", "ask": { "en": "How many?", "ro": "Câți?" }, "none": { "en": "Withheld.", "ro": "Nu afișăm." } }, { "concept": "teachers", "ask": { "en": "Again?", "ro": "Iar?" }, "none": { "en": "No Romanian." } }, { "concept": "gone", "ask": { "en": "What?", "ro": "Ce?" } }] },
               { "id": "two", "icon": "school", "title": { "en": "Two", "ro": "Doi" }, "question": { "en": "What?", "ro": "Ce?" }, "steps": [{ "concept": "empty", "ask": { "en": "What?", "ro": "Ce?" } }] }
             ] }
             """;
@@ -173,7 +173,8 @@ public class KnowledgeStepTests
         Assert.Equal(["teachers"], file.Concepts.Select(c => c.Id));
         Assert.Equal(["one"], file.Themes.Select(t => t.Id));
         Assert.Equal(["teachers"], file.Themes[0].Steps.Select(s => s.Concept));
-        string[] expected = ["listed twice", "concept 'untranslated'", "Concept 'never' is left out", "theme 'one', step 2", "'gone' is not a published concept", "theme 'two'"];
+        Assert.Equal("Nu afișăm.", file.Themes[0].Steps[0].None!["ro"]);
+        string[] expected = ["listed twice", "concept 'untranslated'", "Concept 'never' is left out", "theme 'one', step 2", "theme 'one', step 3", "'gone' is not a published concept", "theme 'two'"];
         Assert.All(expected, text => Assert.Contains(result.Issues, i => i.Code == KnowledgeStep.InvalidCode && i.Message.Contains(text, StringComparison.Ordinal)));
         Assert.Contains(result.Issues, i => i.Code == KnowledgeStep.PatternCode && i.Message.Contains("gone/*", StringComparison.Ordinal));
         Assert.Equal(DatasetStatus.Failed, result.Status);

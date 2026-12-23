@@ -31,6 +31,7 @@ import {
   BoundsArtifact,
   GeoLevel,
   GeographyArtifact,
+  PlaceCentresArtifact,
 } from '../../interfaces/geography';
 import {
   ObservationPart,
@@ -273,6 +274,10 @@ export class StaticDataSource extends LocatrixDataSource {
       (c) => c.boundaryTiles?.[level]?.boundsPath,
       `No ${level} bounds published`,
     );
+  }
+
+  override placeCentres(countryCode: string): Observable<PlaceCentresArtifact> {
+    return this.countryFile(countryCode, (c) => c.centres?.path, 'No place centres published');
   }
 
   observations(datasetId: string): Observable<ObservationsArtifact> {

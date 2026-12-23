@@ -74,9 +74,16 @@ describe('find-conditions', () => {
     expect(result.outcomes.get('B')).toBe(false);
     expect(result.outcomes.get('C')).toBe(false);
     expect(result.outcomes.get('D')).toBeNull();
+    expect(result.unknown).toEqual(['D']);
     expect(result.metAlone).toEqual([3, 2]);
     // Without the first, A and C meet the second; without the second, A, B and D meet the first.
     expect(result.withoutIt).toEqual([2, 3]);
+  });
+
+  it('is met by every place without conditions', () => {
+    const result = findPlaces([{ id: 'A' }, { id: 'B' }], [], []);
+    expect(result.matches).toEqual(['A', 'B']);
+    expect(result.unknown).toEqual([]);
   });
 
   it('names the condition that leaves out the most places', () => {
@@ -105,5 +112,8 @@ describe('find-conditions', () => {
     expect(names(sortRows(rows, 'parent', false, cmp))).toEqual(['Beta', 'Gamma', 'Alpha']);
     expect(names(sortRows(rows, 0, true, cmp))).toEqual(['Gamma', 'Beta', 'Alpha']);
     expect(names(sortRows(rows, 0, false, cmp))).toEqual(['Beta', 'Gamma', 'Alpha']);
+    const far = [{ ...rows[0], km: 12 }, rows[1], { ...rows[2], km: 3 }];
+    expect(names(sortRows(far, 'distance', false, cmp))).toEqual(['Gamma', 'Beta', 'Alpha']);
+    expect(names(sortRows(far, 'distance', true, cmp))).toEqual(['Beta', 'Gamma', 'Alpha']);
   });
 });

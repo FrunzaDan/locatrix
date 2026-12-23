@@ -61,6 +61,7 @@ import { ContentStore } from '../../../core/stores/content-store.service';
 import { GeoLevel } from '../../../interfaces/geography';
 import { formatPeriod, formatValue } from '../../../core/i18n/format';
 import { rankSteps } from './compare-motion';
+import { sinceMethodText } from '../../../shared/analytics/series-breaks';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import {
   categoryLabel,
@@ -456,6 +457,7 @@ export class ComparePanelComponent {
     rankChartLabel(this.option()?.indicator.name ?? ''),
   );
 
+  protected readonly sinceMethodText = sinceMethodText;
   protected rankPoint(id: string, period: string): RankPoint | undefined {
     return this.rankLookup().get(id)?.get(period);
   }

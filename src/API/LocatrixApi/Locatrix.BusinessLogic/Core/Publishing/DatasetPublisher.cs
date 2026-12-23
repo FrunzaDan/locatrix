@@ -71,7 +71,7 @@ public sealed class DatasetPublisher(IArtifactStore store, IReadOnlyList<SourceI
             result.Issues.HasErrors || result.Issues.HasWarnings ? DatasetStatus.Partial : DatasetStatus.Published,
             version, relative,
             CatalogProvenance.Of(draft.SourceUrls, draft.RetrievedAt, draft.SourceUpdatedAt, geography.Edition, draft.Notes),
-            ObservationFlags.Describe(observations, draft.FlagLabels, result.Issues, draft.SeriesBreakFlags, draft.CoverageGapFlags),
+            ObservationFlags.Describe(observations, draft.FlagLabels, result.Issues, draft.SeriesBreakFlags, draft.CoverageGapFlags, draft.SmallGroupFlags),
             draft.Licence)
         {
             Items = itemsEntry,

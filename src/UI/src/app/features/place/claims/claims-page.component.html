@@ -1,0 +1,90 @@
+<lx-page-header
+  title="Check a claim"
+  i18n-title="
+    Title of the page that sets what people say about a place beside the
+    figures@@placeClaims.page.title"
+  subtitle="Pick what you heard about a place and see what the published figures show."
+  i18n-subtitle="
+    Subtitle of the page where claims about a place are checked@@placeClaims.page.subtitle"
+  icon="fact_check"
+/>
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="The figures could not be loaded."
+    i18n-message="Error when the data of the page of claims fails to load@@placeClaims.page.failed"
+  />
+} @else if (!ready()) {
+  <lx-view-state skeleton="lines" />
+} @else if (!view()) {
+  <lx-view-state
+    kind="empty"
+    message="There are no claims to check yet."
+    i18n-message="When the country has no list of claims@@placeClaims.page.none"
+  />
+} @else {
+  <section class="lx-card where">
+    @if (unknown()) {
+      <p role="alert" i18n="When a link names a place that is not known@@placeClaims.page.unknown">
+        We do not know the place in this link. Look for it by name.
+      </p>
+    }
+    @if (entity(); as p) {
+      <h2>
+        <a [routerLink]="placeLink(p.id).commands">{{ p.name }}</a>
+      </h2>
+      <p class="meta">
+        {{ level() }}
+        @if (parent(); as up) {
+          · <a [routerLink]="placeLink(up.id).commands">{{ up.name }}</a>
+        }
+      </p>
+    }
+    <lx-place-picker
+      [label]="pickerLabel()"
+      [levels]="levels()"
+      [exclude]="entity() ? [entity()!.id] : []"
+      (picked)="choose($event)"
+    />
+  </section>
+
+  @if (entity(); as p) {
+    @if (data(); as file) {
+      @for (g of groups(); track g.category) {
+        <section class="lx-card" [attr.data-category]="g.category">
+          <h2><lx-icon class="lx-head-icon" [name]="g.icon" />{{ g.name }}</h2>
+          <ul>
+            @for (c of g.claims; track c.id) {
+              <li [attr.data-claim]="c.id">
+                <h3>
+                  <button
+                    type="button"
+                    [id]="anchor(c.id)"
+                    [attr.aria-expanded]="claim() === c.id"
+                    [attr.aria-controls]="claim() === c.id ? 'answer-' + c.id : null"
+                    (click)="toggle(c.id, $event)"
+                  >
+                    <span>{{ c.text }}</span>
+                    <lx-icon name="expand_more" [size]="20" />
+                  </button>
+                </h3>
+                @if (claim() === c.id) {
+                  <lx-claim-answer
+                    [id]="'answer-' + c.id"
+                    [claim]="c"
+                    [view]="view()!"
+                    [place]="p"
+                    [file]="file"
+                  />
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <lx-view-state skeleton="lines" />
+    }
+  }
+}

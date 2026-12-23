@@ -108,6 +108,8 @@ export interface FindResult {
   readonly matches: readonly string[];
   /** Per place: true (meets all), false (fails at least one), null (no failure, but a value missing). */
   readonly outcomes: ReadonlyMap<string, boolean | null>;
+  /** The places that cannot be told (outcome null), in the order given. */
+  readonly unknown: readonly string[];
   /** Per condition, how many places meet it on its own. */
   readonly metAlone: readonly number[];
   /** Per condition, how many places would meet all the other conditions (the search without it). */
@@ -116,7 +118,8 @@ export interface FindResult {
 
 /**
  * Tests every place against every condition (`data[i]` holds condition `i`'s indicator). A place meets the search when
- * it meets each condition; it fails as soon as one condition says false; otherwise a missing value leaves it unknown.
+ * it meets each condition; it fails as soon as one condition says false; otherwise a missing value leaves it unknown. Without conditions every
+ * place meets it (a search by distance alone).
  */
 export function findPlaces(
   places: readonly FindPlace[],
@@ -125,6 +128,7 @@ export function findPlaces(
 ): FindResult {
   const tests = conditions.map((c, i) => conditionTest(c, data[i]));
   const matches: string[] = [];
+  const unknown: string[] = [];
   const outcomes = new Map<string, boolean | null>();
   const metAlone = conditions.map(() => 0);
   const withoutIt = conditions.map(() => 0);
@@ -141,12 +145,14 @@ export function findPlaces(
       }
     });
     const all = each.includes(false) ? false : each.every((o) => o === true) ? true : null;
-    outcomes.set(place.id, conditions.length === 0 ? null : all);
-    if (all === true && conditions.length > 0) {
+    outcomes.set(place.id, all);
+    if (all === true) {
       matches.push(place.id);
+    } else if (all === null) {
+      unknown.push(place.id);
     }
   }
-  return { matches, outcomes, metAlone, withoutIt };
+  return { matches, outcomes, unknown, metAlone, withoutIt };
 }
 
 /**
@@ -172,14 +178,16 @@ export function mostRestrictive(
   };
 }
 
-/** A sort of the results table: by name, by parent, or by a condition's value (its index). */
-export type FindSortKey = 'name' | 'parent' | number;
+/** A sort of the results table: by name, by parent, by distance, or by a condition's value (its index). */
+export type FindSortKey = 'name' | 'parent' | 'distance' | number;
 
 /** A row of the results table, as sorted. */
 export interface SortableRow {
   readonly name: string;
   readonly parentName: string;
   readonly values: readonly (number | undefined)[];
+  /** How far it is from the place searched around, in km; undefined without one. */
+  readonly km?: number;
 }
 
 /**
@@ -201,8 +209,8 @@ export function sortRows<T extends SortableRow>(
     if (key === 'parent') {
       return sign * compare(a.parentName, b.parentName) || byName(a, b);
     }
-    const x = a.values[key];
-    const y = b.values[key];
+    const x = key === 'distance' ? a.km : a.values[key];
+    const y = key === 'distance' ? b.km : b.values[key];
     if (x === undefined || y === undefined) {
       return x === y ? byName(a, b) : x === undefined ? 1 : -1;
     }

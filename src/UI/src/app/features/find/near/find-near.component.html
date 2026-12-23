@@ -1,0 +1,78 @@
+@if (near(); as n) {
+  <div class="set">
+    <mat-form-field class="km" subscriptSizing="dynamic">
+      <mat-label i18n="Label of the kilometres of the distance condition@@findNear.control.km"
+        >At most (km)</mat-label
+      >
+      <input
+        #kmField
+        matInput
+        type="number"
+        inputmode="decimal"
+        step="any"
+        [min]="min"
+        [max]="max"
+        [value]="n.km"
+        (change)="setKm($any($event.target))"
+      />
+      <mat-hint class="hint">{{ range }}</mat-hint>
+    </mat-form-field>
+    <p class="from">
+      <ng-container
+        i18n="
+          Between the kilometres and the name of the place searched around, e.g. from
+          Springfield@@findNear.control.from"
+        >from</ng-container
+      >{{ ' ' }}<strong>{{ place() }}</strong>
+    </p>
+    <button
+      matIconButton
+      type="button"
+      class="remove"
+      aria-label="Remove the distance condition"
+      i18n-aria-label="
+        Label of the button that removes the distance condition@@findNear.control.remove"
+      (click)="removed.emit()"
+    >
+      <lx-icon name="close" />
+    </button>
+  </div>
+  <div class="facts">
+    @if (failed()) {
+      <p class="line problem" aria-live="polite">
+        <lx-icon name="warning" />
+        <ng-container
+          i18n="
+            Under the distance condition when the positions of the places could not be
+            loaded@@findNear.control.failed"
+          >The positions of the places could not be loaded, so no distance can be
+          measured.</ng-container
+        >
+      </p>
+    } @else {
+      <p class="line">
+        {{ how() }}
+        @if (sameLevel()) {
+          {{ ' ' }}
+          <ng-container
+            i18n="
+              After how the distance condition measures; the place is named just
+              above@@findNear.control.itself"
+            >The place itself is not in the results.</ng-container
+          >
+        }
+      </p>
+    }
+    @if (sources().length > 0) {
+      <lx-source-chip [sources]="sources()" [compact]="true" />
+    }
+  </div>
+} @else {
+  <lx-place-picker
+    label="Close to a place, for example where you work"
+    i18n-label="
+      Label of the field that finds the place a search is made around@@findNear.control.picker"
+    [levels]="levels()"
+    (picked)="pick($event)"
+  />
+}

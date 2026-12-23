@@ -1,5 +1,8 @@
-import { IndicatorDirection } from '../../interfaces/catalog';
+import { DatasetInfo, IndicatorDirection } from '../../interfaces/catalog';
 import { percentChanges } from './computed-values';
+import { unrankedCodes } from './coverage-gaps';
+import { ObservationIndex } from './observation-index';
+import { breaksInSpan } from './series-breaks';
 import { KindOf, isModelled } from '../../core/data/indicator-kind';
 import { isRanked, TraitsOf } from '../indicators/indicator-traits';
 
@@ -69,6 +72,31 @@ export function gapPlaces(
     }
   }
   return gaps;
+}
+
+/**
+ * The places a movers card does not compare: a value that is never ranked at either period (a coverage gap, a small
+ * group), or a break in the series between the two (ADR-0106).
+ */
+export function notCompared(
+  index: ObservationIndex,
+  dataset: Pick<DatasetInfo, 'id' | 'flags'>,
+  indicatorId: string,
+  geoIds: ReadonlySet<string>,
+  from: string,
+  to: string,
+): Set<string> {
+  const places = gapPlaces(
+    geoIds,
+    [from, to],
+    (id, period) => index.flag(indicatorId, id, period),
+    unrankedCodes(dataset),
+  );
+  const crossed = breaksInSpan([index], dataset, indicatorId, from, to, geoIds);
+  if (crossed.breaks.length > 0) {
+    [...geoIds].filter((id) => crossed.of(id)).forEach((id) => places.add(id));
+  }
+  return places;
 }
 
 /** The `limit` biggest risers and fallers between two periods' published values, by % change. */

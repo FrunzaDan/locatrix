@@ -134,6 +134,13 @@ internal sealed class PlaceWorld
         Draft("xx-waits", new IndicatorDefinition("days", "Waiting days", "", "days", Aggregation.None, 0, [], Direction: IndicatorDirection.LowerIsBetter)),
         [.. Enumerable.Range(1, 59).Select(i => new Observation("days", $"XX_{i}", "2024", i is 5 or 6 ? 1 : i == 7 ? 10 + i - bump : 10 + i))]);
 
+    /// <summary>A pass rate: UAT i has i %; U58–U60, the highest, are small groups (ADR-0103).</summary>
+    public static DatasetBuildOutput PassRates() => new(
+        Draft("xx-pass", new IndicatorDefinition("pass_rate", "Pass rate", "", "%", Aggregation.None, 1, [], Direction: IndicatorDirection.HigherIsBetter))
+            with
+        { FlagLabels = new Dictionary<string, string> { [SmallGroups.Flag] = SmallGroups.Label }, SmallGroupFlags = [SmallGroups.Flag] },
+        [.. Enumerable.Range(1, 60).Select(i => new Observation("pass_rate", $"XX_{i}", "2024", i, i >= 58 ? SmallGroups.Flag : null))]);
+
     /// <summary>
     /// Modelled (ADR-0041): two scenarios as two indicators over three 30-year periods; UAT i: 30 + i ÷ 100 (RCP4.5)
     /// and 31 + i ÷ 100 (RCP8.5) in 2021-2050, U1 highest in 2071-2100; the country 31 and 32.

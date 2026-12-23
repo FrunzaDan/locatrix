@@ -90,7 +90,7 @@ public static class StepFingerprint
     /// follow. The version follows the credits, the observations and the records only, so without the definitions a
     /// changed direction, sensitivity or kind in a spec (the ranks, colours and stand-outs built from it) would keep the
     /// reading step's old files (2026-12-15: <c>ro-infant-mortality-uat</c> gained lower-is-better, places kept). The
-    /// other fields: what each flag code means (its label, series break, coverage gap: the gaps, places, links and
+    /// other fields: what each flag code means (its label, series break, coverage gap, small group: the gaps, places, links and
     /// ratios), the category (links, relations, places) and the licence with its commercial-use status (inherited by a
     /// ratio). Not the flags' counts, which follow the observations, nor any date: a refresh that brings the same
     /// content keeps the reading steps.
@@ -99,7 +99,7 @@ public static class StepFingerprint
     {
         ArgumentNullException.ThrowIfNull(dataset);
         var definitions = System.Text.Json.JsonSerializer.Serialize(dataset.Indicators, DefinitionJson);
-        var flags = (dataset.Flags ?? []).Select(f => new { f.Code, f.Label, f.SeriesBreak, f.CoverageGap });
+        var flags = (dataset.Flags ?? []).Select(f => new { f.Code, f.Label, f.SeriesBreak, f.CoverageGap, f.SmallGroup });
         var others = System.Text.Json.JsonSerializer.Serialize(new { dataset.Category, dataset.Licence, flags }, DefinitionJson);
         return $"{dataset.Version} {dataset.Status} {Sha256(definitions)[..16]} {Sha256(others)[..16]}";
     }

@@ -188,6 +188,11 @@ public sealed record CategoryInfo(
 /// Path of the country's <c>knowledge/&lt;CC&gt;.json</c> (ADR-0100: its indicators' concepts, how they connect, its themes);
 /// absent when none is published (an additive optional member, ADR-0070).
 /// </param>
+/// <param name="Centres">
+/// The country's <c>geo/&lt;CC&gt;/centres.json</c> (ADR-0105: the point of each lowest-level place that its residents live
+/// closest to, which distances between places are measured from); absent when none is published (an additive optional
+/// member, ADR-0070).
+/// </param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -206,7 +211,14 @@ public sealed record CountryInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SearchIndex = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TimetableStops = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CodesPath = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Knowledge = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Knowledge = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PlaceCentresFile? Centres = null);
+
+/// <summary>The catalog's entry of a country's places' centres (<see cref="Geography.PlaceCentresArtifact"/>, ADR-0105).</summary>
+/// <param name="Path">Path of <c>geo/&lt;CC&gt;/centres.json</c>.</param>
+/// <param name="Level">The level whose places have a centre: the country's lowest boundary level.</param>
+/// <param name="SourceIds">The sources the centres are computed from (in <see cref="PublishedCatalog.Sources"/>), named where a distance is shown.</param>
+public sealed record PlaceCentresFile(string Path, string Level, IReadOnlyList<string> SourceIds);
 
 /// <summary>
 /// A PMTiles archive of one boundary level (ADR-0016, 2026-12-02 amendment), drawn instead of the level's GeoJSON. Its

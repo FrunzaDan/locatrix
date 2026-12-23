@@ -1,3 +1,4 @@
+import { boxCentre, polygonCentroid } from '../../../shared/map/geometry';
 import { OverlayCollection, OverlayFeature, SourceInfo } from '../../../interfaces/catalog';
 import { BoundaryFeature } from '../../../interfaces/geography';
 import {
@@ -13,14 +14,7 @@ import {
   rankAnswer,
   valueAnswer,
 } from './analyst-answer';
-import {
-  boxCentre,
-  countPoints,
-  nearestPoints,
-  pickPeriod,
-  polygonCentroid,
-  rankedPlaces,
-} from './analyst-geometry';
+import { countPoints, nearestPoints, pickPeriod, rankedPlaces } from './analyst-geometry';
 
 // Answers of the command box's analyst questions (wave C, ADR-0075), computed in the browser from loaded files.
 
@@ -286,6 +280,31 @@ describe('analyst answers: words', () => {
     expect(one('bottom')).toBe('The last region by Population, 2024 (rank 1 = highest): North.');
   });
 
+  it('says that every value is of too few people, instead of that there is none (ADR-0103)', () => {
+    const answer = rankAnswer({
+      key: 'xx-deaths/rate',
+      datasetId: 'xx-deaths',
+      indicator: { id: 'rate', name: 'Infant mortality' },
+      period: '2024',
+      format: String,
+      sources: [SOURCE],
+      end: 'top',
+      n: 3,
+      direction: undefined,
+      place: 'region',
+      places: 'regions',
+      values: new Map(),
+      small: 12,
+      gaps: 0,
+      gapLabels: [],
+      name: (id) => id,
+    });
+    expect(answer.answered).toBe(false);
+    expect(answer.sentence).toBe(
+      'The values of Infant mortality for regions in 2024 are each of too few people or firms to be ranked.',
+    );
+  });
+
   it('ranks with its order, the gaps left out and the source', () => {
     const answer = rankAnswer({
       key: 'xx-population/population',
@@ -387,7 +406,7 @@ describe('analyst answers: words', () => {
   it('names the nearest point with a straight-line distance', () => {
     const answer = nearestAnswer({
       layer: { id: 'xx-stations', title: 'Weather stations' },
-      from: { kind: 'place', name: 'North', how: 'centroid' },
+      from: { kind: 'place', name: 'North', how: 'area' },
       points: [
         { id: 's1', name: 'Hilltop', km: 3.21, position: [0.2, 0.8] },
         { id: 's2', name: 'Valley', km: 45.6, position: [0.6, 0.3] },
@@ -411,6 +430,21 @@ describe('analyst answers: words', () => {
       featureId: 's1',
       position: [0.2, 0.8],
     });
+  });
+
+  it('says that a distance starts where the people of a place live', () => {
+    const answer = nearestAnswer({
+      layer: { id: 'xx-stations', title: 'Weather stations' },
+      from: { kind: 'place', name: 'Alpha', how: 'people' },
+      points: [{ id: 's1', name: 'Hilltop', km: 3.21, position: [0.2, 0.8] }],
+      unplaced: 0,
+      year: null,
+      sources: [SOURCE],
+      switchedOn: false,
+    });
+    expect(answer.notes).toEqual([
+      'Straight-line distances from where people live in Alpha: the inhabited square kilometre closest, on average, to all its residents, from the census population grid.',
+    ]);
   });
 
   it('says why a period or a level is missing', () => {

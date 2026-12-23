@@ -34,6 +34,8 @@ export interface FlagSummary {
   readonly seriesBreak: boolean;
   /** True when any dataset's flag marks a coverage gap (ADR-0027). */
   readonly coverageGap: boolean;
+  /** True when any dataset's flag marks a small group (ADR-0103). */
+  readonly smallGroup: boolean;
   readonly datasets: readonly DatasetRef[];
 }
 
@@ -46,6 +48,7 @@ export function collectFlags(datasets: readonly DatasetInfo[]): FlagSummary[] {
       count: number;
       seriesBreak: boolean;
       coverageGap: boolean;
+      smallGroup: boolean;
       datasets: DatasetRef[];
     }
   >();
@@ -56,6 +59,7 @@ export function collectFlags(datasets: readonly DatasetInfo[]): FlagSummary[] {
         count: 0,
         seriesBreak: false,
         coverageGap: false,
+        smallGroup: false,
         datasets: [],
       };
       if (f.label && !entry.labels.includes(f.label)) {
@@ -64,6 +68,7 @@ export function collectFlags(datasets: readonly DatasetInfo[]): FlagSummary[] {
       entry.count += f.count;
       entry.seriesBreak ||= !!f.seriesBreak;
       entry.coverageGap ||= !!f.coverageGap;
+      entry.smallGroup ||= !!f.smallGroup;
       if (!entry.datasets.some((r) => r.id === d.id)) {
         entry.datasets.push({ id: d.id, title: d.title });
       }

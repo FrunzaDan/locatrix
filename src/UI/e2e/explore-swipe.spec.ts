@@ -36,8 +36,8 @@ test('compares the earliest period beside the latest, moves the divider by keybo
   await mapReady(page);
 
   const card = page.locator('.map-card');
-  await card.getByRole('button', { name: 'Compare' }).click();
-  await expect(card.getByRole('button', { name: 'Compare' })).toHaveAttribute(
+  await card.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(card.getByRole('button', { name: 'Compare', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -48,8 +48,14 @@ test('compares the earliest period beside the latest, moves the divider by keybo
   await expect(card.locator('lx-explore-swipe-bar lx-map-legend')).toContainText(
     'one colour scale for both',
   );
-  // Only the years shown are loaded (ADR-0009 amendment).
-  expect([...new Set(years)].sort()).toEqual([earliest.slice(0, 4), latest.slice(0, 4)].sort());
+  // Only the years shown are loaded (ADR-0009 amendment), and of a dataset with breaks in its series the years between
+  // them, where a break may sit (ADR-0106): the bar then says so.
+  const breaks = published.dataset(DATASET).flags?.some((f) => f.seriesBreak) ?? false;
+  const needed = breaks ? all : [earliest, latest];
+  await expect
+    .poll(() => [...new Set(years)].sort())
+    .toEqual([...new Set(needed.map((p) => p.slice(0, 4)))].sort());
+  await expect(card.locator('lx-explore-swipe-bar .broken')).toHaveCount(breaks ? 1 : 0);
 
   const divider = card.getByRole('slider', { name: 'Divider between the two maps' });
   await expect(divider).toHaveAttribute('aria-valuenow', '50');
@@ -89,7 +95,7 @@ test('compares two indicators of the same period, each with its own legend and s
   await page.goto(`explore?dataset=${DATASET}&indicator=${INDICATOR}`);
   await mapReady(page);
   const card = page.locator('.map-card');
-  await card.getByRole('button', { name: 'Compare' }).click();
+  await card.getByRole('button', { name: 'Compare', exact: true }).click();
   await card.getByRole('radio', { name: 'Two indicators' }).click();
   await expect.poll(() => param(page, 'swipe')).toMatch(/^[\w-]+\.\w+$/);
   const legends = card.locator('lx-explore-swipe-bar lx-map-legend');

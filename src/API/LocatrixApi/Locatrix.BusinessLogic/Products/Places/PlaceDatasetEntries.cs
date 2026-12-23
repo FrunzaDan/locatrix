@@ -28,6 +28,9 @@ internal static class PlaceDatasetEntries
         var indicatorCount = dataset.Indicators.Count;
         var gapCodes = (dataset.Flags ?? []).Where(f => f.CoverageGap == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
         var isGap = values.Flags.Select(f => f is not null && gapCodes.Contains(f)).ToArray();
+        // A small group's value (ADR-0103) is a measured one, but no rank counts it.
+        var smallCodes = (dataset.Flags ?? []).Where(f => f.SmallGroup == true).Select(f => f.Code).ToHashSet(StringComparer.Ordinal);
+        var isUnranked = values.Flags.Select((f, i) => isGap[i] || (f is not null && smallCodes.Contains(f))).ToArray();
 
         // The latest period of each place and indicator; for a modelled indicator (ADR-0041) the period of the place's
         // values that contains the build year, else the nearest later one (never simply its last period).
@@ -78,7 +81,7 @@ internal static class PlaceDatasetEntries
             var countryRow = countryAt < 0 ? -1 : rows[countryAt];
             foreach (var atLevel in rows.GroupBy(r => levelOf[values.Place(r)], StringComparer.Ordinal))
             {
-                var measured = atLevel.Where(r => !isGap[values.Flag(r)]).ToList();
+                var measured = atLevel.Where(r => !isUnranked[values.Flag(r)]).ToList();
                 // A total's ranks stay highest first (ADR-0097): the web app's rankDirection.
                 var direction = indicator.Aggregation == Aggregation.Sum ? null : indicator.Direction;
                 var table = new RankTable(measured.Select(values.Value), direction);
@@ -96,14 +99,14 @@ internal static class PlaceDatasetEntries
                 {
                     var place = values.Place(r);
                     var value = values.Value(r);
-                    var gap = isGap[values.Flag(r)];
-                    int? rank = gap || !ranked ? null : table.RankOf(value);
+                    var unranked = isUnranked[values.Flag(r)];
+                    int? rank = unranked || !ranked ? null : table.RankOf(value);
                     int? tied = rank is null ? null : table.TiedWith(value) is > 0 and var t ? t : null;
                     var band = ranked ? bands.IndexOf(place) : 0;
                     var bandTable = band > 0 ? bandTables.GetValueOrDefault(band) : null;
                     latest[(indicatorIndex * placeCount) + place] = new PlaceLatest(
                         values.Periods[period], value, values.Flags[values.Flag(r)], rank, table.Count, RankTable.Percentile(rank, table.Count, tied ?? 0), tied,
-                        band > 0 && !gap ? bandTable?.RankOf(value) : null,
+                        band > 0 && !unranked ? bandTable?.RankOf(value) : null,
                         band > 0 ? bandTable?.Count ?? 0 : null,
                         countryRow >= 0 ? values.Value(countryRow) : null,
                         countryRow >= 0 ? values.Flags[values.Flag(countryRow)] : null,

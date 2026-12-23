@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { GeoValueRow } from '../../../shared/ui/geo-value-table/geo-value-table.component';
 import { ExploreTopBottomComponent } from './explore-top-bottom.component';
+import { ranksOf } from './top-bottom';
 
 function rows(values: readonly number[]): GeoValueRow[] {
   const order = [...values.keys()].sort((a, b) => values[b] - values[a]);
@@ -19,7 +20,6 @@ async function render(values: readonly number[]) {
   const fixture = TestBed.createComponent(ExploreTopBottomComponent);
   fixture.componentRef.setInput('rows', rows(values));
   fixture.componentRef.setInput('period', '2020');
-  fixture.componentRef.setInput('rankingKey', 'pop|nuts3|');
   fixture.componentRef.setInput('format', (v: number) => `${v} people`);
   fixture.componentRef.setInput('color', (v: number) => (v > 1 ? 'rgb(1, 2, 3)' : 'rgb(4, 5, 6)'));
   fixture.componentRef.setInput('placesNoun', 'counties');
@@ -49,8 +49,10 @@ describe('ExploreTopBottomComponent', () => {
   it('says how many ranks each place moved once another period is shown', async () => {
     const { fixture, el, text } = await render([1, 2, 3]);
     expect(el.querySelector('.move')).toBeNull();
+    const ranks = ranksOf(rows([1, 2, 3]));
     fixture.componentRef.setInput('rows', rows([3, 2, 1]));
     fixture.componentRef.setInput('period', '2021');
+    fixture.componentRef.setInput('moves', { period: '2020', ranks, breaks: [] });
     await fixture.whenStable();
     expect(text()).toContain('Up 2 since 2020');
     expect(text()).toContain('Down 2 since 2020');
@@ -58,14 +60,19 @@ describe('ExploreTopBottomComponent', () => {
     expect(text()).toContain('arrows show ranks moved since 2020');
   });
 
-  it('forgets the moves when another indicator is ranked', async () => {
-    const { fixture, el } = await render([1, 2, 3]);
+  it('shows no moves across a change of method, and says why', async () => {
+    const { fixture, el, text } = await render([3, 2, 1]);
+    const flag = { code: 'b', label: 'break in time series', seriesBreak: true };
     fixture.componentRef.setInput('period', '2021');
-    await fixture.whenStable();
-    expect(el.querySelector('.move')).not.toBeNull();
-    fixture.componentRef.setInput('rankingKey', 'gdp|nuts3|');
+    fixture.componentRef.setInput('moves', {
+      period: '2020',
+      ranks: ranksOf(rows([1, 2, 3])),
+      breaks: [{ period: '2021', flag }],
+    });
     await fixture.whenStable();
     expect(el.querySelector('.move')).toBeNull();
+    expect(text()).toContain('ranks moved since 2020 are not shown: the method changed in 2021');
+    expect(text()).not.toContain('arrows');
   });
 
   it('shows nothing when fewer than two places are ranked', async () => {

@@ -37,6 +37,10 @@ namespace Locatrix.Domain.Content;
 /// The country's key events, oldest first (ADR-0093): every time chart marks the period that holds one. An additive
 /// optional member of contract v4 (ADR-0070): null (left out) when the country has no events file.
 /// </param>
+/// <param name="Views">
+/// Which published figures the app's written views use in this country, and their words (ADR-0104), by id. An additive
+/// optional member (ADR-0070): null when the country has no view files; a view that is absent is not shown.
+/// </param>
 public sealed record CountryContentArtifact(
     int SchemaVersion,
     string Version,
@@ -47,10 +51,52 @@ public sealed record CountryContentArtifact(
     IReadOnlyList<ContentKpi> Kpis,
     IReadOnlyList<ContentRanking> Rankings,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Examples = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentEvent>? Events = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentEvent>? Events = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ContentView>? Views = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
 }
+
+/// <summary>
+/// What a written view of the app is filled with in one country (ADR-0104): "What is here", the local budget's hundred
+/// lei. The app knows the view by its id and knows how it reads its figures; the country says which published indicators
+/// they are and how its sources are named. Never a value: every number comes from the datasets.
+/// </summary>
+/// <param name="Id">Kebab-case id the app knows the view by ("what-is-here").</param>
+/// <param name="Figures">Its figures, in order.</param>
+/// <param name="Texts">Words only this country can give (who counts what), by key, in every catalog language; null: none.</param>
+public sealed record ContentView(
+    string Id,
+    IReadOnlyList<ContentFigure> Figures,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null);
+
+/// <summary>One figure of a <see cref="ContentView"/>.</summary>
+/// <param name="Id">Kebab-case id, once per view.</param>
+/// <param name="Refs">
+/// The published indicators it is made of, in order (the view says how it uses more than one); empty for a figure made of
+/// the points of its <paramref name="Layers"/>.
+/// </param>
+/// <param name="Label">What it is called here, when the indicator's own name does not do; null: that name.</param>
+/// <param name="Icon">A Material Symbols name the app knows.</param>
+/// <param name="Group">The question or part of the view it belongs to.</param>
+/// <param name="Op">How it is compared (a condition of Find: <c>gt</c>, <c>lt</c>).</param>
+/// <param name="Number">The number it is compared with, or another setting the view names.</param>
+/// <param name="From">The start of what it covers (an age, a year).</param>
+/// <param name="To">The end of what it covers; null with <paramref name="From"/>: and over.</param>
+/// <param name="Texts">Its other words, by key (<c>zero</c>, <c>none</c>, <c>note</c>), in every catalog language.</param>
+/// <param name="Layers">The map layers (overlay ids) that show where the things it counts are.</param>
+public sealed record ContentFigure(
+    string Id,
+    IReadOnlyList<ContentIndicator> Refs,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Label = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Group = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Op = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Number = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? From = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? To = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Layers = null);
 
 /// <summary>
 /// A key event of the country's history that a time chart marks (ADR-0093): joining an alliance, a union, a border-free

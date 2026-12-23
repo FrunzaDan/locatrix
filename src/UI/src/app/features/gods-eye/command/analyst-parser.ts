@@ -1,5 +1,15 @@
 import { fold } from '../../../core/i18n/text';
-import { closestNames, CommandPlace, matchRank, ranked, WordList, wordList } from './command-match';
+import {
+  AnalystLevel,
+  AnalystOverlay,
+  closestNames,
+  CommandPlace,
+  matchRank,
+  overlayWords,
+  ranked,
+  wordList,
+  WordList,
+} from './command-match';
 
 /**
  * Analyst questions of the command box (wave C, ADR-0075): what a question typed after its first word asks, by a fixed
@@ -71,10 +81,6 @@ export const ANALYST_WORDS: AnalystWords = {
   ),
 };
 
-export interface AnalystOverlay {
-  readonly id: string;
-  readonly title: string;
-}
 export interface AnalystIndicator {
   readonly key: string;
   readonly label: string;
@@ -83,11 +89,6 @@ export interface AnalystIndicator {
   readonly levels?: readonly string[];
   /** What it measures, when the catalog says so ("population.resident", ADR-0057). */
   readonly concept?: string;
-}
-export interface AnalystLevel {
-  readonly id: string;
-  readonly name: string;
-  readonly plural: string;
 }
 
 /** The names a question may use: the page's place search, the overlays, the indicators, the levels with boundaries. */
@@ -158,8 +159,7 @@ export interface QuestionResult {
 export const MAX_RANKED = 25;
 /** Places listed when the question names no number. */
 export const DEFAULT_RANKED = 5;
-/** Candidates offered for one name (the best is first). */
-const OPTIONS = 4;
+const OPTIONS = 4; // candidates offered for one name, the best first
 
 /** Typed words, folded and as typed (the same split, so a part can be shown as typed). */
 interface Tokens {
@@ -246,7 +246,7 @@ function withoutArticle(t: Tokens, words: AnalystWords): Tokens {
 
 function layers(text: Tokens, context: AnalystContext, words: AnalystWords): AnalystOverlay[] {
   const query = folded(withoutArticle(text, words));
-  return ranked(context.overlays, query, (o) => o.title, undefined, OPTIONS);
+  return ranked(context.overlays, query, (o) => o.title, overlayWords, OPTIONS);
 }
 
 /** Whether the words are inside a layer's title (not only near it): "in" is then part of the title. */

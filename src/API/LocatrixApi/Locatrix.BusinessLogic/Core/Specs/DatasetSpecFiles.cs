@@ -28,7 +28,8 @@ public sealed record TempoIndicatorSpecFile(
     string? Concept = null,
     CitedReferenceSpecFile? Reference = null,
     IndicatorListingSpecFile? Listing = null,
-    IReadOnlyDictionary<string, string>? Fixed = null);
+    IReadOnlyDictionary<string, string>? Fixed = null,
+    IReadOnlyList<SeriesBreakSpecFile>? SeriesBreaks = null);
 
 /// <summary>
 /// <see cref="IndicatorListing"/> (ADR-0084): the indicator counts things (units, institutions, enterprises) that its

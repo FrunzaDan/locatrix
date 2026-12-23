@@ -48,6 +48,7 @@ import {
   whichOnes,
 } from './value-details';
 import { PlaceNames } from '../geography/place-names';
+import { countOfText, countsBehind, countUnit } from '../analytics/small-groups';
 
 /** At most this many of a dataset's source pages are listed; the dataset page lists them all. */
 const URLS = 5;
@@ -163,6 +164,13 @@ export class ValueDetailsDialogComponent {
         lowerFirst(this.catalog.levelPlural(p.level)),
       ),
     };
+  });
+
+  /** "3 of 11 candidates": the counts behind a share or rate (ADR-0103); null when the catalog names none. */
+  protected readonly madeOf = computed(() => {
+    const indicator = this.option()?.indicator;
+    const counts = indicator && countsBehind(valueOf(this.placeFile), indicator, this.data.period);
+    return counts ? countOfText(counts, countUnit(this.catalog, indicator)) : null;
   });
 
   // 2. What it measures.

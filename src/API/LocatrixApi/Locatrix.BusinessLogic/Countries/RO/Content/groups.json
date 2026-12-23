@@ -40,44 +40,6 @@
       ]
     },
     {
-      "id": "saligny-paid-share-by-mayor-party",
-      "title": {
-        "en": "Does the share of Saligny money paid differ by the mayor's party?",
-        "ro": "Diferă partea plătită din banii Saligny după partidul primarului?"
-      },
-      "question": {
-        "en": "Did municipalities whose mayor was elected in 2020 for one party see a larger share of their Anghel Saligny allocation paid in 2024 than those of another party?",
-        "ro": "Diferă partea plătită în 2024 din alocarea Anghel Saligny între localități, după partidul din partea căruia a fost ales primarul în 2020?"
-      },
-      "indicator": {
-        "ref": {
-          "datasetId": "ro-programme-paid-share",
-          "indicatorId": "saligny_paid_share_of_allocation"
-        },
-        "period": "2024"
-      },
-      "level": "lau",
-      "by": "indicator",
-      "byIndicator": {
-        "ref": {
-          "datasetId": "ro-mayor-party",
-          "indicatorId": "mayor_party"
-        },
-        "period": "2020"
-      },
-      "within": true,
-      "lookFor": {
-        "en": "How much each group's box overlaps the largest group's; then, in the size bands, whether the medians still differ among municipalities of similar population.",
-        "ro": "Cât se suprapune caseta fiecărui grup cu cea a grupului cel mai mare; apoi, în clasele de mărime, dacă valorile de mijloc (medianele) diferă și între localități cu populație asemănătoare."
-      },
-      "caveats": [
-        {
-          "en": "Parties are those of the mayor elected in 2020; a mayor who changed party since is not followed, and small groups have few municipalities.",
-          "ro": "Partidul este cel al primarului ales în 2020. Dacă primarul l-a schimbat între timp, nu se vede aici; grupurile mici au puține localități."
-        }
-      ]
-    },
-    {
       "id": "saligny-paid-by-mayor-continuity",
       "title": {
         "en": "Does more Saligny money go where the town hall stayed with the same party?",
@@ -256,36 +218,6 @@
         {
           "en": "Per inhabitant removes the size of the place but not the very small places, where one project moves the ratio a lot.",
           "ro": "Împărțirea la numărul de locuitori face comparabile localitățile mari și cele mici. În cele foarte mici, însă, un singur proiect schimbă mult valoarea pe locuitor."
-        }
-      ]
-    },
-    {
-      "id": "saligny-paid-share-by-region",
-      "title": {
-        "en": "Is the Saligny allocation paid evenly across the counties?",
-        "ro": "Se plătesc banii Saligny la fel în toate județele?"
-      },
-      "question": {
-        "en": "How does the share of the Anghel Saligny allocation paid in 2024 compare between counties?",
-        "ro": "Ce parte din alocarea Anghel Saligny a localităților s-a plătit în 2024, de la un județ la altul?"
-      },
-      "indicator": {
-        "ref": {
-          "datasetId": "ro-programme-paid-share",
-          "indicatorId": "saligny_paid_share_of_allocation"
-        },
-        "period": "2024"
-      },
-      "level": "lau",
-      "by": "region",
-      "lookFor": {
-        "en": "Counties whose box sits apart from the largest county's, and counties with a long tail of municipalities far above the rest.",
-        "ro": "Județele a căror casetă este separată de cea a județului cu cele mai multe localități și județele cu multe localități mult peste celelalte."
-      },
-      "caveats": [
-        {
-          "en": "An allocation is a list at one date and a payment is made later; the two are never the same lei, and a place missing from the source has no value, not zero.",
-          "ro": "Alocarea este o listă de la o anumită dată, iar plata vine mai târziu, deci nu sunt aceiași bani. O localitate care lipsește din sursă nu are valoare, ceea ce nu înseamnă zero."
         }
       ]
     },

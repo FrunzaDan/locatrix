@@ -53,6 +53,7 @@
         "indicator": "mf_employees"
       },
       "scale": 1,
+      "smallGroup": {},
       "period": "same-year",
       "periodRule": {
         "en": "Both from the statements of the same year.",
@@ -123,6 +124,7 @@
         "indicator": "mf_filers"
       },
       "scale": 100,
+      "smallGroup": { "counts": true },
       "period": "same-year",
       "periodRule": {
         "en": "Both from the statements of the same year.",

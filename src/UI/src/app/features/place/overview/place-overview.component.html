@@ -1,4 +1,9 @@
 <div class="overview" data-testid="place-overview">
+  <!-- What there is in the place, counted (ADR-0104): on a phone before the map, which with its facts fills two screens. -->
+  @if (narrow) {
+    <lx-place-here [place]="place()" [file]="file()" />
+  }
+
   <!-- The place on the map, and the facts beside it. -->
   <section class="hero lx-card" aria-labelledby="place-overview-glance">
     @if (hasMap()) {
@@ -162,6 +167,16 @@
     </div>
   </section>
 
+  @if (!narrow) {
+    <lx-place-here [place]="place()" [file]="file()" />
+  }
+
+  @if (inShort(); as s) {
+    <lx-place-in-short [place]="place()" [file]="s.file" [view]="s.view" />
+  }
+
+  <lx-place-view-links [file]="file()" />
+
   @if (themesPublished()) {
     @defer (when active()) {
       <lx-place-themes [place]="place()" [sections]="sections()" />
@@ -324,6 +339,7 @@
     <lx-place-distribution
       [place]="place()"
       [values]="mapValues().values"
+      [unranked]="mapValues().unranked"
       [view]="m"
       [period]="mapValues().period ?? ''"
       [parent]="parent()"

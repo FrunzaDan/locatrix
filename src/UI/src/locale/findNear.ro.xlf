@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "findNear" area (ADR-0026, ai_docs/i18n.md): ids start with "findNear.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="findNear.unknownWhy">
+      <notes>
+        <note category="description">Under the heading of the places a missing value leaves open</note>
+      </notes>
+      <segment>
+        <source> The source gives no figure. That is not a 0, so it cannot be told whether every condition is met. </source>
+        <target>Sursa nu dă nicio cifră. Nu înseamnă 0, așa că nu se poate ști dacă sunt îndeplinite toate condițiile.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.map.keyCircle">
+      <notes>
+        <note category="description">Map key, the circle of a search around a place</note>
+      </notes>
+      <segment>
+        <source>The distance searched</source>
+        <target>Distanța căutată</target>
+      </segment>
+    </unit>
+    <unit id="findNear.map.centre">
+      <notes>
+        <note category="description">Tooltip of the place a search is made around, on the results map</note>
+      </notes>
+      <segment>
+        <source>The search is made around it</source>
+        <target>De aici se măsoară distanța</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.km">
+      <notes>
+        <note category="description">Label of the kilometres of the distance condition</note>
+      </notes>
+      <segment>
+        <source>At most (km)</source>
+        <target>Cel mult (km)</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.from">
+      <notes>
+        <note category="description">Between the kilometres and the name of the place searched around, e.g. from
+          Springfield</note>
+      </notes>
+      <segment>
+        <source>from</source>
+        <target>de</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.remove">
+      <notes>
+        <note category="description">Label of the button that removes the distance condition</note>
+      </notes>
+      <segment>
+        <source>Remove the distance condition</source>
+        <target>Eliminați condiția de distanță</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.failed">
+      <notes>
+        <note category="description">Under the distance condition when the positions of the places could not be
+            loaded</note>
+      </notes>
+      <segment>
+        <source>The positions of the places could not be loaded, so no distance can be measured.</source>
+        <target>Pozițiile locurilor nu au putut fi încărcate, așa că distanțele nu pot fi măsurate.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.itself">
+      <notes>
+        <note category="description">After how the distance condition measures; the place is named just
+              above</note>
+      </notes>
+      <segment>
+        <source>The place itself is not in the results.</source>
+        <target>Localitatea de la care se măsoară nu apare în rezultate.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.control.picker">
+      <notes>
+        <note category="description">Label of the field that finds the place a search is made around</note>
+      </notes>
+      <segment>
+        <source>Close to a place, for example where you work</source>
+        <target>Aproape de o localitate, de exemplu cea în care lucrați</target>
+      </segment>
+    </unit>
+    <unit id="findNear.line">
+      <notes>
+        <note category="description">The distance condition of a search in one line, joined to the others with &quot;and&quot;; km the kilometres, place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source>within <ph id="0" equiv="km" disp="km"/> km of <ph id="1" equiv="place" disp="place"/> in a straight line</source>
+        <target>la cel mult <ph id="0" equiv="km"/> km de <ph id="1" equiv="place"/>, în linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="findNear.countAll">
+      <notes>
+        <note category="description">Count of the places of a search by distance alone; total e.g. 23 municipalities, km the kilometres, place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="total" disp="total"/> within <ph id="1" equiv="km" disp="km"/> km of <ph id="2" equiv="place" disp="place"/></source>
+        <target><ph id="0" equiv="total"/> la cel mult <ph id="1" equiv="km"/> km de <ph id="2" equiv="place"/></target>
+      </segment>
+    </unit>
+    <unit id="findNear.countOne">
+      <notes>
+        <note category="description">Count of the places near another that meet a search when one does; n is 1, total e.g. 23 municipalities, km the kilometres, place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> of <ph id="1" equiv="total" disp="total"/> within <ph id="2" equiv="km" disp="km"/> km of <ph id="3" equiv="place" disp="place"/> meets every condition</source>
+        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="total"/> la cel mult <ph id="2" equiv="km"/> km de <ph id="3" equiv="place"/> îndeplinește toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="findNear.count">
+      <notes>
+        <note category="description">Count of the places near another that meet a search; n how many, total e.g. 23 municipalities, km the kilometres, place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> of <ph id="1" equiv="total" disp="total"/> within <ph id="2" equiv="km" disp="km"/> km of <ph id="3" equiv="place" disp="place"/> meet every condition</source>
+        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="total"/> la cel mult <ph id="2" equiv="km"/> km de <ph id="3" equiv="place"/> îndeplinesc toate condițiile</target>
+      </segment>
+    </unit>
+    <unit id="findNear.nothing">
+      <notes>
+        <note category="description">Said when no place has its centre within the distance searched; km the kilometres, place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source>Nothing has its centre within <ph id="0" equiv="km" disp="km"/> km of <ph id="1" equiv="place" disp="place"/>. Try a larger distance.</source>
+        <target>Niciun centru nu este la cel mult <ph id="0" equiv="km"/> km de <ph id="1" equiv="place"/>. Încercați o distanță mai mare.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.unknown">
+      <notes>
+        <note category="description">Heading of the list of places that a search cannot test because a value is missing; count e.g. 8 municipalities</note>
+      </notes>
+      <segment>
+        <source>Not known for <ph id="0" equiv="count" disp="count"/>: at least one value is missing</source>
+        <target>Nu se știe pentru <ph id="0" equiv="count"/>: lipsește cel puțin o valoare</target>
+      </segment>
+    </unit>
+    <unit id="findNear.notice.near">
+      <notes>
+        <note category="description">Notice of a Find places link whose distance condition is not written correctly; least and most the kilometres it takes</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>” is not a place and a distance of <ph id="1" equiv="least" disp="least"/> to <ph id="2" equiv="most" disp="most"/> km; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>” nu arată o localitate și o distanță între <ph id="1" equiv="least"/> și <ph id="2" equiv="most"/> km; condiția a fost lăsată deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.notice.place">
+      <notes>
+        <note category="description">Notice of a Find places link whose distance condition names an unknown place or one that is too large to measure from</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>”: distances cannot be measured from this place; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>”: de la acest loc nu se pot măsura distanțe; condiția a fost lăsată deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.notice.level">
+      <notes>
+        <note category="description">Notice of a Find places link with a distance condition at a level that has none (regions); level is the level&apos;s plural in lower case</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="text" disp="text"/>”: a distance cannot be searched for <ph id="1" equiv="level" disp="level"/>; it was left out.</source>
+        <target>„<ph id="0" equiv="text"/>”: nu se poate căuta după distanță pentru <ph id="1" equiv="level"/>; condiția a fost lăsată deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.column">
+      <notes>
+        <note category="description">Heading of the distance column of the results table</note>
+      </notes>
+      <segment>
+        <source>Distance</source>
+        <target>Distanță</target>
+      </segment>
+    </unit>
+    <unit id="findNear.columnHow">
+      <notes>
+        <note category="description">Under the heading of the distance column</note>
+      </notes>
+      <segment>
+        <source>straight line</source>
+        <target>linie dreaptă</target>
+      </segment>
+    </unit>
+    <unit id="findNear.noValue">
+      <notes>
+        <note category="description">In a table cell, where the source gives no value (not a 0)</note>
+      </notes>
+      <segment>
+        <source>no figure</source>
+        <target>fără cifră</target>
+      </segment>
+    </unit>
+    <unit id="findNear.unknownTable">
+      <notes>
+        <note category="description">Accessible name of the scrolling table of the places a missing value leaves open</note>
+      </notes>
+      <segment>
+        <source>Places with a value missing</source>
+        <target>Locuri la care lipsește o valoare</target>
+      </segment>
+    </unit>
+    <unit id="findNear.how.people">
+      <notes>
+        <note category="description">How the distances of a search around a place are measured, between places</note>
+      </notes>
+      <segment>
+        <source>Distances are in a straight line, not by road, between the areas where people live. In each place, that is the inhabited square kilometre closest, on average, to all its residents, from the census population grid.</source>
+        <target>Distanțele sunt în linie dreaptă, nu pe drum, între zonele în care locuiesc oamenii. Pentru fiecare localitate se ia kilometrul pătrat locuit cel mai apropiat, în medie, de toți locuitorii ei, din grila populației de la recensământ.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.how.area">
+      <notes>
+        <note category="description">How the distances of a search around a place are measured when the results are large areas such as counties; place the name of the place searched around</note>
+      </notes>
+      <segment>
+        <source>Distances are in a straight line, not by road, from where people live in <ph id="0" equiv="place" disp="place"/> to the middle of each result’s area. The starting point is the inhabited square kilometre closest, on average, to all its residents, from the census population grid.</source>
+        <target>Distanțele sunt în linie dreaptă, nu pe drum, din zona în care locuiesc oamenii din <ph id="0" equiv="place"/> până la mijlocul teritoriului fiecărui rezultat. Punctul de plecare este kilometrul pătrat locuit cel mai apropiat, în medie, de toți locuitorii, din grila populației de la recensământ.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.how.middle">
+      <notes>
+        <note category="description">How the distances of a search around a place are measured when the data does not say where people live</note>
+      </notes>
+      <segment>
+        <source>Distances are in a straight line, not by road, between the middles of the two places. The middle can be several kilometres from where most people live.</source>
+        <target>Distanțele sunt în linie dreaptă, nu pe drum, de la mijlocul unui loc la mijlocul celuilalt. Mijlocul poate fi la câțiva kilometri de zona în care locuiesc cei mai mulți oameni.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.analyst.straightPeople">
+      <notes>
+        <note category="description">Note of a nearest answer measured from where the people of a place live; place is its name</note>
+      </notes>
+      <segment>
+        <source>Straight-line distances from where people live in <ph id="0" equiv="place" disp="place"/>: the inhabited square kilometre closest, on average, to all its residents, from the census population grid.</source>
+        <target>Distanțe în linie dreaptă din zona în care locuiesc oamenii din <ph id="0" equiv="place"/>: kilometrul pătrat locuit cel mai apropiat, în medie, de toți locuitorii, din grila populației de la recensământ.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.credit.title">
+      <notes>
+        <note category="description">Title of the points distances are measured from, in a download; level is the level&apos;s name, e.g. Municipality</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="level" disp="level"/>: where people live</source>
+        <target><ph id="0" equiv="level"/>: unde locuiesc oamenii</target>
+      </segment>
+    </unit>
+    <unit id="findNear.credit.line">
+      <notes>
+        <note category="description">CSV note on the points distances between places are measured from</note>
+      </notes>
+      <segment>
+        <source>Points distances are measured from: “<ph id="0" equiv="title" disp="title"/>” (<ph id="1" equiv="id" disp="id"/>); <ph id="2" equiv="licence" disp="licence"/>; sources: <ph id="3" equiv="sources" disp="sources"/>.</source>
+        <target>Punctele de la care se măsoară distanțele: „<ph id="0" equiv="title"/>” (<ph id="1" equiv="id"/>); <ph id="2" equiv="licence"/>; surse: <ph id="3" equiv="sources"/>.</target>
+      </segment>
+    </unit>
+    <unit id="findNear.toResults">
+      <notes>
+        <note category="description">After the count of the results at the top of a search on a narrow screen; the link goes down to them</note>
+      </notes>
+      <segment>
+        <source>See the results</source>
+        <target>Vedeți rezultatele</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

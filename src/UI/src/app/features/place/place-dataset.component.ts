@@ -42,6 +42,10 @@ export interface RowView {
   readonly value: string;
   readonly flag: ValueFlag | null;
   readonly period: string;
+  /** The counts behind a share or rate, "3 of 11 candidates" (ADR-0103); null when the catalog names none. */
+  readonly counts: string | null;
+  /** A small group's counts of the last three years together, with their share; null otherwise. */
+  readonly pooled: string | null;
   readonly comparison: Comparison | null;
   readonly rank: string | null;
   readonly percentile: string | null;

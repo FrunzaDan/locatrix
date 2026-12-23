@@ -70,6 +70,7 @@
         ]
       },
       "scale": 1,
+      "smallGroup": {},
       "period": "next-year",
       "periodRule": {
         "en": "Pupils of school year Y/Y+1 (INS's label Y) are divided by the children aged 5–19 on 1 January of Y+1, the date that falls inside the school year.",

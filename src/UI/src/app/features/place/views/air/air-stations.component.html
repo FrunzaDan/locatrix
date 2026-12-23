@@ -1,0 +1,295 @@
+@if (pollutants(); as list) {
+  @if (list.length > 0) {
+    @if (noneNear()) {
+      <p
+        class="lead"
+        data-testid="air-none-near"
+        i18n="
+          When no station near the place has a yearly mean of any of the pollutants; the distance
+          e.g. 10 km@@placeAir.none.lead"
+      >
+        No official station still in use within {{ maxKm() }} has a yearly mean for any of these. We
+        do not know how clean or polluted the air is here.
+      </p>
+    }
+    @if (noneNear()) {
+      <p i18n="Before a list of the nearest station for each pollutant@@placeAir.none.list">
+        The nearest stations with a yearly mean from {{ span() }}:
+      </p>
+      <ul class="farthest">
+        @for (p of list; track p.id) {
+          <li [attr.data-testid]="'air-' + p.id">
+            {{ p.label }}:
+            @if (p.nearest; as s) {
+              {{ s.name }} ({{ s.place?.name }}), {{ s.km }}
+            } @else {
+              –
+            }
+            @if (p.withoutMean) {
+              <ng-container
+                [ngTemplateOutlet]="silent"
+                [ngTemplateOutletContext]="{ $implicit: p }"
+              />
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      @for (p of list; track p.id) {
+        <section class="pollutant" [attr.data-testid]="'air-' + p.id">
+          <h3>{{ p.label }}</h3>
+          <p class="note">{{ p.what }}</p>
+          @if (p.near && p.nearest; as s) {
+            <p class="station">
+              <ng-container
+                i18n="
+                  Before the short name of an air measuring station, e.g. Station
+                  SB-1@@placeAir.station.name"
+                >Station {{ s.name }}</ng-container
+              >
+              @if (s.place; as at) {
+                @if (at.here) {
+                  ·
+                  <ng-container i18n="The station is in the page's locality@@placeAir.station.here"
+                    >in this locality</ng-container
+                  >
+                } @else {
+                  · <a [routerLink]="at.link">{{ at.name }}</a>
+                }
+              }
+              ·
+              <ng-container
+                i18n="
+                  How far a station is from where people live in the locality, e.g. 2.3 km
+                  away@@placeAir.station.away"
+                >{{ s.km }} away</ng-container
+              >
+              @if (s.type) {
+                ·
+                <ng-container
+                  i18n="
+                    What is near an air station (traffic, industry), as the source classifies
+                    it@@placeAir.station.type"
+                  >type: {{ s.type }}</ng-container
+                >
+              }
+            </p>
+            @if (p.latest; as l) {
+              <p class="latest">
+                <strong class="lx-num">{{ l.value }}</strong>
+                <span
+                  i18n="After a yearly mean, the year it is of, e.g. in 2024@@placeAir.latest.year"
+                  >yearly mean in {{ l.year }}</span
+                >
+                @if (l.band; as band) {
+                  <span class="band"
+                    ><lx-icon [name]="band.icon" [size]="16" [style.color]="band.color" />{{
+                      band.label
+                    }}</span
+                  >
+                }
+              </p>
+            }
+            <table>
+              <caption
+                i18n="
+                  Caption of a table of yearly means; the unit e.g. µg/m³@@placeAir.years.caption"
+              >
+                Yearly mean,
+                {{
+                  p.unit
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  @for (c of s.cells; track c.year) {
+                    <th scope="col">{{ c.year }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  @for (c of s.cells; track c.year) {
+                    <td class="lx-num">
+                      {{ c.text }}
+                      @if (c.band; as band) {
+                        <lx-icon
+                          [name]="band.icon"
+                          [size]="14"
+                          [style.color]="band.color"
+                          [label]="band.label"
+                        />
+                      }
+                    </td>
+                  }
+                </tr>
+              </tbody>
+            </table>
+          } @else {
+            <p class="far">
+              <ng-container
+                i18n="
+                  No station near the place has a yearly mean of the pollutant; the distance e.g. 10
+                  km, the years e.g. 2021–2024@@placeAir.far.none"
+                >No official station still in use within {{ maxKm() }} has a yearly mean for
+                {{ p.span }}.</ng-container
+              >&ngsp;
+              @if (p.nearest; as s) {
+                <ng-container
+                  i18n="
+                    The nearest station with a yearly mean when it is far: its short name, the
+                    locality it is in and the distance@@placeAir.far.nearest"
+                  >The nearest one that has is {{ s.name }}, in {{ s.place?.name }},
+                  {{ s.km }} away.</ng-container
+                >
+              }
+            </p>
+          }
+          @if (p.withoutMean) {
+            <ng-container
+              [ngTemplateOutlet]="silent"
+              [ngTemplateOutletContext]="{ $implicit: p }"
+            />
+          }
+          <details class="lx-details">
+            <summary>
+              @if (p.others.length > 0) {
+                <ng-container
+                  i18n="
+                    Opens the limits a pollutant is compared with and the other stations near; the
+                    number of stations@@placeAir.more.stations"
+                  >The limits and the other stations nearby ({{ p.others.length }})</ng-container
+                >
+              } @else {
+                <ng-container
+                  i18n="Opens the limits a pollutant is compared with@@placeAir.more.limits"
+                  >The limits</ng-container
+                >
+              }
+              <lx-icon class="lx-chevron" name="expand_more" [size]="18" />
+            </summary>
+            <ul class="limits">
+              @for (l of p.limits; track l.label) {
+                <li>
+                  <lx-icon [name]="l.icon" [size]="16" [style.color]="l.color" />{{ l.range }}:
+                  {{ l.label }}
+                </li>
+              }
+            </ul>
+            @if (p.others.length > 0) {
+              <div class="scroll">
+                <table class="others">
+                  <thead>
+                    <tr>
+                      <th scope="col" i18n="Head of a column of stations@@placeAir.others.station">
+                        Station
+                      </th>
+                      @for (year of p.years; track year) {
+                        <th scope="col">{{ year }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of p.others; track s.id) {
+                      <tr>
+                        <th scope="row">
+                          {{ s.name }}
+                          <span class="note">{{ s.km }}{{ s.type ? ' · ' + s.type : '' }}</span>
+                        </th>
+                        @for (c of s.cells; track c.year) {
+                          <td class="lx-num">
+                            {{ c.text }}
+                            @if (c.band; as band) {
+                              <lx-icon
+                                [name]="band.icon"
+                                [size]="14"
+                                [style.color]="band.color"
+                                [label]="band.label"
+                              />
+                            }
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </details>
+        </section>
+      }
+    }
+    <ul class="notes">
+      <li i18n="What a station's values say about a place@@placeAir.notes.around">
+        A station measures the air around it. A few streets away, or in another village, the air can
+        be different.
+      </li>
+      <li
+        i18n="
+          How the distance to a station is measured and that its limit is the site's own choice;
+          e.g. 10 km@@placeAir.notes.distance"
+      >
+        Distances are in a straight line from where people live in the locality. The limit of
+        {{ maxKm() }} is our choice, not an official one.
+      </li>
+      @if (!noneNear()) {
+        <li i18n="What the types of air stations mean@@placeAir.notes.types">
+          The type says what is near the station: a busy road, industry, or neither (background).
+        </li>
+        <li i18n="What a dash in the table of yearly means is@@placeAir.notes.dash">
+          A dash (–) means that the station did not measure it there that year, or had valid values
+          for less than 90% of the year.
+        </li>
+      }
+      @if (who()) {
+        <li>{{ who() }}</li>
+      }
+    </ul>
+    <p>
+      <a [routerLink]="map().commands" [queryParams]="map().queryParams" class="map">
+        <lx-icon name="map" [size]="18" /><ng-container
+          i18n="Link to the map with the air stations around the place@@placeAir.map"
+          >See the stations on the map</ng-container
+        ></a
+      >
+    </p>
+    <div class="sources">
+      <lx-source-chip [sources]="sources()" />
+      <lx-source-chip [sources]="centreSources()" />
+    </div>
+  } @else if (files.error()) {
+    <lx-view-state
+      kind="error"
+      message="The stations could not be loaded."
+      i18n-message="The air stations' file failed to load@@placeAir.failed"
+    >
+      <button action matButton="outlined" type="button" (click)="files.reload()">
+        <ng-container i18n="Button that loads the relations file again@@relations.panel.retry"
+          >Try again</ng-container
+        >
+      </button>
+    </lx-view-state>
+  } @else if (ready()) {
+    <p i18n="The place has no published position to measure from@@placeAir.noPosition">
+      The position of this locality is not published, so no distance can be measured.
+    </p>
+  } @else {
+    <lx-view-state
+      kind="loading"
+      skeleton="table"
+      message="Loading the stations…"
+      i18n-message="Shown while the air stations' file loads@@placeAir.card.loading"
+    />
+  }
+}
+
+<ng-template #silent let-p>
+  <span
+    class="note silent"
+    i18n="
+      Stations close to the place that measure the pollutant but had no or too few valid values; a
+      list of names with distances@@placeAir.withoutMean"
+    >Closer, but without enough valid measurements for a yearly mean in any of these years:
+    {{ p.withoutMean }}.</span
+  >
+</ng-template>

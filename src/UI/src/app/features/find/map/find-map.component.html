@@ -28,6 +28,8 @@
     [format]="format"
     [label]="label()"
     [linkOf]="linkOf"
+    [circle]="circle()"
+    [selected]="circle()?.placeId ?? null"
   />
   <ul class="key" aria-hidden="true">
     <li>
@@ -42,6 +44,14 @@
         >Does not</ng-container
       >
     </li>
+    @if (circle()) {
+      <li>
+        <span class="ring"></span>
+        <ng-container i18n="Map key, the circle of a search around a place@@findNear.map.keyCircle"
+          >The distance searched</ng-container
+        >
+      </li>
+    }
     <li>
       <span class="swatch" [style.background]="swatches().none"></span>
       <ng-container i18n="Map key, places with a value missing@@placeFinder.map.keyNoData"

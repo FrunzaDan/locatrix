@@ -111,6 +111,15 @@ public sealed record EventsContentFile(
     IReadOnlyList<ContentEvent> Events,
     [property: JsonPropertyName("$schema")] string? Schema = null);
 
+/// <summary>
+/// <c>Countries/&lt;CC&gt;/Content/views/&lt;id&gt;.json</c>: the figures and words of one written view (ADR-0104); the file's name
+/// is the view's id.
+/// </summary>
+public sealed record ViewContentFile(
+    IReadOnlyList<ContentFigure> Figures,
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
+    [property: JsonPropertyName("$schema")] string? Schema = null);
+
 /// <summary>One content file as embedded: the pack's country code, the file's path and its JSON.</summary>
 public sealed record ContentFileText(string CountryCode, string Path, string Json);
 
@@ -132,6 +141,9 @@ public static class ContentFiles
     /// <summary>The key events file's name (ADR-0093).</summary>
     public const string Events = "events.json";
 
+    /// <summary>The subfolder of the written views' files (ADR-0104).</summary>
+    public const string ViewsFolder = "views";
+
     private const string ResourcePrefix = "Locatrix.BusinessLogic.";
 
     private static readonly JsonSerializerOptions Strict = new()
@@ -148,11 +160,11 @@ public static class ContentFiles
 
     /// <summary>
     /// The content files of every pack that has a content folder (<see cref="ICountryPack.ContentFolder"/>), as embedded
-    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, events. A file a pack does not have
+    /// (Locatrix.BusinessLogic.csproj), in pack order and then dashboard, correlations, groups, gaps, events; then every pack's views. A file a pack does not have
     /// is simply absent: that part of its content is not published.
     /// </summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs) =>
-        EmbeddedFiles(packs, [Dashboard, Correlations, Groups, Gaps, Events]);
+        [.. EmbeddedFiles(packs, [Dashboard, Correlations, Groups, Gaps, Events]), .. EmbeddedViews(packs)];
 
     /// <summary>The named files of every pack's content folder, in pack order and then the names' order (the knowledge step reads its own).</summary>
     public static IReadOnlyList<ContentFileText> EmbeddedFiles(IEnumerable<ICountryPack> packs, IReadOnlyList<string> names)
@@ -160,9 +172,7 @@ public static class ContentFiles
         ArgumentNullException.ThrowIfNull(packs);
         ArgumentNullException.ThrowIfNull(names);
         var assembly = typeof(ContentFiles).Assembly;
-        var resources = assembly.GetManifestResourceNames()
-            .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal))
-            .ToDictionary(n => n[ResourcePrefix.Length..].Replace('\\', '/'), n => n, StringComparer.Ordinal);
+        var resources = Resources(assembly);
         var files = new List<ContentFileText>();
         foreach (var pack in packs)
         {
@@ -182,6 +192,30 @@ public static class ContentFiles
 
         return files;
     }
+
+    /// <summary>The written views' files of every pack (ADR-0104), in pack order and then by id.</summary>
+    private static IEnumerable<ContentFileText> EmbeddedViews(IEnumerable<ICountryPack> packs)
+    {
+        var assembly = typeof(ContentFiles).Assembly;
+        var resources = Resources(assembly);
+        return packs.Where(p => p.ContentFolder is not null).SelectMany(pack => resources
+            .Where(r => r.Key.StartsWith($"{pack.ContentFolder}/{ViewsFolder}/", StringComparison.Ordinal))
+            .OrderBy(r => r.Key, StringComparer.Ordinal)
+            .Select(r => new ContentFileText(pack.Code, r.Key, Read(assembly, r.Value))));
+    }
+
+    /// <summary>The id of the view a file holds: its name without the extension; null when it is no view's file.</summary>
+    public static string? ViewIdOf(ContentFileText file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        var parts = file.Path.Split('/');
+        return parts.Length > 1 && parts[^2] == ViewsFolder ? parts[^1].Replace(".json", "", StringComparison.Ordinal) : null;
+    }
+
+    private static Dictionary<string, string> Resources(Assembly assembly) =>
+        assembly.GetManifestResourceNames()
+            .Where(n => n.StartsWith(ResourcePrefix, StringComparison.Ordinal))
+            .ToDictionary(n => n[ResourcePrefix.Length..].Replace('\\', '/'), n => n, StringComparer.Ordinal);
 
     /// <summary>What the content is made from (ADR-0038): every file's path and text.</summary>
     public static string Hash(IEnumerable<ContentFileText> files)

@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { valueOf } from '../../../core/stores/resource-value';
 import { liveFeedAdapter } from '../../../shared/live/live-feed-adapters';
-import { isTiled } from '../../../shared/map/choropleth-map/map-types';
+import { isTiled } from '../../../shared/map/geometry';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
@@ -14,11 +14,14 @@ import { GodsEyePlace } from '../gods-eye-place.service';
 import { GodsEyeSelection } from '../gods-eye-selection.service';
 import { GodsEyeValues } from '../gods-eye-values.service';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
+import { MAP_GAPS_VIEW } from '../../../core/stores/country-content';
 import { GodsEyeArea } from '../area/gods-eye-area.service';
 import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyePins, PinRef } from '../pins/gods-eye-pins.service';
 import { CommandAction, CommandContext } from './command-parser';
 import { CoordinatePoint, inBox, placeAt } from './coordinates';
+import { layerWords } from './map-gaps';
 import { PlaceNames } from '../../../shared/geography/place-names';
 
 /**
@@ -39,6 +42,7 @@ export class GodsEyeCommands {
   private readonly selection = inject(GodsEyeSelection);
   private readonly clock = inject(TimetableClock);
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
@@ -78,9 +82,12 @@ export class GodsEyeCommands {
     return {
       places: (query) => this.place.searchPlaces(query),
       bbox: this.levels.bbox(),
-      overlays: this.overlays
-        .overlayEntries()
-        .map((e) => ({ id: e.info.id, title: e.info.title, on: e.active })),
+      overlays: this.overlays.overlayEntries().map((e) => ({
+        id: e.info.id,
+        title: e.info.title,
+        words: layerWords(this.content.view(MAP_GAPS_VIEW), e.info.id),
+        on: e.active,
+      })),
       indicators: this.indicators(),
       periods: this.values.periodOptions(),
       live: this.live

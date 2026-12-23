@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
@@ -164,6 +165,9 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
     public static IEnumerable<(string Indicator, double Value)> PublishedValuesOf(LocalBudgetView view, LocalBudgetEdition edition, IReadOnlyList<double> v) =>
         ValuesOf(view, edition.Layout, v).Where(x => !double.IsNaN(x.Value) && edition.NotApplicable?.Contains(x.Indicator) != true);
 
+    /// <summary>The indicator a view publishes a total line under: the headline view has ids of its own.</summary>
+    private static string IdOfTotal(LocalBudgetView view, string line) => view == LocalBudgetView.Headline ? $"local_budget_{line}" : line;
+
     /// <summary>The published values of one budget (a row, a subtotal or a sum) in a view: indicator id → lei.</summary>
     public static IEnumerable<(string Indicator, double Value)> ValuesOf(LocalBudgetView view, BudgetLayout layout, IReadOnlyList<double> v)
     {
@@ -216,7 +220,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         foreach (var edition in editions)
         {
             context.RowsRead += edition.Uats.Count + edition.Councils.Count;
-            observations.AddRange(Observations(edition, context.Geography));
+            observations.AddRange(Observations(edition, context.Geography, context.Issues));
         }
 
         var published = observations.Select(o => o.IndicatorId).ToHashSet(StringComparer.Ordinal);
@@ -235,12 +239,45 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
         return new DatasetBuildOutput(draft, observations);
     }
 
-    /// <summary>The observations of one year: per UAT with county and national sums, or per county council with the national total.</summary>
-    public IEnumerable<Observation> Observations(LocalBudgetEdition edition, GeographyReference geography)
+    /// <summary>
+    /// The observations of one year: per UAT with county and national sums, or per county council with the national total.
+    /// A total smaller than its own lines is left out and reported (<see cref="LocalBudgetChecks.ImpossibleTotals"/>).
+    /// </summary>
+    public IReadOnlyList<Observation> Observations(LocalBudgetEdition edition, GeographyReference geography, IssueLog? issues = null)
+    {
+        var withheld = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+        var observations = Observations(edition, geography, withheld).ToList();
+        foreach (var (total, places) in withheld)
+        {
+            issues?.Warning("value.total_withheld",
+                $"{edition.Year}: {total} is printed smaller than the sum of its own lines for {places.Count} places; not published for them: {string.Join(", ", places)}.", Periods.Annual(int.Parse(edition.Year, CultureInfo.InvariantCulture)));
+        }
+
+        return observations;
+    }
+
+    private IEnumerable<Observation> Observations(LocalBudgetEdition edition, GeographyReference geography, SortedDictionary<string, List<string>> withheld)
     {
         // Amounts are whole bani at most (0.01 lei); sums and differences are rounded back to that, without float noise.
-        IEnumerable<Observation> Of(string geo, IReadOnlyList<double> v) =>
-            PublishedValuesOf(spec.View, edition, v).Select(x => new Observation(x.Indicator, geo, edition.Year, Math.Round(x.Value, 2)));
+        IEnumerable<Observation> Of(string geo, IReadOnlyList<double> v)
+        {
+            var impossible = LocalBudgetChecks.ImpossibleTotals(edition.Layout, v).Select(line => IdOfTotal(spec.View, line)).ToHashSet(StringComparer.Ordinal);
+            foreach (var (indicator, value) in PublishedValuesOf(spec.View, edition, v))
+            {
+                if (!impossible.Contains(indicator))
+                {
+                    yield return new Observation(indicator, geo, edition.Year, Math.Round(value, 2));
+                    continue;
+                }
+
+                if (!withheld.TryGetValue(indicator, out var places))
+                {
+                    withheld[indicator] = places = [];
+                }
+
+                places.Add($"{geography.Matcher.ById(geo)?.Name ?? geo} ({geo})");
+            }
+        }
 
         var n = edition.Layout.Columns.Count;
         if (spec.Level == LocalBudgetLevel.CountyCouncil)
@@ -334,6 +371,7 @@ public sealed partial class LocalBudgetBuilder(LocalBudgetSource source, LocalBu
 
         notes.Add("Column meanings are the Ministry's headings, checked on every build for every sheet against the table layout of the year. A line keeps one indicator across years only under the budget classification in force since 2006 and with the same code and heading; the older classification's lines and the \"other …\" columns (whose content depends on which lines a table lists) have indicators of their own, named with their years. Older columns with no clear 2024 equivalent are not published as a 2024 line.");
         notes.Add("Every row and subtotal is checked: total revenue = the revenue lines that are not \"of which\" parts of own revenue (in 2023–2025 asset sales, code 39.02, are counted within own revenue), and total expenditure = the sum of the economic titles = the sum of the functional chapters. Differences are reported in the update report.");
+        notes.Add("A total printed smaller than the sum of its own lines (by more than 1 %) cannot be right, so it is not published: that year has no value for it, and the update report lists the places. The lines themselves are published.");
         if (spec.View == LocalBudgetView.Headline)
         {
             notes.Add("Own revenue includes the shares of personal income tax passed to the budget (cote defalcate) and amounts allocated from them, as the Ministry reports it (Law 273/2006 art. 5(1)(a)). \"Own revenue without the income-tax shares\" is computed by Clar: own revenue minus the lines of budget chapter 04.02 the table lists within it (04.02.01 and 04.02.04; in 2024–2025 also 04.02.05, 04.02.06 and 04.02.07); in 2004–2005 minus 31.02.01 (income-tax shares), 31.02.03 (county council amounts for equalisation) and 32.02 (wage-tax shares), the lines those tables list \"din care\" (of which) within own revenue (checked on every row: own revenue = the sum of its \"of which\" lines in 2004).");

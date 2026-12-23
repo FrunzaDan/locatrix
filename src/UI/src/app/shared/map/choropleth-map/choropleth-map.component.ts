@@ -75,7 +75,7 @@ export type {
   MapTileSource,
   MapView,
 } from './map-types';
-export { isTiled } from './map-types';
+export { isTiled } from '../geometry';
 
 let nextMapId = 0;
 

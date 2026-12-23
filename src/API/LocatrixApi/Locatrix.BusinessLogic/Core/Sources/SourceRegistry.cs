@@ -55,6 +55,7 @@ public static class SourceRegistry
     public static SourceInfo ExamResults => ById("edu-exam-results");
     public static SourceInfo ExamResultsOgl => ById("edu-exam-results-ogl");
     public static SourceInfo GiscoCensusGrid => ById("gisco-census-grid");
+    public static SourceInfo GiscoEducation => ById("gisco-education");
     public static SourceInfo HdxAncpi => ById("hdx-ancpi");
     public static SourceInfo IgsuRiskZones => ById("igsu-risk-zones");
     public static SourceInfo InpMuseums => ById("inp-museums");
@@ -80,6 +81,7 @@ public static class SourceRegistry
     public static SourceInfo RailTimetablesCcBy => ById("infofer-timetables-ccby");
     public static SourceInfo RoAdapt => ById("roadapt");
     public static SourceInfo SchoolNetwork => ById("edu-school-network");
+    public static SourceInfo SchoolPositions => ById("edu-school-positions");
     public static SourceInfo SeapContracts => ById("seap-contracts");
     public static SourceInfo SenatSenators => ById("senat-senators");
     public static SourceInfo UsgsComcat => ById("usgs-comcat");

@@ -30,7 +30,10 @@ const DATASET = testDataset({
     indicator(),
     indicator({ id: 'jobs', name: 'Jobs', unit: 'persons', direction: undefined, decimals: 0 }),
   ],
-  flags: [{ code: 'gap', label: 'Not covered', count: 1, coverageGap: true }],
+  flags: [
+    { code: 'gap', label: 'Not covered', count: 1, coverageGap: true },
+    { code: 'few', label: 'Small group', count: 1, smallGroup: true },
+  ],
 });
 
 const CATEGORIES: CategoryInfo[] = [
@@ -96,6 +99,9 @@ describe('compare rows', () => {
     expect(
       compareRow(DATASET, indicator(), [latest(5, 40, '2024', 'gap'), latest(3, 10)]).note,
     ).toBe('gap');
+    expect(
+      compareRow(DATASET, indicator(), [latest(5, 40, '2024', 'few'), latest(3, 10)]).note,
+    ).toBe('small');
     const plain = compareRow(DATASET, indicator({ direction: undefined }), [
       latest(5, 1),
       latest(3, 2),

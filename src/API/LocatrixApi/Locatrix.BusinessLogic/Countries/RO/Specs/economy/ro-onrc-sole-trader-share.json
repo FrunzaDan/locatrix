@@ -51,6 +51,7 @@
         "indicator": "onrc_firms_operating"
       },
       "scale": 100,
+      "smallGroup": { "counts": true },
       "period": "same-year",
       "periodRule": {
         "en": "Both counts are from the same ONRC publication.",

@@ -40,6 +40,8 @@ import {
 import { mapAttribution } from '../../../shared/map/attribution';
 import { MapHighlight } from '../../../shared/map/map-highlight';
 import { LegendSide } from '../../../shared/map/map-legend/map-legend.component';
+import { valuesBreak } from '../../../shared/analytics/series-breaks';
+import { breaksWithin } from '../explore-breaks';
 import { ExploreMap } from '../explore-map.service';
 import { ExploreQuery } from '../explore-query.service';
 import { ExploreSelection } from '../explore-selection.service';
@@ -318,9 +320,23 @@ export class ExploreSwipe {
       context,
     });
   });
-  readonly leftValues = computed<ReadonlyMap<string, number>>(
-    () => this.viewed()?.values() ?? new Map(),
+  readonly leftValues = computed<ReadonlyMap<string, number>>(() =>
+    this.unlike() ? new Map() : (this.viewed()?.values() ?? new Map()),
   );
+  /**
+   * One side of two periods shows the computed view and the other cannot (its change crosses a break in the series, or
+   * starts after it): the left has no value then, for its published ones are not in the unit both sides share.
+   */
+  private readonly unlike = computed(() => {
+    const right = this.values.viewed();
+    const left = this.viewed();
+    return (
+      !!this.leftPeriod() &&
+      !!right &&
+      !!left &&
+      (left.unavailable === null) !== (right.unavailable === null)
+    );
+  });
   readonly loading = computed(
     () =>
       this.on() &&
@@ -343,6 +359,28 @@ export class ExploreSwipe {
       subject?.indicator.id,
       subject?.period,
     );
+  });
+
+  private readonly breaks = breaksWithin(
+    computed(() => {
+      const from = this.leftPeriod();
+      const to = this.selection.selectedPeriod();
+      return from && to ? { from, to } : null;
+    }),
+  );
+  /**
+   * Two periods with a break in the series between them (ADR-0106): one colour scale, but not one method. Why, and the
+   * earliest period the left side can show instead (null: none offered); null when nothing is wrong.
+   */
+  readonly broken = computed(() => {
+    const from = this.leftPeriod();
+    const to = this.selection.selectedPeriod();
+    const breaks = this.breaks();
+    if (!from || !to || !breaks?.length || this.leftValues().size === 0) {
+      return null;
+    }
+    const { text, start } = valuesBreak(breaks, from, to);
+    return { text, start: this.earlierOptions().find((o) => o.value === start) ?? null };
   });
 
   // ── Colours ──

@@ -16,8 +16,10 @@ namespace Locatrix.BusinessLogic.Countries.RO.Sources.Ins.Tempo;
 /// <summary>
 /// One indicator read from a TEMPO matrix: the option of the matrix's first (category) dimension that holds it, or null
 /// when the matrix has no category dimension (it starts with the county: "… pe judete si localitati").
+/// <paramref name="SeriesBreaks"/>: breaks INS states for this indicator only; the spec's own hold for every indicator.
 /// </summary>
-public sealed record TempoIndicator(string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null);
+public sealed record TempoIndicator(
+    string Matrix, string? Option, IndicatorDefinition Definition, IReadOnlyDictionary<string, string>? Fixed = null, IReadOnlyList<SeriesBreak>? SeriesBreaks = null);
 
 /// <param name="SumOver">
 /// Labels of dimensions between the category and the county that have no "Total" option and whose options Locatrix adds
@@ -189,15 +191,7 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
                 $"{unlisted.Count} UATs are not listed by INS in this matrix and have no value: {string.Join(", ", unlisted.Take(20))}{(unlisted.Count > 20 ? ", …" : "")}");
         }
 
-        var breaks = spec.SeriesBreaks ?? [];
-        foreach (var breakFlag in breaks)
-        {
-            observations = FlagSeriesBreak(observations, breakFlag);
-            context.Issues.Info("value.series_break",
-                $"{observations.Count(o => o.Flag == breakFlag.Code && o.Period == Periods.Annual(breakFlag.Year))} values of {breakFlag.Year} carry the flag '{breakFlag.Code}' ({breakFlag.Label}).");
-        }
-
-        var breakLabels = breaks.DistinctBy(b => b.Code, StringComparer.Ordinal).ToDictionary(b => b.Code, b => b.Label, StringComparer.Ordinal);
+        (observations, var breakLabels) = FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
 
         var draft = new DatasetDraft(
             spec.DatasetId, spec.Title, spec.Description, spec.Category, spec.Tags,
@@ -218,11 +212,50 @@ public sealed partial class TempoLocalityBuilder(TempoClient tempo, TempoLocalit
         return new DatasetBuildOutput(draft, observations);
     }
 
-    /// <summary>Every value of the break's year (any place, any indicator) with the break's flag; the values are unchanged.</summary>
-    public static List<Observation> FlagSeriesBreak(IEnumerable<Observation> observations, SeriesBreak seriesBreak)
+    /// <summary>
+    /// Every value of the break's year (any place; one indicator, or any when <paramref name="indicatorId"/> is null) with the
+    /// break's flag; the values are unchanged.
+    /// </summary>
+    public static List<Observation> FlagSeriesBreak(IEnumerable<Observation> observations, SeriesBreak seriesBreak, string? indicatorId = null)
     {
         var period = Periods.Annual(seriesBreak.Year);
-        return observations.Select(o => o.Period == period ? o with { Flag = seriesBreak.Code } : o).ToList();
+        return observations.Select(o => o.Period == period && (indicatorId is null || o.IndicatorId == indicatorId) ? o with { Flag = seriesBreak.Code } : o).ToList();
+    }
+
+    /// <summary>
+    /// Flags the breaks of the whole dataset (<paramref name="breaks"/>) and those of single indicators, reports how many
+    /// values carry each, and returns the values with each code's label. Where INS gives a single indicator no value at all in
+    /// the year of its break, the next year with values carries the flag: health centres have none in 2022 and 2023, and
+    /// without it 2021 to 2024 would read as one method.
+    /// </summary>
+    public static (List<Observation> Observations, Dictionary<string, string> Labels) FlagSeriesBreaks(
+        List<Observation> observations, IReadOnlyList<SeriesBreak>? breaks, IReadOnlyList<TempoIndicator> indicators, IssueLog issues)
+    {
+        ArgumentNullException.ThrowIfNull(indicators);
+        ArgumentNullException.ThrowIfNull(issues);
+        var all = (breaks ?? []).Select(b => (Break: b, Indicator: (string?)null))
+            .Concat(indicators.SelectMany(i => (i.SeriesBreaks ?? []).Select(b => (Break: b, Indicator: (string?)i.Definition.Id)))).ToList();
+        foreach (var (stated, indicator) in all)
+        {
+            var seriesBreak = stated;
+            if (indicator is not null)
+            {
+                var years = observations.Where(o => o.IndicatorId == indicator).Select(o => int.Parse(o.Period, CultureInfo.InvariantCulture)).ToHashSet();
+                var first = years.Where(y => y >= stated.Year).DefaultIfEmpty(stated.Year).Min();
+                if (first != stated.Year)
+                {
+                    seriesBreak = stated with { Year = first };
+                    issues.Info("value.series_break_moved", $"{indicator} has no value in {stated.Year}, when its series breaks ('{stated.Code}'): the values of {first}, the next year with any, carry the flag.");
+                }
+            }
+
+            observations = FlagSeriesBreak(observations, seriesBreak, indicator);
+            var period = Periods.Annual(seriesBreak.Year);
+            issues.Info("value.series_break",
+                $"{observations.Count(o => o.Flag == seriesBreak.Code && o.Period == period && (indicator is null || o.IndicatorId == indicator))} values of {seriesBreak.Year}{(indicator is null ? "" : $" of {indicator}")} carry the flag '{seriesBreak.Code}' ({seriesBreak.Label}).");
+        }
+
+        return (observations, all.DistinctBy(b => b.Break.Code, StringComparer.Ordinal).ToDictionary(b => b.Break.Code, b => b.Break.Label, StringComparer.Ordinal));
     }
 
     /// <param name="Warning">False for facts worth recording that do not affect any published value.</param>

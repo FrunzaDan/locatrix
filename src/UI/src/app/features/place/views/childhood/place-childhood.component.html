@@ -1,0 +1,203 @@
+@if (card(); as c) {
+  <section class="lx-card" aria-labelledby="place-childhood" data-testid="place-childhood">
+    <h2 id="place-childhood"><lx-icon class="lx-head-icon" [name]="icon" />{{ title }}</h2>
+    <p
+      class="lx-card-subtitle"
+      i18n="
+        Under the heading of the climate of the reader's childhood: what the view
+        answers@@placeChildhood.intro"
+    >
+      The weather here when you were a child, beside the most recent years.
+    </p>
+
+    <label class="picker">
+      <span i18n="Label of the list of birth years@@placeChildhood.pick.label">Year of birth</span>
+      <select (change)="pick($event)" data-testid="place-childhood-born">
+        @for (year of c.options; track year) {
+          <option [value]="year" [selected]="year === c.born">{{ year }}</option>
+        }
+      </select>
+    </label>
+
+    <div aria-live="polite" data-testid="place-childhood-answer">
+      <div class="pair">
+        @for (a of c.answers; track $index) {
+          <p>
+            {{ a.when }}:
+            @if (a.missing) {
+              {{ a.missing }}
+            } @else {
+              <span class="value"
+                ><strong class="lx-num">{{ a.value }}</strong> {{ c.lead.text('perYear') }}</span
+              >
+            }
+          </p>
+        }
+      </div>
+      <p class="line">{{ c.lead.text('what') }} {{ c.reason }}</p>
+      @for (o of c.others; track o.figure.id) {
+        <p class="line" [attr.data-figure]="o.figure.id">
+          <strong>{{ o.figure.label }}:</strong>&ngsp;
+          @if (o.missing) {
+            {{ o.missing }}
+          } @else if (o.then) {
+            <ng-container
+              i18n="
+                After the name of the second figure and a colon: its average in the childhood years
+                and in the recent ones, e.g. 134.0 a year in 1990–2000, 115.8 a year in
+                2012–2022@@placeChildhood.other.compared"
+              >{{
+                o.then // i18n(ph="then")
+              }}
+              a year in
+              {{
+                o.thenYears  // i18n(ph="thenYears")
+              }},
+              {{
+                o.now // i18n(ph="now")
+              }}
+              a year in
+              {{
+                o.nowYears  // i18n(ph="nowYears")
+              }}.</ng-container
+            >
+          } @else {
+            <ng-container
+              i18n="
+                After the name of the second figure and a colon, when the reader's childhood years
+                run into its recent years@@placeChildhood.other.overlap"
+              >no comparison for this year of birth, because the two periods would
+              overlap.</ng-container
+            >
+          }
+          {{ o.figure.text('what') }}
+        </p>
+      }
+    </div>
+
+    @if (chart(); as chart) {
+      <div class="chart" aria-hidden="true">
+        <div class="marks">
+          @for (s of chart.spans; track $index) {
+            <strong class="lx-num" [style.left.%]="s.left + s.width / 2">{{ s.text }}</strong>
+          }
+        </div>
+        <div class="plot">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            @for (b of chart.bars; track b.year) {
+              <rect
+                [class.compared]="b.compared"
+                [attr.x]="b.x"
+                [attr.y]="100 - b.height"
+                [attr.width]="b.width"
+                [attr.height]="b.height"
+              />
+            }
+          </svg>
+          @if (chart.breakAt !== null) {
+            <span class="break" [style.left.%]="chart.breakAt"></span>
+          }
+          @for (s of chart.spans; track $index) {
+            @if (s.bottom !== null) {
+              <span
+                class="average"
+                [style.left.%]="s.left"
+                [style.width.%]="s.width"
+                [style.bottom.%]="s.bottom"
+              ></span>
+            }
+          }
+        </div>
+        <div class="marks" [class.near]="chart.near">
+          @for (s of chart.spans; track $index) {
+            <span [style.left.%]="s.left + s.width / 2">{{ s.years }}</span>
+          }
+        </div>
+      </div>
+      <p class="note">
+        <strong>{{ c.lead.label }}.</strong>
+        <ng-container
+          i18n="
+            Under the chart of yearly values: what the bars and the lines
+            are@@placeChildhood.chart.legend"
+        >
+          Each bar is a year, from
+          {{
+            c.years.from // i18n(ph="from")
+          }}
+          to
+          {{
+            c.years.to  // i18n(ph="to")
+          }}. In colour: the two periods compared. The lines across them are their averages.
+        </ng-container>
+        @if (c.lead.breakYear !== null) {
+          <ng-container
+            i18n="
+              Under the chart of yearly values: the dashed line where the source's method
+              changed@@placeChildhood.chart.break"
+          >
+            The dashed line shows where the method changed, in
+            {{
+              c.lead.breakYear  // i18n(ph="year")
+            }}.
+          </ng-container>
+        }
+      </p>
+    }
+    <details>
+      <summary i18n="Opens the table of every year's values@@placeChildhood.table.open">
+        All the years in a table
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" i18n="Head of a column of years@@placeChildhood.table.year">Year</th>
+            @for (f of heads(); track f.id) {
+              <th scope="col" class="num">{{ f.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.year) {
+            <tr>
+              <th scope="row">{{ r.year }}</th>
+              @for (cell of r.cells; track cell.id) {
+                <td class="num lx-num">
+                  {{ cell.text }}
+                  @if (cell.flag; as flag) {
+                    <lx-value-flag [flag]="flag" />
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (flags(); as legend) {
+        <p class="note">{{ legend }}</p>
+      }
+    </details>
+
+    @if (view()?.text('break'); as text) {
+      <p class="note">{{ text }}</p>
+    }
+    @if (view()?.text('grid'); as text) {
+      <p class="note">{{ text }}</p>
+    }
+    <p
+      class="note"
+      i18n="
+        Under the climate of the reader's childhood: how the averages are made and what they do not
+        say@@placeChildhood.what"
+    >
+      Each average is made of the values of all the years in its period; both periods are equally
+      long. The figures do not say why the weather differs or what it will be like.
+    </p>
+    <p class="note">{{ c.range }}</p>
+    <lx-source-chip
+      [sources]="sources()"
+      [datasetId]="c.lead.ref.datasetId"
+      [indicatorId]="c.lead.ref.indicatorId"
+    />
+  </section>
+}

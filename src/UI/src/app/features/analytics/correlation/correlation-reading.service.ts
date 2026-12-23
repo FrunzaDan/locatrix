@@ -491,6 +491,8 @@ export class CorrelationReading {
             formatPeriod(change.from),
             values.change.missing,
             values.change.nonPositiveBase,
+            values.change.broken,
+            values.change.why,
           )
         : [],
     ),

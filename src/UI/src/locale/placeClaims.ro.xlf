@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeClaims" area (ADR-0026, ai_docs/i18n.md): ids start with "placeClaims.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeClaims.title.page">
+      <notes>
+        <note category="description">Browser tab title of the page that sets what people say about a place beside the figures</note>
+      </notes>
+      <segment>
+        <source>Check a claim · Clar</source>
+        <target>Verificați o afirmație · Clar</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.nav.claims">
+      <notes>
+        <note category="description">Name of the page that sets what people say about a place beside the figures, in the navigation and the search</note>
+      </notes>
+      <segment>
+        <source>Check a claim</source>
+        <target>Verificați o afirmație</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.answer.loading">
+      <notes>
+        <note category="description">While the values of the other places load</note>
+      </notes>
+      <segment>
+        <source> Loading the other places… </source>
+        <target> Se încarcă valorile celorlalte locuri… </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.answer.nearest">
+      <notes>
+        <note category="description">Above the figures shown when none answers a claim</note>
+      </notes>
+      <segment>
+        <source> The nearest published figures </source>
+        <target> Cele mai apropiate cifre publicate </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.answer.failed">
+      <notes>
+        <note category="description">In place of a rank when the values of the other places fail to
+          load</note>
+      </notes>
+      <segment>
+        <source> The other places could not be loaded, so there is no ranking. </source>
+        <target> Valorile celorlalte locuri nu au putut fi încărcate, așa că nu apare niciun clasament. </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.table.figure">
+      <notes>
+        <note category="description">Column of what a figure counts</note>
+      </notes>
+      <segment>
+        <source> Figure </source>
+        <target> Cifra </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.table.year">
+      <notes>
+        <note category="description">Head of a column of years</note>
+      </notes>
+      <segment>
+        <source>Year</source>
+        <target>An</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.table.value">
+      <notes>
+        <note category="description">Head of a column of published values</note>
+      </notes>
+      <segment>
+        <source> Value </source>
+        <target> Valoare </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.answer.cannot">
+      <notes>
+        <note category="description">Above what the figures of a claim leave open</note>
+      </notes>
+      <segment>
+        <source> What the figures do not say </source>
+        <target> Ce nu spun cifrele </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.answer.counts">
+      <notes>
+        <note category="description">Above how the figures of a claim are counted</note>
+      </notes>
+      <segment>
+        <source> What is counted </source>
+        <target> Ce se numără </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.copy.button">
+      <notes>
+        <note category="description">Button that copies a claim&apos;s figures, years, source and address as one
+            line</note>
+      </notes>
+      <segment>
+        <source>Copy the figures and the source</source>
+        <target>Copiați cifrele și sursa</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.copy.field">
+      <notes>
+        <note category="description">Accessible name of the field with the text the browser did not
+            copy</note>
+      </notes>
+      <segment>
+        <source>Text to copy by hand</source>
+        <target>Text de copiat manual</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.copy.done">
+      <notes>
+        <note category="description">Said after the figures of a claim were copied</note>
+      </notes>
+      <segment>
+        <source>Copied.</source>
+        <target>Copiat.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.copy.failed">
+      <notes>
+        <note category="description">Said when the browser refused to copy the figures of a claim</note>
+      </notes>
+      <segment>
+        <source>The browser did not allow copying. Copy the text by hand.</source>
+        <target>Browserul nu a permis copierea. Copiați textul manual.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.lead.so">
+      <notes>
+        <note category="description">Above the figures of a claim that they bear out</note>
+      </notes>
+      <segment>
+        <source>By this figure, it is so</source>
+        <target>Din această cifră reiese că da</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.lead.not">
+      <notes>
+        <note category="description">Above the figures of a claim that they do not bear out</note>
+      </notes>
+      <segment>
+        <source>Not by this figure</source>
+        <target>Din această cifră reiese că nu</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.lead.mixed">
+      <notes>
+        <note category="description">Above the figures of a claim when two years or two sources disagree</note>
+      </notes>
+      <segment>
+        <source>The figures do not say the same</source>
+        <target>Cifrele nu spun același lucru</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.lead.none">
+      <notes>
+        <note category="description">Above a claim that no published figure can check</note>
+      </notes>
+      <segment>
+        <source>No published figure answers this</source>
+        <target>Nicio cifră publicată nu răspunde la asta</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.people">
+      <notes>
+        <note category="description">People registered in a place in two years; A and B are e.g. 2,887 people</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="from" disp="from"/>, <ph id="1" equiv="a" disp="a"/> were registered here. In <ph id="2" equiv="to" disp="to"/>, <ph id="3" equiv="b" disp="b"/>.</source>
+        <target>În <ph id="0" equiv="from"/> aveau domiciliul aici <ph id="1" equiv="a"/>. În <ph id="2" equiv="to"/>, <ph id="3" equiv="b"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.peopleNow">
+      <notes>
+        <note category="description">People registered in a place in the latest year; N is e.g. 2,962 people</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="year" disp="year"/>, <ph id="1" equiv="n" disp="n"/> are registered here.</source>
+        <target>În <ph id="0" equiv="year"/> au domiciliul aici <ph id="1" equiv="n"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.against">
+      <notes>
+        <note category="description">The latest count of people against an earlier year; N is e.g. 3,097 people, CHANGE e.g. −135 (−4.4 %)</note>
+      </notes>
+      <segment>
+        <source>Compared with <ph id="0" equiv="year" disp="year"/> (<ph id="1" equiv="n" disp="n"/>): <ph id="2" equiv="change" disp="change"/>.</source>
+        <target>Față de <ph id="0" equiv="year"/> (<ph id="1" equiv="n"/>): <ph id="2" equiv="change"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.same">
+      <notes>
+        <note category="description">Two counts are equal</note>
+      </notes>
+      <segment>
+        <source>The number is the same.</source>
+        <target>Numărul este același.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.difference">
+      <notes>
+        <note category="description">The difference of two counts; CHANGE is e.g. −997 (−69.5 %)</note>
+      </notes>
+      <segment>
+        <source>Difference: <ph id="0" equiv="change" disp="change"/>.</source>
+        <target>Diferența: <ph id="0" equiv="change"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.pair">
+      <notes>
+        <note category="description">Two counts of one source and year; WHERE is e.g. Registered here, A and B e.g. 458 people aged 65 and over</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="where" disp="where"/>, <ph id="1" equiv="period" disp="period"/>: <ph id="2" equiv="a" disp="a"/>, <ph id="3" equiv="b" disp="b"/>.</source>
+        <target><ph id="0" equiv="where"/>, <ph id="1" equiv="period"/>: <ph id="2" equiv="a"/>, <ph id="3" equiv="b"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.value">
+      <notes>
+        <note category="description">One figure; LABEL is what it is, e.g. Residents, VALUE the number with its unit</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="label" disp="label"/>, <ph id="1" equiv="period" disp="when"/>: <ph id="2" equiv="value" disp="value"/>.</source>
+        <target><ph id="0" equiv="label"/>, <ph id="1" equiv="period"/>: <ph id="2" equiv="value"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.twoYears">
+      <notes>
+        <note category="description">One figure in two years; LABEL is e.g. Births, A and B the values</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="label" disp="label"/>: <ph id="1" equiv="a" disp="before"/> in <ph id="2" equiv="from" disp="from"/>, <ph id="3" equiv="b" disp="after"/> in <ph id="4" equiv="to" disp="to"/>.</source>
+        <target><ph id="0" equiv="label"/>: <ph id="1" equiv="a"/> în <ph id="2" equiv="from"/>, <ph id="3" equiv="b"/> în <ph id="4" equiv="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.threeYears">
+      <notes>
+        <note category="description">Births of three years added up, earlier and now; FROM and TO are e.g. 2015–2017</note>
+      </notes>
+      <segment>
+        <source>Three years together: <ph id="0" equiv="a" disp="a"/> in <ph id="1" equiv="from" disp="yearsText(before)"/>, <ph id="2" equiv="b" disp="b"/> in <ph id="3" equiv="to" disp="yearsText(after)"/>.</source>
+        <target>Trei ani la un loc: <ph id="0" equiv="a"/> în <ph id="1" equiv="from"/>, <ph id="2" equiv="b"/> în <ph id="3" equiv="to"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.line.moves">
+      <notes>
+        <note category="description">People who moved their legal address to a place and away from it; WHEN is a year or years, e.g. 2016–2025</note>
+      </notes>
+      <segment>
+        <source>Moved their registration here in <ph id="0" equiv="when" disp="when"/>: <ph id="1" equiv="arrivals" disp="a"/>. Moved it away: <ph id="2" equiv="departures" disp="b"/>.</source>
+        <target>Și-au mutat domiciliul aici în <ph id="0" equiv="when"/>: <ph id="1" equiv="arrivals"/>. L-au mutat în altă parte: <ph id="2" equiv="departures"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.low">
+      <notes>
+        <note category="description">A place&apos;s rank from the lowest value; AMONG is e.g. the municipalities of the county</note>
+      </notes>
+      <segment>
+        <source>Place <ph id="0" equiv="place" disp="n"/> of <ph id="1" equiv="of" disp="all"/> among <ph id="2" equiv="among" disp="among"/>, counted from the lowest value.</source>
+        <target>Locul <ph id="0" equiv="place"/> din <ph id="1" equiv="of"/> între <ph id="2" equiv="among"/>, pornind de la cea mai mică valoare.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.high">
+      <notes>
+        <note category="description">A place&apos;s rank from the highest value; AMONG is e.g. the municipalities of the county</note>
+      </notes>
+      <segment>
+        <source>Place <ph id="0" equiv="place" disp="n"/> of <ph id="1" equiv="of" disp="all"/> among <ph id="2" equiv="among" disp="among"/>, counted from the highest value.</source>
+        <target>Locul <ph id="0" equiv="place"/> din <ph id="1" equiv="of"/> între <ph id="2" equiv="among"/>, pornind de la cea mai mare valoare.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.tied">
+      <notes>
+        <note category="description">After a rank, how many other places have the same value</note>
+      </notes>
+      <segment>
+        <source>Others with the same value: <ph id="0" equiv="count" disp="n"/>.</source>
+        <target>Altele cu aceeași valoare: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.range">
+      <notes>
+        <note category="description">The lowest and the highest value of the places compared</note>
+      </notes>
+      <segment>
+        <source>The values go from <ph id="0" equiv="low" disp="low"/> to <ph id="1" equiv="high" disp="high"/>.</source>
+        <target>Valorile merg de la <ph id="0" equiv="low"/> la <ph id="1" equiv="high"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.lowest">
+      <notes>
+        <note category="description">Which place has the lowest value</note>
+      </notes>
+      <segment>
+        <source>The lowest value: <ph id="0" equiv="names" disp="names"/>, <ph id="1" equiv="value" disp="value"/>.</source>
+        <target>Cea mai mică valoare: <ph id="0" equiv="names"/>, <ph id="1" equiv="value"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.leftOut">
+      <notes>
+        <note category="description">How many places a rank leaves out</note>
+      </notes>
+      <segment>
+        <source>Left out of the ranking, with no value or too few people: <ph id="0" equiv="count" disp="n"/>.</source>
+        <target>Lăsate în afara clasamentului, fără valoare sau cu prea puțini oameni: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.rank.alone">
+      <notes>
+        <note category="description">In place of a rank when a place has no other to be ranked with</note>
+      </notes>
+      <segment>
+        <source>There is no other place to compare it with.</source>
+        <target>Nu există un alt loc cu care să comparăm.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.note.small">
+      <notes>
+        <note category="description">Why a share of few people is neither compared nor ranked; LEAST is 20</note>
+      </notes>
+      <segment>
+        <source>This is about fewer than <ph id="0" equiv="least" disp="least"/> people, so it is not compared or ranked: one more would change it a lot.</source>
+        <target>Este vorba de mai puțin de <ph id="0" equiv="least"/> de oameni, așa că nu comparăm și nu facem clasament: unul în plus ar schimba mult cifra.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.note.smallCount">
+      <notes>
+        <note category="description">Under yearly counts below 20</note>
+      </notes>
+      <segment>
+        <source>Numbers below 20 can change a lot from one year to the next.</source>
+        <target>Numerele sub 20 se pot schimba mult de la un an la altul.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.note.noValue">
+      <notes>
+        <note category="description">In place of a claim&apos;s figures when the source has none for the place</note>
+      </notes>
+      <segment>
+        <source>The source lists no figure for this place.</source>
+        <target>La sursă nu apare nicio cifră pentru acest loc.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.note.olderYear">
+      <notes>
+        <note category="description">When a place&apos;s latest figure is older than the others&apos;</note>
+      </notes>
+      <segment>
+        <source>The latest year with a figure for this place is <ph id="0" equiv="year" disp="year"/>.</source>
+        <target>Cel mai recent an cu o cifră pentru acest loc este <ph id="0" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.note.broken">
+      <notes>
+        <note category="description">Why two years of a figure are not compared</note>
+      </notes>
+      <segment>
+        <source>The source changed its method in between, so the years are not compared.</source>
+        <target>Sursa și-a schimbat metoda între timp, așa că anii nu sunt comparați.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.copy.line">
+      <notes>
+        <note category="description">The line copied for a post or an article; FIGURES are sentences, SOURCE the office, LINK the address</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="place" disp="place"/>. <ph id="1" equiv="figures" disp="figures"/> Source: <ph id="2" equiv="source" disp="source"/>, through Clar. <ph id="3" equiv="link" disp="link"/></source>
+        <target><ph id="0" equiv="place"/>. <ph id="1" equiv="figures"/> Sursa: <ph id="2" equiv="source"/>, prin Clar. <ph id="3" equiv="link"/></target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.title">
+      <notes>
+        <note category="description">Title of the page that sets what people say about a place beside the
+    figures</note>
+      </notes>
+      <segment>
+        <source>Check a claim</source>
+        <target>Verificați o afirmație</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.subtitle">
+      <notes>
+        <note category="description">Subtitle of the page where claims about a place are checked</note>
+      </notes>
+      <segment>
+        <source>Pick what you heard about a place and see what the published figures show.</source>
+        <target>Alegeți ce ați auzit despre un loc și vedeți ce arată cifrele publicate.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.failed">
+      <notes>
+        <note category="description">Error when the data of the page of claims fails to load</note>
+      </notes>
+      <segment>
+        <source>The figures could not be loaded.</source>
+        <target>Cifrele nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.none">
+      <notes>
+        <note category="description">When the country has no list of claims</note>
+      </notes>
+      <segment>
+        <source>There are no claims to check yet.</source>
+        <target>Încă nu există afirmații de verificat.</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.unknown">
+      <notes>
+        <note category="description">When a link names a place that is not known</note>
+      </notes>
+      <segment>
+        <source> We do not know the place in this link. Look for it by name. </source>
+        <target> Nu cunoaștem locul din acest link. Căutați-l după nume. </target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.unanswered">
+      <notes>
+        <note category="description">Heading of the claims no published figure can check</note>
+      </notes>
+      <segment>
+        <source>What no published figure answers</source>
+        <target>La ce nu răspunde nicio cifră publicată</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.another">
+      <notes>
+        <note category="description">Label of the search field that changes the place whose claims are checked</note>
+      </notes>
+      <segment>
+        <source>Another place</source>
+        <target>Alt loc</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.page.which">
+      <notes>
+        <note category="description">Label of the search field for the place whose claims are checked</note>
+      </notes>
+      <segment>
+        <source>Which place is it about?</source>
+        <target>Despre ce loc este vorba?</target>
+      </segment>
+    </unit>
+    <unit id="placeClaims.link">
+      <notes>
+        <note category="description">Link from a place&apos;s Overview to the page that sets what people say about it beside the figures</note>
+      </notes>
+      <segment>
+        <source>Check a claim</source>
+        <target>Verificați o afirmație</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

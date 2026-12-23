@@ -19,6 +19,11 @@
   min-width: 0;
 }
 
+.nearest {
+  min-height: 44px;
+  margin-top: 8px;
+}
+
 .hint {
   margin: 4px 0 0;
   font-size: var(--lx-fs-md);

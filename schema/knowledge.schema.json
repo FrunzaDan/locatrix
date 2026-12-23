@@ -220,6 +220,13 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "none": {
+          "description": "Why a place may have no figure here, per language, where the app withholds some (ADR-0102); absent: no source publishes one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       },
       "required": [

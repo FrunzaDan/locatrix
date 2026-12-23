@@ -9,18 +9,18 @@ import {
   inject,
   Injector,
   input,
-  linkedSignal,
   output,
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
+import { breakYears } from '../../../shared/analytics/series-breaks';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { GeoValueRow } from '../../../shared/ui/geo-value-table/geo-value-table.component';
 import { reducedMotion } from '../../../shared/ui/motion';
 import { placeLink } from '../../../shared/url/app-links';
-import { nextSince, RankSince, RankSnapshot, ranksOf, topBottom, TopBottomBar } from './top-bottom';
+import { RankMoves, topBottom, TopBottomBar } from './top-bottom';
 
 /** How long a bar takes to slide to its new rank or length (`--lx-motion-slow`). */
 const MOVE_MS = 420;
@@ -45,8 +45,8 @@ export class ExploreTopBottomComponent {
   readonly rows = input.required<readonly GeoValueRow[]>();
   /** The period shown. */
   readonly period = input<string | null>(null);
-  /** What the ranking is of (indicator, level, value view): moves are only counted within one key. */
-  readonly rankingKey = input.required<string>();
+  /** The ranks moves are counted from (the period shown before); null when there are none to count. */
+  readonly moves = input<RankMoves | null>(null);
   /** What rank 1 means. */
   readonly rankOrder = input<'best' | 'highest'>('highest');
   /** Prints a value with its unit. */
@@ -63,14 +63,17 @@ export class ExploreTopBottomComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
-  private readonly snapshot = computed<RankSnapshot>(() => ({
-    key: this.rankingKey(),
-    period: this.period(),
-    ranks: ranksOf(this.rows()),
-  }));
-  private readonly since = linkedSignal<RankSnapshot, RankSince | null>({
-    source: this.snapshot,
-    computation: (now, before) => nextSince(now, before?.source, before?.value ?? null),
+  /** The moves shown: none across a break in the series, where a rank before and after is not of the same thing. */
+  private readonly since = computed(() => {
+    const moves = this.moves();
+    return moves && moves.breaks.length === 0 ? moves : null;
+  });
+  /** Why no moves are shown: the period they would be counted from, and when the method changed. */
+  protected readonly broken = computed(() => {
+    const moves = this.moves();
+    return moves && moves.breaks.length > 0
+      ? { since: formatPeriod(moves.period), years: breakYears(moves.breaks) }
+      : null;
   });
 
   protected readonly ends = computed(() => topBottom(this.rows(), this.since()?.ranks ?? null));

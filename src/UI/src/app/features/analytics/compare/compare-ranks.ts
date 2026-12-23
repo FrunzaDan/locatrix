@@ -1,8 +1,9 @@
 import { IndicatorOption } from '../../../interfaces/catalog';
 import { GeoEntity, GeoLevel } from '../../../interfaces/geography';
-import { coverageGapCodes } from '../../../shared/analytics/coverage-gaps';
+import { unrankedCodes } from '../../../shared/analytics/coverage-gaps';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { RankHistory, rankHistory, RankInput } from '../../../shared/analytics/rank-history';
+import { breakCodes } from '../../../shared/analytics/series-breaks';
 import { rankDirection } from '../../../shared/indicators/indicator-traits';
 
 /** Entity ids of each level: the places a compared place is ranked among. */
@@ -38,6 +39,7 @@ export function compareRankHistory(
     option.indicator.id,
     inputs,
     rankDirection(option.indicator),
-    coverageGapCodes(option.dataset),
+    unrankedCodes(option.dataset),
+    breakCodes(option.dataset),
   ).filter((h) => h.points.length > 0);
 }

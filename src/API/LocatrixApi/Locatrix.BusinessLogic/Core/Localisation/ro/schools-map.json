@@ -1,0 +1,43 @@
+{
+  "language": "ro",
+  "origin": "locatrix",
+  "about": "The ministry's schools on the map (ADR-0107): the layers ro-edu-kindergartens, ro-edu-schools and ro-edu-schools-high, from the school network with the positions of Eurostat (GISCO) and of the ministry's 2017 file.",
+  "texts": {
+    "Kindergartens and nurseries (Ministry of Education)": "Grădinițe și creșe (Ministerul Educației)",
+    "Kindergartens, nurseries and the kindergarten groups of schools in the Ministry of Education's school network, public and private, at approximate positions.": "Grădinițele, creșele și grupele de grădiniță din școli care apar în rețeaua școlară a Ministerului Educației, de stat și private, la poziții aproximative.",
+    "Schools up to grade 8 (Ministry of Education)": "Școli până în clasa a VIII-a (Ministerul Educației)",
+    "Schools with primary or lower secondary classes (preparatory class to grade 8) in the Ministry of Education's school network, public and private, at approximate positions.": "Școlile cu clase primare sau gimnaziale (de la clasa pregătitoare la clasa a VIII-a) care apar în rețeaua școlară a Ministerului Educației, de stat și private, la poziții aproximative.",
+    "High schools and post-secondary schools (Ministry of Education)": "Licee și școli postliceale (Ministerul Educației)",
+    "High schools, vocational schools and post-secondary schools in the Ministry of Education's school network, public and private, at approximate positions.": "Liceele, școlile profesionale și școlile postliceale care apar în rețeaua școlară a Ministerului Educației, de stat și private, la poziții aproximative.",
+    "Schools and kindergartens at this point": "Școli și grădinițe în acest punct",
+    "Also at this point": "Tot în acest punct",
+    "Private ones at this point": "Unități private în acest punct",
+    "Village or town": "Sat sau oraș",
+    "Address": "Adresă",
+    "Approximate position, from the data of": "Poziție aproximativă, din datele anului",
+    "School code (SIIIR)": "Codul școlii (SIIIR)",
+    "Highest level here": "Cel mai înalt nivel de aici",
+    "Classes here (P = preparatory class, IX+ = high school)": "Clase aici (P = clasa pregătitoare, IX+ = liceu)",
+    "Kindergarten or nursery": "Grădiniță sau creșă",
+    "Primary (to grade 4)": "Primar (până în clasa a IV-a)",
+    "Lower secondary (to grade 8)": "Gimnazial (până în clasa a VIII-a)",
+    "The levels are Eurostat's reading of the ministry's data. A unit for which it states none is placed by its name and shown as \"Level not stated\". A unit that offers several levels is in each of their layers; the colour is the highest level at the point.": "Nivelurile sunt stabilite de Eurostat pe baza datelor ministerului. Dacă Eurostat nu precizează nivelul, unitatea este încadrată după nume și apare cu „Nivel neprecizat”. O unitate cu mai multe niveluri apare în stratul fiecăruia; culoarea arată cel mai înalt nivel din acel punct.",
+    "Units at the same position are one point, named after the main one of the layer; its card names the others.": "Unitățile aflate la aceeași poziție apar ca un singur punct, cu numele celei principale din strat; pe fișa punctului sunt trecute și celelalte.",
+    "High school or vocational school": "Liceu sau școală profesională",
+    "Post-secondary school": "Școală postliceală",
+    "Level not stated": "Nivel neprecizat",
+    "A position is used only when it lies in the school's own municipality (UAT) and is not a point where schools of several villages, or of three or more streets, were put together. Eurostat's position comes first, the ministry's next.": "O poziție este folosită doar dacă se află în localitatea (UAT) școlii și nu este un punct în care au fost puse la un loc școli din mai multe sate sau de pe cel puțin trei străzi. Folosim întâi poziția de la Eurostat, apoi pe cea a ministerului.",
+    "Telephone numbers and e-mail addresses are not published, and exam results are never shown per school.": "Numerele de telefon și adresele de e-mail nu sunt publicate, iar rezultatele la examene nu apar niciodată pe școli.",
+    "Eurostat (GISCO)": "Eurostat (GISCO)",
+    "Education services in Europe (positions of schools)": "Servicii de educație în Europa (pozițiile școlilor)",
+    "Source: Eurostat (GISCO), education services, © European Union; selected and changed by Clar. Eurostat is not responsible for the changes": "Sursa: Eurostat (GISCO), servicii de educație, © Uniunea Europeană; date selectate și modificate de Clar. Eurostat nu răspunde pentru modificări",
+    "Geographic coordinates of schools (2017)": "Coordonatele geografice ale școlilor (2017)",
+    "Source: Ministry of Education, geographic coordinates of schools (2017), via data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)": "Sursa: Ministerul Educației, coordonatele geografice ale școlilor (2017), prin data.gov.ro. Conține informații publice în baza Licenței pentru Guvernare Deschisă v1.0 (OGL-ROU-1.0)"
+  },
+  "patterns": {
+    "The schools and kindergartens, their names and addresses are those of the Ministry of Education's school network, school year {year}.": "Școlile și grădinițele, numele și adresele lor sunt cele din rețeaua școlară a Ministerului Educației, anul școlar {year}.",
+    "Positions are approximate: Eurostat (data of {date}) and the ministry (2017) worked them out from the postal addresses, not on the spot.": "Pozițiile sunt aproximative: Eurostat (date din {date}) și ministerul (2017) le-au stabilit pornind de la adresele poștale, nu la fața locului.",
+    "For half of the schools with a usable position in both sources, the two are more than {metres:n} m apart.": "Pentru jumătate dintre școlile cu o poziție bună în ambele surse, cele două poziții sunt la peste {metres:n} m una de alta.",
+    "Of the {shown:n} units of this layer, {off:n} have no such position and are not on the map; {ministry:n} are at the ministry's position of 2017.": "Unități în acest strat: {shown:n}. Fără o astfel de poziție, deci absente de pe hartă: {off:n}. La poziția din 2017 a ministerului: {ministry:n}."
+  }
+}

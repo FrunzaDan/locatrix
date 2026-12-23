@@ -14,6 +14,7 @@ import {
   CommandPlace,
   editDistance,
   MAX_ACTIONS,
+  measuredPlaces,
   ranked,
   WordList,
   wordList,
@@ -327,7 +328,11 @@ export function parseCommand(
   }
   const rawRest = restOf(input, verb.word);
   if (isQuestionVerb(verb.name)) {
-    return questions(parseQuestion(verb.name, rawRest, context, analystWords));
+    const asked =
+      verb.name === 'nearest'
+        ? { ...context, places: (query: string) => measuredPlaces(context.places(query)) }
+        : context;
+    return questions(parseQuestion(verb.name, rawRest, asked, analystWords));
   }
   return commandActions(verb.name, verb.rest, rawRest, context, words, analystWords);
 }

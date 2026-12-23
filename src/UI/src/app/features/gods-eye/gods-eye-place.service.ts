@@ -30,6 +30,8 @@ export interface PlaceSuggestion {
   readonly key: string;
   readonly level: GeoLevel;
   readonly coarse: boolean;
+  /** Of a town: its name without its kind, folded ("sibiu" of "Municipiul Sibiu"). */
+  readonly town?: string;
 }
 
 /** A named overlay feature offered by the search (ADR-0075), after the places. */
@@ -48,6 +50,12 @@ export interface FeatureSuggestion {
 
 /** The search index's state: not asked for yet, loading, failed, or its entries. */
 type FeatureIndexState = 'idle' | 'loading' | 'failed' | readonly FeatureEntry[];
+
+/** "Sibiu" of "Municipiul Sibiu", whose kind is "municipiu"; the name itself when it does not start with its kind. */
+function withoutKind({ name, kind }: Pick<GeoEntity, 'name' | 'kind'>): string {
+  const [first, ...rest] = name.split(' ');
+  return kind && rest.length > 0 && fold(first).startsWith(fold(kind)) ? rest.join(' ') : name;
+}
 
 /** Coordinates typed in the search, as its one line. */
 export interface PointSuggestion {
@@ -132,6 +140,7 @@ export class GodsEyePlace {
           key: fold(e.name),
           level: e.level,
           coarse: e.level !== this.levels.fineLevel(),
+          ...(e.urban ? { town: fold(withoutKind(e)) } : {}),
         };
       });
   });

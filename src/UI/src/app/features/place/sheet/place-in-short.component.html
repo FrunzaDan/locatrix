@@ -1,0 +1,23 @@
+@if (said().length > 0) {
+  <section class="lx-card" aria-labelledby="place-in-short" data-testid="place-in-short">
+    <h2 id="place-in-short">
+      <lx-icon class="lx-head-icon" name="menu_book" /><ng-container
+        i18n="
+          Heading of the sentences that sum up a place on its overview@@placeSheet.screen.heading"
+      >
+        In short
+      </ng-container>
+    </h2>
+    <ul>
+      @for (s of said(); track s.text) {
+        <li>
+          <p>{{ s.text }}</p>
+          @if (s.note) {
+            <p class="note">{{ s.note }}</p>
+          }
+        </li>
+      }
+    </ul>
+    <lx-source-chip [sources]="sources()" />
+  </section>
+}

@@ -1,15 +1,38 @@
 import { SourceInfo } from '../../interfaces/catalog';
 import { pluralCategory } from '../../core/i18n/locale';
-import { formatNumber, formatUtcDate } from '../../core/i18n/format';
+import { formatDelta, formatNumber, formatPeriod, formatUtcDate } from '../../core/i18n/format';
 import { recentChangeIcon, relativeDate } from '../../shared/analytics/place-motion';
+import { ValueFlag, withFlag } from '../../shared/analytics/flags';
+import { Headline } from '../../shared/analytics/insights';
 import { RecentChange, RecentChangeKind } from '../../core/stores/whats-new';
 import { RecentView } from './dashboard-views';
 
 /** The dashboard's sentences and counts (each in the plural form of the language, i18n ids `@@places.dashboard.*`). */
 
 /** A stat tile's change: "+3.2 % vs 2015". */
-export function changeSince(delta: string, period: string): string {
+function changeSince(delta: string, period: string): string {
   return $localize`:A stat tile's change since an earlier period, e.g. +3.2 % vs 2015@@places.dashboard.changeSince:${delta}:delta: vs ${period}:period:`;
+}
+
+/** A stat tile without a change, because the method changed since the period it is compared with (ADR-0106). */
+function changeBroken(period: string): string {
+  return $localize`:A stat tile without a change over time; period is when the way of measuring changed, e.g. 2012@@seriesBreaks.change.tile:No change given: the method changed in ${period}:period:`;
+}
+
+/**
+ * A stat tile's line on its change: the compared value's flag follows its period, "+3.2 % vs 2015 (estimated)"; why there
+ * is none across a break in the series; empty when there is nothing to compare with.
+ */
+export function tileChange(h: Headline, compared: ValueFlag | null): string {
+  if (h.broken) {
+    return changeBroken(formatPeriod(h.broken.period));
+  }
+  return h.delta === undefined
+    ? ''
+    : withFlag(
+        changeSince(formatDelta(h.delta, h.deltaKind), formatPeriod(h.comparePeriod)),
+        compared,
+      );
 }
 
 /** A growth ranking's subtitle: "Population, change 2014–2024". */

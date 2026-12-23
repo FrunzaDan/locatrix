@@ -1,0 +1,141 @@
+@if (answer(); as a) {
+  <div aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="note" i18n="While the values of the other places load@@placeClaims.answer.loading">
+        Loading the other places…
+      </p>
+    }
+    @if (lead(); as text) {
+      <p class="lead" data-testid="claim-lead">{{ text }}</p>
+    }
+    @if (claim().op === 'none' && cannot()) {
+      <p class="figures">{{ cannot() }}</p>
+      @if (a.rows.length > 0) {
+        <h4 i18n="Above the figures shown when none answers a claim@@placeClaims.answer.nearest">
+          The nearest published figures
+        </h4>
+      }
+    }
+    @if (a.sentences.length > 0) {
+      <div class="figures" data-testid="claim-figures">
+        @for (sentence of a.sentences; track $index) {
+          <p>{{ sentence }}</p>
+          &ngsp;
+        }
+      </div>
+    }
+    @if (failed()) {
+      <p
+        class="note"
+        i18n="
+          In place of a rank when the values of the other places fail to
+          load@@placeClaims.answer.failed"
+      >
+        The other places could not be loaded, so there is no ranking.
+      </p>
+    }
+    @for (note of a.notes; track note) {
+      <p class="note" data-testid="claim-note">{{ note }}</p>
+    }
+  </div>
+
+  @if (a.rows.length > 0) {
+    <div class="scroll" lxScrollHint>
+      <table data-testid="claim-table">
+        <thead>
+          <tr>
+            <th scope="col" i18n="Column of what a figure counts@@placeClaims.table.figure">
+              Figure
+            </th>
+            <th scope="col" i18n="Head of a column of years@@placeClaims.table.year">Year</th>
+            <th
+              scope="col"
+              class="lx-num"
+              i18n="Head of a column of published values@@placeClaims.table.value"
+            >
+              Value
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of a.rows; track $index) {
+            <tr>
+              <th scope="row">
+                <a
+                  [routerLink]="placeLink(place().id).commands"
+                  [queryParams]="{ tab: tabOf(r) }"
+                  >{{ r.label }}</a
+                >
+              </th>
+              <td>{{ r.period }}</td>
+              <td class="lx-num">
+                <span class="value">{{ r.value }}</span>
+                @if (r.flag; as flag) {
+                  <lx-value-flag [flag]="flag" />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (flags(); as legend) {
+      <p class="note">{{ legend }}</p>
+    }
+  }
+
+  @if (claim().op !== 'none' && cannot()) {
+    <h4 i18n="Above what the figures of a claim leave open@@placeClaims.answer.cannot">
+      What the figures do not say
+    </h4>
+    <p class="note">{{ cannot() }}</p>
+  }
+  @if (sources().length > 0) {
+    <h4 i18n="Above how the figures of a claim are counted@@placeClaims.answer.counts">
+      What is counted
+    </h4>
+    @for (s of sources(); track s.datasetId) {
+      @if (s.counts) {
+        <p class="note">{{ s.counts }}</p>
+      }
+      <lx-source-chip
+        [sources]="s.sources"
+        [datasetId]="s.datasetId"
+        [indicatorId]="s.indicatorId"
+      />
+    }
+  }
+
+  @if (a.rows.length > 0) {
+    <div class="copy">
+      <button
+        matButton="outlined"
+        type="button"
+        (click)="copy()"
+        [disabled]="loading()"
+        data-testid="claim-copy"
+      >
+        <lx-icon [name]="copied() ? 'check' : 'content_copy'" matButtonIcon />
+        <ng-container
+          i18n="
+            Button that copies a claim's figures, years, source and address as one
+            line@@placeClaims.copy.button"
+          >Copy the figures and the source</ng-container
+        >
+      </button>
+      @if (byHand(); as line) {
+        <textarea
+          #field
+          readonly
+          rows="4"
+          [value]="line"
+          aria-label="Text to copy by hand"
+          i18n-aria-label="
+            Accessible name of the field with the text the browser did not
+            copy@@placeClaims.copy.field"
+        ></textarea>
+      }
+      <span role="status" [class.lx-visually-hidden]="!byHand() && !copied()">{{ said() }}</span>
+    </div>
+  }
+}

@@ -330,6 +330,7 @@ function combinedFlag(
     label: parts.map((p) => p.text).join('; '),
     described: parts.every((p) => p.flag.described),
     ...(gap ? { coverageGap: true as const } : {}),
+    ...(parts.some((p) => p.flag.smallGroup) ? { smallGroup: true as const } : {}),
   };
 }
 

@@ -1,0 +1,72 @@
+@if (items().length > 0) {
+  <section class="lx-card" aria-labelledby="place-here" data-testid="place-here">
+    <h2 id="place-here">
+      <lx-icon class="lx-head-icon" name="location_on" /><ng-container
+        i18n="
+          Heading of the list of doctors, pharmacies, pupils, networks and trains counted in a
+          place@@placeHere.card.heading"
+      >
+        What is here
+      </ng-container>
+    </h2>
+    <ul>
+      @for (item of items(); track item.id) {
+        @let to = link(item);
+        <li [class]="'is-' + item.state" [attr.data-item]="item.id">
+          <span class="icon"><lx-icon [name]="item.icon" [size]="20" /></span>
+          <div class="body">
+            <div class="line">
+              <a
+                [routerLink]="to.commands"
+                [queryParams]="to.queryParams"
+                [fragment]="to.fragment"
+                >{{ item.label }}</a
+              >
+              <span class="value lx-num">{{ item.value }}</span>
+              @if (item.flag; as flag) {
+                <lx-value-flag [flag]="flag" />
+              }
+            </div>
+            <p class="words">
+              @if (item.note) {
+                {{ item.note }}
+              }
+              @for (text of item.more; track text) {
+                {{ text }}
+              }
+              <span class="meta">{{ item.by ? item.by + ' · ' + item.period : item.period }}</span>
+            </p>
+            @if (mapLink(item); as map) {
+              <a
+                class="map"
+                [routerLink]="map.commands"
+                [queryParams]="map.queryParams"
+                [attr.data-testid]="'place-here-map-' + item.id"
+                [attr.aria-label]="mapLabel(item)"
+                i18n="
+                  Link from something counted in a place (its schools) to the map that shows where
+                  they are@@placeHere.item.map"
+                >Show on the map</a
+              >
+            }
+          </div>
+        </li>
+      }
+    </ul>
+    @if (note()) {
+      <p class="foot">{{ note() }}</p>
+    }
+    @if (anyMissing()) {
+      <p
+        class="foot"
+        i18n="
+          Under the list of what is in a place, shown when a row says 'not
+          listed'@@placeHere.card.notListedMeans"
+      >
+        “Not listed” means that the source gives no figure for this place. It does not say that
+        there is none.
+      </p>
+    }
+    <lx-source-chip [sources]="sources()" />
+  </section>
+}

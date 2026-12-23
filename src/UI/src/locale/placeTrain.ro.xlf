@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeTrain" area (ADR-0026, ai_docs/i18n.md): ids start with "placeTrain.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeTrain.card.intro">
+      <notes>
+        <note category="description">First line of the view about direct trains to places with more jobs, on a place&apos;s page</note>
+      </notes>
+      <segment>
+        <source> Direct trains from here to localities where jobs are many for their size, or clearly more than here, and the trains back. </source>
+        <target> Trenurile directe de aici spre localități cu multe locuri de muncă la mărimea lor sau cu clar mai multe decât aici, și trenurile de întoarcere. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.day.label">
+      <notes>
+        <note category="description">Label of the date whose trains are listed</note>
+      </notes>
+      <segment>
+        <source>Day</source>
+        <target>Ziua</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.day.outside">
+      <notes>
+        <note category="description">Said when the published timetable does not cover today</note>
+      </notes>
+      <segment>
+        <source> This timetable does not cover today. We start with the nearest working day it covers. </source>
+        <target> Acest mers al trenurilor nu cuprinde ziua de azi. Începem cu cea mai apropiată zi lucrătoare pe care o cuprinde. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.caption">
+      <notes>
+        <note category="description">Title of the table of trains; the date with its weekday, e.g. Wednesday, 23 December 2026</note>
+      </notes>
+      <segment>
+        <source>Direct trains on <ph id="0" equiv="INTERPOLATION" disp="{{ dayText() }}"/></source>
+        <target>Trenuri directe: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.there">
+      <notes>
+        <note category="description">Column of the morning trains to the place of work</note>
+      </notes>
+      <segment>
+        <source>There</source>
+        <target>Dus</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.arrives">
+      <notes>
+        <note category="description">Under the column of morning trains: when they arrive</note>
+      </notes>
+      <segment>
+        <source>arriving <ph id="0" equiv="INTERPOLATION" disp="{{ thereHours().from }}"/>–<ph id="1" equiv="INTERPOLATION_1" disp="{{ thereHours().to }}"/></source>
+        <target>ajung <ph id="0" equiv="INTERPOLATION"/>–<ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.back">
+      <notes>
+        <note category="description">Column of the afternoon trains back home</note>
+      </notes>
+      <segment>
+        <source>Back</source>
+        <target>Întors</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.leaves">
+      <notes>
+        <note category="description">Under the column of afternoon trains: when they leave</note>
+      </notes>
+      <segment>
+        <source>leaving <ph id="0" equiv="INTERPOLATION" disp="{{ backHours().from }}"/>–<ph id="1" equiv="INTERPOLATION_1" disp="{{ backHours().to }}"/></source>
+        <target>pleacă <ph id="0" equiv="INTERPOLATION"/>–<ph id="1" equiv="INTERPOLATION_1"/></target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.hidden">
+      <notes>
+        <note category="description">Under the first trains of a cell, how many more there are</note>
+      </notes>
+      <segment>
+        <source>{VAR_PLURAL, plural, =1 {and 1 more train} other {and <ph id="0" equiv="INTERPOLATION"/> more trains}}</source>
+        <target>{VAR_PLURAL, plural, =1 {și încă un tren} few {și încă <ph id="0" equiv="INTERPOLATION"/> trenuri} other {și încă <ph id="0" equiv="INTERPOLATION"/> de trenuri}}</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.fewer">
+      <notes>
+        <note category="description">Button that shortens the lists of trains</note>
+      </notes>
+      <segment>
+        <source>Show fewer trains</source>
+        <target>Afișați mai puține trenuri</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.all">
+      <notes>
+        <note category="description">Button that lists every train of the table</note>
+      </notes>
+      <segment>
+        <source>Show all trains</source>
+        <target>Afișați toate trenurile</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.table.count">
+      <notes>
+        <note category="description">Under the table: only the places with the most trains are listed</note>
+      </notes>
+      <segment>
+        <source> Such localities in all: <ph id="0" equiv="INTERPOLATION" disp="{{ p.count }}"/>. These are the ones with the most trains. </source>
+        <target> Astfel de localități în total: <ph id="0" equiv="INTERPOLATION"/>. Acestea sunt cele cu cele mai multe trenuri. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.none.text">
+      <notes>
+        <note category="description">Said in place of the table when no direct train meets the conditions</note>
+      </notes>
+      <segment>
+        <source>On this day the timetable has no direct trains from here that suit a working day in such a locality: there in the morning, back in the afternoon.</source>
+        <target>În această zi, mersul trenurilor nu are trenuri directe de aici potrivite pentru o zi de lucru într-o astfel de localitate: dus dimineața, întors după-amiaza.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.none.back">
+      <notes>
+        <note category="description">Places a morning train reaches without a direct train back in the afternoon; a list of names</note>
+      </notes>
+      <segment>
+        <source> With a morning train there, but no direct train back between <ph id="0" equiv="INTERPOLATION" disp="{{ backHours().from }}"/> and <ph id="1" equiv="INTERPOLATION_1" disp="{{ backHours().to }}"/>: <ph id="2" equiv="INTERPOLATION_2" disp="{{ noTrainBack() }}"/>. </source>
+        <target> Au tren dimineața la dus, dar niciun tren direct la întors între <ph id="0" equiv="INTERPOLATION"/> și <ph id="1" equiv="INTERPOLATION_1"/>: <ph id="2" equiv="INTERPOLATION_2"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.notes.trainsOnly">
+      <notes>
+        <note category="description">Under the table of trains: what it leaves out and what to check</note>
+      </notes>
+      <segment>
+        <source>Only trains, no buses or cars. Times may change: check with the railway operator before you travel.</source>
+        <target>Doar trenuri, fără autobuze sau mașini. Orele se pot schimba: verificați la operatorul feroviar înainte să plecați.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.title">
+      <notes>
+        <note category="description">Opens how the places and trains of the table are chosen</note>
+      </notes>
+      <segment>
+        <source>How we choose the localities and the trains</source>
+        <target>Cum alegem localitățile și trenurile</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.jobs">
+      <notes>
+        <note category="description">What the number under a place&apos;s name is (a published ratio: its unit and year) and how high it must be</note>
+      </notes>
+      <segment>
+        <source>The number under a locality’s name: <ph id="0" equiv="INTERPOLATION" disp="{{ unit() }}"/> (<ph id="1" equiv="INTERPOLATION_1" disp="{{ jobsPeriod() }}"/>). It must be at least <ph id="2" equiv="INTERPOLATION_2" disp="{{ enough() }}"/>, or at least <ph id="3" equiv="INTERPOLATION_3" disp="{{ more() }}"/> higher than here.</source>
+        <target>Numărul de sub numele localității: <ph id="0" equiv="INTERPOLATION"/> (<ph id="1" equiv="INTERPOLATION_1"/>). Trebuie să fie cel puțin <ph id="2" equiv="INTERPOLATION_2"/> sau cu cel puțin <ph id="3" equiv="INTERPOLATION_3"/> mai mare decât aici.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.here">
+      <notes>
+        <note category="description">The same published ratio in the page&apos;s place</note>
+      </notes>
+      <segment>
+        <source>Here: <ph id="0" equiv="INTERPOLATION" disp="{{ own.text }}"/>.</source>
+        <target>Aici: <ph id="0" equiv="INTERPOLATION"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.noValueHere">
+      <notes>
+        <note category="description">The ratio has no published value here</note>
+      </notes>
+      <segment>
+        <source>There is no published figure for this place.</source>
+        <target>Pentru această localitate nu există o cifră publicată.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.trains">
+      <notes>
+        <note category="description">Which trains count: arrival hours there, departure hours back and the longest ride</note>
+      </notes>
+      <segment>
+        <source> A direct train must arrive there between <ph id="0" equiv="INTERPOLATION" disp="{{ thereHours().from }}"/> and <ph id="1" equiv="INTERPOLATION_1" disp="{{ thereHours().to }}"/>, and another must leave for here between <ph id="2" equiv="INTERPOLATION_2" disp="{{ backHours().from }}"/> and <ph id="3" equiv="INTERPOLATION_3" disp="{{ backHours().to }}"/>. No ride is longer than <ph id="4" equiv="INTERPOLATION_4" disp="{{ longestRide() }}"/> min. </source>
+        <target> Un tren direct trebuie să ajungă acolo între <ph id="0" equiv="INTERPOLATION"/> și <ph id="1" equiv="INTERPOLATION_1"/>, iar altul să plece spre aici între <ph id="2" equiv="INTERPOLATION_2"/> și <ph id="3" equiv="INTERPOLATION_3"/>. Nicio călătorie nu durează mai mult de <ph id="4" equiv="INTERPOLATION_4"/> min. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.day">
+      <notes>
+        <note category="description">Which day the table starts with</note>
+      </notes>
+      <segment>
+        <source> We start with the next Monday-to-Friday day that has about as many trains as usual. </source>
+        <target> Începem cu prima zi de luni până vineri care are cam tot atâtea trenuri ca de obicei. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.stations">
+      <notes>
+        <note category="description">The names of the place&apos;s railway stations</note>
+      </notes>
+      <segment>
+        <source>Stations here: <ph id="0" equiv="INTERPOLATION" disp="{{ stationNames() }}"/></source>
+        <target>Stații aici: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.oneStation">
+      <notes>
+        <note category="description">Which station of a place with several is shown for a train</note>
+      </notes>
+      <segment>
+        <source>Where a train stops at several stations of a locality, we show the one where most trains stop.</source>
+        <target>Dacă un tren oprește în mai multe stații din aceeași localitate, o arătăm pe cea în care opresc cele mai multe trenuri.</target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.unsure">
+      <notes>
+        <note category="description">Stations whose position may be wrong; a list of names</note>
+      </notes>
+      <segment>
+        <source> The position of these stations may be wrong, so they may lie in another locality: <ph id="0" equiv="INTERPOLATION" disp="{{ unsure() }}"/>. </source>
+        <target> Poziția acestor stații poate fi greșită, așa că ele se pot afla în altă localitate: <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.how.operators">
+      <notes>
+        <note category="description">The railway operators whose timetables were read</note>
+      </notes>
+      <segment>
+        <source> Operators in this timetable: <ph id="0" equiv="INTERPOLATION" disp="{{ operators() }}"/>. </source>
+        <target> Operatori în acest mers al trenurilor: <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeTrain.notes.validity">
+      <notes>
+        <note category="description">The timetable&apos;s year, its first and last day, and when it was downloaded</note>
+      </notes>
+      <segment>
+        <source> Timetable <ph id="0" equiv="INTERPOLATION" disp="{{ timetable()!.period }}"/>, valid from <ph id="1" equiv="INTERPOLATION_1" disp="{{ v.from }}"/> to <ph id="2" equiv="INTERPOLATION_2" disp="{{ v.to }}"/>, downloaded on <ph id="3" equiv="INTERPOLATION_3" disp="{{ readOn() }}"/>. </source>
+        <target> Mersul trenurilor <ph id="0" equiv="INTERPOLATION"/>, valabil între <ph id="1" equiv="INTERPOLATION_1"/> și <ph id="2" equiv="INTERPOLATION_2"/>, descărcat la <ph id="3" equiv="INTERPOLATION_3"/>. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

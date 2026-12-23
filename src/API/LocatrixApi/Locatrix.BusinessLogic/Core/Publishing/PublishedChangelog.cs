@@ -199,7 +199,7 @@ public static class PublishedChangelog
             }
         }
 
-        changes.AddRange(before.Where(b => !after.ContainsKey(b.Key)).Select(b => new ChangelogEntry(
+        changes.AddRange(before.Where(b => !after.ContainsKey(b.Key) && alreadyRemoved?.Contains(b.Key) != true).Select(b => new ChangelogEntry(
             date, b.Value.Kind, b.Value.Id, ChangelogChanges.Removed, b.Value.Version,
             ObservationCount: b.Value.Observations, FeatureCount: b.Value.Features)));
         return [.. changes.OrderBy(e => e.Kind, StringComparer.Ordinal).ThenBy(e => e.Id, StringComparer.Ordinal)];

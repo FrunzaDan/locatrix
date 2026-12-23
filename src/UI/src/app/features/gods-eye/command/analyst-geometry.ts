@@ -12,7 +12,7 @@ import { featureHolds } from './coordinates';
 
 /**
  * What the command box's analyst questions compute in the browser from loaded files (wave C, ADR-0075): points inside
- * a polygon or a box, a place's centroid, straight-line (great-circle) distances, the period a question means, and
+ * a polygon or a box, straight-line (great-circle) distances, the period a question means, and
  * ranks as the app ranks elsewhere. Pure; `analyst-answer.ts` words the results.
  */
 
@@ -51,54 +51,6 @@ export function countPoints(
     }
   }
   return { count, unplaced };
-}
-
-type Ring = readonly (readonly number[])[];
-
-/**
- * A place's centroid [lng, lat]: the area-weighted centre of its outer rings (planar in degrees, which is close enough
- * for a place of a country), or the mean of its corners when the rings have no area; null without coordinates.
- */
-export function polygonCentroid(feature: BoundaryFeature): readonly [number, number] | null {
-  const coordinates = feature.geometry.coordinates;
-  if (!Array.isArray(coordinates)) {
-    return null;
-  }
-  const polygons =
-    feature.geometry.type === 'Polygon'
-      ? [coordinates as readonly Ring[]]
-      : (coordinates as readonly (readonly Ring[])[]);
-  let area = 0;
-  let x = 0;
-  let y = 0;
-  let sumX = 0;
-  let sumY = 0;
-  let corners = 0;
-  for (const rings of polygons) {
-    const ring = rings[0] ?? [];
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, yi] = ring[i];
-      const [xj, yj] = ring[j];
-      const cross = xj * yi - xi * yj;
-      area += cross;
-      x += (xj + xi) * cross;
-      y += (yj + yi) * cross;
-      sumX += xi;
-      sumY += yi;
-      corners++;
-    }
-  }
-  if (corners === 0) {
-    return null;
-  }
-  return Math.abs(area) > 1e-12
-    ? [x / (3 * area), y / (3 * area)]
-    : [sumX / corners, sumY / corners];
-}
-
-/** The centre [lng, lat] of a [west, south, east, north] box. */
-export function boxCentre(box: MapBounds): readonly [number, number] {
-  return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
 }
 
 /** A point of a layer and its straight-line distance. */

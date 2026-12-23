@@ -4,7 +4,8 @@ using Locatrix.Domain.Observations;
 namespace Locatrix.BusinessLogic.Core.Pipeline;
 
 /// <summary>A dataset as published by this or an earlier build, used as the input of a derived dataset.</summary>
-public sealed record PublishedDataset(DatasetInfo Info, IReadOnlyList<Observation> Observations);
+/// <param name="LevelOf">A place's level by its geo id (null for an unknown place); null when the caller has no geography.</param>
+public sealed record PublishedDataset(DatasetInfo Info, IReadOnlyList<Observation> Observations, Func<string, string?>? LevelOf = null);
 
 /// <summary>
 /// Builds a dataset from other published datasets instead of from a source (ratios, ADR-0012; point counts through

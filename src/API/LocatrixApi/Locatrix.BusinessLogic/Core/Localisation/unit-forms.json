@@ -42,6 +42,7 @@
     "lei": { "en": { "one": "leu" }, "ro": { "one": "leu", "few": "lei", "other": "de lei" } },
     "lei, current prices": { "en": { "one": "leu, current prices" }, "ro": { "one": "leu, prețuri curente", "few": "lei, prețuri curente", "other": "de lei, prețuri curente" } },
     "libraries": { "en": { "one": "library" }, "ro": { "one": "bibliotecă", "few": "biblioteci", "other": "de biblioteci" } },
+    "live births": { "en": { "one": "live birth" }, "ro": { "one": "născut viu", "few": "născuți vii", "other": "de născuți vii" } },
     "local units": { "en": { "one": "local unit" }, "ro": { "one": "unitate locală", "few": "unități locale", "other": "de unități locale" } },
     "marriages": { "en": { "one": "marriage" }, "ro": { "one": "căsătorie", "few": "căsătorii", "other": "de căsătorii" } },
     "monuments": { "en": { "one": "monument" }, "ro": { "one": "monument", "few": "monumente", "other": "de monumente" } },

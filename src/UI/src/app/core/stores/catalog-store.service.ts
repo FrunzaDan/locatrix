@@ -11,6 +11,7 @@ import {
   IndicatorRef,
   OverlayInfo,
   SourceInfo,
+  indicatorKey,
 } from '../../interfaces/catalog';
 import { GeoLevel } from '../../interfaces/geography';
 import { DashboardContent } from '../config/country-content.constants';
@@ -282,12 +283,10 @@ export class CatalogStore {
 
   readonly indicatorOptions = computed<IndicatorOption[]>(() =>
     this.datasets().flatMap((dataset) =>
-      dataset.indicators.map((indicator) => ({
-        key: `${dataset.id}/${indicator.id}`,
-        ref: { datasetId: dataset.id, indicatorId: indicator.id },
-        dataset,
-        indicator,
-      })),
+      dataset.indicators.map((indicator) => {
+        const ref = { datasetId: dataset.id, indicatorId: indicator.id };
+        return { key: indicatorKey(ref), ref, dataset, indicator };
+      }),
     ),
   );
 

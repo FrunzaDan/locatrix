@@ -59,6 +59,8 @@ export class ThemeService {
   private readonly override = signal<ThemeChoice | null>(null);
   private readonly systemDark = signal(false);
   private readonly printing = signal(false);
+  /** The browser prints now (its dialog, or a print preview). */
+  readonly isPrinting = this.printing.asReadonly();
 
   /** The reader's choice (the shell's switch). */
   readonly choice = this.storedChoice.asReadonly();

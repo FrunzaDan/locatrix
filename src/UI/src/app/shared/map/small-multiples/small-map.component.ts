@@ -14,7 +14,14 @@ import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { BoundaryFeature } from '../../../interfaces/geography';
 import { ColorScale } from '../../colour/color-scale';
 import { AppLink } from '../../url/app-links';
-import { cachedLayout, rovingIndex, SmallMapShape, tooltipAnchor } from './small-map';
+import {
+  cachedLayout,
+  circleOn,
+  rovingIndex,
+  SmallMapCircle,
+  SmallMapShape,
+  tooltipAnchor,
+} from './small-map';
 
 /**
  * A small map drawn as SVG (UX wave 3, ADR-0079): every feature of a boundary file filled with the colour `scale`
@@ -49,6 +56,8 @@ export class SmallMapComponent {
   readonly linkOf = input<((id: string) => AppLink) | null>(null);
   /** A feature drawn picked out (wave 4: the county whose municipalities are shown); null: none. */
   readonly selected = input<string | null>(null);
+  /** A circle drawn over the map with its centre (a search around a place); null: none. */
+  readonly circle = input<SmallMapCircle | null>(null);
   /** A click on a feature (also when it is a link). */
   readonly pick = output<string>();
 
@@ -91,6 +100,10 @@ export class SmallMapComponent {
   protected readonly active = signal<string | null>(null);
   protected readonly activeShape = computed(() => this.shapeOf(this.active()));
   protected readonly selectedShape = computed(() => this.shapeOf(this.selected()));
+  protected readonly ring = computed(() => {
+    const circle = this.circle();
+    return circle ? circleOn(this.layout(), circle) : null;
+  });
   protected readonly tipAt = computed(() => {
     const shape = this.activeShape();
     return shape ? tooltipAnchor(shape, this.layout()) : null;

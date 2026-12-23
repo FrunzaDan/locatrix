@@ -53,6 +53,12 @@
         "indicator": "live_births"
       },
       "scale": 1000,
+      "smallGroup": {
+        "counts": true,
+        "unit": { "en": "live births", "ro": "născuți vii" },
+        "unrankedAt": ["lau"],
+        "label": { "en": "one place, one year: a single death changes it a lot; not ranked", "ro": "o localitate, un an: un singur deces schimbă mult valoarea; fără loc în clasament" }
+      },
       "period": "same-year",
       "fromYear": 2015,
       "periodRule": {

@@ -42,7 +42,7 @@ describe('ComparePageComponent', () => {
     const row = el.querySelector('.category tbody tr');
     expect(text(row?.querySelector('th'))).toContain('Income per person');
     expect(row?.querySelectorAll('td').length).toBe(2);
-    expect(el.querySelector('[data-testid="compare-picker"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="place-picker"]')).not.toBeNull();
   });
 
   it('tells two places of the same name apart in the table heads and the buttons', async () => {
@@ -135,7 +135,7 @@ describe('ComparePageComponent', () => {
     await press('XX2');
     expect(document.activeElement).toBe(el.querySelector('[data-place="XX2"] .remove'));
     await press(undefined);
-    expect(document.activeElement).toBe(el.querySelector('[data-testid="compare-picker"]'));
+    expect(document.activeElement).toBe(el.querySelector('[data-testid="place-picker"]'));
     el.remove();
   });
 });

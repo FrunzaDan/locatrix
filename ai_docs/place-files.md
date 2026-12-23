@@ -12,11 +12,12 @@ the God's Eye dossier and compare ([place-page-search](place-page-search.md)).
   `PlaceSharedFiles`; records in `Domain/Places/PlaceModels.cs`. Population indicators:
   `ICountryPack.PopulationIndicators`. Web: `core/data/place-parts.ts`.
 - `PlaceRankPolicy.IsRanked`: sensitive or categorical indicators (and band bounds) get no rank, percentile or band rank.
+  Nor does a small group (flag `smallGroup`, `Core/Publishing/SmallGroups.cs`, ADR-0103); it is not counted in `of` or the mean.
 
 ## How it works
 
 - File: credits, peers (+ population quintile band at levels ≥ 50 places), neighbours, per dataset `periods` and per
-  indicator `values`/`flags?`/`latest` (rank 1 = best or highest, gaps left out, ties share the rank, `tied` = other
+  indicator `values`/`flags?`/`latest` (rank 1 = best or highest, gaps and small groups left out, ties share the rank, `tied` = other
   peers with the value, percentile = share strictly worse (ADR-0037 amendment), band rank, country value,
   peers' mean), `contentsPath`, `missing`. A modelled indicator's `latest` is the period holding the build year.
 - Shared contents (contract 5): `places/<CC>/contents.json` has every dataset's credits entry once (computed notes with
@@ -31,7 +32,7 @@ the God's Eye dossier and compare ([place-page-search](place-page-search.md)).
   there, then an error the user sees; the download has the shape of a contract 4 file. A contract 4 file is read and
   downloaded as it is; the pipeline rewrites them all.
 - Incremental (ADR-0037 amendment): `places/<CC>/.state.json` records what files were written from; only datasets
-  rebuilt or whose key (version, direction, decimals, gap flags) changed are recomputed, the rest copied as bytes.
+  rebuilt or whose key (version, direction, decimals, gap and small-group flags) changed are recomputed, the rest copied as bytes.
 - Full rebuild: `--only places` (~40–75 s; incremental ~3 s), no/unreadable state, a changed format, geography or
   population input. Bump `PlaceFilesState.FormatVersion` when a computation changes without changing the records.
 - Report `places.mode`: incremental or full and why, datasets recomputed/copied/dropped.

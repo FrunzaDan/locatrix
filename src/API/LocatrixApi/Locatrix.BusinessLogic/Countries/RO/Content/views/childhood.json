@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "hot-days",
+      "refs": [{ "datasetId": "ro-climate-uat", "indicatorId": "hot_days" }],
+      "label": { "en": "Hot days", "ro": "Zile tropicale" },
+      "from": 5,
+      "to": 15,
+      "texts": {
+        "perYear": { "en": "hot days a year", "ro": "zile tropicale pe an" },
+        "what": {
+          "en": "On a hot day the temperature reaches 30 °C or more.",
+          "ro": "Într-o zi tropicală temperatura ajunge la 30 °C sau mai mult."
+        }
+      }
+    },
+    {
+      "id": "frost-days",
+      "refs": [{ "datasetId": "ro-climate-uat", "indicatorId": "frost_days" }],
+      "label": { "en": "Frost days", "ro": "Zile de îngheț" },
+      "op": "before-break",
+      "number": 5,
+      "texts": {
+        "perYear": { "en": "frost days a year", "ro": "zile de îngheț pe an" },
+        "what": {
+          "en": "On a frost day the temperature falls below 0 °C.",
+          "ro": "Într-o zi de îngheț temperatura scade sub 0 °C."
+        },
+        "leads": {
+          "en": "Hot days are rare here, so frost days come first.",
+          "ro": "Aici zilele tropicale sunt rare, de aceea începem cu zilele de îngheț."
+        }
+      }
+    }
+  ],
+  "texts": {
+    "break": {
+      "en": "From 2023 ANM, the national weather service, uses another grid and other hours for the observation day. We compared the grid with some of ANM’s own weather stations: hot days fit as well as before, but frost days come out fewer than at the stations. That is why frost days are compared only up to 2022.",
+      "ro": "Din 2023, ANM (Administrația Națională de Meteorologie) folosește altă grilă și alte ore pentru ziua de observație. Am comparat grila cu o parte dintre stațiile meteorologice ale ANM: zilele tropicale se potrivesc la fel de bine ca înainte, dar zilele de îngheț ies mai puține decât la stații. De aceea comparăm zilele de îngheț numai până în 2022."
+    },
+    "grid": {
+      "en": "These are estimates, averaged over the whole area. ANM calculates them from its weather stations, for squares of about 1 km. They are not readings of a thermometer.",
+      "ro": "Sunt estimări, ca medie pe toată suprafața. ANM le calculează din datele stațiilor sale meteorologice, pentru pătrate de circa 1 km. Nu sunt citite de pe un termometru."
+    }
+  }
+}

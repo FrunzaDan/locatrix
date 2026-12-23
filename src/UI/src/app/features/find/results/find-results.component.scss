@@ -93,6 +93,10 @@ a {
   min-height: 24px;
   line-height: 24px;
 }
+.none {
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-text-secondary);
+}
 .parent-value {
   display: block;
   font-size: var(--lx-fs-sm);
@@ -100,4 +104,11 @@ a {
 }
 .more {
   align-self: center;
+}
+@media (pointer: coarse) {
+  .toolbar button,
+  .sort,
+  .more {
+    min-height: 44px;
+  }
 }

@@ -237,7 +237,7 @@ public sealed class StandoutsStep : IPipelineStep
             try
             {
                 series[w.Dataset.Id] = LatestValues.Read(_store, w.Dataset, w.Indicators,
-                    id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, MinPlaces, skipCoverageGaps: true);
+                    id => placeOf.TryGetValue(id, out var place) ? place : null, placeCounts, MinPlaces, skipCoverageGaps: true, skipSmallGroups: true);
             }
             catch (Exception ex) when (ex is FileNotFoundException or JsonException or InvalidDataException or KeyNotFoundException or InvalidOperationException)
             {

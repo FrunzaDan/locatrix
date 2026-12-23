@@ -39,6 +39,7 @@ this number, is it high, can I trust it, where next.
 | highest / lowest fifth | cele mai mari / mai mici 20 % | cincime, chintilă |
 | percentile | mai mare decât la X % dintre locuri | rang percentil (only in a method note) |
 | coverage gap | date lipsă la sursă | lipsă de acoperire |
+| small group | grup mic | eșantion mic |
 | build, build report | actualizarea datelor, raportul de actualizare | compilare, build |
 | modelled | estimat cu un model | modelat |
 | denominator | populația (sau suprafața) la care se împarte | numitor (only in a formula) |
@@ -57,6 +58,7 @@ this number, is it high, can I trust it, where next.
 | trend line; size band; lag | linie de tendință; clasă de mărime; decalaj | |
 | flag (on a value); left out | marcaj; lăsat deoparte | steag |
 | snapshot (of a register) | copie a registrului; situația din … | instantaneu (only in an official title) |
+| timetable (trains) | mersul trenurilor | mersul de tren |
 | feed (GTFS); map tiles | orar publicat; strat încărcat pe bucăți | flux, dale |
 | withheld value; crude rate | valoare ascunsă; rată brută (nu ține cont de vârsta populației) | |
 | saved view; dashboard; Moran's I | vizualizare; tablou de bord; indicele Moran (I) | vedere |

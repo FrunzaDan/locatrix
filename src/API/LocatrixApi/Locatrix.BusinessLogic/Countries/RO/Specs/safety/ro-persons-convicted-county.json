@@ -56,7 +56,17 @@
       "aggregation": "none",
       "decimals": 0,
       "sensitivity": "justice",
-      "direction": "lower-is-better"
+      "direction": "lower-is-better",
+      "seriesBreaks": [
+        {
+          "year": 2012,
+          "code": "population_changed",
+          "label": {
+            "en": "break in series: from 2012 INS divides by the resident population (before, by the population by domicile)",
+            "ro": "metoda s-a schimbat: din 2012 INS împarte la populația rezidentă (înainte, la populația după domiciliu)"
+          }
+        }
+      ]
     }
   ],
   "notes": [

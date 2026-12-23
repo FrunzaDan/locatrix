@@ -17,6 +17,8 @@ import {
   groupsTemplates,
   keyEvents,
   levelWords,
+  writtenView,
+  WrittenView,
 } from './country-content';
 
 /**
@@ -47,6 +49,13 @@ export class ContentStore {
   });
   /** The country's key events in the build's language, oldest first (ADR-0093); empty until loaded or where none are published. */
   readonly events = computed(() => keyEvents(this.content(), appLanguage()));
+  /**
+   * What a written view of the app is filled with in this country (ADR-0104), in the build's language; undefined until
+   * the content arrives and where the country has no such view: the view is not shown then.
+   */
+  view(id: string): WrittenView | undefined {
+    return writtenView(this.content(), id, appLanguage());
+  }
   /** Compares place names in the country's order ("Ș" after "S"); the default order until the content arrives. */
   readonly byName = computed(() => nameCompare(this.content()?.collation));
 

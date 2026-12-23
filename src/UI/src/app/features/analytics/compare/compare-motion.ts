@@ -26,7 +26,10 @@ export function tabEnterClass(travel: TabTravel): string {
 export function rankSteps(points: readonly RankPoint[]): ReadonlyMap<string, number> {
   const steps = new Map<string, number>();
   for (let i = 1; i < points.length; i++) {
-    steps.set(points[i].period, points[i - 1].rank - points[i].rank);
+    // No step across a break in the series (ADR-0106).
+    if (!points[i].changed) {
+      steps.set(points[i].period, points[i - 1].rank - points[i].rank);
+    }
   }
   return steps;
 }

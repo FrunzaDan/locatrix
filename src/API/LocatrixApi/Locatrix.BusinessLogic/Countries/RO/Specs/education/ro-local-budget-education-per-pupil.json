@@ -55,6 +55,7 @@
         ]
       },
       "scale": 1,
+      "smallGroup": {},
       "period": "school-year-ending-in",
       "periodRule": {
         "en": "Spending of calendar year Y is divided by the children and pupils enrolled at the start of school year Y−1/Y (INS's label Y−1), the school year that runs until August of year Y; the next school year starts only in September.",
@@ -92,6 +93,7 @@
         ]
       },
       "scale": 1,
+      "smallGroup": {},
       "period": "school-year-ending-in",
       "periodRule": {
         "en": "Spending of calendar year Y is divided by the children and pupils enrolled at the start of school year Y−1/Y (INS's label Y−1), the school year that runs until August of year Y; the next school year starts only in September.",

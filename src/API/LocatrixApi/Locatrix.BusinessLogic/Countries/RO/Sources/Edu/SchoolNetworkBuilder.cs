@@ -70,8 +70,11 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
 
     public IReadOnlyCollection<string> IndicatorIds => [.. DraftIndicators.Select(i => i.Id)];
 
-    public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+    /// <summary>The newest school network workbook on data.gov.ro, with its package and school year ("2025-2026").</summary>
+    public static async Task<(CkanPackage Package, string Year, CkanResource Resource, RawFile File)> LatestAsync(IRawStore raw, IssueLog issues, CancellationToken ct)
     {
+        ArgumentNullException.ThrowIfNull(raw);
+        ArgumentNullException.ThrowIfNull(issues);
         var ckan = new CkanClient(raw, "data-gov-ro", "https://data.gov.ro");
         var packages = await ckan.PackageSearchAsync("retea scolara", $"organization:{Organization}", rows: 50, ct);
         var latest = packages
@@ -85,9 +88,20 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
         }
 
         var resource = latest.Package.Resources.First(IsXlsx);
-        context.Issues.Info("source.edition", $"Using {latest.Package.Name} (school year {latest.Year}).", resource.Url);
-        var file = await context.Raw.GetAsync("data-gov-ro", resource.Url, ct);
+        issues.Info("source.edition", $"Using {latest.Package.Name} (school year {latest.Year}).", resource.Url);
+        return (latest.Package, latest.Year!, resource, await raw.GetAsync("data-gov-ro", resource.Url, ct));
+    }
 
+    /// <summary>Whether a row is a school, kindergarten or high school: clubs, inspectorates and resource centres are not counted.</summary>
+    public static bool IsEducationUnit(SchoolUnit unit)
+    {
+        ArgumentNullException.ThrowIfNull(unit);
+        return Key(unit.UnitType) == EducationUnitType;
+    }
+
+    public async Task<DatasetBuildOutput> BuildAsync(BuildContext context, CancellationToken ct)
+    {
+        var (package, year, resource, file) = await LatestAsync(raw, context.Issues, ct);
         var units = ParseUnits(XlsxReader.ReadFirstSheet(file.ReadAllBytes()), context.Issues);
         context.RowsRead = units.Count;
         var observations = Count(units, context.Geography, context.Issues);
@@ -100,9 +114,9 @@ public sealed class SchoolNetworkBuilder(IRawStore raw) : IDatasetBuilder, IRoma
             "Number of education units (schools, kindergartens, high schools and attached structures) in every municipality, town and commune, from the Ministry of Education's school network. County and national values are sums computed by Clar.",
             Categories.Education, ["education", "schools", "kindergartens", "uat"],
             [SourceRegistry.SchoolNetwork.Id, SirutaRegister.Source.Id], TemporalResolution.Snapshot, "Yearly (per school year)",
-            DraftIndicators, [resource.Url], file.RetrievedAt, latest.Package.MetadataModified,
+            DraftIndicators, [resource.Url], file.RetrievedAt, package.MetadataModified,
             [
-                $"data.gov.ro package {latest.Package.Name}, school year {latest.Year}.",
+                $"data.gov.ro package {package.Name}, school year {year}.",
                 "Only rows of type \"Unitate de învățământ\" are counted; clubs, sports clubs, inspectorates, teacher-training houses and resource centres are not.",
                 "Units are mapped to their UAT through the SIRUTA code of their locality.",
                 "A UAT with no unit in the register has the value 0.",

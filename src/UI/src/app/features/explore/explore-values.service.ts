@@ -5,7 +5,11 @@ import { GeographyStore } from '../../core/stores/geography-store.service';
 import { ObservationStore } from '../../shared/analytics/observation-store.service';
 import { GeoLevel } from '../../interfaces/geography';
 import { indicatorScale } from '../../shared/colour/color-scale';
-import { splitCoverageGaps, withCoverageGaps } from '../../shared/analytics/coverage-gaps';
+import {
+  splitCoverageGaps,
+  withViewedSmallGroups,
+  withCoverageGaps,
+} from '../../shared/analytics/coverage-gaps';
 import { formatValue } from '../../core/i18n/format';
 import { traitFormat } from '../../shared/indicators/indicator-traits';
 import { ObservationIndex } from '../../shared/analytics/observation-index';
@@ -128,12 +132,15 @@ export class ExploreValues {
 
   /** The values split into measurements and coverage gaps ("none mapped", ADR-0027). */
   readonly measured = computed(() =>
-    splitCoverageGaps(
-      this.shownValues(),
-      valueOf(this.selection.index),
-      this.selection.option()?.dataset,
-      this.selection.option()?.indicator.id,
-      this.selection.selectedPeriod(),
+    withViewedSmallGroups(
+      splitCoverageGaps(
+        this.shownValues(),
+        valueOf(this.selection.index),
+        this.selection.option()?.dataset,
+        this.selection.option()?.indicator.id,
+        this.selection.selectedPeriod(),
+      ),
+      this.viewed(),
     ),
   );
 
@@ -143,6 +150,8 @@ export class ExploreValues {
    * and one reference, so a colour means the same value in every frame. Null: the classes come from the values shown.
    */
   readonly scaleRange = signal<PlayScale | null>(null);
+  /** A play runs (not paused): what only follows the period keeps what it has (`lx-people-bars`). */
+  readonly playing = signal(false);
   private readonly scaleValues = computed(
     () => this.scaleRange()?.values ?? [...this.measured().measured.values()],
   );

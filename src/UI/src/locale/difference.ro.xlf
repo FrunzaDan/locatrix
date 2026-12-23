@@ -61,8 +61,8 @@
         <note category="description">Note of a difference map (CSV, image), the places without a computed value and why; the counts are &quot;1 place&quot;, &quot;3 places&quot;</note>
       </notes>
       <segment>
-        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value), <ph id="2" equiv="breaks" disp="left.breaks"/> with a series break at either end (the two values are not comparable).</source>
-        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> cu valoare în doar una dintre cele două perioade, <ph id="1" equiv="gaps"/> cu date lipsă la sursă în vreuna dintre perioade (nu este o valoare măsurată), <ph id="2" equiv="breaks"/> la care metoda s-a schimbat la unul dintre capete (cele două valori nu sunt comparabile).</target>
+        <source>Left out: <ph id="0" equiv="missing" disp="left.missing"/> with a value in only one of the two periods, <ph id="1" equiv="gaps" disp="left.gaps"/> whose value in either period is a coverage gap (not a measured value), <ph id="2" equiv="breaks" disp="left.breaks"/> with a series break between the two periods (the two values are not comparable).</source>
+        <target>Lăsate deoparte: <ph id="0" equiv="missing"/> cu valoare în doar una dintre cele două perioade, <ph id="1" equiv="gaps"/> cu date lipsă la sursă în vreuna dintre perioade (nu este o valoare măsurată), <ph id="2" equiv="breaks"/> la care metoda s-a schimbat între cele două perioade (cele două valori nu sunt comparabile).</target>
       </segment>
     </unit>
     <unit id="difference.values.noteReferenceAverage">

@@ -164,7 +164,7 @@ test("God's Eye maps the % change, with the inputs in the table, the CSV and the
 test('a change map at municipality level loads only the two years it compares', async ({
   page,
 }) => {
-  const dataset = published.dataset('ro-dwelling-stock');
+  const dataset = published.dataset('ro-water-network-uat');
   const { periods } = dataset;
   const [from, to] = [periods.at(-11)!, periods.at(-1)!];
   const loaded: { file: string; size: number }[] = [];
@@ -175,7 +175,7 @@ test('a change map at municipality level loads only the two years it compares', 
     }
   });
   await page.goto(
-    `explore?dataset=${dataset.id}&indicator=dwellings_stock&level=lau&values=change&from=${from}`,
+    `explore?dataset=${dataset.id}&indicator=water_network_km&level=lau&values=change&from=${from}`,
   );
   await mapReady(page);
   await expect(page.locator('lx-map-legend')).toContainText(`% change ${from}–${to} (computed)`);

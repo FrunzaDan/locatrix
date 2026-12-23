@@ -63,12 +63,13 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             throw new InvalidDataException($"The licence of {Package} is now '{package.LicenseId}', not CC-BY-4.0; check it before publishing.");
         }
 
-        var latest = package.Resources
+        var editions = package.Resources
             .Select(r => (Resource: r, Year: YearOf(r.Name)))
             .Where(r => r.Year is not null && (r.Resource.Url.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)
                                                || string.Equals(r.Resource.Format, "xml", StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(r => r.Year)
-            .FirstOrDefault();
+            .ToList();
+        var latest = editions.FirstOrDefault();
         if (latest.Resource is null)
         {
             throw new InvalidDataException($"No yearly dataflow D resource (name with 'anul <year>') in {Package}.");
@@ -101,7 +102,11 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
 
         var measured = await LoadMeasurementsAsync(context, latest.Year!.Value, StationsBySamplingPoint(stationDoc),
             open.Select(s => s.Id).ToHashSet(StringComparer.Ordinal), ct);
-        var sourceUrls = measured.Url is null ? [latest.Resource.Url] : new List<string> { latest.Resource.Url, measured.Url };
+        var earlier = await AirQualityHistory.LoadAsync(
+            context, editions.Skip(1).Select(e => (e.Resource, e.Year!.Value)).ToList(), open, ct);
+        var sourceUrls = new List<string> { latest.Resource.Url };
+        sourceUrls.AddRange(measured.Url is null ? [] : [measured.Url]);
+        sourceUrls.AddRange(earlier.Urls);
 
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
         var titleCase = CultureInfo.GetCultureInfo("ro-RO").TextInfo;
@@ -115,41 +120,46 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
                     ["stationType"] = s.StationType,
                     ["area"] = s.Area,
                     ["pollutants"] = s.Pollutants.Count == 0 ? null : string.Join(", ", s.Pollutants),
-                    ["pollutantsWithoutValues"] = WithoutValues(measured.ByStation, s),
-                    ["pm10Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm10),
-                    ["pm10DaysAbove50"] = DaysAboveOf(measured.ByStation, s.Id),
-                    ["pm10Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm10),
-                    ["pm25Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm25),
-                    ["pm25Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Pm25),
-                    ["no2Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.No2),
-                    ["no2Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.No2),
-                    ["o3DaysAbove120"] = SeriesOf(measured.ByStation, s.Id, AirQualityMeasurements.O3)?.Ozone?.DaysAbove120,
-                    ["o3Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.O3),
-                    ["so2Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.So2),
-                    ["so2HoursAbove350"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.HoursAbove350),
-                    ["so2DaysAbove125"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove125),
-                    ["so2DaysAbove50"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove50),
-                    ["so2Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.So2),
-                    ["coMax8Hour"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.Co, x => x.Co?.HighestDaily8HourMean is { } m ? Math.Round(m, 3) : null),
-                    ["coDaysAbove4"] = AnnualOf(measured.ByStation, s.Id, AirQualityMeasurements.Co, x => x.Co?.DaysAbove4),
-                    ["coCapture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.Co),
-                    ["c6h6Mean"] = MeanOf(measured.ByStation, s.Id, AirQualityMeasurements.C6H6),
-                    ["c6h6Capture"] = CaptureOf(measured.ByStation, s.Id, AirQualityMeasurements.C6H6),
-                    ["bapMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.BaP),
-                    ["bapCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.BaP),
-                    ["asMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Arsenic),
-                    ["asCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Arsenic),
-                    ["cdMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Cadmium),
-                    ["cdCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Cadmium),
-                    ["niMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Nickel),
-                    ["niCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Nickel),
-                    ["pbMean"] = SampledMeanOf(measured.ByStation, s.Id, AirQualityMeasurements.Lead),
-                    ["pbCoverage"] = CoverageOf(measured.ByStation, s.Id, AirQualityMeasurements.Lead),
+                    ["pollutantsWithoutValues"] = WithoutValues(measured, s),
+                    ["pm10Mean"] = MeanOf(measured, s.Id, AirQualityMeasurements.Pm10),
+                    ["pm10DaysAbove50"] = DaysAboveOf(measured, s.Id),
+                    ["pm10Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.Pm10),
+                    ["pm25Mean"] = MeanOf(measured, s.Id, AirQualityMeasurements.Pm25),
+                    ["pm25Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.Pm25),
+                    ["no2Mean"] = MeanOf(measured, s.Id, AirQualityMeasurements.No2),
+                    ["no2Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.No2),
+                    ["o3DaysAbove120"] = SeriesOf(measured, s.Id, AirQualityMeasurements.O3)?.Ozone?.DaysAbove120,
+                    ["o3Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.O3),
+                    ["so2Mean"] = MeanOf(measured, s.Id, AirQualityMeasurements.So2),
+                    ["so2HoursAbove350"] = AnnualOf(measured, s.Id, AirQualityMeasurements.So2, x => x.So2?.HoursAbove350),
+                    ["so2DaysAbove125"] = AnnualOf(measured, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove125),
+                    ["so2DaysAbove50"] = AnnualOf(measured, s.Id, AirQualityMeasurements.So2, x => x.So2?.DaysAbove50),
+                    ["so2Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.So2),
+                    ["coMax8Hour"] = AnnualOf(measured, s.Id, AirQualityMeasurements.Co, x => x.Co?.HighestDaily8HourMean is { } m ? Math.Round(m, 3) : null),
+                    ["coDaysAbove4"] = AnnualOf(measured, s.Id, AirQualityMeasurements.Co, x => x.Co?.DaysAbove4),
+                    ["coCapture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.Co),
+                    ["c6h6Mean"] = MeanOf(measured, s.Id, AirQualityMeasurements.C6H6),
+                    ["c6h6Capture"] = CaptureOf(measured, s.Id, AirQualityMeasurements.C6H6),
+                    ["bapMean"] = SampledMeanOf(measured, s.Id, AirQualityMeasurements.BaP),
+                    ["bapCoverage"] = CoverageOf(measured, s.Id, AirQualityMeasurements.BaP),
+                    ["asMean"] = SampledMeanOf(measured, s.Id, AirQualityMeasurements.Arsenic),
+                    ["asCoverage"] = CoverageOf(measured, s.Id, AirQualityMeasurements.Arsenic),
+                    ["cdMean"] = SampledMeanOf(measured, s.Id, AirQualityMeasurements.Cadmium),
+                    ["cdCoverage"] = CoverageOf(measured, s.Id, AirQualityMeasurements.Cadmium),
+                    ["niMean"] = SampledMeanOf(measured, s.Id, AirQualityMeasurements.Nickel),
+                    ["niCoverage"] = CoverageOf(measured, s.Id, AirQualityMeasurements.Nickel),
+                    ["pbMean"] = SampledMeanOf(measured, s.Id, AirQualityMeasurements.Lead),
+                    ["pbCoverage"] = CoverageOf(measured, s.Id, AirQualityMeasurements.Lead),
                     ["municipalityReported"] = s.Municipality is null ? null : titleCase.ToTitleCase(s.Municipality.ToLower(CultureInfo.GetCultureInfo("ro-RO"))),
                     ["euCode"] = s.EuCode,
                     ["since"] = s.Since,
                     ["altitude"] = s.AltitudeM,
                 };
+                foreach (var (property, pollutant, year) in earlier.Properties)
+                {
+                    properties[property.Id] = earlier.MeanOf(s.Id, pollutant, year);
+                }
+
                 if (!LowestLevelPlacing.AddPlace(properties, locator, point, context.Geography))
                 {
                     outside++;
@@ -202,6 +212,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
                 new OverlayProperty("niCoverage", "Nickel time coverage", OverlayPropertyKind.Number, "%", 1, Group: "Ni"),
                 new OverlayProperty("pbMean", "Lead annual mean", OverlayPropertyKind.Number, "µg/m³", 3, AirQualityMeasurements.SampledMeanBands(AirQualityMeasurements.Lead), Group: "Pb"),
                 new OverlayProperty("pbCoverage", "Lead time coverage", OverlayPropertyKind.Number, "%", 1, Group: "Pb"),
+                .. earlier.Properties.Select(p => p.Property),
                 OsmLayers.MunicipalityProperty,
                 OsmLayers.UatProperty,
                 new OverlayProperty("municipalityReported", "Municipality (as in ANPM's station list)", OverlayPropertyKind.Text),
@@ -224,6 +235,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
                 "Pollutants are those with a sampling point still operating at the end of the report.",
                 $"PM10, PM2.5 and NO2 values are computed by Clar from ANPM's validated {latest.Year} measurements (EU dataflow E1a): the annual mean is the mean of the valid hourly values, or of the daily values for instruments that report daily.",
                 "An annual mean is shown only when at least 90 % of the year's hours (or days) have a valid value, the minimum set by the EU Air Quality Directive 2008/50/EC (Annex XI). The data does not mark calibration and maintenance gaps, which the Directive does not count, so they count as missing here; the data capture is shown either way.",
+                .. earlier.Note is { } note ? [note] : Array.Empty<string>(),
                 "PM10 days above 50 µg/m³ counts the days whose mean (from at least 18 valid hours, or one daily sample) is above 50 µg/m³, over the stations that meet the 90 % rule. The EU limit values in force are 50 µg/m³ on at most 35 days a year and 40 µg/m³ as the annual mean for PM10, 40 µg/m³ for NO2 and 25 µg/m³ for PM2.5 (annual means).",
                 "Colours compare each value with those limits and with the stricter annual limits to be met by 1 January 2030 under Directive (EU) 2024/2881: 20 µg/m³ for PM10, 10 µg/m³ for PM2.5 and 20 µg/m³ for NO2. A value equal to a limit meets it. The 2030 daily PM10 rule (45 µg/m³ on at most 18 days) uses another threshold, so the day count is compared with today's rule only.",
                 "Ozone days above 120 µg/m³ follow Directive 2008/50/EC Annex VII (https://www.legislation.gov.uk/eudr/2008/50/annex/VII): 8-hour running means of the valid hourly values, each needing 6 of its 8 hours and counted on the day it ends; a day's maximum 8-hour mean needs 18 of its 24 means; the count is shown only when at least 5 of the 6 summer months (April to September) have a maximum on 27 or more days. Times are taken as written in the file.",
@@ -234,7 +246,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
                 $"A station's card shows a pollutant only when there is a value or a data capture for it; pollutants the station lists but that have no series in the measurements are named under \"No {latest.Year} values for\". A capture of 0 % means the instrument reported no valid hour.",
                 "Where a station measures a pollutant with more than one instrument, the series with the highest data capture is shown.",
                 "Benzo(a)pyrene, arsenic, cadmium and nickel (total content in PM10, in ng/m³) follow Directive 2004/107/EC (https://www.legislation.gov.uk/eudr/2004/107/annex/I and /annex/IV); lead (in PM10, in µg/m³) follows Directive 2008/50/EC Annex XI and Annex I (https://www.legislation.gov.uk/eudr/2008/50/annex/I). These are sampled on some days only (24-hour samples), so the annual mean is the mean of the valid daily samples.",
-                $"An annual mean of these is shown only when the samples cover the minimum time coverage of the Directives: 33 % of the year for benzo(a)pyrene and 50 % for arsenic, cadmium and nickel when measured as fixed measurements, 14 % for indicative measurements (measurements at reduced regularity, for lead too); fixed lead measurements need 90 %. {AssessmentTypes(measured.ByStation, latest.Year!.Value)} The file marks the days not sampled the same way as lost samples, so the 90 % data capture of the planned samples cannot be checked; the time coverage shown is the share of the year's days with a valid sample, and that share must reach the minimum.",
+                $"An annual mean of these is shown only when the samples cover the minimum time coverage of the Directives: 33 % of the year for benzo(a)pyrene and 50 % for arsenic, cadmium and nickel when measured as fixed measurements, 14 % for indicative measurements (measurements at reduced regularity, for lead too); fixed lead measurements need 90 %. {AssessmentTypes(measured)} The file marks the days not sampled the same way as lost samples, so the 90 % data capture of the planned samples cannot be checked; the time coverage shown is the share of the year's days with a valid sample, and that share must reach the minimum.",
                 "The EU values for these annual means are the same today and from 2030 (European Commission, EU air quality standards page): benzo(a)pyrene 1 ng/m³, arsenic 6 ng/m³, cadmium 5 ng/m³, nickel 20 ng/m³ (target values today, limit values from 2030 under Directive (EU) 2024/2881) and lead 0.5 µg/m³ (a limit value). A value equal to the EU value meets it; colours are green within it and red above it. Samples reported as valid with a value of 0 are averaged as 0 (they are counted in the update report).",
             ],
             Decimals: 5);
@@ -242,7 +254,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
         return new OverlayBuildOutput(draft, features);
     }
 
-    private sealed record Measured(string? Url, Dictionary<string, Dictionary<string, SeriesSummary>> ByStation);
+    private sealed record Measured(string? Url, int Year, Dictionary<string, Dictionary<string, SeriesSummary>> ByStation);
 
     /// <summary>
     /// The E1a measurements of <paramref name="year"/>, by station. A missing year is reported and the stations are
@@ -263,7 +275,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
         {
             context.Issues.Warning(IssueCodes.ValueInvalid,
                 $"No validated measurements (dataflow E1a) for {year} in {AirQualityMeasurements.Package}; stations are shown without values.");
-            return new Measured(null, new Dictionary<string, Dictionary<string, SeriesSummary>>(StringComparer.Ordinal));
+            return new Measured(null, year, new Dictionary<string, Dictionary<string, SeriesSummary>>(StringComparer.Ordinal));
         }
 
         context.Issues.Info("source.edition", $"Using '{resource.Name?.Trim()}' for measurements.", resource.Url);
@@ -289,7 +301,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
         }
 
         var unmatched = new List<string>();
-        var byStation = AirQualityMeasurements.ByStation(series, stationBySamplingPoint, unmatched);
+        var byStation = AirQualityMeasurements.ByStation(series, year, stationBySamplingPoint, unmatched);
         if (unmatched.Count > 0)
         {
             context.Issues.Warning(IssueCodes.ValueInvalid,
@@ -303,7 +315,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
         }
 
         var annual = series.Where(s => s.Pollutant != AirQualityMeasurements.O3 && s.Sampled is null).ToList();
-        var below = annual.Count(s => !s.MeetsAnnualCapture);
+        var below = annual.Count(s => !s.MeetsAnnualCapture(year));
         context.Issues.Info("value.capture",
             $"{annual.Count} PM10/PM2.5/NO2/SO2/CO/benzene series read; {below} have less than 90 % data capture, so their stations show no annual value for that pollutant (unless another instrument there meets it).", resource.Url);
         var ozone = series.Where(s => s.Pollutant == AirQualityMeasurements.O3).ToList();
@@ -313,7 +325,7 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             (ozoneShort.Count == 0 ? "." : $": {string.Join(", ", ozoneShort.Take(30))}"), resource.Url);
         ReportSampled(context, series.Where(s => s.Sampled is not null).ToList(), resource.Url);
         context.RowsRead += series.Count;
-        return new Measured(resource.Url, byStation);
+        return new Measured(resource.Url, year, byStation);
     }
 
     /// <summary>Benzo(a)pyrene and metals: series short of the minimum time coverage, zero values, months without samples.</summary>
@@ -353,10 +365,10 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
     ];
 
     /// <summary>"In the 2024 data: benzo(a)pyrene fixed; arsenic indicative; …" from the series shown.</summary>
-    private static string AssessmentTypes(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, int year)
+    private static string AssessmentTypes(Measured measured)
     {
         var parts = SampledNames
-            .Select(p => (p.Name, Types: byStation.Values
+            .Select(p => (p.Name, Types: measured.ByStation.Values
                 .Select(station => station.GetValueOrDefault(p.Code)?.Sampled?.AssessmentType ?? "")
                 .Where(t => t.Length > 0)
                 .Distinct(StringComparer.Ordinal)
@@ -365,23 +377,23 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
             .Where(p => p.Types.Count > 0)
             .Select(p => $"{p.Name} {string.Join(" and ", p.Types)}")
             .ToList();
-        return parts.Count == 0 ? $"The {year} data has no such series." : $"Measurement types in the {year} data: {string.Join("; ", parts)}.";
+        return parts.Count == 0 ? $"The {measured.Year} data has no such series." : $"Measurement types in the {measured.Year} data: {string.Join("; ", parts)}.";
     }
 
-    private static double? SampledMeanOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
-        SeriesOf(byStation, station, pollutant) is { Sampled.MeetsTimeCoverage: true, Mean: { } mean } ? Math.Round(mean, 4) : null;
+    private static double? SampledMeanOf(Measured measured, string station, string pollutant) =>
+        SeriesOf(measured, station, pollutant) is { Sampled.MeetsTimeCoverage: true, Mean: { } mean } ? Math.Round(mean, 4) : null;
 
-    private static double? CoverageOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
-        SeriesOf(byStation, station, pollutant)?.Sampled is { } s ? Math.Round(s.Coverage * 100, 1) : null;
+    private static double? CoverageOf(Measured measured, string station, string pollutant) =>
+        SeriesOf(measured, station, pollutant)?.Sampled is { } s ? Math.Round(s.Coverage * 100, 1) : null;
 
-    private static SeriesSummary? SeriesOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
-        byStation.TryGetValue(station, out var p) && p.TryGetValue(pollutant, out var s) ? s : null;
+    private static SeriesSummary? SeriesOf(Measured measured, string station, string pollutant) =>
+        measured.ByStation.TryGetValue(station, out var p) && p.TryGetValue(pollutant, out var s) ? s : null;
 
-    private static double? MeanOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
-        SeriesOf(byStation, station, pollutant) is { MeetsAnnualCapture: true, Mean: { } mean } ? Math.Round(mean, 2) : null;
+    private static double? MeanOf(Measured measured, string station, string pollutant) =>
+        SeriesOf(measured, station, pollutant) is { Mean: { } mean } s && s.MeetsAnnualCapture(measured.Year) ? Math.Round(mean, 4) : null;
 
-    private static double? CaptureOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant) =>
-        SeriesOf(byStation, station, pollutant) is { } s ? Math.Round(s.Capture * 100, 1) : null;
+    private static double? CaptureOf(Measured measured, string station, string pollutant) =>
+        SeriesOf(measured, station, pollutant) is { } s ? Math.Round(s.YearCapture(measured.Year) * 100, 1) : null;
 
     /// <summary>The summarised pollutants (by notation) that are measured here.</summary>
     private static readonly IReadOnlyList<(string Code, string Notation)> Summarised =
@@ -396,10 +408,10 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
     /// Pollutants the station lists (dataflow D) that Locatrix summarises but that have no series in the measurements,
     /// so the card can say so instead of leaving their rows out without a word.
     /// </summary>
-    private static string? WithoutValues(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, AirQualityStation station)
+    private static string? WithoutValues(Measured measured, AirQualityStation station)
     {
         var missing = Summarised
-            .Where(p => station.Pollutants.Contains(p.Notation, StringComparer.Ordinal) && SeriesOf(byStation, station.Id, p.Code) is null)
+            .Where(p => station.Pollutants.Contains(p.Notation, StringComparer.Ordinal) && SeriesOf(measured, station.Id, p.Code) is null)
             .Select(p => p.Notation)
             .ToList();
         return missing.Count == 0 ? null : string.Join(", ", missing);
@@ -407,11 +419,11 @@ public sealed partial class AirQualityStationsOverlayBuilder(LowestLevelPlacing 
 
     /// <summary>A statistic of a station's series for a pollutant, only when the series meets the 90 % rule.</summary>
     private static object? AnnualOf(
-        Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station, string pollutant, Func<SeriesSummary, object?> value) =>
-        SeriesOf(byStation, station, pollutant) is { MeetsAnnualCapture: true } s ? value(s) : null;
+        Measured measured, string station, string pollutant, Func<SeriesSummary, object?> value) =>
+        SeriesOf(measured, station, pollutant) is { } s && s.MeetsAnnualCapture(measured.Year) ? value(s) : null;
 
-    private static int? DaysAboveOf(Dictionary<string, Dictionary<string, SeriesSummary>> byStation, string station) =>
-        SeriesOf(byStation, station, AirQualityMeasurements.Pm10) is { MeetsAnnualCapture: true, DaysAbovePm10Limit: { } days } ? days : null;
+    private static int? DaysAboveOf(Measured measured, string station) =>
+        SeriesOf(measured, station, AirQualityMeasurements.Pm10) is { DaysAbovePm10Limit: { } days } s && s.MeetsAnnualCapture(measured.Year) ? days : null;
 
     /// <summary>Sampling point gml:id → station gml:id (from <c>ef:broader</c>), for joining dataflow E1a.</summary>
     public static Dictionary<string, string> StationsBySamplingPoint(XDocument doc) =>

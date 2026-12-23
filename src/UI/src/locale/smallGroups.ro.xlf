@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "smallGroups" area (ADR-0026, ai_docs/i18n.md): ids start with "smallGroups.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="smallGroups.counts.of">
+      <notes>
+        <note category="description">The counts behind a percentage, e.g. &quot;3 of 11 candidates&quot;; N a number, ALL a number with what it counts</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="n" disp="n"/> of <ph id="1" equiv="all" disp="all"/></source>
+        <target><ph id="0" equiv="n"/> din <ph id="1" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.counts.pooled">
+      <notes>
+        <note category="description">Under a percentage of few people, the same counts added up over several years; FROM and TO are years, COUNTS e.g. &quot;12 of 34 candidates&quot;, SHARE the percentage they give</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="from" disp="from"/>–<ph id="1" equiv="to" disp="to"/> together: <ph id="2" equiv="counts" disp="counts"/> (<ph id="3" equiv="share" disp="share"/>)</source>
+        <target><ph id="0" equiv="from"/>–<ph id="1" equiv="to"/> la un loc: <ph id="2" equiv="counts"/> (<ph id="3" equiv="share"/>)</target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.analyst.leftOut">
+      <notes>
+        <note category="description">Note of a ranking answer; count is how many places have a share or rate of too few people or firms to be ranked</note>
+      </notes>
+      <segment>
+        <source>Left out, too few people or firms for a fair rank: <ph id="0" equiv="count" disp="count"/>.</source>
+        <target>Lăsate deoparte, cu prea puțini oameni sau prea puține firme pentru un loc corect în clasament: <ph id="0" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.about.kind">
+      <notes>
+        <note category="description">Kind of flag - a share or rate of too few people or firms to be ranked (ADR-0103)</note>
+      </notes>
+      <segment>
+        <source>Small group</source>
+        <target>Grup mic</target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.details.madeOf">
+      <notes>
+        <note category="description">In a value's details, the counts behind a percentage or rate, e.g. 3 of 11 candidates</note>
+      </notes>
+      <segment>
+        <source>Made of</source>
+        <target>Alcătuit din</target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.compare.note">
+      <notes>
+        <note category="description">Under a row of the Compare page when a value is a share or rate of too few people or firms, so the values are not compared</note>
+      </notes>
+      <segment>
+        <source>A value is of too few people or firms, so they are not compared.</source>
+        <target>O valoare privește prea puțini oameni sau prea puține firme, așa că nu le comparăm.</target>
+      </segment>
+    </unit>
+    <unit id="smallGroups.analyst.none">
+      <notes>
+        <note category="description">Answer of the command box when every place's value is of too few people or firms to be ranked; indicator is its name, places a level's plural, period a period</note>
+      </notes>
+      <segment>
+        <source>The values of <ph id="0" equiv="indicator" disp="indicator"/> for <ph id="1" equiv="places" disp="places"/> in <ph id="2" equiv="period" disp="period"/> are each of too few people or firms to be ranked.</source>
+        <target>Valorile pentru <ph id="0" equiv="indicator"/> (<ph id="1" equiv="places"/>, <ph id="2" equiv="period"/>) privesc fiecare prea puțini oameni sau prea puține firme pentru un clasament.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

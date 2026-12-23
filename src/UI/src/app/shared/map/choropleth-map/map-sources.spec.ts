@@ -1,4 +1,4 @@
-import { isTiled } from './map-types';
+import { isTiled } from '../geometry';
 import { boundarySource, layerSource } from './map-sources';
 
 describe('map boundary sources', () => {

@@ -88,6 +88,35 @@ describe('ContentStore (ADR-0063)', () => {
     expect(content.gapsTemplates()).toEqual([]);
   });
 
+  it('gives a written view its figures and words in the build language, and none a country lacks (ADR-0104)', async () => {
+    $localize.locale = 'ro';
+    const ref = { datasetId: 'xx-population', indicatorId: 'population' };
+    const { content } = await store(
+      withContent(new FakeDataSource(), {
+        views: [
+          {
+            id: 'what-is-here',
+            figures: [
+              {
+                id: 'people',
+                refs: [ref],
+                label: { en: 'People', ro: 'Oameni' },
+                texts: { none: { en: 'None.' } },
+              },
+              { id: 'plain', refs: [ref] },
+            ],
+          },
+        ],
+      }),
+    );
+    const view = content.view('what-is-here');
+    expect(view?.figures.map((f) => f.label)).toEqual(['Oameni', null]);
+    expect(view?.figures[0].text('none')).toBe('None.');
+    expect(view?.figures[1].text('none')).toBe('');
+    expect(view?.text('anything')).toBe('');
+    expect(content.view('another')).toBeUndefined();
+  });
+
   it('sorts place names in the collation the content names', async () => {
     const { content } = await store(
       withContent(new FakeDataSource(), { ...TEST_CONTENT, collation: 'ro' }),

@@ -76,3 +76,80 @@ test('a link with parts that cannot be used says so and keeps the rest', async (
   await expect(page.locator('lx-find-condition')).toHaveCount(0);
   await audit(page);
 });
+
+test('a ready-made question around a place: picked, kept in the address, nearest first', async ({
+  page,
+}) => {
+  const centre = published.entity('lau', 'Municipiul Sibiu');
+  await page.goto('find?level=lau');
+  // A question first: the focus goes on to the place to search around.
+  await page.getByRole('link', { name: 'The basics, in the locality itself' }).click();
+  await expect(page.locator('lx-find-condition')).toHaveCount(5);
+  const picker = page.locator('lx-find-near input[type="search"]');
+  await expect(picker).toBeFocused();
+  await picker.fill('Sibiu');
+  await page.locator('lx-find-near .results button').first().click();
+  await expect.poll(() => param(page, 'near')).toBe(`${centre.id}:25`);
+
+  const count = page.locator('.results .count');
+  await expect(count).toHaveText(
+    /^\d+ of 25 municipalities within 25 km of Municipiul Sibiu meet every condition$/,
+  );
+  // Measured from where people live (ADR-0105), with the source of it.
+  await expect(page.locator('lx-find-near')).toContainText('between the areas where people live');
+  await expect(page.locator('lx-find-near lx-source-chip')).toBeVisible();
+  const results = page.locator('.layout lx-find-results');
+  // The table of five conditions fits the card, without scrolling sideways.
+  const scroll = results.locator('.table-scroll');
+  expect(await scroll.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  // The next town is the nearest, not one whose land happens to be central.
+  await expect(results.locator('tbody tr th').first()).toContainText('Șelimbăr');
+  const km = (await results.locator('tbody tr td:nth-of-type(2)').allTextContents()).map(
+    parseFloat,
+  );
+  expect(km.length).toBeGreaterThan(5);
+  expect(km).toEqual([...km].sort((a, b) => a - b));
+  expect(Math.max(...km)).toBeLessThanOrEqual(25);
+  // A place without a figure is listed apart, never left out in silence.
+  await expect(page.locator('.unknown')).toContainText('at least one value is missing');
+  await expect(page.locator('.unknown tbody')).toContainText('no figure');
+  await audit(page);
+
+  // The map draws the circle over the area it reaches.
+  await page.getByRole('button', { name: /^Show map/ }).click();
+  await expect(page.locator('lx-find-map ellipse')).toBeVisible();
+  expect(await page.locator('lx-find-map path.place').count()).toBeLessThan(100);
+
+  // A shorter distance is written to the address; the address reopens the search.
+  const field = page.locator('lx-find-near input[type="number"]');
+  await field.fill('12');
+  await field.press('Enter');
+  await expect.poll(() => param(page, 'near')).toBe(`${centre.id}:12`);
+  const shown = await count.textContent();
+  await page.reload();
+  await expect(count).toHaveText(shown ?? '');
+
+  // Without the distance it is the search of the whole country, as an older link opens it.
+  await page.getByRole('button', { name: 'Remove the distance condition' }).click();
+  await expect.poll(() => param(page, 'near')).toBeNull();
+  await expect(count).toContainText(`of ${published.count('lau').toLocaleString('en')} `);
+  await expect(page.locator('lx-link-notice [role="status"]')).toHaveCount(0);
+});
+
+test('a search around a place fits a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const centre = published.entity('lau', 'Municipiul Sibiu');
+  await page.goto(`find?level=lau&near=${centre.id}:25`);
+  await expect(page.locator('.results .count')).toContainText('25 municipalities within 25 km');
+  const wide = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(wide).toBeLessThanOrEqual(0);
+  await audit(page);
+  // The count stands above the conditions too, with a link down to the results.
+  const top = page.locator('.to-results');
+  await expect(top).toContainText('25 municipalities within 25 km');
+  await top.getByRole('link', { name: 'See the results' }).click();
+  await expect(page.locator('#find-results')).toBeInViewport();
+  await expect(page.locator('#find-results')).toBeFocused();
+});

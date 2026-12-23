@@ -34,7 +34,7 @@ import {
   saysHigherLower,
   verdictClass,
 } from '../../colour/color-scale';
-import { flagLegend, ValueFlag } from '../../analytics/flags';
+import { flagLegend, ValueFlag, isJudged } from '../../analytics/flags';
 import { formatNumber, formatValue } from '../../../core/i18n/format';
 import { rankOrderLabel } from '../../analytics/insights';
 import {
@@ -404,10 +404,10 @@ export class GeoValueTableComponent {
     return verdictClass(verdict, this.reference()?.sense);
   }
 
-  /** Better or worse than the reference; null without a value, or for a coverage gap (not a measurement, ADR-0027). */
+  /** Better or worse than the reference; null without a value, for a coverage gap or a small group (`isJudged`). */
   protected verdict(row: GeoValueRow): Verdict | null {
     const reference = this.reference();
-    return reference && row.value !== null && !row.flag?.coverageGap
+    return reference && row.value !== null && isJudged(row.flag)
       ? verdictOf(row.value, reference.value, reference.direction)
       : null;
   }

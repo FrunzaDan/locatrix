@@ -64,7 +64,9 @@ export class ExploreExport {
   ]);
   readonly exportName = computed(() => {
     const view = this.values.valueView();
-    const suffix = view.kind === 'published' ? '' : `-${valueViewQuery(view).values}`;
+    // Values that could not be computed are the published ones.
+    const published = view.kind === 'published' || !!this.values.viewed()?.unavailable;
+    const suffix = published ? '' : `-${valueViewQuery(view).values}`;
     return `${this.selection.option()?.indicator.id ?? 'indicator'}-${this.selection.selectedPeriod() ?? ''}${suffix}`;
   });
   /** What a downloaded image of the map says under it (wave 11, agent E; owner, question 6). */

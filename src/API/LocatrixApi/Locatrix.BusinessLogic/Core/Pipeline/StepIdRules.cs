@@ -11,7 +11,8 @@ namespace Locatrix.BusinessLogic.Core.Pipeline;
 /// <item>one id names one dataset or overlay: datasets and overlays share the step ids (<c>--only</c>, the build
 /// report, the keep decisions);</item>
 /// <item>a pack's former ids (<see cref="ICountryPack.FormerIds"/>) belong to its own datasets and overlays, and no
-/// former id is a current id or is listed twice, so a link resolves to one entry.</item>
+/// former id is a current id or is listed twice, so a link resolves to one entry;</item>
+/// <item>no withdrawn id (<see cref="ICountryPack.WithdrawnIds"/>) is a current id.</item>
 /// </list>
 /// </summary>
 public static class StepIdRules
@@ -46,6 +47,7 @@ public static class StepIdRules
         var formerOwners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var pack in packs)
         {
+            problems.AddRange(pack.WithdrawnIds.Where(countryOf.ContainsKey).Select(id => $"the withdrawn id '{id}' is a current id."));
             foreach (var (id, formerIds) in pack.FormerIds)
             {
                 if (!countryOf.TryGetValue(id, out var country) || country != pack.Code)

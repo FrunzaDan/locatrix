@@ -84,7 +84,7 @@ async function openFixture(
   catalog: Catalog = placeCatalog(),
   source: FakeDataSource = new PlaceSource(catalog),
   tab?: string,
-  { printed = true }: { printed?: boolean } = {},
+  { everyTab = true }: { everyTab?: boolean } = {},
 ): Promise<ComponentFixture<PlacePageComponent>> {
   TestBed.configureTestingModule({
     providers: [
@@ -99,9 +99,14 @@ async function openFixture(
     fixture.componentRef.setInput('tab', tab);
   }
   await fixture.whenStable();
-  // A tab's panel is built when first opened or printed (builtTabs): build them all, as a print does.
-  if (printed) {
-    window.dispatchEvent(new Event('beforeprint'));
+  // A tab's panel is built when first opened (builtTabs): open each once, then the one asked for.
+  if (everyTab) {
+    const panels = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-tab-panel]')];
+    for (const panel of panels) {
+      fixture.componentRef.setInput('tab', panel.getAttribute('data-tab-panel'));
+      await fixture.whenStable();
+    }
+    fixture.componentRef.setInput('tab', tab);
     await fixture.whenStable();
   }
   return fixture;
@@ -727,7 +732,7 @@ describe('PlacePageComponent', () => {
 
     it('builds a tab only once it is opened, then keeps it', async () => {
       const fixture = await openFixture('XX2', sectionsCatalog(), undefined, undefined, {
-        printed: false,
+        everyTab: false,
       });
       const el = fixture.nativeElement as HTMLElement;
       const panel = (id: string) => el.querySelector(`[data-tab-panel="${id}"]`);
@@ -747,7 +752,7 @@ describe('PlacePageComponent', () => {
       const source = new SectionsSource();
       const checks = vi.spyOn(source, 'checks');
       const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
-        printed: false,
+        everyTab: false,
       });
       const el = fixture.nativeElement as HTMLElement;
       expect(checks).not.toHaveBeenCalled();
@@ -761,73 +766,30 @@ describe('PlacePageComponent', () => {
       );
     });
 
-    it('loads checks.json when printing starts, before the section was scrolled to', async () => {
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          observe(): void {
-            return undefined;
-          }
-          unobserve(): void {
-            return undefined;
-          }
-          disconnect(): void {
-            return undefined;
-          }
-        },
-      );
-      try {
-        const source = new SectionsSource();
-        const checks = vi.spyOn(source, 'checks');
-        const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
-          printed: false,
-        });
-        fixture.detectChanges();
+    it('prints the open tab only, with the credits where the tab does not show them', async () => {
+      const source = new SectionsSource();
+      const checks = vi.spyOn(source, 'checks');
+      const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
+        everyTab: false,
+      });
+      const el = fixture.nativeElement as HTMLElement;
+      const category = el
+        .querySelector(
+          '[data-tab-panel]:not([data-tab-panel="overview"], [data-tab-panel="stand-out"])',
+        )!
+        .getAttribute('data-tab-panel')!;
+      const credits = () => el.querySelector('.print-colophon lx-source-attribution');
+      window.dispatchEvent(new Event('beforeprint'));
+      await fixture.whenStable();
+      expect(el.querySelector(`[data-tab-panel="${category}"]`)?.children.length).toBe(0);
+      expect(checks).not.toHaveBeenCalled();
+      expect(text(credits())).toContain('Test office');
+      // A category's section and the Data tab name their sources themselves.
+      for (const tab of [category, 'data']) {
+        fixture.componentRef.setInput('tab', tab);
         await fixture.whenStable();
-        expect(checks).not.toHaveBeenCalled();
-        window.dispatchEvent(new Event('beforeprint'));
-        await fixture.whenStable();
-        fixture.detectChanges();
-        expect(checks).toHaveBeenCalledTimes(1);
-        const el = fixture.nativeElement as HTMLElement;
-        expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).not.toBeNull();
-      } finally {
-        vi.unstubAllGlobals();
-      }
-    });
-
-    it('asks for the checks on Ctrl+P too (a browser prints the page as it is)', async () => {
-      vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-          observe(): void {
-            return undefined;
-          }
-          unobserve(): void {
-            return undefined;
-          }
-          disconnect(): void {
-            return undefined;
-          }
-        },
-      );
-      try {
-        const source = new SectionsSource();
-        const checks = vi.spyOn(source, 'checks');
-        const fixture = await openFixture('XX2', sectionsCatalog(), source, undefined, {
-          printed: false,
-        });
-        fixture.detectChanges();
-        await fixture.whenStable();
-        expect(checks).not.toHaveBeenCalled();
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', ctrlKey: true }));
-        await fixture.whenStable();
-        fixture.detectChanges();
-        expect(checks).toHaveBeenCalledTimes(1);
-        const el = fixture.nativeElement as HTMLElement;
-        expect(el.querySelector('section[aria-labelledby="place-two-sources"]')).not.toBeNull();
-      } finally {
-        vi.unstubAllGlobals();
+        expect(credits()).toBeNull();
+        expect(text(el.querySelector(`[data-tab-panel="${tab}"]`))).toContain('Test office');
       }
     });
 

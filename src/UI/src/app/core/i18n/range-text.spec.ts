@@ -1,11 +1,20 @@
-import { longSharedUnit, rangeText, withoutUnit } from './range-text';
+import { longSharedUnit, rangeStart, rangeText, withoutUnit } from './range-text';
 
 describe('range text', () => {
+  it('gives the start of a range as it is written inside a sentence', () => {
+    expect(rangeStart('−24.1 days', '−6.5 days')).toBe('−24.1');
+    expect(rangeStart('1 day', '3 days')).toBe('1 day');
+  });
+
   it('says a unit both ends share once', () => {
     expect(rangeText('1.2 km', '3.4 km')).toBe('1.2 – 3.4 km');
     expect(rangeText('1.234,5\u00a0%', '2.000\u00a0%')).toBe('1.234,5 – 2.000\u00a0%');
     expect(rangeText('−3', '+4')).toBe('−3 – +4');
     expect(rangeText('5 %', '5 %')).toBe('5 %');
+    expect(rangeText('8\u00a0farmacii', '958\u00a0de\u00a0farmacii')).toBe(
+      '8 – 958\u00a0de\u00a0farmacii',
+    );
+    expect(rangeText('1 farmacie', '3 farmacii')).toBe('1 farmacie – 3 farmacii');
   });
 
   it('keeps numbers whole when both end in the same digits and have no unit', () => {

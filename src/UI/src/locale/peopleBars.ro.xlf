@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "peopleBars" area (ADR-0026, ai_docs/i18n.md): ids start with "peopleBars.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="peopleBars.bars.failed">
+      <notes>
+        <note category="description">Instead of the two bars when a file failed to load</note>
+      </notes>
+      <segment>
+        <source> The population figures could not be loaded, so the people in each colour cannot be shown. </source>
+        <target>Datele despre populație nu au putut fi încărcate, așa că nu putem arăta câți oameni sunt la fiecare culoare.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.bars.title">
+      <notes>
+        <note category="description">Title of two bars under a map&apos;s legend: the share of places and of people in each colour of
+        the map; PLACES is a plural such as Counties</note>
+      </notes>
+      <segment>
+        <source> <ph id="0" equiv="PLACES" disp="{{
+        placesTitle() // i18n(ph=&quot;places&quot;)
+      }}"/> and people in each colour </source>
+        <target><ph id="0" equiv="PLACES"/> și oameni la fiecare culoare</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.note.populationFlags">
+      <notes>
+        <note category="description">Under the bar of people: the marks the source puts on its population figures, each with
+          how many places have it</note>
+      </notes>
+      <segment>
+        <source> Population figures with a flag: <ph id="0" equiv="FLAGS" disp="{{
+          flags  // i18n(ph=&quot;flags&quot;)
+        }}"/>. </source>
+        <target>Cifre despre populație cu un marcaj: <ph id="0" equiv="FLAGS"/>.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.table.hide">
+      <notes>
+        <note category="description">Button that hides the table under the two bars</note>
+      </notes>
+      <segment>
+        <source>Hide the figures</source>
+        <target>Ascundeți cifrele</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.table.show">
+      <notes>
+        <note category="description">Button that shows a table with the figures of the two bars</note>
+      </notes>
+      <segment>
+        <source>Show the figures</source>
+        <target>Afișați cifrele</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.table.value">
+      <notes>
+        <note category="description">Column of the colours and their values</note>
+      </notes>
+      <segment>
+        <source> Colour and value </source>
+        <target>Culoare și valoare</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.table.total">
+      <notes>
+        <note category="description">Last row of the table: all colours</note>
+      </notes>
+      <segment>
+        <source> Total </source>
+        <target>Total</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.help.whole">
+      <notes>
+        <note category="description">Under the table of places and people in each colour</note>
+      </notes>
+      <segment>
+        <source> A value describes a whole place. It says nothing about any one person who lives there. </source>
+        <target>O valoare se referă la tot locul și nu spune nimic despre un om anume de acolo.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.help.registered">
+      <notes>
+        <note category="description">What people registered means</note>
+      </notes>
+      <segment>
+        <source> People registered have their official address (domicile) there. Some of them live elsewhere, in the country or abroad. </source>
+        <target>Populația după domiciliu numără oamenii care au adresa din actul de identitate acolo. Unii dintre ei stau în altă parte, în țară sau în străinătate.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.help.uncounted">
+      <notes>
+        <note category="description">Places missing from the bar of people; N is how many</note>
+      </notes>
+      <segment>
+        <source> Without a population figure, so only in the first bar: <ph id="0" equiv="N" disp="{{
+              n  // i18n(ph=&quot;n&quot;)
+            }}"/>. </source>
+        <target>Fără date despre populație, deci doar în prima bară: <ph id="0" equiv="N"/>.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.help.valueFlags">
+      <notes>
+        <note category="description">Marks the source puts on the values of the map, each with how many places have
+              it</note>
+      </notes>
+      <segment>
+        <source> Values with a flag, counted in their own colour: <ph id="0" equiv="FLAGS" disp="{{
+              flags  // i18n(ph=&quot;flags&quot;)
+            }}"/>. </source>
+        <target>Valori cu un marcaj, numărate la culoarea lor: <ph id="0" equiv="FLAGS"/>.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.help.computed">
+      <notes>
+        <note category="description">How the shares were made</note>
+      </notes>
+      <segment>
+        <source> The sums and shares are computed by Clar from the published figures. </source>
+        <target>Sumele și ponderile sunt calculate de Clar din cifrele publicate.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.bars.registered">
+      <notes>
+        <note category="description">Name of the bar and the column of people counted by their official address (domicile), with the year</note>
+      </notes>
+      <segment>
+        <source>People registered, <ph id="0" equiv="year" disp="year"/></source>
+        <target>Populația după domiciliu, <ph id="0" equiv="year"/></target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.bars.residents">
+      <notes>
+        <note category="description">Name of the bar and the column of people who usually live in the places, with the year</note>
+      </notes>
+      <segment>
+        <source>Residents, <ph id="0" equiv="year" disp="year"/></source>
+        <target>Locuitori, <ph id="0" equiv="year"/></target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.same">
+      <notes>
+        <note category="description">Under two bars (places and people in each colour of a map) that hardly differ</note>
+      </notes>
+      <segment>
+        <source>The two bars are almost the same: no colour differs by 1 percentage point or more.</source>
+        <target>Cele două bare sunt aproape la fel: la nicio culoare diferența nu ajunge la 1 punct procentual.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.registered">
+      <notes>
+        <note category="description">The colour of a map where the share of places and of people differ most; PLACES is a plural such as counties, VALUE a value, a range or a category</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/> the value is <ph id="2" equiv="value" disp="value"/>; <ph id="3" equiv="people" disp="people"/> of the people are registered there.</source>
+        <target>În <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/> valoarea este <ph id="2" equiv="value"/>; acolo își au domiciliul <ph id="3" equiv="people"/> dintre oameni.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.residents">
+      <notes>
+        <note category="description">The colour of a map where the share of places and of people differ most; PLACES is a plural such as counties, VALUE a value, a range or a category</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/> the value is <ph id="2" equiv="value" disp="value"/>; <ph id="3" equiv="people" disp="people"/> of the residents live there.</source>
+        <target>În <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/> valoarea este <ph id="2" equiv="value"/>; acolo stau <ph id="3" equiv="people"/> dintre locuitori.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.noData">
+      <notes>
+        <note category="description">The places of a map without a value; PLACES is a plural such as counties</note>
+      </notes>
+      <segment>
+        <source>No data in <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="drawn.places"/>, with <ph id="2" equiv="people" disp="people"/> of the people.</source>
+        <target>Fără date în <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/>, unde sunt <ph id="2" equiv="people"/> dintre oameni.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.note.playing">
+      <notes>
+        <note category="description">While the periods of a map play</note>
+      </notes>
+      <segment>
+        <source>While the periods play, the people stay those of <ph id="0" equiv="year" disp="year"/>.</source>
+        <target>Cât timp rulează perioadele, populația rămâne cea din <ph id="0" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.note.otherYear">
+      <notes>
+        <note category="description">When the map shows a year without a population figure</note>
+      </notes>
+      <segment>
+        <source>The map shows <ph id="0" equiv="period" disp="formatPeriod(drawn.period)"/>. The nearest population figures are from <ph id="1" equiv="year" disp="year"/>.</source>
+        <target>Harta arată <ph id="0" equiv="period"/>. Cele mai apropiate date despre populație sunt din <ph id="1" equiv="year"/>.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.table.noData">
+      <notes>
+        <note category="description">The places of a map without a value</note>
+      </notes>
+      <segment>
+        <source>No data</source>
+        <target>Fără date</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.category">
+      <notes>
+        <note category="description">A category inside a sentence, in the language's quotation marks</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="category" disp="label"/>”</source>
+        <target>„<ph id="0" equiv="category"/>”</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.between">
+      <notes>
+        <note category="description">The lowest and highest change of some places, after "the change is"; both have their sign, the second its unit</note>
+      </notes>
+      <segment>
+        <source>between <ph id="0" equiv="low" disp="low"/> and <ph id="1" equiv="high" disp="high"/></source>
+        <target>între <ph id="0" equiv="low"/> și <ph id="1" equiv="high"/></target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.changeRegistered">
+      <notes>
+        <note category="description">The colour of a map of changes where the share of places and of people differ most; PLACES is a plural such as counties, FROM and TO periods, CHANGE is "+2.0 days" or "between −3.0 and −1.0 days"</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/> the change from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/> is <ph id="4" equiv="change" disp="change"/>; <ph id="5" equiv="people" disp="people"/> of the people are registered there.</source>
+        <target>În <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/> schimbarea dintre <ph id="2" equiv="from"/> și <ph id="3" equiv="to"/> este <ph id="4" equiv="change"/>; acolo își au domiciliul <ph id="5" equiv="people"/> dintre oameni.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.changeResidents">
+      <notes>
+        <note category="description">The colour of a map of changes where the share of places and of people differ most; PLACES is a plural such as counties, FROM and TO periods, CHANGE is "+2.0 days" or "between −3.0 and −1.0 days"</note>
+      </notes>
+      <segment>
+        <source>In <ph id="0" equiv="share" disp="share"/> of <ph id="1" equiv="places" disp="places"/> the change from <ph id="2" equiv="from" disp="from"/> to <ph id="3" equiv="to" disp="to"/> is <ph id="4" equiv="change" disp="change"/>; <ph id="5" equiv="people" disp="people"/> of the residents live there.</source>
+        <target>În <ph id="0" equiv="share"/> dintre <ph id="1" equiv="places"/> schimbarea dintre <ph id="2" equiv="from"/> și <ph id="3" equiv="to"/> este <ph id="4" equiv="change"/>; acolo stau <ph id="5" equiv="people"/> dintre locuitori.</target>
+      </segment>
+    </unit>
+    <unit id="peopleBars.summary.gap">
+      <notes>
+        <note category="description">The places of a map whose value is not a measurement; LABEL says why, e.g. None mapped, PLACES is a plural such as counties</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="label" disp="label"/>: <ph id="1" equiv="share" disp="share"/> of <ph id="2" equiv="places" disp="places"/>, with <ph id="3" equiv="people" disp="people"/> of the people.</source>
+        <target><ph id="0" equiv="label"/>: <ph id="1" equiv="share"/> dintre <ph id="2" equiv="places"/>, unde sunt <ph id="3" equiv="people"/> dintre oameni.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

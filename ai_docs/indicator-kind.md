@@ -21,3 +21,5 @@ bounds) and `ro-climate-uat` (ANM ~1 km grids 1961–2025, ADR-0068, no directio
 - Left out of dashboard KPIs and movers, place stand-outs and headlines. No % change: the difference view instead
   ([web-value-views](web-value-views.md)). Colours use the country value of the same scenario and period.
 - The scenario is free text and not translated. The dataset list has a `kind=` filter when modelled data exists.
+- `ro-climate-uat`: never compare `frost_days` or `tmin_mean` across 2023 (frost days 11 to 13 a year too few after it); `hot_days` and
+  `tmax_mean` are fine and carry no break flag (38 ANM stations, 2026-12-22; the ANM module README).

@@ -155,6 +155,12 @@ export class CorrelationPanelComponent {
   protected readonly chosenLevel = this.selection.chosenLevel;
   protected readonly points = this.data.points;
   protected readonly sources = this.data.sources;
+  /** An axis whose % change is not computed because the method changed (ADR-0106): the axis itself says why. */
+  protected readonly refused = computed(() =>
+    [this.data.xValues(), this.data.yValues(), ...(this.is3d() ? [this.data.zValues()] : [])].some(
+      (v) => v.change?.why,
+    ),
+  );
   protected readonly loading = this.data.loading;
   protected readonly failed = this.data.failed;
   protected readonly holding = inject(CorrelationChart).holding;

@@ -46,18 +46,7 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
         }
 
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
-        check.That(file.SeriesBreaks is null || file.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
-        check.Unique((file.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
-        var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
-        foreach (var seriesBreak in file.SeriesBreaks ?? [])
-        {
-            check.That(seriesBreak.Year > (file.FirstYear ?? 1900) && seriesBreak.Year <= 2100,
-                $"'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
-            check.That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
-            check.That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
-                $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
-            breakLabels[seriesBreak.Code] = seriesBreak.Label;
-        }
+        TempoLocalityKind.CheckBreaks(check, file.SeriesBreaks, file.Indicators, file.FirstYear ?? 1900);
 
         check.That(file.Fixed is null || file.Fixed.Count > 0, "'fixed' is empty.");
         check.Unique((file.Fixed ?? new Dictionary<string, string>()).Keys.Select(NameNormalizer.Key), "'fixed' dimension");
@@ -80,11 +69,11 @@ public sealed partial class TempoCountyKind : SpecKind<TempoCountySpecFile, Temp
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             [
                 .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed)),
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, i.Fixed, TempoLocalityKind.Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "))),
             ],
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.FirstYear,
-            file.SeriesBreaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
+            TempoLocalityKind.Breaks(check, file.SeriesBreaks, ""),
             file.Places?.Select(p => new TempoPlaceLabel(p.Label.Trim(), p.GeoId, check.Text(p.Note, $"places '{p.Label}' note"))).ToList(),
             file.Fixed);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);

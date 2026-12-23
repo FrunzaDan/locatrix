@@ -106,3 +106,10 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0099](0099-the-page-moves-only-when-another-page-opens.md) | The page moves only when another page opens | Proposed |
 | [0100](0100-one-knowledge-file-joins-the-indicators.md) | One knowledge file joins the indicators: concepts, relations, themes | Proposed |
 | [0101](0101-links-compare-figures-of-the-same-years.md) | Links compare figures of the closest years, at most 10 apart; at most 20 links per dataset | Accepted |
+| [0102](0102-a-figure-known-to-be-wrong-is-withheld.md) | A figure known to be wrong is withheld, not published with a warning (hospital distances, budget totals) | Accepted |
+| [0103](0103-small-groups-are-shown-with-their-counts-not-ranked.md) | Small groups (under 20 people or firms) are shown with their counts, not ranked | Accepted |
+| [0104](0104-written-views-filled-by-country-content.md) | Written views (what is here, the budget, generations) filled by country content | Accepted |
+| [0105](0105-distances-between-places-start-where-people-live.md) | Distances between places start where people live (census grid), not in the middle of the box | Accepted |
+| [0106](0106-no-change-across-a-break-in-the-series.md) | No change over time is given across a break in the series; the nearest start after it is offered | Accepted |
+| [0107](0107-schools-on-the-map-at-checked-positions.md) | The ministry's schools on the map, only at positions that pass a check; three layers | Accepted |
+| [0108](0108-the-air-at-the-nearest-station.md) | The air at the nearest station: measured values 2021–2024, never an estimate for the locality | Accepted |

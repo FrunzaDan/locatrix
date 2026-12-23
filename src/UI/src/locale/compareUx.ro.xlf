@@ -125,11 +125,11 @@
     </unit>
     <unit id="compareUx.rank.skipped">
       <notes>
-        <note category="description">Under the movers when a place has a rank in one period only</note>
+        <note category="description">Under the movers when a place has a rank in one period only, or in one only since a change of method</note>
       </notes>
       <segment>
-        <source> A place with a rank in one period only has no move to show. </source>
-        <target>O poziție în clasament într-o singură perioadă nu ajunge pentru a arăta o urcare sau o coborâre.</target>
+        <source> No move is shown for a place ranked in one period only, or only once since the method changed. </source>
+        <target>Un loc care apare în clasament într-o singură perioadă, sau o singură dată de când s-a schimbat metoda, nu are o urcare sau o coborâre de arătat.</target>
       </segment>
     </unit>
     <unit id="compareUx.rank.noRanksSensitive">

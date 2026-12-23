@@ -356,6 +356,7 @@
           [view]="valueState.valueView()"
           [disabledReason]="valueState.viewDisabled()"
           [unavailable]="valueState.viewed()?.unavailable ?? null"
+          [broken]="valueState.viewed()?.broken ?? null"
           (viewChange)="valueState.valueView.set($event)"
         />
         <lx-indicator-select
@@ -399,6 +400,24 @@
           <ng-container [ngTemplateOutlet]="oneLegend" />
         }
         @if (choice.option(); as o) {
+          @if (!choice.compareOption()) {
+            @defer (on viewport) {
+              <lx-people-bars
+                class="people"
+                [scale]="valueState.scale()"
+                [viewed]="valueState.viewed()"
+                [option]="o"
+                [level]="fill.fillLevel()"
+                [period]="valueState.selectedPeriod()"
+                [placeIds]="fill.fillPlaceIds()"
+                [places]="fill.fillPlaces()"
+                [format]="valueState.formatFn()"
+                [playing]="fill.heldLevel() !== null"
+              />
+            } @placeholder {
+              <div class="people-room" aria-hidden="true"></div>
+            }
+          }
           <div class="layer-source">
             <lx-source-chip
               [sources]="credits.layerSources()"

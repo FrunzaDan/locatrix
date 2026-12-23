@@ -1,4 +1,4 @@
-import { fold } from '../../../core/i18n/text';
+import { fold, lowerFirst } from '../../../core/i18n/text';
 
 /**
  * How the command box matches typed words to names (wave A, ADR-0073; analyst questions, wave C, ADR-0075): word lists
@@ -18,7 +18,40 @@ export interface CommandPlace {
   readonly detail: string;
   /** Its geographic level's id. */
   readonly level?: string;
+  /** A level above the finest one, a county: `detail` is then its level's name. */
+  readonly coarse?: boolean;
+  /** Of a town: its name without its kind, folded ("sibiu" of "Municipiul Sibiu"). */
+  readonly town?: string;
 }
+
+/**
+ * The places a distance may be measured from. A county and its town often share a name, and the way to the nearest
+ * point is not the same from both: the town comes before the county, and a county says its level ("Sibiu (county)").
+ */
+export function measuredPlaces(places: readonly CommandPlace[]): CommandPlace[] {
+  const counties = new Set(places.filter((p) => p.coarse).map((p) => fold(p.name)));
+  const first = places.filter((p) => p.town !== undefined && counties.has(p.town));
+  return [...first, ...places.filter((p) => !first.includes(p))].map((p) =>
+    p.coarse && p.detail ? { ...p, label: `${p.label} (${lowerFirst(p.detail)})` } : p,
+  );
+}
+
+/** A geographic level a question may name. */
+export interface AnalystLevel {
+  readonly id: string;
+  readonly name: string;
+  readonly plural: string;
+}
+
+/** A map layer a question may name. */
+export interface AnalystOverlay {
+  readonly id: string;
+  readonly title: string;
+  /** Other words people ask for it by ("school" for "Schools up to…"); the title's own come first. */
+  readonly words?: string;
+}
+
+export const overlayWords = (layer: AnalystOverlay): string => layer.words ?? '';
 
 /** Words of a message, folded for matching what is typed; `shown` has the same words as they are written. */
 export interface WordList extends ReadonlyArray<string> {

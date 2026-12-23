@@ -137,7 +137,7 @@ public sealed class UnitFormTable
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(languages);
         ArgumentNullException.ThrowIfNull(issues);
-        var used = catalog.Datasets.SelectMany(d => d.Indicators.Select(i => i.Unit))
+        var used = catalog.Datasets.SelectMany(d => d.Indicators.SelectMany(i => new[] { i.Unit, i.Counts?.Unit }).OfType<string>())
             .Concat((catalog.Overlays ?? []).SelectMany(o => o.Properties.Select(p => p.Unit)).OfType<string>())
             .Where(u => !CatalogLocaliser.AppFormattedUnits.Contains(u))
             .ToHashSet(StringComparer.Ordinal);

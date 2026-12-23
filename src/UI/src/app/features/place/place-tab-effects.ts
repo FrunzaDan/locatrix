@@ -1,55 +1,22 @@
 import {
   afterNextRender,
-  ApplicationRef,
-  DestroyRef,
+  computed,
   effect,
   ElementRef,
   inject,
   Injector,
   linkedSignal,
   Signal,
-  signal,
   untracked,
   WritableSignal,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { bringStartIntoView, stickyBottom } from '../../shared/ui/tab-bar/tab-start';
 import { swipeBetweenTabs } from '../../shared/ui/tab-bar/tab-swipe';
-import { wantsPrint } from './print';
-import { PlaceTab, tabOfFragment, tabQuery } from './place-tabs';
+import { DATA_TAB, PlaceTab, tabOfFragment, tabQuery } from './place-tabs';
 
-/** The place page's effects around its tabs and printing (2026-12-09); each runs in the page's injection context. */
-
-/**
- * Calls `onPrint` as early as printing can be seen coming: Ctrl/Cmd+P, the print media query (also what a print
- * preview and `emulateMedia` raise) and `beforeprint` itself (a browser prints the page as it is when `beforeprint`
- * returns). Used to load "Two sources" for a page printed before its tab was opened.
- */
-export function watchPrint(onPrint: () => void): void {
-  const win = inject(DOCUMENT).defaultView;
-  if (!win) {
-    return;
-  }
-  const onKey = (e: KeyboardEvent) => {
-    if (wantsPrint(e)) {
-      onPrint();
-    }
-  };
-  const media = win.matchMedia?.('print');
-  win.addEventListener('beforeprint', onPrint);
-  win.addEventListener('keydown', onKey);
-  media?.addEventListener?.('change', onPrint);
-  if (media?.matches) {
-    onPrint();
-  }
-  inject(DestroyRef).onDestroy(() => {
-    win.removeEventListener('beforeprint', onPrint);
-    win.removeEventListener('keydown', onKey);
-    media?.removeEventListener?.('change', onPrint);
-  });
-}
+/** The place page's effects around its tabs (2026-12-09); each runs in the page's injection context. */
 
 /**
  * A link from before the tabs (`#place-category-economy`) opens the tab that holds what it points at, once the page
@@ -117,25 +84,28 @@ export function followTabChanges(page: {
 }
 
 /**
- * Whether a tab's panel is built: the tab shown and every one shown before (kept, so going back is at once), and all of
- * them once printing is seen coming (a printed page has every tab). Hidden category panels held about 70,000 elements
- * on a municipality's page (2026-12-10): building them all with the Overview delayed the page and its map by seconds.
+ * Whether a tab's panel is built: the tab shown and every one shown before (kept, so going back is at once). Hidden
+ * category panels held about 70,000 elements on a municipality's page (2026-12-10): building them all with the Overview
+ * delayed the page and its map by seconds. Printing builds nothing more: the page prints the tab that is open.
  */
 export function builtTabs(active: Signal<string>): (tab: string) => boolean {
-  const app = inject(ApplicationRef);
-  const printing = signal(false);
-  let rendered = false;
-  afterNextRender(() => (rendered = true));
-  // `beforeprint` lays the page out when it returns: the panels are built at once, not at the next change detection.
-  watchPrint(() => {
-    printing.set(true);
-    if (rendered) {
-      app.tick();
-    }
-  });
   const shown = linkedSignal<string, ReadonlySet<string>>({
     source: active,
     computation: (tab, previous) => new Set([...(previous?.value ?? []), tab]),
   });
-  return (tab) => printing() || shown().has(tab);
+  return (tab) => shown().has(tab);
+}
+
+/**
+ * The credits a printed tab needs and does not show itself (none for the others): a category's section names its own
+ * sources and the Data tab lists them all.
+ */
+export function printedSources<T>(
+  active: Signal<string>,
+  sections: Signal<readonly { readonly id: string }[]>,
+  all: Signal<readonly T[]>,
+): Signal<readonly T[]> {
+  return computed(() =>
+    active() === DATA_TAB || sections().some((s) => s.id === active()) ? [] : all(),
+  );
 }

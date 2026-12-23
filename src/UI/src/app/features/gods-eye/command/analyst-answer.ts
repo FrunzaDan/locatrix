@@ -4,6 +4,7 @@ import { pluralCategory } from '../../../core/i18n/locale';
 import { listInWords, lowerFirst } from '../../../core/i18n/text';
 import { IndicatorDirection, OverlayInfo, SourceInfo } from '../../../interfaces/catalog';
 import { rankOrder, rankOrderLabel } from '../../../shared/analytics/insights';
+import { CentreRule } from '../../../shared/map/place-centres';
 import { NearPoint, periodSpan, rankedPlaces } from './analyst-geometry';
 import { afterCount } from './analyst-text';
 
@@ -123,6 +124,8 @@ export interface CountInput {
   readonly sources: readonly SourceInfo[];
   /** The layer was switched on to count it. */
   readonly switchedOn: boolean;
+  /** What the layer is known to lack (`map-gaps.ts`); absent for a layer not known to be incomplete. */
+  readonly gaps?: string;
 }
 
 export function countAnswer(input: CountInput): AnalystAnswer {
@@ -132,7 +135,7 @@ export function countAnswer(input: CountInput): AnalystAnswer {
     where.kind === 'view'
       ? $localize`:Answer of the command box; points is a count (3 points), layer a map layer's title@@analyst.answer.countView:${points}:points: of ${layer.title}:layer: in view.`
       : $localize`:Answer of the command box; points is a count (3 points), layer a map layer's title, place a place's name@@analyst.answer.countPlace:${points}:points: of ${layer.title}:layer: in ${where.name}:place:.`;
-  const notes: string[] = [];
+  const notes: string[] = input.gaps ? [input.gaps] : [];
   if (where.kind === 'place' && where.byBox) {
     notes.push(
       $localize`:Note of a count in a place whose outline the map draws from tiles; place is its name@@analyst.answer.byBox:Counted inside the bounding box of ${where.name}:place:: its outline is drawn from map tiles, so points just outside it may count.`,
@@ -219,8 +222,9 @@ export interface RankInput extends IndicatorInput {
   /** The level's name and plural in a sentence ("county", "counties"). */
   readonly place: string;
   readonly places: string;
-  /** The measured values (coverage gaps left out) and the gaps left out. */
+  /** The ranked values, how many small groups are left out (ADR-0103), and the coverage gaps left out. */
   readonly values: ReadonlyMap<string, number>;
+  readonly small?: number;
   readonly gaps: number;
   readonly gapLabels: readonly string[];
   readonly name: (id: string) => string;
@@ -231,6 +235,12 @@ export function rankAnswer(input: RankInput): AnalystAnswer {
   const period = formatPeriod(input.period);
   const list = rankedPlaces(input.values, input.direction, input.end, input.n);
   if (list.length === 0) {
+    if (input.small) {
+      return unanswered(
+        $localize`:Answer of the command box when every place's value is of too few people or firms to be ranked; indicator is its name, places a level's plural, period a period@@smallGroups.analyst.none:The values of ${indicator.name}:indicator: for ${input.places}:places: in ${period}:period: are each of too few people or firms to be ranked.`,
+        input.sources,
+      );
+    }
     return unanswered(
       $localize`:Answer of the command box when no place has a value; indicator is its name, places a level's plural, period a period@@analyst.answer.noValues:No ${input.places}:places: have a value of ${indicator.name}:indicator: in ${period}:period:.`,
       input.sources,
@@ -250,6 +260,11 @@ export function rankAnswer(input: RankInput): AnalystAnswer {
   ];
   if (input.gaps > 0) {
     notes.push(gapsNote(input.gaps, input.gapLabels));
+  }
+  if (input.small) {
+    notes.push(
+      $localize`:Note of a ranking answer; count is how many places have a share or rate of too few people or firms to be ranked@@smallGroups.analyst.leftOut:Left out, too few people or firms for a fair rank: ${formatNumber(input.small)}:count:.`,
+    );
   }
   const kind = kindLabel(indicator);
   if (kind) {
@@ -385,12 +400,12 @@ const NO_VALUE = () =>
 
 export interface NearestInput {
   readonly layer: Pick<OverlayInfo, 'id' | 'title'>;
-  /** Measured from a place's centroid, the centre of its bounding box (a level read from tiles), or the view's centre. */
+  /** Measured from a place's centre (`levelCentres`' rule for its level) or the view's. */
   readonly from:
     | {
         readonly kind: 'place';
         readonly name: string;
-        readonly how: 'centroid' | 'box';
+        readonly how: CentreRule;
       }
     | { readonly kind: 'view' };
   readonly points: readonly NearPoint[];
@@ -398,6 +413,33 @@ export interface NearestInput {
   readonly year: string | null;
   readonly sources: readonly SourceInfo[];
   readonly switchedOn: boolean;
+  /** What the layer is known to lack (`map-gaps.ts`); absent for a layer not known to be incomplete. */
+  readonly gaps?: string;
+}
+
+/**
+ * No distance: the layer has no point in the place, but another source counts some there, so the nearest point on the map
+ * is surely not the nearest one. Its counts are the answer's rows.
+ */
+export function nearestUnknown(input: {
+  readonly layer: Pick<OverlayInfo, 'title'>;
+  readonly place: string;
+  /** Who counts what there, in the country's words. */
+  readonly missing: string;
+  readonly gaps: string;
+  readonly counts: readonly AnswerRow[];
+  readonly sources: readonly SourceInfo[];
+  readonly switchedOn: boolean;
+}): AnalystAnswer {
+  const { layer, place, missing } = input;
+  return {
+    ...unanswered(
+      $localize`:Answer of the command box when a distance would be wrong, because the map lacks points in the place asked about; layer is a map layer's title, place a place's name, why a sentence@@analyst.answer.nearestUnknown:We cannot say which point of ${layer.title}:layer: is nearest to ${place}:place:. ${missing}:why:`,
+      input.sources,
+      [input.gaps, ...(input.switchedOn ? [switchedOnNote(layer.title)] : [])],
+    ),
+    rows: input.counts,
+  };
 }
 
 export function nearestAnswer(input: NearestInput): AnalystAnswer {
@@ -413,12 +455,16 @@ export function nearestAnswer(input: NearestInput): AnalystAnswer {
       input.sources,
     );
   }
+  const distance = kmText(first.km);
   const notes = [
+    ...(input.gaps ? [input.gaps] : []),
     from.kind === 'view'
       ? $localize`:Note of a nearest answer measured from the middle of the map shown@@analyst.answer.straightView:Straight-line distances from the centre of the view.`
-      : from.how === 'centroid'
-        ? $localize`:Note of a nearest answer measured from a place's centroid; place is its name@@analyst.answer.straightCentroid:Straight-line distances from the centroid of ${from.name}:place:.`
-        : $localize`:Note of a nearest answer measured from the middle of a place's bounding box (its outline is drawn from map tiles); place is its name@@analyst.answer.straightBox:Straight-line distances from the centre of the bounding box of ${from.name}:place: (its outline is drawn from map tiles).`,
+      : from.how === 'people'
+        ? $localize`:Note of a nearest answer measured from where the people of a place live; place is its name@@findNear.analyst.straightPeople:Straight-line distances from where people live in ${from.name}:place:: the inhabited square kilometre closest, on average, to all its residents, from the census population grid.`
+        : from.how === 'area'
+          ? $localize`:Note of a nearest answer measured from a place's centroid; place is its name@@analyst.answer.straightCentroid:Straight-line distances from the centroid of ${from.name}:place:.`
+          : $localize`:Note of a nearest answer measured from the middle of a place's bounding box (its outline is drawn from map tiles); place is its name@@analyst.answer.straightBox:Straight-line distances from the centre of the bounding box of ${from.name}:place: (its outline is drawn from map tiles).`,
   ];
   if (input.year) {
     notes.push(
@@ -433,7 +479,9 @@ export function nearestAnswer(input: NearestInput): AnalystAnswer {
   }
   return {
     answered: true,
-    sentence: $localize`:Answer of the command box naming the nearest point; layer is a map layer's title, from a place or the centre of the view, name the point's name, distance in km@@analyst.answer.nearest:The nearest point of ${layer.title}:layer: to ${fromText}:from: is ${first.name}:name:, ${kmText(first.km)}:distance: in a straight line.`,
+    sentence: input.gaps
+      ? $localize`:Answer of the command box naming the nearest point of a layer known to lack some places; layer is its title, from a place or the centre of the view, name the point's name, distance in km@@analyst.answer.nearestOnMap:On the map, the nearest point of ${layer.title}:layer: to ${fromText}:from: is ${first.name}:name:, ${distance}:distance: in a straight line; there may be a nearer one the map does not show.`
+      : $localize`:Answer of the command box naming the nearest point; layer is a map layer's title, from a place or the centre of the view, name the point's name, distance in km@@analyst.answer.nearest:The nearest point of ${layer.title}:layer: to ${fromText}:from: is ${first.name}:name:, ${distance}:distance: in a straight line.`,
     rows: input.points.map((p) => ({ label: p.name, value: kmText(p.km) })),
     notes,
     sources: input.sources,

@@ -1,12 +1,14 @@
-<div class="toolbar">
-  <button matButton="outlined" type="button" (click)="exportCsv()">
-    <lx-icon name="download" matButtonIcon />
-    <ng-container i18n="Button that downloads the results table as CSV@@placeFinder.results.csv"
-      >Download CSV</ng-container
-    >
-  </button>
-</div>
-<div class="table-scroll" lxScrollHint tabindex="0" role="region" [attr.aria-label]="regionLabel">
+@if (!unknown()) {
+  <div class="toolbar">
+    <button matButton="outlined" type="button" (click)="exportCsv()">
+      <lx-icon name="download" matButtonIcon />
+      <ng-container i18n="Button that downloads the results table as CSV@@placeFinder.results.csv"
+        >Download CSV</ng-container
+      >
+    </button>
+  </div>
+}
+<div class="table-scroll" lxScrollHint tabindex="0" role="region" [attr.aria-label]="regionLabel()">
   <table class="lx-table">
     <thead>
       <tr>
@@ -29,6 +31,26 @@
               <lx-icon
                 class="arrow"
                 [name]="sortState('parent') === 'descending' ? 'arrow_downward' : 'arrow_upward'"
+              />
+            </button>
+          </th>
+        }
+        @if (distance()) {
+          <th scope="col" class="num" [attr.aria-sort]="sortState('distance')">
+            <button type="button" class="sort" (click)="sortBy('distance')">
+              <span class="head">
+                <span i18n="Heading of the distance column of the results table@@findNear.column"
+                  >Distance</span
+                >
+                <span
+                  class="period"
+                  i18n="Under the heading of the distance column@@findNear.columnHow"
+                  >straight line</span
+                >
+              </span>
+              <lx-icon
+                class="arrow"
+                [name]="sortState('distance') === 'descending' ? 'arrow_downward' : 'arrow_upward'"
               />
             </button>
           </th>
@@ -58,9 +80,22 @@
           @if (parentHeading()) {
             <td class="parent">{{ row.parentName }}</td>
           }
+          @if (distance()) {
+            <td class="num">
+              @if (distanceCell(row); as km) {
+                <span class="lx-num">{{ km }}</span>
+              } @else {
+                <ng-container [ngTemplateOutlet]="none" />
+              }
+            </td>
+          }
           @for (c of columns(); track $index; let i = $index) {
             <td class="num">
-              <span class="lx-num">{{ cell(row, i) }}</span>
+              @if (cell(row, i); as value) {
+                <span class="lx-num">{{ value }}</span>
+              } @else {
+                <ng-container [ngTemplateOutlet]="none" />
+              }
               @if (row.flags[i]; as flag) {
                 <lx-value-flag [flag]="flag" />
               }
@@ -79,3 +114,10 @@
     <lx-icon name="expand_more" matButtonIcon class="lx-nudge-down" />{{ moreLabel() }}
   </button>
 }
+<ng-template #none>
+  <span
+    class="none"
+    i18n="In a table cell, where the source gives no value (not a 0)@@findNear.noValue"
+    >no figure</span
+  >
+</ng-template>

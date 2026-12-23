@@ -61,7 +61,9 @@ function placeDataset(
 ): PlaceDataset | null {
   const flagColumn = observations.columns.length > 4;
   const flagOf = (row: ObservationRow) => (flagColumn ? (row[4] ?? null) : null);
-  const gapCodes = new Set((dataset.flags ?? []).filter((f) => f.coverageGap).map((f) => f.code));
+  const gapCodes = new Set(
+    (dataset.flags ?? []).filter((f) => f.coverageGap || f.smallGroup).map((f) => f.code),
+  );
   const own = observations.rows.filter((r) => r[1] === spec.placeId);
   const periods = [...new Set(own.map((r) => r[2]))].sort((a, b) => a.localeCompare(b));
   if (periods.length === 0) {

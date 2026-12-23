@@ -1,9 +1,18 @@
 import { percentChange, percentChanges, PERCENT_CHANGE_FORMULA } from './computed-values';
 import { splitCoverageGaps } from './coverage-gaps';
-import { changeFlags, ValueFlag, valueFlag } from './flags';
+import { ValueFlag, valueFlag } from './flags';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { ObservationIndex } from './observation-index';
+import {
+  breaksInSpan,
+  ChangeBreak,
+  changeBreak,
+  flagsOfChange,
+  SpanBreaks,
+  spanHeld,
+  spanPeriods,
+} from './series-breaks';
 import type {
   CsvInputColumn,
   ValueView,
@@ -17,7 +26,8 @@ import type {
 /**
  * The `change` branch of the value view (wave 11, agent W; ADR-0030 and its amendment): the % change of the main
  * indicator from the period `from` to the period shown, with `shared/analytics/computed-values.ts` (a base ≤ 0 or a missing end is
- * left out and counted; a coverage gap at either end too, ADR-0027; the flags of both ends, each with its period).
+ * left out and counted; a coverage gap at either end too, ADR-0027, and a change across a break in the series, ADR-0106;
+ * the flags of both ends, each with its period).
  * Marked "(computed)" everywhere. The colour reference is the country's change computed the same way
  * (`aggregation: 'none'`), else the average of the places shown.
  */
@@ -44,18 +54,36 @@ export function changeOption(context: ViewContext): ViewOption | null {
   };
 }
 
-/** The main dataset's `from` period (the main index holds only the shown period's year when published per year). */
-export function changeNeeds(view: ChangeView, context: ViewContext): readonly ViewNeed[] {
-  return view.from < context.subject.period
-    ? [{ datasetId: context.subject.dataset.id, periods: [view.from] }]
+/**
+ * The main dataset's `from` period (the main index holds only the shown period's year when published per year), and of a
+ * dataset with breaks in its series the periods up to the one shown (`spanPeriods`).
+ */
+export function changeNeeds(
+  view: Extract<ValueView, { readonly from: string }>,
+  context: ViewContext,
+): readonly ViewNeed[] {
+  const { dataset, period } = context.subject;
+  return view.from < period
+    ? [
+        {
+          datasetId: dataset.id,
+          periods: spanPeriods(dataset, context.periods, view.from, period).filter(
+            (p) => p !== period,
+          ),
+        },
+      ]
     : [];
 }
 
 /**
  * The computed values; a string says why they cannot be computed here (shown in a notice, with the published values):
- * `from` is not before the shown period, its values are not loaded, or no place has a value in both periods.
+ * `from` is not before the shown period, its values are not loaded, or no place has a value in both periods. A
+ * `ChangeBreak` says that every change crosses a break in the series.
  */
-export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues | string {
+export function changeValues(
+  view: ChangeView,
+  inputs: ViewInputs,
+): ViewedValues | string | ChangeBreak {
   const { dataset, indicator, period, placeIds, countryCode, index } = inputs;
   const { from } = view;
   const fromLabel = formatPeriod(from);
@@ -65,7 +93,8 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
   }
   const end = holding(dataset.id, period, index);
   const start = holding(dataset.id, from, index, inputs.extra.get(dataset.id));
-  if (!end || !start) {
+  const span = [start, end];
+  if (!end || !start || !spanHeld(span, dataset, inputs.context.periods, from, period)) {
     return $localize`:Why a change map cannot be shown; from and to are periods, e.g. 2020 and 2024@@change.values.notLoaded:The values of ${fromLabel}:from: and ${toLabel}:to: could not both be loaded.`;
   }
 
@@ -74,8 +103,13 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
   const a = split(start, from);
   const b = split(end, period);
   const gaps = new Set([...a.gaps, ...b.gaps]);
-  const changes = percentChanges(a.measured, b.measured, gaps);
+  const crossed = breaksInSpan(span, dataset, indicator.id, from, period, placeIds);
+  const broken = brokenPlaces(a.measured, b.measured, crossed);
+  const changes = percentChanges(a.measured, b.measured, new Set([...gaps, ...broken]));
   if (changes.values.size === 0) {
+    if (broken.size > 0) {
+      return changeBreak(crossed.breaks, from, period);
+    }
     return $localize`:Why a change map cannot be shown; from and to are periods, e.g. 2020 and 2024@@change.values.none:No place has a value above 0 in ${fromLabel}:from: and a value in ${toLabel}:to: to compute a % change from.`;
   }
 
@@ -89,7 +123,8 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     countryA !== undefined &&
     countryB !== undefined &&
     !isGap(start, countryCode, from) &&
-    !isGap(end, countryCode, period)
+    !isGap(end, countryCode, period) &&
+    !breaksInSpan(span, dataset, indicator.id, from, period, [countryCode]).of(countryCode)
       ? (percentChange(countryA, countryB) ?? undefined)
       : undefined;
 
@@ -110,6 +145,7 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     base: placeCount(changes.nonPositiveBase),
     gaps: placeCount(gaps.size),
   };
+  const partial = broken.size > 0 ? changeBreak(crossed.breaks, from, period) : null;
   const key = `${dataset.id}/${indicator.id}`;
   const notes = [
     $localize`:Note of a change map (CSV, image); key is dataset/indicator; formula is (b − a) / a × 100@@change.values.noteFormula:Computed by Clar from published values, not published by the source: % change of ${indicator.name}:indicator: (${key}:key:) from ${fromLabel}:from: (a) to ${toLabel}:to: (b) = ${PERCENT_CHANGE_FORMULA}:formula:.`,
@@ -117,6 +153,7 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     countryValue === undefined
       ? $localize`:Note of a change map (CSV, image), when the country has no % change to compare with@@change.values.noteReferenceAverage:Colours compare each place with the average % change of the places shown.`
       : $localize`:Note of a change map (CSV, image); change is the country’s % change, e.g. 3.2 %@@change.values.noteReference:Colours compare each place with the country’s % change, computed the same way from its published values: ${formatValue(countryValue, 'percent', CHANGE_DECIMALS)}:change:.`,
+    ...(partial ? [brokenNote(broken.size, partial)] : []),
   ];
 
   return {
@@ -126,9 +163,11 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     value: (id) => changes.values.get(id),
     flag: (id) =>
       oneFlag(
-        changeFlags(
-          { period: fromLabel, flag: flagAt(start, id, from) },
-          { period: toLabel, flag: flagAt(end, id, period) },
+        flagsOfChange(
+          dataset,
+          { period: from, flag: flagAt(start, id, from) },
+          { period, flag: flagAt(end, id, period) },
+          broken.has(id) ? crossed.of(id) : null,
         ),
       ),
     values: () => changes.values,
@@ -143,7 +182,28 @@ export function changeValues(view: ChangeView, inputs: ViewInputs): ViewedValues
     aggregation: 'none',
     csvColumns,
     notes,
+    broken: partial && {
+      text: brokenNote(broken.size, partial),
+      view: partial.start === null ? null : { kind: 'change', from: partial.start },
+    },
   };
+}
+
+/** The places with a value at both ends whose change crosses a break in the series: left out, and counted apart. */
+export function brokenPlaces(
+  from: ReadonlyMap<string, number>,
+  to: ReadonlyMap<string, number>,
+  crossed: SpanBreaks,
+): ReadonlySet<string> {
+  return crossed.breaks.length === 0
+    ? new Set()
+    : new Set([...from.keys()].filter((id) => to.has(id) && crossed.of(id) !== null));
+}
+
+/** "3 places are left out. No change from 2010 to 2024 is given: the method changed in 2012…" */
+export function brokenNote(places: number, why: ChangeBreak): string {
+  const left = placeCount(places);
+  return $localize`:Note of a map of changes over time when the change of some places crosses a break in the series; the count is "1 place", "3 places", why one or more sentences@@seriesBreaks.change.leftOut:Left out for a change of method: ${left}:places:. ${why.text}:why:`;
 }
 
 /**
@@ -173,7 +233,7 @@ function holding(
 
 /**
  * The flags of both ends as the one flag a table row shows: none, the one, or both joined ("p/e": "provisional, 2020;
- * estimated, 2024"), keeping a series break or a coverage gap of either end.
+ * estimated, 2024"), keeping a series break, a coverage gap or a small group of either end.
  */
 export function oneFlag(flags: readonly ValueFlag[]): ValueFlag | null {
   if (flags.length <= 1) {
@@ -185,5 +245,6 @@ export function oneFlag(flags: readonly ValueFlag[]): ValueFlag | null {
     described: flags.some((f) => f.described),
     ...(flags.some((f) => f.seriesBreak) ? { seriesBreak: true as const } : {}),
     ...(flags.some((f) => f.coverageGap) ? { coverageGap: true as const } : {}),
+    ...(flags.some((f) => f.smallGroup) ? { smallGroup: true as const } : {}),
   };
 }

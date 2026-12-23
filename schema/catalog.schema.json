@@ -126,6 +126,25 @@
         "unconfirmed"
       ]
     },
+    "CountRef": {
+      "description": "A published count, by its dataset and indicator ids.",
+      "type": "object",
+      "properties": {
+        "dataset": {
+          "description": "The dataset id.",
+          "type": "string"
+        },
+        "indicator": {
+          "description": "The indicator id in that dataset.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dataset",
+        "indicator"
+      ],
+      "additionalProperties": false
+    },
     "CountryInfo": {
       "description": "A country of the catalog: its geography edition, levels and the files of its geography.",
       "type": "object",
@@ -223,6 +242,10 @@
         "knowledge": {
           "description": "Path of the country's `knowledge/<CC>.json` (ADR-0100: its indicators' concepts, how they connect, its themes); absent when none is published (an additive optional member, ADR-0070).",
           "type": "string"
+        },
+        "centres": {
+          "description": "The country's `geo/<CC>/centres.json` (ADR-0105: the point of each lowest-level place that its residents live closest to, which distances between places are measured from); absent when none is published (an additive optional member, ADR-0070).",
+          "$ref": "#/$defs/PlaceCentresFile"
         }
       },
       "required": [
@@ -477,6 +500,34 @@
         "area.km2"
       ]
     },
+    "IndicatorCounts": {
+      "description": "The counts behind a share or a rate (ADR-0103): value = Count ÷ Of × Scale, both of the value's own period, so several periods can be added up before dividing.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "description": "The numerator: the candidates who passed.",
+          "$ref": "#/$defs/CountRef"
+        },
+        "of": {
+          "description": "The denominator: the candidates present.",
+          "$ref": "#/$defs/CountRef"
+        },
+        "scale": {
+          "description": "100 for a percentage, 1,000 for a rate per 1,000.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "What Of counts, in English (\"live births\"), where its indicator's unit says less; null: that unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "of",
+        "scale"
+      ],
+      "additionalProperties": false
+    },
     "IndicatorDefinition": {
       "type": "object",
       "properties": {
@@ -555,6 +606,10 @@
         },
         "listing": {
           "$ref": "#/$defs/IndicatorListing"
+        },
+        "counts": {
+          "description": "The two published counts a share or rate is made of (ADR-0103), so the web app can write \"3 of 11\". Null otherwise.",
+          "$ref": "#/$defs/IndicatorCounts"
         }
       },
       "required": [
@@ -729,6 +784,10 @@
         },
         "coverageGap": {
           "description": "True when the code marks a value that records only that the source has nothing for the place, where its coverage is known to be incomplete: a 0 that means \"none recorded\" (no pharmacy mapped in OpenStreetMap), not a measured zero. The web app keeps the value but leaves it out of colour classes and ranks (ADR-0027); null otherwise.",
+          "type": "boolean"
+        },
+        "smallGroup": {
+          "description": "True when the code marks a value of too few people or firms to be ranked (ADR-0103): a real value, shown and coloured, but left out of ranks, stand-outs and verdicts; null otherwise.",
           "type": "boolean"
         }
       },
@@ -1024,6 +1083,33 @@
       "description": "A period, starting with its four-digit year: `2024` (a year or a snapshot), `2024-Q2` (quarter), `2024-06` (month), `2025-2026` (a school year).",
       "type": "string",
       "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]|[0-9]{4}))?$"
+    },
+    "PlaceCentresFile": {
+      "description": "The catalog's entry of a country's places' centres (PlaceCentresArtifact, ADR-0105).",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "Path of `geo/<CC>/centres.json`.",
+          "type": "string"
+        },
+        "level": {
+          "description": "The level whose places have a centre: the country's lowest boundary level.",
+          "$ref": "#/$defs/GeoLevel"
+        },
+        "sourceIds": {
+          "description": "The sources the centres are computed from (in PublishedCatalog.Sources), named where a distance is shown.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "level",
+        "sourceIds"
+      ],
+      "additionalProperties": false
     },
     "PlaceFiles": {
       "description": "Where a country's place files are (ADR-0037): `<Path>/<level>/<id>.json`.",

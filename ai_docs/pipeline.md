@@ -28,6 +28,7 @@ boundary level and overlay. Layers Domain ← BusinessLogic ← DataAccess ← C
   `PipelineRunner` resolves the selection and writes report and catalog; `StepExecutor` keeps or runs by fingerprint.
 - A throw fails only that step (`build.failed`; a dataset stays stale); the run still writes report and catalog.
   Non-finite values are dropped (`observation.non-finite`); no rows is `build.empty`.
+- An entry whose builder is gone stays published; to take one back, name it in `ICountryPack.WithdrawnIds` (ADR-0102).
 - Kept steps (ADR-0038): `StepFingerprint` = code hash + geography + spec hash + input datasets
   (`DatasetPart`, derived steps too: version, status, indicator definitions, flag meanings, category, licence, so a
   changed direction or a flag that becomes a coverage gap reruns the readers; no counts or dates. A point count uses

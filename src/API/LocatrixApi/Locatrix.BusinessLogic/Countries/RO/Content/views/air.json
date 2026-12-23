@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "pm25",
+      "refs": [],
+      "layers": [
+        "ro-air-quality-stations"
+      ],
+      "number": 10,
+      "label": {
+        "en": "Fine particles (PM2.5)",
+        "ro": "Particule fine (PM2.5)"
+      },
+      "texts": {
+        "what": {
+          "en": "Particles in the air smaller than 2.5 thousandths of a millimetre.",
+          "ro": "Particule din aer mai mici de 2,5 miimi de milimetru."
+        }
+      }
+    },
+    {
+      "id": "pm10",
+      "refs": [],
+      "layers": [
+        "ro-air-quality-stations"
+      ],
+      "label": {
+        "en": "Particles (PM10)",
+        "ro": "Particule (PM10)"
+      },
+      "texts": {
+        "what": {
+          "en": "Dust in the air smaller than 10 thousandths of a millimetre, fine particles included.",
+          "ro": "Praf din aer mai mic de 10 miimi de milimetru, inclusiv particulele fine."
+        }
+      }
+    },
+    {
+      "id": "no2",
+      "refs": [],
+      "layers": [
+        "ro-air-quality-stations"
+      ],
+      "label": {
+        "en": "Nitrogen dioxide (NO2)",
+        "ro": "Dioxid de azot (NO2)"
+      },
+      "texts": {
+        "what": {
+          "en": "A gas made when fuel burns, for example in engines.",
+          "ro": "Un gaz care se formează la arderea combustibililor, de exemplu în motoare."
+        }
+      }
+    }
+  ],
+  "texts": {
+    "who": {
+      "en": "The measurements are those of the national environment agency (ANPM), which checked them before reporting them to the EU. The yearly means are worked out by Clar.",
+      "ro": "Măsurătorile sunt ale Agenției Naționale pentru Protecția Mediului (ANPM), care le-a verificat înainte de a le raporta către UE. Mediile anuale sunt calculate de Clar."
+    }
+  }
+}

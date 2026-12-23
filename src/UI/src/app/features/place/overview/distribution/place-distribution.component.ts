@@ -119,6 +119,8 @@ export class PlaceDistributionComponent {
   readonly place = input.required<GeoEntity>();
   /** Every place of the level on the map's value and period (the map's `valuesShown`). */
   readonly values = input.required<ReadonlyMap<string, number>>();
+  /** Places drawn but given no position (coverage gaps, small groups; ADR-0103). */
+  readonly unranked = input<ReadonlySet<string>>();
   /** The place's row of the value shown: its indicator, unit and sources. */
   readonly view = input.required<RowView>();
   /** The map's period as published ("2023"); empty when not known. */
@@ -291,7 +293,12 @@ export class PlaceDistributionComponent {
       return null;
     }
     const indicator = this.view().row.indicator;
-    const position = positionOf(this.values(), this.place().id, rankDirection(indicator));
+    const position = positionOf(
+      this.values(),
+      this.place().id,
+      rankDirection(indicator),
+      this.unranked(),
+    );
     return percentileWords(
       position,
       rankDirection(indicator),

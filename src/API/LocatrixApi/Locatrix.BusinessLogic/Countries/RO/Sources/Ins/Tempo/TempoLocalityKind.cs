@@ -37,32 +37,57 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
         check.That(file.FirstYear is null or >= 1900 and <= 2100, $"'firstYear' {file.FirstYear} is not a plausible year.");
         check.That(file.SumOver is null || (file.SumOver.Count > 0 && file.SumOver.All(s => !string.IsNullOrWhiteSpace(s))), "'sumOver' needs dimension labels.");
         check.That(file.YearOption is null || YearOptionRegex().IsMatch(file.YearOption), $"'yearOption' '{file.YearOption}' must be one word that starts the yearly options' labels (such as \"Anul\").");
-        check.That(file.SeriesBreaks is null || file.SeriesBreaks.Count > 0, "'seriesBreaks' is empty.");
-        check.Unique((file.SeriesBreaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture)), "'seriesBreaks' year");
-        var breakLabels = new Dictionary<string, LocalisedText>(StringComparer.Ordinal);
-        foreach (var seriesBreak in file.SeriesBreaks ?? [])
-        {
-            check.That(seriesBreak.Year > (file.FirstYear ?? TempoLocalityBuilder.FromYear) && seriesBreak.Year <= 2100,
-                $"'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
-            check.That(CodeRegex().IsMatch(seriesBreak.Code), $"'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
-            check.That(!breakLabels.TryGetValue(seriesBreak.Code, out var label) || label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(seriesBreak.Label.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal)),
-                $"'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
-            breakLabels[seriesBreak.Code] = seriesBreak.Label;
-        }
+        CheckBreaks(check, file.SeriesBreaks, file.Indicators, file.FirstYear ?? TempoLocalityBuilder.FromYear);
 
         var spec = new TempoLocalitySpec(
             file.Id, check.Text(file.Title, "title"), check.Text(file.Description, "description"), file.Category, file.Tags,
             [
                 .. file.Indicators.Select(i => new TempoIndicator(i.Matrix, i.Option,
-                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) })),
+                    check.Indicator(i.Id, i.Name, i.Description, i.Unit, i.Aggregation, i.Decimals, null, i.Direction) with { Kind = check.IndicatorKindOf(i.Id, i.Kind, i.Scenario), Scenario = i.Scenario, Sensitivity = check.SensitivityOf(i.Id, i.Sensitivity, i.Direction), MoneyBasis = check.MoneyBasisOf(i.Id, i.MoneyBasis), Concept = check.ConceptOf(i.Id, i.Concept), Reference = check.ReferenceOf(i.Id, i.Reference), Table = TempoClient.Table(i.Matrix), Listing = check.ListingOf(i.Id, i.Aggregation, i.MoneyBasis, i.Listing) }, null, Breaks(check, i.SeriesBreaks, $"indicator {i.Id} "))),
             ],
             [.. file.Notes.Select((n, index) => check.Text(n, $"notes[{index}]"))],
             file.SumOver,
             file.FirstYear,
-            file.SeriesBreaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"seriesBreaks {b.Year} label"))).ToList(),
+            Breaks(check, file.SeriesBreaks, ""),
             file.YearOption);
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Indicators.Select(i => i.Definition)], file.Checks);
     }
+
+    /// <summary>
+    /// Checks the breaks of the whole file and of single indicators: plausible years after <paramref name="firstYear"/>, one a
+    /// year for each indicator, and one label for a code across the file.
+    /// </summary>
+    internal static void CheckBreaks(
+        SpecFileChecker check, IReadOnlyList<SeriesBreakSpecFile>? file, IReadOnlyList<TempoIndicatorSpecFile> indicators, int firstYear)
+    {
+        check.That(file is null || file.Count > 0, "'seriesBreaks' is empty.");
+        Dictionary<string, LocalisedText> labels = new(StringComparer.Ordinal);
+        void Check(IReadOnlyList<SeriesBreakSpecFile> breaks, string where)
+        {
+            foreach (var seriesBreak in breaks)
+            {
+                check.That(seriesBreak.Year > firstYear && seriesBreak.Year <= 2100, $"{where}'seriesBreaks' year {seriesBreak.Year} must fall after the first year published.");
+                check.That(CodeRegex().IsMatch(seriesBreak.Code), $"{where}'seriesBreaks' code '{seriesBreak.Code}' must be lower_snake_case.");
+                check.That(!labels.TryGetValue(seriesBreak.Code, out var label) || Texts(label).SequenceEqual(Texts(seriesBreak.Label)),
+                    $"{where}'seriesBreaks' code '{seriesBreak.Code}' has two labels; one flag code has one label.");
+                labels[seriesBreak.Code] = seriesBreak.Label;
+            }
+        }
+
+        static IEnumerable<string> Years(IEnumerable<SeriesBreakSpecFile>? breaks) => (breaks ?? []).Select(b => b.Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        static IEnumerable<KeyValuePair<string, string>> Texts(LocalisedText text) => text.ByLanguage.OrderBy(kv => kv.Key, StringComparer.Ordinal);
+        check.Unique(Years(file), "'seriesBreaks' year");
+        Check(file ?? [], "");
+        foreach (var indicator in indicators.Where(i => i.SeriesBreaks is not null))
+        {
+            check.That(indicator.SeriesBreaks!.Count > 0, $"indicator {indicator.Id}: 'seriesBreaks' is empty.");
+            check.Unique(Years(file).Concat(Years(indicator.SeriesBreaks)), $"indicator {indicator.Id}: 'seriesBreaks' year");
+            Check(indicator.SeriesBreaks, $"indicator {indicator.Id}: ");
+        }
+    }
+
+    internal static List<SeriesBreak>? Breaks(SpecFileChecker check, IReadOnlyList<SeriesBreakSpecFile>? breaks, string where) =>
+        breaks?.Select(b => new SeriesBreak(b.Year, b.Code, check.Text(b.Label, $"{where}seriesBreaks {b.Year} label"))).ToList();
 
     protected override void AddBuilders(IServiceCollection services, IReadOnlyList<TempoLocalitySpec> specs)
     {
@@ -80,7 +105,10 @@ public sealed partial class TempoLocalityKind : SpecKind<TempoLocalitySpecFile, 
 /// <summary>A dataset from INS TEMPO matrices laid out by [category,] county and locality.</summary>
 /// <param name="FirstYear">First year published; absent: 2015.</param>
 /// <param name="SumOver">Dimensions without a "Total" option whose options are added up (e.g. "Forme de proprietate").</param>
-/// <param name="SeriesBreaks">Breaks INS states in words or its census rebases show: every value of each year gets that break's flag; one code, one label.</param>
+/// <param name="SeriesBreaks">
+/// Breaks INS states in words or its census rebases show: every value of each year gets that break's flag; one code, one
+/// label. A break of one indicator only stands with that indicator (<see cref="TempoIndicatorSpecFile.SeriesBreaks"/>).
+/// </param>
 /// <param name="YearOption">
 /// The word that starts the yearly options of a period dimension that mixes years and months ("Anul": "Anul 2015" is
 /// read, "Luna ianuarie 2015" is not; SOM101E's "Perioade"). Only for matrices whose notes say what the year's value is.

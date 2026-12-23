@@ -81,6 +81,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'claims',
+    title: $localize`:Browser tab title of the page that sets what people say about a place beside the figures@@placeClaims.title.page:Check a claim · Clar`,
+    loadComponent: () =>
+      withIcons(
+        import('./features/place/claims/claims-page.component').then((m) => m.ClaimsPageComponent),
+      ),
+  },
+  {
     path: 'analytics',
     canActivate: [formerIdsGuard],
     title: $localize`:Browser tab title of the Analytics page@@core.title.analytics:Analytics · Clar`,

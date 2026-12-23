@@ -15,9 +15,9 @@ namespace Locatrix.Tests.Products.Ratios;
 /// <summary>Ratio spec inputs are checked when the pipeline is put together, against every builder's dataset and indicator ids.</summary>
 public class RatioInputCheckTests
 {
-    private const string RatioPath = "Countries/RO/Specs/housing/ro-test-ratio.json";
+    internal const string RatioPath = "Countries/RO/Specs/housing/ro-test-ratio.json";
 
-    private const string Ratio = """
+    internal const string Ratio = """
         {
           "kind": "ratio",
           "id": "ro-test-ratio",

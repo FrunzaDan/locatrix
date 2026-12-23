@@ -1,0 +1,171 @@
+@if (population.error()) {
+  <p
+    class="failed"
+    i18n="Instead of the two bars when a file failed to load@@peopleBars.bars.failed"
+  >
+    The population figures could not be loaded, so the people in each colour cannot be shown.
+  </p>
+} @else if (drawn(); as d) {
+  <figure [class.waiting]="waiting()" [attr.aria-busy]="waiting()">
+    <figcaption
+      i18n="
+        Title of two bars under a map's legend: the share of places and of people in each colour of
+        the map; PLACES is a plural such as Counties@@peopleBars.bars.title"
+    >
+      {{
+        placesTitle() // i18n(ph="places")
+      }}
+      and people in each colour
+    </figcaption>
+    <!-- The same figures are in the sentence and the table. -->
+    <div class="bars" aria-hidden="true">
+      <span class="name">{{ placesTitle() }}</span>
+      <span class="bar" data-people-bar="places">
+        @for (r of rows(); track r.key) {
+          <span
+            class="piece"
+            [class.wide]="r.placeShare > 0.02"
+            [class.hatched]="r.entry === 'gap'"
+            [style.width.%]="r.placeShare * 100"
+            [style.background-color]="r.ink"
+            [title]="r.label + ': ' + r.placesText"
+          ></span>
+        }
+      </span>
+      <span class="name">{{ peopleTitle() }}</span>
+      <span class="bar" data-people-bar="people">
+        @for (r of rows(); track r.key) {
+          <span
+            class="piece"
+            [class.wide]="r.peopleShare > 0.02"
+            [class.hatched]="r.entry === 'gap'"
+            [style.width.%]="r.peopleShare * 100"
+            [style.background-color]="r.ink"
+            [title]="r.label + ': ' + r.peopleText"
+          ></span>
+        }
+      </span>
+    </div>
+    <p class="summary">{{ summary() }} {{ gap() }} {{ noData() }}</p>
+    @if (otherYear(); as note) {
+      <p class="note">{{ note }}</p>
+    }
+    @if (populationFlags(); as flags) {
+      <p
+        class="note"
+        i18n="
+          Under the bar of people: the marks the source puts on its population figures, each with
+          how many places have it@@peopleBars.note.populationFlags"
+      >
+        Population figures with a flag:
+        {{
+          flags  // i18n(ph="flags")
+        }}.
+      </p>
+    }
+    <div class="foot">
+      <button
+        matButton
+        type="button"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="open() ? tableId : null"
+        (click)="open.set(!open())"
+      >
+        @if (open()) {
+          <ng-container i18n="Button that hides the table under the two bars@@peopleBars.table.hide"
+            >Hide the figures</ng-container
+          >
+        } @else {
+          <ng-container
+            i18n="Button that shows a table with the figures of the two bars@@peopleBars.table.show"
+            >Show the figures</ng-container
+          >
+        }
+      </button>
+      <lx-source-chip
+        [compact]="true"
+        [sources]="sources()"
+        [datasetId]="d.population.source.dataset.id"
+        [indicatorId]="d.population.source.indicator.id"
+      />
+    </div>
+    @if (open()) {
+      <div class="details" [id]="tableId">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" i18n="Column of the colours and their values@@peopleBars.table.value">
+                Colour and value
+              </th>
+              <th scope="col" class="lx-num">{{ placesTitle() }}</th>
+              <th scope="col" class="lx-num">{{ peopleTitle() }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.key) {
+              <tr>
+                <th scope="row">
+                  <span
+                    class="swatch"
+                    [class.hatched]="r.entry === 'gap'"
+                    [style.background-color]="r.ink"
+                  ></span
+                  >{{ r.label }}
+                </th>
+                <td class="lx-num">
+                  {{ number(r.places) }} <span class="share">{{ r.placesText }}</span>
+                </td>
+                <td class="lx-num">
+                  {{ number(r.people) }} <span class="share">{{ r.peopleText }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" i18n="Last row of the table: all colours@@peopleBars.table.total">
+                Total
+              </th>
+              <td class="lx-num">{{ number(d.shares.places) }}</td>
+              <td class="lx-num">{{ number(d.shares.people) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p i18n="Under the table of places and people in each colour@@peopleBars.help.whole">
+          A value describes a whole place. It says nothing about any one person who lives there.
+        </p>
+        @if (registered()) {
+          <p i18n="What people registered means@@peopleBars.help.registered">
+            People registered have their official address (domicile) there. Some of them live
+            elsewhere, in the country or abroad.
+          </p>
+        }
+        @if (uncounted(); as n) {
+          <p i18n="Places missing from the bar of people; N is how many@@peopleBars.help.uncounted">
+            Without a population figure, so only in the first bar:
+            {{
+              n  // i18n(ph="n")
+            }}.
+          </p>
+        }
+        @if (valueFlags(); as flags) {
+          <p
+            i18n="
+              Marks the source puts on the values of the map, each with how many places have
+              it@@peopleBars.help.valueFlags"
+          >
+            Values with a flag, counted in their own colour:
+            {{
+              flags  // i18n(ph="flags")
+            }}.
+          </p>
+        }
+        <p i18n="How the shares were made@@peopleBars.help.computed">
+          The sums and shares are computed by Clar from the published figures.
+        </p>
+      </div>
+    }
+  </figure>
+} @else if (waiting()) {
+  <div class="lx-skeleton room" aria-hidden="true"></div>
+}

@@ -94,6 +94,37 @@ describe('rank movers', () => {
   });
 });
 
+describe('ranks across a break in the series', () => {
+  const broken = new ObservationIndex({
+    datasetId: 'd',
+    version: 'v',
+    columns: ['indicator', 'geo', 'period', 'value', 'flag'],
+    rows: [
+      ['frost', 'A', '2022', 114.07, null],
+      ['frost', 'A', '2023', 93.74, 'b'],
+      ['frost', 'A', '2025', 91.85, null],
+      ['frost', 'B', '2022', 110.38, null],
+      ['frost', 'B', '2023', 68.83, 'b'],
+      ['frost', 'B', '2025', 119.69, null],
+      ['frost', 'C', '2022', 90, null],
+      ['frost', 'C', '2023', 91, 'b'],
+    ],
+  });
+  const three = ['A', 'B', 'C'].map((id) => ({ id, peers }));
+
+  it('marks the first period of the new method, and counts the places gained from there', () => {
+    const history = rankHistory(broken, 'frost', three, undefined, new Set(), new Set(['b']));
+    expect(history[0].points.map((p) => p.changed ?? null)).toEqual([null, '2023', null]);
+    const { movers, skipped } = rankMovers(history, undefined);
+    expect(movers.map((m) => [m.id, m.places, m.from.period, m.changed])).toEqual([
+      ['B', 2, '2023', '2023'],
+      ['A', -1, '2023', '2023'],
+    ]);
+    // C has one value since the method changed.
+    expect(skipped).toBe(1);
+  });
+});
+
 describe('rank view helpers', () => {
   it('lists the periods once and cuts the play to the first periods', () => {
     const history = rankHistory(index, 'rate', places);

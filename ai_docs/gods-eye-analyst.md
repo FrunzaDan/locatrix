@@ -20,6 +20,9 @@ find overlay features by name. Page: [gods-eye](gods-eye.md).
 - Watch list: `pins=` (`p:<place>`, `f:<layer>:<feature>`, cap 20).
 - Questions (fixed words `analyst.words.*`, no model): `count`, `top|bottom N`, `<indicator> of <place>`,
   `nearest`, `compare … and … by …`; indicators published at the level asked about come first; each answer has numbers, a source chip and "Show on map".
+- `nearest` measures from `levelCentres` (ADR-0105): where people live (localities), the middle of the area (counties, regions).
+- Layers in the view `map-gaps` are incomplete: `nearest` and `count` say so, and give no distance from a locality where INS counts one
+  and the map has none (ADR-0102; `command/map-gaps.ts`). A town comes before the county of the same name; other levels are named.
 - Search index `search/<CC>/features.json`: named point features of GeoJSON overlays, loaded on first typing.
 
 ## Gotchas

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
@@ -95,6 +96,7 @@ public sealed partial class OnrcDatasetBuilder(OnrcDataset dataset, IComputeCach
         reduction.Replay(context.Issues);
         context.RowsRead = (int)Math.Min(int.MaxValue, reduction.FirmsRead);
         var observations = Observations(dataset, reduction, context.Geography);
+        var small = observations.Any(o => o.Flag == SmallGroups.Flag);
         var date = snapshot.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         var draft = new DatasetDraft(
             dataset.Id, dataset.Title, dataset.Description, Categories.Economy, dataset.Tags,
@@ -102,7 +104,9 @@ public sealed partial class OnrcDatasetBuilder(OnrcDataset dataset, IComputeCach
             "Monthly (ONRC publishes a new package on data.gov.ro about once a month); the newest package is read",
             dataset.Indicators, [.. files.Select(f => f.Url)], files.Max(f => f.RetrievedAt),
             snapshot.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            [OnrcDatasets.PackageNote(firmsPackage.Name, date), .. dataset.Notes]);
+            [OnrcDatasets.PackageNote(firmsPackage.Name, date), .. dataset.Notes, .. small ? new[] { SmallGroups.Note } : []],
+            FlagLabels: small ? new Dictionary<string, string>(StringComparer.Ordinal) { [SmallGroups.Flag] = SmallGroups.Label } : null,
+            SmallGroupFlags: small ? [SmallGroups.Flag] : null);
         return new DatasetBuildOutput(draft, observations);
     }
 
@@ -132,7 +136,7 @@ public sealed partial class OnrcDatasetBuilder(OnrcDataset dataset, IComputeCach
     /// <summary>
     /// Every UAT's values (0 where no firm is seated), each county's sum of its UATs and of its firms on no UAT, each
     /// development region's sum of its counties, and the national sum of every firm; the median age at each level from
-    /// the merged age counts. Public for tests.
+    /// the merged age counts, flagged under 20 firms (ADR-0103). Public for tests.
     /// </summary>
     public static List<Observation> Observations(OnrcDataset dataset, OnrcReduction reduction, GeographyReference geography)
     {
@@ -191,7 +195,8 @@ public sealed partial class OnrcDatasetBuilder(OnrcDataset dataset, IComputeCach
             observations.AddRange(dataset.Values(merged, reduction).Select(v => new Observation(v.Indicator, geoId, v.Period, v.Value, null)));
             if (dataset.MedianAge is { } median && OnrcDatasets.Median(merged.Ages) is { } value)
             {
-                observations.Add(new Observation(median.Id, geoId, reduction.LastYear.ToString(CultureInfo.InvariantCulture), value, null));
+                observations.Add(new Observation(median.Id, geoId, reduction.LastYear.ToString(CultureInfo.InvariantCulture), value,
+                    SmallGroups.FlagOf(merged.Ages.Sum(a => (long)a))));
             }
         }
 

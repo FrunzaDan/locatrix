@@ -46,7 +46,7 @@ public sealed class RatioKind : SpecKind<RatioSpecFile, RatioDatasetSpec>
                 $"ratio {r.Id}: 'carriedFlags' needs flag codes.");
             var exclude = r.ExcludePlaces?.ToHashSet(StringComparer.Ordinal);
             ratios.Add(new RatioDefinition(
-                check.Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = check.IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario, Sensitivity = check.SensitivityOf(r.Id, r.Sensitivity, r.Direction), MoneyBasis = check.MoneyBasisOf(r.Id, r.MoneyBasis), Concept = check.ConceptOf(r.Id, r.Concept), Reference = check.ReferenceOf(r.Id, r.Reference) },
+                check.Indicator(r.Id, r.Name, r.Description, r.Unit, Aggregation.None, r.Decimals, r.Formula, r.Direction) with { Kind = check.IndicatorKindOf(r.Id, r.Kind, r.Scenario), Scenario = r.Scenario, Sensitivity = check.SensitivityOf(r.Id, r.Sensitivity, r.Direction), MoneyBasis = check.MoneyBasisOf(r.Id, r.MoneyBasis), Concept = check.ConceptOf(r.Id, r.Concept), Reference = check.ReferenceOf(r.Id, r.Reference), Counts = CountsOf(check, r, numerator, denominator) },
                 numerator,
                 denominator,
                 r.Scale,
@@ -56,7 +56,8 @@ public sealed class RatioKind : SpecKind<RatioSpecFile, RatioDatasetSpec>
                 r.CarriedFlags,
                 r.SnapshotDenominator,
                 r.AllowNegative,
-                r.DenominatorPlacesOnly));
+                r.DenominatorPlacesOnly,
+                SmallGroupOf(check, r)));
         }
 
         check.That(file.Notes is null || file.Notes.Count > 0, "'notes' is empty.");
@@ -65,6 +66,38 @@ public sealed class RatioKind : SpecKind<RatioSpecFile, RatioDatasetSpec>
             file.TemporalResolution, check.Text(file.UpdateFrequency, "updateFrequency"), ratios,
             file.Notes?.Select((n, index) => check.Text(n, $"notes[{index}]")).ToList());
         return new SpecFileResult(file.Id, file.Category, spec, [.. spec.Ratios.Select(r => r.Indicator)], file.Checks);
+    }
+
+    /// <summary>
+    /// The small-group rule of a ratio over people or firms (ADR-0103). A value carries one flag, so it cannot carry the
+    /// numerator's too.
+    /// </summary>
+    private static RatioSmallGroup? SmallGroupOf(SpecFileChecker check, RatioIndicatorSpecFile r)
+    {
+        if (r.SmallGroup is not { } small)
+        {
+            return null;
+        }
+
+        check.That(r.CarriedFlags is null, $"ratio {r.Id}: a value carries one flag; give 'smallGroup' or 'carriedFlags', not both.");
+        check.That(small.UnrankedAt is null || small.UnrankedAt.Count > 0, $"ratio {r.Id}: 'smallGroup.unrankedAt' is empty.");
+        check.That(small.UnrankedAt is null || small.Label is not null, $"ratio {r.Id}: 'smallGroup.unrankedAt' needs a 'label' that says why.");
+        return new RatioSmallGroup(small.UnrankedAt ?? [], small.Label is { } label ? check.Text(label, $"ratio {r.Id} smallGroup label") : null);
+    }
+
+    /// <summary>The two counts the web app writes ("3 of 11"): both plain inputs, of the value's own period.</summary>
+    private static IndicatorCounts? CountsOf(SpecFileChecker check, RatioIndicatorSpecFile r, RatioOperand numerator, RatioOperand denominator)
+    {
+        if (r.SmallGroup is not { Counts: true } small)
+        {
+            return null;
+        }
+
+        var plain = numerator.IsSingle && denominator.IsSingle && numerator.Terms[0].Input.Plus is null && denominator.Terms[0].Input.Plus is null;
+        check.That(plain && r.Period == "same-year", $"ratio {r.Id}: 'smallGroup.counts' needs one numerator, one denominator and the period rule 'same-year'.");
+        var (count, of) = (numerator.Terms[0].Input, denominator.Terms[0].Input);
+        return new IndicatorCounts(new CountRef(count.DatasetId, count.IndicatorId), new CountRef(of.DatasetId, of.IndicatorId), r.Scale,
+            small.Unit is { } unit ? check.Text(unit, $"ratio {r.Id} smallGroup unit") : null);
     }
 
     protected override void AddBuilders(IServiceCollection services, IReadOnlyList<RatioDatasetSpec> specs)
@@ -142,6 +175,7 @@ public sealed record RatioSpecFile(
 /// </param>
 /// <param name="ToYear">Numerator periods of later years get no value (reported once).</param>
 /// <param name="AllowNegative">A result below zero is published (a balance); otherwise it is reported and left out.</param>
+/// <param name="SmallGroup">The denominator counts people or firms: a value over few of them is flagged and not ranked (ADR-0103).</param>
 public sealed record RatioIndicatorSpecFile(
     string Id,
     LocalisedText Name,
@@ -167,7 +201,16 @@ public sealed record RatioIndicatorSpecFile(
     string? MoneyBasis = null,
     bool DenominatorPlacesOnly = false,
     string? Concept = null,
-    CitedReferenceSpecFile? Reference = null);
+    CitedReferenceSpecFile? Reference = null,
+    SmallGroupSpecFile? SmallGroup = null);
+
+/// <summary>What a ratio over people or firms does with small groups (ADR-0103); an empty object: only the flag.</summary>
+/// <param name="Counts">The catalog names the two counts, so the web app writes "3 of 11".</param>
+/// <param name="Unit">What the denominator counts, where its indicator's unit says less ("live births" instead of persons).</param>
+/// <param name="UnrankedAt">Levels where no value is ranked (rare events); needs <paramref name="Label"/>.</param>
+/// <param name="Label">The flag's words instead of the usual ones.</param>
+public sealed record SmallGroupSpecFile(
+    bool Counts = false, LocalisedText? Unit = null, IReadOnlyList<string>? UnrankedAt = null, LocalisedText? Label = null);
 
 /// <summary>
 /// A numerator or denominator: one input (<see cref="Dataset"/> and <see cref="Indicator"/>, optionally <see cref="Plus"/>),

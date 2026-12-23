@@ -1,6 +1,5 @@
 import { IconName } from '../../../core/config/icons.constants';
 import { isModelled } from '../../../core/data/indicator-kind';
-import { endOf } from '../../../shared/analytics/distribution';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
 import {
   isRanked,
@@ -10,6 +9,9 @@ import {
 } from '../../../shared/indicators/indicator-traits';
 import { CompositionView, RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
+import { valueFlag } from '../../../shared/analytics/flags';
+import { breaksBetween } from '../../../shared/analytics/series-breaks';
+import { standOutEnd } from '../../../shared/analytics/small-groups';
 
 /**
  * The Overview tab's choices (2026-12-09): which published values of each category it shows first. Nothing is computed
@@ -216,8 +218,8 @@ export interface FingerprintRow {
 
 /**
  * The place's profile: per category, every own ranked value at its percentile among the places of its level (the
- * published `percentile`, nothing computed), with the count of values in the top and bottom 10 % (`endOf`: widely shared
- * values left out). Categories with no ranked value are left out.
+ * published `percentile`, nothing computed), with the count of values in the top and bottom 10 % (`standOutEnd`:
+ * widely shared values and low counts of a small place left out). Categories with no ranked value are left out.
  */
 export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] {
   return sections.flatMap((s) => {
@@ -226,7 +228,9 @@ export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] 
         ? [{ key: `${view.row.dataset.id}/${view.row.indicator.id}`, view, meter: view.meter }]
         : [],
     );
-    const ends = dots.map((d) => (d.view.latest ? endOf(d.view.latest) : null));
+    const ends = dots.map((d) =>
+      d.view.latest ? standOutEnd(d.view.row.indicator, d.view.latest) : null,
+    );
     return dots.length > 0
       ? [
           {
@@ -242,13 +246,16 @@ export function fingerprint(sections: readonly SectionView[]): FingerprintRow[] 
   });
 }
 
-/** A series drawn as a small chart in "Over time": its row and which way it went, first to last published value. */
+/**
+ * A series drawn as a small chart in "Over time": its row and which way it went, from the first published value to the
+ * last. `first` is the first value after the last break in the series: across a break there is no change (ADR-0106).
+ */
 export interface TrendTile {
   readonly view: RowView;
   readonly first: { readonly period: string; readonly value: number };
   readonly last: { readonly period: string; readonly value: number };
-  /** Last minus first, for the arrow only (never shown as a number). */
-  readonly change: number;
+  /** Last minus first, for the arrow only (never shown as a number); null when only the last follows the new method. */
+  readonly change: number | null;
 }
 
 /** The key values with the longest series (at least 3 points), longest first, at most `max`. */
@@ -259,9 +266,12 @@ export function trendTiles(highlights: readonly CategoryHighlight[], max = 6): T
     .sort((a, b) => b.row.series.length - a.row.series.length)
     .slice(0, max)
     .map((view) => {
-      const first = view.row.series[0];
-      const last = view.row.series[view.row.series.length - 1];
-      return { view, first, last, change: last.value - first.value };
+      const { series, dataset } = view.row;
+      const last = series[series.length - 1];
+      const flagged = series.map((p) => ({ period: p.period, flag: valueFlag(dataset, p.flag) }));
+      const start = breaksBetween(flagged, series[0].period, last.period).at(-1)?.period;
+      const first = series.find((p) => p.period === start) ?? series[0];
+      return { view, first, last, change: first === last ? null : last.value - first.value };
     });
 }
 

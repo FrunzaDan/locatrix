@@ -42,7 +42,6 @@ import { PERCENT_CHANGE_FORMULA } from '../../shared/analytics/computed-values';
 import { categoryTiles } from './dashboard-categories';
 import { newestDatasets } from './dashboard-newest';
 import {
-  loadedLag,
   periodBefore,
   periodsAtAnyLevel,
   TileData,
@@ -53,14 +52,15 @@ import {
 import {
   biggestMovers,
   moverPeriods,
-  gapPlaces,
   Mover,
   moverWord,
+  notCompared,
   showsMovers,
 } from '../../shared/analytics/dashboard-movers';
 import { valueOf } from '../../core/stores/resource-value';
-import { changeFlags, valueFlag, ValueFlag, withFlag } from '../../shared/analytics/flags';
-import { coverageGapCodes } from '../../shared/analytics/coverage-gaps';
+import { valueFlag, ValueFlag } from '../../shared/analytics/flags';
+import { flagsOfChange } from '../../shared/analytics/series-breaks';
+import { unrankedCodes } from '../../shared/analytics/coverage-gaps';
 import {
   AVERAGE_HEADING,
   AVERAGE_LABEL,
@@ -81,7 +81,7 @@ import {
   RecentView,
 } from './dashboard-views';
 import {
-  changeSince,
+  tileChange,
   changeSubtitle,
   computedChangeSubtitle,
   datasetCount,
@@ -167,15 +167,17 @@ export class DashboardComponent {
     const levels = this.catalog.dataset(datasetId)?.geoLevels ?? [];
     return this.observations.outline(datasetId).pipe(
       switchMap((outline) =>
-        this.observations.years(datasetId, tilePeriods(outline, specs, levels)).pipe(
-          map((index) => ({
-            index,
-            periods: (indicatorId: string) =>
-              outline.perYear
-                ? periodsAtAnyLevel(outline, indicatorId, levels)
-                : index.periods(indicatorId),
-          })),
-        ),
+        this.observations
+          .years(datasetId, tilePeriods(outline, specs, levels, this.catalog.dataset(datasetId)))
+          .pipe(
+            map((index) => ({
+              index,
+              periods: (indicatorId: string) =>
+                outline.perYear
+                  ? periodsAtAnyLevel(outline, indicatorId, levels)
+                  : index.periods(indicatorId),
+            })),
+          ),
       ),
     );
   }
@@ -242,8 +244,9 @@ export class DashboardComponent {
               data.index,
               indicatorId,
               countryId,
-              loadedLag(data, indicatorId, countryId, spec.lag),
+              (latest) => periodBefore(data.periods(indicatorId), latest, spec.lag),
               option.indicator.unit,
+              option.dataset,
             )
           : undefined;
       if (!option || !h || !showsMovers(option.indicator)) {
@@ -271,14 +274,7 @@ export class DashboardComponent {
           value,
           trend: h.delta === undefined ? null : changeIcon(shownDelta(h.delta)),
           flag: flagAt(h.period),
-          // The compared value's flag follows its period: "+3.2 % vs 2015 (estimated)".
-          delta:
-            h.delta === undefined
-              ? ''
-              : withFlag(
-                  changeSince(formatDelta(h.delta, h.deltaKind), formatPeriod(h.comparePeriod)),
-                  flagAt(h.comparePeriod),
-                ),
+          delta: tileChange(h, flagAt(h.comparePeriod)),
           caption: `${this.country()?.name ?? countryId} · ${formatPeriod(h.period)} · ${sources}`,
           sources: this.catalog.sources(option.dataset.sourceIds),
           datasetId: spec.ref.datasetId,
@@ -320,14 +316,14 @@ export class DashboardComponent {
       const flagOf = (geoId: string, at: string) =>
         valueFlag(option.dataset, index.flag(spec.ref.indicatorId, geoId, at));
       if (spec.mode === 'value') {
-        // Coverage gaps ("none mapped", ADR-0027) are not measured values: never listed as a real low or high.
+        // Coverage gaps (ADR-0027) and small groups (ADR-0103) are never listed as a real low or high.
         const all = rankAt(
           index,
           spec.ref.indicatorId,
           period,
           places,
           undefined,
-          coverageGapCodes(option.dataset),
+          unrankedCodes(option.dataset),
         );
         const ranked = all.slice(0, 5);
         // Bars take the map's colours: against the national value of a rate, else the average of every place.
@@ -362,10 +358,12 @@ export class DashboardComponent {
         ];
       }
       const from = periodBefore(data.periods(spec.ref.indicatorId), period, spec.lag ?? 1);
-      if (!from) {
+      const ranked = from
+        ? rankChange(index, spec.ref.indicatorId, from, period, places, option.dataset)
+        : [];
+      if (!from || ranked.length === 0) {
         return [];
       }
-      const ranked = rankChange(index, spec.ref.indicatorId, from, period, places);
       const selected = spec.mode === 'growth' ? ranked.slice(0, 5) : ranked.slice(-5).reverse();
       // A change is coloured against the average change of every place (green above, yellow below without a
       // direction; with one, better/worse: a rising unemployment rate is worse).
@@ -395,9 +393,10 @@ export class DashboardComponent {
             link: placeLink(r.geoId),
             value: Math.abs(r.value),
             display: formatDelta(r.value, '%'),
-            flags: changeFlags(
-              { period: formatPeriod(from), flag: flagOf(r.geoId, from) },
-              { period: formatPeriod(period), flag: flagOf(r.geoId, period) },
+            flags: flagsOfChange(
+              option.dataset,
+              { period: from, flag: flagOf(r.geoId, from) },
+              { period, flag: flagOf(r.geoId, period) },
             ),
             ...(rateChange
               ? { rating: changeRating(r.value, rateChange(r.value), !option.indicator.direction) }
@@ -495,8 +494,7 @@ export class DashboardComponent {
       const places = this.rankedIds(dataset.id);
       const from = index.valuesAt(indicator.id, spec.from, places);
       const to = index.valuesAt(indicator.id, spec.to, places);
-      const flagAt = (geoId: string, at: string) => index.flag(indicator.id, geoId, at);
-      const skip = gapPlaces(places, [spec.from, spec.to], flagAt, coverageGapCodes(dataset));
+      const skip = notCompared(index, dataset, indicator.id, places, spec.from, spec.to);
       const result = biggestMovers(from, to, skip, MOVERS_LIMIT);
       if (result.up.length === 0 && result.down.length === 0) {
         return [];
@@ -513,16 +511,17 @@ export class DashboardComponent {
       );
       const item = (m: Mover): BarListItem => {
         const word = moverWord(m.change, indicator.direction);
-        const flag = (at: string) => valueFlag(dataset, flagAt(m.geoId, at));
+        const flag = (at: string) => valueFlag(dataset, index.flag(indicator.id, m.geoId, at));
         return {
           id: m.geoId,
           label: this.placeNames.name(m.geoId),
           link: placeLink(m.geoId),
           value: Math.abs(m.change),
           display: formatDelta(m.change, '%'),
-          flags: changeFlags(
-            { period: formatPeriod(spec.from), flag: flag(spec.from) },
-            { period: formatPeriod(spec.to), flag: flag(spec.to) },
+          flags: flagsOfChange(
+            dataset,
+            { period: spec.from, flag: flag(spec.from) },
+            { period: spec.to, flag: flag(spec.to) },
           ),
           rating: {
             color: scale.colorFor(m.change),

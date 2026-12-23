@@ -15,14 +15,17 @@ using NetTopologySuite.Index.Strtree;
 namespace Locatrix.BusinessLogic.Sources.Osm;
 
 /// <summary>
-/// How far people live from the nearest hospital and the nearest pharmacy mapped in OpenStreetMap, per municipality
+/// How far people live from the nearest hospital mapped in OpenStreetMap, per municipality
 /// (UAT), county and the country (ADR-0036): the population-weighted mean straight-line distance from the centre of each
-/// inhabited 1 km census-grid cell (2021) to the nearest such element, and the share of residents beyond 5, 10 and 20 km.
+/// inhabited 1 km census-grid cell (2021) to the nearest one, and the share of residents beyond 5, 10 and 20 km.
 /// Straight-line distance, never travel time. Residents of a cell crossing UAT borders are shared by area as in
-/// <see cref="PopulationGridBuilder"/> (ADR-0022). Derived from OSM, so ODbL like the counts (ADR-0018).
+/// <see cref="PopulationGridBuilder"/> (ADR-0022). Derived from OSM, so ODbL like the counts (ADR-0018). Where the official
+/// count has a hospital the map lacks, the places it could bring much nearer get no value (<see cref="IFacilityRegister"/>,
+/// ADR-0102). Pharmacies are not measured: too many are not on the map for any distance to be trusted (same ADR).
 /// </summary>
 /// <param name="countryCode">The pack it serves: its id and the count datasets it reads are that country's (<c>ro-…</c>, ADR-0063).</param>
-public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string countryCode) : IDatasetBuilder, ICountrySpecific
+/// <param name="registers">The official counts the mapped facilities are checked against; none: published unchecked.</param>
+public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string countryCode, IReadOnlyList<IFacilityRegister>? registers = null) : IDatasetBuilder, ICountrySpecific
 {
     /// <summary>The id without its country's prefix.</summary>
     public const string LocalId = "osm-health-distance";
@@ -31,20 +34,25 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
     public static readonly IReadOnlyList<int> ThresholdsKm = [5, 10, 20];
 
     /// <summary>
+    /// How much longer than the truth a place's mean distance may be, because of facilities the map lacks, and still be
+    /// published (km); beyond it the place gets no value (ADR-0102).
+    /// </summary>
+    public const int KmTooLongAllowed = 1;
+
+    /// <summary>
     /// The facilities measured: the counts whose elements they are (the tags are declared there, once), by their ids
     /// without the country's prefix.
     /// </summary>
     public static readonly IReadOnlyList<Facility> Facilities =
     [
         new("hospital", "hospital", "hospitals", "osm-health-facilities", "hospitals"),
-        new("pharmacy", "pharmacy", "pharmacies", "osm-pharmacies", "pharmacies"),
     ];
 
     public string DatasetId => CountryIds.Of(countryCode, LocalId);
 
     public string CountryCode => countryCode;
 
-    /// <summary>The country's id of a facility's count dataset (<c>ro-osm-pharmacies</c>).</summary>
+    /// <summary>The country's id of a facility's count dataset (<c>ro-osm-health-facilities</c>).</summary>
     private string CountDataset(Facility facility) => CountryIds.Of(countryCode, facility.CountDataset);
 
     public IReadOnlyCollection<string> IndicatorIds => [.. Indicators.Select(i => i.Id)];
@@ -84,6 +92,7 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
 
         // The facilities inside the country, as the counts take them (same filter, same merging of nested elements).
         var trees = new List<STRtree<Point>>();
+        var mapped = new List<HashSet<string>>();
         foreach (var facility in Facilities)
         {
             var spec = DatasetSpecs.Embedded.Spec<OsmCountSpec>(CountDataset(facility));
@@ -95,6 +104,7 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
 
             context.Issues.Info("osm.summary", $"{OsmLayers.CountText(points.Count)} {facility.Other} (as counted in {CountDataset(facility)}) are the targets.", snapshot.ExtractUrl);
             trees.Add(Index(points.Select(p => p.Poi.Location)));
+            mapped.Add(points.Where(p => p.Uat is not null).Select(p => p.Uat!.Id).ToHashSet(StringComparer.Ordinal));
         }
 
         var uatIssues = new IssueLog();
@@ -111,14 +121,16 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
         polygons.Clear();
         var inhabited = grid.Cells.Where(c => c.Population > 0).ToDictionary(c => (c.Easting, c.Northing));
         var pieces = PopulationGridBuilder.Pieces(projected, inhabited);
+        var (unmapped, checkedAgainst) = await UnmappedAsync(context, mapped, projected, ct);
         projected.Clear();
 
         // One distance per cell and facility, from the cell's centre (all its residents are taken to live there).
         var distances = inhabited.Values.ToDictionary(c => c, c => trees.Select(t => NearestKm(t, c)).ToArray());
+        var least = distances.ToDictionary(d => d.Key, d => d.Value.Select((km, f) => LeastKm(unmapped[f], d.Key, km)).ToArray());
         var byCell = pieces.GroupBy(p => p.Cell).ToDictionary(g => g.Key, g => g.Sum(p => p.Area));
         foreach (var (uat, cell, area) in pieces.OrderBy(p => p.Uat, StringComparer.Ordinal).ThenBy(p => p.Cell.Northing).ThenBy(p => p.Cell.Easting))
         {
-            sums[uat].Add(cell.Population * area / byCell[cell], distances[cell]);
+            sums[uat].Add(cell.Population * area / byCell[cell], distances[cell], least[cell]);
         }
 
         var outside = inhabited.Values.Where(c => !byCell.ContainsKey(c)).OrderBy(c => c.Northing).ThenBy(c => c.Easting).ToList();
@@ -135,32 +147,77 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
         var observations = Observations(sums, context.Geography, period, context.Issues);
         var draft = new DatasetDraft(
             DatasetId,
-            "Straight-line distance to the nearest hospital and pharmacy (OpenStreetMap, census grid)",
-            "How far residents live, in a straight line, from the nearest hospital and the nearest pharmacy mapped in OpenStreetMap, for every municipality (UAT), county and the country: the population-weighted mean distance from the 2021 census grid's 1 km cells and the share of residents beyond 5, 10 and 20 km. Straight-line distance, not travel time. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
+            "Straight-line distance to the nearest hospital (OpenStreetMap, census grid)",
+            "How far residents live, in a straight line, from the nearest hospital mapped in OpenStreetMap, for every municipality (UAT), county and the country: the population-weighted mean distance from the 2021 census grid's 1 km cells and the share of residents beyond 5, 10 and 20 km. Straight-line distance, not travel time. Computed by Clar; a database derived from OpenStreetMap, licensed under the Open Database License: © OpenStreetMap contributors.",
             Categories.Health,
-            ["health", "hospitals", "pharmacies", "distance", "accessibility", "openstreetmap", "grid", "uat"],
-            [SourceRegistry.OpenStreetMap.Id, SourceRegistry.GiscoCensusGrid.Id, .. lowestLevel.SourceIds],
+            ["health", "hospitals", "distance", "accessibility", "openstreetmap", "grid", "uat"],
+            [SourceRegistry.OpenStreetMap.Id, SourceRegistry.GiscoCensusGrid.Id, .. lowestLevel.SourceIds, .. checkedAgainst.Select(c => c.SourceId).Distinct(StringComparer.Ordinal)],
             TemporalResolution.Snapshot,
             "When the OpenStreetMap extract is refreshed (Geofabrik publishes it daily)",
             Indicators,
-            [snapshot.ExtractUrl, CensusGridSource.Url(context.Country.Code), lowestLevel.SourceUrl],
+            [snapshot.ExtractUrl, CensusGridSource.Url(context.Country.Code), lowestLevel.SourceUrl, .. checkedAgainst.SelectMany(c => c.SourceUrls)],
             snapshot.File.RetrievedAt,
             snapshot.SnapshotTime,
             [
                 .. OsmLayers.SourceNotes(snapshot),
                 $"The period {period} is the year of the extract ({snapshot.SnapshotDate}).",
-                "Straight-line distance, not travel time: from the centre of each inhabited 1 km census-grid cell to the nearest hospital or pharmacy, measured in the grid's equal-area projection (ETRS89-LAEA, EPSG:3035), within about 0.5 % of the distance on the ground. Roads, rivers, relief, opening hours and the services a hospital offers are not taken into account.",
+                "Straight-line distance, not travel time: from the centre of each inhabited 1 km census-grid cell to the nearest hospital, measured in the grid's equal-area projection (ETRS89-LAEA, EPSG:3035), within about 0.5 % of the distance on the ground. Roads, rivers, relief, opening hours and the services a hospital offers are not taken into account.",
                 $"Residents: the 2021 census population grid ({context.Country.StatisticsOffice}, published by Eurostat GISCO, CC BY 4.0; reference date 1 December 2021). All of a cell's residents are taken to live at its centre, so a distance under about 0.5 km means the same cell. A cell crossing UAT borders shares its residents between the UATs in proportion to its area in each, as in {CountryIds.Of(countryCode, PopulationGridBuilder.LocalId)}.",
-                $"Hospitals are the elements counted as hospitals in {CountDataset(Facilities[0])} (amenity=hospital or healthcare=hospital, nested elements merged) and pharmacies those counted in {CountDataset(Facilities[1])} (amenity=pharmacy). Only those inside the country's UATs are used: a hospital or pharmacy across the border is not, so places near the border can read farther than they are.",
-                "OpenStreetMap is mapped by volunteers: a hospital or pharmacy that is not mapped makes the distance longer than it is, and an element tagged as a hospital may be a specialised or private one.",
-                $"Shares beyond 5, 10 and 20 km are all published because no {context.Country.Adjective} or EU rule was found that sets a maximum straight-line distance to a hospital or a pharmacy; none of the three is a norm.",
+                $"Hospitals are the elements counted as hospitals in {CountDataset(Facilities[0])} (amenity=hospital or healthcare=hospital, nested elements merged). Only those inside the country's UATs are used: a hospital across the border is not, so places near the border can read farther than they are.",
+                .. checkedAgainst.Select(c => $"OpenStreetMap is mapped by volunteers and lacks some hospitals. {c.Authority} counts a hospital in municipalities where the map has none ({c.Period}), and one of those could be nearer than the nearest mapped hospital. Where that could make a place's average distance more than {KmTooLongAllowed} km shorter, the place has no value; the update report lists these places. Every other average is therefore at most {KmTooLongAllowed} km too long for this reason."),
+                "A hospital missing from the map makes a distance longer than it is, never shorter, and an element tagged as a hospital may be a specialised or private one.",
+                $"Shares beyond 5, 10 and 20 km are all published because no {context.Country.Adjective} or EU rule was found that sets a maximum straight-line distance to a hospital; none of the three is a norm.",
                 "County and national values are weighted by residents over all the cells of their UATs (not averages of the UAT values).",
-                "Neither better nor worse is set: a shorter distance is closer, but a long one can be a mapping gap, and no cited reference was found.",
             ],
             Licence: OsmLayers.Licence);
 
         return new DatasetBuildOutput(draft, observations);
     }
+
+    /// <summary>
+    /// Per facility, the polygons (EPSG:3035) of the places where the country's official count has one and the map has
+    /// none, and the counts used. A facility without a register is not checked.
+    /// </summary>
+    private async Task<(List<IReadOnlyList<Geometry>> Unmapped, List<FacilityPlaces> Counts)> UnmappedAsync(
+        BuildContext context, List<HashSet<string>> mapped, Dictionary<string, Geometry> projected, CancellationToken ct)
+    {
+        var unmapped = new List<IReadOnlyList<Geometry>>();
+        var counts = new List<FacilityPlaces>();
+        for (var f = 0; f < Facilities.Count; f++)
+        {
+            var register = registers?.FirstOrDefault(r => r.Facility == Facilities[f].Prefix && r.CountryCode == context.Country.Code);
+            if (register is null)
+            {
+                unmapped.Add([]);
+                continue;
+            }
+
+            var places = await register.LoadAsync(context, ct);
+            var missing = places.GeoIds.Where(id => !mapped[f].Contains(id) && projected.ContainsKey(id)).Order(StringComparer.Ordinal).ToList();
+            context.Issues.Info("osm.unmapped_facility",
+                $"{places.Authority} counts {Facilities[f].Other} in {places.GeoIds.Count} UATs ({places.Period}); in {missing.Count} of them OpenStreetMap has none: {string.Join(", ", missing.Select(id => Named(context.Geography, id)))}.");
+            unmapped.Add([.. missing.Select(id => projected[id])]);
+            counts.Add(places);
+        }
+
+        return (unmapped, counts);
+    }
+
+    /// <summary>
+    /// The shortest distance the centre of <paramref name="cell"/> can be from a facility: <paramref name="nearestKm"/>, the
+    /// nearest mapped one, or less where one of the <paramref name="unmapped"/> places reaches closer. The facility such a
+    /// place has may stand anywhere inside it, so its nearest edge is the least; nothing is assumed about where it is.
+    /// </summary>
+    public static double LeastKm(IReadOnlyList<Geometry> unmapped, GridCell cell, double nearestKm)
+    {
+        ArgumentNullException.ThrowIfNull(unmapped);
+        ArgumentNullException.ThrowIfNull(cell);
+        var centre = new Point(cell.Easting + (GridCell.Size / 2.0), cell.Northing + (GridCell.Size / 2.0));
+        var metres = nearestKm * 1000;
+        return unmapped.Where(p => p.EnvelopeInternal.Distance(centre.EnvelopeInternal) < metres).Select(p => p.Distance(centre)).Append(metres).Min() / 1000;
+    }
+
+    private static string Named(GeographyReference geography, string id) => $"{geography.Matcher.ById(id)?.Name ?? id} ({id})";
 
     /// <summary>The facilities' points in EPSG:3035 metres, indexed for nearest-neighbour search.</summary>
     public static STRtree<Point> Index(IEnumerable<Point> lonLat)
@@ -187,11 +244,13 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
 
     /// <summary>
     /// Values per UAT with residents, then per county and for the country from the summed residents of their UATs. A
-    /// county gets values only when every one of its UATs has a polygon; the country only when every county has values.
+    /// county gets values only when every one of its UATs has a polygon; the country only when every county has them.
+    /// A place whose mean could be more than <see cref="KmTooLongAllowed"/> km too long gets none, and is reported.
     /// </summary>
     public static List<Observation> Observations(IReadOnlyDictionary<string, Sums> uats, GeographyReference geography, string period, IssueLog issues)
     {
         var observations = new List<Observation>();
+        var withheld = Facilities.Select(_ => new List<string>()).ToList();
         void Add(string geoId, Sums s)
         {
             if (s.Residents <= 0)
@@ -201,6 +260,18 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
 
             for (var f = 0; f < Facilities.Count; f++)
             {
+                var tooLong = (s.Distance[f] - s.Least[f]) / s.Residents;
+                if (tooLong > KmTooLongAllowed)
+                {
+                    withheld[f].Add($"{Named(geography, geoId)} {tooLong.ToString("F1", CultureInfo.InvariantCulture)}");
+                    continue;
+                }
+
+                if (geoId == geography.CountryCode && tooLong > 0)
+                {
+                    issues.Info("osm.distance_bound", $"The national mean distance to a {Facilities[f].One} can be at most {tooLong.ToString("F2", CultureInfo.InvariantCulture)} km too long because of {Facilities[f].Other} OpenStreetMap lacks.");
+                }
+
                 var prefix = Facilities[f].Prefix;
                 observations.Add(new Observation($"{prefix}_distance_km", geoId, period, Math.Round(s.Distance[f] / s.Residents, 3, MidpointRounding.AwayFromZero)));
                 for (var t = 0; t < ThresholdsKm.Count; t++)
@@ -248,6 +319,15 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
             Add(geography.CountryCode, country);
         }
 
+        for (var f = 0; f < Facilities.Count; f++)
+        {
+            if (withheld[f].Count > 0)
+            {
+                issues.Warning("osm.distance_withheld",
+                    $"No {Facilities[f].One} distance is published for {withheld[f].Count} places: their mean could be more than {KmTooLongAllowed} km too long because of a {Facilities[f].One} OpenStreetMap lacks (km after each name): {string.Join(", ", withheld[f])}.");
+            }
+        }
+
         return observations;
     }
 
@@ -260,12 +340,16 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
 
         public double[,] Beyond { get; } = new double[facilities, ThresholdsKm.Count];
 
-        public void Add(double residents, IReadOnlyList<double> km)
+        /// <summary>Residents × the least km possible (<see cref="LeastKm"/>).</summary>
+        public double[] Least { get; } = new double[facilities];
+
+        public void Add(double residents, IReadOnlyList<double> km, IReadOnlyList<double> leastKm)
         {
             Residents += residents;
             for (var f = 0; f < km.Count; f++)
             {
                 Distance[f] += residents * km[f];
+                Least[f] += residents * leastKm[f];
                 for (var t = 0; t < ThresholdsKm.Count; t++)
                 {
                     Beyond[f, t] += km[f] > ThresholdsKm[t] ? residents : 0;
@@ -279,6 +363,7 @@ public sealed class OsmHealthDistanceBuilder(OsmPoiSource source, string country
             for (var f = 0; f < Distance.Length; f++)
             {
                 Distance[f] += other.Distance[f];
+                Least[f] += other.Least[f];
                 for (var t = 0; t < ThresholdsKm.Count; t++)
                 {
                     Beyond[f, t] += other.Beyond[f, t];

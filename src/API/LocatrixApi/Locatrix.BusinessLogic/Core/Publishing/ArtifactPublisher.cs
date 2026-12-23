@@ -104,7 +104,7 @@ public sealed class ArtifactPublisher(IArtifactStore store, IEnumerable<ICountry
         _catalog.Publish(catalog, retired, issues);
 
     /// <inheritdoc cref="FormerFolders.Delete"/>
-    public IReadOnlyList<string> DeleteFormerFolders(PublishedCatalog catalog) => _former.Delete(catalog);
+    public IReadOnlyList<string> DeleteFormerFolders(PublishedCatalog catalog, IEnumerable<string>? withdrawn = null) => _former.Delete(catalog, withdrawn);
 
     /// <inheritdoc cref="BuildReportFiles.Write"/>
     public void PublishReport(BuildReport report) => _report.Write(report);

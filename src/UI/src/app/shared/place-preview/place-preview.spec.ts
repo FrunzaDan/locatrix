@@ -56,7 +56,7 @@ function file(): PlaceArtifact {
       {
         id: 'mix',
         indicators: [
-          value('plain', 1, 5),
+          value('plain', 100, 5),
           value('identity', 2, 99),
           value('modelled', 3, 99),
           value('unranked', 4),
@@ -91,7 +91,7 @@ describe('previewFacts', () => {
     const at = (tied: number) =>
       previewFacts(
         {
-          datasets: [{ id: 'mix', indicators: [value('plain', 0, 0, tied)] }],
+          datasets: [{ id: 'mix', indicators: [value('plain', 100, 0, tied)] }],
         } as unknown as PlaceArtifact,
         (id) => DATASETS[id],
       ).bottom;

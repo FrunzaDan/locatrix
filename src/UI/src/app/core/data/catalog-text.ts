@@ -97,6 +97,7 @@ export function localiseCatalog(
       // The published unit stays readable for the checks on its words (`untranslatedUnit`).
       ...(unit === i.unit ? {} : { sourceUnit: i.unit }),
       ...(i.formula === undefined ? {} : { formula: t(i.formula) }),
+      ...(i.counts?.unit === undefined ? {} : { counts: { ...i.counts, unit: t(i.counts.unit) } }),
       // ADR-0048 category values and the ADR-0041 band label (the pipeline's CatalogLocaliser publishes both).
       ...(i.categories === undefined
         ? {}

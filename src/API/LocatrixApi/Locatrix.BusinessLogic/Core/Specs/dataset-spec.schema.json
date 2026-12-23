@@ -318,7 +318,11 @@
               "moneyBasis": { "$ref": "#/$defs/moneyBasis" },
               "concept": { "$ref": "#/$defs/concept" },
               "reference": { "$ref": "#/$defs/reference" },
-              "listing": { "$ref": "#/$defs/listing" }
+              "listing": { "$ref": "#/$defs/listing" },
+              "seriesBreaks": {
+                "$ref": "#/$defs/tempoLocality/properties/seriesBreaks",
+                "description": "Breaks INS states in words for this indicator only: its values of each year get that break's flag. A year stands once, here or for the whole file; one code has one label across the file."
+              }
             },
             "$ref": "#/$defs/kindRule"
           }
@@ -596,11 +600,22 @@
                 "type": "array",
                 "minItems": 1,
                 "items": { "type": "string", "minLength": 1 },
-                "description": "Numerator flag codes the ratio carries with their label (ADR-0027); other flags are reported, not carried."
+                "description": "Numerator flag codes the ratio carries with their label (ADR-0027). A break in the series of the numerator or the denominator passes by itself; other flags are reported, not carried."
               },
               "snapshotDenominator": {
                 "type": "boolean",
                 "description": "The denominator has exactly one period, used for every numerator period the rule accepts."
+              },
+              "smallGroup": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "The denominator counts people or firms: a value over fewer than 20 is flagged and not ranked (ADR-0103). Not with carriedFlags.",
+                "properties": {
+                  "counts": { "type": "boolean", "description": "Names both counts in the catalog, so the web app writes '3 of 11'; needs plain inputs and same-year." },
+                  "unit": { "$ref": "#/$defs/text", "description": "What the denominator counts, where its indicator's unit says less." },
+                  "unrankedAt": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Levels where no value is ranked (rare events); needs a label." },
+                  "label": { "$ref": "#/$defs/text", "description": "The flag's words instead of the usual ones." }
+                }
               },
               "denominatorPlacesOnly": {
                 "type": "boolean",

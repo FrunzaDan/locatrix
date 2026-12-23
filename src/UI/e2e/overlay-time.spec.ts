@@ -81,3 +81,38 @@ test('opens an otime link on its year and chooses another from the select', asyn
   );
   expect(files.length).toBe(1);
 });
+
+// A select opened again at once after a choice (styles.scss): Material's closing panel swallowed the click, and a key
+// opened it invisible. The timers of the closing panel are stretched, so the test meets it every time.
+for (const again of ['a click', 'Enter'] as const) {
+  test(`opens the years again with ${again} while the list still closes, and shows them`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const set = window.setTimeout.bind(window);
+      window.setTimeout = ((f: TimerHandler, ms?: number, ...args: unknown[]) =>
+        set(f, ms === 200 ? 3000 : ms, ...args)) as typeof window.setTimeout;
+    });
+    const [latest, , third] = years();
+    await page.goto(`gods-eye?layer=none&overlays=${ID}&otime=${ID}:${third}`);
+    await mapReady(page);
+    await page.addStyleTag({
+      content: '.mat-select-panel-exit { animation-duration: 3s !important; }',
+    });
+    const list = page.getByRole('listbox');
+    await yearSelect(page).click();
+    await page.getByRole('option', { name: latest, exact: true }).click();
+    await expect(yearSelect(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(list).toHaveCount(1); // still closing
+    if (again === 'Enter') {
+      await page.keyboard.press('Enter');
+    } else {
+      await yearSelect(page).click();
+    }
+    await expect(yearSelect(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(list).toHaveCSS('opacity', '1');
+    // Its backdrop works again: a click elsewhere closes it.
+    await page.mouse.click(1000, 560);
+    await expect(yearSelect(page)).toHaveAttribute('aria-expanded', 'false');
+  });
+}

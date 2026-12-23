@@ -51,4 +51,23 @@ describe('ValueViewControlComponent', () => {
     expect(el.querySelector('mat-select')?.getAttribute('aria-disabled')).toBe('true');
     expect(el.textContent).toContain('Two indicators: published.');
   });
+
+  it('offers the first period that can be compared after a break in the series', async () => {
+    const view: ValueView = { kind: 'change', from: '2020' };
+    const { fixture, el, emitted } = await render([published, change], view);
+    expect(el.querySelector('button')).toBeNull();
+    fixture.componentRef.setInput('broken', {
+      text: 'Why no change is given.',
+      view: { kind: 'change', from: '2023' },
+    });
+    await fixture.whenStable();
+    const button = el.querySelector<HTMLButtonElement>('button')!;
+    expect(button.textContent?.trim()).toBe('Compare from 2023');
+    button.click();
+    expect(emitted).toEqual([{ kind: 'change', from: '2023' }]);
+    // The new method has one period only: nothing to offer.
+    fixture.componentRef.setInput('broken', { text: 'Why no change is given.', view: null });
+    await fixture.whenStable();
+    expect(el.querySelector('button')).toBeNull();
+  });
 });

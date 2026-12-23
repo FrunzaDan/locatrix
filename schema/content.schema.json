@@ -46,6 +46,76 @@
       ],
       "additionalProperties": false
     },
+    "ContentFigure": {
+      "description": "One figure of a ContentView.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Kebab-case id, once per view.",
+          "type": "string"
+        },
+        "refs": {
+          "description": "The published indicators it is made of, in order (the view says how it uses more than one); empty for a figure made of the points of its Layers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContentIndicator"
+          }
+        },
+        "label": {
+          "description": "What it is called here, when the indicator's own name does not do; null: that name.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "icon": {
+          "description": "A Material Symbols name the app knows.",
+          "type": "string"
+        },
+        "group": {
+          "description": "The question or part of the view it belongs to.",
+          "type": "string"
+        },
+        "op": {
+          "description": "How it is compared (a condition of Find: `gt`, `lt`).",
+          "type": "string"
+        },
+        "number": {
+          "description": "The number it is compared with, or another setting the view names.",
+          "type": "number"
+        },
+        "from": {
+          "description": "The start of what it covers (an age, a year).",
+          "type": "number"
+        },
+        "to": {
+          "description": "The end of what it covers; null with From: and over.",
+          "type": "number"
+        },
+        "texts": {
+          "description": "Its other words, by key (`zero`, `none`, `note`), in every catalog language.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "layers": {
+          "description": "The map layers (overlay ids) that show where the things it counts are.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "refs"
+      ],
+      "additionalProperties": false
+    },
     "ContentIndicator": {
       "description": "A published indicator of a published dataset.",
       "type": "object",
@@ -124,6 +194,38 @@
       ],
       "additionalProperties": false
     },
+    "ContentView": {
+      "description": "What a written view of the app is filled with in one country (ADR-0104): \"What is here\", the local budget's hundred lei. The app knows the view by its id and knows how it reads its figures; the country says which published indicators they are and how its sources are named. Never a value: every number comes from the datasets.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Kebab-case id the app knows the view by (\"what-is-here\").",
+          "type": "string"
+        },
+        "figures": {
+          "description": "Its figures, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContentFigure"
+          }
+        },
+        "texts": {
+          "description": "Words only this country can give (who counts what), by key, in every catalog language; null: none.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "figures"
+      ],
+      "additionalProperties": false
+    },
     "CountryContentArtifact": {
       "description": "`content/<CC>.json`: a country's dashboard and level words, read by the dashboard and every page that names a level. Small: the example questions are in their own file (CountryContentArtifact.Examples), loaded by Analytics only.",
       "type": "object",
@@ -195,6 +297,13 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/ContentEvent"
+          }
+        },
+        "views": {
+          "description": "Which published figures the app's written views use in this country, and their words (ADR-0104), by id. An additive optional member (ADR-0070): null when the country has no view files; a view that is absent is not shown.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContentView"
           }
         }
       },

@@ -34,7 +34,8 @@
     />
   }
 
-  @if (fileLoading()) {
+  <!-- The catalog too: without it the page has no categories, so its parts would come one by one and push it down. -->
+  @if (loading()) {
     <lx-view-state
       kind="loading"
       skeleton="cards"
@@ -111,7 +112,7 @@
     </p>
   }
 
-  @if (place(); as file) {
+  @if (!loading() && place(); as file) {
     <div
       id="place-tab-panels"
       #tabPanels
@@ -132,6 +133,7 @@
       <div class="tab-panel" [hidden]="active() !== overviewTab" data-tab-panel="overview">
         <lx-place-overview
           [place]="e"
+          [file]="place() ?? null"
           [sections]="sections()"
           [highlights]="highlights()"
           [profile]="profile()"
@@ -223,6 +225,9 @@
       @for (c of sections(); track c.id) {
         <div class="tab-panel" [hidden]="active() !== c.id" [attr.data-tab-panel]="c.id">
           @if (built(c.id)) {
+            @if (place(); as file) {
+              <lx-place-views [place]="e" [file]="file" [tab]="c.id" />
+            }
             <section
               #categoryCard
               class="lx-card category"
@@ -538,29 +543,12 @@
     }
   </ng-template>
 
-  <footer class="print-only print-colophon">
-    <p>
-      <ng-container
-        i18n="
-          Last lines of the printed place page; APP is the app's name, DATE the day it was
-          printed@@exports.print.printedFrom"
-        >Printed from
-        {{
-          appName // i18n(ph="app")
-        }}
-        on
-        {{
-          printedOn  // i18n(ph="date")
-        }}.</ng-container
-      >
-    </p>
-    <p>
-      <ng-container i18n="Before the address of the printed page@@exports.print.link"
-        >Link:</ng-container
-      >
-      {{ pageLink() }}
-    </p>
-  </footer>
+  <lx-place-print
+    [place]="e"
+    [file]="place() ?? null"
+    [active]="active()"
+    [sources]="printedSources()"
+  />
 } @else if (geographyError()) {
   <lx-view-state
     kind="error"

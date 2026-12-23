@@ -112,6 +112,8 @@ export interface ColorScale {
   readonly reference?: ScaleReference;
   /** Places whose value is a coverage gap, left out of the classes and drawn hatched (ADR-0027). */
   readonly gap?: CoverageGapStyle;
+  /** Places whose value is a share of a small group (ADR-0103): coloured as any other, never ranked or judged. */
+  readonly smallGroups?: ReadonlySet<string>;
   /**
    * Set when places may not be ranked by the values (ADR-0048: sensitive or categorical): the distribution strip says
    * no position ("higher than 80 % of …") and no page orders places by them.
@@ -136,6 +138,15 @@ export interface CoverageGapStyle {
   readonly ids: ReadonlySet<string>;
   /** The flag's label from the catalog, e.g. "none mapped in OpenStreetMap". */
   readonly label: string;
+}
+
+/** The places a scale's values rank and judge nowhere: coverage gaps and small groups; undefined when none. */
+export function unrankedIds(
+  scale: Pick<ColorScale, 'gap' | 'smallGroups'> | null | undefined,
+): ReadonlySet<string> | undefined {
+  const gaps = scale?.gap?.ids;
+  const small = scale?.smallGroups;
+  return gaps && small ? new Set([...gaps, ...small]) : (gaps ?? small);
 }
 
 export function verdictOf(

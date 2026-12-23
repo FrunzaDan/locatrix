@@ -1,6 +1,6 @@
 import { mean } from '../colour/color-scale';
 import { DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
-import { coverageGapCodes } from './coverage-gaps';
+import { unrankedCodes } from './coverage-gaps';
 import { valueFlag, ValueFlag } from './flags';
 import { rankAt, rankMap } from './insights';
 import { isCategorical, isRanked, rankDirection } from '../indicators/indicator-traits';
@@ -21,7 +21,7 @@ export interface ProfileRow {
   readonly of: number;
   /** Country value in the same period, when published. */
   readonly countryValue: number | null;
-  /** Mean of the peers' values in that period (coverage gaps left out): the reference of a total. */
+  /** Mean of the peers' values in that period (coverage gaps and small groups left out): the reference of a total. */
   readonly average?: number | null;
   /** The source's status flags on `value` and `countryValue` (ADR-0009 amendment); null when none. */
   readonly flag: ValueFlag | null;
@@ -87,14 +87,14 @@ function profileRow(
       countryFlag: null,
     };
   }
-  // A coverage gap ("none mapped", ADR-0027) is no measurement: it gets no rank and is not among the ranked peers.
+  // A coverage gap (ADR-0027) or a small group (ADR-0103) gets no rank and is not among the ranked peers.
   const ranked = rankAt(
     index,
     indicator.id,
     period,
     input.peerIds,
     rankDirection(indicator),
-    coverageGapCodes(dataset),
+    unrankedCodes(dataset),
   );
   // Ties share the better rank (rankMap), as in the place files; sensitive and categorical values get none (ADR-0048).
   const rank = isRanked(indicator) ? (rankMap(ranked).get(input.placeId) ?? null) : null;

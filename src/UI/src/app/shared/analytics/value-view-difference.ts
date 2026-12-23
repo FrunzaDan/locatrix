@@ -1,5 +1,5 @@
 import { splitCoverageGaps } from './coverage-gaps';
-import { changeFlags, valueFlag } from './flags';
+import { valueFlag } from './flags';
 import {
   formatDelta,
   formatPeriod,
@@ -7,6 +7,7 @@ import {
   unitLabel as catalogUnitLabel,
 } from '../../core/i18n/format';
 import { ObservationIndex } from './observation-index';
+import { breaksInSpan, ChangeBreak, changeBreak, flagsOfChange, spanHeld } from './series-breaks';
 import type {
   CsvInputColumn,
   ValueView,
@@ -16,13 +17,13 @@ import type {
   ViewNeed,
   ViewOption,
 } from './value-view';
-import { oneFlag, placeCount } from './value-view-change';
+import { brokenNote, brokenPlaces, changeNeeds, oneFlag, placeCount } from './value-view-change';
 
 /**
  * The `difference` branch of the value view (wave 13, agent V; ADR-0030 wave 13 amendment): value(b) − value(a) in the
  * indicator's own unit, for rates, shares, means and modelled values, where a % change misleads ("from 4 % to 6 %" is
  * +50 %, but the reader means +2 points). A percentage unit gives percentage points ("pp"). A place with a missing end,
- * a coverage gap or a series break at either end is left out and counted. The colour reference is the same difference
+ * a coverage gap at either end or a break in the series between them (ADR-0106) is left out and counted. The colour reference is the same difference
  * of the country's published values, else the average of the places shown.
  */
 export type DifferenceView = Extract<ValueView, { readonly kind: 'difference' }>;
@@ -84,17 +85,19 @@ export function differenceOption(context: ViewContext): ViewOption | null {
   };
 }
 
-/** The main dataset's `from` period (the main index holds only the shown period's year when published per year). */
+/** What a % change needs: the main dataset's `from` period, and the periods between where its series may break. */
 export function differenceNeeds(view: DifferenceView, context: ViewContext): readonly ViewNeed[] {
-  return view.from < context.subject.period
-    ? [{ datasetId: context.subject.dataset.id, periods: [view.from] }]
-    : [];
+  return changeNeeds(view, context);
 }
 
 /**
- * The computed values; a string says why they cannot be computed here (shown in a notice, with the published values).
+ * The computed values; a string says why they cannot be computed here (shown in a notice, with the published values), a
+ * `ChangeBreak` that every difference crosses a break in the series.
  */
-export function differenceValues(view: DifferenceView, inputs: ViewInputs): ViewedValues | string {
+export function differenceValues(
+  view: DifferenceView,
+  inputs: ViewInputs,
+): ViewedValues | string | ChangeBreak {
   const { dataset, indicator, period, placeIds, countryCode, index } = inputs;
   const { from } = view;
   const fromLabel = formatPeriod(from);
@@ -104,7 +107,8 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
   }
   const end = holding(dataset.id, period, index);
   const start = holding(dataset.id, from, index, inputs.extra.get(dataset.id));
-  if (!end || !start) {
+  const span = [start, end];
+  if (!end || !start || !spanHeld(span, dataset, inputs.context.periods, from, period)) {
     return $localize`:Why a difference map cannot be shown; from and to are periods, e.g. 2020 and 2024@@difference.values.notLoaded:The values of ${fromLabel}:from: and ${toLabel}:to: could not both be loaded.`;
   }
 
@@ -115,38 +119,36 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
   const a = split(start, from);
   const b = split(end, period);
   const gaps = new Set([...a.gaps, ...b.gaps]);
+  const crossed = breaksInSpan(span, dataset, indicator.id, from, period, placeIds);
+  const broken = brokenPlaces(a.measured, b.measured, crossed);
   const values = new Map<string, number>();
   let missing = 0;
-  let breaks = 0;
   for (const id of new Set([...a.measured.keys(), ...b.measured.keys()])) {
     const va = a.measured.get(id);
     const vb = b.measured.get(id);
     if (va === undefined || vb === undefined) {
       missing += gaps.has(id) ? 0 : 1;
-    } else if (
-      flagAt(start, id, from)?.seriesBreak === true ||
-      flagAt(end, id, period)?.seriesBreak === true
-    ) {
-      breaks += 1;
-    } else {
+    } else if (!broken.has(id)) {
       values.set(id, difference(va, vb));
     }
   }
   if (values.size === 0) {
+    if (broken.size > 0) {
+      return changeBreak(crossed.breaks, from, period);
+    }
     return $localize`:Why a difference map cannot be shown; from and to are periods, e.g. 2020 and 2024@@difference.values.none:No place has a comparable value in both ${fromLabel}:from: and ${toLabel}:to: to compute a difference from.`;
   }
 
-  const isUnfit = (source: ObservationIndex, id: string, p: string) => {
-    const flag = flagAt(source, id, p);
-    return flag?.coverageGap === true || flag?.seriesBreak === true;
-  };
+  const isGap = (source: ObservationIndex, id: string, p: string) =>
+    flagAt(source, id, p)?.coverageGap === true;
   const countryA = start.value(indicator.id, countryCode, from);
   const countryB = end.value(indicator.id, countryCode, period);
   const countryValue =
     countryA !== undefined &&
     countryB !== undefined &&
-    !isUnfit(start, countryCode, from) &&
-    !isUnfit(end, countryCode, period)
+    !isGap(start, countryCode, from) &&
+    !isGap(end, countryCode, period) &&
+    !breaksInSpan(span, dataset, indicator.id, from, period, [countryCode]).of(countryCode)
       ? difference(countryA, countryB)
       : undefined;
 
@@ -167,15 +169,17 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
   const left = {
     missing: placeCount(missing),
     gaps: placeCount(gaps.size),
-    breaks: placeCount(breaks),
+    breaks: placeCount(broken.size),
   };
+  const partial = broken.size > 0 ? changeBreak(crossed.breaks, from, period) : null;
   const key = `${dataset.id}/${indicator.id}`;
   const notes = [
     $localize`:Note of a difference map (CSV, image); key is dataset/indicator; formula is b − a; unit is the unit of the difference, e.g. pp for percentage points@@difference.values.noteFormula:Computed by Clar from published values, not published by the source: difference of ${indicator.name}:indicator: (${key}:key:) from ${fromLabel}:from: (a) to ${toLabel}:to: (b) = ${DIFFERENCE_FORMULA}:formula:, in ${unitLabel(unit)}:unit:.`,
-    $localize`:Note of a difference map (CSV, image), the places without a computed value and why; the counts are "1 place", "3 places"@@difference.values.noteLeftOut:Left out: ${left.missing}:missing: with a value in only one of the two periods, ${left.gaps}:gaps: whose value in either period is a coverage gap (not a measured value), ${left.breaks}:breaks: with a series break at either end (the two values are not comparable).`,
+    $localize`:Note of a difference map (CSV, image), the places without a computed value and why; the counts are "1 place", "3 places"@@difference.values.noteLeftOut:Left out: ${left.missing}:missing: with a value in only one of the two periods, ${left.gaps}:gaps: whose value in either period is a coverage gap (not a measured value), ${left.breaks}:breaks: with a series break between the two periods (the two values are not comparable).`,
     countryValue === undefined
       ? $localize`:Note of a difference map (CSV, image), when the country has no difference to compare with@@difference.values.noteReferenceAverage:Colours compare each place with the average difference of the places shown.`
       : $localize`:Note of a difference map (CSV, image); difference is the country’s difference, e.g. +0.4 pp@@difference.values.noteReference:Colours compare each place with the country’s difference, computed the same way from its published values: ${formatDifference(countryValue, unit, decimals)}:difference:.`,
+    ...(partial ? [partial.text] : []),
   ];
 
   return {
@@ -185,9 +189,11 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
     value: (id) => values.get(id),
     flag: (id) =>
       oneFlag(
-        changeFlags(
-          { period: fromLabel, flag: flagAt(start, id, from) },
-          { period: toLabel, flag: flagAt(end, id, period) },
+        flagsOfChange(
+          dataset,
+          { period: from, flag: flagAt(start, id, from) },
+          { period, flag: flagAt(end, id, period) },
+          broken.has(id) ? crossed.of(id) : null,
         ),
       ),
     values: () => values,
@@ -208,6 +214,10 @@ export function differenceValues(view: DifferenceView, inputs: ViewInputs): View
     aggregation: 'none',
     csvColumns,
     notes,
+    broken: partial && {
+      text: brokenNote(broken.size, partial),
+      view: partial.start === null ? null : { kind: 'difference', from: partial.start },
+    },
   };
 }
 

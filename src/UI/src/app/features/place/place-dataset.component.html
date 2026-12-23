@@ -127,8 +127,14 @@
                   />
                 }
               </span>
+              @if (r.counts; as counts) {
+                <div class="counts lx-muted small">{{ counts }}</div>
+              }
               @if (r.flag; as flag) {
                 <lx-value-flag [flag]="flag" />
+              }
+              @if (r.pooled; as pooled) {
+                <div class="counts lx-muted small">{{ pooled }}</div>
               }
             </td>
             <td class="period">{{ r.period }}</td>

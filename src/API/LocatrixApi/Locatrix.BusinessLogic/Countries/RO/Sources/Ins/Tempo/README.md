@@ -27,8 +27,12 @@ Every indicator names its matrix as `table` (ADR-0084) with the classic interfac
 - Series breaks INS states in words get a flag via the spec's `seriesBreaks` (ADR-0031): LOC101B/LOC103B
   `census_rebased` on 1991, 2001, 2011, 2021 (ratios carry it); POP304B/305B `reference_date_changed` on 2001. No
   per-locality migration balance (county only, POP303B). SCL103D from 1992 (Y = school year Y/Y+1).
+- A break of one indicator stands with it (`indicators[].seriesBreaks`): SAN101B hospitals and health centres 2022,
+  laboratories 2006, spa sanatoriums 2007 (SAN102C beds too); SAN102C dialysis day beds 2022; JUS107A/JUS107B rates 2012.
+  `hospital_beds` has none: it includes health centres with beds in every year. Health centres have no value in 2022 and
+  2023, so 2024 carries their flag (`value.series_break_moved`).
 - Justice (`Specs/safety/`): "Mun. Bucuresti -incl. SAI" (JUS109A/JUS107B to 2002, JUS104C/JUS107A to 2001) maps to
-  RO32. Rates use population by domicile 2003-2011, resident from 2012. TFT0522 starts 1 Feb 2014 (2014 = 11 months).
+  RO32. Rates use population by domicile 2003-2011, resident from 2012 (flagged); INS does not say which before 2003. TFT0522 starts 1 Feb 2014 (2014 = 11 months).
 - Private land ownership (2010+, `ro-uat-land-fund`) needs a non-Total extra dimension the kind lacks.
 - POP107D: where a county has UATs without a value (created later), INS's TOTAL row is published
   (`value.ins_total_used`); complete sums are checked against it.

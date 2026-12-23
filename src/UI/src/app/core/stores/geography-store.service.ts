@@ -8,6 +8,7 @@ import {
   BoundsArtifact,
   GeoEntity,
   GeoLevel,
+  PlaceCentresArtifact,
 } from '../../interfaces/geography';
 import { LocatrixDataSource } from '../data/data-source.service';
 import { valueOf } from './resource-value';
@@ -90,5 +91,10 @@ export class GeographyStore {
   /** Each place's bounding box at a level published as vector tiles (to frame a place without its polygon). */
   bounds(level: GeoLevel): Observable<BoundsArtifact> {
     return this.dataSource.boundaryBounds(this.countryCode, level);
+  }
+
+  /** Where people live in each lowest-level place (ADR-0105); read through `levelCentres`. */
+  centres(): Observable<PlaceCentresArtifact> {
+    return this.dataSource.placeCentres(this.countryCode);
   }
 }

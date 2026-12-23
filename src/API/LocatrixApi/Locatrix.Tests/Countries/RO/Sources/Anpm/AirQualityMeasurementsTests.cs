@@ -10,13 +10,13 @@ namespace Locatrix.Tests.Countries.RO.Sources.Anpm;
 /// <summary>Dataflow E1a observations, shaped like ANPM's 2024 file (dataflow-e1a-v4corr.xml).</summary>
 public class AirQualityMeasurementsTests
 {
-    private const string Namespaces =
+    internal const string Namespaces =
         "xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:om=\"http://www.opengis.net/om/2.0\" " +
         "xmlns:swe=\"http://www.opengis.net/swe/2.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"";
 
     private static readonly HashSet<string> Wanted = new(["5", "6001", "8"], StringComparer.Ordinal);
 
-    private static string Observation(
+    internal static string Observation(
         string samplingPoint, string pollutant, string aggregation, string begin, string end, string values,
         string tokenSeparator = ",", string decimalSeparator = ".", string unit = "ug.m-3", string assessment = "fixed") => $"""
         <om:OM_Observation gml:id="OBS_OC-{samplingPoint}">
@@ -92,7 +92,7 @@ public class AirQualityMeasurementsTests
         Assert.Equal((48, 35), (s.Expected, s.Valid));
         Assert.Equal((18 * 60 + 17 * 10) / 35.0, s.Mean!.Value, 9);
         Assert.Equal((1, 1), (s.ValidDays, s.DaysAbovePm10Limit!.Value));
-        Assert.False(s.MeetsAnnualCapture);
+        Assert.False(s.MeetsAnnualCapture(2024));
         Assert.Equal(
             [
                 "SPO-RO0237A_00005_101: unknown validity codes 7 (treated as not valid)",
@@ -119,9 +119,26 @@ public class AirQualityMeasurementsTests
 
         var s = Assert.Single(series);
         Assert.Equal(("day", 4, 4, 25.5), (s.Aggregation, s.Expected, s.Valid, s.Mean!.Value));
-        Assert.True(s.MeetsAnnualCapture);
+        Assert.Equal(1, s.Capture);
+        // Four full days are a full reporting period, but no year.
+        Assert.False(s.MeetsAnnualCapture(2024));
         Assert.Null(s.DaysAbovePm10Limit);
         Assert.Equal(["SPO-RO0065A_00005_102: aggregation 'var' is not summarised"], problems);
+    }
+
+    /// <summary>A station that starts in May has a full reporting period, but no annual mean: OT-3 and AB-4 in 2024.</summary>
+    [Theory]
+    [InlineData("day", 2024, 329, false)]    // 89.9 % of 366 days
+    [InlineData("day", 2024, 330, true)]     // 90.2 %
+    [InlineData("day", 2023, 329, true)]     // 90.1 % of 365 days
+    [InlineData("hour", 2024, 7905, false)]  // 89.99 % of 8784 hours
+    [InlineData("hour", 2024, 7906, true)]
+    public void Needs_90_percent_of_the_calendar_year_not_of_the_reporting_period(string aggregation, int year, int valid, bool meets)
+    {
+        var s = new SeriesSummary("SPO-1", AirQualityMeasurements.Pm25, aggregation, "ug.m-3", valid, valid, 10, 0, null);
+
+        Assert.Equal(1, s.Capture);
+        Assert.Equal(meets, s.MeetsAnnualCapture(year));
     }
 
     private static readonly DateTime Year2024 = new(2024, 1, 1);
@@ -267,7 +284,7 @@ public class AirQualityMeasurementsTests
         Assert.Equal(unit, AirQualityMeasurements.UnitOf(pollutant));
 
     /// <summary>"2024-02-10T00:00:00+02:00,2024-02-11T00:00:00+02:00,1,1,0.36540" (a daily block of the 2024 file).</summary>
-    private static string Day(DateTime day, string validity, string value) =>
+    internal static string Day(DateTime day, string validity, string value) =>
         $"{day:yyyy-MM-dd}T00:00:00+02:00,{day.AddDays(1):yyyy-MM-dd}T00:00:00+02:00,1,{validity},{value}";
 
     [Fact]
@@ -376,7 +393,7 @@ public class AirQualityMeasurementsTests
         var byStation = AirQualityMeasurements.ByStation(
             [Series("SPO-A_6001_100", "6001", 90), Series("SPO-A_6001_102", "6001", 95), Series("SPO-A_6001_101", "6001", 95),
              Series("SPO-A_5_100", "5", 50), Series("SPO-X_5_100", "5", 99)],
-            stations, unmatched);
+            2024, stations, unmatched);
 
         Assert.Equal("SPO-A_6001_101", byStation["STA-A"]["6001"].SamplingPoint);
         Assert.Equal("SPO-A_5_100", byStation["STA-A"]["5"].SamplingPoint);

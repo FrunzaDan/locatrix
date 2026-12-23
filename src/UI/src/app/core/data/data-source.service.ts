@@ -15,6 +15,7 @@ import {
   BoundsArtifact,
   GeoLevel,
   GeographyArtifact,
+  PlaceCentresArtifact,
 } from '../../interfaces/geography';
 import {
   ObservationPart,
@@ -63,6 +64,10 @@ export abstract class LocatrixDataSource {
   abstract boundaries(countryCode: string, level: GeoLevel): Observable<BoundaryCollection>;
   /** Each place's bounding box at a level published as vector tiles (ADR-0016 amendment). */
   abstract boundaryBounds(countryCode: string, level: GeoLevel): Observable<BoundsArtifact>;
+  /** Where people live in each lowest-level place (ADR-0105); an error when the catalog names no such file. */
+  placeCentres(countryCode: string): Observable<PlaceCentresArtifact> {
+    return throwError(() => new Error(`No place centres published for ${countryCode}`));
+  }
   /** All of a dataset's observations (a dataset published per year is joined). */
   abstract observations(datasetId: string): Observable<ObservationsArtifact>;
   /**

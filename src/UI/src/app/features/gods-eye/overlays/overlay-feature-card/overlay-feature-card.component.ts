@@ -12,7 +12,7 @@ import { cardProperties, overlayValueText } from '../../../../shared/map/overlay
 import { NearbyPointsComponent } from '../../../../shared/map/nearby-points/nearby-points.component';
 import { MapFeatureRef } from '../../../../shared/map/choropleth-map/map-types';
 import { NearbyLayerInput, pointBox, pointPosition } from '../../../../shared/map/nearby';
-import { BAND_STYLE, bandOf } from '../value-bands';
+import { BAND_STYLE, shownBand } from '../../../../shared/map/value-bands';
 import { themedColor } from '../../../../core/theme/palette';
 import { COLOR_THEME } from '../../../../core/theme/theme.service';
 
@@ -112,7 +112,7 @@ export class OverlayFeatureCardComponent {
         missing,
         band:
           p.bands && typeof value === 'number'
-            ? (({ rating, label }) => ({ label, ...BAND_STYLE[rating] }))(bandOf(p.bands, value))
+            ? (({ rating, label }) => ({ label, ...BAND_STYLE[rating] }))(shownBand(p, value)!)
             : null,
       };
     });

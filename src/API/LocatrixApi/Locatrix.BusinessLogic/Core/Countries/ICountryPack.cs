@@ -109,6 +109,12 @@ public interface ICountryPack
     IReadOnlyDictionary<string, IReadOnlyList<string>> FormerIds => CountryPacks.NoFormerIds;
 
     /// <summary>
+    /// Datasets and overlays taken back on purpose (ADR-0102): an entry whose builder is gone stays published (ADR-0034),
+    /// one named here leaves the catalog and its files are deleted; the changelog keeps its removal. None is a current id.
+    /// </summary>
+    IReadOnlyCollection<string> WithdrawnIds => [];
+
+    /// <summary>
     /// The controls of the links step (ADR-0058, wave 19 L), in the order they are published: each link's partial ρ is
     /// computed given each control a level has. Empty: links without controls.
     /// </summary>
@@ -249,6 +255,9 @@ public static class CountryPacks
 
     /// <summary>A pack whose search index leaves no point overlay out (<see cref="ICountryPack.SearchIndexLeftOut"/>).</summary>
     public static IReadOnlyDictionary<string, string> NoneLeftOut { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>Every id the packs withdrew (<see cref="ICountryPack.WithdrawnIds"/>).</summary>
+    public static IEnumerable<string> WithdrawnIdsOf(IEnumerable<ICountryPack> packs) => packs.SelectMany(p => p.WithdrawnIds);
 
     /// <summary>
     /// The former ids of a dataset or overlay of <paramref name="countryCode"/>, as its catalog entry carries them

@@ -2,6 +2,7 @@ using System.Globalization;
 using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Core.Publishing;
 using Locatrix.BusinessLogic.Core.Sources;
 using Locatrix.BusinessLogic.Core.Specs;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
@@ -203,7 +204,10 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
                     : $"The SIIIR prefix → county rule was contradicted by {prefix.Mismatches} schools in this build, so schools in no UAT count in the national values only.",
                 $"Privacy: the files are pseudonymised records per candidate; only totals are published. A value computed from fewer than {MinCandidates} candidates is withheld, and where a county has a single withheld UAT a second UAT is withheld too, so that the first cannot be derived from the county value by subtraction. A small UAT may therefore have no value. County and national values count every candidate, those of withheld UATs included; the national value also counts candidates whose school could not be placed. UAT values therefore do not add up to the county value.",
                 "Rates and means of counties and the country are computed from the candidate counts, never averaged from UAT values.",
-            ]);
+                SmallGroups.Note,
+            ],
+            FlagLabels: new Dictionary<string, string>(StringComparer.Ordinal) { [SmallGroups.Flag] = SmallGroups.Label },
+            SmallGroupFlags: [SmallGroups.Flag]);
 
         return new DatasetBuildOutput(draft, observations);
     }
@@ -291,7 +295,9 @@ public sealed partial class ExamResultsBuilder(IRawStore raw, ExamSpec spec, ICo
                     continue;
                 }
 
-                observations.Add(new Observation(indicator.Definition.Id, geo, period, Math.Round(indicator.Value(tally), 4, MidpointRounding.AwayFromZero)));
+                observations.Add(new Observation(indicator.Definition.Id, geo, period, Math.Round(indicator.Value(tally), 4, MidpointRounding.AwayFromZero),
+                    // A rate or mean of few candidates is published but not ranked (ADR-0103); a count is what it is.
+                    indicator.Definition.Aggregation == Aggregation.None ? SmallGroups.FlagOf(indicator.BaseCount(tally)) : null));
             }
         }
 

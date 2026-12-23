@@ -77,7 +77,7 @@ public sealed class LocalBudgetChecks(BudgetLayout layout, double tolerance, dou
         {
             if (c >= 0 && c < n && v[at] != 0 && Math.Abs(v[c] - v[at]) < 0.005)
             {
-                return $" The sheet's {what} cell holds the same amount as the next column, {layout.Columns[c].Id}, as the source prints it (published as printed).";
+                return $" The sheet's {what} cell holds the same amount as the next column, {layout.Columns[c].Id}, as the source prints it.";
             }
         }
 
@@ -112,6 +112,40 @@ public sealed class LocalBudgetChecks(BudgetLayout layout, double tolerance, dou
         }
 
         return left[0];
+    }
+
+    /// <summary>The share of its lines' sum a total may fall short by and still be published (rounding, small slips of the source).</summary>
+    public const double ShortfallAllowed = 0.01;
+
+    /// <summary>
+    /// The totals of a budget that cannot be right: total revenue more than <see cref="ShortfallAllowed"/> below the sum of its
+    /// lines, and total expenditure as far below both the sum of its titles and that of its chapters (where the table has
+    /// them; one sum alone may be the wrong one). A line with no value counts as 0, so it never condemns a total.
+    /// </summary>
+    public static IReadOnlyList<string> ImpossibleTotals(BudgetLayout layout, IReadOnlyList<double> v)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(v);
+        double? Sum(Func<BudgetLine, bool> which) => Enumerable.Range(0, layout.Columns.Count).Where(c => which(layout.Columns[c])).ToList() is { Count: > 0 } at
+            ? at.Sum(c => double.IsNaN(v[c]) ? 0 : v[c])
+            : null;
+        bool Below(string total, params double?[] sums) =>
+            layout.IndexOf(total) is var i and >= 0 && sums.Where(s => s is not null).Min() is { } least && least - v[i] > ShortfallAllowed * Math.Abs(least);
+
+        var revenue = LocalBudgetLayouts.Revenue.Id;
+        var expenditure = LocalBudgetLayouts.Expenditure.Id;
+        var impossible = new List<string>();
+        if (Below(revenue, Sum(l => l.Group == BudgetGroup.Revenue && !l.Within && l.Id != revenue)))
+        {
+            impossible.Add(revenue);
+        }
+
+        if (Below(expenditure, Sum(l => l.Group == BudgetGroup.Title && l.Id != expenditure), Sum(l => l.Group == BudgetGroup.Chapter)))
+        {
+            impossible.Add(expenditure);
+        }
+
+        return impossible;
     }
 
     private void Report(double gap, string message, IssueLog issues)

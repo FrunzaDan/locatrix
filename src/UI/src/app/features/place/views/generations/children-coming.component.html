@@ -1,0 +1,64 @@
+@if (first(); as text) {
+  <h3
+    id="place-generations-births"
+    i18n="
+      Heading of the births of the last years by the year the children reach the school
+      age@@placeGenerations.births.heading"
+  >
+    Children reaching school age
+  </h3>
+  <p class="answer" data-testid="place-generations-births-answer">{{ text }} {{ change() }}</p>
+  <table aria-labelledby="place-generations-births" data-testid="place-generations-births">
+    <thead>
+      <tr>
+        <th scope="col" i18n="Head of the column of birth years@@placeGenerations.births.born">
+          Born in
+        </th>
+        <td class="bar" aria-hidden="true"></td>
+        <th
+          scope="col"
+          class="num"
+          i18n="Head of the column of children born in a year@@placeGenerations.births.children"
+        >
+          Children
+        </th>
+        <th scope="col" class="num">{{ turns() }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.born) {
+        <tr>
+          <th scope="row">{{ r.born }}</th>
+          <td class="bar" aria-hidden="true">
+            <span class="track"><span class="fill" [style.width.%]="r.fill"></span></span>
+          </td>
+          <td class="num lx-num">{{ r.text }}</td>
+          <td class="num lx-num">{{ r.turns }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (small()) {
+    <p
+      class="note"
+      i18n="Under births of which some years are below 20@@placeGenerations.births.small"
+    >
+      Numbers below 20 can change a lot from one year to the next.
+    </p>
+  }
+  <p
+    class="note"
+    i18n="Under the births of a place: births are not pupils@@placeGenerations.births.not"
+  >
+    These are births to mothers from here, not the children who will live here then: families move.
+  </p>
+  @if (school(); as rule) {
+    <p class="note">{{ rule }}</p>
+  }
+  @if (counted(); as text) {
+    <p class="note">{{ text }}</p>
+  }
+  @if (flags(); as legend) {
+    <p class="note">{{ legend }}</p>
+  }
+}

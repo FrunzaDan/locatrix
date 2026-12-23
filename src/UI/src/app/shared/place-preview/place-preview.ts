@@ -2,7 +2,7 @@ import { DatasetInfo } from '../../interfaces/catalog';
 import { Bounds } from '../../interfaces/geography';
 import { PlaceArtifact } from '../../interfaces/place';
 import { isModelled } from '../../core/data/indicator-kind';
-import { endOf } from '../analytics/distribution';
+import { standOutEnd } from '../analytics/small-groups';
 import { isRanked } from '../indicators/indicator-traits';
 
 /** How long the pointer rests on a link before its preview opens (no fetch on a fast pass). */
@@ -41,7 +41,7 @@ export function previewFacts(
   let population: PreviewPopulation | null = null;
   let domicile = false;
   const percentiles: number[] = [];
-  const ends: ReturnType<typeof endOf>[] = [];
+  const ends: ReturnType<typeof standOutEnd>[] = [];
   for (const entry of place.datasets) {
     const info = dataset(entry.id);
     for (const value of entry.indicators) {
@@ -67,7 +67,7 @@ export function previewFacts(
       }
       if (isRanked(indicator) && !isModelled(indicator) && latest.percentile != null) {
         percentiles.push(latest.percentile);
-        ends.push(endOf(latest));
+        ends.push(standOutEnd(indicator, latest));
       }
     }
   }

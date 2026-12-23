@@ -68,3 +68,23 @@ export interface BoundsArtifact {
   readonly level: GeoLevel;
   readonly bounds: Readonly<Record<string, Bounds>>;
 }
+
+/** The catalog's entry of a country's `geo/<CC>/centres.json` (ADR-0105). */
+export interface PlaceCentresFile {
+  readonly path: string;
+  /** The level whose places have a centre: the country's lowest with boundaries. */
+  readonly level: GeoLevel;
+  /** The sources the centres are computed from, named where a distance is shown. */
+  readonly sourceIds: readonly string[];
+}
+
+/** Where people live in each place of the lowest level: what a distance between places is measured from (ADR-0105). */
+export interface PlaceCentresArtifact {
+  readonly schemaVersion: number;
+  readonly version: string;
+  readonly countryCode: string;
+  readonly level: GeoLevel;
+  /** Place id → [longitude, latitude]. */
+  readonly centres: Readonly<Record<string, readonly [number, number]>>;
+  readonly credits?: ArtifactCredits;
+}

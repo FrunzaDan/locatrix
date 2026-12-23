@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of, throwError } from 'rxjs';
 import { OverlayCollection } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
-import { ObservationsArtifact } from '../../../interfaces/observations';
-import { FakeDataSource } from '../../../testing/fake-data-source';
+import { ObservationRow, ObservationsArtifact } from '../../../interfaces/observations';
+import { FakeDataSource, TEST_CONTENT } from '../../../testing/fake-data-source';
 import { fakeTimeoutsOnly, realTimers } from '../../../testing/fake-timeouts';
 import { openGodsEye } from '../../../testing/gods-eye-page';
 import { FiresDataSource, OverlayDataSource } from '../../../testing/gods-eye-overlay-data';
@@ -76,6 +76,61 @@ class AnalystDataSource extends OverlayDataSource {
         ['population', 'XX2', p, 200 + i],
       ]),
     });
+  }
+}
+
+/**
+ * The same stations, known to be incomplete (the content view `map-gaps`): each names its region, all three North, while
+ * the population stands for what another source counts (`south`: its count there, null when its file fails).
+ */
+class GapsDataSource extends AnalystDataSource {
+  constructor(private readonly south: number | null = 202) {
+    super();
+    this.contentValue = {
+      ...TEST_CONTENT,
+      views: [
+        {
+          id: 'map-gaps',
+          figures: [
+            {
+              id: 'xx-stations',
+              refs: [{ datasetId: 'xx-population', indicatorId: 'population' }],
+              texts: { missing: { en: 'The office counts one there, but the map shows none.' } },
+            },
+          ],
+          texts: {
+            'xx-stations': { en: 'Volunteers map the stations.' },
+            Hilltop: { en: 'No name given' },
+          },
+        },
+      ],
+    };
+  }
+
+  override overlay(overlayId: string): Observable<OverlayCollection> {
+    return super.overlay(overlayId).pipe(
+      map((file) => ({
+        ...file,
+        features: file.features.map((f) => ({
+          ...f,
+          properties: { ...f.properties, uat: 'XX1' },
+        })),
+      })),
+    );
+  }
+
+  override observations(datasetId: string): Observable<ObservationsArtifact> {
+    const { south } = this;
+    return south === null
+      ? throwError(() => new Error('offline'))
+      : super.observations(datasetId).pipe(
+          map((file) => ({
+            ...file,
+            rows: file.rows.map((r): ObservationRow =>
+              r[1] === 'XX2' && r[2] === '2024' ? [r[0], r[1], r[2], south] : r,
+            ),
+          })),
+        );
   }
 }
 
@@ -237,10 +292,10 @@ describe("God's Eye command box: analyst questions", () => {
     await box.ask('nearest weather station to south');
     // South's centroid (0.8° E, 0.5° N) to Valley (0.7° E, 0.3° N): about 24.9 km.
     expect(box.sentence()).toBe(
-      'The nearest point of Weather stations to South is Valley, 25 km in a straight line.',
+      'The nearest point of Weather stations to South (region) is Valley, 25 km in a straight line.',
     );
     expect(box.card()!.textContent).toContain(
-      'Straight-line distances from the centroid of South.',
+      'Straight-line distances from the centroid of South (region).',
     );
     box.card()!.querySelector<HTMLButtonElement>('button.show')!.click();
     await box.stable();
@@ -248,6 +303,42 @@ describe("God's Eye command box: analyst questions", () => {
       layerId: 'xx-stations',
       featureId: 's2',
     });
+  });
+
+  it('says that a layer known to lack places may miss a nearer one, and that a count may be short', async () => {
+    const box = await open(new GapsDataSource());
+    // North counts 102 and holds Hilltop: the map has one there, so a distance is given, with its limit.
+    const offered = await box.ask('nearest weather station to north');
+    expect(offered[0]).toBe('Nearest Weather stations to North (region)');
+    expect(box.sentence()).toMatch(
+      /^On the map, the nearest point of Weather stations to North \(region\) is No name given, .* there may be a nearer one the map does not show\.$/,
+    );
+    expect(box.card()!.textContent).toContain('Volunteers map the stations.');
+    await box.ask('count weather stations in south');
+    expect(box.sentence()).toBe('1 point of Weather stations in South.');
+    expect(box.card()!.textContent).toContain('Volunteers map the stations.');
+  });
+
+  it('gives no distance where another source counts a place the map lacks', async () => {
+    const box = await open(new GapsDataSource());
+    await box.ask('nearest weather station to south');
+    expect(box.sentence()).toBe(
+      'We cannot say which point of Weather stations is nearest to South (region). ' +
+        'The office counts one there, but the map shows none.',
+    );
+    expect(box.card()!.textContent).not.toContain('km');
+    expect(box.rows()).toEqual([['Population', '202 people', '2024']]);
+    expect(box.card()!.querySelector('button.show')).toBeNull();
+    expect(box.said()).toBe(box.sentence());
+  });
+
+  it('gives the distance with its limit when the other source counts none or cannot be read', async () => {
+    for (const counted of [0, null]) {
+      const box = await open(new GapsDataSource(counted));
+      await box.ask('nearest weather station to south');
+      expect(box.sentence()).toContain('On the map, the nearest point of Weather stations');
+      TestBed.resetTestingModule();
+    }
   });
 
   it('says why a question cannot be answered, with the closest names', async () => {

@@ -228,13 +228,19 @@ public sealed partial class ClimateUatBuilder(TimeProvider clock, IComputeCache?
         return new DatasetBuildOutput(draft, observations);
     }
 
-    /// <summary>Marks every value of the break's year with its flag (as TEMPO builders do).</summary>
+    /// <summary>
+    /// The indicators whose values before and after the break still fit ANM's own stations (38 stations with enough years on both
+    /// sides, 2026-12-22, README): the break does not make them incomparable, so they carry no flag.
+    /// </summary>
+    private static readonly string[] ComparableAcrossBreak = ["tmax_mean", "hot_days"];
+
+    /// <summary>Marks the values of the break's year with its flag (as TEMPO builders do), except those that stay comparable.</summary>
     public static List<Observation> FlagSeriesBreak(IEnumerable<Observation> observations, SeriesBreak seriesBreak)
     {
         ArgumentNullException.ThrowIfNull(observations);
         ArgumentNullException.ThrowIfNull(seriesBreak);
         var period = Periods.Annual(seriesBreak.Year);
-        return [.. observations.Select(o => o.Period == period ? o with { Flag = seriesBreak.Code } : o)];
+        return [.. observations.Select(o => o.Period == period && !ComparableAcrossBreak.Contains(o.IndicatorId) ? o with { Flag = seriesBreak.Code } : o)];
     }
 
     /// <summary>The data.gov.ro page of the package, and its API record.</summary>

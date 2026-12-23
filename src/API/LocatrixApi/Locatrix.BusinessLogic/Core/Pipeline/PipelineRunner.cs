@@ -178,10 +178,10 @@ public sealed class PipelineRunner(
         var catalogIssues = new IssueLog();
         publisher.PublishCatalog(context.Catalog!, retired, catalogIssues);
         AddCatalogIssues(context.Steps, catalogIssues);
-        // A renamed entry's files under its former id go once the catalog no longer names them (ADR-0063).
-        if (publisher.DeleteFormerFolders(context.Catalog!) is { Count: > 0 } deleted)
+        // A renamed entry's files under its former id, and a withdrawn entry's, go once the catalog no longer names them (ADR-0063, ADR-0102).
+        if (publisher.DeleteFormerFolders(context.Catalog!, CountryPacks.WithdrawnIdsOf(packs)) is { Count: > 0 } deleted)
         {
-            logger.LogInformation("Deleted {Count} files under former ids: {Files}", deleted.Count, string.Join(", ", deleted));
+            logger.LogInformation("Deleted {Count} files under former or withdrawn ids: {Files}", deleted.Count, string.Join(", ", deleted));
         }
         publisher.PublishReport(new BuildReport(ContractVersion.Current, buildTime, context.Steps) { Run = run });
 

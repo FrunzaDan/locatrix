@@ -77,6 +77,7 @@ public sealed record DatasetBuildOutput(DatasetDraft Dataset, IReadOnlyList<Obse
 /// <param name="CoverageGapFlags">
 /// The flag codes that mark "none recorded where the source's coverage is incomplete" rather than a measured value (ADR-0027).
 /// </param>
+/// <param name="SmallGroupFlags">The flag codes that mark a value of too few people or firms to be ranked (ADR-0103).</param>
 public sealed record DatasetDraft(
     string Id,
     string Title,
@@ -94,7 +95,8 @@ public sealed record DatasetDraft(
     IReadOnlyDictionary<string, string>? FlagLabels = null,
     Licence? Licence = null,
     IReadOnlyCollection<string>? SeriesBreakFlags = null,
-    IReadOnlyCollection<string>? CoverageGapFlags = null);
+    IReadOnlyCollection<string>? CoverageGapFlags = null,
+    IReadOnlyCollection<string>? SmallGroupFlags = null);
 
 /// <summary>
 /// Builds one dataset: discover → fetch → parse → normalize → match → validate (see architecture.md §4).

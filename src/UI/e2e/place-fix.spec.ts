@@ -2,11 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { audit } from './axe';
-import { expect, mapReady, published, test } from './fixtures';
+import { expect, mapReady, openPlaceTab, published, test } from './fixtures';
 
-// Wave 18, agent C: the place-page fixes. "Show departures" says what it loads; the printed place page includes "Two
-// sources" without opening its tab ("Data and sources", 2026-12-09). Since finishing wave 1 (2026-12-14) a place without a
-// station is not offered the button at all (the stop index `timetable-stops/<CC>.json` says which places have one).
+// Wave 18, agent C: the place-page fixes. "Show departures" says what it loads; "Two sources" prints with its tab ("Data
+// and sources"), the only one that asks for it (2026-12-22: a print holds the open tab). Since finishing wave 1
+// (2026-12-14) a place without a station is not offered the button at all (the stop index `timetable-stops/<CC>.json`
+// says which places have one).
 
 const DATA = join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
@@ -48,7 +49,9 @@ test('"Show departures" says what it loads, and is not offered for a place witho
   await audit(page);
 });
 
-test('a place page printed before opening the tab of "Two sources" prints it', async ({ page }) => {
+test('"Two sources" prints with its tab, and another tab printed does not ask for it', async ({
+  page,
+}) => {
   test.skip(!existsSync(join(DATA, 'checks.json')), 'No checks.json is published.');
   const findings = (
     JSON.parse(readFileSync(join(DATA, 'checks.json'), 'utf8')) as {
@@ -68,10 +71,15 @@ test('a place page printed before opening the tab of "Two sources" prints it', a
   await expect(page.getByTestId('place-overview')).toBeVisible();
   await expect(page.locator('div.tab-panel[data-tab-panel="data"]')).toBeHidden();
   await expect(page.locator('lx-place-nearby')).toBeAttached();
-  expect(asked, 'not loaded before printing').toEqual([]);
-
-  await page.emulateMedia({ media: 'print' });
   const section = page.locator('section[aria-labelledby="place-two-sources"]');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.print-colophon')).toBeVisible();
+  await expect(section).toHaveCount(0);
+  expect(asked, 'not loaded to print the Overview').toEqual([]);
+
+  await page.emulateMedia({ media: 'screen' });
+  await openPlaceTab(page, 'data');
+  await page.emulateMedia({ media: 'print' });
   await expect(section.getByRole('heading', { level: 2, name: 'Two sources' })).toBeVisible();
   expect(asked.length).toBe(1);
 });

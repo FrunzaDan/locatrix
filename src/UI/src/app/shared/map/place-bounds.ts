@@ -1,8 +1,8 @@
 import { map, Observable, of, take } from 'rxjs';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { GeoLevel } from '../../interfaces/geography';
-import { isTiled, MapBoundaries, MapBounds } from './choropleth-map/map-types';
-import { featureBounds } from './geometry';
+import { MapBoundaries, MapBounds } from './choropleth-map/map-types';
+import { featureBounds, isTiled } from './geometry';
 
 /**
  * The box around one place of the level drawn, once: from its GeoJSON, or from the extents a tiled level publishes (its

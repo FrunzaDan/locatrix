@@ -55,6 +55,11 @@
                     />
                   }
                 </div>
+                @if (m.counts; as counts) {
+                  <span class="counts lx-muted"
+                    >{{ counts }}{{ m.pooled ? ' · ' + m.pooled : '' }}</span
+                  >
+                }
                 @if (m.meter !== null) {
                   <div class="meter" aria-hidden="true">
                     <span

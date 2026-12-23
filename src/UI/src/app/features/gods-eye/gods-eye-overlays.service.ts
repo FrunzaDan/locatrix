@@ -13,6 +13,8 @@ import { take } from 'rxjs';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { OverlayCollection, OverlayInfo } from '../../interfaces/catalog';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { ContentStore } from '../../core/stores/content-store.service';
+import { featureNamer, MAP_GAPS_VIEW } from '../../core/stores/country-content';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { credits, downloadCredits, overlayCredit } from '../../core/data/download-credits';
 import { downloadText } from '../../shared/export/export';
@@ -48,6 +50,7 @@ import {
 @Injectable()
 export class GodsEyeOverlays {
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly destroyRef = inject(DestroyRef);
   private readonly appName = inject(APP_CONFIG).appName;
@@ -70,7 +73,18 @@ export class GodsEyeOverlays {
     ),
   });
   /** Overlay files by id, fetched the first time an overlay is drawn from its file, and kept. */
-  private readonly overlayFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
+  private readonly publishedFiles = signal<ReadonlyMap<string, OverlayState>>(new Map());
+  /** A file with the country's words for features without a name of their own. */
+  readonly named = computed(() => featureNamer(this.content.view(MAP_GAPS_VIEW)));
+  private readonly overlayFiles = computed<ReadonlyMap<string, OverlayState>>(() => {
+    const named = this.named();
+    return new Map(
+      [...this.publishedFiles()].map(([id, state]) => [
+        id,
+        typeof state === 'object' ? named(state) : state,
+      ]),
+    );
+  });
   /** Overlays whose tiles could not be read. */
   private readonly failedTiles = signal<ReadonlySet<string>>(new Set());
   /** Overlay id → numeric property it is coloured by (only declared measures). */
@@ -283,7 +297,7 @@ export class GodsEyeOverlays {
         .map((o) => o.id),
     );
     const ids = this.activeOverlayIds().filter((id) => drawn.has(id));
-    const files = untracked(this.overlayFiles);
+    const files = untracked(this.publishedFiles);
     for (const id of ids.filter((i) => !files.has(i))) {
       this.setOverlayFile(id, 'loading');
       this.dataSource
@@ -333,6 +347,6 @@ export class GodsEyeOverlays {
   }
 
   private setOverlayFile(id: string, state: OverlayState): void {
-    this.overlayFiles.update((files) => new Map(files).set(id, state));
+    this.publishedFiles.update((files) => new Map(files).set(id, state));
   }
 }

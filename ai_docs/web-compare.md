@@ -8,7 +8,7 @@ read from the place files ([place-files](place-files.md)). Not Analytics → Com
 ## Key files / paths
 
 - `src/UI/src/app/features/compare/` (README there): `compare-places.ts` (address), `compare-rows.ts` (tables),
-  `compare-picker/`, the page. Messages: `src/locale/comparePage.ro.xlf`.
+  `lx-place-picker` (`shared/geography/place-picker/`), the page. Messages: `src/locale/comparePage.ro.xlf`.
 - Nav item `/compare` (`core/config/nav-items.constants.ts`, shortcut `g c`); link helper `comparePlacesLink()`
   (`shared/url/app-links.ts`); the place page's side-by-side tab links in with both places.
 

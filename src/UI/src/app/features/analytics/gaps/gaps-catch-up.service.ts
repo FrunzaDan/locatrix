@@ -48,11 +48,18 @@ export class GapsCatchUp {
     }
     return options[0] === 'diff' ? PCT_MODELLED : PCT_SUMS;
   });
+  /** Why no change is given: the method changed between the start and the latest period (ADR-0106). */
+  readonly broken = computed(() => {
+    const why = this.selection.changeBroken();
+    return this.selection.catchActive() && why
+      ? { ...why, label: why.start === null ? null : formatPeriod(why.start) }
+      : null;
+  });
   readonly result = computed(() => {
     const from = this.selection.from();
     const end = this.selection.end();
     const change = this.selection.change();
-    if (!this.selection.catchActive() || !from || !end || !change) {
+    if (!this.selection.catchActive() || !from || !end || !change || this.broken()) {
       return null;
     }
     const values = this.selection.valuesAt();

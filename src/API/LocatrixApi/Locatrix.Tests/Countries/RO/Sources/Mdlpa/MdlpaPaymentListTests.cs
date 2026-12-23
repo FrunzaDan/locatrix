@@ -57,6 +57,13 @@ public class MdlpaPaymentListTests
         |||||||||||||14728175.85
         """;
 
+    // Real rows of "Plati Anghel Saligny 6 noiembrie 2026" (6-noiembrie-2026.xlsx), without the columns between the request
+    // and the sums: "Plăți parțiale" is what was paid of the sum requested.
+    private const string Saligny2026Partial = """
+        Nr. Crt.|Județ|UAT|Număr Anexa 4 Beneficiar|Nr. Anexa 4 MDLPA|Valoarea solicitată ptr decontare|Plăți parțiale
+        16|ALBA|AIUD|29429|ASA4-30313 / 05.08.2026 ora 07:55|650831.41|257073.37
+        """;
+
     private static readonly MdlpaPndlPaymentsBuilder Pndl = new();
 
     private static MdlpaPaymentFile File(int year, int month) => new(
@@ -88,6 +95,40 @@ public class MdlpaPaymentListTests
         Assert.Equal(824710.4, CountyFixtures.Value(observations, "pndl_paid", "RO_179132", "2019"));
         Assert.Equal(2260684.26, CountyFixtures.Value(observations, "pndl_paid_county_council", "RO422", "2019"));
         Assert.Equal(1092579.45, CountyFixtures.Value(observations, "pndl_paid", "RO", "2019"));
+    }
+
+    [Fact]
+    public void Counts_only_the_part_paid_of_a_request_and_reports_the_rest()
+    {
+        var context = CountyFixtures.Context();
+        var ledger = new MdlpaLedger(context);
+        var keys = MdlpaSources.CountyKeys(context.Geography);
+        var saligny = new MdlpaSalignyPaymentsBuilder();
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        var sheet = MdlpaFiles.ReadPaymentSheet("1", CountyFixtures.Rows(Saligny2026Partial), [.. keys.Keys])!;
+
+        saligny.Place(context, ledger, keys, sheet, File(2026, 11), "6-noiembrie-2026.xlsx", new MdlpaTally(), seen, []);
+
+        var row = Assert.Single(sheet.Rows);
+        Assert.Equal(257073.37, row.Lei);
+        Assert.Equal(650831.41, row.Requested);
+        Assert.Equal(257073.37, CountyFixtures.Value([.. ledger.Observations("saligny_paid", "saligny_paid_county_council")], "saligny_paid", "RO_1213", "2026"));
+        Assert.Contains(context.Issues.Issues, i => i.Code == "source.part_paid" && i.Message.Contains("393,758.04 lei are not counted", StringComparison.Ordinal));
+
+        // The same request in a later list: warned about, whatever its sum.
+        Assert.DoesNotContain(context.Issues.Issues, i => i.Code == "source.part_paid_again");
+        saligny.Place(context, ledger, keys, sheet, File(2026, 12), "later.xlsx", new MdlpaTally(), seen, []);
+        Assert.Contains(context.Issues.Issues, i => i.Code == "source.part_paid_again" && i.Message.Contains("ASA4-30313", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_request_without_a_readable_part_paid_is_not_a_payment()
+    {
+        var sheet = MdlpaFiles.ReadPaymentSheet("1", CountyFixtures.Rows(Saligny2026Partial.Replace("|257073.37", "|", StringComparison.Ordinal)), ["ALBA"])!;
+
+        Assert.Empty(sheet.Rows);
+        Assert.Equal(1, sheet.NoPartialSum);
+        Assert.Equal(650831.41, sheet.NoPartialSumLei);
     }
 
     [Fact]

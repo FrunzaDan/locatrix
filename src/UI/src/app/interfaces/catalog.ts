@@ -11,6 +11,7 @@ import type {
   CommercialUse,
   DatasetStatus,
   IndicatorConcept,
+  IndicatorCounts,
   IndicatorDirection,
   IndicatorKind,
   IndicatorMoneyBasis,
@@ -22,7 +23,7 @@ import type {
   RankingMode,
   TemporalResolution,
 } from './generated/artifacts';
-import { GeoLevel } from './geography';
+import { GeoLevel, PlaceCentresFile } from './geography';
 import type { OverlayTiles, OverlayTime } from './overlay-parts';
 import type { PlaceFiles } from './place';
 import type { UnitForms } from './catalog-texts';
@@ -172,8 +173,8 @@ export interface CountryInfo {
   readonly boundaries: Readonly<Partial<Record<GeoLevel, string>>>;
   /** Level id → id of the source the boundaries come from (absent in catalogs built before it existed). */
   readonly boundarySources?: Readonly<Partial<Record<GeoLevel, string>>>;
-  /** [minLon, minLat, maxLon, maxLat] */
-  readonly bbox: readonly [number, number, number, number] | null;
+  readonly bbox: readonly [number, number, number, number] | null; // [minLon, minLat, maxLon, maxLat]
+  readonly centres?: PlaceCentresFile; // Where people live in each lowest-level place (ADR-0105), if published.
   /** Level id → vector tiles of its boundaries (ADR-0016); a level without one is drawn from `boundaries`' GeoJSON. */
   readonly boundaryTiles?: Readonly<Partial<Record<GeoLevel, BoundaryTiles>>>;
   /** Headline indicators (ADR-0029) of a contract 3 catalog only (ADR-0065); read `CatalogStore.featured()`. */
@@ -350,6 +351,8 @@ export interface IndicatorDefinition {
   readonly table?: SourceTable;
   /** A count whose source gives only totals; `related` names another source's list of the same things (ADR-0084). */
   readonly listing?: IndicatorListing;
+  /** The published counts a share is made of (ADR-0103): "3 of 11 candidates". */
+  readonly counts?: IndicatorCounts;
 }
 
 /** A cited target or limit (ADR-0057), in the indicator's unit. Before `inForceFrom` the worse side is never red. */
@@ -460,11 +463,10 @@ export interface ObservationFlag {
    * draw the break (ADR-0009, 2026-12-03 amendment). Absent otherwise.
    */
   readonly seriesBreak?: boolean;
-  /**
-   * True when the code marks "none recorded where the source's coverage is incomplete" (no pharmacy mapped in
-   * OpenStreetMap): the value is kept, but left out of colour classes and ranks and drawn hatched (ADR-0027).
-   */
+  /** True for "none recorded" where coverage is incomplete: kept, but no colour class or rank, hatched (ADR-0027). */
   readonly coverageGap?: boolean;
+  /** True when the code marks a share of too few people or firms to rank or judge (ADR-0103); shown and coloured. */
+  readonly smallGroup?: boolean;
 }
 
 /** A map layer of points, lines or polygons that are not values of a place (stations, rivers, protected areas). */

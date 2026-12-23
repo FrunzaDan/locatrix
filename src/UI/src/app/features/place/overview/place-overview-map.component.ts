@@ -41,7 +41,7 @@ import {
 } from '../../../shared/ui/period-player/period-play';
 import { PeriodPlayerComponent } from '../../../shared/ui/period-player/period-player.component';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
-import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
+import { indicatorScale, quantileScale, unrankedIds } from '../../../shared/colour/color-scale';
 import { traitFormat, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { mapAttribution } from '../../../shared/map/attribution';
 import { BasemapService } from '../../../shared/map/basemap.service';
@@ -115,6 +115,8 @@ export class PlaceOverviewMapComponent {
     readonly period: string | null;
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor: (value: number) => string;
+    /** The places that get no position in words (coverage gaps, small groups). */
+    readonly unranked?: ReadonlySet<string>;
   }>();
 
   private readonly catalog = inject(CatalogStore);
@@ -147,8 +149,9 @@ export class PlaceOverviewMapComponent {
     effect(() => {
       const values = this.values();
       const period = this.coloured() ? (this.shownPeriod() ?? null) : null;
-      const colorFor = this.scale().colorFor;
-      untracked(() => this.valuesShown.emit({ period, values, colorFor }));
+      const { colorFor } = this.scale();
+      const unranked = unrankedIds(this.scale());
+      untracked(() => this.valuesShown.emit({ period, values, colorFor, unranked }));
     });
     // Fetch the period after the one shown while the reader looks (the next step is then at once); one at a time.
     effect(() => {

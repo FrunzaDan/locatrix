@@ -24,14 +24,21 @@ import { AppLink, placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { mapValues, MATCH_COLOR, matchScale, OTHER_COLOR } from './find-map';
+import {
+  featuresNear,
+  FindCircle,
+  mapValues,
+  MATCH_COLOR,
+  matchScale,
+  OTHER_COLOR,
+} from './find-map';
 
 /**
  * The map of a search's results (UX wave 7, ADR-0080): the level's boundaries drawn by `lx-small-map` (SVG, no second
  * MapLibre map), the places meeting every condition filled, the others light, those that cannot be told grey. A level
  * whose boundaries the catalog publishes as one light GeoJSON loads at once; a level it also tiles (a heavy file) only
  * after "Show map", with the file's size when the server says it (as the place page's inside maps). A place opens its
- * page. The boundaries' source is credited under the map.
+ * page. A search around a place shows only the area its circle reaches. The boundaries' source is credited under the map.
  */
 @Component({
   selector: 'lx-find-map',
@@ -51,6 +58,8 @@ export class FindMapComponent {
   readonly outcomes = input.required<ReadonlyMap<string, boolean | null>>();
   /** The accessible name of the map's list of places. */
   readonly label = input.required<string>();
+  /** The circle of a search around a place: drawn, and only the places it reaches; null: the whole country. */
+  readonly circle = input<FindCircle | null>(null);
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
@@ -67,7 +76,11 @@ export class FindMapComponent {
     params: () => (this.wanted() ? this.level() : undefined),
     stream: ({ params }) => this.geography.boundaries(params),
   });
-  protected readonly features = computed(() => valueOf(this.boundaries)?.features ?? []);
+  protected readonly features = computed(() => {
+    const all = valueOf(this.boundaries)?.features ?? [];
+    const circle = this.circle();
+    return circle ? featuresNear(all, circle) : all;
+  });
   protected readonly loading = computed(() => this.boundaries.isLoading());
   protected readonly failed = computed(() => !!this.boundaries.error());
 
@@ -82,7 +95,7 @@ export class FindMapComponent {
       : $localize`:Button that loads the map of a search's results on a level with a heavy boundary file of unknown size@@placeFinder.map.show:Show map`;
   });
 
-  protected readonly values = computed(() => mapValues(this.outcomes()));
+  protected readonly values = computed(() => mapValues(this.outcomes(), this.circle()?.placeId));
   protected readonly scale = matchScale(NO_DATA);
   private readonly theme = inject(COLOR_THEME);
   /** The key's swatches in the current theme. */
@@ -94,7 +107,9 @@ export class FindMapComponent {
   protected readonly format = (value: number): string =>
     value > 0
       ? $localize`:Tooltip of a place on the results map that meets every condition@@placeFinder.map.meets:Meets every condition`
-      : $localize`:Tooltip of a place on the results map that fails a condition@@placeFinder.map.fails:Does not meet every condition`;
+      : value < 0
+        ? $localize`:Tooltip of the place a search is made around, on the results map@@findNear.map.centre:The search is made around it`
+        : $localize`:Tooltip of a place on the results map that fails a condition@@placeFinder.map.fails:Does not meet every condition`;
   protected readonly linkOf = (id: string): AppLink => placeLink(id);
   protected readonly sources = computed(() => {
     const source = this.catalog.boundarySource(this.level());

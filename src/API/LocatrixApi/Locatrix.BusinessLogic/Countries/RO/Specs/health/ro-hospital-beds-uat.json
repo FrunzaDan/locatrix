@@ -172,7 +172,17 @@
         "ro": "paturi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2007,
+          "code": "neurosis_sanatoriums_added",
+          "label": {
+            "en": "break in series: from 2007 INS also counts sanatoriums for neurosis and neuropsychiatry as spa sanatoriums",
+            "ro": "metoda s-a schimbat: din 2007 INS numără la sanatoriile balneare și sanatoriile de nevroze și de neuropsihiatrie"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN102C",
@@ -229,7 +239,17 @@
         "ro": "paturi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2022,
+          "code": "outpatient_beds_apart",
+          "label": {
+            "en": "break in series: from 2022 INS counts dialysis beds for outpatient services apart (in 2018–2021 they are in this figure)",
+            "ro": "metoda s-a schimbat: din 2022 INS numără separat paturile de dializă pentru servicii ambulatorii (în 2018–2021 sunt incluse în această cifră)"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN102C",
@@ -248,7 +268,17 @@
         "ro": "paturi"
       },
       "aggregation": "sum",
-      "decimals": 0
+      "decimals": 0,
+      "seriesBreaks": [
+        {
+          "year": 2022,
+          "code": "outpatient_beds_apart",
+          "label": {
+            "en": "break in series: from 2022 INS counts dialysis beds for outpatient services apart (in 2018–2021 they are in this figure)",
+            "ro": "metoda s-a schimbat: din 2022 INS numără separat paturile de dializă pentru servicii ambulatorii (în 2018–2021 sunt incluse în această cifră)"
+          }
+        }
+      ]
     },
     {
       "matrix": "SAN102C",

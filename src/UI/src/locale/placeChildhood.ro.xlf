@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "placeChildhood" area (ADR-0026, ai_docs/i18n.md): ids start with "placeChildhood.". -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="placeChildhood.answer.missing">
+      <notes>
+        <note category="description">In place of an average when some years have no value; years are listed</note>
+      </notes>
+      <segment>
+        <source>Not every year has a value (missing: <ph id="0" equiv="years"/>), so no average is shown.</source>
+        <target>Nu toți anii au o valoare (lipsesc: <ph id="0" equiv="years"/>), de aceea nu arătăm media.</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.answer.recent">
+      <notes>
+        <note category="description">Before an average, the recent years; LAST e.g. 11 years</note>
+      </notes>
+      <segment>
+        <source>In the last <ph id="0" equiv="last"/> (<ph id="1" equiv="years"/>)</source>
+        <target>În ultimii <ph id="0" equiv="last"/> (<ph id="1" equiv="years"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.answer.recentBefore">
+      <notes>
+        <note category="description">Before an average, the recent years before the method changed; LAST e.g. 11 years, BEFORE e.g. 2023</note>
+      </notes>
+      <segment>
+        <source>In the <ph id="0" equiv="last"/> before <ph id="1" equiv="before"/> (<ph id="2" equiv="years"/>)</source>
+        <target>În cei <ph id="0" equiv="last"/> dinainte de <ph id="1" equiv="before"/> (<ph id="2" equiv="years"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.answer.then">
+      <notes>
+        <note category="description">Before an average, the years when the reader was a child</note>
+      </notes>
+      <segment>
+        <source>When you were <ph id="0" equiv="from"/> to <ph id="1" equiv="to"/> (<ph id="2" equiv="years"/>)</source>
+        <target>Când aveați între <ph id="0" equiv="from"/> și <ph id="1" equiv="to"/> ani (<ph id="2" equiv="years"/>)</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.chart.break">
+      <notes>
+        <note category="description">Under the chart of yearly values: the dashed line where the source&apos;s method changed</note>
+      </notes>
+      <segment>
+        <source> The dashed line shows where the method changed, in <ph id="0" equiv="YEAR"/>. </source>
+        <target> Linia întreruptă arată unde s-a schimbat metoda, în <ph id="0" equiv="YEAR"/>. </target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.chart.legend">
+      <notes>
+        <note category="description">Under the chart of yearly values: what the bars and the lines are</note>
+      </notes>
+      <segment>
+        <source> Each bar is a year, from <ph id="0" equiv="FROM"/> to <ph id="1" equiv="TO"/>. In colour: the two periods compared. The lines across them are their averages. </source>
+        <target> Fiecare bară este un an, din <ph id="0" equiv="FROM"/> până în <ph id="1" equiv="TO"/>. Colorate: cele două perioade comparate. Liniile de peste ele sunt mediile lor. </target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.intro">
+      <notes>
+        <note category="description">Under the heading of the climate of the reader&apos;s childhood: what the view answers</note>
+      </notes>
+      <segment>
+        <source> The weather here when you were a child, beside the most recent years. </source>
+        <target> Vremea de aici din anii copilăriei, alături de cea din anii cei mai recenți. </target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.other.compared">
+      <notes>
+        <note category="description">After the name of the second figure and a colon: its average in the childhood years and in the recent ones, e.g. 134.0 a year in 1990–2000, 115.8 a year in 2012–2022</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="THEN"/> a year in <ph id="1" equiv="THENYEARS"/>, <ph id="2" equiv="NOW"/> a year in <ph id="3" equiv="NOWYEARS"/>.</source>
+        <target><ph id="0" equiv="THEN"/> pe an în <ph id="1" equiv="THENYEARS"/>, <ph id="2" equiv="NOW"/> pe an în <ph id="3" equiv="NOWYEARS"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.other.overlap">
+      <notes>
+        <note category="description">After the name of the second figure and a colon, when the reader&apos;s childhood years run into its recent years</note>
+      </notes>
+      <segment>
+        <source>no comparison for this year of birth, because the two periods would overlap.</source>
+        <target>fără comparație pentru acest an al nașterii, pentru că cele două perioade s-ar suprapune.</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.pick.label">
+      <notes>
+        <note category="description">Label of the list of birth years</note>
+      </notes>
+      <segment>
+        <source>Year of birth</source>
+        <target>Anul nașterii</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.pick.range">
+      <notes>
+        <note category="description">Under the list of birth years, why it starts and ends where it does</note>
+      </notes>
+      <segment>
+        <source>Years of birth from <ph id="0" equiv="from"/> to <ph id="1" equiv="to"/>. The data starts in <ph id="2" equiv="first"/>, and for anyone born later the two periods would overlap.</source>
+        <target>Ani ai nașterii: de la <ph id="0" equiv="from"/> la <ph id="1" equiv="to"/>. Datele încep din <ph id="2" equiv="first"/>, iar pentru cei născuți mai târziu cele două perioade s-ar suprapune.</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.table.open">
+      <notes>
+        <note category="description">Opens the table of every year&apos;s values</note>
+      </notes>
+      <segment>
+        <source> All the years in a table </source>
+        <target> Toți anii, într-un tabel </target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.table.year">
+      <notes>
+        <note category="description">Head of a column of years</note>
+      </notes>
+      <segment>
+        <source>Year</source>
+        <target>An</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.what">
+      <notes>
+        <note category="description">Under the climate of the reader&apos;s childhood: how the averages are made and what they do not say</note>
+      </notes>
+      <segment>
+        <source> Each average is made of the values of all the years in its period; both periods are equally long. The figures do not say why the weather differs or what it will be like. </source>
+        <target> Fiecare medie este făcută din valorile tuturor anilor din perioada ei; cele două perioade au aceeași lungime. Cifrele nu spun de ce diferă vremea și nici cum va fi. </target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.years.few">
+      <notes>
+        <note category="description">A length of time, plural form &quot;few&quot; (Romanian 2–19; unused in English); goes into &apos;In the last 11 years&apos;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count"/> years</source>
+        <target><ph id="0" equiv="count"/> ani</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.years.one">
+      <notes>
+        <note category="description">A length of time, one year; goes into &apos;In the last 1 year&apos;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count"/> year</source>
+        <target><ph id="0" equiv="count"/> an</target>
+      </segment>
+    </unit>
+    <unit id="placeChildhood.years.other">
+      <notes>
+        <note category="description">A length of time, plural form &quot;other&quot; (English 2+; Romanian 20+, which takes &quot;de&quot;); goes into &apos;In the last 11 years&apos;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count"/> years</source>
+        <target><ph id="0" equiv="count"/> de ani</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

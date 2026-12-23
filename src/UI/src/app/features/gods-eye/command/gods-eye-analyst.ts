@@ -1,18 +1,31 @@
 import { DestroyRef, inject, signal } from '@angular/core';
-import { forkJoin, map, Observable, of, Subscription, switchMap, take } from 'rxjs';
-import { formatValue } from '../../../core/i18n/format';
+import {
+  catchError,
+  defaultIfEmpty,
+  forkJoin,
+  map,
+  Observable,
+  of,
+  Subscription,
+  switchMap,
+  take,
+} from 'rxjs';
+import { formatPeriod, formatValue } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { CatalogStore, IndicatorOption } from '../../../core/stores/catalog-store.service';
+import { ContentStore } from '../../../core/stores/content-store.service';
+import { MAP_GAPS_VIEW } from '../../../core/stores/country-content';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import {
   OverlayCollection,
   OverlayInfo,
+  indicatorKey,
   parseIndicatorKey,
   SourceInfo,
 } from '../../../interfaces/catalog';
 import { GeoLevel } from '../../../interfaces/geography';
-import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
+import { rankedValues, splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { valueFlag } from '../../../shared/analytics/flags';
 import { ObservationIndex } from '../../../shared/analytics/observation-index';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
@@ -23,6 +36,8 @@ import {
   traitFormat,
   rankDirection,
 } from '../../../shared/indicators/indicator-traits';
+import { boxCentre } from '../../../shared/map/geometry';
+import { centreRule, centreSources, levelCentres } from '../../../shared/map/place-centres';
 import { drawsFile, overlayYears, YearFilter, yearFilter } from '../../../shared/map/overlay-time';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
@@ -35,11 +50,13 @@ import { GodsEyeValues } from '../gods-eye-values.service';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
 import {
   AnalystAnswer,
+  AnswerRow,
   compareAnswer,
   countAnswer,
   layerNotCounted,
   loadFailed,
   nearestAnswer,
+  nearestUnknown,
   noPeriod,
   notAtLevel,
   notRanked,
@@ -49,27 +66,16 @@ import {
   unanswered,
   valueAnswer,
 } from './analyst-answer';
-import {
-  boxCentre,
-  CountRegion,
-  countPoints,
-  nearestPoints,
-  pickPeriod,
-  polygonCentroid,
-} from './analyst-geometry';
+import { countPoints, nearestPoints, pickPeriod } from './analyst-geometry';
 import { AnalystQuestion, AnalystWhere } from './analyst-parser';
+import { LayerGaps, layerGaps, noneAt } from './map-gaps';
+import { placeRegion, withBoundarySource } from './place-region';
 import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** The question asked and its answer: null while the data loads. */
 export interface AnalystState {
   readonly question: AnalystQuestion;
   readonly answer: AnalystAnswer | null;
-}
-
-/** A place's region: its polygon (a level from GeoJSON) or its bounding box (a level read from tiles). */
-interface PlaceRegion {
-  readonly region: CountRegion | null;
-  readonly level: GeoLevel;
 }
 
 /**
@@ -80,6 +86,7 @@ interface PlaceRegion {
  */
 export class GodsEyeAnalyst {
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly geography = inject(GeographyStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly observations = inject(ObservationStore);
@@ -212,31 +219,48 @@ export class GodsEyeAnalyst {
     const loaded = this.overlays.loadedFile(id);
     return {
       info,
-      file: loaded ? of(loaded) : this.dataSource.overlay(id),
+      file: loaded
+        ? of(loaded)
+        : this.dataSource.overlay(id).pipe(map((file) => this.overlays.named()(file))),
       filter: yearFilter(info, shownYear),
       switchedOn,
     };
   }
 
-  /** A place's polygon, or its box at a level read from tiles; null when the boundaries do not hold it. */
-  private placeRegion(placeId: string): Observable<PlaceRegion | null> {
-    const level = this.geography.entity(placeId)?.level;
-    if (!level) {
-      return of(null);
-    }
-    return this.catalog.boundaryTiles(level)
-      ? this.geography.bounds(level).pipe(
-          map((file) => {
-            const box = file.bounds[placeId];
-            return { level, region: box ? { kind: 'box' as const, box } : null };
+  /** What a layer is known to lack, for a question about its points (ADR-0102). */
+  private gapsOf(info: OverlayInfo): LayerGaps | null {
+    return layerGaps(this.content.view(MAP_GAPS_VIEW), info.id);
+  }
+
+  /** What another source counts, over 0, where the layer shows nothing; none also when its figures cannot be read. */
+  private countedAt(
+    gaps: LayerGaps,
+    level: GeoLevel,
+    placeId: string,
+  ): Observable<readonly { readonly row: AnswerRow; readonly sources: readonly SourceInfo[] }[]> {
+    const counts = gaps.counts.flatMap((ref) => this.option(indicatorKey(ref)) ?? []);
+    return forkJoin(
+      counts.map((option) =>
+        this.periodValues(option, level, new Set([placeId]), null).pipe(
+          map((loaded) => {
+            if ('answered' in loaded) {
+              return [];
+            }
+            const value = loaded.index.value(option.indicator.id, placeId, loaded.period);
+            const row = {
+              label: option.indicator.name,
+              value: this.format(option)(value ?? 0),
+              detail: formatPeriod(loaded.period),
+            };
+            return value ? [{ row, sources: this.catalog.sources(option.dataset.sourceIds) }] : [];
           }),
-        )
-      : this.geography.boundaries(level).pipe(
-          map((file) => {
-            const feature = file.features.find((f) => f.id === placeId);
-            return { level, region: feature ? { kind: 'polygon' as const, feature } : null };
-          }),
-        );
+          catchError(() => of([])),
+        ),
+      ),
+    ).pipe(
+      map((rows) => rows.flat()),
+      defaultIfEmpty([]),
+    );
   }
 
   private count(q: Extract<AnalystQuestion, { kind: 'count' }>): Observable<AnalystAnswer> {
@@ -247,6 +271,7 @@ export class GodsEyeAnalyst {
     const { info, filter, switchedOn } = data;
     const layerSources = this.catalog.sources(info.sourceIds);
     const year = filter?.prefix ?? null;
+    const gaps = this.gapsOf(info)?.why;
     if (q.where.kind === 'view') {
       const box = this.viewport.box();
       if (!box) {
@@ -261,17 +286,18 @@ export class GodsEyeAnalyst {
             year,
             sources: layerSources,
             switchedOn,
+            gaps,
           }),
         ),
       );
     }
     const place = q.where.place;
-    return forkJoin([data.file, this.placeRegion(place.id)]).pipe(
+    return forkJoin([data.file, placeRegion(this.geography, this.catalog, place.id)]).pipe(
       map(([file, placed]) => {
         if (!placed?.region) {
           return this.noBoundary(place.label);
         }
-        const sources = this.withBoundarySource(layerSources, placed.level);
+        const sources = withBoundarySource(this.catalog, layerSources, placed.level);
         return countAnswer({
           layer: info,
           ...countPoints(file, placed.region, filter),
@@ -284,6 +310,7 @@ export class GodsEyeAnalyst {
           year,
           sources,
           switchedOn,
+          gaps,
         });
       }),
     );
@@ -297,6 +324,7 @@ export class GodsEyeAnalyst {
     const { info, filter, switchedOn } = data;
     const layerSources = this.catalog.sources(info.sourceIds);
     const year = filter?.prefix ?? null;
+    const gaps = this.gapsOf(info);
     const from: AnalystWhere = q.from;
     if (from.kind === 'view') {
       const box = this.viewport.box();
@@ -312,34 +340,51 @@ export class GodsEyeAnalyst {
             year,
             sources: layerSources,
             switchedOn,
+            gaps: gaps?.why,
           }),
         ),
       );
     }
     const place = from.place;
-    return forkJoin([data.file, this.placeRegion(place.id)]).pipe(
-      map(([file, placed]) => {
-        const region = placed?.region;
-        const centre = !region
-          ? null
-          : region.kind === 'box'
-            ? boxCentre(region.box)
-            : polygonCentroid(region.feature);
-        if (!placed || !region || !centre) {
-          return this.noBoundary(place.label);
+    const level = this.geography.entity(place.id)?.level;
+    if (!level) {
+      return of(this.noBoundary(place.label));
+    }
+    return forkJoin([data.file, levelCentres(this.geography, this.catalog, level)]).pipe(
+      switchMap(([file, centres]) => {
+        const centre = centres.get(place.id);
+        if (!centre) {
+          return of(this.noBoundary(place.label));
         }
-        return nearestAnswer({
+        const answer = nearestAnswer({
           layer: info,
-          from: {
-            kind: 'place',
-            name: place.label,
-            how: region.kind === 'box' ? 'box' : 'centroid',
-          },
+          from: { kind: 'place', name: place.label, how: centreRule(this.catalog, level) },
           ...nearestPoints(file, centre, filter),
           year,
-          sources: this.withBoundarySource(layerSources, placed.level),
+          sources: [...new Set([...layerSources, ...centreSources(this.catalog, level)])],
           switchedOn,
+          gaps: gaps?.why,
         });
+        const levelOf = (id: string) => this.geography.entity(id)?.level;
+        if (!gaps?.missing || !noneAt(file, { id: place.id, level }, levelOf)) {
+          return of(answer);
+        }
+        // Known to be missing in this very place: a distance to the next one on the map would mislead.
+        return this.countedAt(gaps, level, place.id).pipe(
+          map((counts) =>
+            counts.length > 0
+              ? nearestUnknown({
+                  layer: info,
+                  place: place.label,
+                  missing: gaps.missing,
+                  gaps: gaps.why,
+                  counts: counts.map((c) => c.row),
+                  sources: [...new Set([...counts.flatMap((c) => c.sources), ...layerSources])],
+                  switchedOn,
+                })
+              : answer,
+          ),
+        );
       }),
     );
   }
@@ -348,14 +393,6 @@ export class GodsEyeAnalyst {
     return unanswered(
       $localize`:Answer of the command box when a place has no outline to count or measure in; place is its name@@analyst.answer.noBoundary:${name}:place: has no outline on this map to count or measure in.`,
     );
-  }
-
-  /** The layer's sources and the boundaries' (the polygon or box counted in). */
-  private withBoundarySource(sources: readonly SourceInfo[], level: GeoLevel): SourceInfo[] {
-    const boundary = this.catalog.boundarySource(level);
-    return boundary && !sources.some((s) => s.id === boundary.id)
-      ? [...sources, boundary]
-      : [...sources];
   }
 
   // ── Indicators ──
@@ -446,7 +483,8 @@ export class GodsEyeAnalyst {
           direction: rankDirection(indicator),
           place: lowerFirst(this.catalog.levelName(level)),
           places: lowerFirst(this.catalog.levelPlural(level)),
-          values: split.measured,
+          values: rankedValues(split),
+          small: split.small?.size ?? 0,
           gaps: split.gaps.size,
           gapLabels: split.labels,
           name: (id) => this.placeNames.name(id),

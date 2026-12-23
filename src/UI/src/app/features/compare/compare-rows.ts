@@ -38,7 +38,7 @@ export interface CompareCell {
 }
 
 /** Why a row with two values or more names no best place. */
-export type RowNote = 'unranked' | 'gap' | 'periods' | null;
+export type RowNote = 'unranked' | 'gap' | 'small' | 'periods' | null;
 
 export interface CompareRow {
   readonly key: string;
@@ -128,6 +128,8 @@ export function compareRow(
       note = 'unranked';
     } else if (shown.some((c) => c.flag?.coverageGap)) {
       note = 'gap';
+    } else if (shown.some((c) => c.flag?.smallGroup)) {
+      note = 'small';
     } else if (new Set(shown.map((c) => c.latest.period)).size > 1) {
       note = 'periods';
     } else if (hasBetterSide(indicator)) {

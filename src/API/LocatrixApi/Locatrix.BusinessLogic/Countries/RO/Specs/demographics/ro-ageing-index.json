@@ -71,6 +71,7 @@
         ]
       },
       "scale": 100,
+      "smallGroup": {},
       "period": "same-year",
       "periodRule": {
         "en": "Both age groups are counted on 1 January of the same year (the same INS table).",

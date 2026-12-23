@@ -134,15 +134,7 @@ public sealed partial class TempoCountyBuilder(TempoClient tempo, TempoCountySpe
                 $"{indicator.Matrix}: INS gives no value for '{indicator.Option ?? indicator.Definition.Name}'{(spec.FirstYear is { } y ? $" from {y}" : "")}; the indicator has no values.");
         }
 
-        var breaks = spec.SeriesBreaks ?? [];
-        foreach (var breakFlag in breaks)
-        {
-            observations = TempoLocalityBuilder.FlagSeriesBreak(observations, breakFlag);
-            context.Issues.Info("value.series_break",
-                $"{observations.Count(o => o.Flag == breakFlag.Code && o.Period == Periods.Annual(breakFlag.Year))} values of {breakFlag.Year} carry the flag '{breakFlag.Code}' ({breakFlag.Label}).");
-        }
-
-        var breakLabels = breaks.DistinctBy(b => b.Code, StringComparer.Ordinal).ToDictionary(b => b.Code, b => b.Label, StringComparer.Ordinal);
+        (observations, var breakLabels) = TempoLocalityBuilder.FlagSeriesBreaks(observations, spec.SeriesBreaks, spec.Indicators, context.Issues);
         var indicators = spec.Indicators
             .Select(i => i.Definition with
             {

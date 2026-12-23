@@ -54,6 +54,7 @@ function view(catalog: Catalog, id: string, value: string, more: Partial<RowView
 async function render(
   knowledge: KnowledgeArtifact | null,
   rows: (catalog: Catalog) => RowView[],
+  place: GeoEntity = NORTH,
 ): Promise<{ el: HTMLElement; source: FakeDataSource; stable: () => Promise<unknown> }> {
   const catalog = catalogWithKnowledge();
   const source = new FakeDataSource(catalog);
@@ -72,7 +73,7 @@ async function render(
     ],
   });
   const fixture = TestBed.createComponent(PlaceThemesComponent);
-  fixture.componentRef.setInput('place', NORTH);
+  fixture.componentRef.setInput('place', place);
   fixture.componentRef.setInput('sections', [
     { datasets: rows(catalog).map((r) => ({ from: r.from, rows: [r] })), children: [] },
   ] as unknown as SectionView[]);
@@ -100,6 +101,39 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
     // The first leading indicator is not in the catalog: the next one answers.
     expect(steps[2]).toContain('900 EUR');
     expect(steps[2]).toContain('this is the value of Testland');
+  });
+
+  it('says why a figure is withheld, and shows the counts behind a small group’s share (ADR-0102, ADR-0103)', async () => {
+    const themes = TEST_KNOWLEDGE.themes.map((t) => ({
+      ...t,
+      steps: t.steps.map((s) => ({ ...s, none: { en: 'Withheld: it may be too long.' } })),
+    }));
+    const { el } = await render({ ...TEST_KNOWLEDGE, themes }, (c) => [
+      view(c, 'xx-population', '27.3 %', {
+        counts: '3 of 11 candidates',
+        pooled: '2024–2026 together: 12 of 34 candidates (35.3 %)',
+        rank: null,
+        percentile: null,
+      }),
+    ]);
+    const steps = [...el.querySelectorAll('[data-testid="place-theme-step"]')].map(text);
+    expect(steps[0]).toContain('3 of 11 candidates');
+    expect(steps[0]).toContain('2024–2026 together: 12 of 34 candidates (35.3 %)');
+    expect(steps[1]).toContain('Withheld: it may be too long.');
+    expect(steps[1]).not.toContain('No source here');
+  });
+
+  it('never says a figure is withheld at a level no source publishes it for', async () => {
+    const themes = TEST_KNOWLEDGE.themes.map((t) => ({
+      ...t,
+      steps: t.steps.map((s) => ({ ...s, none: { en: 'Withheld: it may be too long.' } })),
+    }));
+    const { el } = await render({ ...TEST_KNOWLEDGE, themes }, () => [], {
+      ...NORTH,
+      level: 'nuts2',
+    });
+    const steps = [...el.querySelectorAll('[data-testid="place-theme-step"]')].map(text);
+    expect(steps[1]).toContain('No source here publishes this for the place.');
   });
 
   it('offers the connected data under a value that has some, and reads no patterns for it', async () => {

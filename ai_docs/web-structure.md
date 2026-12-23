@@ -60,3 +60,4 @@ folders (ADR-0062). It reads only the published artifacts.
   `lx-sparkline [fluid]` draws at the element's width; the composition key drops the shared title (`legendLabels`).
 - First download (`main`, 695 kB warning): a lazy page using an Angular feature `main` lacks grows `main`; compare
   `--stats-json`. Never import `@angular/material/core` in `app.config.ts`.
+- `lx-place-picker` (`shared/geography/place-picker/`): find one place by name (Compare, Find).

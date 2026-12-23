@@ -52,6 +52,7 @@ import { cardTheme } from './gaps-templates';
 import { gapsLinkNotices } from './gaps-link-notices';
 import { inUnit, measureDecimals, measureValue } from './gaps-measures';
 import { gapsNotes, spreadCsv } from './gaps-report';
+import { sinceMethodText } from '../../../shared/analytics/series-breaks';
 import { GapsSelection } from './gaps-selection.service';
 import { availableGapsTemplates, gapsCards, matchingGapsTemplate } from './gaps-templates';
 import {
@@ -259,8 +260,10 @@ export class GapsPanelComponent {
     const spreads = this.spreads();
     return this.selection.measureOptions().flatMap((m) => {
       const valued = spreads.filter((s) => measureValue(s, m) !== null);
-      const first = valued[0];
       const last = valued.at(-1);
+      // Two periods are set beside each other only when no break in the series lies between them (ADR-0106).
+      const changed = last && this.selection.lastBreak(valued[0].period, last.period);
+      const first = changed ? valued.find((s) => s.period >= changed) : valued[0];
       if (!first || !last) {
         return [];
       }
@@ -275,6 +278,7 @@ export class GapsPanelComponent {
             first === last
               ? formatPeriod(last.period)
               : `${formatPeriod(first.period)} → ${formatPeriod(last.period)}`,
+          since: changed ? sinceMethodText(changed) : null,
           value:
             first === last
               ? text(measureValue(last, m))
@@ -327,6 +331,7 @@ export class GapsPanelComponent {
   protected readonly catchQuestionText = this.catchUp.questionText;
   protected readonly scatter = this.catchUp.scatter;
   protected readonly catchChips = this.catchUp.chips;
+  protected readonly catchBroken = this.catchUp.broken;
   protected readonly catchNotesList = this.catchUp.notes;
 
   // ---- Sources and credits ----

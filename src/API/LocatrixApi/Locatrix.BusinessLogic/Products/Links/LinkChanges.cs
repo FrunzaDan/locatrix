@@ -15,6 +15,9 @@ public enum LinkChangeOutcome
     /// <summary>Earlier periods are published, but no span has enough places with all four values (or a side without spread).</summary>
     Places,
 
+    /// <summary>Every span that could be tested crosses a break in the series of a side (ADR-0106).</summary>
+    Break,
+
     /// <summary>A span with enough places had an earlier value at or below 0, where a % change has no meaning, and no span qualified.</summary>
     NotPositive,
 }
@@ -22,7 +25,8 @@ public enum LinkChangeOutcome
 /// <summary>
 /// A kept link tested on changes (ADR-0088): the longest span s of <see cref="MinSpan"/>–<see cref="MaxSpan"/> years
 /// such that X at (X's year − s) and Y at (Y's year − s) are published, at least the minimum places have all four values
-/// and every earlier value is above 0; each side's % change over the span, (b − a) / a × 100, as the Correlation tab's
+/// and every earlier value is above 0; no break in a side's series falls inside its span (after its start, up to and including
+/// its end: ADR-0106, as the web app's <c>isBetween</c>); each side's % change over the span, (b − a) / a × 100, as the Correlation tab's
 /// change axes compute it (ADR-0030: the tab offers % change only, so the kind is always <see cref="Percent"/>); and
 /// Spearman's ρ of the two changes. Pure functions over value arrays by place index (NaN where a place has none).
 /// </summary>
@@ -41,8 +45,12 @@ public static class LinkChanges
     public static bool IsYear(string period) =>
         period is { Length: 4 } && period.All(char.IsAsciiDigit);
 
-    /// <summary>The periods a side's change test reads: its own and the years <see cref="MinSpan"/>–<see cref="MaxSpan"/> before it; none when it is not a plain year.</summary>
-    public static IEnumerable<string> PeriodsToRead(string period)
+    /// <summary>
+    /// The periods a side's change test reads: its own and the years <see cref="MinSpan"/>–<see cref="MaxSpan"/> before it; none
+    /// when it is not a plain year. With <paramref name="hasBreaks"/> (a dataset with breaks in its series) also the years
+    /// between, where a break's flag may sit.
+    /// </summary>
+    public static IEnumerable<string> PeriodsToRead(string period, bool hasBreaks = false)
     {
         ArgumentNullException.ThrowIfNull(period);
         if (!IsYear(period))
@@ -51,7 +59,7 @@ public static class LinkChanges
         }
 
         yield return period;
-        for (var s = MinSpan; s <= MaxSpan; s++)
+        for (var s = hasBreaks ? 1 : MinSpan; s <= MaxSpan; s++)
         {
             yield return Earlier(period, s);
         }
@@ -63,10 +71,12 @@ public static class LinkChanges
 
     /// <summary>
     /// Tests a link on changes. <paramref name="xAt"/> and <paramref name="yAt"/> give a side's values at a period by
-    /// place index, or null when that period is not published at the level.
+    /// place index, or null when that period is not published at the level; <paramref name="xBreak"/> and
+    /// <paramref name="yBreak"/> say whether a side's series breaks in a year at the level (null: never).
     /// </summary>
     public static (LinkChange? Change, LinkChangeOutcome Outcome) Test(
-        string xPeriod, string yPeriod, Func<string, double[]?> xAt, Func<string, double[]?> yAt, int minPlaces)
+        string xPeriod, string yPeriod, Func<string, double[]?> xAt, Func<string, double[]?> yAt, int minPlaces,
+        Func<string, bool>? xBreak = null, Func<string, bool>? yBreak = null)
     {
         ArgumentNullException.ThrowIfNull(xAt);
         ArgumentNullException.ThrowIfNull(yAt);
@@ -76,6 +86,7 @@ public static class LinkChanges
         }
 
         var published = false;
+        var broken = false;
         var notPositive = false;
         for (var span = MaxSpan; span >= MinSpan; span--)
         {
@@ -87,6 +98,12 @@ public static class LinkChanges
             }
 
             published = true;
+            if (Breaks(xBreak, xPeriod, span) || Breaks(yBreak, yPeriod, span))
+            {
+                broken = true;
+                continue;
+            }
+
             var common = Enumerable.Range(0, xEnd.Length)
                 .Where(i => double.IsFinite(xStart[i]) && double.IsFinite(xEnd[i]) && double.IsFinite(yStart[i]) && double.IsFinite(yEnd[i]))
                 .ToList();
@@ -113,8 +130,12 @@ public static class LinkChanges
             return (new LinkChange(fromX, fromY, Percent, common.Count, Math.Round(rho, 4, MidpointRounding.AwayFromZero)), LinkChangeOutcome.Tested);
         }
 
-        return (null, !published ? LinkChangeOutcome.Periods : notPositive ? LinkChangeOutcome.NotPositive : LinkChangeOutcome.Places);
+        return (null, !published ? LinkChangeOutcome.Periods : broken ? LinkChangeOutcome.Break : notPositive ? LinkChangeOutcome.NotPositive : LinkChangeOutcome.Places);
     }
+
+    /// <summary>Whether a break falls in the <paramref name="span"/> years up to and including <paramref name="year"/>.</summary>
+    private static bool Breaks(Func<string, bool>? breakAt, string year, int span) =>
+        breakAt is not null && Enumerable.Range(0, span).Any(s => breakAt(Earlier(year, s)));
 
     /// <summary>% change from <paramref name="a"/> (earlier, above 0) to <paramref name="b"/>: (b − a) / a × 100, as the web app's <c>percentChange</c>.</summary>
     public static double PercentChange(double a, double b) => (b - a) / a * 100;

@@ -11,7 +11,14 @@ import {
   verdictIcon,
   verdictOf,
 } from '../../shared/colour/color-scale';
-import { valueFlag } from '../../shared/analytics/flags';
+import { isJudged, valueFlag } from '../../shared/analytics/flags';
+import {
+  countOfText,
+  countsBehind,
+  countUnit,
+  pooledCounts,
+  pooledText,
+} from '../../shared/analytics/small-groups';
 import { formatPeriod, formatRank, formatValue } from '../../core/i18n/format';
 import { meterFill } from '../../shared/analytics/place-motion';
 import { PlaceIndicatorRow } from './place-file';
@@ -130,7 +137,7 @@ export function rowView(
   const parentId = ctx.entity()?.parentId;
   const exploreView =
     level && placeId ? { level, place: placeId, period: latest?.period ?? null } : null;
-  const compared = !own || flag?.coverageGap ? null : comparison(ctx, row);
+  const compared = !own || !isJudged(flag) ? null : comparison(ctx, row);
   const rank = ranked ? formatRank(ranked.rank, ranked.of, rankOrder(direction)) : null;
   return {
     row,
@@ -141,6 +148,7 @@ export function rowView(
     flag,
     period: formatPeriod(latest?.period),
     comparison: compared,
+    ...(from ? { counts: null, pooled: null } : countsView(ctx, row, !!flag?.smallGroup)),
     rank,
     percentile: percentileWords(ranked, direction, ctx.levelNoun()),
     meter: meterFill(ranked?.percentile),
@@ -181,6 +189,29 @@ export function rowView(
     from,
     // The value's details (ADR-0084): the value's own place (an ancestor's for its value).
     place: from ?? ctx.entity() ?? null,
+  };
+}
+
+/**
+ * The counts behind a share ("3 of 11 candidates", ADR-0103) and, for a small group, the same counts of the last three
+ * years together. Null where the catalog names none or the place's file lacks one.
+ */
+function countsView(
+  ctx: PlaceViewContext,
+  { indicator, entry }: PlaceIndicatorRow,
+  small: boolean,
+): Pick<RowView, 'counts' | 'pooled'> {
+  const period = entry.latest?.period;
+  const place = ctx.place();
+  const counts = countsBehind(place, indicator, period);
+  if (!counts) {
+    return { counts: null, pooled: null };
+  }
+  const unit = countUnit(ctx.catalog, indicator);
+  const pooled = small ? pooledCounts(place, indicator, period) : null;
+  return {
+    counts: countOfText(counts, unit),
+    pooled: pooled ? pooledText(pooled, unit, indicator) : null,
   };
 }
 

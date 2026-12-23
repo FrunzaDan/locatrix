@@ -13,7 +13,8 @@ off under `prefers-reduced-motion`. Colour and accessibility: [web-colour-a11y](
 - Controls answer within `--lx-motion-press`; slow work after the next paint. A new value re-creates its element to
   fade in (`@for (v of [value()]; track v)`), never a count-up.
 - Dropdowns (`styles.scss` "Dropdowns"): Material panels unroll from their trigger (`lx-drop-in`/`lx-drop-out`);
-  keep Material's keyframe names in the `animation` lists (it waits for their `animationend`).
+  keep Material's keyframe names in the `animation` lists (it waits for their `animationend`). A select opened again
+  while it closes keeps its closing class: two `:has(.mat-select-open)` rules keep it visible and let the click through.
 - Tabs slide from the side travelled (`--lx-tab-dir`); touch swipe between tabs in `lx-tab-bar` (never on maps or fields).
 - `shared/ui/motion.ts` `settle(el)`: rows settle after a sort or page change.
 - View transitions (`shared/ui/view-transition/`, README): `[lxMorph]` links morph into the next page's title;

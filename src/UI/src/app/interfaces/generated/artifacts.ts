@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), PlaceCentresArtifact (centres.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -583,6 +583,35 @@ export interface ContentExamplesArtifact {
   readonly gaps?: readonly GapsExample[];
 }
 
+/** One figure of a ContentView. */
+export interface ContentFigure {
+  /** Kebab-case id, once per view. */
+  readonly id: string;
+  /**
+   * The published indicators it is made of, in order (the view says how it uses more than one); empty for a figure
+   * made of the points of its Layers.
+   */
+  readonly refs: readonly ContentIndicator[];
+  /** What it is called here, when the indicator's own name does not do; null: that name. */
+  readonly label?: Readonly<Record<string, string>>;
+  /** A Material Symbols name the app knows. */
+  readonly icon?: string;
+  /** The question or part of the view it belongs to. */
+  readonly group?: string;
+  /** How it is compared (a condition of Find: `gt`, `lt`). */
+  readonly op?: string;
+  /** The number it is compared with, or another setting the view names. */
+  readonly number?: number;
+  /** The start of what it covers (an age, a year). */
+  readonly from?: number;
+  /** The end of what it covers; null with From: and over. */
+  readonly to?: number;
+  /** Its other words, by key (`zero`, `none`, `note`), in every catalog language. */
+  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /** The map layers (overlay ids) that show where the things it counts are. */
+  readonly layers?: readonly string[];
+}
+
 /** A published indicator of a published dataset. */
 export interface ContentIndicator {
   readonly datasetId: string;
@@ -609,6 +638,20 @@ export interface ContentRanking {
   readonly mode: RankingMode;
   /** For growth and decline: the number of periods between the compared values. */
   readonly lag?: number;
+}
+
+/**
+ * What a written view of the app is filled with in one country (ADR-0104): "What is here", the local budget's hundred
+ * lei. The app knows the view by its id and knows how it reads its figures; the country says which published
+ * indicators they are and how its sources are named. Never a value: every number comes from the datasets.
+ */
+export interface ContentView {
+  /** Kebab-case id the app knows the view by ("what-is-here"). */
+  readonly id: string;
+  /** Its figures, in order. */
+  readonly figures: readonly ContentFigure[];
+  /** Words only this country can give (who counts what), by key, in every catalog language; null: none. */
+  readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /**
@@ -692,6 +735,14 @@ export interface CountedItem {
   readonly weight?: number;
 }
 
+/** A published count, by its dataset and indicator ids. */
+export interface CountRef {
+  /** The dataset id. */
+  readonly dataset: string;
+  /** The indicator id in that dataset. */
+  readonly indicator: string;
+}
+
 /**
  * `content/<CC>.json`: a country's dashboard and level words, read by the dashboard and every page that names a
  * level. Small: the example questions are in their own file (CountryContentArtifact.Examples), loaded by Analytics
@@ -727,6 +778,11 @@ export interface CountryContentArtifact {
    * optional member of contract v4 (ADR-0070): null (left out) when the country has no events file.
    */
   readonly events?: readonly ContentEvent[];
+  /**
+   * Which published figures the app's written views use in this country, and their words (ADR-0104), by id. An
+   * additive optional member (ADR-0070): null when the country has no view files; a view that is absent is not shown.
+   */
+  readonly views?: readonly ContentView[];
 }
 
 /** A country of the catalog: its geography edition, levels and the files of its geography. */
@@ -783,6 +839,12 @@ export interface CountryInfo {
    * absent when none is published (an additive optional member, ADR-0070).
    */
   readonly knowledge?: string;
+  /**
+   * The country's `geo/<CC>/centres.json` (ADR-0105: the point of each lowest-level place that its residents live
+   * closest to, which distances between places are measured from); absent when none is published (an additive
+   * optional member, ADR-0070).
+   */
+  readonly centres?: PlaceCentresFile;
 }
 
 export interface CreditContent {
@@ -1240,6 +1302,21 @@ export interface IndicatorBand {
  */
 export type IndicatorConcept = 'population.resident' | 'population.domicile' | 'area.km2';
 
+/**
+ * The counts behind a share or a rate (ADR-0103): value = Count ÷ Of × Scale, both of the value's own period, so
+ * several periods can be added up before dividing.
+ */
+export interface IndicatorCounts {
+  /** The numerator: the candidates who passed. */
+  readonly count: CountRef;
+  /** The denominator: the candidates present. */
+  readonly of: CountRef;
+  /** 100 for a percentage, 1,000 for a rate per 1,000. */
+  readonly scale: number;
+  /** What Of counts, in English ("live births"), where its indicator's unit says less; null: that unit. */
+  readonly unit?: string;
+}
+
 export interface IndicatorDefinition {
   readonly id: string;
   readonly name: string;
@@ -1303,6 +1380,11 @@ export interface IndicatorDefinition {
   readonly reference?: CitedReference;
   readonly table?: SourceTable;
   readonly listing?: IndicatorListing;
+  /**
+   * The two published counts a share or rate is made of (ADR-0103), so the web app can write "3 of 11". Null
+   * otherwise.
+   */
+  readonly counts?: IndicatorCounts;
 }
 
 /** An indicator's members kept out of the core catalog (ADR-0044, 2026-12-04 amendment). */
@@ -1540,6 +1622,11 @@ export interface KnowledgeThemeStep {
   readonly concept: string;
   /** The step's own question per language ("How many pupils are there?"). */
   readonly ask: Readonly<Record<string, string>>;
+  /**
+   * Why a place may have no figure here, per language, where the app withholds some (ADR-0102); absent: no source
+   * publishes one.
+   */
+  readonly none?: Readonly<Record<string, string>>;
 }
 
 /** One legislature of one chamber. */
@@ -1782,6 +1869,11 @@ export interface ObservationFlag {
    * zero. The web app keeps the value but leaves it out of colour classes and ranks (ADR-0027); null otherwise.
    */
   readonly coverageGap?: boolean;
+  /**
+   * True when the code marks a value of too few people or firms to be ranked (ADR-0103): a real value, shown and
+   * coloured, but left out of ranks, stand-outs and verdicts; null otherwise.
+   */
+  readonly smallGroup?: boolean;
 }
 
 /**
@@ -2144,6 +2236,35 @@ export interface PlaceArtifact {
   readonly missing: readonly string[];
 }
 
+/**
+ * `geo/<CC>/centres.json` (ADR-0105): one point per lowest-level place, the inhabited census-grid cell its residents
+ * live closest to on average, so distances between places start where people live and not in the middle of their
+ * land.
+ */
+export interface PlaceCentresArtifact {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country whose places have a centre here. */
+  readonly countryCode: string;
+  /** The places' level. */
+  readonly level: GeoLevel;
+  /** Place id → [longitude, latitude] in degrees (EPSG:4326), 4 decimals (about 10 m; a cell is 1 km wide). */
+  readonly centres: Readonly<Record<string, readonly [number, number]>>;
+  /** The grid's and the polygons' sources and licences (ADR-0025). */
+  readonly credits?: ArtifactCredits;
+}
+
+/** The catalog's entry of a country's places' centres (PlaceCentresArtifact, ADR-0105). */
+export interface PlaceCentresFile {
+  /** Path of `geo/<CC>/centres.json`. */
+  readonly path: string;
+  /** The level whose places have a centre: the country's lowest boundary level. */
+  readonly level: GeoLevel;
+  /** The sources the centres are computed from (in PublishedCatalog.Sources), named where a distance is shown. */
+  readonly sourceIds: readonly string[];
+}
+
 export interface PlaceCodes {
   /** The place's canonical id. */
   readonly id: string;
@@ -2244,7 +2365,7 @@ export interface PlaceIndicator {
 /**
  * The place's latest value of an indicator and where it sits among its peers in that period. Ranks follow the
  * indicator's direction (rank 1 = best; without a direction, the highest) and leave out values whose flag is a
- * coverage gap (ADR-0015, ADR-0027), as the web app's ranks do.
+ * coverage gap (ADR-0015, ADR-0027) or a small group (ADR-0103), as the web app's ranks do.
  */
 export interface PlaceLatest {
   /** The place's latest period with a value. */
@@ -2255,10 +2376,10 @@ export interface PlaceLatest {
   readonly flag?: string;
   /**
    * Position among the peers with a value in that period, 1 = best or highest; ties share the better rank. Null when
-   * the value is a coverage gap.
+   * the value is a coverage gap or of a small group.
    */
   readonly rank?: number;
-  /** Number of peers with a value in that period (coverage gaps left out). */
+  /** Number of peers with a value in that period (coverage gaps and small groups left out). */
   readonly of: number;
   /**
    * Share of the other peers strictly worse (or lower) than this place, 0–100, one decimal: (of − rank − tied) ÷ (of
@@ -2275,7 +2396,7 @@ export interface PlaceLatest {
   readonly countryValue?: number;
   /** The country value's source status flag; null when none. */
   readonly countryFlag?: string;
-  /** Mean of the peers' values in that period (coverage gaps left out): the reference of a total. */
+  /** Mean of the peers' values in that period (coverage gaps and small groups left out): the reference of a total. */
   readonly average?: number;
 }
 

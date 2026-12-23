@@ -3,6 +3,7 @@ import { PlaceArtifact, PlaceDataset, PlaceIndicator, PlaceLatest } from '../../
 import { CsvValue } from '../../shared/export/export';
 import { valueFlag } from '../../shared/analytics/flags';
 import { isWidelyShared } from '../../shared/analytics/distribution';
+import { isSmallCount } from '../../shared/analytics/small-groups';
 import { isModelled } from '../../core/data/indicator-kind';
 import { categoryLabel, isRanked, traitNotes } from '../../shared/indicators/indicator-traits';
 
@@ -142,7 +143,7 @@ export interface StandOut {
 
 /**
  * The indicators whose latest value ranks the place in the top or bottom `share` % (percentile ≥ 100 − share or ≤
- * share) among at least `minPeers` places with a value, values more than a quarter of them share left out. Values without a percentile (coverage gaps, ADR-0027) and
+ * share) among at least `minPeers` places with a value, values more than a quarter of them share left out. Values without a percentile (coverage gaps, ADR-0027; small groups, ADR-0103), low counts below 20 and
  * modelled indicators (projections, ADR-0041) are left out. The most extreme come first; ties keep the page's order.
  */
 export function standOuts(
@@ -168,7 +169,9 @@ export function standOuts(
       }
       const side: StandOut['side'] | null =
         percentile >= 100 - share ? 'top' : percentile <= share ? 'bottom' : null;
-      return side ? [{ row, latest, percentile, side }] : [];
+      // "1 firm" says the place is small, not that it lacks firms (ADR-0103).
+      const kept = side === 'bottom' && isSmallCount(row.indicator, latest.value) ? null : side;
+      return kept ? [{ row, latest, percentile, side: kept }] : [];
     })
     .map((s, i) => ({ s, i }))
     .sort((a, b) => distance(b.s.percentile) - distance(a.s.percentile) || a.i - b.i)
