@@ -76,11 +76,11 @@
     </div>
   }
   @if (status() && view().length === 0) {
-    <p
-      class="empty"
-      i18n="Shown in the search when nothing matches the text typed@@commandPalette.empty"
-    >
-      Nothing found. Try a place, an indicator, a dataset or a page.
+    <p class="empty">
+      <lx-icon class="option-icon" name="search_off" [size]="18" />
+      <span i18n="Shown in the search when nothing matches the text typed@@commandPalette.empty"
+        >Nothing found. Try a place, an indicator, a dataset or a page.</span
+      >
     </p>
   }
   @if (active(); as hit) {

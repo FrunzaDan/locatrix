@@ -13,10 +13,15 @@
   @if (shown().rows.length > 0) {
     <ul class="rows">
       @for (e of shown().rows; track e.key) {
-        <li>
+        <li [lxPointsAt]="mapRef(e)">
           <button type="button" class="event" (click)="select(e)">
             <span class="time">{{ timeText(e) }}</span>
-            <span class="what">{{ e.what }}</span>
+            <span class="what">
+              @if (e.icon; as icon) {
+                <lx-icon class="kind" [name]="icon" [size]="16" />
+              }
+              {{ e.what }}
+            </span>
             @if (e.where) {
               <span class="where lx-muted">{{ e.where }}</span>
             }

@@ -14,6 +14,8 @@ import {
   updatedText,
   windowText,
 } from '../../../shared/live/live-summary';
+import { MAP_INK } from '../../../core/theme/palette';
+import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { LIVE_LAYER_PREFIX } from '../gods-eye-live-layers.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
@@ -41,7 +43,7 @@ interface LiveEntry {
 @Component({
   selector: 'lx-gods-eye-live',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, MatSlideToggle, IconComponent, NewTabLinkComponent],
+  imports: [MatButton, MatSlideToggle, IconComponent, MapMarkerComponent, NewTabLinkComponent],
   templateUrl: './gods-eye-live.component.html',
   styleUrl: './gods-eye-live.component.scss',
 })
@@ -74,8 +76,10 @@ export class GodsEyeLiveComponent {
 
   protected readonly windowText = windowText;
   protected readonly unknownKindText = unknownKindText;
-  /** A sensor feed's picture next to each live layer's name (UX wave 2). */
+  /** The picture of live feeds together; each layer has its events' own (`LiveFeedAdapter.icon`). */
   protected readonly liveIcon = LIVE_LAYER_ICON;
+  /** The colour the map draws live rings in. */
+  protected readonly liveInk = MAP_INK.line;
 
   /** A live layer on: its events in the map view ("3 earthquakes in view"); null while there is nothing to say. */
   protected inView(view: LiveLayerView): string | null {

@@ -68,6 +68,7 @@ import {
 } from './analyst-answer';
 import { countPoints, nearestPoints, pickPeriod } from './analyst-geometry';
 import { AnalystQuestion, AnalystWhere } from './analyst-parser';
+import { EVERY_KIND } from './analyst-text';
 import { LayerGaps, layerGaps, noneAt } from './map-gaps';
 import { placeRegion, withBoundarySource } from './place-region';
 import { PlaceNames } from '../../../shared/geography/place-names';
@@ -81,8 +82,7 @@ export interface AnalystState {
 /**
  * Answers the command box's analyst questions (wave C, ADR-0075) from what the page has loaded or can load: an
  * overlay's GeoJSON (switching the layer on, said so), a level's boundaries or a tiled level's bounds, a dataset's
- * outline and the observations of one period. One question at a time (asking again drops the previous load). The
- * figures are computed by `analyst-answer.ts`. Create it in an injection context under the page.
+ * outline and one period's observations. A new question drops the load of the one before. Needs an injection context.
  */
 export class GodsEyeAnalyst {
   private readonly catalog = inject(CatalogStore);
@@ -193,6 +193,7 @@ export class GodsEyeAnalyst {
         readonly file: Observable<OverlayCollection>;
         readonly filter: YearFilter | undefined;
         readonly switchedOn: boolean;
+        readonly everyKind: string | null;
       }
     | AnalystAnswer {
     const entry = this.overlays.overlayEntries().find((e) => e.info.id === id);
@@ -224,6 +225,7 @@ export class GodsEyeAnalyst {
         : this.dataSource.overlay(id).pipe(map((file) => this.overlays.named()(file))),
       filter: yearFilter(info, shownYear),
       switchedOn,
+      everyKind: entry.hidden.length > 0 ? EVERY_KIND : null,
     };
   }
 
@@ -271,7 +273,7 @@ export class GodsEyeAnalyst {
     const { info, filter, switchedOn } = data;
     const layerSources = this.catalog.sources(info.sourceIds);
     const year = filter?.prefix ?? null;
-    const gaps = this.gapsOf(info)?.why;
+    const gaps = [this.gapsOf(info)?.why, data.everyKind].filter((t) => t).join(' ');
     if (q.where.kind === 'view') {
       const box = this.viewport.box();
       if (!box) {

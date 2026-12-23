@@ -15,36 +15,48 @@ import { GeographyStore } from '../../../../core/stores/geography-store.service'
 import { LocatrixDataSource } from '../../../../core/data/data-source.service';
 import { placeAndInside } from '../../../../shared/items/items-select';
 import { TimetableClock } from '../timetable-clock.service';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../../shared/ui/view-state/view-state.component';
 import { SourceAttributionComponent } from '../../../../shared/ui/source-attribution/source-attribution.component';
 import { formatUtcDate } from '../../../../core/i18n/format';
-import { clockText, nextDeparturesAcrossDays, stationsIn } from '../timetable-clock';
+import type { TimetableStation } from '../../../../interfaces/timetable';
+import { nextDeparturesAcrossDays } from '../../../../shared/timetable/station-calls';
+import { stationIndex } from '../../../../shared/timetable/timetable-days';
+import { GodsEyeStation } from '../../station/gods-eye-station.service';
+import { TrainCallsComponent } from '../../station/train-calls/train-calls.component';
+import { stationsIn } from '../timetable-clock';
 import { offersDepartures, TimetableStopsState } from '../timetable-stops';
 
 /**
  * "Next scheduled departures (timetable)" in the place dossier (ADR-0051): the next three trains the published
  * timetable schedules to leave the place's stations, on the clock's date from its time (today and now unless the
- * scheduled trains clock is set): train, destination and time; after the day's last train, the next days' first ones
- * with their date. Behind a "Show departures" button (wave 17): the timetable file is not fetched before it, unless the
- * trains overlay already loaded it. Scheduled, never live: no delay, no "on time". Offered only where the stop index
- * (`timetable-stops/<CC>.json`) counts a rail station in the place or a place inside it, so the button never opens an
- * empty list (a region, which the app links to no county, gets none); a county lists the departures of the stations of
- * its places. Without the index (not published, or it failed to load) it is offered everywhere, quietly, as before.
+ * scheduled trains clock is set), as rows of a station's board (`lx-train-calls`), so a row follows its train; after the
+ * day's last train, the next days' first ones with their date. Behind a "Show departures" button (wave 17): the
+ * timetable file is not fetched before it, unless the trains overlay already loaded it. Scheduled, never live: no delay,
+ * no "on time". Offered only where the stop index (`timetable-stops/<CC>.json`) counts a rail station in the place or a
+ * place inside it, so the button never opens an empty list (a region, which the app links to no county, gets none); a
+ * county lists the departures of the stations of its places. Without the index (not published, or it failed to load) it
+ * is offered everywhere, quietly, as before.
  */
 @Component({
   selector: 'lx-timetable-departures',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, SourceAttributionComponent, ViewStateComponent],
+  imports: [
+    IconComponent,
+    MatButton,
+    SourceAttributionComponent,
+    TrainCallsComponent,
+    ViewStateComponent,
+  ],
   template: `
     @if (clock.available() && offered()) {
       <section class="departures" aria-labelledby="timetable-departures-title">
-        <h3
-          id="timetable-departures-title"
-          tabindex="-1"
-          #heading
-          i18n="Heading of the next departures in the place details@@timetable.departures.heading"
-        >
-          Next scheduled departures (timetable)
+        <h3 id="timetable-departures-title" tabindex="-1" #heading>
+          <lx-icon class="lx-head-icon" name="train" />
+          <ng-container
+            i18n="Heading of the next departures in the place details@@timetable.departures.heading"
+            >Next scheduled departures (timetable)</ng-container
+          >
         </h3>
         @if (!visible()) {
           <p class="lx-muted" id="timetable-departures-hint">
@@ -102,21 +114,15 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
         } @else {
           <p class="lx-muted">{{ when() }}</p>
           @if (departures().length > 0) {
-            <ul data-testid="timetable-departures">
-              @for (d of departures(); track $index) {
-                <li>
-                  <span class="time">{{ d.time }}</span> {{ d.train }} → {{ d.destination }}
-                  @if (d.station) {
-                    <span class="lx-muted">({{ d.station }})</span>
-                  }
-                  @if (d.day) {
-                    <span class="lx-muted" data-testid="timetable-departure-date">{{
-                      '· ' + d.day
-                    }}</span>
-                  }
-                </li>
-              }
-            </ul>
+            <lx-train-calls
+              data-testid="timetable-departures"
+              [calls]="departures()"
+              [date]="clock.date() ?? ''"
+              [stations]="stationsByCode()"
+              [nameStation]="stations().size > 1"
+              [choosable]="!!station"
+              (chosen)="station?.followTrain($event.train, $event.serviceDate)"
+            />
           } @else {
             <p
               class="lx-muted"
@@ -125,7 +131,7 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
               No more scheduled departures in the timetable.
             </p>
           }
-          <lx-source-attribution class="lx-muted" [sources]="sources()" />
+          <lx-source-attribution class="lx-muted" [sources]="clock.sources()" />
         }
       </section>
     }
@@ -148,18 +154,6 @@ import { offersDepartures, TimetableStopsState } from '../timetable-stops';
       margin: 0 0 4px;
       font-size: var(--lx-fs-sm);
     }
-    ul {
-      list-style: none;
-      margin: 0 0 4px;
-      padding: 0;
-    }
-    li {
-      font-size: var(--lx-fs-md);
-    }
-    .time {
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
   `,
 })
 export class TimetableDeparturesComponent {
@@ -167,6 +161,8 @@ export class TimetableDeparturesComponent {
   readonly placeId = input.required<string>();
 
   protected readonly clock = inject(TimetableClock);
+  /** God's Eye follows the train of a row; elsewhere the rows are only read. */
+  protected readonly station = inject(GodsEyeStation, { optional: true });
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
   private readonly dataSource = inject(LocatrixDataSource);
@@ -219,22 +215,16 @@ export class TimetableDeparturesComponent {
     if (!t || !date || codes.size === 0) {
       return [];
     }
-    return nextDeparturesAcrossDays(t, codes, date, this.clock.seconds()).map((d) => ({
-      time: clockText(d.time),
-      // A departure on another day than the clock's says its date.
-      day: d.date === date ? null : formatUtcDate(d.date),
-      train: `${d.train.category} ${d.train.number}`,
-      destination: d.destination.name,
-      station: codes.size > 1 ? d.station.name : null,
-    }));
+    return nextDeparturesAcrossDays(t, codes, date, this.clock.seconds());
+  });
+
+  protected readonly stationsByCode = computed(() => {
+    const t = this.clock.timetable();
+    return t ? stationIndex(t) : new Map<string, TimetableStation>();
   });
 
   protected readonly when = computed(
     () =>
       $localize`:Under the next departures; date and time they start from@@timetable.departures.when:Scheduled (timetable) on ${formatUtcDate(this.clock.date() ?? '')}:date: from ${this.clock.timeText()}:time:, not live.`,
-  );
-
-  protected readonly sources = computed(() =>
-    this.catalog.sources(this.clock.timetable()?.credits?.sources.map((s) => s.id) ?? []),
   );
 }

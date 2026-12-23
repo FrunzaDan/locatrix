@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { formatNumber, formatPeriod } from '../../../core/i18n/format';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
+import { MapFeatureRef } from '../../../shared/map/choropleth-map/map-types';
 import { overlayFeatureBounds } from '../../../shared/map/in-view';
+import { PointsAtDirective } from '../../../shared/map/map-pointing';
+import {
+  featureIcon,
+  overlayFeatureIcons,
+  overlayIcon,
+} from '../../../shared/indicators/thing-icons';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
@@ -37,7 +44,7 @@ import { PlaceNames } from '../../../shared/geography/place-names';
 @Component({
   selector: 'lx-gods-eye-pins',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, MatIconButton, IconComponent],
+  imports: [MatButton, MatIconButton, IconComponent, PointsAtDirective],
   templateUrl: './gods-eye-pins.component.html',
   styleUrl: './gods-eye-pins.component.scss',
 })
@@ -72,6 +79,7 @@ export class GodsEyePinsComponent {
           pin,
           key: pinKey(pin),
           name: this.placeNames.name(pin.id),
+          icon: null,
           chip: entity ? this.levels.levelName(entity.level) : '',
           value: option
             ? placeValue(
@@ -95,6 +103,10 @@ export class GodsEyePinsComponent {
         key: pinKey(pin),
         name: featureName(feature?.properties, title, pin.id),
         chip: title,
+        icon: entry
+          ? (featureIcon(overlayFeatureIcons(entry.info), feature?.properties ?? {}) ??
+            overlayIcon(entry.info))
+          : null,
         value: null,
         layerOff: !!entry && !entry.active,
         box: feature ? overlayFeatureBounds(feature) : null,
@@ -125,6 +137,11 @@ export class GodsEyePinsComponent {
         this.boundaries.fineBoundsWanted.set(true);
       }
     });
+  }
+
+  /** A pinned feature's point on the map; null for a place. */
+  protected mapRef(pin: PinRef): MapFeatureRef | null {
+    return pin.kind === 'feature' ? { layerId: pin.layerId, featureId: pin.id } : null;
   }
 
   protected isSelected(pin: PinRef): boolean {

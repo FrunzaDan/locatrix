@@ -26,8 +26,8 @@ import { ObservationsArtifact } from '../interfaces/observations';
 import { PlaceArtifact, WholePlace } from '../interfaces/place';
 import { RepresentationArtifact } from '../interfaces/representation';
 import { TEST_REPRESENTATION } from './test-representation';
-import { TimetableArtifact } from '../interfaces/timetable';
-import { TEST_TIMETABLE } from './test-timetable';
+import { TimetableArtifact, TimetableTracks } from '../interfaces/timetable';
+import { TEST_TIMETABLE, TEST_TRACKS } from './test-timetable';
 import { TransitFeed, TransitIndexArtifact } from '../interfaces/transit';
 import { TEST_TRANSIT_FEED, TEST_TRANSIT_INDEX } from './test-transit';
 import { KnowledgeArtifact } from '../interfaces/knowledge';
@@ -491,6 +491,10 @@ export class FakeDataSource extends LocatrixDataSource {
     return countryCode === TEST_TIMETABLE.countryCode
       ? of(TEST_TIMETABLE)
       : throwError(() => new Error(`No timetable for ${countryCode}`));
+  }
+
+  override timetableTracks(): Observable<TimetableTracks> {
+    return of(TEST_TRACKS);
   }
 
   override transitIndex(countryCode: string): Observable<TransitIndexArtifact> {

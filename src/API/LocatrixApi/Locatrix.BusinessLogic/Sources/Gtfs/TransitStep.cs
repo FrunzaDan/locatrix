@@ -202,7 +202,7 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
         return new TransitFeedArtifact(
             TransitFeedArtifact.CurrentSchemaVersion, "", feed.Source.Id, name, feed.Source.Id, transit.TimeZone,
             Iso(transit.From), Iso(transit.To), transit.Routes, transit.Stops, transit.Services,
-            packed.Patterns, packed.Profiles, packed.Trips, Credits([feed.Source]));
+            packed.Patterns, packed.Profiles, packed.Trips, transit.Shapes.Count > 0 ? transit.Shapes : null, Credits([feed.Source]));
     }
 
     /// <summary>A feed's entry in the index: its file, the extent of its stops, its calendar and counts, and its modes.</summary>
@@ -310,7 +310,7 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
         foreach (var defect in transit.Defects)
         {
             var message = string.Create(CultureInfo.InvariantCulture,
-                $"{name}: {defect.Count} {defect.What}. Examples: {string.Join("; ", defect.Examples)}{(defect.Count > defect.Examples.Count ? "; …" : "")}.");
+                $"{name}: {defect.Count} {defect.What}.{(defect.Examples.Count == 0 ? "" : $" Examples: {string.Join("; ", defect.Examples)}{(defect.Count > defect.Examples.Count ? "; …" : "")}.")}");
             if (defect.IsWarning)
             {
                 issues.Warning(defect.Code, message, url);

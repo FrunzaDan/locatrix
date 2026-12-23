@@ -1,7 +1,8 @@
 /**
  * Scheduled city transit (ADR-0074): which trips of a city's GTFS feed the timetable has under way at a date and time,
- * and where it puts each one: at a stop when the time is a stop's, else on the straight line between the two
- * consecutive stops around the time, by linear interpolation of their scheduled times. Scheduled, never live: nothing
+ * and where it puts each one: at a stop when the time is a stop's, else between the two consecutive stops around the
+ * time, on the route published with the timetable (ADR-0111) or, without one, on the straight line between them, by
+ * linear interpolation of their scheduled times. Scheduled, never live: nothing
  * here knows about delays, and nothing is guessed (the pipeline leaves stops without a position out).
  *
  * Dates are `yyyy-MM-dd` in the feed's time zone; times seconds after midnight of a trip's service date, past 86,400 for
@@ -9,7 +10,9 @@
  * span, and an index of the trips under way in each quarter of an hour); a tick only looks up the quarter it is in.
  */
 import type { TransitFeed, TransitService } from '../../../interfaces/transit';
+import { bearingBetween } from '../timetable/bearing';
 import { addDays, DAY_SECONDS, weekdayIndex } from '../timetable/timetable-clock';
+import { placeOnWay } from './transit-ways';
 
 /** The width of a slot of the index of trips under way, in seconds. */
 export const SLOT_SECONDS = 900;
@@ -17,6 +20,8 @@ export const SLOT_SECONDS = 900;
 /** A feed made ready for ticks: its trips' spans and the trips under way in each slot. */
 export interface PreparedFeed {
   readonly feed: TransitFeed;
+  /** Whether any of its trips has a published route to run along. */
+  readonly hasWays: boolean;
   /** First and last scheduled time of each trip (a trip with fewer than two stops never runs: start > end). */
   readonly starts: Float64Array;
   readonly ends: Float64Array;
@@ -77,7 +82,8 @@ export function prepareFeed(feed: TransitFeed): PreparedFeed {
       }
     }
   }
-  return { feed, starts, ends, slotStart, slotTrips, runningServices: new Map() };
+  const hasWays = feed.trips.some((trip) => trip.way !== undefined);
+  return { feed, hasWays, starts, ends, slotStart, slotTrips, runningServices: new Map() };
 }
 
 function slotOf(time: number): number {
@@ -117,6 +123,8 @@ export interface RunningTrip {
   readonly fraction: number;
   readonly longitude: number;
   readonly latitude: number;
+  /** The way it is going, whole degrees clockwise from north: along its route, else to the next stop; null at a stop. */
+  readonly bearing: number | null;
 }
 
 /**
@@ -160,14 +168,15 @@ function collect(
 
 /**
  * Where the timetable puts trip `trip` at `time`: at the stop whose time it is, else between the stop it left and the
- * next one, on the straight line, at the share of the scheduled time spent. Null outside its span.
+ * next one, on its route or else the straight line, at the share of the scheduled time spent. A trip with a route is on
+ * it at a stop too (the pole stands beside the street), so it never jumps. Null outside its span.
  */
 export function tripPosition(
   feed: TransitFeed,
   trip: number,
   time: number,
-): Pick<RunningTrip, 'from' | 'to' | 'fraction' | 'longitude' | 'latitude'> | null {
-  const { start, offsets, stops } = feed.trips[trip];
+): Pick<RunningTrip, 'from' | 'to' | 'fraction' | 'longitude' | 'latitude' | 'bearing'> | null {
+  const { start, offsets, stops, way } = feed.trips[trip];
   const last = offsets.length - 1;
   if (last < 1 || time < start || time > start + offsets[last]) {
     return null;
@@ -189,19 +198,25 @@ export function tripPosition(
   }
   const left = start + offsets[lo];
   if (left === time || lo === last) {
-    return { from: lo, to: lo, fraction: 0, longitude: a.longitude, latitude: a.latitude };
+    const [longitude, latitude] = way ? placeOnWay(way, lo, 0).lonLat : [a.longitude, a.latitude];
+    return { from: lo, to: lo, fraction: 0, longitude, latitude, bearing: null };
   }
   const b = feed.stops[stops[lo + 1]];
   if (!b) {
     return null;
   }
   const fraction = (time - left) / (start + offsets[lo + 1] - left);
+  if (way) {
+    const { lonLat, bearing } = placeOnWay(way, lo, fraction);
+    return { from: lo, to: lo + 1, fraction, longitude: lonLat[0], latitude: lonLat[1], bearing };
+  }
   return {
     from: lo,
     to: lo + 1,
     fraction,
     longitude: a.longitude + (b.longitude - a.longitude) * fraction,
     latitude: a.latitude + (b.latitude - a.latitude) * fraction,
+    bearing: bearingBetween(a.longitude, a.latitude, b.longitude, b.latitude),
   };
 }
 

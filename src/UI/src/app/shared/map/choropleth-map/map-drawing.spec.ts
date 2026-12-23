@@ -38,8 +38,12 @@ describe('map drawing mode', () => {
       popup,
       spots,
       places,
-      { feature: () => picked.push('feature'), place: (id) => picked.push(id) },
-      { active: () => drawing, clicked: (p) => clicked.push(p) },
+      {
+        feature: () => picked.push('feature'),
+        group: () => picked.push('group'),
+        place: (id) => picked.push(id),
+      },
+      { drawing: { active: () => drawing, clicked: (p) => clicked.push(p) } },
     );
     const click = { point: { x: 1, y: 2 }, lngLat: { lng: 25.1234567, lat: 45.7654321 } };
     handlers.get('mousemove')!(click);

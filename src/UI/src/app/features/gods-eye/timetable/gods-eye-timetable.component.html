@@ -4,9 +4,13 @@
       [checked]="clock.enabled()"
       (change)="clock.setEnabled($event.checked)"
       aria-describedby="timetable-about"
-      i18n="Switch of the scheduled trains in the overlays@@timetable.panel.toggle"
     >
-      Scheduled trains
+      <span class="name">
+        <lx-icon class="lead" name="train" [size]="16" />
+        <ng-container i18n="Switch of the scheduled trains in the overlays@@timetable.panel.toggle"
+          >Scheduled trains</ng-container
+        >
+      </span>
     </mat-slide-toggle>
     <span
       class="lx-visually-hidden"
@@ -72,21 +76,40 @@
           </p>
           <ul class="legend lx-muted">
             <li>
-              <span class="swatch dot" [style.background]="trainColor()"></span>
+              <lx-map-marker [color]="trainMark" icon="train" [size]="18" />
               <ng-container
                 i18n="Legend of the scheduled trains, the point@@timetable.panel.legendTrain"
                 >Train, where the timetable places it</ng-container
               >
             </li>
+            <li><lx-heading-key [alongTrack]="clock.tracks() !== null" /></li>
             <li>
               <span class="swatch dashed" [style.border-top-color]="trainColor()"></span>
-              <ng-container
-                i18n="
-                  Legend of the scheduled trains, the dashed line@@timetable.panel.legendSegment"
-                >Straight line between its two stops, not the track</ng-container
-              >
+              @if (clock.tracks()) {
+                <ng-container
+                  i18n="
+                    Legend of the scheduled trains, the dashed line drawn on the
+                    railway@@timetable.panel.legendTrack"
+                  >Railway line between its two stops, as mapped in OpenStreetMap; a straight line
+                  where it is not known</ng-container
+                >
+              } @else {
+                <ng-container
+                  i18n="
+                    Legend of the scheduled trains, the dashed line@@timetable.panel.legendSegment"
+                  >Straight line between its two stops, not the track</ng-container
+                >
+              }
             </li>
           </ul>
+          <p
+            class="lx-muted"
+            i18n="
+              How a scheduled train is placed between two points of the timetable, a stop or a
+              station it passes@@timetable.panel.evenSpeed"
+          >
+            Between the timetable's points a train is placed as if its speed were even.
+          </p>
           <p
             class="lx-muted"
             i18n="Which operators' timetables the trains come from@@timetable.panel.operators"
@@ -100,7 +123,7 @@
             A few station positions disagree with the railway length; they are drawn where the
             source places them (see the update report).
           </p>
-          <lx-source-attribution [sources]="sources()" />
+          <lx-source-attribution [sources]="clock.sources()" />
         }
       </div>
     }

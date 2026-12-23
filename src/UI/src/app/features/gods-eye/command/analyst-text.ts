@@ -115,3 +115,6 @@ export function questionProblemText(problem: QuestionProblem, how: string): stri
     ? `${named} ${$localize`:Command box, after a name that matches nothing; names are the closest names, quoted and comma-separated@@analyst.problem.closest:Closest: ${closest}:names:.`}`
     : named;
 }
+
+/** Said of a count while the reader has kinds of the layer switched off: the answer is about the whole layer. */
+export const EVERY_KIND = $localize`:Note of an answer that counts a map layer's points while some of its kinds are switched off in the legend@@overlayKinds.answerAll:Every kind is counted, also those switched off on the map.`;

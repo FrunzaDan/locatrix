@@ -32,6 +32,7 @@ const RO_WORDS: CommandWords = {
   compare: wordList('compară'),
   draw: wordList('desenează'),
   measure: wordList('măsoară, distanța'),
+  around: wordList('în jur, ce e aici'),
   clear: wordList('șterge zona, șterge'),
   pin: wordList('fixează, urmărește'),
   pins: wordList('fixate, lista de urmărire'),

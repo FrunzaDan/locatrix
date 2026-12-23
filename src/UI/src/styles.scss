@@ -1019,8 +1019,27 @@ lx-icon.lx-head-icon {
   vertical-align: -0.2em;
   transition: transform var(--lx-motion-medium) var(--lx-ease-spring);
 }
-.lx-card:hover lx-icon.lx-head-icon {
+.lx-card:is(:hover, :focus-within) lx-icon.lx-head-icon {
   transform: scale(1.1);
+}
+/*
+ * The icon before the name of one thing among many (an indicator's topic: `indicatorIcon`), quieter than a heading's.
+ * On a card that lifts, or any box marked `lx-icon-host`, it hops once when the pointer or the focus comes in.
+ */
+lx-icon.lx-lead-icon {
+  flex: none;
+  align-self: center;
+  margin-inline-end: 0.35em;
+  color: var(--lx-text-secondary);
+  vertical-align: -0.2em;
+}
+:is(.lx-hover-lift, .lx-icon-host):is(:hover, :focus-within) lx-icon.lx-lead-icon {
+  animation: lx-icon-hop var(--lx-motion-slow) var(--lx-ease-out);
+}
+@keyframes lx-icon-hop {
+  40% {
+    transform: translateY(-3px) scale(1.08);
+  }
 }
 /* A field's leading icon (`matPrefix`): Material pads only its own `mat-icon`, so ours would touch the outline. */
 .mat-mdc-form-field-icon-prefix > lx-icon {

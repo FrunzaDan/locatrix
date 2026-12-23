@@ -1,6 +1,7 @@
 import { OverlayCollection, OverlayFeature } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
 import { LiveEvent } from '../../../shared/live/live-feed';
+import { drawnTest } from '../../../shared/map/overlay-kinds';
 import { AreaShape } from './area-geometry';
 import {
   addable,
@@ -80,7 +81,9 @@ describe('area report', () => {
       ],
     };
     expect(featuresInShape(collection, area)).toBe(3);
-    expect(featuresInShape(collection, area, { property: 'date', prefix: '2025' })).toBe(1);
+    expect(
+      featuresInShape(collection, area, drawnTest({ property: 'date', prefix: '2025' }, undefined)),
+    ).toBe(1);
     const circle: AreaShape = { kind: 'circle', center: [1, 1], radiusKm: 20 };
     expect(featuresInShape(collection, circle)).toBe(1);
   });

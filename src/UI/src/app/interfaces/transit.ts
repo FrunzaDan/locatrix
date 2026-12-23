@@ -56,19 +56,28 @@ export interface TransitFeedArtifact {
   readonly profiles: readonly (readonly number[])[];
   /** `[pattern, profile, service, start]`: three indexes and the time at the first stop. */
   readonly trips: readonly (readonly [number, number, number, number])[];
+  /**
+   * The lines patterns run along (ADR-0111), from the feed's own `shapes.txt`: whole hundred-thousandths of a degree,
+   * the first point's longitude and latitude, then each next one's difference from the point before.
+   */
+  readonly shapes?: readonly (readonly number[])[];
   readonly credits?: ArtifactCredits;
 }
 
-/** What trips share: their route, headsign and stops. */
+/** What trips share: their route, headsign, stops and way. */
 export interface TransitPattern {
   /** Index into `routes`. */
   readonly route: number;
   readonly headsign?: string;
   /** Indexes into `stops`, in order. */
   readonly stops: readonly number[];
+  /** Index into `shapes`; absent when the feed gives no line that fits. */
+  readonly shape?: number;
+  /** With `shape`, one per stop: the first stop's metres from the line's start, then the metres to each next stop. */
+  readonly along?: readonly number[];
 }
 
-type FeedHead = Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips'>;
+type FeedHead = Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips' | 'shapes'>;
 
 /** The same file in the contract before (version 4): each trip with its own stops and times. */
 export interface PreviousTransitFeedArtifact extends FeedHead {
@@ -121,4 +130,14 @@ export interface TransitTrip {
   readonly start: number;
   /** One per stop: seconds after `start` (0 at the first; the departure, at the last stop the arrival). */
   readonly offsets: readonly number[];
+  /** The route published with the timetable; absent when there is none: the way between the stops is not known. */
+  readonly way?: TransitWay;
+}
+
+/** A line through the streets (or on the rails) and where a pattern's stops lie on it; shared by its trips. */
+export interface TransitWay {
+  /** [longitude, latitude] of each point; one array for every way on the line. */
+  readonly points: readonly (readonly [number, number])[];
+  /** One per stop: metres from the line's start, never decreasing. */
+  readonly along: readonly number[];
 }

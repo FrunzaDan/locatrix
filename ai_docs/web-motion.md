@@ -22,6 +22,13 @@ off under `prefers-reduced-motion`. Colour and accessibility: [web-colour-a11y](
 - Map fills cross-fade on new values (`shared/map/map-motion.ts`); none on first draw, level/theme change or camera move.
 - Data icons (`shared/indicators/data-icons.ts`: `categoryIcon`, `changeIcon`) sit beside words (`aria-hidden`), never
   alone; better/worse stays with colour and words.
+- Topic icons (`shared/indicators/topic-icons.ts`): `indicatorIcon(id, category)` beside an indicator's name, `topicIcon(conceptId)`
+  beside a concept. Keyed by singular English words of the id, never whole ids. A new topic is one line there; a word that
+  misleads goes in `NO_PICTURE` or `ONLY_IN`. Things on maps: [web-map](web-map.md), ADR-0109.
+- `lx-icon.lx-lead-icon`: the quiet icon before one name among many; it hops once (`lx-icon-hop`) when its `.lx-hover-lift` or
+  `.lx-icon-host` box is hovered or focused; `lx-head-icon` grows on focus too. Legend markers enter with `lx-enter-pop`; a
+  selected map point answers with one ring (`ringSelection`; a tiled point once its position is known, from the click or a drawn tile).
+  A group zooms open in 600 ms, at once under reduced motion; the ring of a point a list points at stands still.
 - Icons (`styles.scss` "Icons beside words"): thin outlined Material Symbols only (paths copied from
   `@material-symbols/svg-400`, never drawn by hand). Section headings lead with `lx-icon.lx-head-icon` (accent; grows
   a little on its card's hover); the i18n text moves into an inner `<ng-container i18n>` so its message is unchanged.

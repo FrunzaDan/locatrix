@@ -191,6 +191,96 @@
         <target>Hartă: <ph id="0" equiv="basemap"/></target>
       </segment>
     </unit>
+    <unit id="exports.image.noValue">
+      <notes>
+        <note category="description">Legend entry in a downloaded map image, for the features of a layer without a value</note>
+      </notes>
+      <segment>
+        <source>No value</source>
+        <target>Fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.size">
+      <notes>
+        <note category="description">Note in a downloaded map image, what the size of a layer&apos;s marks shows; SIZE is the name of a value, e.g. installed power</note>
+      </notes>
+      <segment>
+        <source>Drawn larger for a larger value of: <ph id="0" equiv="size" disp="size"/></source>
+        <target>Desenat mai mare pentru o valoare mai mare la: <ph id="0" equiv="size"/></target>
+      </segment>
+    </unit>
+    <unit id="exports.image.arrow">
+      <notes>
+        <note category="description">Legend entry in a downloaded map image, the arrow on a scheduled train or bus</note>
+      </notes>
+      <segment>
+        <source>Arrow: the way to the next stop</source>
+        <target>Săgeata: direcția spre oprirea următoare</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.way">
+      <notes>
+        <note category="description">Legend entry in a downloaded map image, the dashed line of a scheduled train or bus drawn on its track or route</note>
+      </notes>
+      <segment>
+        <source>The way between its two stops; a straight line where it is not known</source>
+        <target>Drumul dintre cele două opriri; o linie dreaptă unde nu este cunoscut</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.straight">
+      <notes>
+        <note category="description">Legend entry in a downloaded map image, the dashed line of a scheduled train or bus</note>
+      </notes>
+      <segment>
+        <source>Straight line between its two stops, not the way it takes</source>
+        <target>Linie dreaptă între cele două opriri, nu drumul pe care merge</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.trains">
+      <notes>
+        <note category="description">Heading in a downloaded map image with scheduled trains</note>
+      </notes>
+      <segment>
+        <source>Trains by the timetable on <ph id="0" equiv="date" disp="formatUtcDate(date)"/> at <ph id="1" equiv="time" disp="time"/>, not live</source>
+        <target>Trenuri după orar, <ph id="0" equiv="date"/>, ora <ph id="1" equiv="time"/>, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.train">
+      <notes>
+        <note category="description">Legend entry in a downloaded map image, a scheduled train</note>
+      </notes>
+      <segment>
+        <source>Train</source>
+        <target>Tren</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.transit">
+      <notes>
+        <note category="description">Heading in a downloaded map image with scheduled city buses and trams</note>
+      </notes>
+      <segment>
+        <source>City transit by the timetables on <ph id="0" equiv="date" disp="formatUtcDate(date)"/> at <ph id="1" equiv="time" disp="time"/>, not live</source>
+        <target>Transport urban după orare, <ph id="0" equiv="date"/>, ora <ph id="1" equiv="time"/>, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.reach">
+      <notes>
+        <note category="description">Heading in a downloaded map image with the stations reached by train from one station</note>
+      </notes>
+      <segment>
+        <source>Stations reached by train from <ph id="0" equiv="station" disp="reach.from.name"/>, from <ph id="1" equiv="time" disp="clockText(reach.seconds)"/> on <ph id="2" equiv="date" disp="formatUtcDate(reach.date)"/>, by the timetable</source>
+        <target>Gări la care se ajunge cu trenul din <ph id="0" equiv="station"/>, de la ora <ph id="1" equiv="time"/>, <ph id="2" equiv="date"/>, după orar</target>
+      </segment>
+    </unit>
+    <unit id="exports.image.groups">
+      <notes>
+        <note category="description">Line in a downloaded map image on whose map points close together are drawn as one circle with their number</note>
+      </notes>
+      <segment>
+        <source>A circle with a number stands for that many points close together.</source>
+        <target>Un cerc cu un număr ține locul atâtor puncte apropiate.</target>
+      </segment>
+    </unit>
     <unit id="exports.print.printedFrom">
       <notes>
         <note category="description">Last lines of the printed place page; APP is the app&apos;s name, DATE the day it was

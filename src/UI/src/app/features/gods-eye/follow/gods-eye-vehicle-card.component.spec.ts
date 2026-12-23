@@ -14,10 +14,10 @@ import { GodsEyeFollow } from './gods-eye-follow.service';
 import { GodsEyeVehicleCardComponent } from './gods-eye-vehicle-card.component';
 
 describe('GodsEyeVehicleCardComponent', () => {
-  async function open() {
+  async function open(tracks = false) {
     TestBed.configureTestingModule({
       providers: [
-        ...provideFakeData(timetableCatalog()),
+        ...provideFakeData(timetableCatalog(tracks)),
         provideRouter([]),
         GodsEyeFollow,
         { provide: GodsEyeTransit, useValue: NO_TRANSIT },
@@ -53,6 +53,48 @@ describe('GodsEyeVehicleCardComponent', () => {
     );
     expect(stops).toEqual(['Alpha (passed)01:00', 'Beta 02:00', 'Gamma 02:30']);
     expect(el.querySelectorAll('li.passed').length).toBe(1);
+  });
+
+  it('marks the train on its line of stops where the map has it, and nowhere when it does not run', async () => {
+    const { fixture, el, clock } = await open();
+    const mark = () => el.querySelector<HTMLElement>('li .mark');
+    // Half way from Alpha to Beta.
+    expect(mark()?.closest('li')?.textContent).toContain('Alpha');
+    expect(mark()?.style.transform).toBe('translateY(50%)');
+    expect(mark()?.getAttribute('aria-hidden')).toBe('true');
+    // Standing at Beta: on the stop itself.
+    clock.chosenSeconds.set(7230);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(mark()?.closest('li')?.textContent).toContain('Beta');
+    expect(mark()?.style.transform).toBe('translateY(0%)');
+    // The next stop has no position: the map does not draw the train, nor does the line.
+    clock.chosenSeconds.set(8000);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(mark()).toBeNull();
+    clock.chosenSeconds.set(80000);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(mark()).toBeNull();
+  });
+
+  it('says what a position on the railway is and credits the tracks', async () => {
+    const straight = (await open()).el.textContent;
+    expect(straight).toContain('the position is on a straight line between two stops');
+    expect(straight).not.toContain('Track mappers');
+    TestBed.resetTestingModule();
+    const { fixture, el, clock } = await open(true);
+    expect(el.textContent).toContain('on the railway line as mapped in OpenStreetMap');
+    expect(el.textContent).toContain('© Track mappers');
+    const mark = () => el.querySelector<HTMLElement>('li .mark');
+    expect(mark()?.style.transform).toBe('translateY(50%)');
+    // Standing at Beta, where the track ends some metres from the station's own position.
+    clock.chosenSeconds.set(7230);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(mark()?.closest('li')?.textContent).toContain('Beta');
+    expect(el.querySelector('[data-testid="vehicle-where"]')?.textContent).toContain('At Beta');
   });
 
   it('toggles Follow with aria-pressed and closes', async () => {

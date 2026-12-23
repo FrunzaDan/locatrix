@@ -1,0 +1,61 @@
+@for (theme of themes; track theme) {
+  <section
+    class="theme"
+    [lxSampleTheme]="theme"
+    [attr.aria-labelledby]="'gallery-legends-' + theme"
+  >
+    <h4 [id]="'gallery-legends-' + theme">{{ themeName(theme) }}</h4>
+    <div class="legends">
+      @for (s of scales; track s.name) {
+        <div>
+          <h5>{{ s.name }}</h5>
+          <lx-map-legend [scale]="s.scale" [format]="number" />
+        </div>
+      }
+      <div>
+        <h5 i18n="Icon gallery, name of a legend style@@iconGallery.legends.bivariate">
+          Two indicators on one map
+        </h5>
+        <lx-bivariate-legend
+          [xLabel]="example(1)"
+          [yLabel]="example(2)"
+          [xRanges]="bivariate.ranges"
+          [yRanges]="bivariate.ranges"
+          [colors]="bivariate.colors"
+          [colorText]="bivariate.text"
+          [count]="bivariate.count"
+          [formatX]="number"
+          [formatY]="number"
+        />
+      </div>
+      <div>
+        <h5 #swatchName i18n="Icon gallery, name of a legend style@@iconGallery.legends.swatches">
+          Plain colour key
+        </h5>
+        <lx-swatch-legend [entries]="swatches[theme]" [label]="swatchName.textContent ?? ''" />
+      </div>
+      @if (kinds(); as k) {
+        <div>
+          <h5>{{ k.title }}</h5>
+          <lx-kind-legend
+            [kinds]="k.kinds"
+            [hidden]="hidden()"
+            [label]="k.title"
+            [geometry]="k.geometry"
+            [markers]="k.markers"
+            (shownChange)="show($event.value, $event.shown)"
+            (onlyChosen)="only($event)"
+            (allChosen)="hidden.set([])"
+          />
+        </div>
+      }
+      <div>
+        <h5 i18n="Icon gallery, name of a legend style@@iconGallery.legends.moving">
+          Moving points
+        </h5>
+        <p class="heading"><lx-heading-key /></p>
+        <p class="heading"><lx-heading-key [alongTrack]="true" /></p>
+      </div>
+    </div>
+  </section>
+}

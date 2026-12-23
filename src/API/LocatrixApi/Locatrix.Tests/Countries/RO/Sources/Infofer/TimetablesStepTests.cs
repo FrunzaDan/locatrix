@@ -121,6 +121,23 @@ public sealed class TimetablesStepTests
         Assert.Contains(issues.Issues, i => i.Code == "timetables.position-marked" && i.Severity == IssueSeverity.Info);
     }
 
+    [Fact]
+    public void A_station_500_metres_or_more_off_keeps_its_position_is_marked_and_listed_with_its_distance()
+    {
+        var issues = new IssueLog();
+        MovedStation Moved(string code, double degrees) => new(Positions[code], Positions[code] with { Latitude = Positions[code].Latitude + degrees }, true);
+
+        // 0.01 degrees of latitude are 1.1 km, 0.004 are 440 m.
+        var stations = RailTimetableSource.ToArtifact(
+            Network() with { Suspect = null }, "RO", RailTimetableSource.TimeZone, (_, _) => null, issues, [Moved("31217", 0.01), Moved("31164", 0.004)])
+            .Stations.ToDictionary(s => s.Code);
+
+        Assert.Equal((true, 46.22658), (stations["31217"].PositionSuspect, stations["31217"].Latitude));
+        Assert.Null(stations["31164"].PositionSuspect);
+        var issue = Assert.Single(issues.Issues, i => i.Code == "timetables.position-off");
+        Assert.EndsWith(": Sighișoara (1.1 km).", issue.Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(null, 100, 200, null, true)]
     [InlineData(null, 100, 90, null, false)]

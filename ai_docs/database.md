@@ -22,8 +22,8 @@ version and SHA-256; `tools/data/pack.sh`, `fetch.sh`). PostgreSQL + PostGIS arr
   A large point overlay: latest year in GeoJSON, every year in PMTiles (ADR-0045); its entry has `fileFeatureCount` and,
   when the GeoJSON holds one period, `filePeriod`: the app draws the file for that period, the tiles for others.
 - Also: `places/` ([place-files](place-files.md)), `checks.json` ([two-source-checks](two-source-checks.md)),
-  `links.json`, `knowledge/<CC>.json` ([knowledge](knowledge.md)), `gaps/<CC>/` (Gaps measures per period, per-year datasets; `?v=<hash>`), `twins/`, `content/`, `representation/<CC>.json`, `timetables/<CC>.json`,
-  `transit/<CC>/<feed>.json` (`patterns` {route, headsign, stops}, `profiles` (seconds between stops), `trips` [pattern, profile, service, start]),
+  `links.json`, `knowledge/<CC>.json` ([knowledge](knowledge.md)), `gaps/<CC>/` (Gaps measures per period, per-year datasets; `?v=<hash>`), `twins/`, `content/`, `representation/<CC>.json`, `timetables/<CC>.json`, `timetables/<CC>.tracks.json` (ODbL, ADR-0110),
+  `transit/<CC>/<feed>.json` (`patterns` {route, headsign, stops, shape?, along?}, `shapes`? (routes, ADR-0111), `profiles` (seconds between stops), `trips` [pattern, profile, service, start]),
   `relations/<CC>/<level>.json`, its small `<level>.context.json` and `<level>/<dataset>.<indicator>.json` (earlier values, `?v=<hash>`; [relations](relations.md)),
   `timetable-stops/<CC>.json` (catalog `countries[].timetableStops`: per level, places with a rail station or city
   transit stop and how many),

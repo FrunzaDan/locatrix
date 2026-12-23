@@ -1,0 +1,12 @@
+:host {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+:host(.outlined) {
+  border: 2px solid currentColor;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}

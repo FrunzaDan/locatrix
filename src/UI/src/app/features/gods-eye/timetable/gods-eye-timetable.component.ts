@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { TimetableClock, TRAIN_COLOR } from './timetable-clock.service';
 import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { themedColor } from '../../../core/theme/palette';
+import { HeadingKeyComponent } from '../../../shared/map/heading-key/heading-key.component';
+import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
@@ -18,16 +19,24 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 @Component({
   selector: 'lx-gods-eye-timetable',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatSlideToggle, IconComponent, SourceAttributionComponent, ViewStateComponent],
+  imports: [
+    MatSlideToggle,
+    HeadingKeyComponent,
+    IconComponent,
+    MapMarkerComponent,
+    SourceAttributionComponent,
+    ViewStateComponent,
+  ],
   templateUrl: './gods-eye-timetable.component.html',
   styleUrl: './gods-eye-timetable.component.scss',
 })
 export class GodsEyeTimetableComponent {
   protected readonly clock = inject(TimetableClock);
-  private readonly catalog = inject(CatalogStore);
   private readonly theme = inject(COLOR_THEME);
 
-  /** The trains' colour in the page's theme, for the legend. */
+  /** The trains' colour as the layer has it: the marker draws it in the page's theme. */
+  protected readonly trainMark = TRAIN_COLOR;
+  /** The same in the page's theme, for the legend's dashed line. */
   protected readonly trainColor = computed(() => themedColor(TRAIN_COLOR, this.theme()));
 
   /** The clock's date as text; the date, the time and play are in the timeline bar (wave B, ADR-0074). */
@@ -35,10 +44,6 @@ export class GodsEyeTimetableComponent {
     const date = this.clock.date();
     return date ? formatUtcDate(date) : '';
   });
-
-  protected readonly sources = computed(() =>
-    this.catalog.sources(this.clock.timetable()?.credits?.sources.map((s) => s.id) ?? []),
-  );
 
   protected readonly operators = computed(() =>
     (this.clock.timetable()?.operators ?? []).map((o) => o.name).join(', '),

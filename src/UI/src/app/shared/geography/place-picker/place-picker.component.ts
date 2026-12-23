@@ -91,7 +91,7 @@ export class PlacePickerComponent {
     const shown = formatNumber(items.length);
     const all = formatNumber(total);
     if (total === 0) {
-      return $localize`:Live status of the place picker of the Compare page when nothing matches@@comparePage.picker.none:No place matches.`;
+      return $localize`:Live status of the place picker of the Compare page when nothing matches@@comparePage.picker.none:No place matches. Check the spelling.`;
     }
     return total > items.length
       ? $localize`:Live status of the place picker of the Compare page; SHOWN of ALL matching places are listed@@comparePage.picker.some:${shown}:shown: of ${all}:all: matching places shown.`

@@ -1,4 +1,6 @@
-import { TEST_TIMETABLE } from '../../../testing/test-timetable';
+import { TEST_TIMETABLE, TEST_TRACKS } from '../../../testing/test-timetable';
+import { metresBetween } from './along-line';
+import { RailTracks } from './rail-tracks';
 import {
   addDays,
   clampDate,
@@ -60,6 +62,50 @@ describe('timetable clock', () => {
     expect(half.lonLat![1]).toBeCloseTo(0.4, 10);
     const stopped = scheduledPosition(r100, 7230, stations)!;
     expect([stopped.state, stopped.from.name, stopped.lonLat]).toEqual(['at', 'Beta', [0.6, 0.6]]);
+  });
+
+  describe('on the tracks', () => {
+    const ways = new RailTracks(TEST_TRACKS).waysOf(r100);
+    const on = (time: number) => scheduledPosition(r100, time, stations, ways)!;
+
+    it('puts a train at the share of the length of the track, facing along it', () => {
+      const quarter = on(4500);
+      expect([quarter.state, quarter.fraction, quarter.bearing]).toEqual(['between', 0.25, 90]);
+      expect(quarter.lonLat![0]).toBeCloseTo(0.4005, 4);
+      expect(quarter.lonLat![1]).toBeCloseTo(0.2, 6);
+      const later = on(6300);
+      expect(later.bearing).toBe(0);
+      expect(later.lonLat![0]).toBeCloseTo(0.6, 6);
+      expect(later.lonLat![1]).toBeCloseTo(0.3995, 4);
+    });
+
+    it('starts where the track starts, not at the station beside it', () => {
+      expect([on(3600).state, on(3600).lonLat]).toEqual(['at', [0.201, 0.2]]);
+    });
+
+    it('never jumps: a straight line starts where the track before it ends', () => {
+      const placed = {
+        ...TEST_TIMETABLE,
+        stations: TEST_TIMETABLE.stations.map((s) =>
+          s.code === '3' ? { ...s, longitude: 0.7, latitude: 0.6 } : s,
+        ),
+      };
+      const all = stationIndex(placed);
+      const at = (time: number) => scheduledPosition(r100, time, all, ways)!;
+      expect([at(7200).state, at(7200).lonLat]).toEqual(['at', [0.6, 0.599]]);
+      expect([at(7260).state, at(7260).lonLat]).toEqual(['at', [0.6, 0.599]]);
+      expect(at(8000).straight).toEqual([
+        [0.6, 0.599],
+        [0.7, 0.6],
+      ]);
+      expect([at(8000).way, at(8000).bearing]).toEqual([null, 89]);
+      expect(at(9000).lonLat).toEqual([0.7, 0.6]);
+      // Second by second: no step longer than the fastest leg's speed allows.
+      const fastest = 88_800 / 3600;
+      for (let t = 3601; t <= 9000; t++) {
+        expect(metresBetween(at(t - 1).lonLat!, at(t).lonLat!)).toBeLessThan(fastest * 1.05);
+      }
+    });
   });
 
   it('gives no drawn position between stops when a station has none', () => {

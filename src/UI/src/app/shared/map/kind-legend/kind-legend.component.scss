@@ -1,0 +1,112 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+ul {
+  align-self: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--lx-text);
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+p {
+  margin: 0;
+}
+.status:empty {
+  display: none;
+}
+
+/* Two plain buttons in a row at least 28 px high: on or off, and "only" this one. */
+.kind,
+.only {
+  min-height: 28px;
+  border: 0;
+  border-radius: var(--lx-radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+.kind {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+}
+.count {
+  flex: none;
+  color: var(--lx-text-secondary);
+  font-size: var(--lx-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.only {
+  flex: none;
+  padding: 2px 6px;
+  color: var(--lx-text-secondary);
+  font-size: var(--lx-fs-xs);
+  text-decoration: underline;
+  &[aria-pressed='true'] {
+    background: var(--lx-accent-soft);
+    color: var(--lx-text);
+  }
+}
+
+/* Switched off: struck through and faded, so it never rests on the fade alone. */
+.off {
+  .mark {
+    opacity: 0.35;
+  }
+  .name {
+    color: var(--lx-text-secondary);
+    text-decoration: line-through;
+  }
+}
+/* Nothing of it in the year shown: neither on nor off. */
+.none .kind {
+  cursor: default;
+  &:hover {
+    background: transparent;
+  }
+}
+.none .mark {
+  opacity: 0.35;
+}
+
+.mark {
+  flex: none;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--lx-surface);
+  box-shadow: 0 0 0 1px light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.25));
+}
+.swatch.area {
+  width: 14px;
+  border-radius: var(--lx-radius-xs);
+}
+/* A line overlay (ADR-0045): a short stroke, as the map draws it. */
+.swatch.line {
+  width: 16px;
+  height: 3px;
+  border: none;
+  border-radius: var(--lx-radius-xs);
+}

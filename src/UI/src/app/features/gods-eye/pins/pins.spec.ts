@@ -69,6 +69,7 @@ describe('pin rows', () => {
       key: 'p:A',
       name: 'A',
       chip: '',
+      icon: null,
       value: null,
       layerOff: false,
       box: [0, 0, 1, 1] as [number, number, number, number],

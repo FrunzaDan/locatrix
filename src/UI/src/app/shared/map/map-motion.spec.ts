@@ -65,18 +65,23 @@ describe('sceneIcons', () => {
     },
   });
   const categories = new Map([
-    ['births', 'demographics'],
-    ['deaths', 'demographics'],
-    ['doctors', 'health'],
+    ['set-a', 'demographics'],
+    ['set-b', 'demographics'],
+    ['set-c', 'health'],
   ]);
 
-  it('shows the fill category, and the compared one when it is another kind', () => {
-    expect(sceneIcons(scene('births'), categories)).toEqual(['groups']);
-    expect(sceneIcons(scene('births', 'doctors'), categories)).toEqual([
-      'groups',
-      'medical_services',
+  it("shows an indicator's own icon when its id names a thing", () => {
+    const cars = scene('vehicles');
+    const view = { ...cars.view, fill: { datasetId: 'vehicles', indicatorId: 'passenger_cars' } };
+    expect(sceneIcons({ ...cars, view }, new Map([['vehicles', 'transport']]))).toEqual([
+      'directions_car',
     ]);
-    expect(sceneIcons(scene('births', 'deaths'), categories)).toEqual(['groups']);
+  });
+
+  it('falls back to the category, and shows the compared one when it is another kind', () => {
+    expect(sceneIcons(scene('set-a'), categories)).toEqual(['groups']);
+    expect(sceneIcons(scene('set-a', 'set-c'), categories)).toEqual(['groups', 'medical_services']);
+    expect(sceneIcons(scene('set-a', 'set-b'), categories)).toEqual(['groups']);
   });
 
   it('falls back for a dataset the catalog does not list', () => {

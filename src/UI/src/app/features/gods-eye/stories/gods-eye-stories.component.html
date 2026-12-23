@@ -1,0 +1,149 @@
+<section class="stories" aria-labelledby="stories-heading" data-testid="stories">
+  <h2 id="stories-heading">
+    <lx-icon class="lx-head-icon" name="menu_book" />
+    <ng-container
+      i18n="
+        Heading of the panel part where the reader puts several map views together with captions, to
+        share them as one link@@stories.draft.heading"
+      >Your story</ng-container
+    >
+  </h2>
+  <p class="lx-muted" i18n="Under the heading of the reader's own story@@stories.draft.intro">
+    Put up to {{ viewsMax }} views of the map in order, say something about each, and share them as
+    one link. The draft stays in this browser.
+  </p>
+  @if (rows().length > 0) {
+    <ol>
+      @for (row of rows(); track row.view.id) {
+        <li [attr.data-story-view]="row.view.id">
+          <p class="shows">
+            <span class="n lx-num">{{ row.n }}</span>&ngsp;
+            <span>{{ row.shows }}</span>
+          </p>
+          <textarea
+            rows="2"
+            [attr.maxlength]="captionMax"
+            [attr.aria-label]="captionLabel(row.n)"
+            [value]="row.view.caption"
+            (input)="setCaption(row.view, $event)"
+            placeholder="What to look at here"
+            i18n-placeholder="
+              Placeholder of the caption field of a view of the reader's
+              story@@stories.draft.captionPlaceholder"
+          ></textarea>
+          <div class="row-actions">
+            <button
+              matIconButton
+              type="button"
+              [attr.aria-label]="showLabel(row.n)"
+              [title]="showLabel(row.n)"
+              (click)="preview($index)"
+            >
+              <lx-icon name="play_arrow" />
+            </button>
+            <button
+              matIconButton
+              type="button"
+              [attr.data-move]="-1"
+              [disabled]="row.first"
+              [attr.aria-label]="upLabel(row.n)"
+              (click)="move(row.view, -1)"
+            >
+              <lx-icon name="arrow_upward" />
+            </button>
+            <button
+              matIconButton
+              type="button"
+              [attr.data-move]="1"
+              [disabled]="row.last"
+              [attr.aria-label]="downLabel(row.n)"
+              (click)="move(row.view, 1)"
+            >
+              <lx-icon name="arrow_downward" />
+            </button>
+            <button
+              matIconButton
+              type="button"
+              data-remove
+              [attr.aria-label]="removeLabel(row.n)"
+              (click)="remove(row.view)"
+            >
+              <lx-icon name="delete" />
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+  <div class="actions">
+    <button
+      matButton="outlined"
+      type="button"
+      class="add"
+      [disabled]="draft.full()"
+      disabledInteractive
+      data-testid="story-add"
+      (click)="add()"
+    >
+      <lx-icon name="add" matButtonIcon />
+      <ng-container
+        i18n="Button that adds the map as it is now to the reader's story@@stories.draft.add"
+        >Add this view</ng-container
+      >
+    </button>
+    @if (rows().length > 0) {
+      <button matButton="outlined" type="button" data-testid="story-preview" (click)="preview(0)">
+        <lx-icon name="play_arrow" matButtonIcon />
+        <ng-container
+          i18n="
+            Button that plays the reader's story as its readers will see it@@stories.draft.preview"
+          >Preview</ng-container
+        >
+      </button>
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="!canCopy()"
+        disabledInteractive
+        data-testid="story-copy"
+        (click)="copy()"
+      >
+        <lx-icon name="link" matButtonIcon />
+        <ng-container i18n="Button that copies the link of the reader's story@@stories.draft.copy"
+          >Copy story link</ng-container
+        >
+      </button>
+    }
+  </div>
+  @if (draft.full()) {
+    <p i18n="Under the reader's story when it can take no more views@@stories.draft.full">
+      The story has {{ viewsMax }} views, the most it can hold.
+    </p>
+  }
+  @if (tooLong(); as text) {
+    <p role="status">{{ text }}</p>
+  }
+  @if (rows().length > 0) {
+    <p
+      class="lx-muted"
+      i18n="
+        Under the reader's story; Clar is the app, and the figures on the map are its own, cited
+        ones@@stories.draft.whose"
+    >
+      Readers see your captions marked as your words, not Clar's. Anyone with the link can read
+      them.
+    </p>
+  }
+  @if (manualLink(); as link) {
+    <label class="manual">
+      <span
+        i18n="
+          Label of the field with the link of the reader's story, when the browser refused to copy
+          it@@stories.draft.manual"
+        >The link could not be copied. Copy it from here:</span
+      >
+      <input type="text" readonly [value]="link" />
+    </label>
+  }
+  <span role="status" class="said" aria-live="polite" aria-atomic="true">{{ said() }}</span>
+</section>

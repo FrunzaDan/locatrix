@@ -86,6 +86,13 @@ public class CestrinRoadsideTests
     }
 
     [Fact]
+    public void Kinds_named_in_Romanian_bring_their_own_icons()
+    {
+        Assert.Equal(["local_gas_station", "local_parking"], Spec("ro-cestrin-cnair-fuel-parking").Style.Categories!.Select(c => c.Icon));
+        Assert.Equal([null, "local_cafe"], Spec("ro-cestrin-parking").Style.Categories!.Select(c => c.Icon));
+    }
+
+    [Fact]
     public void The_four_specs_read_the_cestrin_source_say_when_the_layer_was_edited_and_publish_no_operator_columns()
     {
         string[] never = ["descriere", "beneficiar", "avizate_neavizate"];

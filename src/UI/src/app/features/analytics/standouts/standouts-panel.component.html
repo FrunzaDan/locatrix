@@ -118,6 +118,7 @@
 @if (noLinks()) {
   <lx-view-state
     kind="empty"
+    reason="no-data"
     message="No figures for size and wealth are published, so no place can be compared with what is expected."
     i18n-message="
       Shown in the Stand-outs tab when no links file is published@@standouts.panel.noLinks"
@@ -132,6 +133,7 @@
   @if (!loading()) {
     <lx-view-state
       kind="empty"
+      reason="no-data"
       message="No indicator can be compared this way at a level that has figures for size and wealth."
       i18n-message="
         Shown in the Stand-outs tab when no indicator is offered@@standouts.panel.noIndicator"

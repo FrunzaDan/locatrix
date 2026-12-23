@@ -6,7 +6,8 @@ import {
   ratingArm,
   SEQUENTIAL,
 } from '../../core/theme/palette';
-import { formatUtcDate, formatValue } from '../../core/i18n/format';
+import { formatNumber, formatUtcDate, formatValue } from '../../core/i18n/format';
+import { FeatureIcons, overlayFeatureIcons } from '../indicators/thing-icons';
 
 /** Text for a missing overlay value; the overlay's notes say why values can be missing. */
 export const NOT_AVAILABLE = $localize`:A map feature's property without a value@@maps.overlayFormat.notAvailable:Not available`;
@@ -37,6 +38,17 @@ export function overlayValueText(
     default:
       return String(value);
   }
+}
+
+/** One class of a numeric property: "11.8 – 18.2 µg/m³"; one value when both ends are the same. */
+export function classRangeText(
+  { unit = '', decimals = 0 }: OverlayProperty,
+  from: number,
+  to: number,
+): string {
+  return from === to
+    ? formatValue(from, unit, decimals)
+    : `${formatNumber(from, decimals)} – ${formatValue(to, unit, decimals)}`;
 }
 
 function isEmpty(value: OverlayValue | undefined): boolean {
@@ -87,6 +99,9 @@ export interface OverlayLegendEntry {
 /** Colour used for features whose category is missing or not listed. */
 export const OTHER_COLOR = CHART_INK.secondary;
 
+/** Category values that say the source does not tell the kind: no kind of their own, so no colour of their own. */
+const NOT_KNOWN: ReadonlySet<string> = new Set(['not-stated', 'unknown']);
+
 /** Severity 1…3 of ranked categories on the red side of the rating scale: light red, red, dark red. */
 const SEVERITY = ratingArm('worse', 3);
 
@@ -129,7 +144,7 @@ export function overlayColors(
       single: null,
       categories: categories.map((c, i) => ({
         label: c.label,
-        color: slots[i] ?? OTHER_COLOR,
+        color: NOT_KNOWN.has(c.value) ? OTHER_COLOR : (slots[i] ?? OTHER_COLOR),
       })),
     };
   }
@@ -139,4 +154,24 @@ export function overlayColors(
   const plain = overlays.filter((o) => !o.style.colorBy || !o.style.categories?.length);
   const slot = CATEGORICAL.length - 1 - plain.findIndex((o) => o.id === overlay.id);
   return { single: CATEGORICAL[slot] ?? OTHER_COLOR, categories: [] };
+}
+
+/**
+ * The icons the map draws for a layer. On lines only those that tell its categories apart (a road being built): one
+ * icon repeated along every river would say no more than the line does.
+ */
+export function drawnIcons(
+  info: Pick<OverlayInfo, 'id' | 'geometry' | 'style' | 'category'>,
+): FeatureIcons | null {
+  const icons = info.geometry === 'polygon' ? null : overlayFeatureIcons(info);
+  if (info.geometry !== 'line' || icons === null) {
+    return icons;
+  }
+  if (typeof icons === 'string') {
+    return null;
+  }
+  const own = Object.entries(icons.icons).filter(([, name]) => name !== icons.fallback);
+  return own.length > 0
+    ? { property: icons.property, icons: Object.fromEntries(own), fallback: null }
+    : null;
 }

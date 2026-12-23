@@ -34,6 +34,21 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
   before if the index fails).
 - Points nearby (`lx-nearby-points`, `shared/map/nearby.ts`): loaded point overlays within 5/10/25 km of the place; each
   checkbox and overlay switch shows the download size (`shared/map/overlay-size.ts`).
+- Legend filter (`shared/map/kind-legend`, rules in `shared/map/overlay-kinds.ts`): each category of an overlay is a
+  toggle, "only" leaves one, "Show all" ends it. Link `ohide=<overlay>:<value>~<value>,…` (empty value = features without
+  a category). Only while categories colour the layer, not under a measure. Follow it: map, group counts, icon zoom, in
+  view, view summary, area report, table, events, points nearby. Count everything and say so: the layer's total, "in this
+  year", the GeoJSON download, a count question. Selecting a hidden feature shows its kind again.
+  A loaded layer lists only the kinds it has, each with its count; one the shown year lacks stays as "none in this year"
+  and counts neither as shown nor as missing. Tiled layers list every category.
+- Pointing (`shared/map/map-pointing.ts`): `[lxPointsAt]` on a list row and the map's `pointedFeature`/`featurePointed`
+  mark each other; mouse and keyboard focus only, never scrolls. Without the page's `MapPointing` the rows do nothing.
+- What is around here (`area/gods-eye-around.component`): a tool of "Draw and measure" (one click, command `around`): the
+  nearest of each kind (one per icon, `nearestOfKinds`) in a straight line. Every untiled, undated point layer; one not
+  loaded yet is fetched only by its button, with its size. Known gaps (`map-gaps`) are said. Not in the link.
+- Another year of a dated overlay rings its features in view once (`overlays/overlay-time/gods-eye-year-pulse.service`,
+  40 at most). Each overlay row says the data's date: "as of" (the source's) or "downloaded" (the source gives none).
 - Live layers (ADR-0050): `LiveLayerService` polls `liveUrl(layer, window)`; paused when hidden, in History, idle
   10 min or `saveData`; `live=`, `lwin=`. Feed adapters by `feed` kind (`usgs-geojson`, `emsc-fdsn-geojson`; never
-  merged; `shared/live/README.md`); an unknown kind is said, never drawn. No key in the browser.
+  merged; `shared/live/README.md`); an unknown kind is said, never drawn. Each
+  adapter names its events' `icon` (map rings, panel, events feed, summary). No key in the browser.

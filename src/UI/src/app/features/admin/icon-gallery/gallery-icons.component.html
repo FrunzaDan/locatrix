@@ -1,0 +1,35 @@
+<div class="filter">
+  <mat-form-field>
+    <mat-label i18n="Icon gallery, label of the filter@@iconGallery.icons.filter"
+      >Find an icon by name or use</mat-label
+    >
+    <lx-icon name="search" matPrefix />
+    <input
+      matInput
+      type="search"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    />
+  </mat-form-field>
+  <p class="lx-muted lx-num" role="status">{{ shown() }}</p>
+</div>
+<ul class="icons">
+  @for (icon of icons(); track icon.name) {
+    <li [attr.data-icon]="icon.name">
+      <span class="samples">
+        @for (theme of themes; track theme) {
+          <span class="sample" [lxSampleTheme]="theme">
+            <lx-icon [name]="icon.name" [size]="24" />
+          </span>
+        }
+      </span>
+      <span class="words">
+        <code>{{ icon.name }}</code>
+        <span class="lx-muted lx-num">{{ icon.count }}</span>
+        @for (use of icon.uses; track use.table) {
+          <span class="use">{{ tableName(use.table) }}: {{ use.words.join(', ') }}</span>
+        }
+      </span>
+    </li>
+  }
+</ul>

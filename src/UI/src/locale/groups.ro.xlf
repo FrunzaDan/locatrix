@@ -145,8 +145,8 @@
         <note category="description">Empty state of the Groups tab; no level to group</note>
       </notes>
       <segment>
-        <source>This indicator is not published for a level with enough places.</source>
-        <target>Acest indicator nu este publicat pentru niciun nivel cu suficiente locuri.</target>
+        <source>This indicator is not published for a level with enough places. Choose another indicator.</source>
+        <target>Acest indicator nu este publicat pentru niciun nivel cu suficiente locuri. Alegeți alt indicator.</target>
       </segment>
     </unit>
     <unit id="groups.panel.empty">
@@ -154,8 +154,8 @@
         <note category="description">Empty state of the Groups tab; nothing to group</note>
       </notes>
       <segment>
-        <source>No place has both a value and a group.</source>
-        <target>Niciun loc nu are atât o valoare, cât și un grup.</target>
+        <source>No place has both a value and a group. Choose another indicator or another grouping.</source>
+        <target>Niciun loc nu are atât o valoare, cât și un grup. Alegeți alt indicator sau altă grupare.</target>
       </segment>
     </unit>
     <unit id="groups.panel.placesN">

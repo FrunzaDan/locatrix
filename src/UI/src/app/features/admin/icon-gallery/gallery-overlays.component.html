@@ -1,0 +1,82 @@
+<div class="table-wrap" lxScrollHint tabindex="0" role="group" aria-labelledby="gallery-overlays">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col" i18n="Icon gallery, column of the map layers@@iconGallery.overlays.layer">
+          Layer
+        </th>
+        @for (theme of themes; track theme) {
+          <th scope="col">{{ themeName(theme) }}</th>
+        }
+        <th scope="col" i18n="Icon gallery, column with an icon's name@@iconGallery.overlays.icon">
+          Icon
+        </th>
+        <th
+          scope="col"
+          i18n="Icon gallery, column that says where an icon came from@@iconGallery.overlays.why"
+        >
+          Why
+        </th>
+      </tr>
+    </thead>
+    @for (row of rows(); track row.info.id) {
+      <tbody [attr.data-overlay]="row.info.id">
+        <tr class="layer">
+          <th scope="rowgroup" colspan="3">
+            <span class="name">
+              @if (row.list.icon; as icon) {
+                <lx-icon [name]="icon" [size]="20" />
+              }
+              {{ row.info.title }}
+              <lx-icon class="geometry" [name]="geometryIcon(row.info.geometry)" [size]="14" />
+            </span>
+            <code>{{ row.info.id }}</code>
+          </th>
+          <td>
+            <code>{{ row.list.icon }}</code>
+          </td>
+          <td>{{ whyText(row.list) }}</td>
+        </tr>
+        @for (mark of row.marks; track mark.value) {
+          <tr>
+            <th scope="row" class="kind">
+              @if (mark.label === null) {
+                <ng-container
+                  i18n="
+                    Icon gallery, a map layer whose features are all drawn
+                    alike@@iconGallery.overlays.all"
+                  >The whole layer</ng-container
+                >
+              } @else {
+                {{ mark.label }} <code>{{ mark.value }}</code>
+              }
+            </th>
+            @for (theme of themes; track theme) {
+              <td class="sample" [lxSampleTheme]="theme">
+                <lx-overlay-mark [mark]="mark" [geometry]="row.info.geometry" />
+              </td>
+            }
+            <td>
+              @if (mark.icon) {
+                <code>{{ mark.icon }}</code>
+              }
+            </td>
+            <td>
+              @if (mark.match; as match) {
+                {{ whyText(match) }}
+              } @else {
+                <span
+                  class="lx-muted"
+                  i18n="
+                    Icon gallery, a line or an area on the map, drawn in its colour
+                    only@@iconGallery.overlays.colourOnly"
+                  >Colour only</span
+                >
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</div>

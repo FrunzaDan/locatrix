@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { map, Observable, of } from 'rxjs';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
+import { iconPath, loadMoreIcons } from '../../../core/config/icon-loader';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { PageTabsService } from '../../../core/stores/page-tabs.service';
 import { GeoEntity, GeographyArtifact } from '../../../interfaces/geography';
@@ -187,6 +188,29 @@ describe('CommandPaletteComponent', () => {
       .filter((text) => text.length > 0)
       .join(' ');
   }
+
+  it('shows what each result is about, and loads nothing for it', async () => {
+    const source = new PaletteDataSource();
+    await render(false, source);
+    await loadMoreIcons();
+    const requests = source.geographyRequests;
+    const iconOf = (name: string) =>
+      [...el.querySelectorAll('[role="option"]')]
+        .find((o) => nameOf(o).startsWith(name))
+        ?.querySelector('.option-icon');
+    await type('unemployment');
+    expect(iconOf('Unemployment rate')?.getAttribute('aria-hidden')).toBe('true');
+    // No word of "rate" is a picture: the category's (labour); so for the dataset.
+    expect(iconOf('Unemployment rate')?.querySelector('path')?.getAttribute('d')).toBe(
+      iconPath('work'),
+    );
+    expect(iconOf('Registered jobless')?.querySelector('path')?.getAttribute('d')).toBe(
+      iconPath('work'),
+    );
+    await type('north');
+    expect(iconOf('North')?.querySelector('path')?.getAttribute('d')).toBe(iconPath('location_on'));
+    expect(source.geographyRequests).toBe(requests);
+  });
 
   it('is a labelled combobox over a listbox of labelled groups', async () => {
     await render();

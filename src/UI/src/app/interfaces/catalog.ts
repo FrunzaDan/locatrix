@@ -183,8 +183,8 @@ export interface CountryInfo {
   readonly places?: PlaceFiles;
   /** Path of the country's `representation/<CC>.json` (ADR-0048); absent when none is published. */
   readonly representation?: string;
-  /** Path of the country's `timetables/<CC>.json` (ADR-0051); absent when none is published. */
-  readonly timetable?: string;
+  readonly timetable?: string; // Path of `timetables/<CC>.json` (ADR-0051), if published.
+  readonly timetableTracks?: string; // Path of `timetables/<CC>.tracks.json` (ADR-0110, the track of its trains), if published.
   /** Path of the country's `transit/<CC>/index.json` (ADR-0074, scheduled city transit); absent when none is published. */
   readonly transit?: string;
   readonly searchIndex?: string; // Path of `search/<CC>/features.json` (ADR-0075, overlay feature names), if published.
@@ -536,7 +536,10 @@ export interface OverlayStyle {
      * "worse" ramp with a warning icon instead of categorical colours (ADR-0015, ADR-0017).
      */
     readonly severity?: number;
+    readonly icon?: string; // Its features' icon; none: the layer's.
   }[];
+  /** What the features are pictures of: a Material Symbols name (ADR-0109); one the app lacks is ignored. */
+  readonly icon?: string;
   /** Numeric property that sets the point size, over `sizeDomain` [min, max]. */
   readonly sizeBy?: string;
   readonly sizeDomain?: readonly [number, number];
@@ -547,10 +550,7 @@ export interface OverlayStyle {
    * on one neutral hue, as a solid layer without outlines (ADR-0022).
    */
   readonly ordered?: boolean;
-  /**
-   * A hue the layer's subject calls for: "green" for nature (protected areas), drawn in greens instead of the
-   * categorical slots. Absent: categorical colours.
-   */
+  /** The subject's own hue: "green" (nature) is drawn in greens, not the categorical slots; absent: those. */
   readonly hue?: OverlayHue;
 }
 

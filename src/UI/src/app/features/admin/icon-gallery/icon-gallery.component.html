@@ -1,0 +1,76 @@
+@if (catalog.error()) {
+  <lx-view-state
+    kind="error"
+    message="The catalog could not be loaded, so its layers and topics are not shown."
+    i18n-message="Icon gallery, the catalog failed to load@@iconGallery.page.error"
+  />
+} @else if (catalog.isLoading()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading the catalog…"
+    i18n-message="Icon gallery, while the catalog loads@@iconGallery.page.loading"
+  />
+} @else {
+  <section aria-labelledby="gallery-look">
+    <h3 id="gallery-look" i18n="Icon gallery, heading with a count@@iconGallery.look.heading">
+      Needs a look ({{ lookCount() }})
+    </h3>
+    @if (look().length > 0) {
+      <ul class="look">
+        @for (item of look(); track item.key) {
+          <li>
+            <strong>{{ item.name }}</strong>&ngsp;<code>{{ item.code }}</code
+            >&ngsp;
+            <span>{{ item.text }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="lx-muted" i18n="Icon gallery, nothing needs a look@@iconGallery.look.nothing">
+        Every layer, live feed and category has an icon of its own.
+      </p>
+    }
+  </section>
+  <section aria-labelledby="gallery-overlays">
+    <h3 id="gallery-overlays" i18n="Icon gallery, heading@@iconGallery.overlays.heading">
+      Map layers
+    </h3>
+    <p class="lx-muted" i18n="Icon gallery, under Map layers@@iconGallery.overlays.intro">
+      Each layer's icon in lists, then its marks with the colours and icons of the map.
+    </p>
+    <lx-gallery-overlays />
+  </section>
+}
+<section aria-labelledby="gallery-markers">
+  <h3 id="gallery-markers" i18n="Icon gallery, heading@@iconGallery.markers.heading">
+    Markers on the map
+  </h3>
+  <p class="lx-muted" i18n="Icon gallery, under Markers on the map@@iconGallery.markers.intro">
+    Every state at its real size, with the colour and icon of one of the layers.
+  </p>
+  <lx-gallery-markers />
+</section>
+<section aria-labelledby="gallery-legends">
+  <h3 id="gallery-legends" i18n="Icon gallery, heading@@iconGallery.legends.heading">Legends</h3>
+  <p class="lx-muted" i18n="Icon gallery, under Legends@@iconGallery.legends.intro">
+    These are examples: the numbers are the steps 1 to 20 of a ruler, not statistics.
+  </p>
+  <lx-gallery-legends />
+</section>
+<section aria-labelledby="gallery-topics">
+  <h3 id="gallery-topics" i18n="Icon gallery, heading@@iconGallery.topics.heading">
+    Topics of the indicators
+  </h3>
+  <p class="lx-muted" i18n="Icon gallery, under Topics of the indicators@@iconGallery.topics.intro">
+    An indicator takes the icon of a word in its id or in its dataset's id, else its category's
+    icon. Open a category to see which word decided.
+  </p>
+  <lx-gallery-topics />
+</section>
+<section aria-labelledby="gallery-icons">
+  <h3 id="gallery-icons" i18n="Icon gallery, heading@@iconGallery.icons.heading">All icons</h3>
+  <p class="lx-muted" i18n="Icon gallery, under All icons@@iconGallery.icons.intro">
+    The uses are those of the icon tables. Icons that a page draws by itself are not counted.
+  </p>
+  <lx-gallery-icons />
+</section>

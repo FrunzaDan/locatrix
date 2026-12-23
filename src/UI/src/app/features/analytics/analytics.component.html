@@ -293,6 +293,7 @@
 <ng-template #notLoaded>
   <lx-view-state
     kind="error"
+    [reloadHint]="false"
     message="This tab could not be loaded. Reload the page to try again."
     i18n-message="
       Error in an Analytics tab whose code could not be

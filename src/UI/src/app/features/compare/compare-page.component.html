@@ -94,6 +94,37 @@
     }
   </section>
 
+  @if (mapped()) {
+    <section class="lx-card maps" aria-labelledby="compare-maps-title">
+      <h2 id="compare-maps-title">
+        <lx-icon class="lx-head-icon" name="map" /><ng-container
+          i18n="
+            Heading of the maps of the compared places next to each other, on the Compare
+            page@@comparePage.maps.heading"
+          >On the map</ng-container
+        >
+      </h2>
+      <p
+        class="lx-muted hint"
+        i18n="Under the heading of the Compare page's maps@@comparePage.maps.intro"
+      >
+        One map for each place, with the same value, year and colours.
+      </p>
+      <!-- Loaded once it scrolls into view: MapLibre and the boundaries are most of the page's download. -->
+      @defer (on viewport) {
+        <lx-compare-maps
+          [places]="chosen()"
+          [names]="heads()"
+          [indicator]="map()"
+          [level]="mlevel()"
+          [period]="mperiod()"
+          (changed)="setMap($event)"
+        />
+      } @placeholder {
+        <div class="maps-room" data-testid="compare-maps-room"></div>
+      }
+    </section>
+  }
   @if (chosen().length > 0) {
     @if (loading()) {
       <lx-view-state skeleton="table" />
@@ -170,7 +201,8 @@
       @if (categories().length === 0) {
         <lx-view-state
           kind="empty"
-          message="No value matches."
+          reason="no-match"
+          message="No value matches the filters above. Change or clear them."
           i18n-message="
             When no row of the Compare page matches the filters@@comparePage.page.noRows"
         />

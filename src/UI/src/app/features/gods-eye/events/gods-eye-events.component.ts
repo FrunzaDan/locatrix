@@ -6,12 +6,14 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { FreshnessStore } from '../../../core/stores/freshness-store.service';
 import { recentChanges, RecentChange } from '../../../core/stores/whats-new';
 import { SourceInfo } from '../../../interfaces/catalog';
+import { MapFeatureRef } from '../../../shared/map/choropleth-map/map-types';
+import { PointsAtDirective } from '../../../shared/map/map-pointing';
 import { clockText } from '../../../shared/live/live-summary';
 import { datasetLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
-import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
+import { GodsEyeLiveLayers, LIVE_LAYER_PREFIX } from '../gods-eye-live-layers.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePanels } from '../gods-eye-panels.service';
 import { GodsEyeSelection } from '../gods-eye-selection.service';
@@ -50,7 +52,7 @@ interface UpdateRow {
 @Component({
   selector: 'lx-gods-eye-events',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, MatButton, RouterLink, SourceChipComponent],
+  imports: [IconComponent, MatButton, PointsAtDirective, RouterLink, SourceChipComponent],
   templateUrl: './gods-eye-events.component.html',
   styleUrl: './gods-eye-events.component.scss',
 })
@@ -79,6 +81,7 @@ export class GodsEyeEventsComponent {
             {
               id: v.info.id,
               title: v.info.title,
+              icon: v.adapter.icon,
               events: v.events,
               what: (values: Readonly<Record<string, unknown>>) => v.adapter.what(values),
               name: v.adapter.name.bind(v.adapter),
@@ -92,6 +95,7 @@ export class GodsEyeEventsComponent {
           info: o.info,
           collection: typeof o.state === 'object' ? o.state : null,
           year: o.year,
+          hidden: o.hidden,
         },
         view,
       ),
@@ -171,6 +175,12 @@ export class GodsEyeEventsComponent {
       return formatUtcDate(text);
     }
     return /^\d{4}-\d{2}-\d{2}/.test(text) ? formatDate(text) : text;
+  }
+
+  /** The event's point on the map. */
+  protected mapRef(e: FeedEvent): MapFeatureRef {
+    const layerId = e.kind === 'live' ? LIVE_LAYER_PREFIX + e.layerId : e.layerId;
+    return { layerId, featureId: e.featureId };
   }
 
   /** A click: a feature of an overlay opens its card; a live event has none, the camera frames it instead. */

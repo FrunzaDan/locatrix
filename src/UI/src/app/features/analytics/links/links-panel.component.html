@@ -11,6 +11,7 @@
   @if (failed()) {
     <lx-view-state
       kind="error"
+      [reloadHint]="false"
       message="The links could not be loaded."
       i18n-message="Error in the Links found tab@@links.panel.loadError"
     >
@@ -23,6 +24,7 @@
   } @else if (links.error() && !links.isLoading()) {
     <lx-view-state
       kind="empty"
+      reason="no-data"
       message="No links were computed in this update of the data."
       i18n-message="Shown when the build published no links file@@links.panel.none"
     />
@@ -37,7 +39,8 @@
       } @else {
         <lx-view-state
           kind="empty"
-          message="No links were computed in this build."
+          reason="no-data"
+          message="No links were computed in this update of the data."
           i18n-message="Shown when the build published no links file@@links.panel.none"
         />
       }
@@ -115,7 +118,8 @@
     @if (rows().length === 0) {
       <lx-view-state
         kind="empty"
-        message="No links match these choices."
+        reason="no-match"
+        message="No links match these choices. Change or clear the filters above."
         i18n-message="Shown when the filters of the Links tab leave no link@@links.panel.noMatch"
       />
     } @else {

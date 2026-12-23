@@ -1,0 +1,91 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.indicator {
+  flex: 1 1 280px;
+  max-width: 460px;
+  min-width: 0;
+}
+.period {
+  width: 160px;
+}
+.maps {
+  display: grid;
+  // Side by side while each map stays readable; stacked on a phone.
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: var(--lx-fs-md);
+}
+.tag {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lx-accent-soft);
+  color: var(--lx-accent);
+  font-size: var(--lx-fs-xs);
+  font-weight: 700;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.value {
+  margin-inline-start: auto;
+}
+.map {
+  display: block;
+  height: 360px;
+  // The height is the card's: the map's own minimum would run over what is under it.
+  min-height: 0;
+
+  @media (max-width: 599.98px) {
+    height: 280px;
+  }
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 24px;
+}
+.legend {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+.about {
+  flex: 1 1 240px;
+  min-width: 0;
+
+  p {
+    margin: 0 0 8px;
+    font-size: var(--lx-fs-md);
+  }
+}

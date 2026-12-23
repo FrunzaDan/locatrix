@@ -1,7 +1,7 @@
 # Sources/Osm: OpenStreetMap
 
 Geofabrik's country PBF (ADR-0018), read once per extract by `OsmPoiSource`; `OsmLayers` and `OsmFacilities` define the
-layers (ADR-0036); `OsmCountBuilder` builds counts (kind `osm-count`).
+layers (ADR-0036); `OsmCountBuilder` builds counts (kind `osm-count`). Railway tracks: `Sources/OsmRail`.
 
 ## Sources
 

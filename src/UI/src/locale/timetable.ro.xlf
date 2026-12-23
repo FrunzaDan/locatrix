@@ -93,6 +93,24 @@
         <target>Linie dreaptă între cele două opriri, nu calea ferată</target>
       </segment>
     </unit>
+    <unit id="timetable.panel.legendTrack">
+      <notes>
+        <note category="description">Legend of the scheduled trains, the dashed line drawn on the railway</note>
+      </notes>
+      <segment>
+        <source>Railway line between its two stops, as mapped in OpenStreetMap; a straight line where it is not known</source>
+        <target>Calea ferată dintre cele două opriri, așa cum apare în OpenStreetMap; linie dreaptă unde nu este cunoscută</target>
+      </segment>
+    </unit>
+    <unit id="timetable.panel.evenSpeed">
+      <notes>
+        <note category="description">How a scheduled train is placed between two points of the timetable, a stop or a station it passes</note>
+      </notes>
+      <segment>
+        <source> Between the timetable&apos;s points a train is placed as if its speed were even. </source>
+        <target> Între punctele din mersul trenurilor, trenul este plasat ca și cum ar merge cu viteză constantă. </target>
+      </segment>
+    </unit>
     <unit id="timetable.panel.operators">
       <notes>
         <note category="description">Which operators&apos; timetables the trains come from</note>
@@ -325,6 +343,15 @@
       <segment>
         <source>To <ph id="0" equiv="station" disp="p[&apos;destination&apos;]"/></source>
         <target>Spre <ph id="0" equiv="station" disp="p[&apos;destination&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="timetable.clock.trackSegment">
+      <notes>
+        <note category="description">Map tooltip of the dashed line between two stops, drawn on the railway line</note>
+      </notes>
+      <segment>
+        <source>Railway line between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, as mapped in OpenStreetMap</source>
+        <target>Calea ferată dintre <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, așa cum apare în OpenStreetMap</target>
       </segment>
     </unit>
     <unit id="timetable.clock.segment">

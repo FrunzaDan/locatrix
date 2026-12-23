@@ -51,8 +51,10 @@ public sealed record TimetableOperator(string Name, string SourceId, string Url,
 /// <param name="Longitude">Its position (WGS 84) from the station positions source; null when that source has none.</param>
 /// <param name="Latitude">See <paramref name="Longitude"/>.</param>
 /// <param name="PositionSuspect">
-/// True when the station ends a stretch whose two positions are farther apart in a straight line than along the railway
-/// (the build report's <c>rail.position-suspect</c>): one of the two is off. Drawn where the source puts it.
+/// True when the position may be wrong: the station lies 500 m or more from it by the timetable's metres on both sides and the
+/// railway in OpenStreetMap (the build report's <c>timetables.position-off</c>, with the distances; ADR-0110), or it ends a
+/// stretch whose two positions are farther apart in a straight line than along the railway (<c>rail.position-suspect</c>).
+/// The position is still the source's; the trains' tracks (<see cref="TimetableTracks"/>) stop at the right place.
 /// </param>
 public sealed record TimetableStation(
     string Code,
@@ -71,12 +73,28 @@ public sealed record TimetableStation(
 /// Its passenger stops in order (a station it calls at twice appears twice). Times count seconds from midnight of the
 /// day the train starts; a train past midnight keeps counting (01:00 the next day is 90,000).
 /// </param>
+/// <param name="Passes">
+/// The timing points it goes through where nobody boards or alights, in order, with their planned times; absent when it
+/// has none or their times cannot be read in order (an additive optional member, ADR-0070).
+/// </param>
 public sealed record TimetableTrain(
     string Operator,
     string Number,
     string Category,
     IReadOnlyList<TimetableCalendar> Calendars,
-    IReadOnlyList<TimetableStop> Stops);
+    IReadOnlyList<TimetableStop> Stops,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<TimetablePass>? Passes = null);
+
+/// <summary>
+/// A timing point a train goes through between two of its stops: written as
+/// <c>[index of the stop before, station code, arrival, departure]</c>, the departure only where the train waits.
+/// </summary>
+/// <param name="After">The index in <see cref="TimetableTrain.Stops"/> of the stop before it.</param>
+/// <param name="Station">The timetable's code of the point; it need not be one of <see cref="TimetableArtifact.Stations"/>.</param>
+/// <param name="Arrival">Seconds after midnight of the train's first day when it gets there.</param>
+/// <param name="Departure">When it leaves, if it waits there; null when it goes through.</param>
+[JsonConverter(typeof(TimetablePassConverter))]
+public readonly record struct TimetablePass(int After, string Station, int Arrival, int? Departure);
 
 /// <summary>A calendar entry as the timetable gives it.</summary>
 /// <param name="From">First date it covers, <c>yyyy-MM-dd</c>.</param>

@@ -805,5 +805,158 @@
         <target>Raportul zonei</target>
       </segment>
     </unit>
+    <unit id="area.tools.around">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, lists the nearest hospital, stop, school and so on around a point clicked</note>
+      </notes>
+      <segment>
+        <source>What is around here</source>
+        <target>Ce este în jur</target>
+      </segment>
+    </unit>
+    <unit id="area.tools.aroundAgain">
+      <notes>
+        <note category="description">Button of God&apos;s Eye&apos;s drawing tools, opens the list of what is around the point clicked again</note>
+      </notes>
+      <segment>
+        <source>List what is around the point</source>
+        <target>Afișați ce este în jurul punctului</target>
+      </segment>
+    </unit>
+    <unit id="area.hint.around">
+      <notes>
+        <note category="description">Hint of the tool that lists what is around a point</note>
+      </notes>
+      <segment>
+        <source>Click any point of the map to list the nearest hospital, stop, school and more.</source>
+        <target>Apăsați pe orice punct al hărții pentru a vedea cel mai apropiat spital, cea mai apropiată stație, școală și altele.</target>
+      </segment>
+    </unit>
+    <unit id="area.map.around">
+      <notes>
+        <note category="description">Tooltip title of the point on God&apos;s Eye&apos;s map whose surroundings are listed</note>
+      </notes>
+      <segment>
+        <source>Your point</source>
+        <target>Punctul ales</target>
+      </segment>
+    </unit>
+    <unit id="area.said.aroundPoint">
+      <notes>
+        <note category="description">Said by a screen reader when Enter is pressed before a point is chosen for the list of what is around it</note>
+      </notes>
+      <segment>
+        <source>Choose a point first</source>
+        <target>Alegeți întâi un punct</target>
+      </segment>
+    </unit>
+    <unit id="area.said.around">
+      <notes>
+        <note category="description">Said by a screen reader when a point is chosen for the list of what is around it</note>
+      </notes>
+      <segment>
+        <source>Point set; what is around it is listed</source>
+        <target>Punct ales; este afișat ce se află în jurul lui</target>
+      </segment>
+    </unit>
+    <unit id="area.page.around">
+      <notes>
+        <note category="description">Accessible name of the panel with the nearest hospital, stop, school and so on around a point clicked on the map</note>
+      </notes>
+      <segment>
+        <source>What is around the point</source>
+        <target>Ce este în jurul punctului</target>
+      </segment>
+    </unit>
+    <unit id="area.around.heading">
+      <notes>
+        <note category="description">Heading of the card with the nearest hospital, stop, school and so on around a point clicked</note>
+      </notes>
+      <segment>
+        <source>What is around here</source>
+        <target>Ce este în jur</target>
+      </segment>
+    </unit>
+    <unit id="area.around.close">
+      <notes>
+        <note category="description">Close button of the list of what is around a point</note>
+      </notes>
+      <segment>
+        <source>Close the list</source>
+        <target>Închideți lista</target>
+      </segment>
+    </unit>
+    <unit id="area.around.how">
+      <notes>
+        <note category="description">How the distances of the list of what is around a point are measured</note>
+      </notes>
+      <segment>
+        <source>The nearest of each kind, in a straight line (as the crow flies), not by road.</source>
+        <target>Cel mai apropiat din fiecare fel, în linie dreaptă, nu pe drum.</target>
+      </segment>
+    </unit>
+    <unit id="area.around.list">
+      <notes>
+        <note category="description">Accessible name of the list with the nearest thing of each kind around a point</note>
+      </notes>
+      <segment>
+        <source>Nearest of each kind</source>
+        <target>Cel mai apropiat din fiecare fel</target>
+      </segment>
+    </unit>
+    <unit id="area.around.more">
+      <notes>
+        <note category="description">Heading above the map layers not downloaded yet, in the list of what is around a point</note>
+      </notes>
+      <segment>
+        <source>Not looked up yet</source>
+        <target>Încă nu au fost căutate</target>
+      </segment>
+    </unit>
+    <unit id="area.around.load">
+      <notes>
+        <note category="description">Button that downloads a map layer to look up the nearest of its things; size is e.g. &quot;1.3 MB&quot;</note>
+      </notes>
+      <segment>
+        <source>Look up (<ph id="0" equiv="size" disp="size"/>)</source>
+        <target>Căutați (<ph id="0" equiv="size"/>)</target>
+      </segment>
+    </unit>
+    <unit id="area.around.loadNoSize">
+      <notes>
+        <note category="description">Button that downloads a map layer to look up the nearest of its things, its size not known</note>
+      </notes>
+      <segment>
+        <source>Look up</source>
+        <target>Căutați</target>
+      </segment>
+    </unit>
+    <unit id="area.around.loading">
+      <notes>
+        <note category="description">A map layer is downloading to look up its nearest things</note>
+      </notes>
+      <segment>
+        <source>Loading…</source>
+        <target>Se încarcă…</target>
+      </segment>
+    </unit>
+    <unit id="area.around.failed">
+      <notes>
+        <note category="description">Under a map layer that could not be downloaded, in the list of what is around a point</note>
+      </notes>
+      <segment>
+        <source>Could not be loaded; try again.</source>
+        <target>Nu s-a putut încărca; încercați din nou.</target>
+      </segment>
+    </unit>
+    <unit id="area.around.hidden">
+      <notes>
+        <note category="description">In the list of what is around a point, when the reader switched some kinds of a listed layer off in its legend</note>
+      </notes>
+      <segment>
+        <source>Includes kinds you have hidden in the legend.</source>
+        <target>Include și categoriile pe care le-ați ascuns în legendă.</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -5,6 +5,7 @@ import {
   Box,
   DEFAULT_NEARBY_KM,
   isListable,
+  nearestOfKinds,
   NEARBY_FIRST,
   NEARBY_MORE,
   NEARBY_RADII_KM,
@@ -15,6 +16,7 @@ import {
   pointsNear,
   shownCount,
 } from './nearby';
+import { drawnTest } from './overlay-kinds';
 import { yearFilter } from './overlay-time';
 
 function point(
@@ -54,6 +56,50 @@ describe('straight-line distance (haversine)', () => {
     expect(distanceToBoxKm(46, 24, BOX)).toBe(0);
     // Straight north of the box's top edge by 0.09°: the same as along the meridian.
     expect(distanceToBoxKm(46.1, 24, BOX)).toBeCloseTo(distanceKm(46.01, 24, 46.1, 24), 6);
+  });
+});
+
+describe('nearestOfKinds', () => {
+  const stops = testOverlay({
+    id: 'xx-stops',
+    title: 'Stops',
+    style: {
+      colorBy: 'kind',
+      categories: [
+        { value: 'bus', label: 'Bus stop' },
+        { value: 'bus-station', label: 'Bus station' },
+        { value: 'tram', label: 'Tram stop' },
+      ],
+    },
+  });
+
+  it('gives the nearest of each kind of thing whatever the distance, nearest first', () => {
+    const found = nearestOfKinds(
+      stops,
+      collection(
+        point('tram', 24, 48, { kind: 'tram' }),
+        point('bus-far', 24, 46.3, { kind: 'bus' }),
+        point('station', 24, 46.1, { kind: 'bus-station' }),
+        point('lost', null, 46, { kind: 'tram' }),
+      ),
+      [24, 46],
+    );
+    expect(found.map((f) => [f.kind, f.point.id, f.icon])).toEqual([
+      ['Bus stop / Bus station', 'station', 'directions_bus'],
+      ['Tram stop', 'tram', 'tram'],
+    ]);
+    expect(found[0].point.km).toBeCloseTo(distanceKm(46, 24, 46.1, 24), 6);
+  });
+
+  it('gives one row to a layer whose kinds are the same thing, under its title', () => {
+    const info = testOverlay({ id: 'xx-pharmacies', title: 'Pharmacies' });
+    const found = nearestOfKinds(
+      info,
+      collection(point('a', 24, 46.2, { kind: 'climate' }), point('b', 24, 46.1)),
+      [24, 46],
+    );
+    expect(found.map((f) => [f.kind, f.point.id])).toEqual([['Pharmacies', 'b']]);
+    expect(nearestOfKinds(info, collection(), [24, 46])).toEqual([]);
   });
 });
 
@@ -129,7 +175,13 @@ describe('pointsNear', () => {
       point('old', 24, 46, { time: '2024-03-04T19:21:54Z' }),
       point('new', 24, 46, { time: '2025-01-05T12:37:47Z' }),
     );
-    const result = pointsNear(quakes, features, BOX, 5, yearFilter(quakes, '2025'));
+    const result = pointsNear(
+      quakes,
+      features,
+      BOX,
+      5,
+      drawnTest(yearFilter(quakes, '2025'), undefined),
+    );
     expect(result.points.map((p) => p.id)).toEqual(['new']);
     expect(result.points[0].detail).toContain('2025');
     expect(pointsNear(quakes, features, BOX, 5).points).toHaveLength(2);

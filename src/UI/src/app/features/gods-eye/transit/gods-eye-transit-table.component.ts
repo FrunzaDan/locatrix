@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
+import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { FeatureTableComponent } from '../feature-table/feature-table.component';
 import { GodsEyeTransit } from './gods-eye-transit.service';
 
@@ -12,11 +13,15 @@ import { GodsEyeTransit } from './gods-eye-transit.service';
 @Component({
   selector: 'lx-gods-eye-transit-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FeatureTableComponent],
+  imports: [FeatureTableComponent, IconComponent],
   template: `
     @if (transit.enabled() && transit.index()) {
-      <h3 i18n="Heading of the scheduled city transit in the table view@@transit.table.heading">
-        Scheduled city transit
+      <h3>
+        <lx-icon class="lx-head-icon" name="directions_bus" />
+        <ng-container
+          i18n="Heading of the scheduled city transit in the table view@@transit.table.heading"
+          >Scheduled city transit</ng-container
+        >
       </h3>
       <p class="lx-muted">{{ when() }}</p>
       <lx-feature-table

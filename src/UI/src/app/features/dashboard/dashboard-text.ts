@@ -127,3 +127,8 @@ export function leftOutText(missing: number, nonPositiveBase: number): string {
     ? $localize`:Biggest movers, which places were left out of the comparison; reasons is a list@@dashboard.movers.leftOut:Left out: ${parts.join('; ')}:reasons:.`
     : '';
 }
+
+/** "Map: Highest GDP per inhabitant": a ranking card's link to the map. */
+export function mapLinkLabel(title: string): string {
+  return $localize`:Accessible name of a ranking card's link to the map; title is the card's title@@places.dashboard.mapLinkLabel:Map: ${title}:title:`;
+}

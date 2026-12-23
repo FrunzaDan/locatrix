@@ -10,6 +10,7 @@ import {
 } from '@angular/router';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
+import { formatHiddenKinds } from '../../shared/map/overlay-kinds';
 import { formatOverlayTimes } from '../../shared/map/overlay-time';
 import { settledFor } from '../../core/stores/resource-value';
 import { PUBLISHED } from '../../shared/analytics/value-view';
@@ -27,6 +28,7 @@ import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
+import { GodsEyeStation } from './station/gods-eye-station.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
@@ -65,6 +67,7 @@ export class GodsEyeUrl {
   private readonly live = inject(GodsEyeLiveLayers);
   private readonly trains = inject(GodsEyeTrains);
   private readonly transit = inject(GodsEyeTransit);
+  private readonly station = inject(GodsEyeStation);
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
   private readonly scenes = inject(GodsEyeSceneState);
@@ -145,12 +148,23 @@ export class GodsEyeUrl {
             .map((e) => [e.info.id, e.year!]),
         ),
       ),
+      // The kinds an active overlay's legend has switched off.
+      ohide: formatHiddenKinds(
+        new Map(
+          this.overlays
+            .overlayEntries()
+            .filter((e) => e.active)
+            .map((e) => [e.info.id, e.hidden]),
+        ),
+      ),
       table: this.panels.tableOpen() ? '1' : null,
       // Which live layers are on and their window, never what they fetched (ADR-0050).
       live: liveIds.length > 0 ? liveIds.join(',') : null,
       lwin: liveIds.length > 0 ? this.live.liveWindowParam() : null,
       ...this.trains.params(),
       ...this.transit.params(),
+      // After the trains and the transit: a selected station writes the clock's `tdate` and `ttime` too.
+      ...this.station.params(),
       ...this.area.params(),
       ...this.pins.params(),
       ...valueViewQuery(layerKey ? this.values.valueView() : PUBLISHED),
@@ -179,6 +193,8 @@ export class GodsEyeUrl {
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: params,
+        // A story (stories/) is the address's fragment.
+        preserveFragment: true,
         replaceUrl: true,
       });
     }

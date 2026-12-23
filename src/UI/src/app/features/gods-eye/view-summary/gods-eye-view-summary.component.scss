@@ -127,6 +127,10 @@ ul {
   align-items: baseline;
   gap: 12px;
 }
+.kind {
+  vertical-align: text-bottom;
+  color: var(--lx-text-secondary);
+}
 .live p .title {
   font-weight: 600;
 }

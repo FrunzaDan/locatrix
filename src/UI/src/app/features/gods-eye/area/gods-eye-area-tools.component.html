@@ -68,6 +68,18 @@
   </section>
 }
 
+@if (area.aroundPoint() && !area.aroundOpen()) {
+  <button matButton type="button" (click)="area.openAround()">
+    <lx-icon name="near_me" [size]="18" matButtonIcon />
+    <ng-container
+      i18n="
+        Button of God's Eye's drawing tools, opens the list of what is around the point clicked
+        again@@area.tools.aroundAgain"
+      >List what is around the point</ng-container
+    >
+  </button>
+}
+
 @if (shapeLine(); as line) {
   <div class="drawn">
     <p data-testid="area-shape-line">{{ line }}</p>

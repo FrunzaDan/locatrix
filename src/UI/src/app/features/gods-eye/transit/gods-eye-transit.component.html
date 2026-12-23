@@ -4,9 +4,14 @@
       [checked]="transit.enabled()"
       (change)="transit.setEnabled($event.checked)"
       aria-describedby="transit-about"
-      i18n="Switch of the scheduled city buses and trams in the overlays@@transit.panel.toggle"
     >
-      Scheduled city transit
+      <span class="name">
+        <lx-icon class="lead" name="directions_bus" [size]="16" />
+        <ng-container
+          i18n="Switch of the scheduled city buses and trams in the overlays@@transit.panel.toggle"
+          >Scheduled city transit</ng-container
+        >
+      </span>
     </mat-slide-toggle>
     <span
       class="lx-visually-hidden"
@@ -46,6 +51,11 @@
               @for (c of inView(); track c.entry.id) {
                 <li>
                   <span class="city">{{ c.entry.name }}</span>
+                  <span class="modes lx-muted">
+                    @for (icon of cityIcons(c); track icon) {
+                      <lx-icon [name]="icon" [size]="16" />
+                    }
+                  </span>
                   <span class="lx-muted">{{ cityStatus(c) }}</span>
                 </li>
               }
@@ -55,17 +65,29 @@
           <ul class="legend lx-muted">
             @for (m of legend(); track m.mode) {
               <li>
-                <span class="swatch dot" [style.background]="m.color"></span>
+                <lx-map-marker [color]="m.color" [icon]="m.icon" [size]="18" />
                 {{ m.name }}
               </li>
             }
+            <li><lx-heading-key [alongTrack]="transit.onRoutes()" /></li>
             <li>
               <span class="swatch dashed"></span>
-              <ng-container
-                i18n="
-                  Legend of the scheduled city transit, the dashed line@@transit.panel.legendSegment"
-                >Straight line between its two stops, not the route (when zoomed in)</ng-container
-              >
+              @if (transit.onRoutes()) {
+                <ng-container
+                  i18n="
+                    Legend of the scheduled city transit, the dashed line drawn on the
+                    route@@transit.panel.legendRoute"
+                  >Route between its two stops, as published with the timetable; a straight line
+                  where no route fits (when zoomed in)</ng-container
+                >
+              } @else {
+                <ng-container
+                  i18n="
+                    Legend of the scheduled city transit, the dashed
+                    line@@transit.panel.legendSegment"
+                  >Straight line between its two stops, not the route (when zoomed in)</ng-container
+                >
+              }
             </li>
           </ul>
           <lx-source-attribution [sources]="transit.sourcesInView()" />

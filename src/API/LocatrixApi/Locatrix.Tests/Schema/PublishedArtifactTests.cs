@@ -45,6 +45,7 @@ public partial class PublishedArtifactTests
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesIndexFile,
         _ when relative.StartsWith("gaps/", StringComparison.Ordinal) => ArtifactSchemas.GapsSeriesSchemaFile,
         _ when relative.StartsWith("representation/", StringComparison.Ordinal) => ArtifactSchemas.RepresentationFile,
+        _ when relative.StartsWith("timetables/", StringComparison.Ordinal) && relative.EndsWith(".tracks.json", StringComparison.Ordinal) => ArtifactSchemas.TimetableTracksFile,
         _ when relative.StartsWith("timetables/", StringComparison.Ordinal) => ArtifactSchemas.TimetableFile,
         _ when relative.StartsWith("transit/", StringComparison.Ordinal) && relative.EndsWith("/index.json", StringComparison.Ordinal) => ArtifactSchemas.TransitIndexFile,
         _ when relative.StartsWith("transit/", StringComparison.Ordinal) => ArtifactSchemas.TransitFeedFile,

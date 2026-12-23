@@ -52,7 +52,12 @@
     <ol class="steps">
       @for (s of steps(); track s.step.concept.id) {
         <li class="step" [class.empty]="!s.view" data-testid="place-theme-step">
-          <h4 class="ask">{{ s.step.ask }}</h4>
+          <h4 class="ask">
+            @if (s.icon; as icon) {
+              <lx-icon class="lx-lead-icon" [name]="icon" [size]="18" />
+            }
+            <span>{{ s.step.ask }}</span>
+          </h4>
           @if (s.view; as v) {
             <div class="answer">
               <span class="value">

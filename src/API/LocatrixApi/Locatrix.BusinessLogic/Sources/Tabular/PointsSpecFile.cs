@@ -75,9 +75,10 @@ public sealed record PointsStyleSpecFile(
     IReadOnlyList<double>? SizeDomain = null,
     IReadOnlyList<string>? Measures = null,
     bool? Ordered = null,
-    string? Hue = null);
+    string? Hue = null,
+    string? Icon = null);
 
-public sealed record PointsCategorySpecFile(string Value, LocalisedText Label, int? Severity = null);
+public sealed record PointsCategorySpecFile(string Value, LocalisedText Label, int? Severity = null, string? Icon = null);
 
 public sealed record PointsTilesSpecFile(int MinZoom, int MaxZoom);
 

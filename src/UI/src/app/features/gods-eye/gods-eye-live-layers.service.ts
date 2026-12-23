@@ -21,6 +21,12 @@ import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 
+/** What the map draws of a feed kind besides its events. */
+type LiveDrawing = Pick<MapFeatureLayer, 'sizeBy' | 'icon' | 'iconZoom' | 'describe'>;
+
+/** A window's events are few: their icons show from the whole country's zoom on. */
+const LIVE_ICON_ZOOM = 6;
+
 /** Map layer ids of live layers (ADR-0050) start with this, so they never meet an overlay id. */
 export const LIVE_LAYER_PREFIX = 'live:';
 
@@ -143,16 +149,18 @@ export class GodsEyeLiveLayers {
     }),
   );
   /** Feed kind → its points' size and tooltip function. */
-  private readonly drawings = new Map<string, Pick<MapFeatureLayer, 'sizeBy' | 'describe'>>();
+  private readonly drawings = new Map<string, LiveDrawing>();
   /**
-   * How a live point is sized and its tooltip: what the event is (its adapter's words), time, layer. One object per feed
+   * How a live point is sized, its icon and its tooltip: what the event is (its adapter's words), time, layer. One object per feed
    * kind for every answer, so the map can replace the points without rebuilding the layer.
    */
-  private drawingOf(adapter: LiveFeedAdapter): Pick<MapFeatureLayer, 'sizeBy' | 'describe'> {
+  private drawingOf(adapter: LiveFeedAdapter): LiveDrawing {
     let drawing = this.drawings.get(adapter.feed);
     if (!drawing) {
       drawing = {
         sizeBy: { property: adapter.size.value, domain: adapter.size.domain },
+        icon: adapter.icon,
+        iconZoom: LIVE_ICON_ZOOM,
         describe: (p) => {
           const time = typeof p['time'] === 'number' ? p['time'] : null;
           return [
@@ -170,6 +178,7 @@ export class GodsEyeLiveLayers {
   readonly liveTables = computed(() =>
     this.service.views().map((v) => ({
       info: v.info,
+      icon: v.adapter.icon,
       columns: v.adapter.columns,
       rowsLabel: v.adapter.rowsLabel,
       count: v.adapter.count,

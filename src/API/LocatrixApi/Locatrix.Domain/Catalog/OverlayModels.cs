@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace Locatrix.Domain.Catalog;
 
@@ -126,6 +127,8 @@ public static class BandRating
 /// worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise.
 /// <paramref name="Hue"/>: a hue the layer's subject calls for, one of <see cref="OverlayHue"/> ("green" for nature):
 /// the web app draws its categories in shades of that hue instead of the categorical colours. Null otherwise.
+/// <paramref name="Icon"/>: what the features are pictures of, an icon by its Material Symbols name (<see cref="OverlayIcon"/>).
+/// Null: the web app picks one from the layer's subject, or draws plain points.
 /// </summary>
 public sealed record OverlayStyle(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ColorBy = null,
@@ -134,7 +137,8 @@ public sealed record OverlayStyle(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double[]? SizeDomain = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Measures = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Ordered = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Hue = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Hue = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null);
 
 /// <summary>Hues an overlay may ask for (<see cref="OverlayStyle.Hue"/>).</summary>
 public static class OverlayHue
@@ -145,14 +149,31 @@ public static class OverlayHue
     public static readonly IReadOnlyList<string> All = [Green];
 }
 
+/// <summary>
+/// The icons an overlay or one of its categories may name (<see cref="OverlayStyle.Icon"/>, <see cref="OverlayCategory.Icon"/>):
+/// Material Symbols names (<c>local_gas_station</c>). Only the form is checked here: which icons exist is the web app's
+/// business (<c>npm run icons:add</c>), and it ignores one it does not have.
+/// </summary>
+public static partial class OverlayIcon
+{
+    public const string Pattern = "^[a-z][a-z0-9_]*$";
+
+    public static bool IsName(string icon) => NameRegex().IsMatch(icon);
+
+    [GeneratedRegex(@"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant)]
+    private static partial Regex NameRegex();
+}
+
 /// <param name="Severity">
 /// For categories a cited source ranks from less to more severe (IGSU's flood depth classes): 1 (least) to 3 (most). The
 /// web app then draws them on the "worse" ramp with a warning icon instead of neutral colours (ADR-0015). All or none.
 /// </param>
+/// <param name="Icon">The icon of this category's features (<see cref="OverlayIcon"/>); null: the layer's own.</param>
 public sealed record OverlayCategory(
     string Value,
     string Label,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Severity = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Severity = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Icon = null);
 
 public static class OverlayGeometry
 {

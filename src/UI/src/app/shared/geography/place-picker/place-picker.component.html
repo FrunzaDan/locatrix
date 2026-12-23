@@ -23,6 +23,7 @@
       @for (c of found().items; track c.id) {
         <li>
           <button type="button" (click)="pick(c.id)" [lxPlacePreview]="c.id">
+            <lx-icon class="place-icon" name="location_on" [size]="16" />
             <span class="name">{{ c.name }}</span>
             @if (c.parent) {
               <span class="parent"><span class="lx-visually-hidden">, </span>{{ c.parent }}</span>
@@ -35,6 +36,6 @@
       }
     </ul>
   } @else if (query().trim()) {
-    <p class="lx-muted small">{{ status() }}</p>
+    <p class="lx-muted small"><lx-icon name="search_off" [size]="16" /> {{ status() }}</p>
   }
 </div>

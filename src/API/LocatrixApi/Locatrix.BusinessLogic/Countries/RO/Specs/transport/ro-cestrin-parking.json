@@ -146,6 +146,7 @@
       },
       {
         "value": "SPATIU SERVICII",
+        "icon": "local_cafe",
         "label": {
           "en": "Service space",
           "ro": "Spațiu de servicii"

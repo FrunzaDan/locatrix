@@ -1,4 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { TEST_TRACKS } from '../../../testing/test-timetable';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import {
@@ -8,9 +11,9 @@ import {
 } from './timetable-clock.service';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 
-async function clock(published = true): Promise<TimetableClock> {
+async function clock(published = true, tracks = false): Promise<TimetableClock> {
   TestBed.configureTestingModule({
-    providers: [...provideFakeData(published ? timetableCatalog() : undefined)],
+    providers: [...provideFakeData(published ? timetableCatalog(tracks) : undefined)],
   });
   const store = TestBed.inject(CatalogStore);
   const service = TestBed.inject(TimetableClock);
@@ -54,6 +57,7 @@ describe('TimetableClock', () => {
       true,
     ]);
     expect(points.id).toBe(TIMETABLE_TRAINS_LAYER);
+    expect([points.icon, points.headingBy]).toEqual(['train', 'bearing']);
     // The train points are clickable (the follow card), the segments are not.
     expect(points.noCard).toBeUndefined();
     expect('features' in points.data && points.data.features.length).toBe(1);
@@ -66,6 +70,67 @@ describe('TimetableClock', () => {
     c.setEnabled(false);
     expect(c.layers()).toEqual([]);
     expect(c.rows()).toEqual([]);
+  });
+
+  describe('the tracks', () => {
+    const lines = (c: TimetableClock) => {
+      const [segments] = c.layers();
+      return 'features' in segments.data
+        ? segments.data.features.map((f) => f.geometry.coordinates)
+        : [];
+    };
+    const STRAIGHT = [
+      [
+        [0.2, 0.2],
+        [0.6, 0.6],
+      ],
+    ];
+
+    it('are read once the trains are on the map, credited, and drawn under them', async () => {
+      const c = await clock(true, true);
+      const read = vi.spyOn(TestBed.inject(LocatrixDataSource), 'timetableTracks');
+      c.want();
+      TestBed.tick();
+      expect(c.timetable()).not.toBeNull();
+      expect(read).not.toHaveBeenCalled();
+      expect(c.sources().map((s) => s.id)).not.toContain('rails');
+      c.setEnabled(true);
+      c.chosenDate.set('2026-12-14');
+      c.chosenSeconds.set(5400);
+      TestBed.tick();
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(lines(c)).toEqual([TEST_TRACKS.legs[0].line]);
+      const [segments] = c.layers();
+      expect(segments.attribution).toContain('© Track mappers');
+      expect(segments.attribution).toContain('Open Database License 1.0');
+      const data = segments.data;
+      expect(segments.describe(('features' in data ? data.features[0] : null)!.properties)[0]).toBe(
+        'Railway line between Alpha and Beta, as mapped in OpenStreetMap',
+      );
+      expect(c.sources().map((s) => s.id)).toContain('rails');
+      // The next tick moves the train on the same line: the map keeps it.
+      const points = c.layers()[1].data;
+      c.chosenSeconds.set(5401);
+      expect(c.layers()[0].data).toBe(data);
+      expect(c.layers()[1].data).not.toBe(points);
+    });
+
+    it.each([
+      ['fail to load', () => throwError(() => new Error('404'))],
+      ['are of another timetable', () => of({ ...TEST_TRACKS, timetable: '20250101-00000000' })],
+    ])('leave the straight lines when they %s', async (_, answer) => {
+      const c = await clock(true, true);
+      vi.spyOn(TestBed.inject(LocatrixDataSource), 'timetableTracks').mockImplementation(answer);
+      c.setEnabled(true);
+      c.chosenDate.set('2026-12-14');
+      c.chosenSeconds.set(5400);
+      TestBed.tick();
+      expect(c.failed()).toBe(false);
+      expect(c.tracks()).toBeNull();
+      expect(lines(c)).toEqual(STRAIGHT);
+      expect(c.layers()[0].attribution).toBe('');
+      expect(c.sources().map((s) => s.id)).not.toContain('rails');
+    });
   });
 
   it('goes back to now', async () => {

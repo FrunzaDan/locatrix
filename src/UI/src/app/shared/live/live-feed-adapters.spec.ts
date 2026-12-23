@@ -1,3 +1,4 @@
+import { isIconName } from '../../core/config/icons.constants';
 import { LIVE_FEED_ADAPTERS, liveFeedAdapter } from './live-feed-adapters';
 import { EMSC_EARTHQUAKES } from './emsc-earthquakes.adapter';
 import { USGS_EARTHQUAKES } from './usgs-earthquakes.adapter';
@@ -24,6 +25,7 @@ describe('live feed adapters', () => {
   it('keys every adapter by its own feed kind, once', () => {
     for (const [feed, adapter] of LIVE_FEED_ADAPTERS) {
       expect(adapter.feed).toBe(feed);
+      expect(isIconName(adapter.icon)).toBe(true);
     }
     expect(LIVE_FEED_ADAPTERS.size).toBe(2);
   });

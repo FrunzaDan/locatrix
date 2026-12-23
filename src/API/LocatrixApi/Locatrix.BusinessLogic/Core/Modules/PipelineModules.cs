@@ -49,6 +49,7 @@ using Locatrix.BusinessLogic.Sources.Gisco;
 using Locatrix.BusinessLogic.Sources.Gtfs;
 using Locatrix.BusinessLogic.Sources.NasaFirms;
 using Locatrix.BusinessLogic.Sources.Osm;
+using Locatrix.BusinessLogic.Sources.OsmRail;
 using Locatrix.BusinessLogic.Sources.Tabular;
 using Locatrix.BusinessLogic.Sources.Usgs;
 using Locatrix.BusinessLogic.Sources.Wikidata;
@@ -102,6 +103,7 @@ public static class PipelineModules
         new NasaFirmsModule(),
         new OnrcModule(),
         new OsmModule(),
+        new OsmRailModule(),
         new ParliamentModule(),
         new PlacesModule(),
         new PointCountsModule(),

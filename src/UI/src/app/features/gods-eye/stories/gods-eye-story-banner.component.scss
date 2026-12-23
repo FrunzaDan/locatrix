@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+  // Over the map it sits in a layer the pointer passes through.
+  pointer-events: auto;
+}
+.banner {
+  padding: 8px 12px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  font-size: var(--lx-fs-base);
+}
+p {
+  margin: 0 0 6px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--lx-fs-md);
+  font-weight: 600;
+}
+.caption {
+  overflow-wrap: anywhere;
+}
+.whose {
+  font-size: var(--lx-fs-sm);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

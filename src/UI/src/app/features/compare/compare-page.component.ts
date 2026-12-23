@@ -14,7 +14,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { formatNumber } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
@@ -44,6 +44,8 @@ import {
   withPlace,
 } from './compare-places';
 import { compareCategories, CompareRow, RowNote } from './compare-rows';
+import { CompareMapQuery } from './maps/compare-maps';
+import { CompareMapsComponent } from './maps/compare-maps.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 import { PlaceNames } from '../../shared/geography/place-names';
 
@@ -72,6 +74,7 @@ interface PlaceHead {
   selector: 'lx-compare-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CompareMapsComponent,
     ScrollHintDirective,
     PlacePickerComponent,
     IconComponent,
@@ -92,6 +95,10 @@ interface PlaceHead {
 export class ComparePageComponent {
   /** `?places=`: the places' ids, joined with commas. */
   readonly places = input<string>();
+  /** The maps (`maps/compare-maps.ts`): `?map=<dataset>/<indicator>&mlevel=&mperiod=`. */
+  readonly map = input<string>();
+  readonly mlevel = input<string>();
+  readonly mperiod = input<string>();
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
@@ -145,6 +152,16 @@ export class ComparePageComponent {
       untracked(() => void this.go(s.query, true));
     }
   });
+
+  /** Whether the places can be drawn: two or more, of a level with boundaries. */
+  protected readonly mapped = computed(() => {
+    const [first, second] = this.chosen();
+    return !!second && this.catalog.boundaryLevels().includes(first.level);
+  });
+  /** Writes what the reader chose for the maps to the address. */
+  protected setMap(query: Partial<CompareMapQuery>): void {
+    void this.write(query, true);
+  }
 
   /** The levels the picker searches: the chosen places' level, or every comparable level. */
   protected readonly pickerLevels = computed<readonly GeoLevel[]>(() => {
@@ -350,9 +367,13 @@ export class ComparePageComponent {
   }
 
   private go(places: string | null, replaceUrl: boolean): Promise<boolean> {
+    return this.write({ places }, replaceUrl);
+  }
+
+  private write(queryParams: Params, replaceUrl: boolean): Promise<boolean> {
     return this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { places },
+      queryParams,
       queryParamsHandling: 'merge',
       replaceUrl,
     });

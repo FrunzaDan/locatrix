@@ -1,6 +1,7 @@
 import { OverlayCollection, OverlayFeature } from '../../interfaces/catalog';
 import { MapBounds, MapFeatureLayer } from './choropleth-map/map-types';
-import { inYear, YearFilter } from './overlay-time';
+import { layerTest } from './choropleth-map/feature-kinds';
+import { FeatureTest } from './overlay-kinds';
 
 /**
  * "In view" (wave A, God's Eye console): how many features of a layer the camera shows, worked out in the browser from
@@ -54,15 +55,15 @@ export function featureInView(feature: OverlayFeature, view: MapBounds): boolean
   return bounds !== null && boxesMeet(bounds, view);
 }
 
-/** The features of a collection in view, in the year shown when the layer is shown one year at a time. */
+/** The features of a collection in view, of those the map draws (the year shown, the kinds not switched off). */
 export function countInView(
   collection: OverlayCollection,
   view: MapBounds,
-  filter?: YearFilter,
+  drawn?: FeatureTest,
 ): number {
   let n = 0;
   for (const feature of collection.features) {
-    if (inYear(feature, filter) && featureInView(feature, view)) {
+    if ((!drawn || drawn(feature)) && featureInView(feature, view)) {
       n++;
     }
   }
@@ -81,7 +82,7 @@ export function layerCountsInView(
   for (const layer of layers) {
     counts.set(
       layer.id,
-      view && !('url' in layer.data) ? countInView(layer.data, view, layer.filter) : null,
+      view && !('url' in layer.data) ? countInView(layer.data, view, layerTest(layer)) : null,
     );
   }
   return counts;

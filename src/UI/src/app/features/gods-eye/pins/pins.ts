@@ -1,3 +1,4 @@
+import { IconName } from '../../../core/config/icons.constants';
 import { MapBounds } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { boxesMeet } from '../../../shared/map/in-view';
 import type { PinRef } from './gods-eye-pins.service';
@@ -21,6 +22,8 @@ export interface PinRow {
   readonly name: string;
   /** The place's level name or the feature's layer title. */
   readonly chip: string;
+  /** What a pinned feature is, as the map draws it; null for a place. */
+  readonly icon: IconName | null;
   /** A place: its value now; null for a feature or when no indicator is mapped. */
   readonly value: PinValue | null;
   /** A feature of a layer that is switched off (selecting it switches the layer on). */

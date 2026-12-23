@@ -37,7 +37,7 @@ import {
 } from '../../shared/map/map-keys';
 import { LIVE_SUMMARY_KEY } from '../../shared/live/live-summary';
 import { GodsEyeLegendFoldComponent } from './legend-fold/gods-eye-legend-fold.component';
-import { BivariateLegendComponent } from './bivariate-legend/bivariate-legend.component';
+import { BivariateLegendComponent } from '../../shared/map/bivariate-legend/bivariate-legend.component';
 import { ChoroplethMapComponent } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { CopyLinkComponent } from '../../shared/ui/copy-link/copy-link.component';
 import { FeatureTableComponent } from './feature-table/feature-table.component';
@@ -83,6 +83,7 @@ import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeUrl } from './gods-eye-url.service';
 import { GodsEyeValues } from './gods-eye-values.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
+import { GodsEyeYearPulse } from './overlays/overlay-time/gods-eye-year-pulse.service';
 import { FollowGesturesDirective } from './follow/follow-gestures.directive';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeVehicleCardComponent } from './follow/gods-eye-vehicle-card.component';
@@ -90,13 +91,21 @@ import { GodsEyeTimelineComponent } from './timeline/gods-eye-timeline.component
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeAreaReportComponent } from './area/gods-eye-area-report.component';
+import { GodsEyeAroundComponent } from './area/gods-eye-around.component';
 import { GodsEyeAreaStepsComponent } from './area/gods-eye-area-steps.component';
 import { GodsEyeAreaToolsComponent } from './area/gods-eye-area-tools.component';
+import { MapPointing } from '../../shared/map/map-pointing';
+import { overlayIcon } from '../../shared/indicators/thing-icons';
 import { partialFileNote } from './overlays/overlay-file';
 import { SHEET } from './panel-room';
 import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
+import { GodsEyeStationComponent } from './station/gods-eye-station.component';
+import { GodsEyeStation } from './station/gods-eye-station.service';
+import { GodsEyeStories } from './stories/gods-eye-stories.service';
+import { GodsEyeStoriesComponent } from './stories/gods-eye-stories.component';
+import { GodsEyeStoryBannerComponent } from './stories/gods-eye-story-banner.component';
 import { GodsEyeTransitComponent } from './transit/gods-eye-transit.component';
 import { GodsEyeTransitTableComponent } from './transit/gods-eye-transit-table.component';
 import { GodsEyeCommandComponent } from './command/gods-eye-command.component';
@@ -132,7 +141,10 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeLiveComponent,
     GodsEyeOverlayListComponent,
     GodsEyeScenesComponent,
+    GodsEyeStationComponent,
     GodsEyeStatusStripComponent,
+    GodsEyeStoriesComponent,
+    GodsEyeStoryBannerComponent,
     GodsEyeTimelineComponent,
     GodsEyeTimetableComponent,
     GodsEyeTransitComponent,
@@ -140,6 +152,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeAreaStepsComponent,
     GodsEyeAreaToolsComponent,
     GodsEyeAreaReportComponent,
+    GodsEyeAroundComponent,
     GodsEyePinsComponent,
     GodsEyePinButtonComponent,
     GodsEyeVehicleCardComponent,
@@ -191,7 +204,10 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeTrains,
     GodsEyeTransit,
     GodsEyeViewport,
+    GodsEyeYearPulse,
+    MapPointing,
     GodsEyeFollow,
+    GodsEyeStation,
     GodsEyeArea,
     GodsEyePins,
     GodsEyeSceneState,
@@ -201,12 +217,14 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeSelection,
     GodsEyeUrl,
     GodsEyeLinkNotices,
+    GodsEyeStories,
   ],
   templateUrl: './gods-eye.component.html',
   styleUrl: './gods-eye.component.scss',
 })
 export class GodsEyeComponent {
   protected readonly partialFileNote = partialFileNote;
+  protected readonly overlayIcon = overlayIcon;
   protected readonly sheet = SHEET;
   /** Query params (router input binding), see map-url-state.ts. */
   readonly layer = input<string>();
@@ -226,6 +244,8 @@ export class GodsEyeComponent {
   readonly measures = input<string>();
   /** The year of overlays shown one year at a time (ADR-0045): "<overlay id>:<year>", comma-separated. */
   readonly otime = input<string>();
+  /** Kinds of features switched off in the overlays' legends: "<overlay id>:<value>~<value>", comma-separated. */
+  readonly ohide = input<string>();
   /** "1" when the table view of the map is open. */
   readonly table = input<string>();
   /** The value view (`shared/url/value-view-url.ts`): `values=published|change|capita|km2`, `from`, `pop`. */
@@ -249,6 +269,10 @@ export class GodsEyeComponent {
   readonly area = input<string>();
   /** The watch list's pins (wave C, ADR-0075). */
   readonly pins = input<string>();
+  /** "1" when the stations reached by train from the selected station are shown (ADR-0113). */
+  readonly reach = input<string>();
+  /** The station (its code) whose way by train is shown. */
+  readonly way = input<string>();
 
   // ── The page's state, one concern per service (named apart from the inputs above) ──
   private readonly link = inject(GodsEyeLink);
@@ -263,9 +287,12 @@ export class GodsEyeComponent {
   protected readonly camera = inject(GodsEyeCamera);
   protected readonly overlayState = inject(GodsEyeOverlays);
   protected readonly liveState = inject(GodsEyeLiveLayers);
+  private readonly overlayPulse = inject(GodsEyeYearPulse);
   private readonly trainState = inject(GodsEyeTrains);
   /** The feature layers drawn, the box in view and the pointer (wave A, ADR-0073). */
   protected readonly viewport = inject(GodsEyeViewport);
+  /** The feature pointed at in a list or on the map, marked in the other. */
+  protected readonly pointing = inject(MapPointing);
   /** Scheduled city transit and the followed vehicle (wave B, ADR-0074). */
   private readonly transitState = inject(GodsEyeTransit);
   /** The area drawn and its report, the measure, and the watch list (wave C, ADR-0075). */
@@ -279,6 +306,8 @@ export class GodsEyeComponent {
   protected readonly selection = inject(GodsEyeSelection);
   private readonly url = inject(GodsEyeUrl);
   protected readonly notices = inject(GodsEyeLinkNotices);
+  /** The reader's own story (ADR-0112). */
+  private readonly storyState = inject(GodsEyeStories);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
 
@@ -314,7 +343,7 @@ export class GodsEyeComponent {
         !!this.placeState.selectedId() ||
         !!this.overlayState.selectedFeature() ||
         !!this.follow.selected() ||
-        this.areaState.reportOpen(),
+        this.areaState.cardOpen(),
     );
     // Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it.
     this.url.followBackForward();
@@ -330,10 +359,13 @@ export class GodsEyeComponent {
     // Judge the opening link once its data has loaded, before the URL is rewritten below.
     effect(() => this.notices.checkOnce());
     effect(() => this.notices.checkClockDate());
+    effect(() => void this.storyState.followLink());
     // Live layers (ADR-0050): the page tells the polling service what is on, the window, the box and the time mode.
     effect(() => this.liveState.configure());
     // A new live event grows one ring once (none with a layer's first answer, none under reduced motion).
     effect(() => this.liveState.pulseNewEvents());
+    // Another year of an overlay by year, chosen or played: one ring around each of its features.
+    effect(() => this.overlayPulse.pulseYears());
     // Fetch each overlay file the first time it is switched on; a failure is shown in the panel.
     effect(() => this.overlayState.fetchActiveFiles());
     // Fetch the fine boundaries once they are drawn or a place at that level is selected (latched).
@@ -466,6 +498,11 @@ export class GodsEyeComponent {
   /** A card on the right closed by its button: the reader goes on from the map. */
   protected closeDossier(): void {
     this.placeState.selectedId.set(null);
+    this.focusMap();
+  }
+
+  protected closeAround(): void {
+    this.areaState.closeReport();
     this.focusMap();
   }
 

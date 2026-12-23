@@ -5,7 +5,7 @@ import { LiveEvent } from '../../../shared/live/live-feed';
 import { MapBounds } from '../../../shared/map/choropleth-map/map-types';
 import { overlayFeatureBounds } from '../../../shared/map/in-view';
 import { pointPosition } from '../../../shared/map/nearby';
-import { inYear, YearFilter } from '../../../shared/map/overlay-time';
+import { FeatureTest } from '../../../shared/map/overlay-kinds';
 import { PlaceBox } from '../view-summary/view-summary';
 import {
   AreaShape,
@@ -31,18 +31,18 @@ function boxesMeet(a: MapBounds, b: MapBounds): boolean {
 }
 
 /**
- * An overlay's features in the area, in the year shown for an overlay by year: a point when it is inside, a line or an
+ * An overlay's features in the area, of those the map draws (the year shown, the kinds not switched off): a point when it is inside, a line or an
  * area when its box meets the area.
  */
 export function featuresInShape(
   collection: OverlayCollection,
   shape: AreaShape,
-  filter?: YearFilter,
+  drawn?: FeatureTest,
 ): number {
   const area = shapeBox(shape);
   let n = 0;
   for (const feature of collection.features) {
-    if (!inYear(feature, filter)) {
+    if (drawn && !drawn(feature)) {
       continue;
     }
     if (feature.geometry.type === 'Point') {

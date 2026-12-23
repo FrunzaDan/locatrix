@@ -17,9 +17,9 @@
             (change)="overlays.toggleOverlay(o.info.id, $event.checked)"
             [aria-describedby]="'overlay-about-' + o.info.id"
           >
-            <!-- What kind of data (its category) and what is drawn (points, lines, areas): pictures next to the name. -->
+            <!-- What it shows (a hospital, a river) and what is drawn (points, lines, areas): pictures next to the name. -->
             <span class="overlay-name">
-              <lx-icon class="overlay-kind" [name]="categoryIcon(o.info.category)" [size]="16" />
+              <lx-icon class="overlay-kind" [name]="overlayIcon(o.info)" [size]="16" />
               <span class="overlay-words">
                 {{ o.info.title }}
                 <span class="overlay-facts">
@@ -28,10 +28,15 @@
                     [name]="geometryIcon(o.info.geometry)"
                     [size]="14"
                   />
-                  @if (loadSize(o); as size) {
-                    <!-- What switching it on downloads, from the catalog (a tiled layer: at most its tiles). -->
-                    <span class="overlay-size lx-muted">{{ size }}</span>
-                  }
+                  <!-- What switching it on downloads (a tiled layer: at most its tiles) and how old the data is. -->
+                  <span class="overlay-size lx-muted">
+                    @if (loadSize(o); as size) {
+                      <span class="overlay-fact">{{ size }}</span>
+                    }
+                    @if (dataDate(o.info); as date) {
+                      <span class="overlay-fact" data-testid="overlay-date">{{ date }}</span>
+                    }
+                  </span>
                 </span>
               </span>
             </span>
@@ -214,7 +219,7 @@
                 @for (c of scale.classes; track $index) {
                   <li>
                     <span class="swatch" [style.background]="ink(c.color)"></span>
-                    {{ measureClassLabel(o, c.from, c.to) }}
+                    {{ o.measure ? classRangeText(o.measure, c.from, c.to) : '' }}
                   </li>
                 }
                 @if (o.measureMissing > 0) {
@@ -230,28 +235,17 @@
               @if (scale.classes.length > 1) {
                 <p class="overlay-note lx-muted">{{ quantileNote(o.measureCount) }}</p>
               }
-            } @else if (o.categories.length > 0) {
-              <ul
-                class="overlay-legend"
-                [attr.aria-label]="
-                  legendLabel(o.year ? o.info.title + ', ' + o.year : o.info.title)
-                "
-              >
-                @for (c of o.categories; track c.label) {
-                  <li>
-                    <span
-                      class="swatch"
-                      [class.area]="o.info.geometry === 'polygon'"
-                      [class.line]="o.info.geometry === 'line'"
-                      [style.background]="ink(c.color)"
-                    ></span>
-                    @if (c.icon) {
-                      <lx-icon [name]="c.icon" [size]="16" [style.color]="ink(c.color)" />
-                    }
-                    {{ c.label }}
-                  </li>
-                }
-              </ul>
+            } @else if (o.kinds.length > 0) {
+              <lx-kind-legend
+                [kinds]="legendKinds(o)"
+                [hidden]="o.hidden"
+                [label]="legendLabel(o.year ? o.info.title + ', ' + o.year : o.info.title)"
+                [geometry]="o.info.geometry"
+                [markers]="hasIcons(o.info)"
+                (shownChange)="overlays.setKindShown(o, $event.value, $event.shown)"
+                (onlyChosen)="overlays.showOnlyKind(o, $event)"
+                (allChosen)="overlays.showAllKinds(o.info.id)"
+              />
             } @else if (o.sizes.length > 0) {
               <ul class="overlay-legend sizes" [attr.aria-label]="legendLabel(o.info.title)">
                 @for (size of o.sizes; track size.label) {
@@ -266,14 +260,33 @@
                   </li>
                 }
               </ul>
+              @if (hasIcons(o.info)) {
+                <p
+                  class="overlay-note lx-muted"
+                  i18n="
+                    Note under the legend of circle sizes, on layers whose circles show an icon when
+                    the map is close@@godsEye.overlay.sizeNote"
+                >
+                  Close up, every circle is drawn larger by the same amount, to make room for its
+                  icon.
+                </p>
+              }
             } @else if (o.color) {
               <ul class="overlay-legend" [attr.aria-label]="legendLabel(o.info.title)">
                 <li>
-                  <span
-                    class="swatch dot"
-                    [class.line]="o.info.geometry === 'line'"
-                    [style.background]="ink(o.color)"
-                  ></span>
+                  @if (hasIcons(o.info)) {
+                    <lx-map-marker
+                      class="lx-enter-pop"
+                      [color]="o.color"
+                      [icon]="layerIcon(o.info)"
+                    />
+                  } @else {
+                    <span
+                      class="swatch dot"
+                      [class.line]="o.info.geometry === 'line'"
+                      [style.background]="ink(o.color)"
+                    ></span>
+                  }
                   {{ o.info.title }}
                 </li>
               </ul>

@@ -29,6 +29,7 @@
   @if (report.error()) {
     <lx-view-state
       kind="error"
+      [reloadHint]="false"
       message="The update report (build-report.json) could not be loaded. Run the data update to create it."
       i18n-message="
         Error when the build report file is missing; keep the file name@@datasets.admin.reportError"
@@ -181,6 +182,7 @@
                   } @else if (list.state === 'error') {
                     <lx-view-state
                       kind="error"
+                      [reloadHint]="false"
                       message="The step's issues could not be loaded. Close and open the step to try again."
                       i18n-message="
                         Error when the file listing a build step's issues is missing or from another
@@ -298,3 +300,5 @@
     </table>
   </div>
 </section>
+
+<lx-icon-gallery-section />

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { IconName } from '../../../../core/config/icons.constants';
 import { formatPeriod, formatValue } from '../../../../core/i18n/format';
 import { ValueFlag, valueFlag } from '../../../../shared/analytics/flags';
 import { changeIcon } from '../../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../../shared/indicators/topic-icons';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
 import { RowView } from '../../place-dataset.component';
@@ -26,6 +28,10 @@ export class PlaceTrendTilesComponent {
   readonly tiles = input.required<readonly TrendTile[]>();
 
   protected readonly changeIcon = changeIcon;
+
+  protected iconOf({ row }: RowView): IconName {
+    return indicatorIcon(row.indicator.id, row.dataset.category, row.dataset.id);
+  }
 
   protected formatOf(view: RowView, value: number): string {
     return formatValue(value, view.row.indicator.unit, view.row.indicator.decimals);

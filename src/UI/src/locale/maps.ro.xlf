@@ -155,6 +155,42 @@
         <target>Nu este nimic de selectat în centrul hărții.</target>
       </segment>
     </unit>
+    <unit id="maps.mapGroups.pointsOne">
+      <notes>
+        <note category="description">Points drawn as one marker on the map, plural form &quot;one&quot; (never shown, a group has two or more)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> point</source>
+        <target><ph id="0" equiv="count"/> punct</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapGroups.pointsFew">
+      <notes>
+        <note category="description">Points drawn as one marker on the map, plural form &quot;few&quot; (Romanian 2 to 19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> puncte</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapGroups.pointsOther">
+      <notes>
+        <note category="description">Points drawn as one marker on the map, plural form &quot;other&quot; (English 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> points</source>
+        <target><ph id="0" equiv="count"/> de puncte</target>
+      </segment>
+    </unit>
+    <unit id="maps.mapGroups.hint">
+      <notes>
+        <note category="description">Last line of the tooltip of points drawn as one marker with their count</note>
+      </notes>
+      <segment>
+        <source>Select to see them one by one</source>
+        <target>Selectați pentru a le vedea pe rând</target>
+      </segment>
+    </unit>
     <unit id="maps.choroplethMap.zoomIn">
       <notes>
         <note category="description">Tooltip of the map&apos;s zoom-in button</note>

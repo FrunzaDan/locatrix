@@ -276,8 +276,8 @@
         <note category="description">Empty state of the Clusters tab; no values</note>
       </notes>
       <segment>
-        <source>No place has a value of this indicator at this level.</source>
-        <target>La acest nivel nu există nicio valoare pentru acest indicator.</target>
+        <source>No place has a value of this indicator at this level. Choose another indicator or level.</source>
+        <target>La acest nivel nu există nicio valoare pentru acest indicator. Alegeți alt indicator sau alt nivel.</target>
       </segment>
     </unit>
     <unit id="clusters.panel.loading">

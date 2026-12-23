@@ -2,7 +2,7 @@
   <header>
     <div>
       <div class="level">
-        <lx-icon [name]="modeIcon()" [size]="14" />
+        <lx-map-marker [color]="modeColor()" [icon]="modeIcon()" [size]="20" />
         {{ modeText() }} · {{ v.operator }}
       </div>
       <h2>{{ v.label }}</h2>
@@ -39,7 +39,12 @@
         <dt i18n="Vehicle card, the next stop and its scheduled time@@follow.card.next">
           Next stop
         </dt>
-        <dd data-testid="vehicle-next">{{ n }}</dd>
+        <dd data-testid="vehicle-next">
+          <!-- Made anew for each next stop, so the new one fades in. -->
+          @for (text of [n]; track text) {
+            <span class="lx-enter-fade">{{ text }}</span>
+          }
+        </dd>
       </div>
     }
   </dl>
@@ -79,7 +84,18 @@
     <ol>
       @for (stop of stops(); track $index) {
         <li [class.passed]="stop.passed">
-          <span
+          @if ($index === here() && way() !== null) {
+            <!-- The vehicle on its line of stops, where the timetable (and the map) puts it: decoration, the words say it. -->
+            <span
+              class="mark"
+              aria-hidden="true"
+              [class.playing]="clock.playing()"
+              [style.transform]="'translateY(' + way()! * 100 + '%)'"
+            >
+              <lx-map-marker [color]="modeColor()" [icon]="modeIcon()" [size]="18" />
+            </span>
+          }
+          <span class="stop"
             >{{ stop.name }}
             @if (stop.passed) {
               <span
@@ -101,10 +117,30 @@
     i18n-aria-label="Accessible name of the source of a scheduled vehicle@@follow.card.source"
   >
     <p class="lx-muted">
-      <ng-container i18n="Vehicle card, what the times are@@follow.card.about"
-        >Times as the published timetable plans them; the position is on a straight line between two
-        stops, not the route, and the vehicle is not tracked.</ng-container
-      >
+      @if (line() === 'train') {
+        <ng-container
+          i18n="
+            Vehicle card, what the times and the position of a train drawn on the railway
+            are@@follow.card.aboutTrack"
+          >Times as the published timetable plans them. The train is placed on the railway line as
+          mapped in OpenStreetMap, or on a straight line where that is not known, as if its speed
+          were even between the timetable's points. The train is not tracked.</ng-container
+        >
+      } @else if (line() === 'transit') {
+        <ng-container
+          i18n="
+            Vehicle card, what the times and the position of a bus or tram drawn on its route
+            are@@follow.card.aboutRoute"
+          >Times as the published timetable plans them. The vehicle is placed on the route published
+          with the timetable, as if its speed were even between two stops. The vehicle is not
+          tracked.</ng-container
+        >
+      } @else {
+        <ng-container i18n="Vehicle card, what the times are@@follow.card.about"
+          >Times as the published timetable plans them; the position is on a straight line between
+          two stops, not the route, and the vehicle is not tracked.</ng-container
+        >
+      }
     </p>
     <lx-source-chip [sources]="sources()" />
     <lx-source-attribution [sources]="sources()" />

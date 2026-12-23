@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "station" area (ADR-0026, ai_docs/i18n.md): ids start with "station.". A railway
+     station of the map: its next trains and the stations reached from it by train (ADR-0113). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="station.link.badReach">
+      <notes>
+        <note category="description">Link notice; the reach parameter of the link is not 1</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="reach" disp="quoted(reach)"/> is not a setting of the stations reached by train (1); they are off.</source>
+        <target><ph id="0" equiv="reach"/> nu este o setare pentru stațiile la care se ajunge cu trenul (1); acestea sunt oprite.</target>
+      </segment>
+    </unit>
+    <unit id="station.board.heading">
+      <notes>
+        <note category="description">Heading of a railway station&apos;s next trains</note>
+      </notes>
+      <segment>
+        <source>Next scheduled trains</source>
+        <target>Următoarele trenuri programate</target>
+      </segment>
+    </unit>
+    <unit id="station.board.unknown">
+      <notes>
+        <note category="description">A station of the map that the timetable does not have</note>
+      </notes>
+      <segment>
+        <source> This station is not in the timetable. </source>
+        <target> Această stație nu apare în mersul trenurilor. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.heading">
+      <notes>
+        <note category="description">Heading of the stations reached by train</note>
+      </notes>
+      <segment>
+        <source>Where trains take you</source>
+        <target>Unde ajungeți cu trenul</target>
+      </segment>
+    </unit>
+    <unit id="station.board.time">
+      <notes>
+        <note category="description">Label of the time a station&apos;s trains are listed from</note>
+      </notes>
+      <segment>
+        <source>Time</source>
+        <target>Ora</target>
+      </segment>
+    </unit>
+    <unit id="station.board.kinds">
+      <notes>
+        <note category="description">Accessible name of the choice between departures and arrivals</note>
+      </notes>
+      <segment>
+        <source>Trains listed</source>
+        <target>Trenurile din listă</target>
+      </segment>
+    </unit>
+    <unit id="station.board.departures">
+      <notes>
+        <note category="description">Choice of a station&apos;s departing trains</note>
+      </notes>
+      <segment>
+        <source>Departures</source>
+        <target>Plecări</target>
+      </segment>
+    </unit>
+    <unit id="station.board.arrivals">
+      <notes>
+        <note category="description">Choice of a station&apos;s arriving trains</note>
+      </notes>
+      <segment>
+        <source>Arrivals</source>
+        <target>Sosiri</target>
+      </segment>
+    </unit>
+    <unit id="station.board.hint">
+      <notes>
+        <note category="description">Said above a station&apos;s trains: what choosing one does</note>
+      </notes>
+      <segment>
+        <source> Choose a train to follow it on the map. If it is not under way yet, the clock moves to its start. </source>
+        <target> Alegeți un tren ca să îl urmăriți pe hartă. Dacă nu este încă pe drum, ceasul trece la ora la care pornește. </target>
+      </segment>
+    </unit>
+    <unit id="station.board.more">
+      <notes>
+        <note category="description">Button that lists more trains of a station</note>
+      </notes>
+      <segment>
+        <source>Show more trains</source>
+        <target>Arătați mai multe trenuri</target>
+      </segment>
+    </unit>
+    <unit id="station.board.noDepartures">
+      <notes>
+        <note category="description">No train leaves a station in the week after the chosen time</note>
+      </notes>
+      <segment>
+        <source>The timetable has no departures from here in the next 7 days.</source>
+        <target>Mersul trenurilor nu are plecări de aici în următoarele 7 zile.</target>
+      </segment>
+    </unit>
+    <unit id="station.board.noArrivals">
+      <notes>
+        <note category="description">No train arrives at a station in the week after the chosen time</note>
+      </notes>
+      <segment>
+        <source>The timetable has no arrivals here in the next 7 days.</source>
+        <target>Mersul trenurilor nu are sosiri aici în următoarele 7 zile.</target>
+      </segment>
+    </unit>
+    <unit id="station.board.when">
+      <notes>
+        <note category="description">Under a railway station&apos;s board; the date and time its trains are listed from</note>
+      </notes>
+      <segment>
+        <source>Scheduled from <ph id="0" equiv="time" disp="this.timeValue()"/> on <ph id="1" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/>, not live.</source>
+        <target>Programate de la ora <ph id="0" equiv="time"/>, pe <ph id="1" equiv="date"/>, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="station.duration.minutes">
+      <notes>
+        <note category="description">A duration in minutes</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="minutes" disp="m"/> min</source>
+        <target><ph id="0" equiv="minutes"/> min</target>
+      </segment>
+    </unit>
+    <unit id="station.duration.hours">
+      <notes>
+        <note category="description">A duration in whole hours</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="hours" disp="h"/> h</source>
+        <target><ph id="0" equiv="hours"/> h</target>
+      </segment>
+    </unit>
+    <unit id="station.duration.hoursMinutes">
+      <notes>
+        <note category="description">A duration in hours and minutes</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="hours" disp="h"/> h <ph id="1" equiv="minutes" disp="m"/> min</source>
+        <target><ph id="0" equiv="hours"/> h <ph id="1" equiv="minutes"/> min</target>
+      </segment>
+    </unit>
+    <unit id="station.map.notLive">
+      <notes>
+        <note category="description">Map tooltip line of what the timetable says</note>
+      </notes>
+      <segment>
+        <source>From the published timetable, not live</source>
+        <target>După mersul trenurilor publicat, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="station.map.arrives">
+      <notes>
+        <note category="description">Map tooltip of a station reached by train; takes is a duration such as 1 h 28 min, since the time it is counted from</note>
+      </notes>
+      <segment>
+        <source>Arrival at <ph id="0" equiv="time" disp="p[&apos;arrives&apos;]"/>, <ph id="1" equiv="takes" disp="p[&apos;takes&apos;]"/> after <ph id="2" equiv="since" disp="p[&apos;since&apos;]"/></source>
+        <target>Sosire la <ph id="0" equiv="time"/>, la <ph id="1" equiv="takes"/> după ora <ph id="2" equiv="since"/></target>
+      </segment>
+    </unit>
+    <unit id="station.map.with">
+      <notes>
+        <note category="description">Map tooltip of a station reached by train; trains are their names, separated by commas</note>
+      </notes>
+      <segment>
+        <source>By train: <ph id="0" equiv="trains" disp="p[&apos;trains&apos;]"/></source>
+        <target>Cu trenul: <ph id="0" equiv="trains"/></target>
+      </segment>
+    </unit>
+    <unit id="station.map.ride">
+      <notes>
+        <note category="description">Map tooltip of the dashed line of one train of a way</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> → <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, straight lines between the stops, not the track</source>
+        <target><ph id="0" equiv="from"/> → <ph id="1" equiv="to"/>, linii drepte între opriri, nu calea ferată</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.intro">
+      <notes>
+        <note category="description">What the reach by train shows, over its button; the number of hours</note>
+      </notes>
+      <segment>
+        <source>The stations you can get to within <ph id="0" equiv="INTERPOLATION" disp="{{ maxHours }}"/> hours by train, with changes.</source>
+        <target>Stațiile la care puteți ajunge cu trenul în cel mult <ph id="0" equiv="INTERPOLATION"/> ore, cu tot cu schimbări.</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.show">
+      <notes>
+        <note category="description">Button that shows the stations reached by train on the map</note>
+      </notes>
+      <segment>
+        <source>Show on the map</source>
+        <target>Arătați pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.hide">
+      <notes>
+        <note category="description">Button that hides the stations reached by train again</note>
+      </notes>
+      <segment>
+        <source>Hide from the map</source>
+        <target>Ascundeți de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.held">
+      <notes>
+        <note category="description">The reach by train is not counted again while the clock plays</note>
+      </notes>
+      <segment>
+        <source> While the clock plays, the stations stay as they were at <ph id="0" equiv="INTERPOLATION" disp="{{ since() }}"/>. </source>
+        <target> Cât timp merge ceasul, stațiile rămân cele de la ora <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.rules">
+      <notes>
+        <note category="description">What the reach by train counts and leaves out; the smallest number of minutes for a
+      change</note>
+      </notes>
+      <segment>
+        <source> These are stations, not areas: no walking and no road. The time starts at <ph id="0" equiv="INTERPOLATION" disp="{{ since() }}"/>, so the wait for the first train counts. We assume at least <ph id="1" equiv="INTERPOLATION_1" disp="{{ changeMinutes }}"/> minutes for a change of trains. Trains can be late, so this is not a promise. </source>
+        <target> Sunt stații, nu zone: fără mers pe jos și fără drum cu mașina. Timpul se numără de la ora <ph id="0" equiv="INTERPOLATION"/>, deci cu tot cu așteptarea primului tren. Presupunem că o schimbare de tren cere cel puțin <ph id="1" equiv="INTERPOLATION_1"/> minute. Trenurile pot întârzia, așa că nu este o promisiune. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.pastValidity">
+      <notes>
+        <note category="description">The hours counted run past the timetable&apos;s last day</note>
+      </notes>
+      <segment>
+        <source> The timetable ends on this day: trains that start after midnight are missing. </source>
+        <target> Mersul trenurilor se încheie în această zi: trenurile care pornesc după miezul nopții lipsesc. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.legend">
+      <notes>
+        <note category="description">Accessible name of the legend of the reach by train</note>
+      </notes>
+      <segment>
+        <source>Time by train</source>
+        <target>Timpul cu trenul</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.unplaced">
+      <notes>
+        <note category="description">Stations reached whose position is not known; a number</note>
+      </notes>
+      <segment>
+        <source> Reached, but not on the map because their position is not known: <ph id="0" equiv="INTERPOLATION" disp="{{ unplaced() }}"/>. </source>
+        <target> Se ajunge și acolo, dar nu apar pe hartă, pentru că nu le știm poziția: <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.way">
+      <notes>
+        <note category="description">Heading of the trains to one station</note>
+      </notes>
+      <segment>
+        <source> Way to <ph id="0" equiv="INTERPOLATION" disp="{{ to.name }}"/> </source>
+        <target> Drumul până la <ph id="0" equiv="INTERPOLATION"/> </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.closeWay">
+      <notes>
+        <note category="description">Button that closes the trains to one station</note>
+      </notes>
+      <segment>
+        <source>Close the way</source>
+        <target>Închideți drumul</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.noWay">
+      <notes>
+        <note category="description">The station of a link is not reached at this time</note>
+      </notes>
+      <segment>
+        <source> From this time, no scheduled trains get there within <ph id="0" equiv="INTERPOLATION" disp="{{ maxHours }}"/> hours. </source>
+        <target> De la această oră, niciun tren programat nu ajunge acolo în cel mult <ph id="0" equiv="INTERPOLATION"/> ore. </target>
+      </segment>
+    </unit>
+    <unit id="station.reach.list">
+      <notes>
+        <note category="description">Accessible name of the list of stations reached by train</note>
+      </notes>
+      <segment>
+        <source>Stations reached</source>
+        <target>Stații la care se ajunge</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.showAll">
+      <notes>
+        <note category="description">Button that lists every station reached; how many more there are</note>
+      </notes>
+      <segment>
+        <source>Show all stations (+<ph id="0" equiv="INTERPOLATION" disp="{{ hiddenRows() }}"/>)</source>
+        <target>Arătați toate stațiile (+<ph id="0" equiv="INTERPOLATION"/>)</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.noPosition">
+      <notes>
+        <note category="description">Beside a station reached by train whose position is not known</note>
+      </notes>
+      <segment>
+        <source>not on the map</source>
+        <target>nu apare pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.none">
+      <notes>
+        <note category="description">Result of the reach by train; hours is a number</note>
+      </notes>
+      <segment>
+        <source>No station can be reached within <ph id="0" equiv="hours" disp="this.maxHours"/> hours from <ph id="1" equiv="time" disp="this.since()"/> with the timetable&apos;s trains.</source>
+        <target>Cu trenurile programate nu se ajunge la nicio stație în cel mult <ph id="0" equiv="hours"/> ore de la ora <ph id="1" equiv="time"/>.</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.count">
+      <notes>
+        <note category="description">Result of the reach by train; hours and count are numbers</note>
+      </notes>
+      <segment>
+        <source>Stations reached within <ph id="0" equiv="hours" disp="this.maxHours"/> hours from <ph id="1" equiv="time" disp="this.since()"/> on <ph id="2" equiv="date" disp="formatUtcDate(reach.date)"/>: <ph id="3" equiv="count" disp="n"/></source>
+        <target>Stații la care se ajunge în cel mult <ph id="0" equiv="hours"/> ore de la ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>: <ph id="3" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="station.reach.change">
+      <notes>
+        <note category="description">Between two trains of a way; wait is a duration such as 12 min</note>
+      </notes>
+      <segment>
+        <source>Change at <ph id="0" equiv="station" disp="next.from.name"/>, <ph id="1" equiv="wait" disp="durationText(next.departs - before.arrives)"/> between trains</source>
+        <target>Schimbare la <ph id="0" equiv="station"/>, <ph id="1" equiv="wait"/> între trenuri</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.firstHour">
+      <notes>
+        <note category="description">Legend of the reach by train, the nearest stations</note>
+      </notes>
+      <segment>
+        <source>Within 1 hour</source>
+        <target>În cel mult o oră</target>
+      </segment>
+    </unit>
+    <unit id="station.reach.hours">
+      <notes>
+        <note category="description">Legend of the reach by train; from and to are numbers of hours</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="from" disp="hours - 1"/> to <ph id="1" equiv="to" disp="hours"/> hours</source>
+        <target>Între <ph id="0" equiv="from"/> și <ph id="1" equiv="to"/> ore</target>
+      </segment>
+    </unit>
+    <unit id="station.calls.from">
+      <notes>
+        <note category="description">A scheduled arrival; train is its name (IR 1644), station its first stop</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="train" disp="train"/> from <ph id="1" equiv="station" disp="call.origin.name"/></source>
+        <target><ph id="0" equiv="train"/> din <ph id="1" equiv="station"/></target>
+      </segment>
+    </unit>
+    <unit id="station.calls.ends">
+      <notes>
+        <note category="description">Under a scheduled arrival, when this is the train&apos;s last stop</note>
+      </notes>
+      <segment>
+        <source>ends here</source>
+        <target>ultima oprire</target>
+      </segment>
+    </unit>
+    <unit id="station.calls.nextMore">
+      <notes>
+        <note category="description">Under a scheduled train; stops are its next stops, separated by commas, and it has more</note>
+      </notes>
+      <segment>
+        <source>next stops: <ph id="0" equiv="stops" disp="names"/>, …</source>
+        <target>urmează: <ph id="0" equiv="stops"/>, …</target>
+      </segment>
+    </unit>
+    <unit id="station.calls.next">
+      <notes>
+        <note category="description">Under a scheduled train; stops are its remaining stops, separated by commas</note>
+      </notes>
+      <segment>
+        <source>next stops: <ph id="0" equiv="stops" disp="names"/></source>
+        <target>urmează: <ph id="0" equiv="stops"/></target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

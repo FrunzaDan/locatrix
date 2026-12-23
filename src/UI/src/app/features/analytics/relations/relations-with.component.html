@@ -65,6 +65,7 @@
 @if (!scan()) {
   <lx-view-state
     kind="empty"
+    reason="choose"
     message="Choose an indicator."
     i18n-message="Shown when What goes with… has no indicator@@relations.with.none"
   />
@@ -80,7 +81,8 @@
     @if (rows().length === 0) {
       <lx-view-state
         kind="empty"
-        message="No indicator matches these choices."
+        reason="no-match"
+        message="No indicator matches these choices. Change or clear the filters above."
         i18n-message="
           Shown when the filters of What goes with… leave no row@@relations.with.noMatch"
       />

@@ -58,6 +58,7 @@
 } @else if (series().length === 0) {
   <lx-view-state
     kind="empty"
+    reason="choose"
     message="Select one or more places to compare."
     i18n-message="Shown when no place is chosen in the time comparison@@data.comparePanel.empty"
   />
@@ -161,6 +162,7 @@
     } @else if (history().length === 0 && unrankedAlone().length === selection().length) {
       <lx-view-state
         kind="empty"
+        reason="choose"
         message="Ranks compare a place with the others of its level. Add counties or municipalities to see how they rank over the years."
         i18n-message="
           Shown in the rank view when every compared place is the only place of its level (the
@@ -169,7 +171,8 @@
     } @else if (history().length === 0) {
       <lx-view-state
         kind="empty"
-        message="None of these places has a ranked value for this indicator."
+        reason="no-data"
+        message="None of these places has a ranked value for this indicator. Choose another indicator."
         i18n-message="Shown when no compared place has a rank@@compareUx.rank.empty"
       />
     } @else {

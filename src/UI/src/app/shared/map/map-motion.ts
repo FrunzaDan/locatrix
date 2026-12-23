@@ -1,7 +1,7 @@
 import { IconName } from '../../core/config/icons.constants';
 import { OverlayGeometry, SceneInfo } from '../../interfaces/catalog';
 import { ColorScale } from '../colour/color-scale';
-import { categoryIcon } from '../indicators/data-icons';
+import { indicatorIcon } from '../indicators/topic-icons';
 import { pointRadius } from './overlay-format';
 import { oldestFirst } from '../analytics/period-range';
 
@@ -62,17 +62,21 @@ export function pulseDiameter(
 }
 
 /**
- * The pictures of a scene's card: the category of its fill and, when it compares two indicators of different kinds, the
- * category of the second (one icon when both are of one kind). `categories` maps dataset ids to catalog categories.
+ * The pictures of a scene's card: its fill indicator's icon and, when it compares two, the second's (one icon when both
+ * have the same). `categories` maps dataset ids to catalog categories.
  */
 export function sceneIcons(
   scene: SceneInfo,
   categories: ReadonlyMap<string, string>,
 ): readonly IconName[] {
-  const ids = [scene.view.fill.datasetId, scene.view.compare?.datasetId].filter(
-    (id): id is string => id !== undefined,
-  );
-  return [...new Set(ids.map((id) => categoryIcon(categories.get(id))))];
+  const { fill, compare } = scene.view;
+  return [
+    ...new Set(
+      (compare ? [fill, compare] : [fill]).map((v) =>
+        indicatorIcon(v.indicatorId, categories.get(v.datasetId), v.datasetId),
+      ),
+    ),
+  ];
 }
 
 /** A legend entry: a class by its index in the scale, the places without data, or the coverage gaps. */

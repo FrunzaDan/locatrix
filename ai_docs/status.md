@@ -145,6 +145,9 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
 - Business: MF 2025 still filling; MF 2025 by CAEN leaves 6.5 % of filers in no section (codes that mean two
   sections, flagged `caen_rev3`); closures follow registration codes.
+- Map icons (ADR-0109, 2026-12-23): the icons declared in the specs of `ro-cestrin-cnair-fuel-parking` and `ro-cestrin-parking` show
+  after those two are rebuilt; until then the first stays plain dots. On tiled or sized layers
+  (never grouped), where points overlap, the icon drawn can be the lower point's.
 - Data notes: population by domicile includes emigrants; UAT areas differ from INS's land fund by a median 0.46 %;
   OSM coverage is uneven; region boundaries are unions of counties.
 - Map and UI: image download CORS notice untested on a real basemap host. Never seen live: the 3D hover card and label (headless picking does not fire),

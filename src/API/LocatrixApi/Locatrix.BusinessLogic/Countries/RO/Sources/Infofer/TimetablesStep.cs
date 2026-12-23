@@ -114,9 +114,14 @@ public sealed class TimetablesStep(IArtifactStore store, IEnumerable<ITimetableS
                 var (artifact, sourceIds) = await source.FetchAsync(geography, raw, issues, ct);
                 read += artifact.Trains.Count;
                 published += artifact.Trains.Count;
-                var credited = artifact with { Credits = Credits(artifact, sourceIds, issues) };
+                var credited = artifact with { Credits = Credits(sourceIds, issues) };
                 var bytes = Write(credited, buildTime);
-                ReportSize(issues, source.CountryCode, bytes);
+                var gzipped = ReportSize(issues, "timetables.size", FilePath(source.CountryCode), bytes);
+                if (gzipped > SplitGzipBytes)
+                {
+                    issues.Warning("timetables.size", string.Create(CultureInfo.InvariantCulture,
+                        $"{FilePath(source.CountryCode)} is {gzipped:N0} bytes gzipped, above {SplitGzipBytes:N0}: ADR-0051 asks for one file per operator."));
+                }
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
@@ -129,9 +134,8 @@ public sealed class TimetablesStep(IArtifactStore store, IEnumerable<ITimetableS
     }
 
     /// <summary>The credits (ADR-0025): every source of the file, as the representation file carries them (no contents entry).</summary>
-    public static ArtifactCredits Credits(TimetableArtifact artifact, IReadOnlyList<string> sourceIds, IssueLog issues)
+    public static ArtifactCredits Credits(IReadOnlyList<string> sourceIds, IssueLog issues)
     {
-        ArgumentNullException.ThrowIfNull(artifact);
         ArgumentNullException.ThrowIfNull(sourceIds);
         ArgumentNullException.ThrowIfNull(issues);
         var known = new List<SourceInfo>();
@@ -187,8 +191,11 @@ public sealed class TimetablesStep(IArtifactStore store, IEnumerable<ITimetableS
         return bytes;
     }
 
-    private static void ReportSize(IssueLog issues, string countryCode, byte[] bytes)
+    /// <summary>Reports a file's size raw and gzipped (its own code per file); the gzipped bytes.</summary>
+    public static long ReportSize(IssueLog issues, string code, string path, byte[] bytes)
     {
+        ArgumentNullException.ThrowIfNull(issues);
+        ArgumentNullException.ThrowIfNull(bytes);
         using var buffer = new MemoryStream();
         using (var gzip = new GZipStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
         {
@@ -196,12 +203,7 @@ public sealed class TimetablesStep(IArtifactStore store, IEnumerable<ITimetableS
         }
 
         var gzipped = buffer.Length;
-        issues.Info("timetables.size", string.Create(CultureInfo.InvariantCulture,
-            $"{FilePath(countryCode)}: {bytes.Length:N0} bytes, {gzipped:N0} gzipped."));
-        if (gzipped > SplitGzipBytes)
-        {
-            issues.Warning("timetables.size", string.Create(CultureInfo.InvariantCulture,
-                $"{FilePath(countryCode)} is {gzipped:N0} bytes gzipped, above {SplitGzipBytes:N0}: ADR-0051 asks for one file per operator."));
-        }
+        issues.Info(code, string.Create(CultureInfo.InvariantCulture, $"{path}: {bytes.Length:N0} bytes, {gzipped:N0} gzipped."));
+        return gzipped;
     }
 }

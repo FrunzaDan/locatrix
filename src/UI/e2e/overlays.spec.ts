@@ -228,7 +228,10 @@ test('rates SO2 and CO against the EU limits and shows benzene capture without a
     const grouped = overlay.properties.filter((p) => p.group === group);
     const empty = grouped.every((p) => top.properties[p.id] === null);
     for (const p of grouped) {
-      const row = card(page).locator('dl > div').filter({ hasText: p.name });
+      // The exact name: "PM10 annual mean" is also the start of "PM10 annual mean in 2023".
+      const row = card(page)
+        .locator('dl > div')
+        .filter({ has: page.getByText(p.name, { exact: true }) });
       await expect(row).toHaveCount(empty ? 0 : 1);
     }
   }

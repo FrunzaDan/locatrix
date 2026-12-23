@@ -3,7 +3,8 @@
 ## What it is
 
 The railway IT company's timetable XML (`trnIfSchema_v4`, 9 data.gov.ro packages) with station positions from an open
-GTFS exporter. `TimetablesStep` (`--only timetables`) writes `timetables/<CC>.json`.
+GTFS exporter. `TimetablesStep` (`--only timetables`) writes `timetables/<CC>.json`, `TimetableTracksStep`
+(`timetable-tracks`, ADR-0110) the trains' tracks from `Sources/OsmRail`.
 
 ## Sources
 
@@ -12,7 +13,9 @@ GTFS exporter. `TimetablesStep` (`--only timetables`) writes `timetables/<CC>.js
 
 ## Builds
 
-Overlay `ro-rail-stations`, dataset `ro-rail-service`, the `timetables` step.
+Overlays `ro-rail-stations` and `ro-rail-traffic` (trains per line, ODbL), dataset `ro-rail-service`, the steps
+`timetables` and `timetable-tracks` (ODbL). Tracks: `RailPlaces` (puts misplaced stations right) → `RailTracks` (route and
+length check) → `RailTrackLegs` or `RailTraffic`.
 
 ## Known source defects
 
@@ -23,9 +26,10 @@ Overlay `ro-rail-stations`, dataset `ro-rail-service`, the `timetables` step.
 - Every `Tip` is `Da`; another is left out (`rail.*`). `TipOprire` C and A are passenger stops; "Auto..." services
   are replacement buses (left out).
 - `OraP` wraps to 0 after midnight, `OraS` can pass 86,400: a time over 12 h before the previous one gets a day added.
-- Positions joined by station code; checked against railway km (12 suspect stretches, the 21 ends carry
-  `positionSuspect`) and against OSM stations (`rail.position-osm`, report only, no OSM coordinate copied: 7
-  misplaced ends, 2 junctions not in OSM).
+- Positions joined by station code; checked against railway km (12 suspect stretches) and OSM (`rail.position-osm`). 108
+  stations are 500 m to 6.6 km off along the line (`timetables.position-off`); with the ends of the suspect stretches 119
+  carry `positionSuspect`. No OSM coordinate is copied into the timetable or the stations overlay.
+- Metres given to the wrong side of a halt (Brăneț, Vicov, Pănade…): both maps agree on the place, the leg has no track.
 - Operators without a current timetable are reported, never counted.
 
 ## Adding to it

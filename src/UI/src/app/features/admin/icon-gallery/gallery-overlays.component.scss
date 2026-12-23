@@ -1,0 +1,24 @@
+.layer > * {
+  padding-top: 14px;
+}
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 8px;
+  font-weight: 600;
+}
+.name,
+.name + code {
+  vertical-align: middle;
+}
+.geometry {
+  color: var(--lx-text-secondary);
+}
+.kind {
+  padding-inline-start: 38px;
+  font-weight: 400;
+}
+.sample {
+  min-width: 56px;
+}

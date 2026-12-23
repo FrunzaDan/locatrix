@@ -1,0 +1,82 @@
+:host {
+  // As every child of the layer panel: a full panel scrolls instead of squeezing the list.
+  display: block;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+h2 {
+  margin: 0 0 4px;
+}
+p {
+  margin: 0;
+  font-size: var(--lx-fs-sm);
+}
+.stories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+.shows {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.n {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
+textarea,
+.manual input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius-md);
+  background: var(--lx-surface);
+  color: var(--lx-text);
+  font: inherit;
+  font-size: var(--lx-fs-md);
+
+  &:focus-visible {
+    outline: 2px solid var(--lx-accent);
+    outline-offset: 1px;
+  }
+}
+textarea {
+  resize: vertical;
+}
+.row-actions,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.row-actions button {
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 18px;
+}
+.actions {
+  gap: 8px;
+}
+.manual {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--lx-fs-sm);
+}
+.said {
+  font-size: var(--lx-fs-sm);
+}

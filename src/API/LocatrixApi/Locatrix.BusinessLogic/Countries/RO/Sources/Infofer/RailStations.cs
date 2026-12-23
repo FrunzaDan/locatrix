@@ -32,7 +32,8 @@ public sealed record RailServiceSummary(
 /// <summary>
 /// Every served station with its coordinates (when found), and the timetable year. <c>Suspect</c>: the stretches whose
 /// positions disagree with the railway length (<see cref="RailStations.SuspectStretches"/>), for the overlay's OSM check.
-/// <c>Timetables</c>: the operators' files as read, for the timetable step (ADR-0051).
+/// <c>Timetables</c>: the operators' files as read, for the timetable step (ADR-0051). <c>Positions</c>: every position of
+/// the exporter's file by station code, also of points where no train stops, for the trains' tracks (ADR-0110).
 /// </summary>
 public sealed record RailNetwork(
     string Period,
@@ -47,7 +48,8 @@ public sealed record RailNetwork(
     string? SourceUpdatedAt,
     RailServiceSummary Summary,
     IReadOnlyList<(RailStopPoint From, RailStopPoint To, double RailKm, double StraightKm)>? Suspect = null,
-    IReadOnlyList<RailOperatorTimetable>? Timetables = null);
+    IReadOnlyList<RailOperatorTimetable>? Timetables = null,
+    IReadOnlyDictionary<string, RailStopPoint>? Positions = null);
 
 /// <summary>
 /// The passenger railway stations of the current timetable year: the timetables of every operator Informatică Feroviară
@@ -197,7 +199,7 @@ public static partial class RailStations
                 }
 
                 counted++;
-                var share = weekdays.Count == 0 ? 0 : (double)weekdays.Count(train.RunsOn) / weekdays.Count;
+                var share = WeekdayShare(train, weekdays);
                 foreach (var call in train.Calls)
                 {
                     if (!stations.TryGetValue(call.Code, out var totals))
@@ -224,6 +226,22 @@ public static partial class RailStations
             .OrderBy(s => s.Code, StringComparer.Ordinal)
             .ToList();
         return (list, new RailServiceSummary(read, counted, buses, withoutCalendar, unknownCalendar, noDay, severalRoutes));
+    }
+
+    /// <summary>The share of a timetable's Monday–Friday dates on which a train runs: what it counts for on an average weekday.</summary>
+    public static double WeekdayShare(RailTrain train, IReadOnlyList<DateOnly> weekdays)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+        ArgumentNullException.ThrowIfNull(weekdays);
+        return weekdays.Count == 0 ? 0 : (double)weekdays.Count(train.RunsOn) / weekdays.Count;
+    }
+
+    /// <summary>Whether <see cref="Aggregate"/> counts a train: not a replacement bus, and with a calendar that gives it a day.</summary>
+    public static bool Counts(RailTrain train, RailTimetableFile timetable)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+        ArgumentNullException.ThrowIfNull(timetable);
+        return !train.IsReplacementBus && train.Calendars.Count > 0 && train.Calendars.All(c => c.Runs) && RunsAtAll(train, timetable);
     }
 
     private static bool RunsAtAll(RailTrain train, RailTimetableFile timetable)
@@ -421,7 +439,7 @@ public static partial class RailStations
             period, validFrom, validTo, timetables[0].Timetable.Weekdays().Count(), [.. timetables.Select(t => t.Operator)],
             stations, [.. sourceIds], urls, retrievedAt, updated, summary,
             SuspectStretches(timetables.SelectMany(t => t.Timetable.Trains).Where(t => !t.IsReplacementBus), stops),
-            timetables);
+            timetables, stops);
     }
 
     private static SourceInfo? SourceOf(string? ckanLicence) =>

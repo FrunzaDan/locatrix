@@ -25,7 +25,8 @@ import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
 import { GodsEyeValues } from './gods-eye-values.service';
-import { inYear, yearFilter } from '../../shared/map/overlay-time';
+import { drawnTest, hiddenKinds, kindsShownText } from '../../shared/map/overlay-kinds';
+import { yearFilter } from '../../shared/map/overlay-time';
 import { propertyText, shownProperties } from './overlay-entry';
 import { rankDirection } from '../../shared/indicators/indicator-traits';
 import { PlaceNames } from '../../shared/geography/place-names';
@@ -35,6 +36,8 @@ export interface OverlayTable {
   readonly info: OverlayInfo;
   /** Drawn from tiles (ADR-0016): the app never has the features, so the table offers the download instead. */
   readonly tiled: boolean;
+  /** Said when kinds switched off in the legend are left out (`kindsShownText`); null otherwise. */
+  readonly kindsShown: string | null;
   readonly columns: readonly string[];
   /** Null while the file loads or when it failed (the layer panel says which). */
   readonly rows: readonly FeatureTableRow[] | null;
@@ -191,7 +194,7 @@ export class GodsEyeTable {
     ];
   });
 
-  /** Each active overlay's features of the year the map shows (all, without years) with its tooltips' properties. */
+  /** Each active overlay's features the map draws (its year, the kinds not switched off) with its tooltips' properties. */
   readonly overlayTables = computed<OverlayTable[]>(() =>
     !this.panels.tableOpen()
       ? []
@@ -200,15 +203,16 @@ export class GodsEyeTable {
           .filter((e) => e.active)
           .map((e) => {
             const shown = shownProperties(e);
-            const filter = yearFilter(e.info, e.year);
+            const drawn = drawnTest(yearFilter(e.info, e.year), hiddenKinds(e.info, e.hidden));
             return {
               info: e.info,
               tiled: e.fromTiles,
+              kindsShown: kindsShownText(e),
               columns: shown.map((p) => p.name),
               rows:
                 typeof e.state === 'object'
                   ? e.state.features
-                      .filter((f) => inYear(f, filter))
+                      .filter((f) => !drawn || drawn(f))
                       .map((f) => ({
                         id: f.id,
                         name: String(f.properties.name ?? f.id),

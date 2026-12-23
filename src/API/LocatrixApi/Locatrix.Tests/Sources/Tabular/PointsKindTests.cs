@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Overlays;
@@ -48,6 +49,8 @@ public class PointsKindTests
     [InlineData("style/sizeBy", "\"kind\"", "must be a declared number property")]
     [InlineData("format/type", "\"xlsx\"", "format 'type' 'xlsx' is unknown")]
     [InlineData("format/latitude", "\"lon\"", "two different columns")]
+    [InlineData("style/icon", "\"Local-Cafe\"", "'Local-Cafe' is no Material Symbols name")]
+    [InlineData("style/categories/0/icon", "\"\"", "is no Material Symbols name")]
     [InlineData("tiles/maxZoom", "15", "0 ≤ minZoom ≤ maxZoom")]
     [InlineData("source", "\"no-such-source\"", "is no *.source.json id")]
     [InlineData("input/url", "\"https://example.org/x.csv\"", "exactly one of 'url' and 'ckan'")]
@@ -65,6 +68,20 @@ public class PointsKindTests
         var ex = Assert.Throws<InvalidDataException>(() => Load(json));
         Assert.StartsWith($"Dataset spec {Path}:", ex.Message, StringComparison.Ordinal);
         Assert.Contains(problem, ex.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_file_may_name_the_icon_of_the_layer_and_of_a_category()
+    {
+        var json = Valid();
+        json["style"]!["icon"] = "local_parking";
+        json["style"]!["categories"]![0]!["icon"] = "ev_station";
+        var style = Load(json).Of<PointsSpec>().Single().Style;
+        Assert.Equal(("local_parking", "ev_station"), (style.Icon, Assert.Single(style.Categories!).Icon));
+
+        var none = Load(Valid()).Of<PointsSpec>().Single().Style;
+        Assert.Null(none.Icon);
+        Assert.DoesNotContain("icon", JsonSerializer.Serialize(none, JsonSerializerOptions.Web), StringComparison.Ordinal);
     }
 
     [Fact]

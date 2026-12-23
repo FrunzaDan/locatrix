@@ -193,6 +193,10 @@ public sealed record CategoryInfo(
 /// closest to, which distances between places are measured from); absent when none is published (an additive optional
 /// member, ADR-0070).
 /// </param>
+/// <param name="TimetableTracks">
+/// Path of the country's <c>timetables/&lt;CC&gt;.tracks.json</c> (ADR-0110: the railway track its scheduled trains run on, under
+/// the ODbL); absent when none is published (an additive optional member, ADR-0070).
+/// </param>
 public sealed record CountryInfo(
     string Code,
     string Name,
@@ -212,7 +216,8 @@ public sealed record CountryInfo(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TimetableStops = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CodesPath = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Knowledge = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PlaceCentresFile? Centres = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PlaceCentresFile? Centres = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? TimetableTracks = null);
 
 /// <summary>The catalog's entry of a country's places' centres (<see cref="Geography.PlaceCentresArtifact"/>, ADR-0105).</summary>
 /// <param name="Path">Path of <c>geo/&lt;CC&gt;/centres.json</c>.</param>

@@ -15,7 +15,7 @@
   } @else {
     <ul class="rows">
       @for (row of list(); track row.key) {
-        <li class="row" [attr.data-testid]="'pin-row'">
+        <li class="row" [attr.data-testid]="'pin-row'" [lxPointsAt]="mapRef(row.pin)">
           <button
             type="button"
             class="open"
@@ -24,7 +24,12 @@
           >
             <span class="name">{{ row.name }}</span>
             @if (row.chip) {
-              <span class="chip">{{ row.chip }}</span>
+              <span class="chip">
+                @if (row.icon; as icon) {
+                  <lx-icon class="kind" [name]="icon" [size]="14" />
+                }
+                {{ row.chip }}
+              </span>
             }
             @if (row.value; as value) {
               <span class="line" data-testid="pin-value">{{ valueText(value) }}</span>

@@ -18,7 +18,7 @@ import { GodsEyeAreaStepsComponent } from './gods-eye-area-steps.component';
 interface ToolButton {
   readonly tool: AreaTool;
   readonly label: string;
-  readonly icon: 'circle' | 'pentagon' | 'polyline';
+  readonly icon: 'circle' | 'pentagon' | 'polyline' | 'near_me';
 }
 
 const TOOLS: readonly ToolButton[] = [
@@ -37,11 +37,16 @@ const TOOLS: readonly ToolButton[] = [
     label: $localize`:Button of God's Eye's drawing tools, measures a straight-line distance on the map@@area.tools.measure:Measure`,
     icon: 'polyline',
   },
+  {
+    tool: 'around',
+    label: $localize`:Button of God's Eye's drawing tools, lists the nearest hospital, stop, school and so on around a point clicked@@area.tools.around:What is around here`,
+    icon: 'near_me',
+  },
 ];
 
 /**
- * The layer panel's drawing tools (wave C, ADR-0075): Circle, Polygon, Measure (one at a time, `aria-pressed`) and
- * Clear; how to draw and finish (`GodsEyeAreaStepsComponent`); the measured legs and total, said to be straight lines;
+ * The layer panel's drawing tools (wave C, ADR-0075): Circle, Polygon, Measure, What is around here (one at a
+ * time, `aria-pressed`) and Clear; how to draw and finish (`GodsEyeAreaStepsComponent`); the measured legs and total, said to be straight lines;
  * the area drawn and a button to its report. Escape here, or on the focused map, stops drawing. The page's polite status
  * says each drawing step once.
  */

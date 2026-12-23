@@ -7,13 +7,20 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatTooltip } from '@angular/material/tooltip';
 import { OverlayInfo } from '../../interfaces/catalog';
 import { COLOR_THEME } from '../../core/theme/theme.service';
+import { IconName } from '../../core/config/icons.constants';
 import { categoryIcon } from '../../shared/indicators/data-icons';
-import { formatNumber, formatValue } from '../../core/i18n/format';
+import { featureIcon, overlayIcon } from '../../shared/indicators/thing-icons';
+import { formatNumber, formatUtcDate } from '../../core/i18n/format';
 import { lineCount } from '../../shared/map/line-layer';
 import { formatLocale, pluralCategory } from '../../core/i18n/locale';
 import { byteSizeText, overlayLoadSize } from '../../shared/map/overlay-size';
 import { geometryIcon } from '../../shared/map/map-motion';
-import { OTHER_COLOR } from '../../shared/map/overlay-format';
+import {
+  KindLegendComponent,
+  LegendKind,
+} from '../../shared/map/kind-legend/kind-legend.component';
+import { MapMarkerComponent } from '../../shared/map/map-marker/map-marker.component';
+import { classRangeText, drawnIcons, OTHER_COLOR } from '../../shared/map/overlay-format';
 import { themedColor } from '../../core/theme/palette';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.component';
@@ -39,6 +46,8 @@ import { OverlayEntry } from './overlay-entry';
   providers: [FORM_FIELD_DEFAULTS],
   imports: [
     IconComponent,
+    KindLegendComponent,
+    MapMarkerComponent,
     MatFormFieldModule,
     MatIconButton,
     MatSelectModule,
@@ -66,14 +75,40 @@ export class GodsEyeOverlayListComponent {
   /** The theme drawn (D12): legend swatches and icons show the colours the map draws. */
   private readonly colorTheme = inject(COLOR_THEME);
 
-  /** Pictures of an overlay's kind of data and of what it draws (UX wave 2): decoration next to its name. */
+  /** Pictures of a group's kind of data, of what a layer shows and of how it is drawn: decoration next to the names. */
   protected readonly categoryIcon = categoryIcon;
+  protected readonly overlayIcon = overlayIcon;
   protected readonly geometryIcon = geometryIcon;
   protected readonly otherColor = OTHER_COLOR;
   protected readonly partialFileNote = partialFileNote;
+  protected readonly classRangeText = classRangeText;
   /** What a status other than "published" means, next to the overlay's status tag. */
   protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest update failed; the previous version is shown.`;
   protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the update report.`;
+
+  /** Whether the map draws icons in the layer's points: its legend then shows the same discs. */
+  protected hasIcons(info: OverlayInfo): boolean {
+    return info.geometry === 'point' && drawnIcons(info) !== null;
+  }
+
+  /** The icon in the points of a layer of one kind of thing. */
+  protected layerIcon(info: OverlayInfo): IconName | null {
+    return featureIcon(drawnIcons(info), {});
+  }
+
+  /** The legend's entries with the icon the map draws for each. */
+  protected legendKinds(entry: OverlayEntry): LegendKind[] {
+    const icons = drawnIcons(entry.info);
+    const property = entry.info.style.colorBy ?? '';
+    return entry.kinds.map(({ value, label, color, icon, count }) => ({
+      value,
+      label,
+      count,
+      color,
+      icon: featureIcon(icons, { [property]: value }),
+      warning: icon !== undefined,
+    }));
+  }
 
   /** An overlay's notes, once its "Notes" were opened (they come with the catalog's details, ADR-0044). */
   protected notes(info: OverlayInfo): readonly string[] {
@@ -128,6 +163,23 @@ export class GodsEyeOverlayListComponent {
     return load.upTo
       ? $localize`:Beside a layer switch drawn from map tiles, the most its tiles can download, e.g. "tiles, up to 8.5 MB"@@layerGroups.sizeTiles:tiles, up to ${size}:size:`
       : $localize`:Beside a layer switch, the size of the file switching it on downloads, e.g. "1.3 MB"@@layerGroups.size:${size}:size:`;
+  }
+
+  /**
+   * How old the data is: "as of 13 Feb 2025", the source's own date, or "downloaded 2 Dec 2026" when the source gives
+   * none. The dates only; whether that is old is not judged.
+   */
+  protected dataDate(info: OverlayInfo): string {
+    const { sourceUpdatedAt, retrievedAt } = info.provenance;
+    // The day alone: a source's time stamp may say no time zone.
+    const day = (sourceUpdatedAt || retrievedAt || '').slice(0, 10);
+    if (!day) {
+      return '';
+    }
+    const date = formatUtcDate(day);
+    return sourceUpdatedAt
+      ? $localize`:Beside a layer switch, the source's own date of its data, e.g. "as of 13 Feb 2025"@@overlayKinds.asOf:as of ${date}:date:`
+      : $localize`:Beside a layer switch whose source gives no date, when Clar downloaded the data@@overlayKinds.downloaded:downloaded ${date}:date:`;
   }
 
   /** Accessible name of the button that shows an overlay's description. */
@@ -199,17 +251,5 @@ export class GodsEyeOverlayListComponent {
       ? (entry.info.properties.find((p) => p.id === colorBy)?.name ??
           $localize`:Overlay "Colour by" choice, its categories (when the property has no name)@@godsEye.overlay.category:Category`)
       : $localize`:Overlay "Colour by" choice, its single colour@@godsEye.overlay.oneColour:One colour`;
-  }
-
-  /** Legend text of one class of a measure: "11.8 – 18.2 µg/m³". */
-  protected measureClassLabel(entry: OverlayEntry, from: number, to: number): string {
-    const p = entry.measure;
-    if (!p) {
-      return '';
-    }
-    const decimals = p.decimals ?? 0;
-    return from === to
-      ? formatValue(from, p.unit ?? '', decimals)
-      : `${formatNumber(from, decimals)} – ${formatValue(to, p.unit ?? '', decimals)}`;
   }
 }

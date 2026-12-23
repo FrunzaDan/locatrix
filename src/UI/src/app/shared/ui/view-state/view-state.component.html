@@ -57,7 +57,7 @@
     }
   }
   @case ('error') {
-    <span class="disc error"><lx-icon name="warning" [size]="22" /></span>
+    <span class="disc error"><lx-icon name="cloud_off" [size]="22" /></span>
     <span class="text" role="alert">
       @if (message()) {
         {{ message() }}
@@ -67,12 +67,18 @@
         >
       }
       @if (versionMessage()) {
-        <span class="version">{{ versionMessage() }}</span>
+        <span class="more">{{ versionMessage() }}</span>
+      } @else if (reloadHint()) {
+        <span
+          class="more"
+          i18n="Second line of an error state: what the reader can do@@datasets.viewState.reload"
+          >Reload the page to try again.</span
+        >
       }
     </span>
   }
   @default {
-    <span class="disc"><lx-icon name="inbox" [size]="22" /></span>
+    <span class="disc"><lx-icon [name]="emptyIcon()" [size]="22" /></span>
     <span class="text">
       @if (message()) {
         {{ message() }}

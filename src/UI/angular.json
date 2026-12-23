@@ -54,6 +54,7 @@
               "src/locale/scenes.ro.xlf",
               "src/locale/templates.ro.xlf",
               "src/locale/overlayTime.ro.xlf",
+              "src/locale/overlayKinds.ro.xlf",
               "src/locale/lines.ro.xlf",
               "src/locale/traits.ro.xlf",
               "src/locale/categoryTree.ro.xlf",
@@ -145,10 +146,13 @@
               "src/locale/placeFinder.ro.xlf",
               "src/locale/shareCard.ro.xlf",
               "src/locale/hoverCard.ro.xlf",
+              "src/locale/iconGallery.ro.xlf",
               "src/locale/comparePage.ro.xlf",
+              "src/locale/stories.ro.xlf",
               "src/locale/items.ro.xlf",
               "src/locale/valueDetails.ro.xlf",
-              "src/locale/connectedData.ro.xlf"
+              "src/locale/connectedData.ro.xlf",
+              "src/locale/station.ro.xlf"
             ]
           }
         }

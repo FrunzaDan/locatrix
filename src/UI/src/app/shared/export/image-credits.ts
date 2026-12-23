@@ -1,6 +1,7 @@
 import { ColorScale } from '../colour/color-scale';
 import { formatAxisNumber, formatNumber } from '../../core/i18n/format';
 import { chartInk, ColorTheme } from '../../core/theme/palette';
+import { MapMark, MARK_SIDE } from '../map/choropleth-map/marker-canvas';
 
 /**
  * What a downloaded image's footer says (wave 11, agent E; owner, question 6). Every line comes from what the screen
@@ -27,6 +28,17 @@ export interface ImageFooter {
    * without a colour scale, a band's label (ADR-0041 amendment). A map's scale carries its own (`ColorScale.notes`).
    */
   readonly caveats?: readonly string[];
+  /** The layers drawn over a map's colours, with their marks. */
+  readonly layers?: readonly FooterLayer[];
+}
+
+/** A layer drawn on the map as the footer explains it. */
+export interface FooterLayer {
+  readonly title: string;
+  /** What it draws, kind by kind, without the kinds the reader switched off. One mark needs no label: it is the title's. */
+  readonly marks: readonly (MapMark & { readonly label?: string })[];
+  /** What the picture alone does not say: kinds left out, "not live". */
+  readonly notes?: readonly string[];
 }
 
 /** Which type a footer line is set in. */
@@ -104,7 +116,8 @@ export type FooterItem =
       readonly y: number;
       readonly size: number;
       readonly color: string;
-    };
+    }
+  | { readonly kind: 'mark'; readonly x: number; readonly y: number; readonly mark: MapMark };
 
 export interface FooterLayout {
   /** Pixels the footer takes under the map or chart. */
@@ -173,9 +186,9 @@ export function legendEntries(
 }
 
 /**
- * Every line the footer says, in reading order: title, legend, "computed" with its notes, sources, the basemap's
- * attribution (read from the map when it is drawn) and the disclaimer's short line. The legend is one line here;
- * {@link layoutFooter} draws it as swatches.
+ * Every line the footer says, in reading order: title, legend, the layers drawn over it, "computed" with its notes,
+ * sources, the basemap's attribution (read from the map when it is drawn) and the disclaimer's short line. The legends
+ * are one line each here; {@link layoutFooter} draws them as swatches and marks.
  */
 export function footerLines(
   footer: ImageFooter,
@@ -183,13 +196,38 @@ export function footerLines(
   reducedTo = 1,
 ): FooterLine[] {
   const legend = legendEntries(footer);
-  const lines: FooterLine[] = [{ style: 'title', text: footer.title }];
-  if (legend.length > 0) {
-    lines.push({
-      style: 'body',
-      text: `${$localize`:Start of the legend line in an image's footer@@exports.image.legend:Legend`}: ${legend.map((e) => e.label).join('; ')}`,
-    });
-  }
+  return [
+    { style: 'title', text: footer.title },
+    ...(legend.length > 0
+      ? [
+          {
+            style: 'body' as const,
+            text: `${$localize`:Start of the legend line in an image's footer@@exports.image.legend:Legend`}: ${legend.map((e) => e.label).join('; ')}`,
+          },
+        ]
+      : []),
+    ...(footer.layers ?? []).flatMap((layer) => {
+      const labels = layer.marks.flatMap((m) => m.label ?? []).join('; ');
+      return [
+        { style: 'body' as const, text: labels ? `${layer.title}: ${labels}` : layer.title },
+        ...smallLines(layer.notes),
+      ];
+    }),
+    ...closingLines(footer, basemapAttribution, reducedTo),
+  ];
+}
+
+function smallLines(texts: readonly string[] = []): FooterLine[] {
+  return texts.map((text) => ({ style: 'small', text }));
+}
+
+/** The footer's lines under its legends. */
+function closingLines(
+  footer: ImageFooter,
+  basemapAttribution: string,
+  reducedTo: number,
+): FooterLine[] {
+  const lines: FooterLine[] = [];
   // The sensitivity note and money basis of the values (ADR-0048, ADR-0046), as under the map's legend.
   lines.push(
     ...[...(footer.scale?.notes ?? []), ...(footer.caveats ?? [])].map((text) => ({
@@ -230,9 +268,14 @@ export function footerLines(
   return lines;
 }
 
+/** An entry of a legend's rows: what stands before its label. */
+type LegendItem =
+  | { readonly color: string; readonly label: string }
+  | { readonly mark: MapMark; readonly label: string };
+
 /**
- * Places the footer in a `width`-pixel strip: text wrapped to the width, the legend as swatches with labels (rows
- * wrap), and the height the strip needs. Pure; the component draws the items on a canvas.
+ * Places the footer in a `width`-pixel strip: text wrapped to the width, the legends as swatches and marks with labels
+ * (rows wrap), and the height the strip needs. Pure; the component draws the items on a canvas.
  */
 export function layoutFooter(
   footer: ImageFooter,
@@ -252,41 +295,66 @@ export function layoutFooter(
     }
     y += m.blockGap;
   };
-  const lines = footerLines(footer, basemapAttribution, reducedTo);
-  const hasLegend = !!footer.scale;
-  text(lines[0]);
-  if (hasLegend) {
+  const rows = (entries: readonly LegendItem[]): void => {
     let x = m.padding;
-    const rowHeight = Math.max(m.swatch, m.body.line);
-    for (const entry of legendEntries(footer)) {
-      const labelWidth = measure(entry.label, 'body');
-      const itemWidth = m.swatch + m.swatchGap + labelWidth;
+    let rowHeight = 0;
+    for (const entry of entries) {
+      const side = 'mark' in entry ? MARK_SIDE : m.swatch;
+      const line = Math.max(side, m.body.line);
+      const label = wrapText(entry.label, inner - side - m.swatchGap, (t) => measure(t, 'body'));
+      const itemWidth =
+        side + m.swatchGap + Math.max(0, ...label.map((part) => measure(part, 'body')));
       if (x > m.padding && x + itemWidth > m.padding + inner) {
         x = m.padding;
         y += rowHeight + 2;
+        rowHeight = 0;
       }
-      items.push({
-        kind: 'swatch',
-        x,
-        y: y + (rowHeight - m.swatch) / 2,
-        size: m.swatch,
-        color: entry.color,
-      });
-      items.push({
-        kind: 'text',
-        x: x + m.swatch + m.swatchGap,
-        y: y + (rowHeight - m.body.line) / 2,
-        text: entry.label,
-        style: 'body',
-      });
+      const top = y + (line - side) / 2;
+      items.push(
+        'mark' in entry
+          ? { kind: 'mark', x, y: top, mark: entry.mark }
+          : { kind: 'swatch', x, y: top, size: side, color: entry.color },
+      );
+      label.forEach((part, i) =>
+        items.push({
+          kind: 'text',
+          x: x + side + m.swatchGap,
+          y: y + (line - m.body.line) / 2 + i * m.body.line,
+          text: part,
+          style: 'body',
+        }),
+      );
+      rowHeight = Math.max(rowHeight, line, label.length * m.body.line);
       x += itemWidth + m.itemGap;
     }
     y += rowHeight + m.blockGap;
+  };
+  text({ style: 'title', text: footer.title });
+  if (footer.scale) {
+    rows(legendEntries(footer));
   }
-  for (const line of lines.slice(hasLegend ? 2 : 1)) {
-    text(line);
+  // Layers of one mark and nothing to add stand side by side; the others have a line for their name.
+  const layers = footer.layers ?? [];
+  const plain = layers.filter(isPlain);
+  if (plain.length > 0) {
+    rows(plain.map((layer) => ({ mark: layer.marks[0], label: layer.title })));
   }
+  for (const layer of layers.filter((l) => !isPlain(l))) {
+    text({ style: 'body', text: layer.title });
+    if (layer.marks.length > 0 || layer.notes?.length) {
+      y -= m.blockGap;
+    }
+    if (layer.marks.length > 0) {
+      rows(layer.marks.map((mark) => ({ mark, label: mark.label ?? layer.title })));
+    }
+    smallLines(layer.notes).forEach(text);
+  }
+  closingLines(footer, basemapAttribution, reducedTo).forEach(text);
   return { height: Math.ceil(y - m.blockGap + m.padding), items };
+}
+
+function isPlain(layer: FooterLayer): boolean {
+  return layer.marks.length === 1 && !layer.marks[0].label && !layer.notes?.length;
 }
 
 /** A map or chart drawn once: a PNG data URL, its size on screen and, for a map, the credits the map shows. */

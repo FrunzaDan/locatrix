@@ -1,0 +1,79 @@
+@if (stories.view(); as view) {
+  <section
+    class="banner"
+    animate.enter="lx-enter-down"
+    animate.leave="lx-leave-up"
+    aria-label="Story"
+    i18n-aria-label="
+      Accessible name of the banner of an open story, several map views somebody put together with
+      captions@@stories.banner.label"
+    data-testid="story-banner"
+  >
+    <!-- Read out at each step. -->
+    <div aria-live="polite" aria-atomic="true">
+      <p class="step">
+        <lx-icon name="menu_book" [size]="16" />
+        <ng-container
+          i18n="
+            Which view of an open story the map shows, in its banner; the numbers are the view and
+            how many there are@@stories.banner.step"
+          >Story, view {{ step() }} of {{ count() }}</ng-container
+        >
+      </p>
+      @if (view.caption) {
+        <p class="caption">
+          <q>{{ view.caption }}</q>
+        </p>
+      }
+    </div>
+    <p
+      class="whose lx-muted"
+      i18n="
+        Under the caption of an open story's view; Clar is the app, which publishes the figures on
+        the map but did not write the caption@@stories.banner.whose"
+    >
+      Captions are the words of the person who made the story, not Clar's.
+    </p>
+    <div class="actions">
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="first()"
+        disabledInteractive
+        data-testid="story-back"
+        (click)="first() || go(-1)"
+      >
+        <lx-icon name="arrow_back" matButtonIcon />
+        <ng-container i18n="Goes to the view before in an open story@@stories.banner.back"
+          >Previous view</ng-container
+        >
+      </button>
+      <button
+        matButton="filled"
+        type="button"
+        [disabled]="last()"
+        disabledInteractive
+        data-testid="story-next"
+        (click)="last() || go(1)"
+      >
+        <lx-icon name="arrow_forward" matButtonIcon />
+        <ng-container i18n="Goes to the next view of an open story@@stories.banner.next"
+          >Next view</ng-container
+        >
+      </button>
+      <button matButton type="button" data-testid="story-again" (click)="go(0)">
+        <lx-icon name="visibility" matButtonIcon />
+        <ng-container
+          i18n="
+            Shows the current view of an open story again, after the reader moved or changed the
+            map@@stories.banner.again"
+          >Show this view again</ng-container
+        >
+      </button>
+      <button matButton type="button" data-testid="story-leave" (click)="leave()">
+        <lx-icon name="close" matButtonIcon />
+        <ng-container i18n="Closes an open story@@stories.banner.leave">Leave story</ng-container>
+      </button>
+    </div>
+  </section>
+}

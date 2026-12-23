@@ -40,6 +40,7 @@ import { downloadCsv } from '../../../shared/export/export';
 import type { ImageFooter } from '../../../shared/export/image-credits';
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
@@ -463,7 +464,7 @@ export class RelationsWithComponent {
       datasetId: y.datasetId,
       indicatorId: y.indicatorId,
       period: formatPeriod(y.period),
-      icon: categoryIcon(y.category),
+      icon: indicatorIcon(y.indicatorId, y.category, y.datasetId),
       sources: this.catalog.sources(dataset?.sourceIds ?? []),
       n: formatNumber(r.stats.n),
       rho: formatNumber(r.stats.rho, 2),

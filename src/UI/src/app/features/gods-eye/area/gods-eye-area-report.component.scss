@@ -108,3 +108,9 @@ ul {
   max-height: 280px;
   overflow-y: auto;
 }
+
+/* What a layer shows, before its title. */
+.kind {
+  vertical-align: text-bottom;
+  color: var(--lx-text-secondary);
+}

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { MapPosition, MapView } from '../../../shared/map/choropleth-map/map-types';
 import { provideFakeData } from '../../../testing/fake-data-source';
+import { TEST_TRACKS } from '../../../testing/test-timetable';
 import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
@@ -32,12 +33,12 @@ class FakeMap {
   }
 }
 
-async function setup() {
+async function setup(tracks = false) {
   const map = new FakeMap();
   const currentView = signal<MapView | null>(VIEW);
   TestBed.configureTestingModule({
     providers: [
-      ...provideFakeData(timetableCatalog()),
+      ...provideFakeData(timetableCatalog(tracks)),
       GodsEyeFollow,
       { provide: GodsEyeTransit, useValue: NO_TRANSIT },
       { provide: GodsEyeCamera, useValue: { map: () => map } },
@@ -165,6 +166,23 @@ describe('GodsEyeFollow', () => {
     follow.held.set(false);
     TestBed.tick();
     expect(map.centred.length).toBe(1);
+  });
+
+  it('leads the trail along the railway once the tracks are there, building it only at a stop', async () => {
+    const { follow, clock } = await setup(true);
+    follow.select(REF);
+    follow.toggleFollow();
+    clock.chosenSeconds.set(7300);
+    TestBed.tick();
+    const [trail] = follow.layers();
+    const feature = ('features' in trail.data ? trail.data.features[0] : null)!;
+    expect(feature.geometry.coordinates).toEqual(TEST_TRACKS.legs[0].line);
+    expect(trail.describe(feature.properties)[0]).toBe(
+      'Stops passed, along the railway line as mapped in OpenStreetMap',
+    );
+    clock.chosenSeconds.set(7301);
+    TestBed.tick();
+    expect(follow.layers()[0].data).toBe(trail.data);
   });
 
   it('draws a dashed trail through the stops passed only while following', async () => {

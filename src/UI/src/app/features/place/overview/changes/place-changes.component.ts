@@ -7,7 +7,8 @@ import { SourceInfo } from '../../../../interfaces/catalog';
 import { GeoEntity } from '../../../../interfaces/geography';
 import { PERCENT_CHANGE_FORMULA } from '../../../../shared/analytics/computed-values';
 import { CHANGE_DECIMALS } from '../../../../shared/analytics/value-view-change';
-import { categoryIcon, changeIcon } from '../../../../shared/indicators/data-icons';
+import { changeIcon } from '../../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../../shared/indicators/topic-icons';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { AppLink, exploreLink } from '../../../../shared/url/app-links';
@@ -108,7 +109,7 @@ export class PlaceChangesComponent {
     return {
       key: move.key,
       index,
-      icon: categoryIcon(move.sectionId),
+      icon: indicatorIcon(indicator.id, dataset.category, dataset.id),
       name: indicator.name,
       tab: { tab: tabQuery(move.sectionId) },
       fragment: `place-ds-${dataset.id}`,

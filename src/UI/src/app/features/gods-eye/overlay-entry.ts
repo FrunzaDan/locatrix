@@ -9,6 +9,7 @@ import {
 import { mapAttribution } from '../../shared/map/attribution';
 import { ColorScale, quantileScale } from '../../shared/colour/color-scale';
 import {
+  drawnIcons,
   OTHER_COLOR,
   OverlayLegendEntry,
   overlayColors,
@@ -17,13 +18,15 @@ import {
 } from '../../shared/map/overlay-format';
 import {
   drawsFile,
-  inYear,
   overlayYear,
   overlayYears,
+  YearFilter,
   yearFilter,
 } from '../../shared/map/overlay-time';
+import { drawnCount, hiddenKinds, kindCounts, NO_KIND } from '../../shared/map/overlay-kinds';
 import { SEQUENTIAL } from '../../core/theme/palette';
 import { lowerFirst } from '../../core/i18n/text';
+import { iconZoomFor } from '../../shared/map/choropleth-map/feature-style';
 import { BAND_STYLE, bandOf, shownBand, bandRangeText } from '../../shared/map/value-bands';
 import {
   MapFeatureLayer,
@@ -32,6 +35,7 @@ import {
 
 /** Properties shown in a feature's hover tooltip (the card shows all of them). */
 const TOOLTIP_PROPERTIES = 3;
+const NO_KIND_LABEL = $localize`:Legend entry of a map layer for the features whose category the source does not give@@overlayKinds.none:Not stated`;
 
 /** An overlay's file: loaded, loading or failed. */
 export type OverlayState = OverlayCollection | 'loading' | 'failed';
@@ -46,6 +50,10 @@ export interface OverlayEntry {
   readonly fromTiles: boolean;
   readonly color: string | null;
   readonly categories: readonly OverlayLegendEntry[];
+  /** What the legend can switch off while the categories colour the layer (`legendKinds`). */
+  readonly kinds: readonly OverlayKind[];
+  /** The kinds switched off now (`overlay-kinds.ts`); none while a measure colours the layer. */
+  readonly hidden: readonly string[];
   /** Sample sizes for overlays sized by a value. */
   readonly sizes: readonly { readonly label: string; readonly diameter: number }[];
   /** Numeric properties the overlay can be coloured by, and the one chosen (null: its categories). */
@@ -64,6 +72,14 @@ export interface OverlayEntry {
   readonly year: string | null;
   /** Features of the year shown, when the file is loaded (a tiled layer's are not). */
   readonly yearCount: number | null;
+}
+
+/** One entry of a legend of categories. */
+export interface OverlayKind extends OverlayLegendEntry {
+  /** The category's value in the data; '' for the features without one. */
+  readonly value: string;
+  /** Its features in the year shown; absent when the browser does not have them (tiles, a file still loading). */
+  readonly count?: number;
 }
 
 /** One rated band of a measure in the legend: "Meets the 2030 EU limit · Up to 20 µg/m³ (12)". */
@@ -87,6 +103,8 @@ export interface OverlayChoices {
   readonly measureId: string | undefined;
   /** The year asked for (`otime=`), if any. */
   readonly yearAsked: string | undefined;
+  /** The kinds switched off (`ohide=`), if any. */
+  readonly hidden: readonly string[] | undefined;
 }
 
 /**
@@ -122,6 +140,7 @@ export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): Overla
     measure && typeof state === 'object' ? state.features.map((f) => f.properties[measure.id]) : [];
   const numbers = values.filter((v): v is number => typeof v === 'number');
   const colors = overlayColors(info, choices.all);
+  const kinds = measure ? [] : legendKinds(info, colors.categories, state, filter);
   const domain = info.style.sizeDomain;
   const sizes =
     info.style.sizeBy && domain
@@ -145,6 +164,8 @@ export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): Overla
     fromTiles,
     color: colors.single,
     categories: colors.categories,
+    kinds,
+    hidden: hiddenIn(kinds, state, choices.hidden),
     sizes,
     measures,
     measure,
@@ -166,11 +187,52 @@ export function overlayEntry(info: OverlayInfo, choices: OverlayChoices): Overla
     measureCount: numbers.length,
     years,
     year,
-    yearCount:
-      filter && typeof state === 'object'
-        ? state.features.filter((f) => inYear(f, filter)).length
-        : null,
+    yearCount: filter && typeof state === 'object' ? drawnCount(state, filter, undefined) : null,
   };
+}
+
+/**
+ * The legend's entries: the layer's categories, then the features that have none. With the file loaded each has its
+ * count in the year shown, and a kind no feature has is left out; not one of a tiled layer, whose file is one year of
+ * several, nor one of another year: those stay, with 0.
+ */
+function legendKinds(
+  info: OverlayInfo,
+  categories: readonly OverlayLegendEntry[],
+  state: OverlayState | undefined,
+  year: YearFilter | undefined,
+): OverlayKind[] {
+  const values = info.style.categories ?? [];
+  const property = info.style.colorBy;
+  const kinds = categories.map((c, i) => ({ ...c, value: values[i].value }));
+  if (kinds.length === 0 || !property || typeof state !== 'object') {
+    return kinds;
+  }
+  const inFile = kindCounts(state, property);
+  const inYear = year ? kindCounts(state, property, year) : inFile;
+  return [
+    ...kinds.filter((k) => inFile.has(k.value) || info.tiles),
+    ...(inFile.has(NO_KIND) ? [{ value: NO_KIND, label: NO_KIND_LABEL, color: OTHER_COLOR }] : []),
+  ].map((k) => ({ ...k, count: inYear.get(k.value) ?? 0 }));
+}
+
+/** The kinds asked to be hidden that the legend has; "no category" also where no file says whether there are any. */
+function hiddenIn(
+  kinds: readonly OverlayKind[],
+  state: OverlayState | undefined,
+  asked: readonly string[] = [],
+): readonly string[] {
+  return kinds.length === 0
+    ? []
+    : asked.filter(
+        (value) =>
+          kinds.some((k) => k.value === value) || (value === NO_KIND && typeof state !== 'object'),
+      );
+}
+
+/** What to hide so that one kind is left: the legend's others, and features without a kind (tiles may hold some). */
+export function allKindsBut(entry: OverlayEntry, value: string): readonly string[] {
+  return [...new Set([...entry.kinds.map((k) => k.value), NO_KIND])].filter((v) => v !== value);
 }
 
 /** An active overlay as the map draws it: colours by measure, bands or categories, sizes, the year, the tooltip. */
@@ -186,6 +248,7 @@ export function overlayFeatureLayer(
   const shown = shownProperties(entry);
   return {
     id: info.id,
+    name: info.title,
     kind: info.geometry,
     data,
     color: measure?.bands
@@ -217,10 +280,12 @@ export function overlayFeatureLayer(
           : (entry.color ?? OTHER_COLOR),
     solid: info.geometry === 'polygon' && info.style.ordered === true,
     filter: yearFilter(info, entry.year),
+    ...(entry.hidden.length > 0 ? { hidden: entry.hidden } : {}),
     sizeBy:
       info.style.sizeBy && info.style.sizeDomain
         ? { property: info.style.sizeBy, domain: info.style.sizeDomain }
         : undefined,
+    ...layerIcons(entry),
     // A layer under its own licence (ODbL, ADR-0018) links its attribution and licence; others name their sources.
     attribution: info.licence
       ? mapAttribution('', [info], sourcesOf)
@@ -231,6 +296,23 @@ export function overlayFeatureLayer(
     describe: (properties) =>
       shown.map((p) => `${p.name}: ${propertyText(info, p, properties[p.id])}`),
   };
+}
+
+/**
+ * The icons of a layer's features, and how close the map must be to show them: the fewer features are drawn (the year
+ * and the kinds shown; a tiled layer's cannot be counted), the sooner. None when nothing names them.
+ */
+function layerIcons(entry: OverlayEntry): Pick<MapFeatureLayer, 'icon' | 'iconZoom'> {
+  const { info, state, year, hidden } = entry;
+  const icon = drawnIcons(info);
+  if (!icon) {
+    return {};
+  }
+  const count =
+    typeof state === 'object'
+      ? drawnCount(state, yearFilter(info, year), hiddenKinds(info, hidden))
+      : info.featureCount;
+  return { icon, iconZoom: iconZoomFor(count) };
 }
 
 /** Properties an overlay's tooltips (and its table) show: the chosen measure first, then the first other ones. */

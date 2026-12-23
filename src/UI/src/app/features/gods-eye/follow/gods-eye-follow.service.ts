@@ -31,9 +31,17 @@ const REMEMBERED = 8;
 
 /** Said in the trail's tooltip. */
 const TRAIL_TEXT = $localize`:Map tooltip of the dashed line through the stops a followed vehicle has passed@@follow.trail.describe:Stops passed, joined by straight lines, not the route`;
+const TRACK_TRAIL_TEXT = $localize`:Map tooltip of the dashed line along the railway through the stops a followed train has passed@@follow.trail.track:Stops passed, along the railway line as mapped in OpenStreetMap`;
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled vehicle's trail@@follow.trail.notLive:Scheduled by the timetable, not live`;
-/** One function for every clock tick, so the trail's layer stays the same. */
-const describeTrail = (): readonly string[] => [TRAIL_TEXT, NOT_LIVE];
+const ROUTE_TRAIL_TEXT = $localize`:Map tooltip of the dashed line along its route through the stops a followed bus or tram has passed@@follow.trail.route:Stops passed, along the route published with the timetable`;
+/** One function per kind for every clock tick, so the trail's layer stays the same. */
+const trailTexts =
+  (onLine: string): MapFeatureLayer['describe'] =>
+  (p) => [p['track'] ? onLine : TRAIL_TEXT, NOT_LIVE];
+const DESCRIBE_TRAIL: Readonly<Record<ScheduledVehicle['kind'], MapFeatureLayer['describe']>> = {
+  train: trailTexts(TRACK_TRAIL_TEXT),
+  transit: trailTexts(ROUTE_TRAIL_TEXT),
+};
 
 /**
  * Wave B (ADR-0074), agent B5: a scheduled train or city vehicle picked on God's Eye, its card, and the camera that
@@ -97,17 +105,26 @@ export class GodsEyeFollow {
     return vehicle ? vehicleProgress(vehicle, this.clock.seconds()) : null;
   });
 
-  /** The trail of stops passed while following; its geometry is rebuilt only when it changes. */
-  private readonly trail = computed(
-    () => {
+  /** The vehicle followed and how many stops it has passed: what its trail depends on, unlike the clock's time. */
+  private readonly trailKey = computed(() => {
+    const vehicle = this.found();
+    const progress = this.progress();
+    return this.following() && vehicle && progress
+      ? `${vehicle.layerId}|${vehicle.id}|${progress.passed.length}`
+      : null;
+  });
+  /** The trail of stops passed while following; its lines are built only when it changes. */
+  private readonly trail = computed(() => {
+    const key = this.trailKey();
+    this.clock.tracks();
+    return untracked(() => {
       const vehicle = this.found();
       const progress = this.progress();
-      return this.following() && vehicle && progress
+      return key && vehicle && progress
         ? trailOf(progress.passed, vehicle.id, vehicle.label)
         : null;
-    },
-    { equal: (a, b) => a === b || (!!a && !!b && JSON.stringify(a) === JSON.stringify(b)) },
-  );
+    });
+  });
 
   /** The map layer of the trail, in the colour of the vehicle's own layer; empty unless followed. */
   readonly layers = computed<MapFeatureLayer[]>(() => {
@@ -125,7 +142,7 @@ export class GodsEyeFollow {
         kind: 'line',
         data,
         color: own?.color ?? CATEGORICAL[6],
-        describe: describeTrail,
+        describe: DESCRIBE_TRAIL[vehicle.kind],
         dashed: true,
         noCard: true,
       },

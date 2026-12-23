@@ -18,6 +18,8 @@ export interface GodsEyeQuery {
   readonly feature: Signal<string | undefined>;
   readonly measures: Signal<string | undefined>;
   readonly otime: Signal<string | undefined>;
+  /** Kinds switched off in the overlays' legends (`shared/map/overlay-kinds.ts`). */
+  readonly ohide: Signal<string | undefined>;
   readonly table: Signal<string | undefined>;
   readonly values: Signal<string | undefined>;
   readonly from: Signal<string | undefined>;
@@ -34,6 +36,10 @@ export interface GodsEyeQuery {
   readonly area: Signal<string | undefined>;
   /** The watch list's pins (wave C, ADR-0075). */
   readonly pins: Signal<string | undefined>;
+  /** "1" when the stations reached by train from the selected station are shown (ADR-0113). */
+  readonly reach: Signal<string | undefined>;
+  /** The station (its code) whose way by train is shown. */
+  readonly way: Signal<string | undefined>;
 }
 
 /**

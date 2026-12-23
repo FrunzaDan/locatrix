@@ -9,6 +9,16 @@
   margin: 2px 0 8px 46px;
   font-size: var(--lx-fs-sm);
 }
+/* The switch with its picture, as the overlays above it. */
+.name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lead {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
 p {
   margin: 0;
 }
@@ -30,6 +40,7 @@ p {
   list-style: none;
   margin: 0;
   padding: 0;
+  --lx-marker-room: 18px;
   li {
     display: flex;
     align-items: center;
@@ -38,12 +49,8 @@ p {
 }
 .swatch {
   display: inline-block;
-  width: 16px;
-  &.dot {
-    height: 10px;
-    width: 10px;
-    border-radius: 50%;
-  }
+  width: 18px;
+  flex: none;
   &.dashed {
     border-top: 2px dashed;
   }
@@ -57,6 +64,11 @@ p {
     flex-wrap: wrap;
     gap: 0 6px;
   }
+}
+.modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 .city {
   font-weight: 600;

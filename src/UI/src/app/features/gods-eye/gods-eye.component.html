@@ -72,6 +72,7 @@
         [notices]="notices.linkNotices()"
         (dismissed)="notices.dismissNotices()"
       />
+      <lx-gods-eye-story-banner (left)="focusMap()" />
       <lx-gods-eye-area-steps (drawingDone)="focusMap()" />
       @if (choice.option()) {
         <p class="lx-muted" i18n="Table view intro, after the legend title@@godsEye.table.intro">
@@ -121,7 +122,7 @@
         (rowSelected)="selection.goToPlace($event)"
       />
       @for (t of tableView.overlayTables(); track t.info.id) {
-        <h3><lx-icon class="lx-head-icon" name="layers" />{{ t.info.title }}</h3>
+        <h3><lx-icon class="lx-head-icon" [name]="overlayIcon(t.info)" />{{ t.info.title }}</h3>
         @if (t.tiled) {
           <p class="lx-muted">
             <ng-container i18n="Table view, an overlay drawn from vector tiles@@godsEye.table.tiled"
@@ -137,6 +138,9 @@
             {{ partialFileNote(t.info) }}
           </p>
         } @else if (t.rows) {
+          @if (t.kindsShown) {
+            <p class="lx-muted">{{ t.kindsShown }}</p>
+          }
           <lx-feature-table
             [columns]="t.columns"
             [rows]="t.rows"
@@ -144,6 +148,7 @@
               t.info.geometry === 'point' ? tableView.pointsLabel : tableView.areasLabel
             "
             [caption]="t.info.title"
+            [layerId]="t.info.id"
             [selectable]="t.info.geometry === 'point'"
             [selectedId]="
               overlayState.selectedFeature()?.layerId === t.info.id
@@ -179,7 +184,7 @@
       <lx-gods-eye-transit-table />
       @for (t of liveState.liveTables(); track t.info.id) {
         <!-- Live features (ADR-0050): rows like an overlay's, marked as not checked by Clar. -->
-        <h3><lx-icon class="lx-head-icon" name="layers" />{{ t.info.title }}</h3>
+        <h3><lx-icon class="lx-head-icon" [name]="t.icon" />{{ t.info.title }}</h3>
         <p class="lx-muted" i18n="Under a live layer's heading in the table view@@live.table.note">
           Live · not checked by Clar. Rows change as the feed updates.
         </p>
@@ -231,6 +236,7 @@
         [notices]="notices.linkNotices()"
         (dismissed)="notices.dismissNotices()"
       />
+      <lx-gods-eye-story-banner (left)="focusMap()" />
 
       <lx-gods-eye-scenes
         class="scenes"
@@ -519,6 +525,7 @@
       <!-- Wave C (ADR-0075): drawing tools (agent C1) and the watch list (agent C2). -->
       <lx-gods-eye-area-tools />
       <lx-gods-eye-pins />
+      <lx-gods-eye-stories />
 
       @if (look.basemaps.length > 1) {
         <h2>
@@ -578,6 +585,7 @@
     }
     <!-- A layer switched on that draws nothing at this zoom: said on the map, since the panel that says it is closed. -->
     <div class="under-buttons">
+      <lx-gods-eye-story-banner (left)="focusMap()" />
       <!-- A phone: the legend folded, as it would cover the country. -->
       @if (panels.narrow() && (bivariate.classes() || valueState.scale().classes.length > 0)) {
         <lx-gods-eye-legend-fold
@@ -656,6 +664,7 @@
       [attribution]="credits.fillAttribution()"
       [featureLayers]="viewport.featureLayers()"
       [selectedFeature]="overlayState.selectedFeature()"
+      [pointedFeature]="pointing.inList()"
       [ariaLabel]="valueState.mapAriaLabel()"
       [extraKeys]="pageKeys()"
       [highlight]="legendHighlight()"
@@ -665,6 +674,7 @@
       (entitySelected)="selection.selectPlace($event)"
       (placeRequested)="selection.goToPlace($event)"
       (featureSelected)="selection.selectFeature($event)"
+      (featurePointed)="pointing.onMap.set($event)"
       (selectedFeatureFound)="overlayState.onSelectedFeatureFound($event)"
       (featureLayerFailed)="overlayState.onFeatureLayerFailed($event)"
       (boundaryTilesFailed)="fill.onBoundaryTilesFailed($event)"
@@ -701,6 +711,18 @@
     >
       <lx-gods-eye-area-report />
     </aside>
+  } @else if (areaState.aroundOpen()) {
+    <aside
+      class="panel dossier around"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="What is around the point"
+      i18n-aria-label="
+        Accessible name of the panel with the nearest hospital, stop, school and so on around a
+        point clicked on the map@@area.page.around"
+    >
+      <lx-gods-eye-around (closed)="closeAround()" />
+    </aside>
   } @else if (overlayState.selectedFeatureCard(); as card) {
     <aside
       class="panel dossier feature-card"
@@ -720,7 +742,9 @@
         [layers]="overlayState.overlayEntries()"
         (pointSelected)="selection.selectFeature($event)"
         (closed)="closeFeature()"
-      />
+      >
+        <lx-gods-eye-station />
+      </lx-overlay-feature-card>
     </aside>
   } @else if (placeState.dossierPlace(); as place) {
     <aside

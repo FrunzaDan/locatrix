@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { map, Observable } from 'rxjs';
+import { OverlayCollection } from '../../interfaces/catalog';
 import { FakeDataSource, testCatalog, testOverlay } from '../../testing/fake-data-source';
 import { OverlayDataSource, TiledOverlayDataSource } from '../../testing/gods-eye-overlay-data';
 import { openGodsEye } from '../../testing/gods-eye-page';
@@ -19,6 +21,20 @@ describe("God's Eye overlay list", () => {
     expect(heads[0].textContent).toContain('Environment');
     expect(heads[0].textContent).toContain('1 on');
     expect(list(el).querySelectorAll('section.overlay-group mat-slide-toggle').length).toBe(2);
+  });
+
+  it('says the date of the data, the source’s own or else the download’s', async () => {
+    const own = testOverlay();
+    const source = new FakeDataSource({
+      ...testCatalog(),
+      overlays: [
+        { ...own, provenance: { ...own.provenance, sourceUpdatedAt: '2025-02-13T23:20:06.7' } },
+        testOverlay({ id: 'xx-other', title: 'Other layer' }),
+      ],
+    });
+    const { el } = await openGodsEye('/gods-eye', source);
+    const dates = [...list(el).querySelectorAll('[data-testid="overlay-date"]')];
+    expect(dates.map((d) => d.textContent)).toEqual(['as of 13 Feb 2025', 'downloaded 1 Jan 2026']);
   });
 
   it('says nothing of "on" while a group has no layer on', async () => {
@@ -82,6 +98,71 @@ describe("God's Eye overlay list", () => {
   it('shows no count while the map has not reported its view', async () => {
     const { el } = await openGodsEye('/gods-eye?overlays=xx-stations', new OverlayDataSource());
     expect(list(el).querySelector('.overlay-in-view')).toBeNull();
+  });
+
+  /** Testland's layers of things the app has icons for: one stop is a tram's, the other of a kind without an icon. */
+  class ThingsDataSource extends FakeDataSource {
+    override overlay(id: string): Observable<OverlayCollection> {
+      const kinds = ['tram', 'other-stop'];
+      return super.overlay(id).pipe(
+        map((file) => ({
+          ...file,
+          features: file.features.map((f, i) => ({
+            ...f,
+            properties: { ...f.properties, kind: kinds[i] },
+          })),
+        })),
+      );
+    }
+  }
+  const things = () =>
+    new ThingsDataSource({
+      ...testCatalog(),
+      overlays: [
+        testOverlay({ id: 'xx-hospitals', title: 'Hospitals', style: {} }),
+        testOverlay({
+          id: 'xx-stops',
+          title: 'Stops',
+          style: {
+            colorBy: 'kind',
+            categories: [
+              { value: 'tram', label: 'Tram stop' },
+              { value: 'other-stop', label: 'Another stop' },
+            ],
+          },
+        }),
+        testOverlay({
+          id: 'xx-earthquakes',
+          title: 'Earthquakes',
+          properties: [{ id: 'meanTemp', name: 'Magnitude', kind: 'number', decimals: 1 }],
+          style: { sizeBy: 'meanTemp', sizeDomain: [2.5, 8] },
+        }),
+      ],
+    });
+
+  it("draws the legend's points as the map does: a disc with the thing's icon, a dot without one", async () => {
+    const { el } = await openGodsEye('/gods-eye?overlays=xx-hospitals,xx-stops', things());
+    const legend = (title: string) =>
+      [...list(el).querySelectorAll('.overlay-item')]
+        .find((i) => i.textContent?.includes(title))!
+        .querySelectorAll('.overlay-legend li, lx-kind-legend li');
+    const [hospital] = legend('Hospitals');
+    expect(hospital.querySelector('lx-map-marker lx-icon')).not.toBeNull();
+    expect(hospital.querySelector('.swatch')).toBeNull();
+    const [tram, other] = legend('Stops');
+    expect(tram.querySelector('lx-map-marker lx-icon')).not.toBeNull();
+    expect(other.querySelector('lx-map-marker')).not.toBeNull();
+    expect(other.querySelector('lx-map-marker lx-icon')).toBeNull();
+  });
+
+  it('says that circles grow for their icon only where they do', async () => {
+    const note = 'every circle is drawn larger';
+    const grown = await openGodsEye('/gods-eye?overlays=xx-earthquakes', things());
+    expect(list(grown.el).textContent).toContain(note);
+    TestBed.resetTestingModule();
+    const plain = await openGodsEye('/gods-eye?overlays=xx-quakes', new OverlayDataSource());
+    expect(list(plain.el).querySelector('.overlay-legend.sizes')).not.toBeNull();
+    expect(list(plain.el).textContent).not.toContain(note);
   });
 
   /** Testland's tiled areas, drawn from zoom 6 on, whose file holds an overview of its features. */

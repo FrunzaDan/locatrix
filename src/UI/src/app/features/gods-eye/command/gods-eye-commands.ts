@@ -167,6 +167,9 @@ export class GodsEyeCommands {
       case 'measure':
         this.area.start('measure');
         break;
+      case 'around':
+        this.area.start('around');
+        break;
       case 'clearArea':
         this.area.clear();
         break;

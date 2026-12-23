@@ -1,0 +1,30 @@
+@for (g of groups(); track g.category) {
+  <details class="lx-details" [attr.data-topics]="g.category" (toggle)="open($event, g.category)">
+    <summary>
+      <lx-icon name="expand_more" class="lx-chevron" />
+      <lx-icon [name]="categoryIcon(g.category)" [size]="20" />
+      <span class="name">{{ catalog.categoryName(g.category) }}</span>
+      <span class="lx-muted lx-num">{{ countText(g) }}</span>
+    </summary>
+    @if (opened().has(g.category)) {
+      <ul class="matches">
+        @for (m of g.matches; track m.key) {
+          <li>
+            <p class="match">
+              <lx-icon [name]="m.match.icon" [size]="20" />
+              <code>{{ m.match.icon }}</code>
+              <span>{{ whyText(m.match) }} ({{ number(m.indicators.length) }})</span>
+            </p>
+            <ul class="indicators">
+              @for (i of m.indicators; track i.id) {
+                <li>
+                  {{ i.name }} <code>{{ i.id }}</code>
+                </li>
+              }
+            </ul>
+          </li>
+        }
+      </ul>
+    }
+  </details>
+}

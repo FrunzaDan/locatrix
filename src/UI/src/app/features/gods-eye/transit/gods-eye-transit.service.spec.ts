@@ -77,6 +77,17 @@ describe('GodsEyeTransit', () => {
       'Tram T2',
     ]);
     expect(features(transit, TRANSIT_SEGMENTS_LAYER).length).toBe(1);
+    // The clock's ticks keep the icons' object, as the colours'.
+    const { icon, headingBy } = layer(transit, TRANSIT_VEHICLES_LAYER)!;
+    expect(headingBy).toBe('bearing');
+    expect(icon).toEqual(expect.objectContaining({ property: 'mode', fallback: null }));
+    clock.chosenSeconds.set(29110);
+    expect(layer(transit, TRANSIT_VEHICLES_LAYER)!.icon).toBe(icon);
+    // … and the dashed lines, while no vehicle comes to its next stop: only the points move.
+    const lines = layer(transit, TRANSIT_SEGMENTS_LAYER)!.data;
+    clock.chosenSeconds.set(29120);
+    expect(layer(transit, TRANSIT_SEGMENTS_LAYER)!.data).toBe(lines);
+    clock.chosenSeconds.set(29100);
     // Clickable vehicles (the follow card), segments only show a tooltip.
     expect(layer(transit, TRANSIT_VEHICLES_LAYER)?.noCard).toBeUndefined();
     expect(layer(transit, TRANSIT_SEGMENTS_LAYER)?.noCard).toBe(true);

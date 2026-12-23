@@ -1,4 +1,4 @@
-import { TimetableArtifact } from '../interfaces/timetable';
+import { TimetableArtifact, TimetableTracks } from '../interfaces/timetable';
 
 /**
  * `timetables/XX.json` of the fictional country of `FakeDataSource`: Alpha (in North, XX1) and Beta (in South, XX2)
@@ -52,4 +52,48 @@ export const TEST_TIMETABLE: TimetableArtifact = {
       ],
     },
   ],
+};
+
+/**
+ * `timetables/XX.tracks.json`: Alpha to Beta east and then north, starting a little east of Alpha's own position; none
+ * from Beta to Gamma.
+ */
+export const TEST_TRACKS: TimetableTracks = {
+  schemaVersion: 5,
+  version: '20261205-11111111',
+  countryCode: 'XX',
+  timetable: TEST_TIMETABLE.version,
+  legs: [
+    {
+      from: '1',
+      to: '2',
+      metres: 90000,
+      line: [
+        [0.201, 0.2],
+        [0.6, 0.2],
+        [0.6, 0.599],
+      ],
+    },
+  ],
+  credits: {
+    attribution: '© Track mappers',
+    licence: { id: 'ODbL-1.0', name: 'Open Database License 1.0', url: 'https://example.org/odbl' },
+    sources: [
+      {
+        id: 'rails',
+        name: 'Track map',
+        publisher: 'Track mappers',
+        url: 'https://example.org/rails',
+        attribution: '© Track mappers',
+        licence: {
+          id: 'ODbL-1.0',
+          name: 'Open Database License 1.0',
+          url: 'https://example.org/odbl',
+          commercialUse: 'allowed',
+        },
+      },
+    ],
+    contents: [],
+    disclaimer: '',
+  },
 };

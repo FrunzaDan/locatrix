@@ -602,8 +602,8 @@
         <note category="description">Shown when the filters of What goes with… leave no row</note>
       </notes>
       <segment>
-        <source>No indicator matches these choices.</source>
-        <target>Niciun indicator nu corespunde acestor alegeri.</target>
+        <source>No indicator matches these choices. Change or clear the filters above.</source>
+        <target>Niciun indicator nu corespunde acestor alegeri. Modificați sau anulați filtrele de mai sus.</target>
       </segment>
     </unit>
     <unit id="relations.with.colIndicator">

@@ -721,7 +721,8 @@
                 "properties": {
                   "value": { "type": "string" },
                   "label": { "$ref": "#/$defs/text" },
-                  "severity": { "type": "integer", "minimum": 1, "maximum": 3 }
+                  "severity": { "type": "integer", "minimum": 1, "maximum": 3 },
+                  "icon": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "The icon of this category's features, a Material Symbols name; absent: the layer's." }
                 }
               }
             },
@@ -729,7 +730,8 @@
             "sizeDomain": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
             "measures": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Declared number properties." },
             "ordered": { "type": "boolean" },
-            "hue": { "enum": ["green"] }
+            "hue": { "enum": ["green"] },
+            "icon": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "What the points are pictures of, a Material Symbols name the web app has (npm run icons:add); absent: from the layer's subject." }
           },
           "description": "As OverlayStyle (ADR-0013); absent: one colour."
         },

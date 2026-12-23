@@ -12,7 +12,8 @@ import { commandLine } from './command/command-text';
 import { CoordinatePoint, inBox, parseCoordinates } from './command/coordinates';
 import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { IconName } from '../../core/config/icons.constants';
-import { categoryIcon } from '../../shared/indicators/data-icons';
+import { FALLBACK_CATEGORY_ICON } from '../../shared/indicators/data-icons';
+import { overlayIcon } from '../../shared/indicators/thing-icons';
 import { FeatureEntry, featureEntries, matchFeatures } from './feature-search';
 import { subUnitFacts } from './sub-unit-facts';
 import { PlaceNames } from '../../shared/geography/place-names';
@@ -225,7 +226,7 @@ export class GodsEyePlace {
         id: e.id,
         name: e.name,
         detail: [overlay?.title ?? e.layerId, place].filter(Boolean).join(' · '),
-        icon: categoryIcon(overlay?.category),
+        icon: overlay ? overlayIcon(overlay) : FALLBACK_CATEGORY_ICON,
         position: e.position,
       };
     });

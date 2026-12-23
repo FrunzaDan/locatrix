@@ -1,14 +1,16 @@
 import { Map as MapLibreMap, Popup } from 'maplibre-gl';
+import { FeatureHit } from './feature-layers';
 import { featurePick, MapSpots } from './map-spots';
 import { roundedPosition } from './map-camera';
-import { MapFeaturePick, MapPosition } from './map-types';
+import { MapFeaturePick, MapFeatureRef, MapPosition } from './map-types';
 import { PlaceLayers } from './place-layers';
 
 /** Mouse and touch on the map: the tooltip and hover outline under the pointer, and a click that selects. */
 
-/** Where a click's choice goes (the map's outputs). */
+/** Where a click's choice goes (the map's outputs; a group of points opens on the map itself). */
 export interface MapSelection {
   readonly feature: (pick: MapFeaturePick) => void;
+  readonly group: (hit: FeatureHit) => void;
   readonly place: (id: string) => void;
 }
 
@@ -29,12 +31,26 @@ export function unlessDrawing(drawing: () => boolean, selected: MapSelection): M
         selected.feature(pick);
       }
     },
+    group: (hit) => {
+      if (!drawing()) {
+        selected.group(hit);
+      }
+    },
     place: (id) => {
       if (!drawing()) {
         selected.place(id);
       }
     },
   };
+}
+
+/** Chooses a feature hit: a group opens, a single feature is selected. */
+export function choose(selected: MapSelection, hit: FeatureHit): void {
+  if (hit.group) {
+    selected.group(hit);
+  } else {
+    selected.feature(featurePick(hit));
+  }
 }
 
 /** The map while drawing: a crosshair, and no zoom on a double-click (the drawing's second click at one point). */
@@ -66,6 +82,18 @@ export function mapPopup(partner?: () => MapLibreMap | null | undefined): Popup 
   return popup;
 }
 
+/** What else the pointer handler asks and tells. */
+export interface PointerExtras {
+  readonly drawing?: MapDrawing;
+  /** Something else stands over the map (a group's list): no tooltip beside it. */
+  readonly covered?: () => boolean;
+  /** The point or line under the mouse, when it changes; null for none. Never by touch, which points at nothing. */
+  readonly pointed?: (feature: MapFeatureRef | null) => void;
+}
+
+/** How long after a touch the browser's stand-in mouse events are taken for that touch (ms). */
+const TOUCH_ECHO_MS = 1000;
+
 /**
  * One handler for every layer: features of the top-most feature layer win over the place under them, in the tooltip
  * and on click (a point or line that opens a card, else the place).
@@ -76,10 +104,24 @@ export function registerPointer(
   spots: MapSpots,
   places: PlaceLayers,
   selected: MapSelection,
-  drawing?: MapDrawing,
+  { drawing, covered, pointed }: PointerExtras = {},
 ): void {
+  let touched = -Infinity;
+  let last: string | null = null;
+  const point = (feature: MapFeatureRef | null) => {
+    const key = feature && `${feature.layerId}/${feature.featureId}`;
+    if (key !== last) {
+      last = key;
+      pointed?.(feature);
+    }
+  };
+  map.on('touchstart', () => (touched = performance.now()));
+  map.on('touchend', () => (touched = performance.now()));
   map.on('mousemove', (e) => {
-    const spot = spots.at(map, e.point);
+    const spot = covered?.() ? null : spots.at(map, e.point);
+    if (performance.now() - touched > TOUCH_ECHO_MS) {
+      point(spot?.feature ?? null);
+    }
     map.getCanvas().style.cursor = drawing?.active() ? 'crosshair' : spot ? 'pointer' : '';
     places.setHovered(map, spots.placeAt(map, e.point) ?? null);
     if (spot) {
@@ -89,6 +131,7 @@ export function registerPointer(
     }
   });
   map.on('mouseout', () => {
+    point(null);
     map.getCanvas().style.cursor = '';
     places.setHovered(map, null);
     popup.remove();
@@ -100,7 +143,10 @@ export function registerPointer(
     }
     const hit = spots.cardFeatureAt(map, e.point);
     if (hit) {
-      selected.feature(featurePick(hit));
+      if (hit.group) {
+        popup.remove();
+      }
+      choose(selected, hit);
       return;
     }
     const id = spots.placeAt(map, e.point);

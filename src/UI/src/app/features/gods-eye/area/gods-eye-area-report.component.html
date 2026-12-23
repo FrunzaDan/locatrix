@@ -68,9 +68,12 @@
           <li>
             <div class="line">
               <span class="title"
-                >{{ row.title }}
+                ><lx-icon class="kind" [name]="row.icon" [size]="16" /> {{ row.title }}
                 @if (row.year) {
                   <span class="lx-muted"> · {{ row.year }}</span>
+                }
+                @if (row.kindsShown) {
+                  <span class="lx-muted"> · {{ row.kindsShown }}</span>
                 }
               </span>
               @switch (row.status) {
@@ -353,7 +356,9 @@
         @for (row of liveRows(); track row.id) {
           <li>
             <div class="line">
-              <span class="title">{{ row.title }}</span>
+              <span class="title"
+                ><lx-icon class="kind" [name]="row.icon" [size]="16" /> {{ row.title }}</span
+              >
               <span class="count" data-testid="area-live-count">{{ row.count }}</span>
             </div>
             <lx-source-chip [compact]="true" [sources]="row.sources" />

@@ -3,6 +3,8 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { LiveLayerService } from '../../../shared/live/live-layer.service';
 import { eventsNear, NEAR_KM } from '../../../shared/live/live-near';
 import { whenText } from '../../../shared/live/live-summary';
+import { PointsAtDirective } from '../../../shared/map/map-pointing';
+import { LIVE_LAYER_PREFIX } from '../gods-eye-live-layers.service';
 import { formatNumber } from '../../../core/i18n/format';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
@@ -15,7 +17,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
 @Component({
   selector: 'lx-live-nearby',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, NewTabLinkComponent],
+  imports: [IconComponent, NewTabLinkComponent, PointsAtDirective],
   template: `
     @for (g of groups(); track g.id) {
       <section class="nearby" [attr.aria-label]="heading(g.title)">
@@ -29,7 +31,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
           >
         </p>
         <p class="lx-muted">
-          {{ g.title }} ·
+          <lx-icon class="kind" [name]="g.adapter.icon" [size]="16" /> {{ g.title }} ·
           @for (s of g.sources; track s.id) {
             <a lxNewTab [href]="s.url">{{ s.name }}</a>
           }
@@ -46,7 +48,7 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
         } @else {
           <ul>
             @for (n of g.events; track n.event.id) {
-              <li>
+              <li [lxPointsAt]="{ layerId: g.mapLayerId, featureId: n.event.id }">
                 <strong>{{ g.adapter.nearbyLead(n.event) }}</strong>
                 {{ g.adapter.nearbyDetail(n.event) }} · {{ when(n.event.time) }} ·
                 {{ n.event.place }}
@@ -81,6 +83,12 @@ import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-lin
       font-weight: 600;
       font-size: var(--lx-fs-sm);
     }
+    .kind {
+      vertical-align: text-bottom;
+    }
+    li.lx-pointed {
+      background: var(--lx-accent-soft);
+    }
     ul {
       margin: 4px 0 0;
       padding-left: 18px;
@@ -101,6 +109,7 @@ export class LiveNearbyComponent {
     }
     return this.live.views().map((v) => ({
       id: v.info.id,
+      mapLayerId: LIVE_LAYER_PREFIX + v.info.id,
       title: v.info.title,
       adapter: v.adapter,
       window: v.window,

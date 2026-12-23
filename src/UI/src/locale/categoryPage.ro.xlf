@@ -356,8 +356,8 @@
           level</note>
       </notes>
       <segment>
-        <source>No values at this level.</source>
-        <target>Nu există valori la acest nivel.</target>
+        <source>No values at this level. Open the indicator in Explore to choose another level.</source>
+        <target>Nu există valori la acest nivel. Deschideți indicatorul în Explorare pentru a alege alt nivel.</target>
       </segment>
     </unit>
     <unit id="categoryPage.keyMap.legend">

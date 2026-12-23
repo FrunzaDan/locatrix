@@ -48,7 +48,14 @@ h2 {
   font-size: var(--lx-fs-sm);
 }
 
-/* A live layer's name: the sensor icon, and a dot that breathes while the feed answers (motion only; none reduced). */
+/* What the rings on the map mean, beside one of them. */
+.map-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* A live layer's name: its events' icon, and a dot that breathes while the feed answers (motion only; none reduced). */
 .live-name {
   display: inline-flex;
   align-items: center;

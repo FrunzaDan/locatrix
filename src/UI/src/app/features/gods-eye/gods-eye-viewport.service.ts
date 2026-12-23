@@ -9,6 +9,7 @@ import { GodsEyeLiveLayers, LIVE_LAYER_PREFIX } from './gods-eye-live-layers.ser
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
+import { GodsEyeStation } from './station/gods-eye-station.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { TIMETABLE_TRAINS_LAYER } from './timetable/timetable-clock.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
@@ -27,6 +28,7 @@ export class GodsEyeViewport {
   private readonly transit = inject(GodsEyeTransit);
   private readonly follow = inject(GodsEyeFollow);
   private readonly area = inject(GodsEyeArea);
+  private readonly station = inject(GodsEyeStation);
 
   /**
    * The overlays, then the scheduled trains (ADR-0051), which change alone while the clock is scrubbed, then the live
@@ -34,6 +36,8 @@ export class GodsEyeViewport {
    */
   readonly featureLayers = computed<MapFeatureLayer[]>(() => [
     ...this.overlays.overlayLayers(),
+    // The stations reached by train (ADR-0113), above the overlays so that they get the click.
+    ...this.station.layers(),
     ...this.trains.layers(),
     // Scheduled city transit (wave B, ADR-0074), on the same clock as the trains.
     ...this.transit.layers(),

@@ -67,6 +67,7 @@ export interface NewestView {
 /** One featured indicator's biggest movers between two periods, `moverPeriods` (computed, ADR-0030). */
 export interface MoversView {
   readonly key: string;
+  readonly icon: IconName;
   readonly title: string;
   readonly subtitle: string;
   readonly up: readonly BarListItem[];
@@ -83,6 +84,7 @@ export const MOVERS_LIMIT = 3;
 export const NEWEST_LIMIT = 5;
 
 export interface RankingView {
+  readonly icon: IconName;
   readonly title: string;
   readonly subtitle: string;
   readonly items: BarListItem[];

@@ -2,8 +2,8 @@ import { Signal, signal, WritableSignal } from '@angular/core';
 import { Map as MapLibreMap, Popup } from 'maplibre-gl';
 import { MapKeyBinding, mapKeyAction } from '../map-keys';
 import { placeSummary, stepPlace } from '../map-places';
-import { MapSelection } from './map-pointer';
-import { featurePick, MapSpots } from './map-spots';
+import { choose, MapSelection } from './map-pointer';
+import { MapSpots } from './map-spots';
 import { PlaceText } from './place-text';
 
 /**
@@ -200,13 +200,19 @@ export class MapKeyboard {
     }
   }
 
-  /** Enter or Space: selects the point under the centre mark, else the place, like a click there. */
+  /** Enter or Space: selects the point under the centre mark (or opens the group), else the place, like a click there. */
   private selectAtCentre(map: MapLibreMap): void {
     const point = map.project(map.getCenter());
     const hit = this.host.spots.cardFeatureAt(map, point);
+    if (hit?.group) {
+      // It opens by zooming in (what is then at the centre is said) or as a list, which takes the focus.
+      this.keyboardMove = true;
+      choose(this.host.selected, hit);
+      return;
+    }
     if (hit) {
       const name = String(hit.properties['name'] ?? '');
-      this.host.selected.feature(featurePick(hit));
+      choose(this.host.selected, hit);
       this.host.announcement.set(
         $localize`:Said by a screen reader when a place is selected; the place is its name, value and rank@@maps.choroplethMap.selected:Selected ${placeSummary(name, hit.layer.describe(hit.properties), null)}:place:`,
       );

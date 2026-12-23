@@ -76,6 +76,11 @@ public sealed record TransitFeedEntry(
 /// The trips, <c>[pattern, profile, service, start]</c>: indexes into <paramref name="Patterns"/>,
 /// <paramref name="Profiles"/> and <paramref name="Services"/>, and the time at the first stop.
 /// </param>
+/// <param name="Shapes">
+/// The feed's own lines its patterns run along (ADR-0111), each once: whole hundred-thousandths of a degree, the first
+/// point's longitude and latitude, then for every next point its difference from the one before. Absent when the feed
+/// gives none that fits.
+/// </param>
 /// <param name="Credits">The feed's credits (ADR-0025).</param>
 public sealed record TransitFeedArtifact(
     int SchemaVersion,
@@ -92,6 +97,7 @@ public sealed record TransitFeedArtifact(
     IReadOnlyList<TransitPattern> Patterns,
     IReadOnlyList<int[]> Profiles,
     IReadOnlyList<int[]> Trips,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<int[]>? Shapes = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
@@ -118,11 +124,21 @@ public sealed record TransitService(
     IReadOnlyList<string> Added,
     IReadOnlyList<string> Removed);
 
-/// <summary>The route, headsign and stops that trips share.</summary>
+/// <summary>The route, headsign, stops and way that trips share.</summary>
 /// <param name="Route">Index into <see cref="TransitFeedArtifact.Routes"/>.</param>
 /// <param name="Headsign">Where the trips are bound, as the vehicle shows it; null when the feed gives none.</param>
 /// <param name="Stops">Indexes into <see cref="TransitFeedArtifact.Stops"/>, in order (at least two).</param>
+/// <param name="Shape">
+/// Index into <see cref="TransitFeedArtifact.Shapes"/>: the line the operator publishes for these trips. Absent when
+/// there is none: the way between the stops is then not known.
+/// </param>
+/// <param name="Along">
+/// With <paramref name="Shape"/>, one number per stop: how many metres from the line's start the first stop is, then the
+/// metres along the line from each stop to the next (never negative).
+/// </param>
 public sealed record TransitPattern(
     int Route,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Headsign,
-    IReadOnlyList<int> Stops);
+    IReadOnlyList<int> Stops,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Shape = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<int>? Along = null);

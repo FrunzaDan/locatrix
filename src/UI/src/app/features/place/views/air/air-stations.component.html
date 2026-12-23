@@ -260,6 +260,7 @@
   } @else if (files.error()) {
     <lx-view-state
       kind="error"
+      [reloadHint]="false"
       message="The stations could not be loaded."
       i18n-message="The air stations' file failed to load@@placeAir.failed"
     >

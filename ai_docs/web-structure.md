@@ -16,10 +16,8 @@ folders (ADR-0062). It reads only the published artifacts.
 - `features/<page>/`: one folder per lazy route (`app.routes.ts`); a page's private parts live in its folder; large
   pages split into page-provided services with a README (ADR-0062). `shell/`: frame, search palette, language switch;
   `shell/sidebar/` (`lx-sidebar`). A component nearing the 6 kB `anyComponentStyle` budget gets child components, not a
-  higher budget.
-  Form-field defaults (`FORM_FIELD_DEFAULTS`) and ECharts (`ECHARTS_PROVIDER`) are provided per component, not in
-  `app.config.ts`, so `@angular/forms`, Material's form field and `ngx-echarts` stay out of the initial bundle;
-  `core/config/lazy-providers.spec.ts` fails a component that draws either without its provider.
+  higher budget. Form-field defaults (`FORM_FIELD_DEFAULTS`) and ECharts (`ECHARTS_PROVIDER`) are provided per component, not
+  in `app.config.ts`, so they stay out of the initial bundle; `core/config/lazy-providers.spec.ts` checks it.
 - `interfaces/`: contract; `generated/artifacts.ts` from `schema/` ([artifact-contract](artifact-contract.md)).
   `testing/`: `FakeDataSource` (fictional country "XX"), fixtures. Specs sit beside their file. A page spec that
   steps a timeout uses `fakeTimeoutsOnly()`, never bare `toFake: ['setTimeout']`: jsdom 31.1+ runs frames on
@@ -39,9 +37,13 @@ folders (ADR-0062). It reads only the published artifacts.
   per indicator and period; only `core/data/observation-table.ts` decodes them (`rows` is built when first read).
 - Levels: `CatalogStore.boundaryLevels()`, `levelName()`, `levelPlural()`. Country content (ADR-0063, ADR-0065):
   `ContentStore` reads `content/<CC>.json`, examples per language on `loadExamples()`; `CatalogStore.featured()`.
-- UI kit: Angular Material + CDK (ADR-0010); never PrimeNG (commercial key). Icons (ADR-0082): Material Symbols paths in
-  two tables: `core/config/icons.constants.ts` (shell, `core/`, `shared/ui`; first download) and
-  `icons-more.constants.ts` (the rest, lazy; lazy routes use `withIcons()`). Charts: ngx-echarts tree-shaken in `shared/charts/echarts-setup.ts`.
+- UI kit: Angular Material + CDK (ADR-0010); never PrimeNG (commercial key). Charts: ngx-echarts tree-shaken in
+  `shared/charts/echarts-setup.ts`. Empty states: `lx-view-state` with a `reason` and a text that ends with the next step.
+- Icons (ADR-0082): Material Symbols paths in `core/config/icons.constants.ts` (shell, `core/`, `shared/ui`; first download) and
+  `icons-more.constants.ts` (the rest; lazy routes use `withIcons()`); add one with `npm run icons:add -- <name>`. Which one:
+  `shared/indicators/thing-icons.ts` (layers), `topic-icons.ts` (indicators: words of its id, else its dataset's, else the
+  category). Check with `npm run icons:report` and in the gallery (`/admin#icons`, `features/admin/icon-gallery/`: reads the
+  tables and the catalog; only a new marker state or legend is added by hand).
 - Theme (ADR-0040): `ThemeService`; CSS colours are `--lx-*` `light-dark()` tokens, drawing code reads `COLOR_THEME`;
   hex values only in `core/theme/palette.ts` ([web-colour-a11y](web-colour-a11y.md)). Languages: [i18n](i18n.md).
 - Design scale (ADR-0095): only `--lx-fs-*`, `--lx-radius*`, `--lx-shadow-*` tokens, no `h2` size (`design-scale.spec.ts`).
@@ -59,5 +61,4 @@ folders (ADR-0062). It reads only the published artifacts.
   ("All values:", `sharedFlags`); place names wrap to two lines with a `title`, never a one-line ellipsis.
   `lx-sparkline [fluid]` draws at the element's width; the composition key drops the shared title (`legendLabels`).
 - First download (`main`, 695 kB warning): a lazy page using an Angular feature `main` lacks grows `main`; compare
-  `--stats-json`. Never import `@angular/material/core` in `app.config.ts`.
-- `lx-place-picker` (`shared/geography/place-picker/`): find one place by name (Compare, Find).
+  `--stats-json`. Never import `@angular/material/core` in `app.config.ts`. `lx-place-picker`: find one place by name.

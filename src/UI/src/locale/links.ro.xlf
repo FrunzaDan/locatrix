@@ -99,8 +99,8 @@
         <note category="description">Shown when the filters of the Links tab leave no link</note>
       </notes>
       <segment>
-        <source>No links match these choices.</source>
-        <target>Nicio legătură nu corespunde alegerilor dvs.</target>
+        <source>No links match these choices. Change or clear the filters above.</source>
+        <target>Nicio legătură nu corespunde acestor alegeri. Modificați sau anulați filtrele de mai sus.</target>
       </segment>
     </unit>
     <unit id="links.panel.and">

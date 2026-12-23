@@ -65,6 +65,25 @@ describe('overlay formatting', () => {
     expect(OTHER_COLOR).toBeTruthy();
   });
 
+  it('gives a kind the source does not state a neutral grey, and leaves the others their colours', () => {
+    const schools = testOverlay({
+      id: 'schools',
+      style: {
+        colorBy: 'level',
+        categories: [
+          { value: 'primary', label: 'Primary' },
+          { value: 'not-stated', label: 'Level not stated' },
+          { value: 'high', label: 'High school' },
+        ],
+      },
+    });
+    expect(overlayColors(schools, [schools]).categories.map((c) => c.color)).toEqual([
+      CATEGORICAL[0],
+      OTHER_COLOR,
+      CATEGORICAL[2],
+    ]);
+  });
+
   it('draws a nature layer (hue green) in greens, by category or as one colour', () => {
     const parks = testOverlay({
       id: 'parks',

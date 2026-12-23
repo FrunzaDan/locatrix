@@ -38,6 +38,14 @@ public sealed record RailCall(string Code, string Name, int? Arrival = null, int
 public sealed record RailSegment(string From, string To, int Metres);
 
 /// <summary>
+/// A timing point a train goes through, in running order: every end of its stretches, whether passengers can board there
+/// or not, with its times as a <see cref="RailCall"/> has them.
+/// </summary>
+/// <param name="Stops">Whether it is one of the train's <see cref="RailTrain.Stops"/>.</param>
+/// <param name="Metres">The metres of railway from the point before it (<c>Km</c>); 0 at the first.</param>
+public sealed record RailPoint(string Code, string Name, int? Arrival, int? Departure, bool Stops, int Metres);
+
+/// <summary>
 /// One train (<c>Tren</c>) of a timetable: its number, category, the stations where passengers can board or alight
 /// (<see cref="Calls"/>, each once), every stretch it runs and its calendar.
 /// </summary>
@@ -46,9 +54,14 @@ public sealed record RailSegment(string From, string To, int Metres);
 /// Every passenger call in order, a station the train calls at twice (6 trains of 2026-27 turn back through one) each
 /// time; <see cref="Calls"/> keeps each station once, at its first call. Null when not read.
 /// </param>
+/// <param name="Points">
+/// Every timing point in order, the stops and those it passes; null when a stretch does not start where the one before
+/// ended (none in 2026-27), as then its way is not known.
+/// </param>
 public sealed record RailTrain(
     string Number, string Category, IReadOnlyList<RailCall> Calls, IReadOnlyList<RailSegment> Segments,
-    IReadOnlyList<RailCalendar> Calendars, int Routes, IReadOnlyList<RailCall>? Stops = null)
+    IReadOnlyList<RailCalendar> Calendars, int Routes, IReadOnlyList<RailCall>? Stops = null,
+    IReadOnlyList<RailPoint>? Points = null)
 {
     /// <summary>Whether a station appears more than once in <see cref="Stops"/>.</summary>
     public bool CallsTwiceAtAStation => Stops is { } stops && stops.Count > Calls.Count;
@@ -225,6 +238,8 @@ public static class RailTimetable
         private readonly List<RailCall> _stops = [];
         private readonly HashSet<string> _called = new(StringComparer.Ordinal);
         private readonly List<RailSegment> _segments = [];
+        private readonly List<RailPoint> _points = [];
+        private bool _broken;
         private (string Code, string Name)? _last;
         private int? _arrival;
         private int? _latest;
@@ -238,11 +253,14 @@ public static class RailTimetable
             int? departure, int? arrival)
         {
             var departs = Time(departure);
-            if (_segments.Count == 0 || PassengerStops.Contains(stopType))
+            var stops = _segments.Count == 0 || PassengerStops.Contains(stopType);
+            if (stops)
             {
                 Call(origin, originName, _segments.Count == 0 ? null : _arrival, departs);
             }
 
+            _broken |= _last is { } last && last.Code != origin;
+            _points.Add(new RailPoint(origin, originName.Trim(), _arrival, departs, stops, _segments.Count == 0 ? 0 : _segments[^1].Metres));
             _segments.Add(new RailSegment(origin, destination, metres));
             _last = (destination, destinationName);
             _arrival = Time(arrival);
@@ -253,9 +271,10 @@ public static class RailTimetable
             if (_last is { } last)
             {
                 Call(last.Code, last.Name, _arrival, null);
+                _points.Add(new RailPoint(last.Code, last.Name.Trim(), _arrival, null, true, _segments[^1].Metres));
             }
 
-            return new RailTrain(number, category, _calls, _segments, Calendars, Routes, _stops);
+            return new RailTrain(number, category, _calls, _segments, Calendars, Routes, _stops, _broken ? null : _points);
         }
 
         /// <summary>A time in running order (<see cref="Unwrap"/>); null when the file gives none.</summary>

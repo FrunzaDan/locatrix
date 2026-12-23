@@ -1,5 +1,5 @@
 import type { PreviousTransitFeedArtifact } from '../../interfaces/transit';
-import { TEST_TRANSIT_FILE, TEST_TRANSIT_HEAD } from '../../testing/test-transit';
+import { TEST_ROUTED_FILE, TEST_TRANSIT_FILE, TEST_TRANSIT_HEAD } from '../../testing/test-transit';
 import { readTransitFeed } from './transit-feed';
 
 describe('a city transit file read into trips', () => {
@@ -51,6 +51,45 @@ describe('a city transit file read into trips', () => {
     expect('headsign' in feed.trips[0]).toBe(false);
     expect(feed.trips[1].stops).toBe(feed.trips[0].stops);
     expect(feed.trips[1].offsets).toBe(feed.trips[0].offsets);
+  });
+
+  it('gives a trip its route and the metres of its stops along it, shared between trips', () => {
+    const feed = readTransitFeed(
+      {
+        ...TEST_ROUTED_FILE,
+        trips: [
+          [0, 0, 0, 100],
+          [0, 0, 0, 200],
+          [1, 1, 1, 300],
+        ],
+      },
+      'current',
+    );
+    expect(feed.trips[0].way).toEqual({
+      points: [
+        [0.1, 0.5],
+        [0.2, 0.5],
+        [0.2, 0.6],
+        [0.3, 0.6],
+        [0.3, 0.5],
+        [0.3, 0.7],
+      ],
+      along: [0, 44477, 66716],
+    });
+    expect(feed.trips[1].way).toBe(feed.trips[0].way);
+    expect('way' in feed.trips[2]).toBe(false);
+    expect(feed).not.toHaveProperty('shapes');
+  });
+
+  it('refuses a route that is not in the file or has another number of stops', () => {
+    const broken = (way: { shape: number; along?: number[] }) => () =>
+      readTransitFeed(
+        { ...TEST_ROUTED_FILE, patterns: [{ route: 0, stops: [0, 1, 2], ...way }], trips: [] },
+        'current',
+      );
+    expect(broken({ shape: 1, along: [0, 1, 2] })).toThrow(/do not fit/);
+    expect(broken({ shape: 0, along: [0, 1] })).toThrow(/do not fit/);
+    expect(broken({ shape: 0 })).toThrow(/do not fit/);
   });
 
   it('refuses parts that do not fit together, and the old layout under the new number', () => {

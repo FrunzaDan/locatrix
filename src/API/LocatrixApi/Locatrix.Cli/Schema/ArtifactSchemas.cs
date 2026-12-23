@@ -58,6 +58,7 @@ public static partial class ArtifactSchemas
     public const string RelationsEarlierSchemaFile = "relations-earlier.schema.json";
     public const string RepresentationFile = "representation.schema.json";
     public const string TimetableFile = "timetable.schema.json";
+    public const string TimetableTracksFile = "timetable-tracks.schema.json";
     public const string TransitIndexFile = "transit-index.schema.json";
     public const string TransitFeedFile = "transit-feed.schema.json";
     public const string SearchIndexFile = "search-index.schema.json";
@@ -164,6 +165,9 @@ public static partial class ArtifactSchemas
             Document(TimetableFile, "Locatrix timetable (timetables/<CC>.json)",
                 "A country's scheduled passenger trains as the operators' timetables give them: stations with positions, trains with calendars and timed stops, and the credits (ADR-0051). Scheduled, never live. Written compact, nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TimetableArtifact))),
+            Document(TimetableTracksFile, "Locatrix timetable tracks (timetables/<CC>.tracks.json)",
+                "The railway track between every two consecutive stops of the trains of the country's timetable, from OpenStreetMap along the timing points the timetable names, accepted only at the length the timetable gives (ADR-0110). Under the ODbL, apart from the timetable (ADR-0018). A leg not listed has no track. Written compact, nulls left out.",
+                omitsNull: true, docs, b => b.Ref(typeof(TimetableTracks))),
             Document(TransitIndexFile, "Locatrix city transit index (transit/<CC>/index.json)",
                 "A country's city transit feeds whose scheduled trips are published, one file each, with their extent, validity and credits (ADR-0074). Scheduled, never live. Nulls left out.",
                 omitsNull: true, docs, b => b.Ref(typeof(TransitIndexArtifact))),
@@ -241,6 +245,7 @@ public static partial class ArtifactSchemas
         [(typeof(RelationsEarlierArtifact), nameof(RelationsEarlierArtifact.Period))] = Value(Period),
         [(typeof(RepresentationArtifact), nameof(RepresentationArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.SchemaVersion))] = Value(SchemaVersion),
+        [(typeof(TimetableTracks), nameof(TimetableTracks.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.SchemaVersion))] = Value(SchemaVersion),
         [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.SchemaVersion))] = Value(SchemaVersion),
@@ -305,6 +310,8 @@ public static partial class ArtifactSchemas
         [(typeof(ValueBand), nameof(ValueBand.Rating))] = Value(b => b.EnumRef(nameof(BandRating), typeof(BandRating))),
         [(typeof(OverlayStyle), nameof(OverlayStyle.Hue))] = Value(b => b.EnumRef(nameof(OverlayHue), typeof(OverlayHue))),
         [(typeof(OverlayStyle), nameof(OverlayStyle.SizeDomain))] = (_, s) => { s["minItems"] = 2; s["maxItems"] = 2; return s; },
+        [(typeof(OverlayStyle), nameof(OverlayStyle.Icon))] = (_, s) => { s["pattern"] = OverlayIcon.Pattern; return s; },
+        [(typeof(OverlayCategory), nameof(OverlayCategory.Icon))] = (_, s) => { s["pattern"] = OverlayIcon.Pattern; return s; },
         [(typeof(OverlayCategory), nameof(OverlayCategory.Severity))] = (_, s) => { s["minimum"] = 1; s["maximum"] = 3; return s; },
         [(typeof(CreditContent), nameof(CreditContent.Type))] = Value(CreditContentType),
         [(typeof(ObservationPart), nameof(ObservationPart.Year))] = Value(Year),
@@ -328,6 +335,11 @@ public static partial class ArtifactSchemas
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.Version))] = Value(Version),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.ValidFrom))] = Value(CalendarDate),
         [(typeof(TimetableArtifact), nameof(TimetableArtifact.ValidTo))] = Value(CalendarDate),
+        [(typeof(TimetableTrain), nameof(TimetableTrain.Passes))] = (_, _) => Tuples(3, "integer", "string", "integer", "integer"),
+        [(typeof(TimetableTracks), nameof(TimetableTracks.Version))] = Value(Version),
+        [(typeof(TimetableTracks), nameof(TimetableTracks.Timetable))] = Value(Version),
+        [(typeof(TimetableLeg), nameof(TimetableLeg.Line))] = (b, s) => { s["items"] = Position(b); s["minItems"] = 2; return s; },
+        [(typeof(TimetableLeg), nameof(TimetableLeg.Via))] = (_, _) => Tuples(2, "string", "integer"),
         [(typeof(TransitIndexArtifact), nameof(TransitIndexArtifact.Version))] = Value(Version),
         [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.Version))] = Value(Version),
         [(typeof(SearchIndexArtifact), nameof(SearchIndexArtifact.Version))] = Value(Version),
@@ -346,6 +358,7 @@ public static partial class ArtifactSchemas
             return s;
         },
         [(typeof(TransitPattern), nameof(TransitPattern.Stops))] = (_, s) => { s["minItems"] = 2; return s; },
+        [(typeof(TransitPattern), nameof(TransitPattern.Along))] = (_, s) => { s["items"]!["minimum"] = 0; return s; },
         [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidFrom))] = Value(CalendarDate),
         [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidTo))] = Value(CalendarDate),
         [(typeof(TimetableCalendar), nameof(TimetableCalendar.From))] = Value(CalendarDate),
@@ -357,6 +370,20 @@ public static partial class ArtifactSchemas
 
     private static Func<SchemaBuilder, JsonNode, JsonNode> Value(Func<SchemaBuilder, JsonObject> definition) =>
         (b, s) => SchemaBuilder.IsNullable(s) ? SchemaBuilder.OrNull(definition(b)) : definition(b);
+
+    /// <summary>A list of arrays with members of fixed types, those after the first <paramref name="required"/> optional; it may be absent.</summary>
+    private static JsonObject Tuples(int required, params string[] types) => SchemaBuilder.OrNull(new JsonObject
+    {
+        ["type"] = "array",
+        ["items"] = new JsonObject
+        {
+            ["type"] = "array",
+            ["prefixItems"] = new JsonArray([.. types.Select(t => (JsonNode?)new JsonObject { ["type"] = t })]),
+            ["items"] = false,
+            ["minItems"] = required,
+            ["maxItems"] = types.Length,
+        },
+    });
 
     private static Func<SchemaBuilder, JsonNode, JsonNode> Items(Func<SchemaBuilder, JsonObject> definition) =>
         (b, s) => { s["items"] = definition(b); return s; };

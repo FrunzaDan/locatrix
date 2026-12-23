@@ -152,8 +152,8 @@
         <note category="description">When no row of the Compare page matches the filters</note>
       </notes>
       <segment>
-        <source>No value matches.</source>
-        <target>Nicio valoare nu corespunde filtrelor.</target>
+        <source>No value matches the filters above. Change or clear them.</source>
+        <target>Nicio valoare nu corespunde filtrelor de mai sus. Modificați-le sau anulați-le.</target>
       </segment>
     </unit>
     <unit id="comparePage.table.indicator">
@@ -316,8 +316,8 @@
         <note category="description">Live status of the place picker of the Compare page when nothing matches</note>
       </notes>
       <segment>
-        <source>No place matches.</source>
-        <target>Niciun rezultat.</target>
+        <source>No place matches. Check the spelling.</source>
+        <target>Niciun rezultat. Verificați cum ați scris numele.</target>
       </segment>
     </unit>
     <unit id="comparePage.picker.some">
@@ -372,6 +372,150 @@
       <segment>
         <source>At most <ph id="0" equiv="max" disp="max"/> places are compared at a time, so <ph id="1" equiv="name" disp="name"/> was left out.</source>
         <target>Se compară cel mult <ph id="0" equiv="max"/> odată, așa că <ph id="1" equiv="name"/> a fost lăsat deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.heading">
+      <notes>
+        <note category="description">Heading of the maps of the compared places next to each other, on the Compare page</note>
+      </notes>
+      <segment>
+        <source>On the map</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.intro">
+      <notes>
+        <note category="description">Under the heading of the Compare page&apos;s maps</note>
+      </notes>
+      <segment>
+        <source> One map for each place, with the same value, year and colours. </source>
+        <target>Câte o hartă pentru fiecare, cu aceeași valoare, același an și aceleași culori.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.period">
+      <notes>
+        <note category="description">Label of the period picker of the Compare page&apos;s maps</note>
+      </notes>
+      <segment>
+        <source>Period</source>
+        <target>Perioadă</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.level">
+      <notes>
+        <note category="description">Accessible name of the choice of level (counties, municipalities) of the Compare page&apos;s maps</note>
+      </notes>
+      <segment>
+        <source>Areas drawn</source>
+        <target>Unitățile de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.together">
+      <notes>
+        <note category="description">Switch of the Compare page&apos;s maps; moving or zooming one map moves the others by as much</note>
+      </notes>
+      <segment>
+        <source>Move together</source>
+        <target>Mișcați hărțile împreună</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.failed">
+      <notes>
+        <note category="description">Error when the maps of the Compare page fail to load</note>
+      </notes>
+      <segment>
+        <source>The maps could not be loaded.</source>
+        <target>Hărțile nu au putut fi încărcate.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.noValue">
+      <notes>
+        <note category="description">Over a map of the Compare page when the place itself has no published value of the indicator</note>
+      </notes>
+      <segment>
+        <source>No value of its own</source>
+        <target>Fără valoare proprie</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.noBox">
+      <notes>
+        <note category="description">In place of a map of the Compare page when the place has no published boundary</note>
+      </notes>
+      <segment>
+        <source>This place cannot be shown on a map.</source>
+        <target>Aici nu se poate afișa o hartă.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.loading">
+      <notes>
+        <note category="description">Shown while the maps of the Compare page load</note>
+      </notes>
+      <segment>
+        <source>Loading the maps…</source>
+        <target>Se încarcă hărțile…</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.empty">
+      <notes>
+        <note category="description">Under the maps of the Compare page when the indicator has no values at the levels drawn</note>
+      </notes>
+      <segment>
+        <source>This indicator has no values here.</source>
+        <target>Acest indicator nu are valori aici.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.scale">
+      <notes>
+        <note category="description">Beside the legend of the Compare page&apos;s maps; places is the plural of the level drawn, in lower case</note>
+      </notes>
+      <segment>
+        <source> One colour scale for all the maps, made from all <ph id="0" equiv="INTERPOLATION" disp="{{ placesNoun() }}"/> of the country. </source>
+        <target>Toate hărțile au aceeași scară de culori, făcută din valorile pentru toată țara (<ph id="0" equiv="INTERPOLATION"/>).</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.badIndicator">
+      <notes>
+        <note category="description">Link notice of the Compare page&apos;s maps; the indicator from the link is not one they can show</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="id" disp="asked"/>” is not a value these maps can show; showing <ph id="1" equiv="indicator" disp="name"/>.</source>
+        <target>„<ph id="0" equiv="id"/>” nu este o valoare pe care o pot afișa aceste hărți; se afișează <ph id="1" equiv="indicator"/>.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.badLevel">
+      <notes>
+        <note category="description">Link notice of the Compare page&apos;s maps; the level from the link has no values; places is the plural of the level shown, in lower case</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> cannot be shown by “<ph id="1" equiv="level" disp="level"/>”; showing <ph id="2" equiv="places" disp="places"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu se poate afișa la nivelul „<ph id="1" equiv="level"/>”; se afișează <ph id="2" equiv="places"/>.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.badPeriod">
+      <notes>
+        <note category="description">Link notice of the Compare page&apos;s maps; the indicator has no values for the period from the link</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="indicator" disp="name"/> has no values for “<ph id="1" equiv="period" disp="period"/>”; showing <ph id="2" equiv="shown" disp="formatPeriod(used)"/>.</source>
+        <target><ph id="0" equiv="indicator"/> nu are valori pentru „<ph id="1" equiv="period"/>”; se afișează <ph id="2" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.hint">
+      <notes>
+        <note category="description">Last line of a place&apos;s hover card on the maps of the Compare page</note>
+      </notes>
+      <segment>
+        <source>Click to open its page</source>
+        <target>Apăsați pentru a deschide pagina</target>
+      </segment>
+    </unit>
+    <unit id="comparePage.maps.label">
+      <notes>
+        <note category="description">Accessible name of one of the maps of the Compare page; place is the place compared, places the plural of the level drawn in lower case, indicator what colours the map</note>
+      </notes>
+      <segment>
+        <source>Map of <ph id="0" equiv="place" disp="name"/>, <ph id="1" equiv="places" disp="places"/> coloured by <ph id="2" equiv="indicator" disp="indicator"/></source>
+        <target>Hartă pentru <ph id="0" equiv="place"/>, <ph id="1" equiv="places"/> colorate după <ph id="2" equiv="indicator"/></target>
       </segment>
     </unit>
   </file>

@@ -2,7 +2,8 @@
   <header class="head">
     <h3 class="title">
       <a [routerLink]="explore().commands" [queryParams]="explore().queryParams"
-        >{{ name() }}<lx-icon class="arrow lx-nudge" name="arrow_forward" [size]="16"
+        ><lx-icon class="lx-lead-icon" [name]="icon()" [size]="18" />{{ name()
+        }}<lx-icon class="arrow lx-nudge" name="arrow_forward" [size]="16"
       /></a>
     </h3>
     <p class="meta">
@@ -35,7 +36,8 @@
     } @else if (empty()) {
       <lx-view-state
         kind="empty"
-        message="No values at this level."
+        reason="no-data"
+        message="No values at this level. Open the indicator in Explore to choose another level."
         i18n-message="
           In a small map of the places inside a place when the value has none at the
           level@@placeInside.card.empty"

@@ -69,6 +69,16 @@ describe('ComparePageComponent', () => {
     );
   });
 
+  it('has room for the maps of two places or more, loaded only when they are scrolled to', async () => {
+    const two = await render('XX1,XX2');
+    expect(text(two.el.querySelector('#compare-maps-title'))).toBe('On the map');
+    expect(two.el.querySelector('[data-testid="compare-maps-room"]')).not.toBeNull();
+    expect(two.el.querySelector('lx-compare-maps')).toBeNull();
+    TestBed.resetTestingModule();
+    const one = await render('XX1');
+    expect(one.el.querySelector('#compare-maps-title')).toBeNull();
+  });
+
   it('asks for places when none is chosen', async () => {
     const { el } = await render('');
     expect(el.querySelectorAll('.place').length).toBe(0);

@@ -110,9 +110,9 @@
     </h2>
     <ul class="tiles lx-stagger">
       @for (c of categories(); track c.id; let i = $index) {
-        <li class="lx-card tile" [style.--lx-i]="i">
+        <li class="lx-card lx-icon-host tile" [style.--lx-i]="i">
           <h3>
-            <lx-icon class="tile-icon" [name]="c.icon" [size]="20" />
+            <lx-icon class="lx-lead-icon tile-icon" [name]="c.icon" [size]="20" />
             <a [routerLink]="['/categories', c.id]" lxMorph>{{ c.name }}</a>
           </h3>
           <p class="counts">
@@ -159,7 +159,7 @@
       <article class="lx-card" [style.--lx-i]="i + 2">
         <header class="card-head">
           <div>
-            <h2>{{ r.title }}</h2>
+            <h2><lx-icon class="lx-head-icon" [name]="r.icon" />{{ r.title }}</h2>
             <p class="lx-card-subtitle">{{ r.subtitle }}</p>
           </div>
           <a
@@ -213,7 +213,7 @@
           <article class="lx-card mover">
             <header class="card-head">
               <div>
-                <h3>{{ m.title }}</h3>
+                <h3><lx-icon class="lx-head-icon" [name]="m.icon" />{{ m.title }}</h3>
                 <p class="lx-card-subtitle">{{ m.subtitle }}</p>
               </div>
               <a

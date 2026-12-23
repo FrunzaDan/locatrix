@@ -160,8 +160,13 @@ public sealed partial class PointsKind : SpecKind<PointsSpecFile, PointsSpec>
         check.That(style.Measures?.All(m => kinds.GetValueOrDefault(m) == OverlayPropertyKind.Number) ?? true, "style: every 'measures' entry must be a declared number property.");
         check.That(style.Ordered is null || style.Categories is not null, "style: 'ordered' needs 'categories'.");
         check.That(style.Hue is null || OverlayHue.All.Contains(style.Hue), $"style: unknown hue '{style.Hue}'; known: {string.Join(", ", OverlayHue.All)}.");
-        var categories = style.Categories?.Select(c => new OverlayCategory(c.Value, check.Text(c.Label, $"category {c.Value} label"), c.Severity)).ToList();
-        return new OverlayStyle(style.ColorBy, categories, style.SizeBy, style.SizeDomain?.ToArray(), style.Measures, style.Ordered, style.Hue);
+        foreach (var icon in (style.Categories ?? []).Select(c => c.Icon).Prepend(style.Icon).OfType<string>())
+        {
+            check.That(OverlayIcon.IsName(icon), $"style: the icon '{icon}' is no Material Symbols name ({OverlayIcon.Pattern}).");
+        }
+
+        var categories = style.Categories?.Select(c => new OverlayCategory(c.Value, check.Text(c.Label, $"category {c.Value} label"), c.Severity, c.Icon)).ToList();
+        return new OverlayStyle(style.ColorBy, categories, style.SizeBy, style.SizeDomain?.ToArray(), style.Measures, style.Ordered, style.Hue, style.Icon);
     }
 
     [GeneratedRegex("^[a-z][A-Za-z0-9]*$")]

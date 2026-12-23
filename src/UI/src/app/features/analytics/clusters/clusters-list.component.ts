@@ -18,6 +18,7 @@ import { indicatorKey } from '../../../interfaces/catalog';
 import { ClusterIndicator } from '../../../interfaces/clusters';
 import { GeoLevel } from '../../../interfaces/geography';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { isSensitive } from '../../../shared/indicators/indicator-traits';
 import { AppLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -139,7 +140,7 @@ export class ClustersListComponent {
       name: e.name,
       dataset: e.dataset,
       period: formatPeriod(e.entry.period),
-      icon: categoryIcon(e.category),
+      icon: indicatorIcon(e.entry.indicatorId, e.category, e.entry.datasetId),
       moransI: formatNumber(e.entry.moransI, 2),
       z: formatNumber(e.entry.zScore, 1),
       p: pText(e.entry.pValue),

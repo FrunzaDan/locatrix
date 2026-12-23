@@ -50,8 +50,8 @@
 :host(.is-error) .text {
   color: var(--lx-text);
 }
-/* The data is of another contract version than the app (ADR-0063): said on its own line. */
-.version {
+/* What can be done, or that the data is of another contract version than the app (ADR-0063): on its own line. */
+.more {
   display: block;
   margin-top: 4px;
 }

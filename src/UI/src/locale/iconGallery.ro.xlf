@@ -1,0 +1,701 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "iconGallery" area (ADR-0026, ai_docs/i18n.md): ids start with "iconGallery.". The icon gallery of Data operations. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="iconGallery.icons.filter">
+      <notes>
+        <note category="description">Icon gallery, label of the filter</note>
+      </notes>
+      <segment>
+        <source>Find an icon by name or use</source>
+        <target>Găsiți o pictogramă după nume sau utilizare</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.icons.shown">
+      <notes>
+        <note category="description">Icon gallery, how many icons the filter leaves</note>
+      </notes>
+      <segment>
+        <source>Icons shown: <ph id="0" equiv="shown" disp="formatNumber(this.icons().length)"/> of <ph id="1" equiv="total" disp="formatNumber(ALL_ICONS.length)"/></source>
+        <target>Pictograme afișate: <ph id="0" equiv="shown" disp="formatNumber(this.icons().length)"/> din <ph id="1" equiv="total" disp="formatNumber(ALL_ICONS.length)"/></target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.bivariate">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source> Two indicators on one map </source>
+        <target> Doi indicatori pe aceeași hartă </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.swatches">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source> Plain colour key </source>
+        <target> Listă simplă de culori </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.moving">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source> Moving points </source>
+        <target> Puncte în mișcare </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.example">
+      <notes>
+        <note category="description">Icon gallery, an entry of an example legend</note>
+      </notes>
+      <segment>
+        <source>Example <ph id="0" equiv="number" disp="formatNumber(n)"/></source>
+        <target>Exemplul <ph id="0" equiv="number" disp="formatNumber(n)"/></target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.middle">
+      <notes>
+        <note category="description">Icon gallery, what an example legend compares with, as in &quot;Better than the middle&quot;</note>
+      </notes>
+      <segment>
+        <source>the middle</source>
+        <target>mijlocul</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.middleHeading">
+      <notes>
+        <note category="description">Icon gallery, heading of an example legend, before the number 10</note>
+      </notes>
+      <segment>
+        <source>Middle of the example</source>
+        <target>Mijlocul exemplului</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.better">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source>Better or worse than a reference</source>
+        <target>Mai bine sau mai rău decât o referință</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.above">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source>Higher or lower, no better side</source>
+        <target>Mai mare sau mai mic, fără o parte mai bună</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.burden">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style; e.g. the number of deaths</note>
+      </notes>
+      <segment>
+        <source>Higher or lower, a total of something bad</source>
+        <target>Mai mare sau mai mic, totalul a ceva rău</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.classes">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source>Low to high, with a gap at the source</source>
+        <target>De la mic la mare, cu date lipsă la sursă</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.gap">
+      <notes>
+        <note category="description">Icon gallery, the entry of an example legend for places the source has no data on</note>
+      </notes>
+      <segment>
+        <source>missing at the source</source>
+        <target>date lipsă la sursă</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.sensitive">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style; census identity, elections</note>
+      </notes>
+      <segment>
+        <source>Sensitive data, neutral colours</source>
+        <target>Date sensibile, culori neutre</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.categories">
+      <notes>
+        <note category="description">Icon gallery, name of a legend style</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.state">
+      <notes>
+        <note category="description">Icon gallery, column of the markers&apos; table</note>
+      </notes>
+      <segment>
+        <source> Marker </source>
+        <target> Marcaj </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.dot">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker</note>
+      </notes>
+      <segment>
+        <source>Far out, a plain dot</source>
+        <target>De departe, un punct simplu</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.disc">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker</note>
+      </notes>
+      <segment>
+        <source>Close in, a disc with its icon</source>
+        <target>De aproape, un disc cu pictograma lui</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.sized">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; the smallest and the largest size, first far out, then close in</note>
+      </notes>
+      <segment>
+        <source>Sized by a value, smallest and largest, far out and close in</source>
+        <target>Mărime după o valoare, cel mai mic și cel mai mare, de departe și de aproape</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.rated">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; stations coloured by a limit</note>
+      </notes>
+      <segment>
+        <source>Rated by a limit: good, fair, poor, no value</source>
+        <target>Evaluat după o limită: bun, acceptabil, slab, fără valoare</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.live">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; a live feed&apos;s events</note>
+      </notes>
+      <segment>
+        <source>Live, a ring</source>
+        <target>Live, un inel</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.selected">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker</note>
+      </notes>
+      <segment>
+        <source>Selected</source>
+        <target>Selectat</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.pointed">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker</note>
+      </notes>
+      <segment>
+        <source>Pointed at in a list</source>
+        <target>Cu cursorul peste el într-o listă</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.moving">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; a train or a bus</note>
+      </notes>
+      <segment>
+        <source>Moving, with an arrow the way it heads</source>
+        <target>În mișcare, cu o săgeată în direcția de mers</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.group">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; the counts are examples</note>
+      </notes>
+      <segment>
+        <source>Several points of one kind as one (example counts)</source>
+        <target>Mai multe puncte de același fel, desenate ca unul (numere de exemplu)</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.groupMixed">
+      <notes>
+        <note category="description">Icon gallery, a state of a map marker; the counts are examples</note>
+      </notes>
+      <segment>
+        <source>Several points of different kinds as one (example counts)</source>
+        <target>Mai multe puncte de feluri diferite, desenate ca unul (numere de exemplu)</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.line">
+      <notes>
+        <note category="description">Icon gallery, a state of a line on the map</note>
+      </notes>
+      <segment>
+        <source>Line</source>
+        <target>Linie</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.dashed">
+      <notes>
+        <note category="description">Icon gallery, a state of a line on the map</note>
+      </notes>
+      <segment>
+        <source>Dashed line</source>
+        <target>Linie întreruptă</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.lineIcon">
+      <notes>
+        <note category="description">Icon gallery, a state of a line on the map</note>
+      </notes>
+      <segment>
+        <source>Line with an icon along it</source>
+        <target>Linie cu o pictogramă pe ea</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.layer">
+      <notes>
+        <note category="description">Icon gallery, column of the map layers</note>
+      </notes>
+      <segment>
+        <source> Layer </source>
+        <target> Strat </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.icon">
+      <notes>
+        <note category="description">Icon gallery, column with an icon&apos;s name</note>
+      </notes>
+      <segment>
+        <source> Icon </source>
+        <target> Pictogramă </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.why">
+      <notes>
+        <note category="description">Icon gallery, column that says where an icon came from</note>
+      </notes>
+      <segment>
+        <source> Why </source>
+        <target> De ce </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.all">
+      <notes>
+        <note category="description">Icon gallery, a map layer whose features are all drawn
+                    alike</note>
+      </notes>
+      <segment>
+        <source>The whole layer</source>
+        <target>Tot stratul</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.colourOnly">
+      <notes>
+        <note category="description">Icon gallery, a line or an area on the map, drawn in its colour
+                    only</note>
+      </notes>
+      <segment>
+        <source>Colour only</source>
+        <target>Doar culoarea</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.theme.light">
+      <notes>
+        <note category="description">Icon gallery, a sample drawn in the light theme</note>
+      </notes>
+      <segment>
+        <source>Light</source>
+        <target>Luminos</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.theme.dark">
+      <notes>
+        <note category="description">Icon gallery, a sample drawn in the dark theme</note>
+      </notes>
+      <segment>
+        <source>Dark</source>
+        <target>Întunecat</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.why.declared">
+      <notes>
+        <note category="description">Icon gallery, why something has its icon</note>
+      </notes>
+      <segment>
+        <source>Named in the catalog</source>
+        <target>Numită în catalog</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.why.datasetWord">
+      <notes>
+        <note category="description">Icon gallery, why an indicator has its icon; the word is an English one from the app&apos;s table</note>
+      </notes>
+      <segment>
+        <source>By the word “<ph id="0" equiv="word" disp="match.word ?? &apos;&apos;"/>” in its dataset&apos;s id</source>
+        <target>După cuvântul „<ph id="0" equiv="word" disp="match.word ?? &apos;&apos;"/>” din id-ul setului de date</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.why.word">
+      <notes>
+        <note category="description">Icon gallery, why something has its icon; the word is an English one from the app&apos;s table</note>
+      </notes>
+      <segment>
+        <source>By the word “<ph id="0" equiv="word" disp="match.word ?? &apos;&apos;"/>”</source>
+        <target>După cuvântul „<ph id="0" equiv="word" disp="match.word ?? &apos;&apos;"/>”</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.why.category">
+      <notes>
+        <note category="description">Icon gallery, why something has its icon</note>
+      </notes>
+      <segment>
+        <source>Its category&apos;s icon, as no word matches</source>
+        <target>Pictograma categoriei, fiindcă nu se potrivește niciun cuvânt</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.why.none">
+      <notes>
+        <note category="description">Icon gallery, a map point without an icon</note>
+      </notes>
+      <segment>
+        <source>No icon, as nothing names one</source>
+        <target>Fără pictogramă, fiindcă nimic nu numește una</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.unknown">
+      <notes>
+        <note category="description">Icon gallery, needs a look</note>
+      </notes>
+      <segment>
+        <source>The catalog names the icon “<ph id="0" equiv="icon" disp="item.missing ?? &apos;&apos;"/>”, which the app does not have.</source>
+        <target>Catalogul numește pictograma „<ph id="0" equiv="icon" disp="item.missing ?? &apos;&apos;"/>”, pe care aplicația nu o are.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.unknownFeed">
+      <notes>
+        <note category="description">Icon gallery, needs a look; a live feed of a kind the app cannot read</note>
+      </notes>
+      <segment>
+        <source>The app cannot read live feeds of the kind “<ph id="0" equiv="feed" disp="item.missing ?? &apos;&apos;"/>”.</source>
+        <target>Aplicația nu poate citi date live de tipul „<ph id="0" equiv="feed" disp="item.missing ?? &apos;&apos;"/>”.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.noCategoryIcon">
+      <notes>
+        <note category="description">Icon gallery, needs a look; a data category</note>
+      </notes>
+      <segment>
+        <source>This category has no icon in the app.</source>
+        <target>Categoria nu are o pictogramă în aplicație.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.plain">
+      <notes>
+        <note category="description">Icon gallery, needs a look; points of a map layer</note>
+      </notes>
+      <segment>
+        <source>Drawn as plain points, as nothing names an icon.</source>
+        <target>Apare pe hartă ca puncte simple, fiindcă nimic nu numește o pictogramă.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.category">
+      <notes>
+        <note category="description">Icon gallery, needs a look; a map layer in lists</note>
+      </notes>
+      <segment>
+        <source>Shows its category&apos;s icon in lists, as nothing names one of its own.</source>
+        <target>Apare în liste cu pictograma categoriei, fiindcă nimic nu numește una proprie.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.thing">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>Things on the map</source>
+        <target>Lucruri de pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.topic">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>Topics</source>
+        <target>Subiecte</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.category">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>Categories</source>
+        <target>Categorii</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.live">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>Live feeds</source>
+        <target>Date live</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.transit">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>City transport</source>
+        <target>Transport urban</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.table.catalog">
+      <notes>
+        <note category="description">Icon gallery, one of the tables that use an icon, before its words</note>
+      </notes>
+      <segment>
+        <source>Named in the catalog</source>
+        <target>Numită în catalog</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.uses.none">
+      <notes>
+        <note category="description">Icon gallery, an icon in none of the tables; a page&apos;s own code may draw it</note>
+      </notes>
+      <segment>
+        <source>In no table</source>
+        <target>În niciun tabel</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.uses.one">
+      <notes>
+        <note category="description">Icon gallery, how many table entries use an icon, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> use</source>
+        <target><ph id="0" equiv="count" disp="n"/> utilizare</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.uses.few">
+      <notes>
+        <note category="description">Icon gallery, how many table entries use an icon, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> uses</source>
+        <target><ph id="0" equiv="count" disp="n"/> utilizări</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.uses.other">
+      <notes>
+        <note category="description">Icon gallery, how many table entries use an icon, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> uses</source>
+        <target><ph id="0" equiv="count" disp="n"/> de utilizări</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.topics.count">
+      <notes>
+        <note category="description">Icon gallery, beside a category, how many indicators it has and how many have no icon of their own</note>
+      </notes>
+      <segment>
+        <source>Indicators: <ph id="0" equiv="total" disp="formatNumber(total)"/>, with the category&apos;s icon: <ph id="1" equiv="byCategory" disp="formatNumber(byCategory)"/></source>
+        <target>Indicatori: <ph id="0" equiv="total" disp="formatNumber(total)"/>, cu pictograma categoriei: <ph id="1" equiv="byCategory" disp="formatNumber(byCategory)"/></target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.heading">
+      <notes>
+        <note category="description">Heading of the icon gallery in Data operations</note>
+      </notes>
+      <segment>
+        <source>Icons, markers and legends</source>
+        <target>Pictograme, marcaje și legende</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.intro">
+      <notes>
+        <note category="description">Under the icon gallery&apos;s heading</note>
+      </notes>
+      <segment>
+        <source> What the maps and lists draw, in light and dark, and why each thing has its icon. Look here after adding an icon or a map layer. </source>
+        <target> Ce apare pe hărți și în liste, pe fundal luminos și întunecat, și de ce are fiecare lucru pictograma lui. Verificați aici după ce adăugați o pictogramă sau un strat. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.close">
+      <notes>
+        <note category="description">Button that closes the icon gallery</note>
+      </notes>
+      <segment>
+        <source>Hide the gallery</source>
+        <target>Ascundeți galeria</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.open">
+      <notes>
+        <note category="description">Button that opens the icon gallery</note>
+      </notes>
+      <segment>
+        <source>Show the gallery</source>
+        <target>Afișați galeria</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.loading">
+      <notes>
+        <note category="description">While the icon gallery&apos;s code loads</note>
+      </notes>
+      <segment>
+        <source>Loading the gallery…</source>
+        <target>Se încarcă galeria…</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.section.error">
+      <notes>
+        <note category="description">The icon gallery&apos;s code failed to load</note>
+      </notes>
+      <segment>
+        <source>The gallery could not be loaded. Reload the page to try again.</source>
+        <target>Galeria nu a putut fi încărcată. Reîncărcați pagina ca să încercați din nou.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.page.error">
+      <notes>
+        <note category="description">Icon gallery, the catalog failed to load</note>
+      </notes>
+      <segment>
+        <source>The catalog could not be loaded, so its layers and topics are not shown.</source>
+        <target>Catalogul nu a putut fi încărcat, așa că straturile și subiectele lui nu sunt afișate.</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.page.loading">
+      <notes>
+        <note category="description">Icon gallery, while the catalog loads</note>
+      </notes>
+      <segment>
+        <source>Loading the catalog…</source>
+        <target>Se încarcă catalogul…</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.heading">
+      <notes>
+        <note category="description">Icon gallery, heading with a count</note>
+      </notes>
+      <segment>
+        <source> Needs a look (<ph id="0" equiv="INTERPOLATION" disp="{{ lookCount() }}"/>) </source>
+        <target>De verificat (<ph id="0" equiv="INTERPOLATION" disp="{{ lookCount() }}"/>)</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.look.nothing">
+      <notes>
+        <note category="description">Icon gallery, nothing needs a look</note>
+      </notes>
+      <segment>
+        <source> Every layer, live feed and category has an icon of its own. </source>
+        <target> Fiecare strat, sursă live și categorie are pictograma ei. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.heading">
+      <notes>
+        <note category="description">Icon gallery, heading</note>
+      </notes>
+      <segment>
+        <source> Map layers </source>
+        <target> Straturi de hartă </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.overlays.intro">
+      <notes>
+        <note category="description">Icon gallery, under Map layers</note>
+      </notes>
+      <segment>
+        <source> Each layer&apos;s icon in lists, then its marks with the colours and icons of the map. </source>
+        <target> Pictograma fiecărui strat în liste, apoi marcajele lui, cu culorile și pictogramele de pe hartă. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.heading">
+      <notes>
+        <note category="description">Icon gallery, heading</note>
+      </notes>
+      <segment>
+        <source> Markers on the map </source>
+        <target> Marcaje pe hartă </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.markers.intro">
+      <notes>
+        <note category="description">Icon gallery, under Markers on the map</note>
+      </notes>
+      <segment>
+        <source> Every state at its real size, with the colour and icon of one of the layers. </source>
+        <target> Fiecare stare la mărimea ei reală, cu pictograma și culoarea unuia dintre straturi. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.heading">
+      <notes>
+        <note category="description">Icon gallery, heading</note>
+      </notes>
+      <segment>
+        <source>Legends</source>
+        <target>Legende</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.legends.intro">
+      <notes>
+        <note category="description">Icon gallery, under Legends</note>
+      </notes>
+      <segment>
+        <source> These are examples: the numbers are the steps 1 to 20 of a ruler, not statistics. </source>
+        <target> Sunt exemple: numerele sunt gradațiile de la 1 la 20 ale unei rigle, nu statistici. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.topics.heading">
+      <notes>
+        <note category="description">Icon gallery, heading</note>
+      </notes>
+      <segment>
+        <source> Topics of the indicators </source>
+        <target> Subiectele indicatorilor </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.topics.intro">
+      <notes>
+        <note category="description">Icon gallery, under Topics of the indicators</note>
+      </notes>
+      <segment>
+        <source> An indicator takes the icon of a word in its id or in its dataset&apos;s id, else its category&apos;s icon. Open a category to see which word decided. </source>
+        <target> Un indicator primește pictograma unui cuvânt din id-ul lui sau al setului de date, iar dacă niciunul nu se potrivește, pe cea a categoriei. Deschideți o categorie ca să vedeți ce cuvânt a decis. </target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.icons.heading">
+      <notes>
+        <note category="description">Icon gallery, heading</note>
+      </notes>
+      <segment>
+        <source>All icons</source>
+        <target>Toate pictogramele</target>
+      </segment>
+    </unit>
+    <unit id="iconGallery.icons.intro">
+      <notes>
+        <note category="description">Icon gallery, under All icons</note>
+      </notes>
+      <segment>
+        <source> The uses are those of the icon tables. Icons that a page draws by itself are not counted. </source>
+        <target> Utilizările sunt cele din tabelele de pictograme. Pictogramele puse direct de o pagină nu sunt numărate. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

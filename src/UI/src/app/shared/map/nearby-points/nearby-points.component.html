@@ -58,7 +58,10 @@
               <p class="lx-muted">{{ count(v.total) }}</p>
               <ul tabindex="-1" class="lx-stagger">
                 @for (p of v.points; track p.id) {
-                  <li [style.--lx-i]="$index">
+                  <li [style.--lx-i]="$index" [lxPointsAt]="{ layerId: v.id, featureId: p.id }">
+                    @if (p.icon; as icon) {
+                      <lx-icon class="kind" [name]="icon" [size]="16" />
+                    }
                     @if (selectable()) {
                       <button type="button" class="name pick" (click)="choose(v.id, p.id)">
                         {{ p.name }}
@@ -85,6 +88,16 @@
                   <lx-icon class="lx-nudge-down" name="expand_more" [size]="18" />
                 </button>
               }
+            }
+            @if (v.partial) {
+              <p
+                class="lx-muted"
+                i18n="
+                  Under a layer's points nearby, when the reader switched some of its kinds off in
+                  its legend@@overlayKinds.nearby"
+              >
+                Without the kinds switched off in the layer's legend.
+              </p>
             }
             @if (v.unplaced > 0) {
               <p class="lx-muted">{{ unplacedText(v.unplaced) }}</p>

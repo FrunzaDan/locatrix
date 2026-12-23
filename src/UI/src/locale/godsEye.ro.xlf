@@ -273,6 +273,15 @@
         <target>Fără valoare (<ph id="0" equiv="INTERPOLATION"/>)</target>
       </segment>
     </unit>
+    <unit id="godsEye.overlay.sizeNote">
+      <notes>
+        <note category="description">Note under the legend of circle sizes, on layers whose circles show an icon when the map is close</note>
+      </notes>
+      <segment>
+        <source> Close up, every circle is drawn larger by the same amount, to make room for its icon. </source>
+        <target> De aproape, toate cercurile cresc la fel de mult, ca să încapă în ele pictograma. </target>
+      </segment>
+    </unit>
     <unit id="godsEye.overlay.ratedNote">
       <notes>
         <note category="description">Note under the legend of rated bands (stations)</note>

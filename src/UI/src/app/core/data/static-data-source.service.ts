@@ -52,7 +52,7 @@ import {
 } from '../../interfaces/relations';
 import { StandoutsArtifact } from '../../interfaces/standouts';
 import { GapsSeriesArtifact, GapsSeriesFile, GapsSeriesIndex } from '../../interfaces/gaps-series';
-import { TimetableArtifact } from '../../interfaces/timetable';
+import { TimetableArtifact, TimetableTracks } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeed, TransitFeedArtifact, TransitIndexArtifact } from '../../interfaces/transit';
 import { KnowledgeArtifact } from '../../interfaces/knowledge';
@@ -449,6 +449,10 @@ export class StaticDataSource extends LocatrixDataSource {
     return this.countryFile(countryCode, (c) => c.timetable, 'No timetable published');
   }
 
+  override timetableTracks(countryCode: string): Observable<TimetableTracks> {
+    return this.countryFile(countryCode, (c) => c.timetableTracks, 'No tracks published');
+  }
+
   override timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {
     return this.countryFile<TimetableStopsArtifact>(
       countryCode,
@@ -458,11 +462,7 @@ export class StaticDataSource extends LocatrixDataSource {
   }
 
   override transitIndex(countryCode: string): Observable<TransitIndexArtifact> {
-    return this.countryFile<TransitIndexArtifact>(
-      countryCode,
-      (c) => c.transit,
-      'No city transit published',
-    );
+    return this.countryFile(countryCode, (c) => c.transit, 'No city transit published');
   }
 
   override transitFeed(path: string): Observable<TransitFeed> {

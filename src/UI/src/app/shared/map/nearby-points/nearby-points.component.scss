@@ -48,6 +48,15 @@ ul {
 
 li {
   margin: 2px 0;
+
+  &.lx-pointed {
+    background: var(--lx-accent-soft);
+  }
+
+  .kind {
+    margin-right: 4px;
+    vertical-align: text-bottom;
+  }
 }
 
 .distance {

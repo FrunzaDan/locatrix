@@ -3,20 +3,35 @@ import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { LiveLayerService } from '../../shared/live/live-layer.service';
 import { exploreLink } from '../../shared/url/app-links';
+import { MAP_INK } from '../../core/theme/palette';
 import { mapAttribution } from '../../shared/map/attribution';
 import { dataDisclaimer } from '../../core/data/download-credits';
-import { ImageFooter } from '../../shared/export/image-credits';
+import { FooterLayer, ImageFooter } from '../../shared/export/image-credits';
 import { GodsEyeBivariate } from './gods-eye-bivariate.service';
 import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
 import { GodsEyeLayerChoice } from './gods-eye-layer-choice.service';
+import {
+  groupsImageLegend,
+  liveImageLegend,
+  overlayImageLegend,
+  reachImageLegend,
+  trainsImageLegend,
+  transitImageLegend,
+} from './gods-eye-image-legend';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeValues } from './gods-eye-values.service';
+import { GodsEyeViewport } from './gods-eye-viewport.service';
+import { GodsEyeStation } from './station/gods-eye-station.service';
+import { REACH_LAYER } from './station/station-map';
+import { TIMETABLE_TRAINS_LAYER, TimetableClock } from './timetable/timetable-clock.service';
+import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { TRANSIT_VEHICLES_LAYER } from './transit/transit-map';
 
 /**
  * Where everything God's Eye shows comes from: the sources of the fill, the second indicator, the boundaries, the
- * overlays and the live layers; the map's attribution (ADR-0018); the downloaded image's footer; and the fill
+ * overlays, the scheduled trains and the live layers; the map's attribution (ADR-0018); the downloaded image's footer; and the fill
  * indicator's source line with its way to Explore (UX wave: a source on every value).
  */
 @Injectable()
@@ -31,6 +46,10 @@ export class GodsEyeCredits {
   private readonly values = inject(GodsEyeValues);
   private readonly bivariate = inject(GodsEyeBivariate);
   private readonly overlays = inject(GodsEyeOverlays);
+  private readonly clock = inject(TimetableClock);
+  private readonly transit = inject(GodsEyeTransit);
+  private readonly station = inject(GodsEyeStation);
+  private readonly viewport = inject(GodsEyeViewport);
 
   readonly sources = computed(() => {
     const sources = this.catalog.sources([
@@ -57,7 +76,8 @@ export class GodsEyeCredits {
         .flatMap((e) => e.info.sourceIds),
     );
     const liveSources = this.catalog.sources(this.live.views().flatMap((v) => v.info.sourceIds));
-    for (const source of [...overlaySources, ...liveSources]) {
+    const trainSources = this.clock.enabled() ? this.clock.sources() : [];
+    for (const source of [...overlaySources, ...trainSources, ...liveSources]) {
       if (!sources.some((s) => s.id === source.id)) {
         sources.push(source);
       }
@@ -72,6 +92,41 @@ export class GodsEyeCredits {
       (ids) => this.catalog.sources(ids),
     ),
   );
+  /** What the map draws over the fill, for the downloaded image: only layers that show something at its zoom. */
+  private readonly imageLayers = computed<readonly FooterLayer[]>(() => {
+    const layers = this.viewport.featureLayers();
+    const drawn = new Set(layers.map((l) => l.id));
+    const tooFar = this.viewport.needCloserZoom();
+    const date = this.clock.date();
+    const reach = this.station.reach();
+    return [
+      ...this.overlays
+        .overlayEntries()
+        .filter((e) => drawn.has(e.info.id) && !tooFar.has(e.info.id))
+        .map(overlayImageLegend),
+      ...(reach && drawn.has(REACH_LAYER)
+        ? [reachImageLegend(reach, this.station.hiddenHours())]
+        : []),
+      ...(date && drawn.has(TIMETABLE_TRAINS_LAYER)
+        ? [trainsImageLegend(date, this.clock.timeText(), this.clock.tracks() !== null)]
+        : []),
+      ...(date && drawn.has(TRANSIT_VEHICLES_LAYER)
+        ? [
+            transitImageLegend(
+              this.transit.modes(),
+              date,
+              this.transit.timeText(),
+              this.transit.onRoutes(),
+            ),
+          ]
+        : []),
+      ...this.live
+        .views()
+        .filter((v) => v.events)
+        .map((v) => liveImageLegend(v, MAP_INK.line)),
+      ...groupsImageLegend(layers),
+    ];
+  });
   /** What a downloaded image of the map says under it (wave 11, agent E; owner, question 6). */
   readonly imageFooter = computed<ImageFooter | null>(() => {
     const o = this.choice.option();
@@ -81,6 +136,7 @@ export class GodsEyeCredits {
           title: this.values.legendTitle(),
           scale: this.values.scale(),
           format: this.values.formatFn(),
+          layers: this.imageLayers(),
           computed: viewed.computed,
           notes: viewed.notes,
           attributions: [

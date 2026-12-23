@@ -105,6 +105,8 @@ function does(command: CommandName): string {
       return $localize`:Command box help, what the draw command does@@analyst.does.draw:Draw an area on the map and get its report`;
     case 'measure':
       return $localize`:Command box help, what the measure command does@@analyst.does.measure:Measure a straight-line distance on the map`;
+    case 'around':
+      return $localize`:Command box help, what the around command does@@analyst.does.around:List the nearest hospital, stop, school and more around a point`;
     case 'clear':
       return $localize`:Command box help, what the clear command does@@analyst.does.clear:Remove the area or the measured line`;
     case 'pin':
@@ -219,6 +221,11 @@ export function commandLine(
     case 'measure':
       return line(
         $localize`:Command box line, starts measuring a distance on the map@@analyst.line.measure:Measure a distance on the map`,
+      );
+    case 'around':
+      return line(
+        $localize`:Command box line, starts the list of what is around a point the reader clicks next@@analyst.line.around:List what is around a point`,
+        $localize`:Detail of the line that lists what is around a point, what follows once the box closes@@analyst.line.aroundClick:Then click the point on the map`,
       );
     case 'clearArea':
       return line(

@@ -1,5 +1,11 @@
 import type { ScheduledVehicle, ScheduledVehicleStop } from '../timetable/scheduled-vehicle';
-import { trailOf, vehicleProgress, vehicleTime } from './vehicle-progress';
+import {
+  shareOfWay,
+  trailOf,
+  VehicleProgress,
+  vehicleProgress,
+  vehicleTime,
+} from './vehicle-progress';
 
 const stops: ScheduledVehicleStop[] = [
   { name: 'Alpha', position: [0.2, 0.2], time: 3600 },
@@ -73,5 +79,61 @@ describe('vehicle progress', () => {
     ]);
     expect(lines(3).length).toBe(1);
     expect(lines(4)).toEqual(lines(3));
+  });
+
+  it('says how far along the line between two stops the map has the vehicle', () => {
+    const [from, to, unplaced] = stops;
+    const between = { state: 'between', from, to } as const;
+    const share = (position: ScheduledVehicle['position'], where: VehicleProgress['where']) =>
+      shareOfWay({ position }, where);
+    expect(share([0.3, 0.3], between)).toBe(0.25);
+    expect(share([0.6, 0.6], between)).toBe(1);
+    // North to south, on one meridian: the latitude says it.
+    const south = { ...to, position: [0.2, 0.1] as const };
+    expect(share([0.2, 0.15], { state: 'between', from, to: south })).toBe(0.5);
+    expect(share([0.2, 0.2], { state: 'at', stop: from })).toBe(0);
+    // Not placed: nothing is estimated from the times.
+    expect(share(null, between)).toBeNull();
+    expect(share([0.7, 0.7], { state: 'between', from: to, to: unplaced })).toBeNull();
+    expect(share([0.7, 0.7], null)).toBeNull();
+  });
+
+  it('reads a vehicle on a track from its place there, not from its position', () => {
+    const [from, to] = stops;
+    const onTrack = {
+      ...vehicle([0.6, 0.2]),
+      place: { state: 'between', share: 0.5 },
+    } as const;
+    expect(shareOfWay(onTrack, { state: 'between', from, to })).toBe(0.5);
+    // Standing where the track ends, some metres from the station's own position.
+    const standing = { ...vehicle([0.6, 0.599]), place: { state: 'at', share: 0 } } as const;
+    expect(vehicleProgress(standing, 7230)!.where).toEqual({ state: 'at', stop: to });
+  });
+
+  it('leads the trail along the tracks, and straight on where there is none', () => {
+    const track = [
+      [0.201, 0.2],
+      [0.6, 0.2],
+      [0.6, 0.599],
+    ] as const;
+    const [alpha, beta] = stops;
+    const run = [
+      alpha,
+      { ...beta, track },
+      { name: 'Epsilon', position: [0.8, 0.6], time: 7500 } as const,
+    ];
+    const { features } = trailOf(run, 'v', 'R 100');
+    expect(features.map((f) => [f.properties['track'], f.geometry.coordinates])).toEqual([
+      [1, track],
+      [
+        0,
+        [
+          [0.6, 0.6],
+          [0.8, 0.6],
+        ],
+      ],
+    ]);
+    // The track to the first stop is no part of the trail.
+    expect(trailOf(run.slice(1, 2), 'v', 'R 100').features).toEqual([]);
   });
 });

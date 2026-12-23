@@ -1,7 +1,12 @@
 <header>
   <div>
     <div class="level">{{ overlay().title }} · {{ overlay().period }}</div>
-    <h2>{{ feature().properties.name }}</h2>
+    <h2>
+      @if (icon(); as name) {
+        <lx-icon class="lx-head-icon" [name]="name" />
+      }
+      {{ feature().properties.name }}
+    </h2>
   </div>
   <button
     matIconButton
@@ -46,6 +51,8 @@
     </div>
   }
 </dl>
+<!-- What the page adds about a feature of its own kind (a railway station's trains). -->
+<ng-content />
 <section
   aria-label="About this layer"
   i18n-aria-label="

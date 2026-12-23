@@ -246,6 +246,10 @@
         "centres": {
           "description": "The country's `geo/<CC>/centres.json` (ADR-0105: the point of each lowest-level place that its residents live closest to, which distances between places are measured from); absent when none is published (an additive optional member, ADR-0070).",
           "$ref": "#/$defs/PlaceCentresFile"
+        },
+        "timetableTracks": {
+          "description": "Path of the country's `timetables/<CC>.tracks.json` (ADR-0110: the railway track its scheduled trains run on, under the ODbL); absent when none is published (an additive optional member, ADR-0070).",
+          "type": "string"
         }
       },
       "required": [
@@ -811,6 +815,11 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 3
+        },
+        "icon": {
+          "description": "The icon of this category's features (OverlayIcon); null: the layer's own.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
         }
       },
       "required": [
@@ -989,7 +998,7 @@
       ]
     },
     "OverlayStyle": {
-      "description": "How features differ on the map: by a category property (colour) and/or a numeric property (size). Measures lists numeric properties the reader may colour features by instead of the categories. Ordered: the categories are classes from least to most (population density), neither better nor worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise. Hue: a hue the layer's subject calls for, one of OverlayHue (\"green\" for nature): the web app draws its categories in shades of that hue instead of the categorical colours. Null otherwise.",
+      "description": "How features differ on the map: by a category property (colour) and/or a numeric property (size). Measures lists numeric properties the reader may colour features by instead of the categories. Ordered: the categories are classes from least to most (population density), neither better nor worse: drawn light → dark on one neutral hue, as a solid layer without outlines (a grid, ADR-0022). Null otherwise. Hue: a hue the layer's subject calls for, one of OverlayHue (\"green\" for nature): the web app draws its categories in shades of that hue instead of the categorical colours. Null otherwise. Icon: what the features are pictures of, an icon by its Material Symbols name (OverlayIcon). Null: the web app picks one from the layer's subject, or draws plain points.",
       "type": "object",
       "properties": {
         "colorBy": {
@@ -1023,6 +1032,10 @@
         },
         "hue": {
           "$ref": "#/$defs/OverlayHue"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
         }
       },
       "required": [],

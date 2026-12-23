@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { SourceInfo } from '../../../interfaces/catalog';
+import { OverlayCollection, SourceInfo } from '../../../interfaces/catalog';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { formatNumber } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
@@ -27,26 +27,57 @@ import {
   pointsNear,
   shownCount,
 } from '../nearby';
+import { PointsAtDirective } from '../map-pointing';
+import { drawnTest, hiddenKinds } from '../overlay-kinds';
 import { yearFilter } from '../overlay-time';
 import { SourceAttributionComponent } from '../../ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../ui/source-chip/source-chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
-import { categoryIcon } from '../../indicators/data-icons';
+import {
+  FeatureIcons,
+  featureIcon,
+  overlayFeatureIcons,
+  overlayIcon,
+} from '../../indicators/thing-icons';
 import { MapFeatureRef } from '../choropleth-map/map-types';
+
+/** A point with its own icon in a layer of several kinds of things (bus stops and stations); null in any other. */
+interface ListedPoint extends NearbyPoint {
+  readonly icon: IconName | null;
+}
 
 /** One layer's block: its points within the radius, or why it has none listed. */
 interface LayerView {
   readonly id: string;
   readonly title: string;
-  /** The layer's kind of data (its catalog category), next to its title. */
+  /** What the layer's points are, next to its title. */
   readonly icon: IconName;
   readonly sources: readonly SourceInfo[];
   readonly state: 'loading' | 'failed' | 'ready';
-  readonly points: readonly NearbyPoint[];
+  readonly points: readonly ListedPoint[];
   readonly total: number;
   readonly hidden: number;
   readonly unplaced: number;
+  /** Kinds switched off in the layer's legend are left out: said under its count. */
+  readonly partial: boolean;
+}
+
+function withIcons(
+  points: readonly NearbyPoint[],
+  file: OverlayCollection,
+  icons: FeatureIcons | null,
+): readonly ListedPoint[] {
+  if (icons === null || typeof icons === 'string') {
+    return points.map((p) => ({ ...p, icon: null }));
+  }
+  const ids = new Set(points.map((p) => p.id));
+  const byId = new Map(
+    file.features
+      .filter((f) => ids.has(f.properties.id))
+      .map((f) => [f.properties.id, featureIcon(icons, f.properties)]),
+  );
+  return points.map((p) => ({ ...p, icon: byId.get(p.id) ?? null }));
 }
 
 /**
@@ -63,6 +94,7 @@ interface LayerView {
     MatButton,
     MatButtonToggleModule,
     IconComponent,
+    PointsAtDirective,
     SourceAttributionComponent,
     SourceChipComponent,
   ],
@@ -120,8 +152,9 @@ export class NearbyPointsComponent {
         const base = {
           id: l.info.id,
           title: l.year ? `${l.info.title} · ${l.year}` : l.info.title,
-          icon: categoryIcon(l.info.category),
+          icon: overlayIcon(l.info),
           sources: this.catalog.sources(l.info.sourceIds),
+          partial: !!l.hidden?.length,
         };
         if (typeof l.state !== 'object') {
           const state = l.state === 'failed' ? 'failed' : 'loading';
@@ -133,14 +166,14 @@ export class NearbyPointsComponent {
           l.state,
           box,
           km,
-          yearFilter(l.info, l.year),
+          drawnTest(yearFilter(l.info, l.year), hiddenKinds(l.info, l.hidden)),
           exclude?.layerId === l.info.id ? exclude.featureId : undefined,
         );
         const shown = shownCount(near.points.length, mores.get(l.info.id) ?? 0);
         return {
           ...base,
           state: 'ready' as const,
-          points: near.points.slice(0, shown),
+          points: withIcons(near.points.slice(0, shown), l.state, overlayFeatureIcons(l.info)),
           total: near.points.length,
           hidden: near.points.length - shown,
           unplaced: near.unplaced,

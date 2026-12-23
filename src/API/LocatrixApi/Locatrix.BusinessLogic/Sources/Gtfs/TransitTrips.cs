@@ -11,7 +11,8 @@ namespace Locatrix.BusinessLogic.Sources.Gtfs;
 /// One time per stop, seconds from midnight of the service date: the departure, the arrival at the last stop; never
 /// decreasing.
 /// </param>
-public sealed record TransitTrip(int Route, int Service, string? Headsign, IReadOnlyList<int> Stops, IReadOnlyList<int> Times);
+/// <param name="Way">The feed's own line it runs along (ADR-0111); null when there is none that fits.</param>
+public sealed record TransitTrip(int Route, int Service, string? Headsign, IReadOnlyList<int> Stops, IReadOnlyList<int> Times, TransitWay? Way = null);
 
 /// <summary>The trips of a feed as its file writes them (contract version 5): what they repeat is written once.</summary>
 /// <param name="Patterns">See <see cref="TransitFeedArtifact.Patterns"/>; numbered as the trips first use them.</param>
@@ -27,7 +28,7 @@ public static class TransitTrips
         ArgumentNullException.ThrowIfNull(trips);
         var patterns = new List<TransitPattern>();
         var profiles = new List<int[]>();
-        var patternIndex = new Dictionary<(int Route, string? Headsign, string Stops), int>();
+        var patternIndex = new Dictionary<(int Route, string? Headsign, string Stops, int? Shape, string Along), int>();
         var profileIndex = new Dictionary<string, int>(StringComparer.Ordinal);
         var rows = new List<int[]>(trips.Count);
         foreach (var trip in trips)
@@ -37,11 +38,11 @@ public static class TransitTrips
                 throw new InvalidDataException($"A trip has {trip.Stops.Count} stops and {trip.Times.Count} times.");
             }
 
-            var patternKey = (trip.Route, trip.Headsign, string.Join(',', trip.Stops));
+            var patternKey = (trip.Route, trip.Headsign, string.Join(',', trip.Stops), trip.Way?.Shape, string.Join(',', trip.Way?.Along ?? []));
             if (!patternIndex.TryGetValue(patternKey, out var pattern))
             {
                 patternIndex[patternKey] = pattern = patterns.Count;
-                patterns.Add(new TransitPattern(trip.Route, trip.Headsign, trip.Stops));
+                patterns.Add(new TransitPattern(trip.Route, trip.Headsign, trip.Stops, trip.Way?.Shape, trip.Way?.Along));
             }
 
             var steps = new int[trip.Times.Count - 1];
@@ -83,7 +84,8 @@ public static class TransitTrips
                 times[i + 1] = times[i] + steps[i];
             }
 
-            return new TransitTrip(pattern.Route, row[2], pattern.Headsign, pattern.Stops, times);
+            return new TransitTrip(pattern.Route, row[2], pattern.Headsign, pattern.Stops, times,
+                pattern is { Shape: { } shape, Along: { } along } ? new TransitWay(shape, along) : null);
         })];
     }
 }

@@ -176,6 +176,7 @@
     } @else {
       <lx-view-state
         kind="empty"
+        reason="no-data"
         message="No dataset of this category is published yet."
         i18n-message="On a category's page without datasets@@categoryPage.datasets.none"
       />
@@ -234,6 +235,7 @@
     </h1>
     <lx-view-state
       kind="empty"
+      reason="no-match"
       message="No published category has this id. It may have been renamed; pick one of these."
       i18n-message="On a category's page for an unknown id@@categoryPage.notFound.message"
     />

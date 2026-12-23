@@ -1,0 +1,104 @@
+@if (ownClock() && clock.timetable(); as t) {
+  <div class="clock">
+    <label>
+      <span class="lx-muted" i18n="Label of the date of the scheduled trains@@timetable.panel.date"
+        >Date</span
+      >
+      <input
+        #date
+        type="date"
+        data-testid="station-date"
+        [min]="t.validFrom"
+        [max]="t.validTo"
+        [value]="clock.date()"
+        (change)="onDate(date.value)"
+        (blur)="date.value = clock.date() ?? ''"
+      />
+    </label>
+    <label>
+      <span
+        class="lx-muted"
+        i18n="Label of the time a station's trains are listed from@@station.board.time"
+        >Time</span
+      >
+      <input
+        #time
+        type="time"
+        data-testid="station-time"
+        [value]="timeValue()"
+        (change)="onTime(time.value)"
+        (blur)="time.value = timeValue()"
+      />
+    </label>
+  </div>
+}
+<mat-button-toggle-group
+  [value]="kind()"
+  (change)="kind.set($event.value)"
+  aria-label="Trains listed"
+  i18n-aria-label="
+    Accessible name of the choice between departures and arrivals@@station.board.kinds"
+  hideSingleSelectionIndicator
+>
+  <mat-button-toggle
+    value="departure"
+    i18n="Choice of a station's departing trains@@station.board.departures"
+    >Departures</mat-button-toggle
+  >
+  <mat-button-toggle
+    value="arrival"
+    i18n="Choice of a station's arriving trains@@station.board.arrivals"
+    >Arrivals</mat-button-toggle
+  >
+</mat-button-toggle-group>
+<p class="lx-muted" data-testid="station-when">{{ when() }}</p>
+@if (clock.todayOutside()) {
+  <p
+    class="lx-muted"
+    i18n="Note when today is outside the timetable's validity@@timetable.panel.outside"
+  >
+    Today is outside the timetable's validity: the date starts at its nearest day.
+  </p>
+}
+@if (calls().length > 0) {
+  <p
+    class="lx-muted"
+    id="station-board-hint"
+    i18n="Said above a station's trains: what choosing one does@@station.board.hint"
+  >
+    Choose a train to follow it on the map. If it is not under way yet, the clock moves to its
+    start.
+  </p>
+  <lx-train-calls
+    data-testid="station-calls"
+    [calls]="calls()"
+    [kind]="kind()"
+    [date]="clock.date() ?? ''"
+    [stations]="stations()"
+    [choosable]="true"
+    (chosen)="state.followTrain($event.train, $event.serviceDate)"
+  />
+  @if (more()) {
+    <button matButton type="button" class="more" (click)="showMore()">
+      <ng-container i18n="Button that lists more trains of a station@@station.board.more"
+        >Show more trains</ng-container
+      >
+    </button>
+  }
+} @else {
+  <p class="lx-muted" data-testid="station-none">
+    @if (kind() === 'departure') {
+      <ng-container
+        i18n="
+          No train leaves a station in the week after the chosen time@@station.board.noDepartures"
+        >The timetable has no departures from here in the next 7 days.</ng-container
+      >
+    } @else {
+      <ng-container
+        i18n="
+          No train arrives at a station in the week after the chosen time@@station.board.noArrivals"
+        >The timetable has no arrivals here in the next 7 days.</ng-container
+      >
+    }
+  </p>
+}

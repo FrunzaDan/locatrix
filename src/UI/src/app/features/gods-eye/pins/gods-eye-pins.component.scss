@@ -22,6 +22,9 @@ p {
   gap: 2px;
   border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
+.row.lx-pointed {
+  background: var(--lx-accent-soft);
+}
 .open {
   all: unset;
   box-sizing: border-box;
@@ -51,6 +54,10 @@ p {
   padding: 0 8px;
   border: 1px solid var(--mat-sys-outline);
   border-radius: 999px;
+
+  .kind {
+    vertical-align: text-bottom;
+  }
 }
 .remove {
   --mat-icon-button-state-layer-size: 32px;

@@ -20,6 +20,24 @@
         <target>Opririle prin care a trecut, unite prin linii drepte, nu traseul</target>
       </segment>
     </unit>
+    <unit id="follow.trail.track">
+      <notes>
+        <note category="description">Map tooltip of the dashed line along the railway through the stops a followed train has passed</note>
+      </notes>
+      <segment>
+        <source>Stops passed, along the railway line as mapped in OpenStreetMap</source>
+        <target>Opririle prin care a trecut, pe calea ferată, așa cum apare în OpenStreetMap</target>
+      </segment>
+    </unit>
+    <unit id="follow.trail.route">
+      <notes>
+        <note category="description">Map tooltip of the dashed line along its route through the stops a followed bus or tram has passed</note>
+      </notes>
+      <segment>
+        <source>Stops passed, along the route published with the timetable</source>
+        <target>Opririle prin care a trecut, pe traseul publicat odată cu orarul</target>
+      </segment>
+    </unit>
     <unit id="follow.trail.notLive">
       <notes>
         <note category="description">Map tooltip line of a scheduled vehicle&apos;s trail</note>
@@ -135,6 +153,24 @@
       <segment>
         <source>Times as the published timetable plans them; the position is on a straight line between two stops, not the route, and the vehicle is not tracked.</source>
         <target>Orele sunt cele din orarul publicat. Poziția este pe o linie dreaptă între două opriri, nu pe traseu, iar vehiculul nu este urmărit.</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.aboutTrack">
+      <notes>
+        <note category="description">Vehicle card, what the times and the position of a train drawn on the railway are</note>
+      </notes>
+      <segment>
+        <source>Times as the published timetable plans them. The train is placed on the railway line as mapped in OpenStreetMap, or on a straight line where that is not known, as if its speed were even between the timetable&apos;s points. The train is not tracked.</source>
+        <target>Orele sunt cele din orarul publicat. Trenul este plasat pe calea ferată, așa cum apare în OpenStreetMap, sau pe o linie dreaptă unde aceasta nu este cunoscută, ca și cum ar merge cu viteză constantă între punctele din mersul trenurilor. Trenul nu este urmărit.</target>
+      </segment>
+    </unit>
+    <unit id="follow.card.aboutRoute">
+      <notes>
+        <note category="description">Vehicle card, what the times and the position of a bus or tram drawn on its route are</note>
+      </notes>
+      <segment>
+        <source>Times as the published timetable plans them. The vehicle is placed on the route published with the timetable, as if its speed were even between two stops. The vehicle is not tracked.</source>
+        <target>Orele sunt cele din orarul publicat. Vehiculul este plasat pe traseul publicat odată cu orarul, ca și cum ar merge cu viteză constantă între două opriri. Vehiculul nu este urmărit.</target>
       </segment>
     </unit>
     <unit id="follow.card.notRunning">

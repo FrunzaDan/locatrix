@@ -1,15 +1,18 @@
 /**
  * Scheduled city transit on the map (ADR-0074): the trips a city's timetable has under way as map features, a point
- * where the timetable puts each vehicle (coloured by its mode, a categorical slot: vehicles carry no value) and a
- * straight dashed segment between the two stops it is scheduled between (never the road or the rails: the feeds' shapes
- * are not read); the same vehicles as `ScheduledVehicle`s for the follow card. Scheduled, never live.
+ * where the timetable puts each vehicle (coloured by its mode, a categorical slot: vehicles carry no value) and a dashed
+ * line between the two stops it is scheduled between: the route published with the timetable (ADR-0111), or a straight
+ * one where there is none; the same vehicles as `ScheduledVehicle`s for the follow card. Scheduled, never live.
  */
 import type { OverlayCollection, OverlayFeature } from '../../../interfaces/catalog';
 import type { TransitFeed } from '../../../interfaces/transit';
 import type { MapBounds } from '../../../shared/map/choropleth-map/choropleth-map.component';
+import type { IconName } from '../../../core/config/icons.constants';
 import { CATEGORICAL, CATEGORY_OTHER } from '../../../core/theme/palette';
+import { FeatureIcons, thingIcon } from '../../../shared/indicators/thing-icons';
 import type { ScheduledVehicle, ScheduledVehicleStop } from '../timetable/scheduled-vehicle';
 import type { PreparedFeed, RunningTrip } from './transit-schedule';
+import { legOf } from './transit-ways';
 
 /** Map layer ids of the scheduled city transit (no catalog overlay has them). */
 export const TRANSIT_VEHICLES_LAYER = 'transit-vehicles';
@@ -32,6 +35,21 @@ export function modeColors(modes: readonly string[]): Readonly<Record<string, st
     colors[m] = i < MODE_SLOTS.length ? CATEGORICAL[MODE_SLOTS[i]] : CATEGORY_OTHER;
   });
   return colors;
+}
+
+/** The zoom the vehicles show their icons from: a city fills the map there, and its vehicles have room. */
+export const VEHICLE_ICON_ZOOM = 11;
+
+/** Each mode's icon; a mode without one (a feed's "other") stays a plain point, never a vehicle it may not be. */
+export function modeIcons(modes: readonly string[]): FeatureIcons {
+  const icons: Record<string, IconName> = {};
+  for (const mode of modes) {
+    const icon = thingIcon(mode);
+    if (icon) {
+      icons[mode] = icon;
+    }
+  }
+  return { property: 'mode', icons, fallback: null };
 }
 
 /** The modes of every feed of the index, sorted and each once: the legend's and the colours' order. */
@@ -89,7 +107,7 @@ export function destinationOf(feed: TransitFeed, trip: number): string {
   return t.headsign || (feed.stops[t.stops[t.stops.length - 1]]?.name ?? '');
 }
 
-/** A point per vehicle under way, with its label, mode, destination, feed and the stops it is at or between. */
+/** A point per vehicle under way, with its label, mode, destination, feed, the stops it is at or between and its bearing. */
 export function vehiclePoints(feeds: readonly FeedRuns[]): OverlayCollection {
   const features: OverlayFeature[] = [];
   for (const { prepared, name, runs } of feeds) {
@@ -108,6 +126,7 @@ export function vehiclePoints(feeds: readonly FeedRuns[]): OverlayCollection {
           from: feed.stops[trip.stops[run.from]]?.name ?? '',
           to: feed.stops[trip.stops[run.to]]?.name ?? '',
           state: run.from === run.to ? 'at' : 'between',
+          bearing: run.bearing,
           feed: name,
         },
         geometry: { type: 'Point', coordinates: [round(run.longitude), round(run.latitude)] },
@@ -117,20 +136,21 @@ export function vehiclePoints(feeds: readonly FeedRuns[]): OverlayCollection {
   return { type: 'FeatureCollection', features };
 }
 
-/**
- * A straight segment per vehicle in `box` between two stops (from the stop it left to the next), only while at most
- * `limit` vehicles are in the box; else none.
- */
-export function vehicleSegments(
+interface PlacedRun {
+  readonly feed: TransitFeed;
+  readonly run: RunningTrip;
+}
+
+/** The vehicles in `box`; none when there are more than `limit`. */
+function runsInBox(
   feeds: readonly FeedRuns[],
   box: MapBounds | null,
-  limit = SEGMENT_LIMIT,
-): OverlayCollection {
-  const empty: OverlayCollection = { type: 'FeatureCollection', features: [] };
+  limit: number,
+): readonly PlacedRun[] {
+  const inBox: PlacedRun[] = [];
   if (!box) {
-    return empty;
+    return inBox;
   }
-  const inBox: { feed: TransitFeed; run: RunningTrip }[] = [];
   for (const { prepared, runs } of feeds) {
     for (const run of runs) {
       if (
@@ -140,14 +160,44 @@ export function vehicleSegments(
         run.latitude <= box[3]
       ) {
         if (inBox.length >= limit) {
-          return empty;
+          return [];
         }
         inBox.push({ feed: prepared.feed, run });
       }
     }
   }
+  return inBox;
+}
+
+/**
+ * Which vehicles in `box` are between which stops, as text: while it is the same, so is every line of
+ * {@link vehicleSegments}, and the clock (which can tick every frame) need not build them again.
+ */
+export function segmentsKey(
+  feeds: readonly FeedRuns[],
+  box: MapBounds | null,
+  limit = SEGMENT_LIMIT,
+): string {
+  let key = '';
+  for (const { feed, run } of runsInBox(feeds, box, limit)) {
+    if (run.from !== run.to) {
+      key += `${vehicleId(feed, run)}>${run.to};`;
+    }
+  }
+  return key;
+}
+
+/**
+ * The line of each vehicle in `box` from the stop it left to the next, only while at most `limit` vehicles are in the
+ * box: its published route (`route` 1), or a straight one where there is none.
+ */
+export function vehicleSegments(
+  feeds: readonly FeedRuns[],
+  box: MapBounds | null,
+  limit = SEGMENT_LIMIT,
+): OverlayCollection {
   const features: OverlayFeature[] = [];
-  for (const { feed, run } of inBox) {
+  for (const { feed, run } of runsInBox(feeds, box, limit)) {
     if (run.from === run.to) {
       continue;
     }
@@ -167,13 +217,16 @@ export function vehicleSegments(
         mode: feed.routes[trip.route]?.mode ?? 'other',
         from: a.name,
         to: b.name,
+        route: trip.way ? 1 : 0,
       },
       geometry: {
         type: 'LineString',
-        coordinates: [
-          [a.longitude, a.latitude],
-          [b.longitude, b.latitude],
-        ],
+        coordinates: trip.way
+          ? legOf(trip.way, run.from)
+          : [
+              [a.longitude, a.latitude],
+              [b.longitude, b.latitude],
+            ],
       },
     });
   }
@@ -199,6 +252,7 @@ function tripStops(prepared: PreparedFeed, trip: number): readonly ScheduledVehi
         name: stop?.name ?? '',
         position: stop ? ([stop.longitude, stop.latitude] as const) : null,
         time: t.start + t.offsets[i],
+        ...(t.way && i > 0 ? { track: legOf(t.way, i - 1) } : {}),
       };
     });
     byTrip.set(trip, stops);
@@ -233,7 +287,13 @@ export function transitVehicle(
     mode: feed.routes[feed.trips[run.trip].route]?.mode ?? 'other',
     destination: destinationOf(feed, run.trip),
     position: [round(run.longitude), round(run.latitude)],
-    stops: tripStops(prepared, run.trip),
+    ...(feed.trips[run.trip].way
+      ? { place: { state: run.from === run.to ? 'at' : 'between', share: run.fraction } as const }
+      : {}),
+    // Read for the one vehicle of the card, not for all of them on every tick.
+    get stops() {
+      return tripStops(prepared, run.trip);
+    },
     sourceId,
   };
 }

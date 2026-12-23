@@ -19,6 +19,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../shared/ui/new-tab-link/new-tab-link.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
+import { IconGallerySectionComponent } from './icon-gallery/icon-gallery-section.component';
 import { TwoSourceChecksComponent } from './two-source-checks/two-source-checks.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { formatDate, formatNumber, formatTime } from '../../core/i18n/format';
@@ -81,7 +82,7 @@ function severityCount(severity: string, count: number): string {
 
 /**
  * Data operations (read-only in Milestone 1): the last pipeline build report, the two-source checks (ADR-0042) and the
- * source/licence register.
+ * source/licence register, and the icon gallery (loaded when opened).
  * Triggering imports needs the Milestone 2 API with authentication (ADR-0001).
  */
 @Component({
@@ -92,6 +93,7 @@ function severityCount(severity: string, count: number): string {
     NewTabLinkComponent,
     MatButton,
     IconComponent,
+    IconGallerySectionComponent,
     RouterLink,
     SourceChipComponent,
     PageHeaderComponent,

@@ -100,6 +100,7 @@ export const ID_PARAMS: Readonly<Record<string, IdParam>> = {
   feature: { kind: 'overlays', part: 'beforeSlash' },
   measures: { kind: 'overlays', part: 'listBeforeColon' },
   otime: { kind: 'overlays', part: 'listBeforeColon' },
+  ohide: { kind: 'overlays', part: 'listBeforeColon' },
   live: { kind: 'live', part: 'list' },
 };
 

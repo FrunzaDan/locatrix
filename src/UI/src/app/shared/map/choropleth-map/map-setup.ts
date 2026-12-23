@@ -7,6 +7,7 @@ import {
 } from 'maplibre-gl';
 import { BasemapStyle } from '../basemap-style';
 import { ColorTheme, mapInk } from '../../../core/theme/palette';
+import { drawIconsOnDemand } from './map-icons';
 import { registerWorker } from './map-sources';
 import { MapView } from './map-types';
 
@@ -115,6 +116,7 @@ export function createMap(start: MapStart): MapLibreMap {
     pitchWithRotate: start.rotatable,
     cooperativeGestures: start.cooperative ?? false,
   });
+  drawIconsOnDemand(map);
   // The compact credits open themselves on a map wider than 640 px, and a long credits line covers whatever sits at
   // the bottom (a status strip, a layer panel). The credits must show when the map appears (OSMF attribution
   // guidelines; CC BY sources): on maps narrower than OPEN_CREDITS_FROM they stay open for CREDITS_OPEN_MS after the

@@ -1,9 +1,10 @@
 import { Map as MapLibreMap } from 'maplibre-gl';
 import { opensCard } from '../line-layer';
 import { placeSummary } from '../map-places';
+import { groupTooltip } from './feature-groups';
 import { FeatureHit, FeatureLayers } from './feature-layers';
 import { appendTrend, HoverTrend, renderHoverCard } from '../../hover-card/hover-card';
-import { MapFeaturePick } from './map-types';
+import { MapFeaturePick, MapFeatureRef } from './map-types';
 import { PlaceLayers } from './place-layers';
 import { PlaceText } from './place-text';
 
@@ -17,6 +18,8 @@ export interface MapSpot {
   readonly element: HTMLElement;
   readonly text: string;
   readonly key: string;
+  /** The one point or line there; null for an area, a place, and points drawn as one. */
+  readonly feature: MapFeatureRef | null;
 }
 
 /** A place's trend for its hover card (idea 1): the page's, from the place's file; null when it has none. */
@@ -51,11 +54,15 @@ export class MapSpots {
     const said: string[] = [];
     let key = '';
     if (hit) {
-      const name = String(hit.properties['name'] ?? '');
-      const lines = hit.layer.describe(hit.properties);
-      appendLines(element, name, lines);
-      said.push(placeSummary(name, lines, null));
-      key = `${hit.layer.id}/${String(hit.properties['id'])}`;
+      const { title, lines } = hit.group
+        ? groupTooltip(hit.layer, hit.group.count)
+        : {
+            title: String(hit.properties['name'] ?? ''),
+            lines: hit.layer.describe(hit.properties),
+          };
+      appendLines(element, title, lines);
+      said.push(placeSummary(title, lines, null));
+      key = `${hit.layer.id}/${hit.group ? `group ${hit.group.id}` : String(hit.properties['id'])}`;
     }
     if (place && (!hit || hit.layer.kind === 'polygon')) {
       const placeId = String(place.properties?.['id'] ?? place.id);
@@ -65,7 +72,11 @@ export class MapSpots {
       said.push(placeSummary(name, lines, this.text.rankOf(placeId)));
       key += `|${placeId}`;
     }
-    return { element, text: said.join(' '), key };
+    const feature =
+      hit && !hit.group && opensCard(hit.layer.kind)
+        ? { layerId: hit.layer.id, featureId: String(hit.properties['id']) }
+        : null;
+    return { element, text: said.join(' '), key, feature };
   }
 
   /** A place alone under the point: its hover card, kept while the pointer stays and the values do not change. */
@@ -81,6 +92,7 @@ export class MapSpots {
       element,
       text: placeSummary(this.text.spokenName(id, featureName), card.lines, this.text.rankOf(id)),
       key,
+      feature: null,
     };
     this.last = { key, values, spot };
     void this.trendOf()?.(id)?.then((trend) => {
@@ -91,7 +103,10 @@ export class MapSpots {
     return spot;
   }
 
-  /** The top-most feature at a screen point when it opens a card (points and lines, unless `noCard`); else null. */
+  /**
+   * The top-most feature at a screen point when it opens a card (points and lines, unless `noCard`), or the group of points
+   * there, which opens; else null.
+   */
   cardFeatureAt(map: MapLibreMap, point: { x: number; y: number }): FeatureHit | null {
     const hit = this.features.featureAt(map, point);
     return hit && opensCard(hit.layer.kind) && !hit.layer.noCard ? hit : null;

@@ -55,7 +55,7 @@ describe("God's Eye overlays", () => {
     expect(text).toContain('Earthquakes');
     expect(text).toContain('2025 · 2 points');
     expect(text).toContain('Synoptic');
-    expect(text).toContain('Climate');
+    expect(text).toContain('Not stated');
     expect(router.parseUrl(router.url).queryParamMap.get('overlays')).toBe('xx-stations');
   });
 

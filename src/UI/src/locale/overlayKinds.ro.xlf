@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "overlayKinds" area (ADR-0026, ai_docs/i18n.md): ids start with "overlayKinds.". What stands in the legends and rows of map layers: kinds switched off, the heading arrow, data dates. -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="overlayKinds.none">
+      <notes>
+        <note category="description">Legend entry of a map layer for the features whose category the source does not give</note>
+      </notes>
+      <segment>
+        <source>Not stated</source>
+        <target>Neprecizat</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.shown">
+      <notes>
+        <note category="description">A map layer with kinds switched off in its legend, beside its counts, e.g. 2 of 5</note>
+      </notes>
+      <segment>
+        <source>kinds shown: <ph id="0" equiv="shown" disp="shown"/> of <ph id="1" equiv="all" disp="all"/></source>
+        <target>categorii afișate: <ph id="0" equiv="shown"/> din <ph id="1" equiv="all"/></target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.link.badKind">
+      <notes>
+        <note category="description">Link notice; a kind of map feature the link switches off is not in the legend of a layer shown</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="part" disp="part"/> is not a kind of feature of a layer shown; ignored.</source>
+        <target><ph id="0" equiv="part"/> nu este o categorie a unui strat afișat; ignorată.</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.answerAll">
+      <notes>
+        <note category="description">Note of an answer that counts a map layer&apos;s points while some of its kinds are switched off in the legend</note>
+      </notes>
+      <segment>
+        <source>Every kind is counted, also those switched off on the map.</source>
+        <target>Sunt numărate toate categoriile, și cele ascunse pe hartă.</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.nearby">
+      <notes>
+        <note category="description">Under a layer&apos;s points nearby, when the reader switched some of its kinds off in its legend</note>
+      </notes>
+      <segment>
+        <source>Without the kinds switched off in the layer's legend.</source>
+        <target>Fără categoriile ascunse din legenda stratului.</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.only">
+      <notes>
+        <note category="description">Short button beside a legend entry: leaves only that kind of feature on the map</note>
+      </notes>
+      <segment>
+        <source>only</source>
+        <target>doar</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.onlyLabel">
+      <notes>
+        <note category="description">Accessible name of the button beside a legend entry that leaves only that kind of feature on the map</note>
+      </notes>
+      <segment>
+        <source>Show only: <ph id="0" equiv="kind" disp="kind"/></source>
+        <target>Afișați doar: <ph id="0" equiv="kind"/></target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.note">
+      <notes>
+        <note category="description">Under a map legend with some kinds of features switched off: what leaves them out</note>
+      </notes>
+      <segment>
+        <source>The map, the counts in view and the lists leave out what is switched off; the downloaded file has everything.</source>
+        <target>Harta, numărul de elemente vizibile și listele nu includ ce este ascuns; fișierul descărcat conține tot.</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.showAll">
+      <notes>
+        <note category="description">Button under a map legend: draws every kind of feature of the layer again</note>
+      </notes>
+      <segment>
+        <source>Show all</source>
+        <target>Afișați tot</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.arrow">
+      <notes>
+        <note category="description">Legend of the scheduled trains and city vehicles, the small arrow on a moving one</note>
+      </notes>
+      <segment>
+        <source>Arrow: the way to the next stop</source>
+        <target>Săgeata: direcția spre următoarea oprire</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.arrowTrack">
+      <notes>
+        <note category="description">Legend of the scheduled trains and city vehicles, the small arrow on a moving one that runs along its drawn route</note>
+      </notes>
+      <segment>
+        <source>Arrow: the way to the next stop, along its route</source>
+        <target>Săgeata: direcția spre următoarea oprire, de-a lungul traseului</target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.asOf">
+      <notes>
+        <note category="description">Beside a layer switch, the source&apos;s own date of its data, e.g. &quot;as of 13 Feb 2025&quot;</note>
+      </notes>
+      <segment>
+        <source>as of <ph id="0" equiv="date" disp="date"/></source>
+        <target>la data de <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.downloaded">
+      <notes>
+        <note category="description">Beside a layer switch whose source gives no date, when Clar downloaded the data</note>
+      </notes>
+      <segment>
+        <source>downloaded <ph id="0" equiv="date" disp="date"/></source>
+        <target>descărcate la <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="overlayKinds.noneInYear">
+      <notes>
+        <note category="description">Beside a kind of feature in a map layer&apos;s legend: the year shown has none, other years do</note>
+      </notes>
+      <segment>
+        <source>none in this year</source>
+        <target>niciun element în acest an</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

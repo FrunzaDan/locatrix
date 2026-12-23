@@ -3,11 +3,11 @@
 ## What it is
 
 Draw an area and get a report, measure a distance, keep a watch list, ask fixed-grammar questions in the command box,
-find overlay features by name. Page: [gods-eye](gods-eye.md).
+find overlay features by name, share several views as one story link. Page: [gods-eye](gods-eye.md).
 
 ## Key files (`src/UI/src/app/features/gods-eye/`)
 
-- `area/` (`area-geometry.ts`, `area-report.ts`), `pins/`, `command/analyst-*.ts`, `feature-search.ts`.
+- `area/` (`area-geometry.ts`, `area-report.ts`), `pins/`, `stories/`, `command/analyst-*.ts`, `feature-search.ts`.
 - Pipeline: `Products/SearchIndex/` (step `search-index`), `ICountryPack.SearchIndexLeftOut`.
 
 ## How it works
@@ -23,6 +23,10 @@ find overlay features by name. Page: [gods-eye](gods-eye.md).
 - `nearest` measures from `levelCentres` (ADR-0105): where people live (localities), the middle of the area (counties, regions).
 - Layers in the view `map-gaps` are incomplete: `nearest` and `count` say so, and give no distance from a locality where INS counts one
   and the map has none (ADR-0102; `command/map-gaps.ts`). A town comes before the county of the same name; other levels are named.
+- Story links (`stories/`, ADR-0112): "Your story" in the layer panel keeps a draft in local storage (`StoryDraft`) and copies one link,
+  `#story=<code>&step=<n>` (`story-code.ts`: ≤ 12 views, 240 characters a caption, 8,000 a link). `GodsEyeStories` opens each step as a
+  link from outside, so the page's parsers judge it; `scene`, `table` and `pins` are never taken from a story. A new query parameter
+  needs its row in `KEPT`. Captions are the author's words: plain text, quoted, never styled as a scene.
 - Search index `search/<CC>/features.json`: named point features of GeoJSON overlays, loaded on first typing.
 
 ## Gotchas

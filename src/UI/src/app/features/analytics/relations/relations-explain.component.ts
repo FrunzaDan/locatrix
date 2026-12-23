@@ -18,7 +18,7 @@ import { GeoLevel } from '../../../interfaces/geography';
 import { downloadCsv } from '../../../shared/export/export';
 import type { ImageFooter } from '../../../shared/export/image-credits';
 import { ImageExportComponent } from '../../../shared/export/image-export/image-export.component';
-import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { filterGroups, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { traitNotes } from '../../../shared/indicators/indicator-traits';
@@ -182,7 +182,7 @@ export class RelationsExplainComponent {
         order: i + 1,
         name,
         period: formatPeriod(side.period),
-        icon: categoryIcon(side.category),
+        icon: indicatorIcon(side.indicatorId, side.category, side.datasetId),
         rho: formatNumber(term.rho, 2),
         partial: formatNumber(term.partial, 2),
         partialValue: term.partial ?? 0,

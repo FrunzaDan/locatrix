@@ -69,7 +69,13 @@ export function layerSource(
   return tiles ? { source, 'source-layer': tiles.layer } : { source };
 }
 
-/** The id of the basemap's first label layer: data layers go below it, so place names stay readable. */
+/** What the ids of the app's own map layers start with. */
+const OWN_PREFIX = 'lx-';
+
+/**
+ * The id of the basemap's first label layer: data layers go below it, so place names stay readable. Undefined without a
+ * basemap, whatever symbols (icons, counts) the app drew itself.
+ */
 export function firstSymbolLayer(map: MapLibreMap): string | undefined {
-  return map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  return map.getStyle().layers.find((l) => l.type === 'symbol' && !l.id.startsWith(OWN_PREFIX))?.id;
 }

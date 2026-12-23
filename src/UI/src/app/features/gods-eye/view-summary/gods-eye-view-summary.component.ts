@@ -28,6 +28,7 @@ import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
+import { kindsShownText } from '../../../shared/map/overlay-kinds';
 import { GodsEyePanels } from '../gods-eye-panels.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
 import { GodsEyeSelection } from '../gods-eye-selection.service';
@@ -51,10 +52,14 @@ import {
   storeFolded,
   whyNotRanked,
 } from './view-summary';
+import { IconName } from '../../../core/config/icons.constants';
+import { overlayIcon } from '../../../shared/indicators/thing-icons';
 import { PlaceNames } from '../../../shared/geography/place-names';
 
 /** A drawn layer's label in the summary, with the sources its row credits. */
 interface SummaryLayer extends LayerLabel {
+  /** What the layer shows, as on the map. */
+  readonly icon: IconName;
   readonly sources: readonly SourceInfo[];
 }
 
@@ -194,20 +199,21 @@ export class GodsEyeViewSummaryComponent {
       if (e.active) {
         labels.set(e.info.id, {
           title: e.info.title,
-          detail: e.year,
+          icon: overlayIcon(e.info),
+          detail: [e.year, kindsShownText(e)].filter((t) => t).join(' · ') || null,
           sources: this.catalog.sources(e.info.sourceIds),
         });
       }
     }
     labels.set(TIMETABLE_TRAINS_LAYER, {
       title: TRAINS_TITLE,
+      icon: 'train',
       detail: TRAINS_DETAIL,
-      sources: this.catalog.sources(
-        this.clock.timetable()?.credits?.sources.map((s) => s.id) ?? [],
-      ),
+      sources: this.clock.sources(),
     });
     labels.set(TRANSIT_VEHICLES_LAYER, {
       title: TRANSIT_TITLE,
+      icon: 'directions_bus',
       detail: TRAINS_DETAIL,
       sources: this.transit.sourcesInView(),
     });
@@ -234,6 +240,7 @@ export class GodsEyeViewSummaryComponent {
         {
           id: v.info.id,
           title: v.info.title,
+          icon: v.adapter.icon,
           count: v.adapter.count(inView.count),
           newest: inView.newest,
           sources: this.catalog.sources(v.info.sourceIds),

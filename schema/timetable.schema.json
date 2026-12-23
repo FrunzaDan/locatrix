@@ -337,7 +337,7 @@
           "type": "number"
         },
         "positionSuspect": {
-          "description": "True when the station ends a stretch whose two positions are farther apart in a straight line than along the railway (the build report's `rail.position-suspect`): one of the two is off. Drawn where the source puts it.",
+          "description": "True when the position may be wrong: the station lies 500 m or more from it by the timetable's metres on both sides and the railway in OpenStreetMap (the build report's `timetables.position-off`, with the distances; ADR-0110), or it ends a stretch whose two positions are farther apart in a straight line than along the railway (`rail.position-suspect`). The position is still the source's; the trains' tracks (TimetableTracks) stop at the right place.",
           "type": "boolean"
         }
       },
@@ -397,6 +397,30 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/TimetableStop"
+          }
+        },
+        "passes": {
+          "description": "The timing points it goes through where nobody boards or alights, in order, with their planned times; absent when it has none or their times cannot be read in order (an additive optional member, ADR-0070).",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "items": false,
+            "minItems": 3,
+            "maxItems": 4
           }
         }
       },

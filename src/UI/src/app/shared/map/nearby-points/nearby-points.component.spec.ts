@@ -71,6 +71,22 @@ function radiusButton(el: HTMLElement, label: string): HTMLButtonElement {
 }
 
 describe('NearbyPointsComponent', () => {
+  it('gives each point its own icon only in a layer of several kinds of things', async () => {
+    const info = testOverlay({
+      id: 'xx-stops',
+      style: {
+        colorBy: 'kind',
+        categories: [{ value: 'synoptic', label: 'Tram stop', icon: 'tram' }],
+      },
+    });
+    const mixed = await render([layer({ info })]);
+    expect(mixed.el.querySelectorAll('li lx-icon').length).toBe(1);
+    TestBed.resetTestingModule();
+    const { el } = await render([layer({ info: testOverlay({ id: 'xx-hospitals', style: {} }) })]);
+    expect(el.querySelectorAll('li').length).toBe(1);
+    expect(el.querySelectorAll('li lx-icon').length).toBe(0);
+  });
+
   it('lists the points of an active layer within 10 km, straight-line, with the layer credit', async () => {
     const { el } = await render([layer()]);
     expect(el.textContent).toContain('Points nearby');
@@ -84,6 +100,15 @@ describe('NearbyPointsComponent', () => {
     );
     expect(licence?.getAttribute('href')).toBe('https://creativecommons.org/licenses/by/4.0/');
     expect(el.textContent).not.toMatch(/closest|nearest place|#1|rank/i);
+  });
+
+  it('leaves out the kinds switched off in the legend and says so', async () => {
+    const { el } = await render([layer({ hidden: ['synoptic'] })]);
+    expect(items(el)).toEqual([]);
+    expect(el.textContent).toContain("Without the kinds switched off in the layer's legend.");
+    TestBed.resetTestingModule();
+    const all = await render([layer()]);
+    expect(all.el.textContent).not.toContain('switched off');
   });
 
   it('widens to 25 km on the radius choice, nearest first', async () => {

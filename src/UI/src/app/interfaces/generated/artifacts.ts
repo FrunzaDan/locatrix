@@ -4,7 +4,7 @@
  * the repository root, then `npm run schema:types`. interfaces/contract.ts checks the hand-written interfaces against
  * these types.
  *
- * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), PlaceCentresArtifact (centres.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
+ * Roots: BoundaryFeatureCollection (boundaries.schema.json), BoundsFile (bounds.schema.json), BuildFreshness (build-freshness.schema.json), BuildInputs (build-inputs.schema.json), BuildStepIssues (build-report-issues.schema.json), BuildReport (build-report.schema.json), CatalogDescriptions (catalog-descriptions.schema.json), CatalogDetails (catalog-details.schema.json), CatalogTexts (catalog-texts.schema.json), PublishedCatalog (catalog.schema.json), PlaceCentresArtifact (centres.schema.json), ChangelogArtifact (changelog.schema.json), ChecksArtifact (checks.schema.json), ClustersArtifact (clusters.schema.json), ContentExamplesArtifact (content-examples.schema.json), CountryContentArtifact (content.schema.json), GeographyArtifact (entities.schema.json), GapsSeriesIndex (gaps-series-index.schema.json), GapsSeriesArtifact (gaps-series.schema.json), GeoCodesArtifact (geo-codes.schema.json), ItemsArtifact (items.schema.json), KnowledgeArtifact (knowledge.schema.json), LinksArtifact (links.schema.json), ObservationsManifest (observations-manifest.schema.json), ObservationsYearPart (observations-year.schema.json), ObservationsFile (observations.schema.json), OverlayFeatureCollection (overlay-features.schema.json), PlaceContents (place-contents.schema.json), PlaceArtifact (place.schema.json), RelationsContextArtifact (relations-context.schema.json), RelationsEarlierArtifact (relations-earlier.schema.json), RelationsArtifact (relations.schema.json), RepresentationArtifact (representation.schema.json), SearchIndexArtifact (search-index.schema.json), StandoutsArtifact (standouts.schema.json), TimetableStopsArtifact (timetable-stops.schema.json), TimetableTracks (timetable-tracks.schema.json), TimetableArtifact (timetable.schema.json), TransitFeedArtifact (transit-feed.schema.json), TransitIndexArtifact (transit-index.schema.json), TwinsArtifact (twins.schema.json).
  */
 
 /**
@@ -845,6 +845,11 @@ export interface CountryInfo {
    * optional member, ADR-0070).
    */
   readonly centres?: PlaceCentresFile;
+  /**
+   * Path of the country's `timetables/<CC>.tracks.json` (ADR-0110: the railway track its scheduled trains run on,
+   * under the ODbL); absent when none is published (an additive optional member, ADR-0070).
+   */
+  readonly timetableTracks?: string;
 }
 
 export interface CreditContent {
@@ -2017,6 +2022,8 @@ export interface OverlayCategory {
    * none.
    */
   readonly severity?: number;
+  /** The icon of this category's features (OverlayIcon); null: the layer's own. */
+  readonly icon?: string;
 }
 
 /**
@@ -2144,7 +2151,8 @@ export type OverlayPropertyKind = 'text' | 'number' | 'date' | 'url';
  * from least to most (population density), neither better nor worse: drawn light → dark on one neutral hue, as a
  * solid layer without outlines (a grid, ADR-0022). Null otherwise. Hue: a hue the layer's subject calls for, one of
  * OverlayHue ("green" for nature): the web app draws its categories in shades of that hue instead of the categorical
- * colours. Null otherwise.
+ * colours. Null otherwise. Icon: what the features are pictures of, an icon by its Material Symbols name
+ * (OverlayIcon). Null: the web app picks one from the layer's subject, or draws plain points.
  */
 export interface OverlayStyle {
   readonly colorBy?: string;
@@ -2154,6 +2162,7 @@ export interface OverlayStyle {
   readonly measures?: readonly string[];
   readonly ordered?: boolean;
   readonly hue?: OverlayHue;
+  readonly icon?: string;
 }
 
 /**
@@ -3061,6 +3070,34 @@ export interface TimetableCalendar {
   readonly days: number;
 }
 
+/**
+ * The track between two consecutive passenger stops, stored once for both directions, from the station whose code
+ * sorts first.
+ */
+export interface TimetableLeg {
+  /** The code of the station it starts at; before To in ordinal order. */
+  readonly from: string;
+  /** The code of the station it ends at. */
+  readonly to: string;
+  /** The metres of railway between them as the timetable gives them. */
+  readonly metres: number;
+  /**
+   * The track as [longitude, latitude] points with 5 decimals, from the place on the track nearest the first station
+   * to the one nearest the second. Legs on the same track share its points.
+   */
+  readonly line: readonly Position[];
+  /**
+   * The trains that take this way, as `operator|number`, when it is not the usual one between the two stations;
+   * absent on the usual one, which every other train takes.
+   */
+  readonly trains?: readonly string[];
+  /**
+   * The timing points on the way with their place on the line, in order; absent when there are none (an additive
+   * optional member, ADR-0070).
+   */
+  readonly via?: readonly (readonly [string, number])[];
+}
+
 /** A railway operator whose timetable is in the file. */
 export interface TimetableOperator {
   /** The operator as the publisher names its package ("Softrans S.R.L."). */
@@ -3086,8 +3123,11 @@ export interface TimetableStation {
   /** See Longitude. */
   readonly latitude?: number;
   /**
-   * True when the station ends a stretch whose two positions are farther apart in a straight line than along the
-   * railway (the build report's `rail.position-suspect`): one of the two is off. Drawn where the source puts it.
+   * True when the position may be wrong: the station lies 500 m or more from it by the timetable's metres on both
+   * sides and the railway in OpenStreetMap (the build report's `timetables.position-off`, with the distances;
+   * ADR-0110), or it ends a stretch whose two positions are farther apart in a straight line than along the railway
+   * (`rail.position-suspect`). The position is still the source's; the trains' tracks (TimetableTracks) stop at the
+   * right place.
    */
   readonly positionSuspect?: boolean;
 }
@@ -3143,6 +3183,27 @@ export interface TimetableStopsArtifact {
   readonly credits: ArtifactCredits;
 }
 
+/**
+ * `timetables/<CC>.tracks.json` (ADR-0110): the railway track between every two consecutive stops of the trains of
+ * `timetables/<CC>.json`, so a scheduled train can be drawn along it. The lines come from OpenStreetMap, so the file
+ * is under the ODbL, apart from the timetable's (ADR-0018). Which way a train goes is the timetable's own: the timing
+ * points it passes and the metres of railway between them. A leg whose track could not be found, or whose length does
+ * not agree with the timetable, is absent (the build report lists it), never drawn as a guess.
+ */
+export interface TimetableTracks {
+  readonly schemaVersion: SchemaVersion;
+  /** `yyyyMMdd-<first 8 hex digits of the SHA-256 of the content>`; unchanged content keeps its version. */
+  readonly version: Version;
+  /** The country the file belongs to. */
+  readonly countryCode: string;
+  /** The version of the `timetables/<CC>.json` the legs were made for. */
+  readonly timetable: Version;
+  /** The legs, by their two stations; of several ways between the same two, the usual one first. */
+  readonly legs: readonly TimetableLeg[];
+  /** The credits (ADR-0025) with the file's own licence, the ODbL. */
+  readonly credits: ArtifactCredits;
+}
+
 /** One train of the timetable. */
 export interface TimetableTrain {
   /** The operator's name (TimetableOperator.Name). */
@@ -3158,6 +3219,11 @@ export interface TimetableTrain {
    * the day the train starts; a train past midnight keeps counting (01:00 the next day is 90,000).
    */
   readonly stops: readonly TimetableStop[];
+  /**
+   * The timing points it goes through where nobody boards or alights, in order, with their planned times; absent when
+   * it has none or their times cannot be read in order (an additive optional member, ADR-0070).
+   */
+  readonly passes?: readonly (readonly [number, string, number, number?])[];
 }
 
 /**
@@ -3202,6 +3268,12 @@ export interface TransitFeedArtifact {
    * the first stop.
    */
   readonly trips: readonly (readonly [number, number, number, number])[];
+  /**
+   * The feed's own lines its patterns run along (ADR-0111), each once: whole hundred-thousandths of a degree, the
+   * first point's longitude and latitude, then for every next point its difference from the one before. Absent when
+   * the feed gives none that fits.
+   */
+  readonly shapes?: readonly (readonly number[])[];
   /** The feed's credits (ADR-0025). */
   readonly credits?: ArtifactCredits;
 }
@@ -3249,7 +3321,7 @@ export interface TransitIndexArtifact {
   readonly credits?: ArtifactCredits;
 }
 
-/** The route, headsign and stops that trips share. */
+/** The route, headsign, stops and way that trips share. */
 export interface TransitPattern {
   /** Index into TransitFeedArtifact.Routes. */
   readonly route: number;
@@ -3257,6 +3329,16 @@ export interface TransitPattern {
   readonly headsign?: string;
   /** Indexes into TransitFeedArtifact.Stops, in order (at least two). */
   readonly stops: readonly number[];
+  /**
+   * Index into TransitFeedArtifact.Shapes: the line the operator publishes for these trips. Absent when there is
+   * none: the way between the stops is then not known.
+   */
+  readonly shape?: number;
+  /**
+   * With Shape, one number per stop: how many metres from the line's start the first stop is, then the metres along
+   * the line from each stop to the next (never negative).
+   */
+  readonly along?: readonly number[];
 }
 
 /** A route (a line) as the feed names it. */

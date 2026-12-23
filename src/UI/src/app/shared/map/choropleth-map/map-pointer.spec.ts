@@ -1,5 +1,8 @@
-import { Map as MapLibreMap } from 'maplibre-gl';
-import { mapPopup } from './map-pointer';
+import { Map as MapLibreMap, Popup } from 'maplibre-gl';
+import { mapPopup, registerPointer } from './map-pointer';
+import { MapSpots } from './map-spots';
+import { MapFeatureRef } from './map-types';
+import { PlaceLayers } from './place-layers';
 
 /** A map as far as a popup knows it when it opens: only its container. */
 const mapIn = (container: HTMLElement) => ({ getContainer: () => container }) as MapLibreMap;
@@ -34,5 +37,93 @@ describe('the map’s hover card (mapPopup)', () => {
         own,
       ).parentElement,
     ).toBe(partner);
+  });
+});
+
+describe('what the pointer tells the page and opens', () => {
+  function setup() {
+    const handlers = new Map<string, (e?: unknown) => void>();
+    const map = {
+      on: (event: string, handler: (e: unknown) => void) => handlers.set(event, handler),
+      getCanvas: () => ({ style: {} }),
+    } as unknown as MapLibreMap;
+    let feature: MapFeatureRef | null = null;
+    let group = false;
+    let covered = false;
+    const spots = {
+      at: () => ({ element: document.createElement('div'), text: '', key: '', feature }),
+      cardFeatureAt: () => ({
+        layer: { id: 'l' },
+        properties: { id: 'a' },
+        ...(group ? { group: { id: 1, count: 2, position: [25, 45] } } : {}),
+      }),
+      placeAt: () => undefined,
+    } as unknown as MapSpots;
+    const log: string[] = [];
+    const popup = {
+      setLngLat: () => popup,
+      setDOMContent: () => popup,
+      addTo: () => log.push('tooltip'),
+      remove: () => log.push('no tooltip'),
+    } as unknown as Popup;
+    const told: (string | null)[] = [];
+    registerPointer(
+      map,
+      popup,
+      spots,
+      { setHovered: () => undefined } as unknown as PlaceLayers,
+      {
+        feature: (pick) => log.push(`feature ${pick.featureId}`),
+        group: () => log.push('group'),
+        place: () => log.push('place'),
+      },
+      { covered: () => covered, pointed: (f) => told.push(f && f.featureId) },
+    );
+    const event = { point: { x: 1, y: 2 }, lngLat: { lng: 25, lat: 45 } };
+    return {
+      told,
+      log,
+      fire: (type: string) => handlers.get(type)!(event),
+      over: (featureId: string | null) => {
+        feature = featureId === null ? null : { layerId: 'l', featureId };
+        handlers.get('mousemove')!(event);
+      },
+      onGroup: () => (group = true),
+      cover: () => (covered = true),
+    };
+  }
+
+  it('names the feature under the mouse once per change, and none when it leaves', () => {
+    const { told, over, fire } = setup();
+    over('a');
+    over('a');
+    over('b');
+    over(null);
+    over('b');
+    fire('mouseout');
+    fire('mouseout');
+    expect(told).toEqual(['a', 'b', null, 'b', null]);
+  });
+
+  it('takes the mouse events after a touch for the touch, which points at nothing', () => {
+    const { told, over, fire } = setup();
+    fire('touchstart');
+    over('a');
+    expect(told).toEqual([]);
+  });
+
+  it('opens a group and selects a single feature', () => {
+    const { log, fire, onGroup } = setup();
+    fire('click');
+    onGroup();
+    fire('click');
+    expect(log).toEqual(['feature a', 'no tooltip', 'group']);
+  });
+
+  it('shows no tooltip beside the list of a group', () => {
+    const { log, over, cover } = setup();
+    cover();
+    over('a');
+    expect(log).toEqual(['no tooltip']);
   });
 });

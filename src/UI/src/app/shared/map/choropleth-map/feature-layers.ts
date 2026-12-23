@@ -1,47 +1,39 @@
 import { Signal } from '@angular/core';
-import {
-  ExpressionSpecification,
-  GeoJSONSource,
-  Map as MapLibreMap,
-  SourceSpecification,
-} from 'maplibre-gl';
+import { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
 import { OverlayValue } from '../../../interfaces/catalog';
-import { drawOrder, hitBox, LINE_HIGHLIGHT_EXTRA, lineWidth } from '../line-layer';
-import { chartInk, ColorTheme, MAP_INK, themedColor } from '../../../core/theme/palette';
+import { drawOrder, hitBox } from '../line-layer';
+import { ColorTheme } from '../../../core/theme/palette';
 import {
-  colorExpression,
-  lineLayout,
-  pointLayout,
-  pointOpacity,
-  radiusExpression,
-  shownFilter,
-  themedExpression,
-} from './feature-style';
+  collection,
+  DrawnLayer,
+  drawnIds,
+  FEATURE_LAYER_PREFIX,
+  featureMapLayers,
+  featureSources,
+  hasMarks,
+  layerIds,
+  markFilter,
+  marksId,
+  sourceData,
+  sourceId,
+} from './feature-drawing';
+import { FeatureGroup } from './feature-groups';
+import { groupsPoints, layerTest, tileSource } from './feature-kinds';
 import { firstSymbolLayer } from './map-sources';
 import { roundedPosition } from './map-camera';
-import {
-  MapFeatureLayer,
-  MapFeaturePick,
-  MapFeatureRef,
-  MapPosition,
-  MapTileSource,
-} from './map-types';
+import { MapFeatureLayer, MapFeaturePick, MapFeatureRef, MapPosition } from './map-types';
 
 /**
  * The feature layers (overlays: points, lines, polygons, by year; ADR-0045) drawn above the fill, each from its own
- * GeoJSON or PMTiles source: added, kept, given new data or rebuilt as the input changes; the selection outlined;
- * what is under a screen point.
+ * GeoJSON or PMTiles source: added, kept, given new data or rebuilt as the input changes; the selection outlined and what
+ * the page points at ringed; what is under a screen point. How each is drawn: `feature-drawing.ts`.
  */
-
-/** Source ids of feature layers start with this, followed by the layer's id. */
-const FEATURE_LAYER_PREFIX = 'lx-features-';
-/** Fill opacity of a solid feature layer: the basemap's roads and labels still show through. */
-const SOLID_OPACITY = 0.75;
 
 /** What the feature layers are drawn from. */
 export interface FeatureLayerInputs {
   readonly featureLayers: Signal<readonly MapFeatureLayer[]>;
   readonly selectedFeature: Signal<MapFeatureRef | null>;
+  readonly pointedFeature: Signal<MapFeatureRef | null>;
   readonly theme: Signal<ColorTheme>;
 }
 
@@ -51,6 +43,8 @@ export interface FeatureHit {
   readonly properties: Record<string, OverlayValue>;
   /** A point's [lng, lat] as drawn; absent for lines and areas. */
   readonly position?: MapPosition;
+  /** Set when it is a group of points drawn as one: `properties` are then the group's own. */
+  readonly group?: FeatureGroup;
 }
 
 /** A drawn point's [lng, lat] (rounded like the pointer); undefined for any other geometry. */
@@ -70,12 +64,27 @@ export function drawnPosition(feature: {
     : undefined;
 }
 
+/** Where a selected point of a layer drawn from a file is; null for lines, areas, tiles and features not found. */
+export function selectedPosition(
+  layers: readonly MapFeatureLayer[],
+  selected: MapFeatureRef,
+): MapPosition | null {
+  const layer = layers.find((l) => l.id === selected.layerId && l.kind === 'point');
+  if (!layer || 'url' in layer.data) {
+    return null;
+  }
+  const feature = layer.data.features.find((f) => f.id === selected.featureId);
+  return (feature && drawnPosition(feature)) ?? null;
+}
+
 /** The feature layers on one map. */
 export class FeatureLayers {
   /** The layers as drawn (input order); kept after a reset, so the next sync can still remove them from the map. */
   private uploaded: readonly MapFeatureLayer[] = [];
   /** Set by {@link reset}: the next sync re-adds every layer, after removing the ones drawn before. */
   private stale = false;
+  /** By layer id, what its source of marks holds ({@link hasMarks}). */
+  private readonly marked = new Map<string, Marked>();
   /** "<layer>/<feature>" of the tiled selection last found in the tiles ({@link selectedInTiles}). */
   private foundSelection: string | null = null;
 
@@ -112,12 +121,35 @@ export class FeatureLayers {
       this.update(map, layers);
       this.uploaded = layers;
     }
-    const selected = this.inputs.selectedFeature();
     for (const layer of layers) {
-      const id = selected?.layerId === layer.id ? selected.featureId : '';
-      const [, , highlight] = layerIds(layer);
-      map.setFilter(highlight, ['==', ['get', 'id'], id]);
+      this.mark(map, layer);
     }
+  }
+
+  /** Rings the layer's features selected and pointed at. */
+  private mark(map: MapLibreMap, layer: MapFeatureLayer): void {
+    const { highlight, pointed } = layerIds(layer);
+    const idOf = (ref: MapFeatureRef | null) => (ref?.layerId === layer.id ? ref.featureId : null);
+    const selectedId = idOf(this.inputs.selectedFeature());
+    const pointedId = idOf(this.inputs.pointedFeature());
+    if (hasMarks(layer) && !('url' in layer.data)) {
+      const before = this.marked.get(layer.id);
+      const next: Marked = { layer, selectedId, pointedId };
+      if (before && sameMarks(before, next)) {
+        return;
+      }
+      this.marked.set(layer.id, next);
+      const ids = [selectedId, pointedId].filter((id) => id !== null);
+      if (ids.length > 0 || before?.selectedId != null || before?.pointedId != null) {
+        const drawn = layerTest(layer) ?? (() => true);
+        const found = layer.data.features.filter((f) => ids.includes(f.id) && drawn(f));
+        void (map.getSource(marksId(layer)) as GeoJSONSource | undefined)?.setData(
+          collection(found),
+        );
+      }
+    }
+    map.setFilter(highlight, markFilter(layer, selectedId));
+    map.setFilter(pointed, markFilter(layer, pointedId));
   }
 
   /**
@@ -151,43 +183,64 @@ export class FeatureLayers {
       if (!reordered && next.every((l) => kept.has(l.id))) {
         continue;
       }
-      let above = points ? undefined : firstSymbolLayer(map);
+      // Without a basemap there are no labels: areas and lines then go below the lowest point layer.
+      const lowestPoint = () =>
+        layers
+          .filter((l) => l.kind === 'point')
+          .flatMap(drawnIds)
+          .find((id) => map.getLayer(id));
+      let above = points ? undefined : (firstSymbolLayer(map) ?? lowestPoint());
       for (const layer of next.reverse()) {
         if (!kept.has(layer.id)) {
           this.add(map, layer, above);
         } else if (reordered) {
-          for (const id of layerIds(layer).filter((i) => map.getLayer(i))) {
+          for (const id of drawnIds(layer).filter((i) => map.getLayer(i))) {
             map.moveLayer(id, above);
           }
         }
-        above = layerIds(layer)[0];
+        above = drawnIds(layer).find((id) => map.getLayer(id)) ?? above;
       }
     }
   }
 
-  /** Gives a layer that stays its new features and filter, if they changed. */
+  /** Gives a layer that stays its new features, filter and icon zoom, if they changed. */
   private refresh(map: MapLibreMap, old: MapFeatureLayer, layer: MapFeatureLayer): void {
-    if (!tileSource(layer) && layer.data !== old.data) {
-      (map.getSource(FEATURE_LAYER_PREFIX + layer.id) as GeoJSONSource | undefined)?.setData(
-        layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
+    const changed = (keys: readonly (keyof MapFeatureLayer)[]) =>
+      keys.some((key) => !sameValue(old[key], layer[key]));
+    // A grouped source holds only the features drawn, so its groups are counted anew.
+    const regrouped = groupsPoints(layer) && changed(['filter', 'hidden']);
+    if (!tileSource(layer) && (layer.data !== old.data || regrouped)) {
+      void (map.getSource(sourceId(layer)) as GeoJSONSource | undefined)?.setData(
+        sourceData(layer),
       );
     }
-    if (!sameValue(old.filter, layer.filter)) {
-      const [main, outline] = layerIds(layer);
-      for (const id of [main, outline].filter((i) => map.getLayer(i))) {
-        map.setFilter(id, shownFilter(layer) ?? null);
-      }
+    if (changed(RESTYLED)) {
+      const theme = this.inputs.theme();
+      const before = featureMapLayers(old, theme);
+      featureMapLayers(layer, theme).forEach((next, i) => restyle(map, before[i], next));
     }
   }
 
   private remove(map: MapLibreMap, layer: MapFeatureLayer): void {
-    for (const id of layerIds(layer)) {
+    for (const id of drawnIds(layer)) {
       if (map.getLayer(id)) {
         map.removeLayer(id);
       }
     }
-    if (map.getSource(FEATURE_LAYER_PREFIX + layer.id)) {
-      map.removeSource(FEATURE_LAYER_PREFIX + layer.id);
+    for (const id of [sourceId(layer), marksId(layer)]) {
+      if (map.getSource(id)) {
+        map.removeSource(id);
+      }
+    }
+    this.marked.delete(layer.id);
+  }
+
+  private add(map: MapLibreMap, layer: MapFeatureLayer, before?: string): void {
+    for (const [id, source] of featureSources(layer)) {
+      map.addSource(id, source);
+    }
+    for (const drawn of featureMapLayers(layer, this.inputs.theme())) {
+      map.addLayer(drawn, before);
     }
   }
 
@@ -198,17 +251,27 @@ export class FeatureLayers {
       .reverse()
       .sort((a, b) => drawOrder(b.kind) - drawOrder(a.kind));
     for (const layer of layers) {
-      const [main] = layerIds(layer);
-      if (!map.getLayer(main)) {
+      const { main, icon, group } = layerIds(layer);
+      // An icon on a line is wider than the line; one on a point is inside its disc.
+      const drawn = [group, main, ...(layer.kind === 'line' ? [icon] : [])].filter((id) =>
+        map.getLayer(id),
+      );
+      if (drawn.length === 0) {
         continue;
       }
       // A few pixels of slack make small points and thin lines easy to hit.
-      const feature = map.queryRenderedFeatures(hitBox(layer.kind, point), { layers: [main] })[0];
+      const feature = map.queryRenderedFeatures(hitBox(layer.kind, point), { layers: drawn })[0];
       if (feature) {
+        const properties = (feature.properties ?? {}) as Record<string, OverlayValue>;
+        const position = drawnPosition(feature);
+        const id = properties['cluster_id'];
         return {
           layer,
-          properties: (feature.properties ?? {}) as Record<string, OverlayValue>,
-          position: drawnPosition(feature),
+          properties,
+          position,
+          ...(position && typeof id === 'number' && groupsPoints(layer)
+            ? { group: { id, count: Number(properties['point_count']), position } }
+            : {}),
         };
       }
     }
@@ -232,7 +295,7 @@ export class FeatureLayers {
     }
     const layer = this.uploaded.find((l) => l.id === selected.layerId);
     const tiles = layer ? tileSource(layer) : null;
-    const source = FEATURE_LAYER_PREFIX + selected.layerId;
+    const source = sourceId({ id: selected.layerId });
     if (!tiles || !map.getSource(source)) {
       return null;
     }
@@ -251,147 +314,58 @@ export class FeatureLayers {
       position: drawnPosition(feature),
     };
   }
+}
 
-  private add(map: MapLibreMap, layer: MapFeatureLayer, before?: string): void {
-    const source = FEATURE_LAYER_PREFIX + layer.id;
-    map.addSource(source, featureSource(layer));
-    // A tiled layer names its vector layer in every map layer that draws it.
-    const tiles = tileSource(layer);
-    const from = tiles ? { source, 'source-layer': tiles.layer } : { source };
-    const shown = shownFilter(layer);
-    const only = shown ? { filter: shown } : {};
-    const theme = this.inputs.theme();
-    const color = themedExpression(colorExpression(layer), theme);
-    const primary = chartInk(theme).primary;
-    const [main, outline, highlight] = layerIds(layer);
-    if (layer.kind === 'polygon') {
-      map.addLayer(
-        {
-          id: main,
-          type: 'fill',
-          ...from,
-          ...only,
-          // Without antialiasing, cells that share an edge show no hairline between them.
-          paint: {
-            'fill-color': color,
-            'fill-opacity': layer.solid ? SOLID_OPACITY : 0.28,
-            'fill-antialias': !layer.solid,
-          },
-        },
-        before,
-      );
-      map.addLayer(
-        {
-          id: outline,
-          type: 'line',
-          ...from,
-          ...only,
-          paint: {
-            'line-color': color,
-            'line-width': layer.solid ? 0 : 1,
-            'line-opacity': layer.solid ? 0 : 0.9,
-          },
-        },
-        before,
-      );
-      map.addLayer(
-        {
-          id: highlight,
-          type: 'line',
-          ...from,
-          filter: ['==', ['get', 'id'], ''],
-          paint: { 'line-color': primary, 'line-width': 2 },
-        },
-        before,
-      );
-      return;
-    }
-    if (layer.kind === 'line') {
-      map.addLayer(
-        {
-          id: main,
-          type: 'line',
-          ...from,
-          ...only,
-          layout: lineLayout(layer),
-          paint: {
-            'line-color': color,
-            'line-width': lineWidth(layer.sizeBy) as ExpressionSpecification,
-            'line-opacity': 0.9,
-            ...(layer.dashed ? { 'line-dasharray': [2, 2] } : {}),
-          },
-        },
-        before,
-      );
-      // The selection outline sits under nothing else of the layer: it is drawn wider, after it.
-      map.addLayer(
-        {
-          id: highlight,
-          type: 'line',
-          ...from,
-          filter: ['==', ['get', 'id'], ''],
-          layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: {
-            'line-color': primary,
-            'line-width': lineWidth(layer.sizeBy, LINE_HIGHLIGHT_EXTRA) as ExpressionSpecification,
-            'line-opacity': 0.6,
-          },
-        },
-        before,
-      );
-      return;
-    }
-    const radius = radiusExpression(layer);
-    map.addLayer(
-      {
-        id: main,
-        type: 'circle',
-        ...from,
-        ...only,
-        layout: pointLayout(layer),
-        paint: layer.outlined
-          ? {
-              'circle-color': color,
-              'circle-radius': radius,
-              'circle-opacity': pointOpacity(layer, 0.25),
-              'circle-stroke-color': color,
-              'circle-stroke-width': 2,
-              'circle-stroke-opacity': pointOpacity(layer, 1),
-            }
-          : {
-              'circle-color': color,
-              'circle-radius': radius,
-              'circle-opacity': pointOpacity(layer, 0.85),
-              // A ring in the surface colour keeps overlapping points apart.
-              'circle-stroke-color': themedColor(MAP_INK.separator, theme),
-              'circle-stroke-width': 1,
-            },
-      },
-      before,
-    );
-    // The outline slot is unused for points; the highlight ring sits above the circle.
-    map.addLayer(
-      {
-        id: highlight,
-        type: 'circle',
-        ...from,
-        filter: ['==', ['get', 'id'], ''],
-        paint: {
-          'circle-color': 'rgba(0,0,0,0)',
-          'circle-radius': radius,
-          'circle-stroke-color': primary,
-          'circle-stroke-width': 2.5,
-        },
-      },
-      before,
-    );
+/** What a layer's source of marks was last given. */
+interface Marked {
+  readonly layer: MapFeatureLayer;
+  readonly selectedId: string | null;
+  readonly pointedId: string | null;
+}
+
+/** Whether the rings stay as they are: the same features, of the same data, year and kinds. */
+function sameMarks(a: Marked, b: Marked): boolean {
+  return (
+    a.selectedId === b.selectedId &&
+    a.pointedId === b.pointedId &&
+    ((b.selectedId === null && b.pointedId === null) ||
+      (a.layer.data === b.layer.data &&
+        sameValue(a.layer.filter, b.layer.filter) &&
+        sameValue(a.layer.hidden, b.layer.hidden)))
+  );
+}
+
+/** What changes how a layer is drawn but is set in place, so that playing through years does not make it blink. */
+const RESTYLED = ['filter', 'hidden', 'iconZoom'] as const satisfies (keyof MapFeatureLayer)[];
+
+/** Brings one map layer from how it was drawn to how it is drawn now, setting only what differs. */
+function restyle(map: MapLibreMap, old: DrawnLayer, next: DrawnLayer): void {
+  if (!map.getLayer(next.id)) {
+    return;
+  }
+  if (!sameValue(old.filter, next.filter)) {
+    map.setFilter(next.id, next.filter ?? null);
+  }
+  if (old.minzoom !== next.minzoom) {
+    map.setLayerZoomRange(next.id, next.minzoom ?? 0, next.maxzoom ?? 24);
+  }
+  const changed = (key: 'paint' | 'layout') => {
+    const before = (old[key] ?? {}) as Record<string, unknown>;
+    return Object.entries(next[key] ?? {}).filter(([name, v]) => !sameValue(before[name], v));
+  };
+  for (const [name, value] of changed('paint')) {
+    map.setPaintProperty(next.id, name as never, value as never);
+  }
+  for (const [name, value] of changed('layout')) {
+    map.setLayoutProperty(next.id, name as never, value as never);
   }
 }
 
-/** What a layer can change without being drawn again: set in place (data, filter) or never drawn (tooltip, card). */
+/** What a layer can change without being drawn again: set in place or never drawn (tooltip, card). */
 const SET_IN_PLACE: ReadonlySet<string> = new Set<keyof MapFeatureLayer>([
+  ...RESTYLED,
   'data',
-  'filter',
+  'name',
   'describe',
   'noCard',
 ]);
@@ -401,7 +375,10 @@ const SET_IN_PLACE: ReadonlySet<string> = new Set<keyof MapFeatureLayer>([
  * colours, sizes and credits by value (a page may build equal ones anew).
  */
 function drawnAlike(previous: MapFeatureLayer, next: MapFeatureLayer): boolean {
-  if (!sameValue(tileSource(previous), tileSource(next))) {
+  if (
+    !sameValue(tileSource(previous), tileSource(next)) ||
+    groupsPoints(previous) !== groupsPoints(next)
+  ) {
     return false;
   }
   const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<
@@ -413,27 +390,4 @@ function drawnAlike(previous: MapFeatureLayer, next: MapFeatureLayer): boolean {
 /** Whether two small plain values (options, never features) are equal. */
 function sameValue(a: unknown, b: unknown): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
-}
-
-/** [main, outline, highlight] MapLibre layer ids of a feature layer. */
-function layerIds(layer: MapFeatureLayer): readonly [string, string, string] {
-  const base = FEATURE_LAYER_PREFIX + layer.id;
-  return [`${base}-main`, `${base}-outline`, `${base}-highlight`];
-}
-
-function tileSource(layer: MapFeatureLayer): MapTileSource | null {
-  return 'url' in layer.data ? layer.data : null;
-}
-
-function featureSource(layer: MapFeatureLayer): SourceSpecification {
-  const attribution = layer.attribution ?? '';
-  const tiles = tileSource(layer);
-  return tiles
-    ? { type: 'vector', url: `pmtiles://${tiles.url}`, promoteId: 'id', attribution }
-    : {
-        type: 'geojson',
-        data: layer.data as unknown as Parameters<GeoJSONSource['setData']>[0],
-        promoteId: 'id',
-        attribution,
-      };
 }

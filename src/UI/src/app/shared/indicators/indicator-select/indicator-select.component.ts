@@ -43,13 +43,14 @@ import { KnowledgeService } from '../../knowledge/knowledge.service';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 import { categoryIcon } from '../data-icons';
+import { indicatorIcon } from '../topic-icons';
 
 /** A picker group as the pages build it (`shared/indicators/indicator-groups.ts`): a label and its choices. */
 export type SelectGroup = PickerGroup;
 
 const RECENT_LABEL = $localize`:Group at the top of an indicator picker listing the indicators chosen last@@pickerUx.indicatorSelect.recent:Recently used`;
 const PLACEHOLDER = $localize`:Placeholder of the indicator picker's text field@@pickerUx.indicatorSelect.placeholder:Type to search`;
-const NO_MATCH = $localize`:Shown in an indicator picker when no indicator holds every typed word@@pickerUx.indicatorSelect.noMatch:No indicator matches these words`;
+const NO_MATCH = $localize`:Shown in an indicator picker when no indicator holds every typed word@@pickerUx.indicatorSelect.noMatch:No indicator matches these words. Try fewer or other words.`;
 
 /** Choices drawn when the list opens or the query changes; more are drawn as the reader scrolls or moves down. */
 const FIRST_ROWS = 60;
@@ -136,13 +137,14 @@ export class IndicatorSelectComponent {
   protected readonly results = computed(() => searchIndicators(this.entries(), this.query() ?? ''));
 
   /**
-   * The field's leading icon: the chosen indicator's category (UX wave 2, `shared/indicators/data-icons.ts`) while it shows a
+   * The field's leading icon: the chosen indicator's own (`shared/indicators/topic-icons.ts`) while it shows a
    * choice, the magnifier while the reader types or nothing is chosen. Decoration: the field's text says the same.
    */
   protected readonly fieldIcon = computed<IconName>(() => {
     const value = this.value();
-    const category = this.searching() || value === null ? undefined : this.categoryOf(value);
-    return category === undefined ? 'search' : categoryIcon(category);
+    return this.searching() || value === null || this.categoryOf(value) === undefined
+      ? 'search'
+      : this.iconOf(value);
   });
   protected readonly count = computed(() => resultCount(this.results()));
 
@@ -407,9 +409,10 @@ export class IndicatorSelectComponent {
     return this.optionsByKey().get(value)?.dataset.category;
   }
 
-  /** The category icon of a recent choice. */
+  /** What an indicator counts, as a picture; its category's when no word of its id says it. */
   protected iconOf(value: string): IconName {
-    return categoryIcon(this.categoryOf(value));
+    const option = this.optionsByKey().get(value);
+    return indicatorIcon(option?.indicator.id, option?.dataset.category, option?.dataset.id);
   }
 
   /** The texts an indicator is also found by: its dataset, category and parent, unit and tags. */

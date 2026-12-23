@@ -48,7 +48,7 @@ public class PipelineModulesTests
 
             Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
             Assert.All(DatasetSpecs.Embedded.Files, f => Assert.Contains(f.DatasetId, ids));
-            Assert.Equal(["checks", "clusters", "content", "gaps-series", "knowledge", "links", "logos", "place-centres", "relations", "representation", "search-index", "standouts", "timetable-stops", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
+            Assert.Equal(["checks", "clusters", "content", "gaps-series", "knowledge", "links", "logos", "place-centres", "relations", "representation", "search-index", "standouts", "timetable-stops", "timetable-tracks", "timetables", "transit", "twins"], provider.GetServices<IPipelineStep>().Select(s => s.Id).Order(StringComparer.Ordinal));
         }
         finally
         {
@@ -64,7 +64,7 @@ public class PipelineModulesTests
         {
             var steps = provider.GetServices<IPipelineStep>().OrderBy(s => s.Id, StringComparer.Ordinal).ToList();
 
-            Assert.Equal(["timetables", "transit"], steps.Where(s => s.ChecksSources).Select(s => s.Id));
+            Assert.Equal(["timetable-tracks", "timetables", "transit"], steps.Where(s => s.ChecksSources).Select(s => s.Id));
             Assert.Equal(["logos", "representation"], steps.Where(s => s.NotChecked is not null).Select(s => s.Id));
         }
         finally

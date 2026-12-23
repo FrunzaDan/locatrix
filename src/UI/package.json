@@ -16,6 +16,8 @@
     "e2e:changed": "node e2e/affected.mjs --run",
     "extract-i18n": "ng extract-i18n",
     "i18n:missing": "ng extract-i18n && node scripts/i18n-missing.mjs",
+    "icons:add": "node scripts/add-icon.mjs",
+    "icons:report": "ICONS_REPORT=1 ng test --watch=false --reporters=default --include=src/app/shared/indicators/icon-matches.published.spec.ts",
     "schema:types": "node scripts/generate-interfaces.mjs",
     "schema:check": "node scripts/generate-interfaces.mjs --check && tsc -p tsconfig.schema.json"
   },

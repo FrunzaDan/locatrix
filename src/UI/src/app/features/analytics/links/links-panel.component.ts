@@ -27,6 +27,7 @@ import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { AppLink } from '../../../shared/url/app-links';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { STAT_ICONS } from '../correlation/correlation-icons';
 import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
 import { downloadCsv } from '../../../shared/export/export';
@@ -400,7 +401,7 @@ export class LinksPanelComponent {
       name: option?.indicator.name ?? side.indicatorId,
       dataset: option?.dataset.title ?? side.datasetId,
       period: formatPeriod(side.period),
-      icon: categoryIcon(option?.dataset.category),
+      icon: indicatorIcon(side.indicatorId, option?.dataset.category, side.datasetId),
       notes: traitNotes(option?.indicator),
     };
   }

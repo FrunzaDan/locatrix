@@ -1048,5 +1048,41 @@
         <target>Pe hartă, cel mai apropiat punct din <ph id="0" equiv="layer"/> de <ph id="1" equiv="from"/> este <ph id="2" equiv="name"/>, la <ph id="3" equiv="distance"/> în linie dreaptă; poate exista unul mai apropiat, care lipsește de pe hartă.</target>
       </segment>
     </unit>
+    <unit id="analyst.words.around">
+      <notes>
+        <note category="description">Words that start the command box&apos;s command listing what is around a point clicked, comma-separated, the first one shown in the help</note>
+      </notes>
+      <segment>
+        <source>around, around here</source>
+        <target>în jur, ce e aici</target>
+      </segment>
+    </unit>
+    <unit id="analyst.does.around">
+      <notes>
+        <note category="description">Command box help, what the around command does</note>
+      </notes>
+      <segment>
+        <source>List the nearest hospital, stop, school and more around a point</source>
+        <target>Afișează cel mai apropiat spital, cea mai apropiată stație, școală și altele în jurul unui punct</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.around">
+      <notes>
+        <note category="description">Command box line, starts the list of what is around a point the reader clicks next</note>
+      </notes>
+      <segment>
+        <source>List what is around a point</source>
+        <target>Afișează ce este în jurul unui punct</target>
+      </segment>
+    </unit>
+    <unit id="analyst.line.aroundClick">
+      <notes>
+        <note category="description">Detail of the line that lists what is around a point, what follows once the box closes</note>
+      </notes>
+      <segment>
+        <source>Then click the point on the map</source>
+        <target>Apoi apăsați pe punct, pe hartă</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -22,7 +22,9 @@
           class="tile-name"
           [routerLink]="t.view.indicatorLink.commands"
           [fragment]="t.view.indicatorLink.fragment"
-          >{{ t.view.row.indicator.name }}</a
+          ><lx-icon class="lx-lead-icon" [name]="iconOf(t.view)" [size]="16" />{{
+            t.view.row.indicator.name
+          }}</a
         >
         <div class="tile-main">
           @if (t.change !== null) {

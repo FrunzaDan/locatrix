@@ -1,5 +1,6 @@
+import { Map as MapLibreMap } from 'maplibre-gl';
 import { isTiled } from '../geometry';
-import { boundarySource, layerSource } from './map-sources';
+import { boundarySource, firstSymbolLayer, layerSource } from './map-sources';
 
 describe('map boundary sources', () => {
   const tiles = { url: 'https://example.org/data/geo/XX/boundaries-lau.pmtiles', layer: 'lau' };
@@ -28,5 +29,26 @@ describe('map boundary sources', () => {
       attribution: '',
     });
     expect(layerSource('lx-boundaries', null)).toEqual({ source: 'lx-boundaries' });
+  });
+});
+
+describe('the first label layer of a basemap', () => {
+  const map = (...layers: readonly (readonly [string, string])[]) =>
+    ({
+      getStyle: () => ({ layers: layers.map(([id, type]) => ({ id, type })) }),
+    }) as unknown as MapLibreMap;
+
+  it('is the first symbol layer that is not one of the app’s own', () => {
+    expect(
+      firstSymbolLayer(
+        map(['water', 'fill'], ['lx-features-roads-icon', 'symbol'], ['towns', 'symbol']),
+      ),
+    ).toBe('towns');
+  });
+
+  it('is none in a style without labels, whatever icons the app drew', () => {
+    expect(
+      firstSymbolLayer(map(['lx-background', 'background'], ['lx-features-stops-icon', 'symbol'])),
+    ).toBeUndefined();
   });
 });

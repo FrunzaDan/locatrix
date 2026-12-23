@@ -1,0 +1,30 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 16px;
+}
+section {
+  min-width: 0;
+}
+h3 {
+  margin: 0 0 4px;
+  font-size: var(--lx-fs-lg);
+}
+p {
+  margin: 0 0 12px;
+  max-width: 80ch;
+  font-size: var(--lx-fs-md);
+}
+.look {
+  margin: 0;
+  padding-inline-start: 20px;
+  font-size: var(--lx-fs-md);
+  li {
+    padding: 2px 0;
+  }
+  code {
+    color: var(--lx-text-secondary);
+    overflow-wrap: anywhere;
+  }
+}

@@ -21,11 +21,21 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   except when the year shown is the GeoJSON's own (`filePeriod`): then the file is drawn (`drawsFile`,
   `shared/map/overlay-time.ts`), and the tiles only if it fails to load. Property `bands` → `STATUS` colours + icon;
   else quantiles on `SEQUENTIAL_ORANGE`. Every point carries `uat`/`municipality`; the card links the place page.
+- Icons (ADR-0109): `MapFeatureLayer.icon` (one, or one per value of a property), `iconZoom`, `headingBy` (moving points: an arrow).
+  Dots far out; closer in every point grows by `ICON_GROWTH` and shows its icon (sizes: `choropleth-map/marker-style.ts`). `overlayFeatureIcons()` says which: the catalog's
+  `style.icon` / `categories[].icon`, else `THING_ICONS` (`shared/indicators/thing-icons.ts`). In lists `overlayIcon()`, in legends
+  and cards `<lx-map-marker>`: the same picture as the map. `map-icons.ts` draws an icon as a map image when the map asks for it.
+  A downloaded image waits for them (`map-export.ts`); its footer draws the same marks (`gods-eye-image-legend.ts`, `marker-canvas.ts`).
+  A new kind of thing: a row in `THING_ICONS`; a new icon: `npm run icons:add -- <name>`.
+- Groups (ADR-0109): points that overlap are one marker with their count, by default on file layers of 30+ points with an icon
+  (`groupsPoints`); never vehicles, sized, banded or tiled points. Counts come from the features drawn (`shownFeatures`). A click zooms
+  to where the group splits, or lists points at one place (`map-groups.ts`). `hidden`: kinds not drawn. On a line `icon` stands along it.
+- `pointedFeature` / `featurePointed`: a list row and the map mark each other (`shared/map/map-pointing.ts` on the page's side).
 - Lines (ADR-0045): width from `style.sizeBy`; 3 px hover slack (`shared/map/line-layer.ts`). Overlays by year:
   `lx-overlay-time`, `otime=<id>:<year>` for non-latest years.
 - Feature layers (`choropleth-map/feature-layers.ts`) sync one by one: only an overlay added, removed or drawn
-  differently (kind, colours, sizes, source, compared by value) touches the map; new features are `setData`, another
-  year `setFilter` (its tiles stay), another order `moveLayer`. `reset()` (fill re-added, theme, style) re-adds all of
+  differently (kind, colours, sizes, source, compared by value) touches the map; new features are `setData`; another
+  year, kinds or icon zoom are set in place (its tiles stay), another order `moveLayer`. `reset()` (fill re-added, theme, style) re-adds all of
   them, removing first what was drawn.
 - Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
@@ -36,7 +46,7 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   `min(172px, 45%)` high, so a short embed keeps its map and buttons (`e2e/map-height.spec.ts`).
 - Key hints (`.keys-room`, only with keyboard focus): at the bottom, under the hover card. A page with panels over its
   map sets `--lx-map-keys-top/bottom/left/right`; a room under 260 px keeps only "? all keys", under 64 px nothing.
-- Options: `opacityBy`, `outlined`, `dashed`, `noCard`, `cameraPartner` (two maps, one camera), `pulse()`,
+- Options: `opacityBy`, `outlined`, `dashed`, `noCard`, `cameraPartner` (two maps, one camera; `cameraLink` 'relative': each its own place, moved alike), `pulse()`,
   `extraKeys`, `cooperativeGestures`, `drawing`. Small maps: `shared/map/small-multiples/` (SVG, no MapLibre).
 - Places and people in each colour (`shared/map/people-bars/`, Explore and God's Eye's layer panel): shares of places and of people per
   colour. Population by `concept`, the nearest year with values at the level (`countedPopulation`); built on screen only, kept while a play

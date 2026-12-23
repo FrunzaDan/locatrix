@@ -1,0 +1,82 @@
+<ul [attr.aria-label]="label()">
+  @for (k of rows(); track k.value) {
+    <li [class.off]="!k.shown" [class.none]="k.none">
+      <button
+        type="button"
+        class="kind"
+        [attr.aria-pressed]="k.shown"
+        [attr.aria-disabled]="k.none ? 'true' : null"
+        (click)="toggle(k)"
+      >
+        @if (markers()) {
+          <!-- The point as the map draws it. -->
+          <lx-map-marker class="lx-enter-pop mark" [color]="k.color" [icon]="k.icon" />
+        } @else {
+          <span
+            class="swatch mark"
+            [class.area]="geometry() === 'polygon'"
+            [class.line]="geometry() === 'line'"
+            [style.background]="k.ink"
+          ></span>
+          @if (k.icon; as icon) {
+            <lx-icon class="mark" [name]="icon" [size]="16" [style.color]="k.ink" />
+          }
+        }
+        @if (k.warning) {
+          <lx-icon class="mark" name="warning" [size]="16" [style.color]="k.ink" />
+        }
+        <span class="name">{{ k.label }}</span>
+        @if (k.none) {
+          <span
+            class="count"
+            i18n="
+              Beside a kind of feature in a map layer's legend: the year shown has none, other years
+              do@@overlayKinds.noneInYear"
+            >none in this year</span
+          >
+        } @else if (k.number) {
+          <span class="count">{{ k.number }}</span>
+        }
+      </button>
+      @if (kinds().length > 1 && !k.none) {
+        <button
+          type="button"
+          class="only"
+          [attr.aria-pressed]="k.only"
+          [attr.aria-label]="onlyLabel(k.label)"
+          (click)="only(k.value, k.only)"
+        >
+          <ng-container
+            i18n="
+              Short button beside a legend entry: leaves only that kind of feature on the
+              map@@overlayKinds.only"
+            >only</ng-container
+          >
+        </button>
+      }
+    </li>
+  }
+</ul>
+<p class="lx-muted status" role="status">{{ status() }}</p>
+@if (hidden().length > 0) {
+  @if (downloadNote()) {
+    <p class="lx-muted">
+      <ng-container
+        i18n="
+          Under a map legend with some kinds of features switched off: what leaves them
+          out@@overlayKinds.note"
+        >The map, the counts in view and the lists leave out what is switched off; the downloaded
+        file has everything.</ng-container
+      >
+    </p>
+  }
+  <button matButton type="button" class="all" (click)="showAll()">
+    <lx-icon name="layers" matButtonIcon />
+    <ng-container
+      i18n="
+        Button under a map legend: draws every kind of feature of the layer
+        again@@overlayKinds.showAll"
+      >Show all</ng-container
+    >
+  </button>
+}

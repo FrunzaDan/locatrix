@@ -11,8 +11,11 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `pages.spec.ts`: every page renders from the data and its main interaction works.
 - `performance.spec.ts`: budget per page (bytes, requests, ready time). Timing project:
   `gods-eye-response`, `indicator-picker` (typing latency), `analytics-gallery`.
+- `icon-gallery`: Data operations' icon gallery opens by its button and by `/admin#icons`; axe on it.
 - `timetable`: a known train at 2027-01-04 23:45, Sighișoara departures.
 - `scroll-position`: a filter, row or tab leaves the reader in place; another page starts at its top, Back returns to the reader's place ([web-scroll](web-scroll.md)).
+- `compare-maps`: the Compare page's maps load when scrolled to, one per place, stacked at 360 px. `gods-eye-stories`: a story from the
+  panel to its link, opened without the draft; a damaged link.
 - `map-height`: a map in a short box (phone place page, small embed) leaves what is under it visible and clickable.
 - `gods-eye-layout`: the phone legend is a button; at 1024 and 1280 px the details stand under the table; value flags never
   break inside a word.

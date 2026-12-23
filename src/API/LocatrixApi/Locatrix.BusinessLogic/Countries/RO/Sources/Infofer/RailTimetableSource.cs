@@ -3,6 +3,7 @@ using Locatrix.BusinessLogic.Core.Abstractions;
 using Locatrix.BusinessLogic.Core.Geography;
 using Locatrix.BusinessLogic.Core.Pipeline;
 using Locatrix.BusinessLogic.Countries.RO.Geography;
+using Locatrix.BusinessLogic.Sources.OsmRail;
 using Locatrix.Domain.Build;
 using Locatrix.Domain.Timetables;
 using NetTopologySuite.Geometries;
@@ -26,9 +27,10 @@ public interface ITimetableSource
 /// station positions of the GTFS exporter, read by the same <see cref="RailStations.LoadAsync"/> as the
 /// <c>ro-rail-stations</c> overlay and the per-UAT dataset (the same raw cache), each station placed in its UAT with the
 /// same <see cref="LowestLevelPlacing"/>. The trains left out are the ones those leave out: replacement buses ("Auto…") and
-/// trains without a usable calendar; and trains whose stops lack a time.
+/// trains without a usable calendar; and trains whose stops lack a time. A station that lies elsewhere on the railway than its
+/// position says (<see cref="RailPlaces"/>) keeps the position and is marked.
 /// </summary>
-public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetableSource
+public sealed class RailTimetableSource(LowestLevelPlacing placing, OsmRailSource railways) : ITimetableSource
 {
     /// <summary>The timetables' times are Romanian local time (the railway's own, as the stations show them).</summary>
     public const string TimeZone = "Europe/Bucharest";
@@ -44,8 +46,24 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
         var locator = await placing.LocatorAsync(geography, ct);
         var factory = new GeometryFactory(new PrecisionModel(), 4326);
         var artifact = ToArtifact(network, CountryCode, TimeZone,
-            (lon, lat) => locator.Find(factory.CreatePoint(new Coordinate(lon, lat)))?.Id, issues);
+            (lon, lat) => locator.Find(factory.CreatePoint(new Coordinate(lon, lat)))?.Id, issues, await MovedAsync(network, raw, issues, ct));
         return new TimetableRead(artifact, network.SourceIds);
+    }
+
+    /// <summary>The stations that lie elsewhere on the railway; none, with a warning, when the railways cannot be read: the timetable does without.</summary>
+    private async Task<IReadOnlyList<MovedStation>> MovedAsync(RailNetwork network, IRawStore raw, IssueLog issues, CancellationToken ct)
+    {
+        try
+        {
+            var railway = await railways.LoadAsync(CountryCode, raw, new IssueLog(), ct);
+            var runs = RailTrafficOverlayBuilder.Trains(network).Select(t => new RailRun(t.Id, t.Points)).ToList();
+            return RailPlaces.Find(OsmRailSource.MainGraph(railway), runs, network.Positions!, railway.Stations).Moved;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            issues.Warning("timetables.position-unchecked", $"The station positions were not checked against the railways: {ex.Message}");
+            return [];
+        }
     }
 
     /// <summary>
@@ -53,8 +71,10 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
     /// a time at each stop, its stations with their positions and UAT (<paramref name="placeOf"/>: longitude, latitude →
     /// place id or null). Public for tests.
     /// </summary>
+    /// <param name="moved">The stations that lie elsewhere on the railway (<see cref="RailPlaces"/>).</param>
     public static TimetableArtifact ToArtifact(
-        RailNetwork network, string countryCode, string timeZone, Func<double, double, string?> placeOf, IssueLog issues)
+        RailNetwork network, string countryCode, string timeZone, Func<double, double, string?> placeOf, IssueLog issues,
+        IReadOnlyList<MovedStation>? moved = null)
     {
         ArgumentNullException.ThrowIfNull(network);
         ArgumentNullException.ThrowIfNull(placeOf);
@@ -62,10 +82,11 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
         var timetables = network.Timetables ?? throw new InvalidDataException("The rail network was read without its timetables.");
         var known = network.Stations.ToDictionary(s => s.Code, StringComparer.Ordinal);
         var suspect = (network.Suspect ?? []).SelectMany(s => (string[])[s.From.Code, s.To.Code]).ToHashSet(StringComparer.Ordinal);
+        var off = (moved ?? []).Where(m => m.Metres >= RailPlaces.SuspectMetres).ToDictionary(m => m.Before.Code, m => m.Metres, StringComparer.Ordinal);
         var operators = new List<TimetableOperator>();
         var trains = new List<TimetableTrain>();
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
-        List<string> untimed = [], twice = [], holidayBit = [];
+        List<string> untimed = [], twice = [], holidayBit = [], withoutPasses = [];
         foreach (var (op, sourceId, url, timetable) in timetables)
         {
             var count = 0;
@@ -104,10 +125,17 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
                     names.TryAdd(stop.Code, RailStations.DisplayName(stop.Name));
                 }
 
+                var passes = Passes(train);
+                if (passes is null)
+                {
+                    withoutPasses.Add(label);
+                }
+
                 trains.Add(new TimetableTrain(
                     op, train.Number, train.Category,
                     [.. train.Calendars.Select(c => new TimetableCalendar(Date(c.From), Date(c.To), c.Days))],
-                    [.. stops.Select((s, i) => new TimetableStop(s.Code, i == 0 ? null : s.Arrival, i == stops.Count - 1 ? null : s.Departure))]));
+                    [.. stops.Select((s, i) => new TimetableStop(s.Code, i == 0 ? null : s.Arrival, i == stops.Count - 1 ? null : s.Departure))],
+                    passes is { Count: > 0 } ? passes : null));
                 count++;
             }
 
@@ -123,9 +151,9 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
                 point is null ? null : placeOf(point.Longitude, point.Latitude),
                 point is null ? null : Math.Round(point.Longitude, 5),
                 point is null ? null : Math.Round(point.Latitude, 5),
-                suspect.Contains(code) ? true : null);
+                suspect.Contains(code) || off.ContainsKey(code) ? true : null);
         }).ToList();
-        Report(issues, trains, operators, stations, untimed, twice, holidayBit);
+        Report(issues, trains, operators, stations, untimed, twice, holidayBit, withoutPasses, off);
         return new TimetableArtifact(
             TimetableArtifact.CurrentSchemaVersion, "", countryCode, network.Period, Date(network.ValidFrom), Date(network.ValidTo),
             timeZone, operators, stations,
@@ -159,6 +187,47 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
         return true;
     }
 
+    /// <summary>
+    /// The timing points a train goes through between its stops, with their times (ADR-0110); empty when it has none, null
+    /// when a time is missing or the times of the stops and points together go back: then none is published for the train.
+    /// </summary>
+    public static IReadOnlyList<TimetablePass>? Passes(RailTrain train)
+    {
+        ArgumentNullException.ThrowIfNull(train);
+        if (train.Points is not { } points)
+        {
+            return null;
+        }
+
+        var passes = new List<TimetablePass>();
+        var stop = -1;
+        var previous = int.MinValue;
+        for (var i = 0; i < points.Count; i++)
+        {
+            var (_, _, arrival, departure, stops, _) = points[i];
+            foreach (var time in (int?[])[i == 0 ? points[0].Departure : arrival, i == points.Count - 1 ? arrival : departure])
+            {
+                if (time is not { } t || t < previous)
+                {
+                    return null;
+                }
+
+                previous = t;
+            }
+
+            if (stops)
+            {
+                stop++;
+            }
+            else if (points[i - 1].Code != points[i].Code && points[i + 1].Code != points[i].Code)
+            {
+                passes.Add(new TimetablePass(stop, points[i].Code, arrival!.Value, departure > arrival ? departure : null));
+            }
+        }
+
+        return passes;
+    }
+
     private static bool RunsAtAll(RailTrain train, RailTimetableFile timetable)
     {
         for (var d = timetable.ValidFrom; d <= timetable.ValidTo; d = d.AddDays(1))
@@ -176,7 +245,8 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
 
     private static void Report(
         IssueLog issues, List<TimetableTrain> trains, List<TimetableOperator> operators, List<TimetableStation> stations,
-        List<string> untimed, List<string> twice, List<string> holidayBit)
+        List<string> untimed, List<string> twice, List<string> holidayBit, List<string> withoutPasses,
+        Dictionary<string, double> off)
     {
         static string N(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
         static string List(IEnumerable<string> items)
@@ -195,6 +265,17 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
         {
             issues.Warning(IssueCodes.ValueInvalid,
                 $"{N(untimed.Count)} trains lack a departure or arrival time at a stop, or their times go back; not published: {List(untimed)}.",
+                RailStations.OrganisationUrl);
+        }
+
+        var passing = trains.Where(t => t.Passes is not null).ToList();
+        issues.Info("timetables.passes",
+            $"{N(passing.Count)} trains also carry the {N(passing.Sum(t => t.Passes!.Count))} timing points they go through without a passenger stop, with the planned times.",
+            RailStations.OrganisationUrl);
+        if (withoutPasses.Count > 0)
+        {
+            issues.Warning("timetables.passes-untimed",
+                $"{N(withoutPasses.Count)} trains are published with their stops only: a point they pass lacks a time, or the times go back: {List(withoutPasses)}.",
                 RailStations.OrganisationUrl);
         }
 
@@ -228,12 +309,21 @@ public sealed class RailTimetableSource(LowestLevelPlacing placing) : ITimetable
             LowestLevelPlacing.ReportOutside(issues, outside, stations.Count(s => s.Longitude is not null), "placed stations", RailStations.StopsUrl);
         }
 
+        var misplaced = stations.Where(s => off.ContainsKey(s.Code)).OrderByDescending(s => off[s.Code]).ToList();
+        if (misplaced.Count > 0)
+        {
+            issues.Warning("timetables.position-off", string.Create(CultureInfo.InvariantCulture,
+                $"{misplaced.Count:N0} stations lie {RailPlaces.SuspectMetres:0} m or more from the position the positions file gives them: the timetable's metres on both sides, or OpenStreetMap's station of the same name together with them, put them elsewhere on the track. The file keeps the position and marks it with positionSuspect; the trains' tracks stop at the right place: ") +
+                string.Join("; ", misplaced.Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.Name} ({off[s.Code] / 1000:0.0} km)"))) + ".",
+                RailStations.StopsUrl);
+        }
+
         // The reader reports the suspect stretches (rail.position-suspect, a warning); here only what the file marks.
         var doubtful = stations.Count(s => s.PositionSuspect == true);
         if (doubtful > 0)
         {
             issues.Info("timetables.position-marked",
-                $"{N(doubtful)} stations end a stretch reported as rail.position-suspect: they are drawn where the positions file puts them and carry positionSuspect in the file.",
+                $"{N(doubtful)} stations end a stretch reported as rail.position-suspect or are listed under timetables.position-off: they are drawn where the positions file puts them and carry positionSuspect in the file.",
                 RailStations.StopsUrl);
         }
     }

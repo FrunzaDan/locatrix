@@ -3,6 +3,7 @@ import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { formatPeriod, formatUtcDate } from '../../core/i18n/format';
 import { overlayTimeProblems } from './overlays/overlay-link';
+import { hiddenKindProblems } from '../../shared/map/overlay-kinds';
 import { valueViewNotice } from '../../shared/url/value-view-url';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeBasemap } from './gods-eye-basemap.service';
@@ -48,7 +49,7 @@ export class GodsEyeLinkNotices {
   private readonly clock = inject(TimetableClock);
 
   readonly linkNotices = signal<readonly string[]>([]);
-  private linkChecked = false;
+  private readonly linkChecked = signal(false);
   /** The opening link's date of the scheduled clock, until the timetable (loaded on first need) has judged it. */
   private readonly clockDate = signal<string | null>(null);
 
@@ -56,12 +57,18 @@ export class GodsEyeLinkNotices {
     this.linkNotices.set([]);
   }
 
+  /** Another link has landed (a step of a story): its parts are judged as the opening link's are. */
+  judgeAgain(): void {
+    this.linkNotices.set([]);
+    this.linkChecked.set(false);
+  }
+
   /** Judges the opening link once its data has loaded, before the URL is rewritten (run in an effect). */
   checkOnce(): void {
-    if (this.linkChecked || !this.url.ready()) {
+    if (this.linkChecked() || !this.url.ready()) {
       return;
     }
-    this.linkChecked = true;
+    this.linkChecked.set(true);
     this.clockDate.set(untracked(() => parseClockDate(this.link.query.tdate())));
     this.say(untracked(() => this.checkLink()));
   }
@@ -198,6 +205,12 @@ export class GodsEyeLinkNotices {
           : $localize`:Link notice; a part of the overlay years in the link is not an overlay shown one year at a time and a year@@overlayPick.link.badPart:${quoted(problem.text)}:part: is not an overlay shown one year at a time with one of its years; ignored.`,
       );
     }
+    const shown = this.catalog.overlays().filter((o) => active.has(o.id));
+    for (const part of hiddenKindProblems(q.ohide(), shown)) {
+      notices.push(
+        $localize`:Link notice; a kind of map feature the link switches off is not in the legend of a layer shown@@overlayKinds.link.badKind:${quoted(part)}:part: is not a kind of feature of a layer shown; ignored.`,
+      );
+    }
     const feature = q.feature();
     if (feature && !this.overlays.selectedFeature()) {
       notices.push(
@@ -259,6 +272,12 @@ export class GodsEyeLinkNotices {
     if (transit && transit !== '1') {
       notices.push(
         $localize`:Link notice; the transit parameter of the link is not 1@@transit.link.badTransit:${quoted(transit)}:transit: is not a setting of the scheduled city transit (1); it is off.`,
+      );
+    }
+    const reach = q.reach();
+    if (reach && reach !== '1') {
+      notices.push(
+        $localize`:Link notice; the reach parameter of the link is not 1@@station.link.badReach:${quoted(reach)}:reach: is not a setting of the stations reached by train (1); they are off.`,
       );
     }
     const date = q.tdate();

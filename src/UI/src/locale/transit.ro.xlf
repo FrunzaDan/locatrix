@@ -146,6 +146,15 @@
         <target>Linie dreaptă între cele două opriri, nu traseul (când harta este apropiată)</target>
       </segment>
     </unit>
+    <unit id="transit.panel.legendRoute">
+      <notes>
+        <note category="description">Legend of the scheduled city transit, the dashed line drawn on the route</note>
+      </notes>
+      <segment>
+        <source>Route between its two stops, as published with the timetable; a straight line where no route fits (when zoomed in)</source>
+        <target>Traseul dintre cele două opriri, așa cum este publicat odată cu orarul; o linie dreaptă unde niciun traseu nu se potrivește (când harta este apropiată)</target>
+      </segment>
+    </unit>
     <unit id="transit.panel.when">
       <notes>
         <note category="description">Under the city transit switch; the date and time of the trains&apos; clock it follows</note>
@@ -261,6 +270,15 @@
       <segment>
         <source>Scheduled between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></source>
         <target>Programat între <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/></target>
+      </segment>
+    </unit>
+    <unit id="transit.map.segmentRoute">
+      <notes>
+        <note category="description">Map tooltip of the dashed line of a bus or tram between two stops, on its route</note>
+      </notes>
+      <segment>
+        <source>Route between <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> and <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, as published with the timetable</source>
+        <target>Traseul dintre <ph id="0" equiv="from" disp="p[&apos;from&apos;]"/> și <ph id="1" equiv="to" disp="p[&apos;to&apos;]"/>, așa cum este publicat odată cu orarul</target>
       </segment>
     </unit>
     <unit id="transit.map.segment">

@@ -216,13 +216,15 @@
 } @else if (!level()) {
   <lx-view-state
     kind="empty"
-    message="This indicator is not published for a level with enough places."
+    reason="no-data"
+    message="This indicator is not published for a level with enough places. Choose another indicator."
     i18n-message="Empty state of the Groups tab; no level to group@@groups.panel.noLevel"
   />
 } @else if (rows().length === 0) {
   <lx-view-state
     kind="empty"
-    message="No place has both a value and a group."
+    reason="no-data"
+    message="No place has both a value and a group. Choose another indicator or another grouping."
     i18n-message="Empty state of the Groups tab; nothing to group@@groups.panel.empty"
   />
 } @else {

@@ -26,7 +26,7 @@ import {
 import { ItemsArtifact } from '../../interfaces/items';
 import { PlaceArtifact, WholePlace } from '../../interfaces/place';
 import { RepresentationArtifact } from '../../interfaces/representation';
-import { TimetableArtifact } from '../../interfaces/timetable';
+import { TimetableArtifact, TimetableTracks } from '../../interfaces/timetable';
 import { TimetableStopsArtifact } from '../../interfaces/timetable-stops';
 import { TransitFeed, TransitIndexArtifact } from '../../interfaces/transit';
 import { KnowledgeArtifact } from '../../interfaces/knowledge';
@@ -196,6 +196,10 @@ export abstract class LocatrixDataSource {
   /** The scheduled trains (`timetables/<CC>.json`, ADR-0051); an error where none is published. */
   timetable(countryCode: string): Observable<TimetableArtifact> {
     return throwError(() => new Error(`${countryCode}: no timetable published`));
+  }
+  /** The railway tracks its trains run on (`timetables/<CC>.tracks.json`, ADR-0110); an error where none is published. */
+  timetableTracks(countryCode: string): Observable<TimetableTracks> {
+    return throwError(() => new Error(`${countryCode}: no tracks published`));
   }
   /** Which places hold a timetable stop (`timetable-stops/<CC>.json`); an error where none is published. */
   timetableStops(countryCode: string): Observable<TimetableStopsArtifact> {

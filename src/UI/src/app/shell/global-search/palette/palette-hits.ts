@@ -40,14 +40,15 @@ export interface PaletteHit {
   readonly keys?: readonly string[];
 }
 
-/** The icon of each kind of result: decoration, the group label names the kind. */
-export const PALETTE_ICONS: Readonly<Record<PaletteKind, IconName>> = {
+/**
+ * The icon of the kinds that have one picture; the others show what they are about (the component's `iconOf`).
+ * Decoration: the group label names the kind.
+ */
+export const PALETTE_ICONS: Readonly<
+  Record<Exclude<PaletteKind, 'concept' | 'indicator' | 'dataset' | 'category'>, IconName>
+> = {
   tab: 'chevron_right',
   place: 'location_on',
-  concept: 'hub',
-  indicator: 'show_chart',
-  dataset: 'database',
-  category: 'category',
   page: 'arrow_forward',
   clear: 'close',
 };

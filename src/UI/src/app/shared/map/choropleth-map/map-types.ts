@@ -1,5 +1,6 @@
 import { OverlayCollection, OverlayGeometry, OverlayValue } from '../../../interfaces/catalog';
 import { BoundaryCollection } from '../../../interfaces/geography';
+import { FeatureIcons } from '../../indicators/thing-icons';
 
 /**
  * The map's public types: what a page passes to `lx-choropleth-map` and what it gets back. Re-exported by
@@ -21,6 +22,8 @@ export interface MapOverlay {
  */
 export interface MapFeatureLayer {
   readonly id: string;
+  /** What the layer is called on the page, for the tooltip of a group of its points. */
+  readonly name?: string;
   /** Drawn as circles, lines (ADR-0045; width from `sizeBy`, else fixed) or filled areas with an outline. */
   readonly kind: OverlayGeometry;
   /** The features, or a PMTiles archive of them (ADR-0016). */
@@ -60,12 +63,36 @@ export interface MapFeatureLayer {
   readonly filter?: { readonly property: string; readonly prefix: string };
   /** Points: a numeric property (0–1) that sets each point's opacity (a live layer's age, ADR-0050). */
   readonly opacityBy?: string;
+  /**
+   * What the features are pictures of. Points: far out plain dots; from {@link iconZoom} in they grow by a constant
+   * (so sizes keep their order) and show the icon. Lines: the icon stands along the line now and then, close enough in
+   * for it to read. Colours still say what they said.
+   */
+  readonly icon?: FeatureIcons;
+  /**
+   * Values of the colour's category property (of `icon.property` when the colour has none) that are not drawn: legend
+   * entries the reader switched off. A feature without a value counts as ''. Counts of groups leave them out too.
+   */
+  readonly hidden?: readonly string[];
+  /**
+   * Points of a GeoJSON layer: those that would overlap are drawn as one marker with their count, which splits closer
+   * in. Not given: decided by the layer (`groupsPoints`). Never for points that move, that are sized or banded by a
+   * value, or that come from tiles: true changes nothing there.
+   */
+  readonly group?: boolean;
+  /** The zoom where the icons start to grow in; the more points a layer has, the closer ({@link iconZoomFor}). */
+  readonly iconZoom?: number;
+  /**
+   * Points that move (scheduled vehicles): a numeric property with the direction they head in, in degrees clockwise from
+   * north, shown as a small arrow on the point's edge. A point without it (standing at a stop) has no arrow.
+   */
+  readonly headingBy?: string;
   /** Points: drawn as rings (a faint fill inside a full outline in the colour), a shape of their own (ADR-0050). */
   readonly outlined?: boolean;
   readonly attribution?: string;
   /** Tooltip lines below the feature name. */
   readonly describe: (properties: Readonly<Record<string, OverlayValue>>) => readonly string[];
-  /** Lines drawn dashed: straight links that are not a drawn route (ADR-0051, scheduled trains). */
+  /** Lines drawn dashed: the scheduled way of a vehicle, not one measured (ADR-0051). */
   readonly dashed?: boolean;
   /** Its features show a tooltip but open no card (ADR-0051: the page lists them in its own table). */
   readonly noCard?: boolean;

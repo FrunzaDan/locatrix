@@ -19,6 +19,7 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { credits, downloadCredits, overlayCredit } from '../../core/data/download-credits';
 import { downloadText } from '../../shared/export/export';
 import { drawOrder, pickedCardFeature } from '../../shared/map/line-layer';
+import { hasKind, kindOf, parseHiddenKinds } from '../../shared/map/overlay-kinds';
 import {
   drawsFile,
   overlayYear,
@@ -33,6 +34,7 @@ import {
 import { GodsEyeLink } from './gods-eye-link.service';
 import { parseFeatureRef, parseMeasureRefs } from './map-url-state';
 import {
+  allKindsBut,
   keptById,
   OverlayEntry,
   overlayEntry,
@@ -44,7 +46,8 @@ import {
  * The map overlays of God's Eye (stations, events, areas; ADR-0013): which are on (`overlays=`), their files (fetched
  * the first time one is switched on; a tiled one is read tile by tile, ADR-0016, except while it shows the one year its
  * file holds), the measure each is coloured by
- * (`measures=`), the year shown of an overlay by year (`otime=`, ADR-0045), the layers drawn, the selected feature
+ * (`measures=`), the year shown of an overlay by year (`otime=`, ADR-0045), the kinds switched off in its legend
+ * (`ohide=`), the layers drawn, the selected feature
  * (`feature=`) and its card, and the whole layer's download.
  */
 @Injectable()
@@ -117,6 +120,28 @@ export class GodsEyeOverlays {
     >(({ otime }) => parseOverlayTimes(otime)),
   });
 
+  /** Overlay id → its kinds switched off in the legend (only the categories it has, and '' for none). */
+  private readonly overlayKinds = linkedSignal({
+    source: () => ({
+      link: { ohide: this.link.query.ohide() },
+      deps: new Map(this.catalog.overlays().map((o) => [o.id, o])),
+    }),
+    computation: this.link.writes.follow<
+      { ohide: string | undefined },
+      ReadonlyMap<string, OverlayInfo>,
+      ReadonlyMap<string, readonly string[]>
+    >(
+      ({ ohide }, known) =>
+        new Map(
+          [...parseHiddenKinds(ohide)].flatMap(([id, values]) => {
+            const info = known.get(id);
+            const own = info ? values.filter((value) => hasKind(info, value)) : [];
+            return own.length > 0 ? [[id, own] as const] : [];
+          }),
+        ),
+    ),
+  });
+
   private readonly keptEntry = keptById<OverlayEntry>();
   private readonly keptLayer = keptById<MapFeatureLayer>();
   /** Every overlay as the panel shows it; an entry stays the same object until something of its own changes. */
@@ -127,14 +152,19 @@ export class GodsEyeOverlays {
     const failed = this.failedTiles();
     const chosen = this.overlayMeasures();
     const times = this.overlayTimes();
+    const kinds = this.overlayKinds();
     return all.map((info) => {
       const on = active.includes(info.id);
       const file = files.get(info.id);
       const tilesFailed = failed.has(info.id);
       const measureId = chosen.get(info.id);
       const yearAsked = times.get(info.id);
-      return this.keptEntry(info.id, [info, all, on, file, tilesFailed, measureId, yearAsked], () =>
-        overlayEntry(info, { all, active: on, file, tilesFailed, measureId, yearAsked }),
+      const hidden = kinds.get(info.id);
+      return this.keptEntry(
+        info.id,
+        [info, all, on, file, tilesFailed, measureId, yearAsked, hidden],
+        () =>
+          overlayEntry(info, { all, active: on, file, tilesFailed, measureId, yearAsked, hidden }),
       );
     });
   });
@@ -223,6 +253,7 @@ export class GodsEyeOverlays {
     if ('properties' in ref) {
       this.pickedFeature.set(ref);
     }
+    this.showKindOf(ref);
     this.selectedFeature.set({ layerId: ref.layerId, featureId: ref.featureId });
   }
 
@@ -245,9 +276,67 @@ export class GodsEyeOverlays {
   toggleOverlay(id: string, on: boolean): void {
     const order = this.catalog.overlays().map((o) => o.id);
     this.activeOverlayIds.update((ids) => order.filter((o) => (o === id ? on : ids.includes(o))));
-    if (!on && this.selectedFeature()?.layerId === id) {
+    if (!on) {
+      // Switched on again, a layer shows all it has.
+      this.hideKinds(id, []);
+      if (this.selectedFeature()?.layerId === id) {
+        this.selectedFeature.set(null);
+      }
+    }
+  }
+
+  /** A legend entry pressed: its kind of feature drawn or not. */
+  setKindShown(entry: OverlayEntry, value: string, shown: boolean): void {
+    const others = entry.hidden.filter((v) => v !== value);
+    this.hideKinds(entry.info.id, shown ? others : [...others, value]);
+  }
+
+  /** Draws one kind of an overlay's features alone. */
+  showOnlyKind(entry: OverlayEntry, value: string): void {
+    this.hideKinds(entry.info.id, allKindsBut(entry, value));
+  }
+
+  showAllKinds(id: string): void {
+    this.hideKinds(id, []);
+  }
+
+  /** A selected feature the map no longer draws loses its card. */
+  private hideKinds(id: string, values: readonly string[]): void {
+    this.overlayKinds.update((current) => {
+      const next = new Map(current);
+      if (values.length > 0) {
+        next.set(id, values);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+    const selected = this.selectedFeature();
+    const kind = selected?.layerId === id ? this.kindOfFeature(selected) : null;
+    if (kind !== null && values.includes(kind)) {
       this.selectedFeature.set(null);
     }
+  }
+
+  /** A feature chosen from the search, a pin or a question: its kind is drawn again if it was switched off. */
+  private showKindOf(ref: MapFeatureRef): void {
+    const kind = this.kindOfFeature(ref);
+    const entry = this.overlayEntries().find((e) => e.info.id === ref.layerId);
+    if (entry && kind !== null && entry.hidden.includes(kind)) {
+      this.setKindShown(entry, kind, true);
+    }
+  }
+
+  /** The kind of a feature of the loaded file, or of the one picked on the map; null when neither has it. */
+  private kindOfFeature(ref: MapFeatureRef): string | null {
+    const property = this.catalog.overlays().find((o) => o.id === ref.layerId)?.style.colorBy;
+    const picked = this.pickedFeature();
+    const feature =
+      this.loadedFile(ref.layerId)?.features.find((f) => f.id === ref.featureId) ??
+      (picked?.layerId === ref.layerId && picked.featureId === ref.featureId
+        ? pickedCardFeature(picked)
+        : null);
+    return property && feature ? kindOf(feature, property) : null;
   }
 
   /** Shows another year of an overlay by year (ADR-0045). */
@@ -299,15 +388,27 @@ export class GodsEyeOverlays {
     const ids = this.activeOverlayIds().filter((id) => drawn.has(id));
     const files = untracked(this.publishedFiles);
     for (const id of ids.filter((i) => !files.has(i))) {
-      this.setOverlayFile(id, 'loading');
-      this.dataSource
-        .overlay(id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (data) => this.setOverlayFile(id, data),
-          error: () => this.setOverlayFile(id, 'failed'),
-        });
+      this.fetchFile(id);
     }
+  }
+
+  /** Fetches an overlay's file on request, on the map or not; one that failed is tried again. */
+  loadFile(id: string): void {
+    const file = this.publishedFiles().get(id);
+    if (file === undefined || file === 'failed') {
+      this.fetchFile(id);
+    }
+  }
+
+  private fetchFile(id: string): void {
+    this.setOverlayFile(id, 'loading');
+    this.dataSource
+      .overlay(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => this.setOverlayFile(id, data),
+        error: () => this.setOverlayFile(id, 'failed'),
+      });
   }
 
   /**

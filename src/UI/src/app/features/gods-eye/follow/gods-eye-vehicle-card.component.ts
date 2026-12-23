@@ -1,13 +1,18 @@
-import { modeName } from '../transit/transit-map';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { CATEGORY_OTHER } from '../../../core/theme/palette';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
+import { thingIcon } from '../../../shared/indicators/thing-icons';
+import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { TimetableClock } from '../timetable/timetable-clock.service';
+import { TimetableClock, TRAIN_COLOR } from '../timetable/timetable-clock.service';
 import { clockText } from '../timetable/timetable-clock';
+import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
+import { modeColors, modeName } from '../transit/transit-map';
 import { GodsEyeFollow } from './gods-eye-follow.service';
+import { shareOfWay } from './vehicle-progress';
 
 /**
  * Wave B (ADR-0074), agent B5: the card of a scheduled train or city vehicle: where the timetable puts it now, its next
@@ -21,6 +26,7 @@ import { GodsEyeFollow } from './gods-eye-follow.service';
     MatButton,
     MatIconButton,
     IconComponent,
+    MapMarkerComponent,
     SourceChipComponent,
     SourceAttributionComponent,
   ],
@@ -30,12 +36,21 @@ import { GodsEyeFollow } from './gods-eye-follow.service';
 export class GodsEyeVehicleCardComponent {
   protected readonly follow = inject(GodsEyeFollow);
   private readonly catalog = inject(CatalogStore);
+  private readonly transit = inject(GodsEyeTransit);
   protected readonly clock = inject(TimetableClock);
 
   protected readonly vehicle = computed(() => this.follow.selected());
+  /** The kind of line the map has the vehicle on for at least a part of its run; null: straight lines only. */
+  protected readonly line = computed(() => {
+    const vehicle = this.vehicle();
+    return vehicle?.stops.some((s) => s.track !== undefined) ? vehicle.kind : null;
+  });
   protected readonly sources = computed(() => {
     const id = this.vehicle()?.sourceId;
-    return this.catalog.sources(id ? [id] : []);
+    return [
+      ...this.catalog.sources(id ? [id] : []),
+      ...(this.line() === 'train' ? this.clock.trackSources() : []),
+    ];
   });
   /** The mode in the reader's language ("Bus", "Tram"; a train says "Train"). */
   protected readonly modeText = computed(() => {
@@ -47,9 +62,15 @@ export class GodsEyeVehicleCardComponent {
       ? modeName(v.mode)
       : $localize`:Vehicle card, the mode of a scheduled train@@follow.card.modeTrain:Train`;
   });
-  protected readonly modeIcon = computed(() =>
-    this.vehicle()?.kind === 'train' ? 'train' : 'directions_bus',
-  );
+  private readonly mode = computed(() => this.vehicle()?.mode);
+  /** The vehicle as the map draws it: its mode's icon in its layer's colour (null: a plain point). */
+  protected readonly modeIcon = computed(() => thingIcon(this.mode()));
+  protected readonly modeColor = computed(() => {
+    const mode = this.mode();
+    return this.vehicle()?.kind === 'transit' && mode
+      ? (modeColors(this.transit.modes())[mode] ?? CATEGORY_OTHER)
+      : TRAIN_COLOR;
+  });
 
   /** Where the timetable puts it: "At X", "Between X and Y", or why not. */
   protected readonly where = computed(() => {
@@ -73,9 +94,17 @@ export class GodsEyeVehicleCardComponent {
   protected readonly unplaced = computed(
     () => this.follow.running() && this.vehicle()?.position === null,
   );
+  private readonly passed = computed(() => this.follow.progress()?.passed.length ?? 0);
+  /** The row of the last stop passed, where the vehicle's mark stands on the line of stops; -1 before it runs. */
+  protected readonly here = computed(() => (this.follow.running() ? this.passed() - 1 : -1));
+  /** How far the mark is down to the next row, as the map has the vehicle between the two stops; null: no mark. */
+  protected readonly way = computed(() => {
+    const vehicle = this.vehicle();
+    return vehicle ? shareOfWay(vehicle, this.follow.progress()?.where ?? null) : null;
+  });
   protected readonly stops = computed(() => {
     const vehicle = this.vehicle();
-    const passed = this.follow.progress()?.passed.length ?? 0;
+    const passed = this.passed();
     return (vehicle?.stops ?? []).map((s, i) => ({
       name: s.name,
       time: clockText(s.time),

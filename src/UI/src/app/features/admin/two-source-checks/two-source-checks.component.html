@@ -14,6 +14,7 @@
   @if (checks.error()) {
     <lx-view-state
       kind="error"
+      [reloadHint]="false"
       message="checks.json could not be loaded, so the two-source checks are not shown. Run the data update to create it."
       i18n-message="
         Error when the two-source checks file cannot be loaded; keep the file
@@ -211,6 +212,7 @@
     } @empty {
       <lx-view-state
         kind="empty"
+        reason="no-data"
         message="No two-source checks are published for this country."
         i18n-message="When checks.json has no finding for the country@@checks.section.empty"
       />

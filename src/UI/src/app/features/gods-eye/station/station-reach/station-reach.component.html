@@ -1,0 +1,164 @@
+<p class="lx-muted">
+  <ng-container
+    i18n="What the reach by train shows, over its button; the number of hours@@station.reach.intro"
+    >The stations you can get to within {{ maxHours }} hours by train, with changes.</ng-container
+  >
+</p>
+<button
+  matButton="outlined"
+  type="button"
+  class="switch"
+  data-testid="station-reach"
+  (click)="toggle()"
+>
+  <lx-icon name="hub" matButtonIcon />
+  @if (state.reachOn()) {
+    <ng-container i18n="Button that hides the stations reached by train again@@station.reach.hide"
+      >Hide from the map</ng-container
+    >
+  } @else {
+    <ng-container
+      i18n="Button that shows the stations reached by train on the map@@station.reach.show"
+      >Show on the map</ng-container
+    >
+  }
+</button>
+<p class="summary" role="status" data-testid="station-reach-summary">{{ summary() }}</p>
+@if (state.reach(); as reach) {
+  @if (clock.playing()) {
+    <p
+      class="lx-muted"
+      i18n="The reach by train is not counted again while the clock plays@@station.reach.held"
+    >
+      While the clock plays, the stations stay as they were at {{ since() }}.
+    </p>
+  }
+  <p
+    class="lx-muted"
+    i18n="
+      What the reach by train counts and leaves out; the smallest number of minutes for a
+      change@@station.reach.rules"
+  >
+    These are stations, not areas: no walking and no road. The time starts at {{ since() }}, so the
+    wait for the first train counts. We assume at least {{ changeMinutes }} minutes for a change of
+    trains. Trains can be late, so this is not a promise.
+  </p>
+  @if (reach.pastValidity) {
+    <p
+      class="lx-muted"
+      i18n="The hours counted run past the timetable's last day@@station.reach.pastValidity"
+    >
+      The timetable ends on this day: trains that start after midnight are missing.
+    </p>
+  }
+  @if (reach.reached.length > 0) {
+    <lx-kind-legend
+      label="Time by train"
+      i18n-label="Accessible name of the legend of the reach by train@@station.reach.legend"
+      geometry="point"
+      [markers]="true"
+      [downloadNote]="false"
+      [kinds]="kinds()"
+      [hidden]="hiddenHours()"
+      (shownChange)="setShown($event)"
+      (onlyChosen)="showOnly($event)"
+      (allChosen)="hiddenHours.set([])"
+    />
+    @if (unplaced() > 0) {
+      <p
+        class="lx-muted"
+        data-testid="station-unplaced"
+        i18n="Stations reached whose position is not known; a number@@station.reach.unplaced"
+      >
+        Reached, but not on the map because their position is not known: {{ unplaced() }}.
+      </p>
+    }
+    @if (suspect()) {
+      <p
+        class="lx-muted"
+        i18n="Note on stations whose position may be off@@timetable.panel.suspectNote"
+      >
+        A few station positions disagree with the railway length; they are drawn where the source
+        places them (see the update report).
+      </p>
+    }
+    @if (wayAsked(); as to) {
+      <section class="way" aria-labelledby="station-way-title" data-testid="station-way">
+        <header>
+          <h4 id="station-way-title" i18n="Heading of the trains to one station@@station.reach.way">
+            Way to {{ to.name }}
+          </h4>
+          <button
+            matIconButton
+            type="button"
+            aria-label="Close the way"
+            i18n-aria-label="Button that closes the trains to one station@@station.reach.closeWay"
+            (click)="state.toggleWay(to.code)"
+          >
+            <lx-icon name="close" />
+          </button>
+        </header>
+        @if (way().length > 0) {
+          <ol>
+            @for (r of way(); track $index) {
+              @if (r.change) {
+                <li class="lx-muted">{{ r.change }}</li>
+              }
+              <li>
+                <button
+                  type="button"
+                  class="row"
+                  (click)="state.followTrain(r.ride.train, r.ride.serviceDate)"
+                >
+                  <span class="what">
+                    <span
+                      ><b class="lx-num">{{ r.departs }}</b> {{ r.ride.from.name }} →
+                      <b class="lx-num">{{ r.arrives }}</b> {{ r.ride.to.name }}</span
+                    >&ngsp;
+                    <span class="lx-muted">{{ r.train }} · {{ r.ride.train.operator }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p i18n="The station of a link is not reached at this time@@station.reach.noWay">
+            From this time, no scheduled trains get there within {{ maxHours }} hours.
+          </p>
+        }
+      </section>
+    }
+    <ul
+      class="reached"
+      aria-label="Stations reached"
+      i18n-aria-label="Accessible name of the list of stations reached by train@@station.reach.list"
+    >
+      @for (row of rows(); track row.code) {
+        <li>
+          <button
+            type="button"
+            class="row"
+            [attr.aria-pressed]="row.code === state.wayTo()"
+            (click)="state.toggleWay(row.code)"
+          >
+            <lx-map-marker [color]="row.color" icon="train" [size]="18" />
+            <span class="what">
+              <span>{{ row.name }}</span>&ngsp;
+              <span class="lx-muted">{{ row.detail }}</span> </span
+            >&ngsp;
+            <span class="time">{{ row.arrives }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    @if (hiddenRows() > 0) {
+      <button matButton type="button" class="switch" (click)="showAll.set(true)">
+        <ng-container
+          i18n="
+            Button that lists every station reached; how many more there are@@station.reach.showAll"
+          >Show all stations (+{{ hiddenRows() }})</ng-container
+        >
+      </button>
+    }
+  }
+}

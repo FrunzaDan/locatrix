@@ -59,6 +59,7 @@
   @if (failed()) {
     <lx-view-state
       kind="error"
+      [reloadHint]="false"
       message="The relations of these places could not be loaded."
       i18n-message="Error in the Relations tab@@relations.panel.loadError"
     >
@@ -71,6 +72,7 @@
   } @else if (relations.error() && !relations.isLoading()) {
     <lx-view-state
       kind="empty"
+      reason="no-data"
       message="No relations were computed for these places."
       i18n-message="
         Shown when the build published no relations file for the level@@relations.panel.none"

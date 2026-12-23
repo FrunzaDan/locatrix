@@ -1,0 +1,119 @@
+<header>
+  <div>
+    <div class="point">{{ pointText() }}</div>
+    <h2>
+      <lx-icon class="lx-head-icon" name="near_me" />
+      <ng-container
+        i18n="
+          Heading of the card with the nearest hospital, stop, school and so on around a point
+          clicked@@area.around.heading"
+        >What is around here</ng-container
+      >
+    </h2>
+  </div>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close the list"
+    i18n-aria-label="Close button of the list of what is around a point@@area.around.close"
+    (click)="closed.emit()"
+  >
+    <lx-icon name="close" />
+  </button>
+</header>
+
+<p
+  class="note lx-muted"
+  i18n="How the distances of the list of what is around a point are measured@@area.around.how"
+>
+  The nearest of each kind, in a straight line (as the crow flies), not by road.
+</p>
+
+@if (rows().length > 0) {
+  <ul
+    #list
+    tabindex="-1"
+    data-testid="around-rows"
+    aria-label="Nearest of each kind"
+    i18n-aria-label="
+      Accessible name of the list with the nearest thing of each kind around a
+      point@@area.around.list"
+  >
+    @for (r of rows(); track r.layerId + ' ' + r.kind) {
+      <li [lxPointsAt]="{ layerId: r.layerId, featureId: r.point.id }">
+        <lx-icon class="kind" [name]="r.shownIcon" [size]="18" />
+        <button type="button" class="thing" (click)="open(r)">
+          <span class="lx-muted">{{ r.kind }}</span>
+          {{ r.point.name }}
+        </button>
+        <span class="distance">{{ distance(r.point.km) }}</span>
+      </li>
+    }
+  </ul>
+  @if (listsHidden()) {
+    <p
+      class="note lx-muted"
+      data-testid="around-hidden"
+      i18n="
+        In the list of what is around a point, when the reader switched some kinds of a listed layer
+        off in its legend@@area.around.hidden"
+    >
+      Includes kinds you have hidden in the legend.
+    </p>
+  }
+  @for (gap of gaps(); track gap.id) {
+    <p class="note lx-muted" data-testid="around-gap">{{ gap.text }}</p>
+  }
+  <lx-source-attribution class="lx-muted" [sources]="sources()" />
+}
+
+@if (toLoad().length > 0) {
+  <section aria-labelledby="gods-eye-around-more">
+    <h3
+      id="gods-eye-around-more"
+      i18n="
+        Heading above the map layers not downloaded yet, in the list of what is around a
+        point@@area.around.more"
+    >
+      Not looked up yet
+    </h3>
+    <ul>
+      @for (l of toLoad(); track l.id) {
+        <li>
+          <lx-icon class="kind" [name]="l.icon" [size]="18" />
+          <span class="thing" [id]="'around-layer-' + l.id">{{ l.title }}</span>
+          <!-- Kept while it loads, so the focus stays on it. -->
+          <button
+            matButton
+            type="button"
+            [id]="'around-load-' + l.id"
+            [attr.data-load]="l.id"
+            [attr.aria-disabled]="l.state === 'loading'"
+            [attr.aria-labelledby]="'around-load-' + l.id + ' around-layer-' + l.id"
+            (click)="load(l)"
+          >
+            @if (l.state === 'loading') {
+              <ng-container
+                i18n="A map layer is downloading to look up its nearest things@@area.around.loading"
+                >Loading…</ng-container
+              >
+            } @else {
+              {{ loadLabel(l) }}
+            }
+          </button>
+        </li>
+        @if (l.state === 'failed') {
+          <li
+            class="failed"
+            role="alert"
+            i18n="
+              Under a map layer that could not be downloaded, in the list of what is around a
+              point@@area.around.failed"
+          >
+            Could not be loaded; try again.
+          </li>
+        }
+      }
+    </ul>
+  </section>
+}

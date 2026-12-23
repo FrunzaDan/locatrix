@@ -1,10 +1,12 @@
-# Compare page (`/compare?places=<id>,<id>,<id>`)
+# Compare page (`/compare?places=<id>,<id>,<id>&map=&mlevel=&mperiod=`)
 
 Up to three places of one level side by side: every published value each has, from the place files (ADR-0037).
 Messages: area `comparePage`. Notes: `ai_docs/web-compare.md`.
 
 - `compare-places.ts`: reads `?places=`; every id left out gets an `lx-link-notice` sentence.
 - `compare-rows.ts`: the tables, filter by name, "only values every place has".
+- `maps/`: one map per place (`lx-compare-maps`), the same indicator, period and colour scale, moving together
+  (`cameraPartner`, relative); loaded when it scrolls into view.
 - "Add a place": `shared/geography/place-picker/` (Find uses it too).
 
 ## Rules

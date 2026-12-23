@@ -925,8 +925,8 @@
         <note category="description">Empty state of the 3D tab</note>
       </notes>
       <segment>
-        <source>The three indicators have no level of places in common.</source>
-        <target>Cei trei indicatori nu sunt publicați pentru același nivel de locuri.</target>
+        <source>The three indicators have no level of places in common. Choose another indicator.</source>
+        <target>Cei trei indicatori nu sunt publicați pentru același nivel de locuri. Alegeți alt indicator.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.noSharedLevel">
@@ -934,8 +934,8 @@
         <note category="description">Empty state of the 2D tab</note>
       </notes>
       <segment>
-        <source>The two indicators have no level of places in common.</source>
-        <target>Cei doi indicatori nu sunt publicați pentru același nivel de locuri.</target>
+        <source>The two indicators have no level of places in common. Choose another indicator.</source>
+        <target>Cei doi indicatori nu sunt publicați pentru același nivel de locuri. Alegeți alt indicator.</target>
       </segment>
     </unit>
     <unit id="data.correlationPanel.tooFew3d">

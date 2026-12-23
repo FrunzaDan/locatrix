@@ -10,6 +10,13 @@ A call without a time is interpolated by stop order (`transit.interpolated`, `tr
 out, each a `transit.*` issue: implausible speed, blank first or last time, decreasing times, unknown routes or
 services, no service date, `frequencies.txt` trips, fewer than two placed stops.
 
+`TransitShapes` puts the stops on the line each trip takes (`shapes.txt`, ADR-0111; `TransitLine` measures and simplifies
+it): by `shape_dist_traveled` when complete and right, else the nearest passes in the stops' order. The file has each line
+once (`shapes`), a pattern its `shape` and `along`. Refused, reported, drawn straight: `transit.shape-far` (over 100 m from
+a stop), `-order` (stops out of order, or the line runs the other way), `-too-long` (over 150 km/h), `-missing`, `-unusable`;
+`transit.shape-none` counts trips without one, `transit.shapes` says how many are drawn on theirs. A `shapes.txt` that
+cannot be read (`transit.shapes-unreadable`) costs only the lines.
+
 ## Sources
 
 Each feed has its licence in the spec file: TPBI (Bucharest), external.gtfs.ro, gtfs.opendev.ro or operators' sites,
@@ -37,6 +44,9 @@ information, reusable with credit (Law 179/2022)"; company-hosted feeds do not.
   (implausible speed) and some kept ones are still odd.
 - Frequency-based trips (Cluj, Sinaia, Suceava) and one-call trips (Bistrița, Zalău, Dej, Oradea) are left out.
   Suceava: some trips run on no date.
+- Shapes (2026-12-23): Buzău's stops are out of order on 21 of its lines (route 4's two run the wrong way round) and far
+  from 15 more; Sinaia's lines miss a stop on 9; Târgoviște, Ploiești, Cluj and TPBI have a few far stops; Bistrița, Zalău and
+  Arad give two minutes to runs of many kilometres. Reșița, Tulcea, Târgoviște, Sinaia, TPBI: some trips name no shape.
 - Oradea has 14 stops in Hungary (`geo.outside`).
 - Calendars ending in 2026 (Sinaia, Transbus Buzău, Odorheiu Secuiesc, Galați Transurb): afterwards `gtfs.expired`,
   left out.

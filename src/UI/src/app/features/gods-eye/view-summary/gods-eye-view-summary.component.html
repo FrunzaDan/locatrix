@@ -222,7 +222,7 @@
                   <li>
                     <div class="layer-line">
                       <span class="title"
-                        >{{ row.title }}
+                        ><lx-icon class="kind" [name]="row.icon" [size]="16" /> {{ row.title }}
                         @if (row.detail) {
                           <span class="lx-muted"> · {{ row.detail }}</span>
                         }
@@ -278,7 +278,9 @@
               @for (l of liveRows(); track l.id) {
                 <div class="live">
                   <p>
-                    <span class="title">{{ l.title }}</span>&ngsp;
+                    <span class="title"
+                      ><lx-icon class="kind" [name]="l.icon" [size]="16" /> {{ l.title }}</span
+                    >&ngsp;
                     <span class="count">{{ liveLine(l.count, l.newest) }}</span>
                   </p>
                   <lx-source-chip [compact]="true" [sources]="l.sources" />

@@ -78,6 +78,19 @@
   margin: 0;
   font-size: var(--lx-fs-md);
 }
+.maps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+  }
+}
+// The room the maps take, so what is under them does not move when they load.
+.maps-room {
+  min-height: 420px;
+}
 .tools {
   display: flex;
   flex-wrap: wrap;

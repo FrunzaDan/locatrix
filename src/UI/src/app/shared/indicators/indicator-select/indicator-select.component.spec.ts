@@ -225,15 +225,15 @@ describe('IndicatorSelectComponent', () => {
     expect(shown().map((g) => g.label)).toEqual(['Population by region · Demography']);
   });
 
-  it('shows the category icon of the chosen indicator in the field, the magnifier while typing', async () => {
+  it('shows the icon of the chosen indicator in the field and of each choice, the magnifier while typing', async () => {
     await render();
     const icon = () => el.querySelector('.lx-indicator-select-search');
     expect(icon()?.classList).toContain('lx-indicator-select-category');
     await type('job');
     expect(icon()?.classList).not.toContain('lx-indicator-select-category');
-    // Each group's dataset title and each recent choice carry their category icon (decoration, hidden).
+    // The group's dataset title carries its category's icon, each choice its own (decoration, hidden).
     expect(document.querySelectorAll('mat-optgroup .lx-indicator-select-option-icon').length).toBe(
-      1,
+      1 + document.querySelectorAll('mat-optgroup mat-option').length,
     );
     expect(
       document

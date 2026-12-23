@@ -80,6 +80,7 @@
       }
       @for (i of g.items; track i.value) {
         <mat-option [value]="i.value" [class.lx-indicator-select-current]="i.value === value()">
+          <lx-icon [name]="iconOf(i.value)" class="lx-indicator-select-option-icon" [size]="16" />
           @for (s of i.segments; track $index) {
             @if (s.match) {
               <mark>{{ s.text }}</mark>

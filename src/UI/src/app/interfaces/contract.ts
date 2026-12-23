@@ -46,10 +46,12 @@ import type {
 import type {
   TimetableArtifact,
   TimetableCalendar,
+  TimetableLeg,
   TimetableOperator,
   TimetableStation,
   TimetableStop,
   TimetableTrain,
+  TimetableTracks,
 } from './timetable';
 import type {
   TransitFeedArtifact,
@@ -248,6 +250,9 @@ export type ContractChecks = [
   Expect<Mirrors<TimetableTrain, Published.TimetableTrain>>,
   Expect<Mirrors<TimetableCalendar, Published.TimetableCalendar>>,
   Expect<Mirrors<TimetableStop, Published.TimetableStop>>,
+  // timetables/<CC>.tracks.json (ADR-0110)
+  Expect<Mirrors<TimetableTracks, Published.TimetableTracks>>,
+  Expect<Mirrors<TimetableLeg, Published.TimetableLeg>>,
   // transit/<CC>/index.json and transit/<CC>/<feed>.json (ADR-0074)
   Expect<Mirrors<TransitIndexArtifact, Published.TransitIndexArtifact>>,
   Expect<Mirrors<TransitFeedEntry, Published.TransitFeedEntry>>,

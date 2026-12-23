@@ -148,6 +148,7 @@ export const USGS_EARTHQUAKES: LiveFeedAdapter = {
   // The feed kind the pipeline publishes for the USGS layer (RomaniaPack.LiveLayers).
   feed: 'usgs-geojson',
   parse: parseUsgsFeed,
+  icon: 'earthquake',
   size: { value: 'magnitude', domain: MAGNITUDES },
   name: (event) => magnitudeText(magnitudeOf(event)),
   what: (values) =>

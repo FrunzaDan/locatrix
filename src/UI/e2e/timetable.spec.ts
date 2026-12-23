@@ -12,6 +12,8 @@ interface Station {
   code: string;
   name: string;
   placeId?: string;
+  longitude?: number;
+  latitude?: number;
 }
 
 const TIMETABLE = JSON.parse(
@@ -19,12 +21,14 @@ const TIMETABLE = JSON.parse(
     join(__dirname, '..', 'dist', 'locatrix-web', 'browser', 'data', 'timetables', 'RO.json'),
     'utf8',
   ),
-) as { validFrom: string; validTo: string; stations: Station[] };
+) as { version: string; validFrom: string; validTo: string; stations: Station[] };
 
 /** Monday 4 January 2027, inside the timetable's validity. */
 const DATE = '2027-01-04';
 /** Sighișoara's station code in the timetables. */
 const SIGHISOARA = '31217';
+/** Vânători's, the next stop of the train below. */
+const VANATORI = '31164';
 
 const panel = (page: Page) => page.locator('.layers');
 const dossier = (page: Page) => page.getByRole('complementary', { name: 'Place details' });
@@ -53,9 +57,7 @@ async function setTime(page: Page, seconds: number): Promise<void> {
   }, seconds);
 }
 
-test('places a known train on the straight line between its two stops at a fixed date and time', async ({
-  page,
-}) => {
+test('places a known train between its two stops at a fixed date and time', async ({ page }) => {
   await openClock(page);
   // IR-N 1644 (CFR Călători) leaves Sighișoara at 23:39 (OraP 85140) and reaches Vânători at 00:01 (OraS 86460).
   await setTime(page, 23 * 3600 + 45 * 60);
@@ -73,6 +75,58 @@ test('places a known train on the straight line between its two stops at a fixed
   await expect(row).toContainText('Brașov');
   await expect(row).toContainText('Yes');
   await expect(page.locator('body')).not.toContainText(/\bdelay|on time\b/i);
+});
+
+// The tracks file is small and made here, so the test does not depend on which legs the data has.
+test('says the trains run along the railway line and credits OpenStreetMap once the tracks are loaded', async ({
+  page,
+}) => {
+  const [from, to] = [SIGHISOARA, VANATORI].map((code) =>
+    TIMETABLE.stations.find((s) => s.code === code)!,
+  );
+  await page.route('**/data/catalog.json', async (route) => {
+    const response = await route.fetch();
+    const catalog = (await response.json()) as { countries: { timetableTracks?: string }[] };
+    catalog.countries[0].timetableTracks = 'timetables/RO.tracks.json';
+    await route.fulfill({ response, json: catalog });
+  });
+  let version = '20200101-00000000';
+  await page.route('**/data/timetables/RO.tracks.json', (route) =>
+    route.fulfill({
+      json: {
+        schemaVersion: 5,
+        version: '20261223-00000000',
+        countryCode: 'RO',
+        timetable: version,
+        legs: [
+          {
+            from: from.code,
+            to: to.code,
+            metres: 1000,
+            line: [from, to].map((s) => [s.longitude, s.latitude]),
+          },
+        ],
+        credits: { attribution: '', sources: [{ id: 'osm' }], contents: [], disclaimer: '' },
+      },
+    }),
+  );
+  const trains = page.locator('lx-gods-eye-timetable');
+
+  // Made for another timetable: straight lines, as without the file.
+  await page.goto(`gods-eye?trains=1&tdate=${DATE}&ttime=2345`);
+  await mapReady(page);
+  await expect(trains).toContainText('Straight line between its two stops, not the track');
+  await expect(trains).not.toContainText('OpenStreetMap');
+
+  version = TIMETABLE.version;
+  await page.reload();
+  await mapReady(page);
+  await expect(trains).toContainText(
+    'Railway line between its two stops, as mapped in OpenStreetMap',
+  );
+  await expect(trains.locator('lx-source-attribution')).toContainText(
+    '© OpenStreetMap contributors',
+  );
 });
 
 test('the dossier lists the next three scheduled departures of a place with a station', async ({
@@ -205,8 +259,8 @@ test("after the last train of the day the dossier lists the next day's first dep
   await expect(list.nth(0)).toContainText('00:02 IR 16536 → București Nord Gr.A');
   await expect(list.nth(1)).toContainText('00:06 R 3535 → Mediaș');
   await expect(list.nth(2)).toContainText('01:55 R 3528 → Brașov');
-  await expect(dossier(page).getByTestId('timetable-departure-date')).toHaveCount(3);
-  await expect(list.nth(0)).toContainText('5 Jan 2027');
+  // Each says its date: none leaves on the clock's day.
+  await expect(list.filter({ hasText: '5 Jan 2027' })).toHaveCount(3);
   await audit(page, dossier(page));
 });
 

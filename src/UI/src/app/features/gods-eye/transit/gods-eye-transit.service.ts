@@ -33,12 +33,15 @@ import {
   destinationOf,
   FeedRuns,
   modeColors,
+  modeIcons,
   TRANSIT_SEGMENTS_LAYER,
   TRANSIT_VEHICLES_LAYER,
+  VEHICLE_ICON_ZOOM,
   transitVehicle,
   transitVehicles,
   vehicleId,
   vehicleLabel,
+  segmentsKey,
   vehiclePoints,
   vehicleSegments,
 } from './transit-map';
@@ -59,7 +62,9 @@ function describeVehicle(p: Readonly<Record<string, OverlayValue>>): readonly st
 
 function describeSegment(p: Readonly<Record<string, OverlayValue>>): readonly string[] {
   return [
-    $localize`:Map tooltip of the straight dashed line between two stops of a bus or tram@@transit.map.segment:Straight line between ${p['from']}:from: and ${p['to']}:to:, not the route`,
+    p['route']
+      ? $localize`:Map tooltip of the dashed line of a bus or tram between two stops, on its route@@transit.map.segmentRoute:Route between ${p['from']}:from: and ${p['to']}:to:, as published with the timetable`
+      : $localize`:Map tooltip of the straight dashed line between two stops of a bus or tram@@transit.map.segment:Straight line between ${p['from']}:from: and ${p['to']}:to:, not the route`,
     NOT_LIVE,
   ];
 }
@@ -196,6 +201,19 @@ export class GodsEyeTransit {
     fallback: CATEGORY_OTHER,
   }));
 
+  /** One object while the index is the same, as the colours: a tick of the clock changes neither. */
+  private readonly icon = computed(() => modeIcons(this.modes()));
+
+  /** Whether vehicles of a city in view run along their published routes. */
+  readonly onRoutes = computed(() => this.runs().some((r) => r.prepared.hasWays));
+
+  private readonly segmentsKey = computed(() => segmentsKey(this.runs(), this.box()));
+  /** The vehicles' dashed lines: the same object until one leaves for another stop, or enters or leaves the view. */
+  private readonly segments = computed(() => {
+    this.segmentsKey();
+    return untracked(() => vehicleSegments(this.runs(), this.box()));
+  });
+
   /** The map layers (dashed segments, vehicles), drawn after the trains; empty while off. */
   readonly layers = computed<MapFeatureLayer[]>(() => {
     if (!this.enabled() || !this.index()) {
@@ -207,7 +225,7 @@ export class GodsEyeTransit {
       {
         id: TRANSIT_SEGMENTS_LAYER,
         kind: 'line',
-        data: vehicleSegments(runs, this.box()),
+        data: this.segments(),
         color,
         describe: describeSegment,
         dashed: true,
@@ -219,6 +237,9 @@ export class GodsEyeTransit {
         kind: 'point',
         data: vehiclePoints(runs),
         color,
+        icon: this.icon(),
+        iconZoom: VEHICLE_ICON_ZOOM,
+        headingBy: 'bearing',
         describe: describeVehicle,
       },
     ];

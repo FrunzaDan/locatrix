@@ -84,4 +84,39 @@ describe('two maps with one camera (swipe map, ADR-0080)', () => {
     leader.userMove(1, 1, 1);
     expect(follower.zoom).toBe(5);
   });
+
+  it('moves maps of different places by the same amount, and brings both home again', () => {
+    const [a, b] = [new FakeCamera(), new FakeCamera()];
+    a.userMove(26.1, 44.4, 10);
+    b.userMove(23.6, 46.8, 12);
+    linkCameras(camera(a), camera(b), 'relative');
+    expect([a.jumps, b.jumps]).toEqual([0, 0]);
+
+    const x = (lng: number, zoom: number) => (lng / 360) * 2 ** zoom;
+    a.userMove(26.5, 44.4, 10, 20, 10);
+    // The same way on screen (at each map's zoom), so a quarter of the degrees two zoom levels closer in.
+    expect(x(b.center.lng - 23.6, 12)).toBeCloseTo(x(0.4, 10), 9);
+    expect(b.center.lat).toBeCloseTo(46.8, 9);
+    expect([b.zoom, b.bearing, b.pitch]).toEqual([12, 20, 10]);
+    expect(a.jumps).toBe(0);
+
+    b.userMove(23.6, 46.8, 13);
+    expect(a.zoom).toBe(11);
+    expect(a.center.lng).toBeCloseTo(26.1, 9);
+    a.userMove(26.1, 44.4, 10);
+    expect([b.center.lng, b.center.lat, b.zoom]).toEqual([
+      expect.closeTo(23.6, 9),
+      expect.closeTo(46.8, 9),
+      12,
+    ]);
+  });
+
+  it('passes a move on through a map that two others follow', () => {
+    const [a, b, c] = [new FakeCamera(), new FakeCamera(), new FakeCamera()];
+    linkCameras(camera(a), camera(b), 'relative');
+    linkCameras(camera(a), camera(c), 'relative');
+    b.userMove(0, 0, 2);
+    expect([a.zoom, c.zoom]).toEqual([2, 2]);
+    expect([a.jumps, b.jumps, c.jumps]).toEqual([1, 0, 1]);
+  });
 });

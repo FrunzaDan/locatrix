@@ -1074,6 +1074,15 @@
         <target>A apărut o eroare la încărcarea datelor.</target>
       </segment>
     </unit>
+    <unit id="datasets.viewState.reload">
+      <notes>
+        <note category="description">Second line of an error state: what the reader can do</note>
+      </notes>
+      <segment>
+        <source>Reload the page to try again.</source>
+        <target>Reîncărcați pagina pentru a încerca din nou.</target>
+      </segment>
+    </unit>
     <unit id="datasets.viewState.empty">
       <notes>
         <note category="description">Default text when there is nothing to show</note>

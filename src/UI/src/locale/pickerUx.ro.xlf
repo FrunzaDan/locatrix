@@ -25,8 +25,8 @@
         <note category="description">Shown in an indicator picker when no indicator holds every typed word</note>
       </notes>
       <segment>
-        <source>No indicator matches these words</source>
-        <target>Niciun indicator nu conține aceste cuvinte</target>
+        <source>No indicator matches these words. Try fewer or other words.</source>
+        <target>Niciun indicator nu conține aceste cuvinte. Încercați mai puține cuvinte sau altele.</target>
       </segment>
     </unit>
     <unit id="pickerUx.indicatorSelect.countOne">

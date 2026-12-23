@@ -1,17 +1,20 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import type { MapFeatureLayer } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import type { FeatureTableRow } from '../feature-table/feature-table.component';
-import type { OverlayValue } from '../../../interfaces/catalog';
+import type { ArtifactCredits, OverlayValue, SourceInfo } from '../../../interfaces/catalog';
 import type { TimetableArtifact } from '../../../interfaces/timetable';
 import { CATEGORICAL } from '../../../core/theme/palette';
 import type { ScheduledVehicle } from './scheduled-vehicle';
 import { addDays, clampDate, clockText, zonedNow } from './timetable-clock';
 import { reducedMotion } from '../../../shared/ui/motion';
+import { licensedAttribution } from '../../../shared/map/attribution';
+import { RailTracks } from './rail-tracks';
 import {
   isDrawn,
   scheduledTrains,
+  segmentsKey,
   ScheduledTrain,
   trainPoints,
   trainSegments,
@@ -26,6 +29,9 @@ export const TIMETABLE_SEGMENTS_LAYER = 'timetable-segments';
 
 /** The trains' colour (a categorical slot: the trains carry no value, so no rating colour). */
 export const TRAIN_COLOR = CATEGORICAL[6];
+
+/** The zoom the trains show their icon from: fixed, as their number changes with the clock. */
+const TRAIN_ICON_ZOOM = 7;
 
 /** Said under every train's name in the map tooltip. */
 const NOT_LIVE = $localize`:Map tooltip line of a scheduled train@@timetable.clock.notLive:Scheduled position from the timetable, not live`;
@@ -48,15 +54,18 @@ function describeTrain(p: Readonly<Record<string, OverlayValue>>): readonly stri
 
 function describeSegment(p: Readonly<Record<string, OverlayValue>>): readonly string[] {
   return [
-    $localize`:Map tooltip of the straight dashed line between two stops@@timetable.clock.segment:Straight line between ${p['from']}:from: and ${p['to']}:to:, not the track`,
+    p['track']
+      ? $localize`:Map tooltip of the dashed line between two stops, drawn on the railway line@@timetable.clock.trackSegment:Railway line between ${p['from']}:from: and ${p['to']}:to:, as mapped in OpenStreetMap`
+      : $localize`:Map tooltip of the straight dashed line between two stops@@timetable.clock.segment:Straight line between ${p['from']}:from: and ${p['to']}:to:, not the track`,
     NOT_LIVE,
   ];
 }
 
 /**
  * The timetable clock of God's Eye (ADR-0051): the country's published timetable (loaded on first need), the date and
- * time the user scrubs to, and the trains the timetable has under way then, as map layers and table rows. Root-provided
- * so the layer panel, the table view and the dossier share one clock. Scheduled, never live.
+ * time the user scrubs to, and the trains the timetable has under way then, as map layers and table rows, on the railway
+ * tracks (ADR-0110) once those are loaded: they come after the timetable, and without them the trains run on straight
+ * lines between their stops. Root-provided so the layer panel, the table view and the dossier share one clock. Scheduled, never live.
  */
 @Injectable({ providedIn: 'root' })
 export class TimetableClock {
@@ -88,6 +97,41 @@ export class TimetableClock {
   readonly timetable = computed<TimetableArtifact | null>(() =>
     this.file.hasValue() ? (this.file.value() ?? null) : null,
   );
+  /** The tracks, asked for once the trains are first on the map; the departures of a place need none. */
+  private readonly tracksWanted = signal(false);
+  private readonly tracksFile = rxResource({
+    params: () => {
+      const country = this.catalog.country();
+      return this.tracksWanted() && this.timetable() && country?.timetableTracks
+        ? { country: country.code }
+        : undefined;
+    },
+    stream: ({ params }) => this.dataSource.timetableTracks(params.country),
+  });
+  /** The published tracks, only when they were made for the timetable shown. */
+  private readonly tracksRead = computed(() => {
+    const file = this.tracksFile.hasValue() ? this.tracksFile.value() : undefined;
+    return file && file.timetable === this.timetable()?.version ? file : null;
+  });
+  readonly tracks = computed(() => {
+    const file = this.tracksRead();
+    return file ? new RailTracks(file) : null;
+  });
+
+  /** Where the tracks come from; none until they are loaded. */
+  readonly trackSources = computed(() => this.creditedSources(this.tracksRead()?.credits));
+  /** Where all that is shown comes from: the timetables, the stations' positions and the tracks. */
+  readonly sources = computed<SourceInfo[]>(() => {
+    const own = this.creditedSources(this.timetable()?.credits);
+    return [...own, ...this.trackSources().filter((s) => !own.some((o) => o.id === s.id))];
+  });
+  /** The tracks' credit on the map: each source and its licence, linked (ADR-0018). */
+  private readonly trackAttribution = computed(() =>
+    this.trackSources()
+      .map((s) => licensedAttribution(s.licence, [s]))
+      .join(' · '),
+  );
+
   readonly loading = computed(() => this.file.isLoading());
   readonly failed = computed(() => !!this.file.error());
 
@@ -120,9 +164,18 @@ export class TimetableClock {
   readonly trains = computed<ScheduledTrain[]>(() => {
     const t = this.timetable();
     const date = this.date();
-    return this.enabled() && t && date ? scheduledTrains(t, date, this.seconds()) : [];
+    return this.enabled() && t && date
+      ? scheduledTrains(t, date, this.seconds(), this.tracks())
+      : [];
   });
   readonly drawnCount = computed(() => this.trains().filter(isDrawn).length);
+
+  private readonly segmentsKey = computed(() => segmentsKey(this.trains()));
+  /** The lines the trains are on: the same object until a train leaves for another one. */
+  private readonly segments = computed(() => {
+    this.segmentsKey();
+    return untracked(() => trainSegments(this.trains()));
+  });
 
   /** The dashed segments under the train points; empty while off. */
   readonly layers = computed<MapFeatureLayer[]>(() => {
@@ -134,17 +187,21 @@ export class TimetableClock {
       {
         id: TIMETABLE_SEGMENTS_LAYER,
         kind: 'line',
-        data: trainSegments(trains),
+        data: this.segments(),
         color: TRAIN_COLOR,
         describe: describeSegment,
         dashed: true,
         noCard: true,
+        attribution: this.trackAttribution(),
       },
       {
         id: TIMETABLE_TRAINS_LAYER,
         kind: 'point',
         data: trainPoints(trains),
         color: TRAIN_COLOR,
+        icon: 'train',
+        iconZoom: TRAIN_ICON_ZOOM,
+        headingBy: 'bearing',
         describe: describeTrain,
       },
     ];
@@ -156,7 +213,7 @@ export class TimetableClock {
    */
   readonly vehicles = computed<ScheduledVehicle[]>(() => {
     const t = this.timetable();
-    return t ? trainVehicles(this.trains(), t, TIMETABLE_TRAINS_LAYER) : [];
+    return t ? trainVehicles(this.trains(), t, TIMETABLE_TRAINS_LAYER, this.tracks()) : [];
   });
 
   /** The trains as table rows: train, operator, where the timetable puts it, destination. */
@@ -179,6 +236,11 @@ export class TimetableClock {
     })),
   );
 
+  /** A file's sources, as the catalog has them (the reader's language, the logos), else as the file credits them. */
+  private creditedSources(credits: ArtifactCredits | undefined): SourceInfo[] {
+    return (credits?.sources ?? []).map((s) => this.catalog.sources([s.id])[0] ?? s);
+  }
+
   /** Loads the file (once); the overlay and the dossier call it. */
   want(): void {
     this.wanted.set(true);
@@ -187,6 +249,7 @@ export class TimetableClock {
   setEnabled(on: boolean): void {
     if (on) {
       this.want();
+      this.tracksWanted.set(true);
       this.now.set(new Date());
     } else if (!this.shared()) {
       // Nothing moves on the clock any more.

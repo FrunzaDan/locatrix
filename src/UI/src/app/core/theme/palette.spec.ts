@@ -11,6 +11,7 @@ import {
   CHART_INK,
   CHART_INK_DARK,
   chartInk,
+  glyphInk,
   MAP_INK,
   MAP_INK_DARK,
   mapInk,
@@ -273,5 +274,34 @@ describe('rating scale', () => {
     expect(tokens['--lx-rating-20']).toBe(RATING[20]);
     expect(tokens['--lx-no-data']).toBe(NO_DATA);
     expect(tokens['--lx-same']).toBe(RATING_SAME);
+  });
+});
+
+describe('the ink of an icon on a disc (glyphInk)', () => {
+  const discs = {
+    light: [...CATEGORICAL, ...NATURE_GREENS, ...RATING, CATEGORY_OTHER, MAP_INK.line],
+    dark: [
+      ...CATEGORICAL_DARK,
+      ...NATURE_GREENS_DARK,
+      ...RATING_DARK,
+      CATEGORY_OTHER_DARK,
+      MAP_INK_DARK.line,
+    ],
+  } as const;
+
+  it('stands out at 3:1 or more on every colour a marker can have, in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const disc of discs[theme]) {
+        expect(contrast(glyphInk(disc, theme), disc), `${disc} (${theme})`).toBeGreaterThanOrEqual(
+          3,
+        );
+      }
+    }
+  });
+
+  it('is the surface colour where that is enough, else the text colour', () => {
+    expect(glyphInk(CATEGORICAL[0])).toBe(MAP_INK.separator);
+    expect(glyphInk(RATING_SAME)).toBe(CHART_INK.primary);
+    expect(glyphInk(CATEGORICAL_DARK[0], 'dark')).toBe(MAP_INK_DARK.separator);
   });
 });

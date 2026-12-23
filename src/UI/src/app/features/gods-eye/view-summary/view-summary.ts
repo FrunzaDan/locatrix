@@ -3,7 +3,7 @@ import { LiveEvent } from '../../../shared/live/live-feed';
 import { featureBounds } from '../../../shared/map/geometry';
 import { boxesMeet } from '../../../shared/map/in-view';
 import { MapBounds, MapFeatureLayer } from '../../../shared/map/choropleth-map/map-types';
-import { inYear } from '../../../shared/map/overlay-time';
+import { layerTest } from '../../../shared/map/choropleth-map/feature-kinds';
 import { isCategorical, isSensitive, TraitsOf } from '../../../shared/indicators/indicator-traits';
 
 /**
@@ -120,7 +120,7 @@ export type LayerRow<L extends LayerLabel = LayerLabel> = L & {
   readonly id: string;
   /** Features in view: null for a layer drawn from tiles, which the browser cannot count. */
   readonly inView: number | null;
-  /** Features drawn (the year shown): null for a tiled layer. */
+  /** Features drawn (the year shown, without the kinds switched off): null for a tiled layer. */
   readonly drawn: number | null;
 };
 
@@ -141,14 +141,14 @@ export function layerRows<L extends LayerLabel>(
   });
 }
 
-/** A layer's features drawn (the year shown, for an overlay by year); null for a layer drawn from tiles. */
+/** A layer's features drawn (the year shown, without the kinds switched off); null for a layer drawn from tiles. */
 const drawnCache = new WeakMap<MapFeatureLayer, number | null>();
 
 export function drawnCount(layer: MapFeatureLayer): number | null {
   let drawn = drawnCache.get(layer);
   if (drawn === undefined) {
     const data = layer.data;
-    drawn = 'url' in data ? null : data.features.filter((f) => inYear(f, layer.filter)).length;
+    drawn = 'url' in data ? null : data.features.filter(layerTest(layer) ?? (() => true)).length;
     drawnCache.set(layer, drawn);
   }
   return drawn;

@@ -17,6 +17,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MapFeatureRef } from '../../../shared/map/choropleth-map/map-types';
+import { PointsAtDirective } from '../../../shared/map/map-pointing';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { settle } from '../../../shared/ui/motion';
 import { fold } from '../../../core/i18n/text';
@@ -43,7 +45,14 @@ export interface FeatureTableRow {
 @Component({
   selector: 'lx-feature-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTableModule, MatPaginator, MatFormFieldModule, MatInput, IconComponent],
+  imports: [
+    MatTableModule,
+    MatPaginator,
+    MatFormFieldModule,
+    MatInput,
+    IconComponent,
+    PointsAtDirective,
+  ],
   templateUrl: './feature-table.component.html',
   styleUrl: './feature-table.component.scss',
   // Each table names its own paginator buttons and range ("Weather stations: next page", "Points 11–20 of 160").
@@ -65,6 +74,8 @@ export class FeatureTableComponent {
   readonly caption = input('');
   readonly selectable = input(true);
   readonly selectedId = input<string | null>(null);
+  /** The map layer the rows are features of: a row pointed at is marked on the map, and back (`MapPointing`). */
+  readonly layerId = input<string | null>(null);
   readonly pageSize = input(10);
 
   readonly rowSelected = output<string>();
@@ -149,6 +160,11 @@ export class FeatureTableComponent {
         untracked(() => this.announceFilter(query));
       }
     });
+  }
+
+  protected featureRef(featureId: string): MapFeatureRef | null {
+    const layerId = this.layerId();
+    return layerId === null ? null : { layerId, featureId };
   }
 
   /** Says the new page in the live region: "Page 2 of 16: points 11–20". */

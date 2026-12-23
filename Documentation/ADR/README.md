@@ -56,7 +56,7 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0048](0048-sensitive-indicators.md) | Sensitive indicators, category values, parts of a whole | Accepted |
 | 0049 | Source files over 64 MB read only by streaming (`RawFile.OpenRead`), reduced once, cached by fingerprint | Accepted |
 | [0050](0050-live-layers-in-a-static-site.md) | Live layers in a static site (browser-direct only) | Accepted |
-| 0051 | Scheduled train positions from published timetables; never delays, "on time" or a live claim | Accepted |
+| 0051 | Scheduled train positions from published timetables; never delays, "on time" or a live claim (its "never the track: no OpenStreetMap line" changed by ADR-0110) | Accepted |
 | 0052 | Webcams: no layer until the terms are settled and a proxy exists (design only, nothing built) | Proposed |
 | [0053](0053-proxy-trigger-for-live-sources.md) | A proxy for live sources as an M2 trigger | Proposed |
 | 0054 | Static GTFS as a spec kind, counted per UAT; no feed means no value, not zero; "licence not stated" recorded | Accepted |
@@ -113,3 +113,8 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0106](0106-no-change-across-a-break-in-the-series.md) | No change over time is given across a break in the series; the nearest start after it is offered | Accepted |
 | [0107](0107-schools-on-the-map-at-checked-positions.md) | The ministry's schools on the map, only at positions that pass a check; three layers | Accepted |
 | [0108](0108-the-air-at-the-nearest-station.md) | The air at the nearest station: measured values 2021–2024, never an estimate for the locality | Accepted |
+| [0109](0109-things-on-the-map-shown-by-their-icons.md) | Things on the map are shown by their icons: one table for map, legend and lists; the colour stays on the disc | Accepted |
+| [0110](0110-scheduled-trains-drawn-along-the-railway-track.md) | Scheduled trains drawn along the railway track: the timetable's points on OpenStreetMap's tracks, checked by the published metres; trains per line | Accepted |
+| [0111](0111-city-vehicles-on-the-routes-their-feeds-publish.md) | City vehicles run on the routes their feeds publish (`shapes.txt`); a line that does not fit its stops is refused, never bent | Accepted |
+| [0112](0112-a-story-is-its-link.md) | A story is its link: several God's Eye views with the author's captions in the address's fragment; no server, untrusted input | Accepted |
+| [0113](0113-reach-by-train-is-stations-by-the-timetable.md) | Reach by train: the stations reached within 1, 2 and 3 hours by the timetable, never areas; 5 minutes assumed for a change | Accepted |

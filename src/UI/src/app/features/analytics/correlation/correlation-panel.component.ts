@@ -285,8 +285,8 @@ export class CorrelationPanelComponent {
   /** The empty state when the indicators share no level of places. */
   protected readonly noSharedLevelText = computed(() =>
     this.is3d()
-      ? $localize`:Empty state of the 3D tab@@data.correlationPanel.noSharedLevel3d:The three indicators have no level of places in common.`
-      : $localize`:Empty state of the 2D tab@@data.correlationPanel.noSharedLevel:The two indicators have no level of places in common.`,
+      ? $localize`:Empty state of the 3D tab@@data.correlationPanel.noSharedLevel3d:The three indicators have no level of places in common. Choose another indicator.`
+      : $localize`:Empty state of the 2D tab@@data.correlationPanel.noSharedLevel:The two indicators have no level of places in common. Choose another indicator.`,
   );
 
   /** The empty state when fewer than three places have every value. */

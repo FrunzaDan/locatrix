@@ -8,7 +8,10 @@ import { testCatalog } from './fake-data-source';
  * Route 1 (bus) runs every day 08:00 Market (0.1, 0.5) → 08:10 Station (0.3, 0.5) → 08:20 Park (0.3, 0.7); route T2
  * (tram) runs on weekdays 08:05 Park → 08:15 Market, and not on 2027-01-01 (removed date).
  */
-export const TEST_TRANSIT_HEAD: Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips'> = {
+export const TEST_TRANSIT_HEAD: Omit<
+  TransitFeedArtifact,
+  'patterns' | 'profiles' | 'trips' | 'shapes'
+> = {
   schemaVersion: 5,
   version: '20261207-00000000',
   id: 'gtfs-xx-northtown',
@@ -47,6 +50,19 @@ export const TEST_TRANSIT_FILE: TransitFeedArtifact = {
   trips: [
     [0, 0, 0, 28800],
     [1, 1, 1, 29100],
+  ],
+};
+
+/**
+ * The same with a published route for the bus: from Market east and north round a corner, down a street to Station and
+ * back up it to Park.
+ */
+export const TEST_ROUTED_FILE: TransitFeedArtifact = {
+  ...TEST_TRANSIT_FILE,
+  shapes: [[10000, 50000, 10000, 0, 0, 10000, 10000, 0, 0, -10000, 0, 20000]],
+  patterns: [
+    { ...TEST_TRANSIT_FILE.patterns[0], shape: 0, along: [0, 44477, 22239] },
+    TEST_TRANSIT_FILE.patterns[1],
   ],
 };
 

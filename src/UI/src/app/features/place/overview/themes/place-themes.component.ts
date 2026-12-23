@@ -8,7 +8,9 @@ import { ContentStore } from '../../../../core/stores/content-store.service';
 import { SourceInfo } from '../../../../interfaces/catalog';
 import { GeoEntity } from '../../../../interfaces/geography';
 import { SparklineComponent } from '../../../../shared/charts/sparkline/sparkline.component';
+import { categoryIcon } from '../../../../shared/indicators/data-icons';
 import { isRate } from '../../../../shared/indicators/indicator-traits';
+import { topicIcon } from '../../../../shared/indicators/topic-icons';
 import { KnowledgeService, Theme, ThemeStep } from '../../../../shared/knowledge/knowledge.service';
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
@@ -24,6 +26,8 @@ import { answerOf, questionOf, sinceOf, StepQuestion, themeRows, yearsSpan } fro
 /** One step as the chain shows it, already in words. */
 interface StepView {
   readonly step: ThemeStep;
+  /** What the step counts, else the category of its answer; none for a step with neither. */
+  readonly icon: IconName | null;
   readonly view: RowView | null;
   readonly sources: readonly SourceInfo[];
   readonly since: string | null;
@@ -107,6 +111,7 @@ export class PlaceThemesComponent {
       }
       return {
         step,
+        icon: topicIcon(step.concept.id) ?? (view ? categoryIcon(view.row.dataset.category) : null),
         view,
         sources: view ? this.catalog.sources(view.row.dataset.sourceIds) : [],
         comparison: view ? comparisonOf(view) : null,

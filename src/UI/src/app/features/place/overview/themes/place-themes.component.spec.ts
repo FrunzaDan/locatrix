@@ -95,6 +95,9 @@ describe('PlaceThemesComponent (ADR-0100)', () => {
     ]);
     const steps = [...el.querySelectorAll('[data-testid="place-theme-step"]')].map(text);
     expect(steps).toHaveLength(3);
+    // The first question has a picture of what it counts, for the eye only.
+    const lead = el.querySelector('[data-testid="place-theme-step"] .ask lx-icon');
+    expect(lead?.getAttribute('aria-hidden')).toBe('true');
     expect(steps[0]).toContain('How many people live here?300 persons');
     expect(steps[0]).toContain('Higher than 100% of regions (Highest of 2)');
     expect(steps[1]).toContain('No source here publishes this for the place.');

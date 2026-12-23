@@ -37,6 +37,8 @@ export class GodsEyeAreaStepsComponent {
         return $localize`:Hint of the polygon tool@@area.hint.polygon:Click each corner; click the first corner, double-click or press Enter to finish (3 corners at least). Backspace removes the last.`;
       case 'measure':
         return $localize`:Hint of the measure tool@@area.hint.measure:Click each point; double-click or press Enter to finish.`;
+      case 'around':
+        return $localize`:Hint of the tool that lists what is around a point@@area.hint.around:Click any point of the map to list the nearest hospital, stop, school and more.`;
       default:
         return null;
     }

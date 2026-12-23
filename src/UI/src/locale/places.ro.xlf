@@ -856,8 +856,8 @@
         <note category="description">Shown in a table without rows</note>
       </notes>
       <segment>
-        <source> No values for this selection. </source>
-        <target>Nicio valoare pentru această selecție.</target>
+        <source>No values for this selection. Choose another period or level.</source>
+        <target>Nicio valoare pentru această selecție. Alegeți altă perioadă sau alt nivel.</target>
       </segment>
     </unit>
     <unit id="places.geoValueTable.flagLegend">

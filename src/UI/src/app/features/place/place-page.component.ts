@@ -33,6 +33,7 @@ import {
   sectionDatasets,
 } from './place-sections';
 import { categoryIcon } from '../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../shared/indicators/topic-icons';
 import { isRanked } from '../../shared/indicators/indicator-traits';
 import { appLanguage } from '../../core/i18n/locale';
 import {
@@ -348,7 +349,7 @@ export class PlacePageComponent {
       const view = views.get(h.row)!;
       return {
         label: h.label,
-        icon: categoryIcon(h.row.dataset.category),
+        icon: indicatorIcon(h.row.indicator.id, h.row.dataset.category, h.row.dataset.id),
         value: view.value,
         flag: view.flag,
         view,

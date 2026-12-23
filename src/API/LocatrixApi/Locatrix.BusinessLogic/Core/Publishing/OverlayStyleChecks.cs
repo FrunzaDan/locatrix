@@ -39,6 +39,7 @@ public static class OverlayStyleChecks
 
         ValidateTiles(draft);
         ValidateCategories(draft);
+        ValidateIcons(draft);
         Require(draft.Style.ColorBy, "colorBy", null);
         Require(draft.Style.SizeBy, "sizeBy", OverlayPropertyKind.Number);
         // Overlays by year (ADR-0045): a declared date property at a known resolution.
@@ -93,6 +94,19 @@ public static class OverlayStyleChecks
         if (draft.Style.Measures is { Count: > 0 })
         {
             throw new InvalidDataException($"Overlay {draft.Id}: a tiled overlay cannot declare measures (ADR-0016).");
+        }
+    }
+
+    /// <summary>An icon is a Material Symbols name, on the layer or a category.</summary>
+    private static void ValidateIcons(OverlayDraft draft)
+    {
+        var icons = (draft.Style.Categories ?? []).Select(c => (Of: $"category '{c.Value}'", c.Icon)).Prepend((Of: "the layer", draft.Style.Icon));
+        foreach (var (of, icon) in icons)
+        {
+            if (icon is not null && !OverlayIcon.IsName(icon))
+            {
+                throw new InvalidDataException($"Overlay {draft.Id}: the icon '{icon}' of {of} is no Material Symbols name ({OverlayIcon.Pattern}).");
+            }
         }
     }
 

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TimetableClock } from '../timetable-clock.service';
 import { formatNumber, formatUtcDate } from '../../../../core/i18n/format';
 import { pluralCategory } from '../../../../core/i18n/locale';
+import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { FeatureTableComponent } from '../../feature-table/feature-table.component';
 
 /**
@@ -12,11 +13,15 @@ import { FeatureTableComponent } from '../../feature-table/feature-table.compone
 @Component({
   selector: 'lx-timetable-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FeatureTableComponent],
+  imports: [FeatureTableComponent, IconComponent],
   template: `
     @if (clock.enabled() && clock.timetable()) {
-      <h3 i18n="Heading of the scheduled trains in the table view@@timetable.table.heading">
-        Scheduled trains
+      <h3>
+        <lx-icon class="lx-head-icon" name="train" />
+        <ng-container
+          i18n="Heading of the scheduled trains in the table view@@timetable.table.heading"
+          >Scheduled trains</ng-container
+        >
       </h3>
       <p class="lx-muted">{{ when() }}</p>
       <lx-feature-table

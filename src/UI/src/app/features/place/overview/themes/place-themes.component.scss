@@ -90,6 +90,8 @@ h2 {
   }
 }
 .ask {
+  display: flex;
+  align-items: center;
   grid-column: 1 / -1;
   margin: 0;
   font-size: var(--lx-fs-md);

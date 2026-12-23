@@ -1,5 +1,5 @@
 <h2 id="gods-eye-live-title">
-  <lx-icon class="lx-head-icon" name="sensors" />
+  <lx-icon class="lx-head-icon" [name]="liveIcon" />
   <ng-container i18n="Heading of the live layers in the layer panel@@live.panel.heading"
     >Live</ng-container
   >
@@ -27,7 +27,7 @@
         (change)="toggled.emit({ id: e.info.id, on: $event.checked })"
       >
         <span class="live-name">
-          <lx-icon class="live-kind" [name]="liveIcon" [size]="16" />
+          <lx-icon class="live-kind" [name]="e.adapter.icon" [size]="16" />
           {{ e.info.title }}
           @if (e.view && state(e.view) === 'live' && !live.pause()) {
             <!-- Breathes while the feed answers: decoration, the state line below says it in words. -->
@@ -101,7 +101,15 @@
         @if (inView(view); as text) {
           <p class="lx-muted count in-view">{{ text }}</p>
         }
-        <p class="hint lx-muted">{{ view.adapter.mapKey }}</p>
+        <p class="hint lx-muted map-key">
+          <lx-map-marker
+            class="lx-enter-pop"
+            [color]="liveInk"
+            [icon]="view.adapter.icon"
+            [outlined]="true"
+          />
+          <span>{{ view.adapter.mapKey }}</span>
+        </p>
       }
     }
   </div>

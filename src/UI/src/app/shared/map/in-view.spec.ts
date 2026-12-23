@@ -1,5 +1,6 @@
 import { OverlayCollection, OverlayFeature } from '../../interfaces/catalog';
 import { MapBounds, MapFeatureLayer } from './choropleth-map/map-types';
+import { drawnTest } from './overlay-kinds';
 import {
   boxesMeet,
   countInView,
@@ -71,7 +72,9 @@ describe('in view (wave A)', () => {
 
   it('counts only the year shown', () => {
     const c = collection(point('a', 21, 45, '2024-03-01'), point('b', 21, 45, '2025-01-02'));
-    expect(countInView(c, VIEW, { property: 'date', prefix: '2025' })).toBe(1);
+    expect(countInView(c, VIEW, drawnTest({ property: 'date', prefix: '2025' }, undefined))).toBe(
+      1,
+    );
   });
 
   it('gives tiled layers and a map without a view no count', () => {

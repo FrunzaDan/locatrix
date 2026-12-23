@@ -99,8 +99,8 @@
         <note category="description">Shown when no compared place has a rank</note>
       </notes>
       <segment>
-        <source>None of these places has a ranked value for this indicator.</source>
-        <target>Pentru acest indicator, niciuna dintre localitățile sau județele alese nu apare în clasament.</target>
+        <source>None of these places has a ranked value for this indicator. Choose another indicator.</source>
+        <target>Pentru acest indicator, niciuna dintre localitățile sau județele alese nu apare în clasament. Alegeți alt indicator.</target>
       </segment>
     </unit>
     <unit id="compareUx.rank.varies">

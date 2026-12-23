@@ -299,6 +299,16 @@
             "maxItems": 4
           }
         },
+        "shapes": {
+          "description": "The feed's own lines its patterns run along (ADR-0111), each once: whole hundred-thousandths of a degree, the first point's longitude and latitude, then for every next point its difference from the one before. Absent when the feed gives none that fits.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
         "credits": {
           "description": "The feed's credits (ADR-0025).",
           "$ref": "#/$defs/ArtifactCredits"
@@ -323,7 +333,7 @@
       "additionalProperties": false
     },
     "TransitPattern": {
-      "description": "The route, headsign and stops that trips share.",
+      "description": "The route, headsign, stops and way that trips share.",
       "type": "object",
       "properties": {
         "route": {
@@ -341,6 +351,18 @@
             "type": "integer"
           },
           "minItems": 2
+        },
+        "shape": {
+          "description": "Index into TransitFeedArtifact.Shapes: the line the operator publishes for these trips. Absent when there is none: the way between the stops is then not known.",
+          "type": "integer"
+        },
+        "along": {
+          "description": "With Shape, one number per stop: how many metres from the line's start the first stop is, then the metres along the line from each stop to the next (never negative).",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
         }
       },
       "required": [

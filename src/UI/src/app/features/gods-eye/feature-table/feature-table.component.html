@@ -58,6 +58,7 @@
     mat-row
     *matRowDef="let row; columns: columnIds()"
     [class.selected]="row.id === selectedId()"
+    [lxPointsAt]="featureRef(row.id)"
   ></tr>
   <tr class="mat-mdc-row" *matNoDataRow>
     <td class="mat-mdc-cell lx-muted" [attr.colspan]="columnIds().length">

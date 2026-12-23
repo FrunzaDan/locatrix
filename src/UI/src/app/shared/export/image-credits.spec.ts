@@ -174,6 +174,53 @@ describe('layoutFooter', () => {
   });
 });
 
+describe('the layers of a map image', () => {
+  const layers: ImageFooter['layers'] = [
+    { title: 'Dams', marks: [{ shape: 'disc', color: '#111111', icon: 'water_drop' }] },
+    {
+      title: 'Stops',
+      marks: [
+        { shape: 'disc', color: '#222222', icon: 'tram', label: 'Tram' },
+        { shape: 'line', color: '#333333', label: 'Route' },
+      ],
+      notes: ['kinds shown: 2 of 3'],
+    },
+  ];
+
+  it('are said after the legend, kind by kind', () => {
+    const lines = footerLines({ ...footer, layers }).map((l) => l.text);
+    expect(lines.slice(2, 5)).toEqual(['Dams', 'Stops: Tram; Route', 'kinds shown: 2 of 3']);
+  });
+
+  it('are drawn with their marks, each beside its words, above the sources', () => {
+    const { items, height } = layoutFooter({ ...footer, layers }, 600, measure);
+    const marks = items.filter((i) => i.kind === 'mark');
+    expect(marks.map((i) => i.mark.color)).toEqual(['#111111', '#222222', '#333333']);
+    const textAt = (text: string) => items.find((i) => i.kind === 'text' && i.text === text)!;
+    expect(textAt('Dams').y).toBe(marks[0].y);
+    expect(textAt('Tram').x).toBeGreaterThan(marks[1].x);
+    const sources = items.find((i) => i.kind === 'text' && i.text.startsWith('Sources'))!;
+    expect(sources.y).toBeGreaterThan(textAt('kinds shown: 2 of 3').y);
+    expect(height).toBeGreaterThan(layoutFooter(footer, 600, measure).height);
+  });
+
+  it('wrap a label that is wider than the image', () => {
+    const label = 'Rings are larger for a stronger earthquake and fainter when older';
+    const long = [
+      { title: 'Quakes', marks: [{ shape: 'ring', color: '#111111', label } as const] },
+    ];
+    const { items } = layoutFooter({ ...footer, layers: long }, 300, measure);
+    for (const item of items) {
+      if (item.kind === 'text') {
+        expect(item.x + measure(item.text, item.style)).toBeLessThanOrEqual(300);
+      }
+    }
+    // No two lines on top of each other.
+    const lines = items.filter((i) => i.kind === 'text').map((i) => `${i.x}:${i.y}`);
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+});
+
 describe('chartSnapshot', () => {
   it('asks the chart for a white PNG at twice the pixel ratio and keeps its size', () => {
     const snapshot = chartSnapshot({

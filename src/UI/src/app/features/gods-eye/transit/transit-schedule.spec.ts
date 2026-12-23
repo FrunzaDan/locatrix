@@ -40,6 +40,7 @@ describe('transit schedule', () => {
         fraction: 0.5,
         longitude: 0.2,
         latitude: 0.5,
+        bearing: 90,
       },
       {
         trip: 1,
@@ -50,6 +51,7 @@ describe('transit schedule', () => {
         fraction: 0,
         longitude: 0.3,
         latitude: 0.7,
+        bearing: null,
       },
     ]);
     // 08:10: the bus is at Station; 08:20 at Park, its last stop (still under way, both ends included).

@@ -31,7 +31,9 @@ import { MapLegendComponent } from '../map-legend/map-legend.component';
 import { BoundaryOverlay } from './boundary-overlay';
 import { FeatureLayers } from './feature-layers';
 import { currentView, fitBox, flyToView, frameIfUnplaced, reportShown } from './map-camera';
-import { mapImage, pulseRing } from './map-export';
+import { mapImage } from './map-export';
+import { MapGroups } from './map-groups';
+import { MapHelp } from './map-help';
 import { MapKeyboard } from './map-keyboard';
 import { PARENT_NAME } from '../../hover-card/parent-name';
 import { MapHoverLink, reportPointer } from './map-hover';
@@ -44,7 +46,8 @@ import {
   keepSizeUntilDestroyed,
   startFailure,
 } from './map-setup';
-import { followPartner } from './map-partner';
+import { CameraLink, followPartner } from './map-partner';
+import { pulseRing, ringSelection } from './map-rings';
 import { HoverTrendOf, MapSpots } from './map-spots';
 import {
   FitPadding,
@@ -91,10 +94,7 @@ let nextMapId = 0;
  * region says what is at the centre after a keyboard move and which place was selected, with its value and rank.
  * The keys come from `MAP_KEYS` (`shared/map/map-keys.ts`); a "Keyboard" control by the zoom buttons, or ? on the focused
  * map, opens their list (a non-modal dialog; Escape closes it and returns focus).
- *
- * The component holds the inputs, outputs, lifecycle and the list of keys; its parts (README.md): the places
- * ({@link PlaceLayers}), the outline overlay ({@link BoundaryOverlay}), the feature layers ({@link FeatureLayers}),
- * the pointer and the keyboard ({@link MapKeyboard}), and the words about places ({@link PlaceText}).
+ * Its parts: README.md.
  */
 @Component({
   selector: 'lx-choropleth-map',
@@ -160,6 +160,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   /** Point and polygon layers drawn above the fill, in order (later ones on top). */
   readonly featureLayers = input<readonly MapFeatureLayer[]>([]);
   readonly selectedFeature = input<MapFeatureRef | null>(null);
+  /** A feature pointed at outside the map (a row of a list): a soft ring, no card and no camera move. */
+  readonly pointedFeature = input<MapFeatureRef | null>(null);
   /** Tooltip lines for a place; replaces the formatted value (e.g. both values of a bivariate map). */
   readonly describePlace = input<((id: string) => readonly string[]) | null>(null);
   /** The source's flag on a place's value, in words ("provisional"), added to its tooltip value. */
@@ -222,6 +224,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly resetRequested = output<void>();
   /** A map sharing this one's camera both ways (Explore's swipe map, `map-partner.ts`); null: none. */
   readonly cameraPartner = input<ChoroplethMapComponent | null>(null);
+  /** With a partner: one camera for both, or (`relative`) each its own place, moved by the same amount on screen. */
+  readonly cameraLink = input<CameraLink>('same');
   /** A place pointed at outside the map (a row, a bar: idea 3), outlined unless the pointer is on the map. */
   readonly hoverPlace = input<string | null>(null);
   /** The hover card's last line, what a click on a place does ("Click to open"); null: none (idea 1). */
@@ -232,6 +236,8 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly parentName = inject(PARENT_NAME);
   /** The place under the pointer as it changes (null when it leaves every place), for the page to light its row. */
   readonly placeHovered = output<string | null>();
+  /** The point or line under the pointer as it changes (null when it leaves every one), for the page to light its row. */
+  readonly featurePointed = output<MapFeatureRef | null>();
 
   private readonly mapNumber = nextMapId++;
   protected readonly instructionsId = `lx-map-keys-${this.mapNumber}`;
@@ -242,13 +248,10 @@ export class ChoroplethMapComponent implements ImageTarget {
   protected readonly keysDescription = computed(() =>
     mapKeysDescription(this.rotatable(), this.extraKeys()),
   );
-  /** Whether the list of keys is open, and where focus goes back to when it closes. */
-  protected readonly helpOpen = signal(false);
-  private helpReturn: HTMLElement | null = null;
   private readonly helpDialog = viewChild<ElementRef<HTMLElement>>('helpDialog');
   private readonly keysControl = viewChild<ElementRef<HTMLElement>>('keysControl');
   private readonly resetControl = viewChild<ElementRef<HTMLElement>>('resetControl');
-  private readonly injector = inject(Injector);
+  protected readonly help = new MapHelp(this.helpDialog, inject(Injector));
   /** The theme drawn (D12): every colour goes on the map through {@link themedColor}; a switch re-colours in place. */
   private readonly theme = inject(COLOR_THEME);
   private drawnTheme?: ColorTheme;
@@ -279,6 +282,7 @@ export class ChoroplethMapComponent implements ImageTarget {
   private readonly features = new FeatureLayers({
     featureLayers: this.featureLayers,
     selectedFeature: this.selectedFeature,
+    pointedFeature: this.pointedFeature,
     theme: this.theme,
   });
   private readonly spots = new MapSpots(
@@ -289,9 +293,17 @@ export class ChoroplethMapComponent implements ImageTarget {
     this.values,
   );
   private readonly hoverLink = new MapHoverLink(this.places, (id) => this.placeHovered.emit(id));
+  /** The last feature picked here, or found in its tiles: where a tiled point is, for its ring. */
+  private readonly picked = signal<MapFeaturePick | null>(null);
+  private readonly pick = (pick: MapFeaturePick) => {
+    this.picked.set(pick);
+    this.featureSelected.emit(pick);
+  };
+  private readonly groups = new MapGroups(this.pick);
   /** While drawing, nothing is selected from the map (a click is `mapClicked`; Enter and Space do nothing). */
   private readonly selected: MapSelection = unlessDrawing(this.drawing, {
-    feature: (pick) => this.featureSelected.emit(pick),
+    feature: this.pick,
+    group: (hit) => void (this.map && this.groups.open(this.map, hit)),
     place: (id) => this.entitySelected.emit(id),
   });
   private readonly keyboard = new MapKeyboard({
@@ -306,7 +318,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     selected: this.selected,
     placeRequested: (id) => this.placeRequested.emit(id),
     extraKey: (key) => this.extraKey.emit(key),
-    openHelp: (returnTo) => this.openHelp(returnTo),
+    openHelp: (returnTo) => this.help.show(returnTo),
   });
   /** Set while the map has focus from the keyboard: shows the focus frame, the centre mark and the keys. */
   protected readonly keyboardActive = this.keyboard.active;
@@ -335,7 +347,7 @@ export class ChoroplethMapComponent implements ImageTarget {
     afterNextRender(() => {
       let map: MapLibreMap;
       const rotatable = this.rotatable();
-      this.currentStyle = this.styleUrl();
+      this.currentStyle = this.basemapStyle() ?? null;
       try {
         map = createMap({
           container: this.container().nativeElement,
@@ -372,13 +384,20 @@ export class ChoroplethMapComponent implements ImageTarget {
       map.on('idle', () => {
         const found = this.features.selectedInTiles(map);
         if (found) {
+          this.picked.set(found);
           this.selectedFeatureFound.emit(found);
         }
       });
-      const popup = mapPopup(() => this.cameraPartner()?.created());
+      const popup = mapPopup(() =>
+        this.cameraLink() === 'same' ? this.cameraPartner()?.created() : null,
+      );
       registerPointer(map, popup, this.spots, this.places, this.selected, {
-        active: () => this.drawing(),
-        clicked: (position) => this.mapClicked.emit(position),
+        drawing: {
+          active: () => this.drawing(),
+          clicked: (position) => this.mapClicked.emit(position),
+        },
+        covered: () => this.groups.isOpen(),
+        pointed: (feature) => this.featurePointed.emit(feature),
       });
       this.keyboard.register(map, popup);
       this.hoverLink.register(map, (point) => this.spots.placeAt(map, point), this.hoverPlace);
@@ -408,12 +427,21 @@ export class ChoroplethMapComponent implements ImageTarget {
       this.attribution();
       this.featureLayers();
       this.selectedFeature();
+      this.pointedFeature();
       this.highlight();
       this.legendHover();
       this.sync();
     });
 
-    followPartner(this.created, () => this.cameraPartner()?.created());
+    effect(() => this.groups.follow(this.featureLayers()));
+    ringSelection({
+      map: this.created,
+      layers: this.featureLayers,
+      selected: this.selectedFeature,
+      picked: this.picked,
+      theme: this.theme,
+    });
+    followPartner(this.created, () => this.cameraPartner()?.created(), this.cameraLink);
 
     // Drawing (wave C): a crosshair at once, and no zoom on a double-click (it finishes a polygon or a measure).
     effect(() => drawingMode(this.map, this.drawing()));
@@ -429,7 +457,7 @@ export class ChoroplethMapComponent implements ImageTarget {
 
     // Basemap switch: a full style reload; 'style.load' then re-adds the data layers.
     effect(() => {
-      const style = this.styleUrl();
+      const style = this.basemapStyle() ?? null;
       const map = this.map;
       if (map && style !== this.currentStyle) {
         this.currentStyle = style;
@@ -515,29 +543,6 @@ export class ChoroplethMapComponent implements ImageTarget {
     return mapImage(this.map, this.container().nativeElement);
   }
 
-  /** The "Keyboard" control: opens or closes the list of keys. */
-  protected toggleHelp(opener: EventTarget | null): void {
-    if (this.helpOpen()) {
-      this.closeHelp();
-    } else {
-      this.openHelp(opener instanceof HTMLElement ? opener : null);
-    }
-  }
-
-  /** Opens the list of keys and moves focus into it; `returnTo` gets focus back when it closes. */
-  private openHelp(returnTo: HTMLElement | null): void {
-    this.helpReturn = returnTo;
-    this.helpOpen.set(true);
-    afterNextRender(() => this.helpDialog()?.nativeElement.focus(), { injector: this.injector });
-  }
-
-  /** Closes the list of keys (Escape or its close button) and returns focus to what opened it. */
-  protected closeHelp(): void {
-    this.helpOpen.set(false);
-    this.helpReturn?.focus();
-    this.helpReturn = null;
-  }
-
   /**
    * A map error: a feature layer's or a boundary archive's tiles that could not be read are reported to the page (not
    * only in the console); an unreachable basemap (no SLA, risk R-06) falls back to boundaries-only rendering.
@@ -572,10 +577,6 @@ export class ChoroplethMapComponent implements ImageTarget {
     // Feature layers are re-added in their new colours; sync() also re-colours the fill and its outlines.
     this.features.reset();
     this.sync();
-  }
-
-  private styleUrl(): BasemapStyle {
-    return this.basemapStyle() ?? null;
   }
 
   /** Brings the map up to the inputs: the places' layers, the outline overlay, the feature layers, the colours. */

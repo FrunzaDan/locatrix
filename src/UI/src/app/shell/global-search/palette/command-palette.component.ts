@@ -24,6 +24,7 @@ import { PageTabsService } from '../../../core/stores/page-tabs.service';
 import { PlaceStore } from '../../../core/stores/place-store.service';
 import { GeoEntity } from '../../../interfaces/geography';
 import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon, topicIcon } from '../../../shared/indicators/topic-icons';
 import { populationsAt } from '../../../shared/indicators/indicator-concepts';
 import { markMatches, queryWords } from '../../../shared/indicators/indicator-search';
 import { searchEntry, SearchEntry } from '../../../shared/indicators/search';
@@ -397,8 +398,24 @@ export class CommandPaletteComponent {
     }
   }
 
+  /** What the result is about, from what the search has read already; for a place, a page or a tab, its kind. */
   private iconOf(hit: PaletteHit): IconName {
-    return hit.kind === 'category' ? categoryIcon(hit.id) : PALETTE_ICONS[hit.kind];
+    switch (hit.kind) {
+      case 'category':
+        return categoryIcon(hit.id);
+      case 'dataset':
+        return categoryIcon(this.catalog.dataset(hit.id)?.category);
+      case 'indicator': {
+        const [datasetId, indicatorId] = hit.id.split('/');
+        return indicatorIcon(indicatorId, this.catalog.dataset(datasetId)?.category, datasetId);
+      }
+      case 'concept': {
+        const first = this.concepts().find((c) => c.id === hit.id)?.indicators[0];
+        return topicIcon(hit.id) ?? categoryIcon(first?.dataset.category);
+      }
+      default:
+        return PALETTE_ICONS[hit.kind];
+    }
   }
 
   private conceptHit(c: ConceptSummary): PaletteHit {

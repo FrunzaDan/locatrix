@@ -73,16 +73,67 @@ ol {
   list-style: none;
   max-height: 220px;
   overflow-y: auto;
+  isolation: isolate;
+  --lx-marker-room: 18px;
+  // The line of stops: the room of the vehicle's mark, and the middle of a row's first line.
+  --stop-room: 18px;
+  --stop-middle: 14px;
 }
 li {
+  position: relative;
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 3px 0;
+  padding: 3px 0 3px calc(var(--stop-room) + 8px);
   font-size: var(--lx-fs-md);
 }
 li.passed {
   color: var(--lx-text-secondary);
+}
+// The line down to the next stop, and the stop on it: filled once the timetable has the vehicle past it.
+li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--stop-room) / 2 - 1px);
+  top: var(--stop-middle);
+  width: 2px;
+  height: 100%;
+  background: var(--lx-border);
+}
+li::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--stop-room) / 2 - 4px);
+  top: calc(var(--stop-middle) - 4px);
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--lx-text-secondary);
+  border-radius: 50%;
+  background: var(--lx-surface);
+}
+li.passed::after {
+  background: var(--lx-text-secondary);
+}
+// As tall as its row, so a share of its height is the same share of the way to the next stop's dot.
+.mark {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: var(--stop-room);
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: calc(var(--stop-middle) - var(--stop-room) / 2);
+  box-sizing: border-box;
+  pointer-events: none;
+  // It glides when the reader moves the clock; while the clock plays, each tick already is a small step.
+  transition: transform var(--lx-motion-medium) var(--lx-ease-out);
+  &.playing {
+    transition: none;
+  }
 }
 time {
   font-variant-numeric: tabular-nums;

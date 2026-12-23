@@ -1,8 +1,11 @@
+import { IconName } from '../../../core/config/icons.constants';
 import { OverlayCollection, OverlayFeature, OverlayInfo } from '../../../interfaces/catalog';
+import { featureIcon, overlayFeatureIcons } from '../../../shared/indicators/thing-icons';
 import { LiveEvent } from '../../../shared/live/live-feed';
 import { MapBounds } from '../../../shared/map/choropleth-map/map-types';
 import { featureInView, overlayFeatureBounds } from '../../../shared/map/in-view';
-import { inYear, yearFilter } from '../../../shared/map/overlay-time';
+import { drawnTest, hiddenKinds } from '../../../shared/map/overlay-kinds';
+import { yearFilter } from '../../../shared/map/overlay-time';
 
 /**
  * The event feed of God's Eye (wave B, ADR-0074), gods-eye-view's ops-room ticker as a list: what happened inside the
@@ -24,6 +27,8 @@ export interface FeedEvent {
   readonly layerId: string;
   readonly layerTitle: string;
   readonly featureId: string;
+  /** What it is, as the map draws it; null where the layer does not say. */
+  readonly icon: IconName | null;
   /** Milliseconds since 1970 (UTC), for the order. */
   readonly time: number;
   /**
@@ -44,6 +49,7 @@ export interface FeedEvent {
 export interface LiveSource {
   readonly id: string;
   readonly title: string;
+  readonly icon: IconName;
   readonly events: readonly LiveEvent[];
   what(values: Readonly<Record<string, unknown>>): string;
   name(event: LiveEvent): string;
@@ -64,6 +70,7 @@ export function liveEvents(sources: readonly LiveSource[], view: MapBounds): Fee
         layerId: s.id,
         layerTitle: s.title,
         featureId: e.id,
+        icon: s.icon,
         time: e.time,
         instant: true,
         dateText: null,
@@ -113,19 +120,22 @@ export interface DatedOverlay {
   /** The loaded GeoJSON; none for a tiled layer (never downloaded) or one not loaded yet. */
   readonly collection: OverlayCollection | null;
   readonly year: string | null;
+  /** Kinds switched off in the legend: not on the map, so not listed. */
+  readonly hidden?: readonly string[];
 }
 
-/** Features of one dated overlay in the year shown and in view; those without a date of their own are left out. */
+/** Features of one dated overlay that the map draws, in view; those without a date of their own are left out. */
 export function overlayEvents(overlay: DatedOverlay, view: MapBounds): FeedEvent[] {
   const { info, collection } = overlay;
   if (!info.time || !collection) {
     return [];
   }
   const property = info.time.property;
-  const filter = yearFilter(info, overlay.year);
+  const drawn = drawnTest(yearFilter(info, overlay.year), hiddenKinds(info, overlay.hidden));
+  const icons = overlayFeatureIcons(info);
   const events: FeedEvent[] = [];
   for (const feature of collection.features) {
-    if (!inYear(feature, filter) || !featureInView(feature, view)) {
+    if ((drawn && !drawn(feature)) || !featureInView(feature, view)) {
       continue;
     }
     const time = dateTime(feature.properties[property]);
@@ -139,6 +149,7 @@ export function overlayEvents(overlay: DatedOverlay, view: MapBounds): FeedEvent
       layerId: info.id,
       layerTitle: info.title,
       featureId: feature.id,
+      icon: featureIcon(icons, feature.properties),
       time,
       instant: false,
       dateText: String(feature.properties[property]),

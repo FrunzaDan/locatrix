@@ -1,3 +1,4 @@
+import { IconName } from '../../core/config/icons.constants';
 import { LiveEvent, LiveFeedRead } from './live-feed';
 
 /**
@@ -14,6 +15,8 @@ export interface LiveFeedAdapter {
    * when the answer is not this feed's shape at all (the layer then says it failed).
    */
   parse(json: unknown): LiveFeedRead | null;
+  /** What its events are, in their rings on the map and beside their words (`npm run icons:add -- <name>` for a new one). */
+  readonly icon: IconName;
   /** The event value that sizes its ring on the map and its pulse when new, linear over `domain` (a drawing scale). */
   readonly size: { readonly value: string; readonly domain: readonly [number, number] };
   /** An event's name when the feed gives no place text ("M 4.1"). */

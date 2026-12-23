@@ -21,7 +21,7 @@ import {
   themeCounts,
   ThemeFilter,
 } from './correlation-gallery';
-import { categoryIcon } from '../../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { CorrelationGalleryMemory, GalleryExample } from './correlation-gallery.component';
 import { noPositionText, positionText } from './gallery-texts';
 import { AXIS_NAMES } from './correlation-model';
@@ -90,7 +90,7 @@ export class CorrelationExamples {
       axes: axes.map(({ letter, option }) => ({
         letter,
         name: option?.indicator.name ?? '',
-        icon: categoryIcon(option?.dataset.category),
+        icon: indicatorIcon(option?.indicator.id, option?.dataset.category, option?.dataset.id),
       })),
       badges: {
         threeD: !!template.z,

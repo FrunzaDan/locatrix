@@ -62,6 +62,7 @@ describe('scene-url', () => {
       compare: 'xx-density/density',
       overlays: 'stations,grid',
       measures: 'stations:pm25Mean',
+      ohide: null,
       values: null,
       from: null,
       pop: null,

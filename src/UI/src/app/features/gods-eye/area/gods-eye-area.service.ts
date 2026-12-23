@@ -41,7 +41,7 @@ import {
 import { areaLayers, km2Text, kmText } from './area-map';
 
 /** What a click on the map draws while a tool is on (wave C, ADR-0075). */
-export type AreaTool = 'circle' | 'polygon' | 'measure';
+export type AreaTool = 'circle' | 'polygon' | 'measure' | 'around';
 
 /**
  * An area of interest drawn on God's Eye and its report, and a measured distance (wave C, ADR-0075). While a tool is
@@ -49,6 +49,7 @@ export type AreaTool = 'circle' | 'polygon' | 'measure';
  * polygon's corners are clicks, finished by clicking the first or the last corner again (a double-click) or Enter;
  * a measure's points likewise. The keyboard adds the centre of the map as the next point (`A`). The area is in the
  * link (`area=`); a measure is not. Finishing an area opens its report; selecting a place or a feature closes it.
+ * `around` takes one click and lists what is nearest to it (`GodsEyeAroundComponent`); like a measure, not in the link.
  */
 @Injectable()
 export class GodsEyeArea {
@@ -73,11 +74,21 @@ export class GodsEyeArea {
   private readonly reportShown = signal(false);
   /** The area report shows in the right column (before a feature card or the dossier). */
   readonly reportOpen = computed(() => this.shape() !== null && this.reportShown());
+  /** The point whose surroundings were asked for; kept, with its mark on the map, until Clear or a new one. */
+  readonly aroundPoint = signal<LngLat | null>(null);
+  private readonly aroundShown = signal(false);
+  readonly aroundOpen = computed(() => this.aroundPoint() !== null && this.aroundShown());
+  /** The right column holds the area report or the list around a point. */
+  readonly cardOpen = computed(() => this.reportOpen() || this.aroundOpen());
   /** The last drawing step, in one short sentence for the tools' polite status (one per action, never per move). */
   readonly said = signal('');
   /** Anything is drawn or being drawn. */
   readonly hasDrawing = computed(
-    () => this.shape() !== null || this.draft().length > 0 || this.measurePoints().length > 0,
+    () =>
+      this.shape() !== null ||
+      this.draft().length > 0 ||
+      this.measurePoints().length > 0 ||
+      this.aroundPoint() !== null,
   );
 
   /** The page keys of drawing (`M` always; `A`, Enter, Backspace, Escape while a tool is on). */
@@ -91,6 +102,7 @@ export class GodsEyeArea {
         draft: this.draft(),
         draftPolygon: this.tool() === 'polygon',
         measure: this.measurePoints(),
+        around: this.aroundPoint(),
       },
       this.drawing() || this.hasDrawing(),
     ),
@@ -114,7 +126,7 @@ export class GodsEyeArea {
       const feature = this.overlays.selectedFeature();
       untracked(() => {
         if (last && ((place && place !== last.place) || (feature && feature !== last.feature))) {
-          this.reportShown.set(false);
+          this.closeReport();
         }
         last = { place, feature };
       });
@@ -132,7 +144,7 @@ export class GodsEyeArea {
     if (tool === 'measure') {
       this.measurePoints.set([]);
     } else {
-      this.reportShown.set(false);
+      this.closeReport();
     }
     this.said.set('');
   }
@@ -149,7 +161,8 @@ export class GodsEyeArea {
     this.draft.set([]);
     this.shape.set(null);
     this.measurePoints.set([]);
-    this.reportShown.set(false);
+    this.aroundPoint.set(null);
+    this.closeReport();
     this.said.set(SAID_CLEARED);
   }
 
@@ -185,6 +198,9 @@ export class GodsEyeArea {
       case 'circle':
         this.said.set(this.draft().length === 0 ? SAID_CIRCLE_CENTRE : SAID_CIRCLE_EDGE);
         return;
+      case 'around':
+        this.said.set(SAID_AROUND_POINT);
+        return;
     }
   }
 
@@ -197,14 +213,26 @@ export class GodsEyeArea {
     }
   }
 
+  /** Closes the area's report or the list around a point; what is drawn stays. */
   closeReport(): void {
     this.reportShown.set(false);
+    this.aroundShown.set(false);
+  }
+
+  /** Lists again what is around the point asked for. */
+  openAround(): void {
+    if (this.aroundPoint() !== null) {
+      this.follow.clear();
+      this.reportShown.set(false);
+      this.aroundShown.set(true);
+    }
   }
 
   /** Shows the area's report, in place of a followed vehicle's card. */
   openReport(): void {
     if (this.shape() !== null) {
       this.follow.clear();
+      this.aroundShown.set(false);
       this.reportShown.set(true);
     }
   }
@@ -264,6 +292,13 @@ export class GodsEyeArea {
 
   private addPoint(p: LngLat, keyboard: boolean): void {
     const tool = this.tool();
+    if (tool === 'around') {
+      this.aroundPoint.set(p);
+      this.tool.set(null);
+      this.openAround();
+      this.said.set(SAID_AROUND);
+      return;
+    }
     // Before the map reports its view, no two clicks are taken for one point.
     const zoom = this.levels.currentView()?.zoom ?? MAX_ZOOM;
     if (tool === 'circle') {
@@ -336,6 +371,8 @@ const SAID_STOPPED = $localize`:Said by a screen reader when drawing on God's Ey
 const SAID_THREE_CORNERS = $localize`:Said by a screen reader when a polygon is finished with fewer than 3 corners@@area.said.threeCorners:A polygon needs at least 3 corners, not all on one line`;
 const SAID_CIRCLE_CENTRE = $localize`:Said by a screen reader, the next step of drawing a circle@@area.said.circleCentre:Add the circle's centre first`;
 const SAID_CIRCLE_EDGE = $localize`:Said by a screen reader, the next step of drawing a circle after its centre@@area.said.circleEdge:Centre set; now add a point on the edge`;
+const SAID_AROUND_POINT = $localize`:Said by a screen reader when Enter is pressed before a point is chosen for the list of what is around it@@area.said.aroundPoint:Choose a point first`;
+const SAID_AROUND = $localize`:Said by a screen reader when a point is chosen for the list of what is around it@@area.said.around:Point set; what is around it is listed`;
 const SAID_FULL = $localize`:Said by a screen reader when no more points can be added to a drawing, e.g. "(50 at most)"@@area.said.full:No more points can be added (${formatNumber(MAX_VERTICES)}:max: at most)`;
 
 function cornerText(n: number): string {

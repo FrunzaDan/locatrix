@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { LocatrixDataSource } from '../../../core/data/data-source.service';
+import { readTransitFeed } from '../../../core/data/transit-feed';
 import { provideFakeData, testCatalog } from '../../../testing/fake-data-source';
-import { transitCatalog } from '../../../testing/test-transit';
+import { TEST_ROUTED_FILE, transitCatalog } from '../../../testing/test-transit';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeComponent } from '../gods-eye.component';
 import { GodsEyePanels } from '../gods-eye-panels.service';
@@ -10,7 +14,7 @@ import { GodsEyeViewport } from '../gods-eye-viewport.service';
 
 // The "Scheduled city transit" panel and table (wave B, ADR-0074), in the page that provides their service.
 
-async function render(url: string, published = true) {
+async function render(url: string, published = true, routed = false) {
   TestBed.configureTestingModule({
     providers: [
       ...provideFakeData(published ? transitCatalog() : testCatalog()),
@@ -20,6 +24,11 @@ async function render(url: string, published = true) {
       ),
     ],
   });
+  if (routed) {
+    vi.spyOn(TestBed.inject(LocatrixDataSource), 'transitFeed').mockReturnValue(
+      of(readTransitFeed(TEST_ROUTED_FILE, 'current')),
+    );
+  }
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url, GodsEyeComponent);
   const stable = async () => {
@@ -61,12 +70,24 @@ describe('GodsEyeTransitComponent', () => {
     );
     const legend = [...panel().querySelectorAll('.legend li')].map((li) => li.textContent?.trim());
     expect(legend.slice(0, 2)).toEqual(['Bus', 'Tram']);
+    expect(legend.at(-1)).toContain('Straight line between its two stops, not the route');
     expect(panel().querySelector('lx-source-attribution')).not.toBeNull();
 
     // A date outside the feed's validity is said.
     clock.chosenDate.set('2027-07-05');
     await stable();
     expect(cities.textContent).toContain('no timetable on this date');
+  });
+
+  it('says that the dashed line is the published route in a city that has them', async () => {
+    const { el, stable, clock, viewport } = await render('/gods-eye?transit=1', true, true);
+    clock.chosenDate.set('2026-12-14');
+    clock.chosenSeconds.set(29100);
+    viewport.box.set([0, 0, 1, 1]);
+    await stable();
+    expect(el.querySelector('lx-gods-eye-transit .legend li:last-child')?.textContent).toContain(
+      'Route between its two stops, as published with the timetable',
+    );
   });
 
   it('lists the vehicles in the table view', async () => {

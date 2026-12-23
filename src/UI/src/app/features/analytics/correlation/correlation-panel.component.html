@@ -31,10 +31,10 @@
     i18n-message="Shown while the correlation tab loads@@data.correlationPanel.loading"
   />
 } @else if (!holding() && !chosenLevel()) {
-  <lx-view-state kind="empty" [message]="noSharedLevelText()" />
+  <lx-view-state kind="empty" reason="no-data" [message]="noSharedLevelText()" />
 } @else if (!holding() && points().length < 3) {
   @if (!refused()) {
-    <lx-view-state kind="empty" [message]="tooFewText()" />
+    <lx-view-state kind="empty" reason="no-data" [message]="tooFewText()" />
   }
 } @else {
   <div class="result" [class.busy]="holding()" [attr.aria-busy]="holding()">

@@ -34,6 +34,7 @@ import {
   formatValue,
 } from '../../core/i18n/format';
 import { categoryIcon, changeIcon } from '../../shared/indicators/data-icons';
+import { indicatorIcon } from '../../shared/indicators/topic-icons';
 import { recentChanges } from '../../core/stores/whats-new';
 import { pluralCategory } from '../../core/i18n/locale';
 import { listInWords, lowerFirst } from '../../core/i18n/text';
@@ -85,6 +86,7 @@ import {
   changeSubtitle,
   computedChangeSubtitle,
   datasetCount,
+  mapLinkLabel,
   indicatorCount,
   labelledCount,
   leftOutText,
@@ -222,10 +224,7 @@ export class DashboardComponent {
       : this.catalog.levelCount(level, count);
   }
 
-  /** "Map: Highest GDP per inhabitant": a ranking card's link to the map. */
-  protected mapLinkLabel(title: string): string {
-    return $localize`:Accessible name of a ranking card's link to the map; title is the card's title@@places.dashboard.mapLinkLabel:Map: ${title}:title:`;
-  }
+  protected readonly mapLinkLabel = mapLinkLabel;
 
   protected readonly kpis = computed<KpiView[]>(() => {
     const indexes = valueOf(this.indexes);
@@ -270,7 +269,7 @@ export class DashboardComponent {
       return [
         {
           label: spec.label,
-          icon: categoryIcon(option.dataset.category),
+          icon: spec.icon,
           value,
           trend: h.delta === undefined ? null : changeIcon(shownDelta(h.delta)),
           flag: flagAt(h.period),
@@ -312,7 +311,12 @@ export class DashboardComponent {
       if (!option || !index || !period || !isRanked(option.indicator)) {
         return [];
       }
-      const link = { dataset: spec.ref.datasetId, indicator: spec.ref.indicatorId };
+      const card = {
+        icon: indicatorIcon(option.indicator.id, option.dataset.category, option.dataset.id),
+        title: spec.title,
+        link: { dataset: spec.ref.datasetId, indicator: spec.ref.indicatorId },
+        sources: this.catalog.sources(option.dataset.sourceIds),
+      };
       const flagOf = (geoId: string, at: string) =>
         valueFlag(option.dataset, index.flag(spec.ref.indicatorId, geoId, at));
       if (spec.mode === 'value') {
@@ -341,10 +345,8 @@ export class DashboardComponent {
         );
         return [
           {
-            title: spec.title,
+            ...card,
             subtitle: `${option.indicator.name}, ${formatPeriod(period)}`,
-            link,
-            sources: this.catalog.sources(option.dataset.sourceIds),
             items: ranked.map((r) => ({
               id: r.geoId,
               label: this.placeNames.name(r.geoId),
@@ -383,10 +385,8 @@ export class DashboardComponent {
       );
       return [
         {
-          title: spec.title,
+          ...card,
           subtitle: changeSubtitle(option.indicator.name, formatPeriod(from), formatPeriod(period)),
-          link,
-          sources: this.catalog.sources(option.dataset.sourceIds),
           items: selected.map((r) => ({
             id: r.geoId,
             label: this.placeNames.name(r.geoId),
@@ -535,6 +535,7 @@ export class DashboardComponent {
       return [
         {
           key: spec.key,
+          icon: indicatorIcon(indicator.id, dataset.category, dataset.id),
           title: indicator.name,
           subtitle: computedChangeSubtitle(formatPeriod(spec.from), formatPeriod(spec.to)),
           up: result.up.map(item),

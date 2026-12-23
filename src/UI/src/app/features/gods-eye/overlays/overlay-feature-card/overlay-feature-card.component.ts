@@ -7,6 +7,7 @@ import { NewTabLinkComponent } from '../../../../shared/ui/new-tab-link/new-tab-
 import { SourceAttributionComponent } from '../../../../shared/ui/source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../../../../shared/ui/status-tag/status-tag.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
+import { featureIcon, overlayFeatureIcons } from '../../../../shared/indicators/thing-icons';
 import { placeLink } from '../../../../shared/url/app-links';
 import { cardProperties, overlayValueText } from '../../../../shared/map/overlay-format';
 import { NearbyPointsComponent } from '../../../../shared/map/nearby-points/nearby-points.component';
@@ -87,6 +88,11 @@ export class OverlayFeatureCardComponent {
   /** Whether to say why no list is offered: a point layer whose feature has no usable position. */
   protected readonly unlocated = computed(
     () => this.overlay().geometry === 'point' && this.nearbyBox() === null,
+  );
+
+  /** What the feature is, as the map draws it; none where the layer does not say. */
+  protected readonly icon = computed(() =>
+    featureIcon(overlayFeatureIcons(this.overlay()), this.feature().properties),
   );
 
   protected readonly rows = computed(() => {

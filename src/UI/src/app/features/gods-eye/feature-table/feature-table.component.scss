@@ -28,6 +28,9 @@
     border-radius: var(--lx-radius-xs);
   }
 }
+tr.lx-pointed td {
+  background: var(--lx-accent-soft);
+}
 tr.selected td {
   background: var(--lx-accent-soft);
   font-weight: 600;

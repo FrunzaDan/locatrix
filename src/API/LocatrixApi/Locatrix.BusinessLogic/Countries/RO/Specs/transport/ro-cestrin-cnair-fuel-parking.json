@@ -92,6 +92,7 @@
     "categories": [
       {
         "value": "BENZINARIE",
+        "icon": "local_gas_station",
         "label": {
           "en": "Fuel station",
           "ro": "Stație de carburant"
@@ -99,6 +100,7 @@
       },
       {
         "value": "PARCARE",
+        "icon": "local_parking",
         "label": {
           "en": "Parking",
           "ro": "Parcare"

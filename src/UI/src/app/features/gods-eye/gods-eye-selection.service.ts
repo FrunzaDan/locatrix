@@ -9,6 +9,7 @@ import { LIVE_LAYER_PREFIX } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
+import { GodsEyeStation } from './station/gods-eye-station.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
@@ -29,6 +30,7 @@ export class GodsEyeSelection {
   private readonly camera = inject(GodsEyeCamera);
   private readonly follow = inject(GodsEyeFollow);
   private readonly area = inject(GodsEyeArea);
+  private readonly station = inject(GodsEyeStation);
   private readonly levels = inject(GodsEyeLevels);
   private readonly panels = inject(GodsEyePanels);
 
@@ -37,7 +39,7 @@ export class GodsEyeSelection {
    * place's details, a click on that place shows them instead.
    */
   selectPlace(id: string): void {
-    const covered = this.area.reportOpen();
+    const covered = this.area.cardOpen();
     this.area.closeReport();
     this.follow.clear();
     this.boundaries.releaseHold(id);
@@ -76,6 +78,11 @@ export class GodsEyeSelection {
   selectFeature(ref: MapFeatureRef | MapFeaturePick): void {
     if (ref.layerId.startsWith(LIVE_LAYER_PREFIX)) {
       // A live point is not a published feature: its tooltip, the table and the summary say what it is.
+      return;
+    }
+    if (this.station.owns(ref.layerId)) {
+      // A station reached by train: the way to it, in the card of the station it starts from.
+      this.station.toggleWay(ref.featureId);
       return;
     }
     if (this.follow.owns(ref.layerId)) {

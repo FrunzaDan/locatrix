@@ -12,12 +12,14 @@ import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { rankedValues } from '../../../shared/analytics/coverage-gaps';
 import { isTiled } from '../../../shared/map/choropleth-map/choropleth-map.component';
+import { drawnTest, hiddenKinds, kindsShownText } from '../../../shared/map/overlay-kinds';
 import { yearFilter } from '../../../shared/map/overlay-time';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
 import { GodsEyeCredits } from '../gods-eye-credits.service';
+import { overlayIcon } from '../../../shared/indicators/thing-icons';
 import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
 import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
@@ -112,12 +114,18 @@ export class GodsEyeAreaReportComponent {
         return {
           id: e.info.id,
           title: e.info.title,
+          icon: overlayIcon(e.info),
           year: e.year,
+          kindsShown: kindsShownText(e),
           points: e.info.geometry === 'point',
           status,
           count:
             typeof state === 'object'
-              ? featuresInShape(state, shape, yearFilter(e.info, e.year))
+              ? featuresInShape(
+                  state,
+                  shape,
+                  drawnTest(yearFilter(e.info, e.year), hiddenKinds(e.info, e.hidden)),
+                )
               : null,
           sources: this.catalog.sources(e.info.sourceIds),
         };
@@ -222,6 +230,7 @@ export class GodsEyeAreaReportComponent {
             {
               id: v.info.id,
               title: v.info.title,
+              icon: v.adapter.icon,
               count: v.adapter.count(eventsInShape(v.events, shape)),
               sources: this.catalog.sources(v.info.sourceIds),
             },

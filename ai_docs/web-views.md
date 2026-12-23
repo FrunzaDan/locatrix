@@ -10,7 +10,7 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
 - Period player (`shared/ui/period-player`): step, play, loop, speed; reduced motion: steps only. `periodPlay()`
   loads years one by one, capped by `PLAY_CAP`; colours fixed over the range played. The URL keeps only `period`.
 - Images (`lx-image-export`): map canvas read in a `render` event, charts, or a card element; footer with credits
-  (`shared/export/image-credits.ts`); ≤ 4,096 px high. Place page print: the Overview
+  (`shared/export/image-credits.ts`) and, on God's Eye, each layer's marks (`gods-eye-image-legend.ts`); ≤ 4,096 px high. Place page print: the Overview
   prints a summary (`features/place/sheet`, view `one-page`, README there), at most two A4 pages; any other tab prints itself.
 - `/embed/map` and `/embed/chart` (`features/embed`, outside the shell): Explore's parameters or one place's series;
   credits, disclaimer, absolute link; `theme=`; no cookies. A place chosen in the frame goes into its link only. Only `/<lang>/embed/*` may be framed. Share card:

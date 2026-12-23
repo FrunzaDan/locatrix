@@ -67,9 +67,12 @@ describe('TimetableDeparturesComponent', () => {
     const items = Array.from(el.querySelectorAll('[data-testid="timetable-departures"] li')).map(
       (li) => li.textContent?.replace(/\s+/g, ' ').trim(),
     );
-    expect(items.slice(0, 2)).toEqual(['01:00 R 100 → Gamma', '23:50 IR 200 → Beta']);
+    expect(items.slice(0, 2)).toEqual([
+      '01:00 R 100 → Gamma Rail One · next stops: Beta, Gamma',
+      '23:50 IR 200 → Beta Rail Two',
+    ]);
     // Only two leave on Monday: the third is Tuesday's first, with its date.
-    expect(items[2]).toMatch(/^01:00 R 100 → Gamma\s*· 15 Dec 2026$/);
+    expect(items[2]).toMatch(/^01:00 R 100 → Gamma 15 Dec 2026 · Rail One/);
     expect(el.textContent).toContain('Next scheduled departures (timetable)');
     expect(el.textContent).toContain('not live');
     expect(el.textContent).not.toMatch(/delay|on time/i);
@@ -81,9 +84,8 @@ describe('TimetableDeparturesComponent', () => {
       (li) => li.textContent?.replace(/\s+/g, ' ').trim() ?? '',
     );
     expect(items.length).toBe(3);
-    expect(items[0]).toMatch(/^01:00 R 100 → Gamma\s*· /);
-    expect(items[0]).toContain('15');
-    expect(el.querySelectorAll('[data-testid="timetable-departure-date"]').length).toBe(3);
+    expect(items[0]).toMatch(/^01:00 R 100 → Gamma 15 Dec 2026 · /);
+    expect(items.every((text) => text.includes(' Dec 2026'))).toBe(true);
   });
 
   it('says when the timetable has no departure left', async () => {
@@ -118,7 +120,7 @@ describe('TimetableDeparturesComponent', () => {
     );
     expect(items.length).toBe(3);
     // Two stations: each departure names its own.
-    expect(items[0]).toContain('(Alpha)');
+    expect(items[0]).toContain('Alpha · Rail One');
   });
 
   it('offers departures only where the stop index counts a rail station', async () => {

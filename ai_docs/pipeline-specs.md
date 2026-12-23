@@ -36,6 +36,8 @@ Always: steps 1, 4, 7–9 below. A bad spec file stops the build at start-up (ex
    PMTiles; too large for memory (IGSU, ADR-0017): `OverlayBuildOutput.Archive`. Lines (ADR-0045):
    `OverlayGeometry.Line`. By year: `OverlayDraft.Time`; a GeoJSON that holds one period only names it in
    `OverlayBuildOutput.FilePeriod` (checked at publish). Big files: `ReducedCache.GetOrCompute` (ADR-0049).
+   Icon: `style.icon` / `categories[].icon`, a Material Symbols name the web app has (`npm run icons:add`), only when the
+   web's `THING_ICONS` cannot tell from the id and category values (kinds named in Romanian); `OverlayIconTests`.
 7. Romanian for every new text (ADR-0029): inline in the spec file, else `Core/Localisation/ro/*.json` (patterns for
    generated notes); otherwise `text.untranslated` and `CatalogLocaliserTests` fails.
 8. Declared checks (ADR-0055): a `checks` block; never loosen a failing one.

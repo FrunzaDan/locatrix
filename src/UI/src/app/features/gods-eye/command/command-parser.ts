@@ -41,6 +41,7 @@ export type CommandName =
   | QuestionVerb
   | 'draw'
   | 'measure'
+  | 'around'
   | 'clear'
   | 'pin'
   | 'pins'
@@ -65,6 +66,7 @@ export const COMMAND_NAMES: readonly CommandName[] = [
   'compare',
   'draw',
   'measure',
+  'around',
   'clear',
   'pin',
   'pins',
@@ -130,6 +132,9 @@ export const COMMAND_WORDS: CommandWords = {
   ),
   measure: wordList(
     $localize`:Words that start the command box's command measuring a distance on the map, comma-separated, the first one shown in the help@@analyst.words.measure:measure, distance`,
+  ),
+  around: wordList(
+    $localize`:Words that start the command box's command listing what is around a point clicked, comma-separated, the first one shown in the help@@analyst.words.around:around, around here`,
   ),
   clear: wordList(
     $localize`:Words of the command box's command removing the drawn area or measured line, comma-separated, the first one shown in the help@@analyst.words.clearArea:clear area, clear`,
@@ -225,6 +230,7 @@ export type CommandAction =
   /** The area tools (wave C): draw a circle or a polygon, measure, clear what is drawn. */
   | { readonly kind: 'draw'; readonly tool: 'circle' | 'polygon' }
   | { readonly kind: 'measure' }
+  | { readonly kind: 'around' }
   | { readonly kind: 'clearArea' }
   /** The watch list (wave C): pin or unpin the selected place or feature, or empty the list. */
   | { readonly kind: 'pin'; readonly ref: PinRef; readonly name: string; readonly on: boolean }
@@ -475,6 +481,8 @@ function commandActions(
     }
     case 'measure':
       return query ? noMatch() : ok([{ kind: 'measure' }]);
+    case 'around':
+      return query ? noMatch() : ok([{ kind: 'around' }]);
     case 'clear':
       return query ? noMatch() : ok([{ kind: 'clearArea' }]);
     case 'pin': {

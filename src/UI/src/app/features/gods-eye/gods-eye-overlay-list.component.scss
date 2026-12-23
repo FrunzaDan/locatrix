@@ -7,6 +7,8 @@
   // As every child of the layer panel: a full panel scrolls instead of squeezing the switches.
   flex-shrink: 0;
   margin-top: 0;
+  /* The date under a name stands nearer to it than to the next layer. */
+  padding-block: 4px;
 }
 /* A category's switches under a small sub-heading (wave A): dense, never under 12 px. */
 .overlay-group {
@@ -67,13 +69,34 @@
 }
 .overlay-facts {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
 }
-/* What switching a layer on downloads, after its pictures. */
+/* What switching a layer on downloads and how old its data is, after its pictures: on one line where they fit. */
 .overlay-size {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow: hidden;
   font-size: var(--lx-fs-xs);
   font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+/* The dot stands before each: at the start of a line it falls outside the box, so none is left hanging. */
+.overlay-fact {
+  position: relative;
+  margin-inline-start: -10px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  &:last-child {
+    padding-inline-end: 0;
+  }
+  &::before {
+    content: '·' / '';
+    position: absolute;
+    inset-inline-start: 4px;
+  }
 }
 /* An overlay's details fold open and closed (height and fade; clipped only while folding, so focus rings show). */
 .overlay-detail.overlay-unfold,
@@ -169,12 +192,6 @@
 }
 .overlay-legend.rated .swatch.missing {
   margin: 5px;
-}
-.swatch.area {
-  width: 14px;
-  height: 10px;
-  border-radius: var(--lx-radius-xs);
-  opacity: 0.75;
 }
 /* A line overlay (ADR-0045): a short stroke, as the map draws it. */
 .swatch.line {

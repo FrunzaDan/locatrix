@@ -23,6 +23,7 @@ import {
 } from '../image-credits';
 import { ChartInk, chartInk, FONT_FAMILY, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { drawMark, markIconsReady } from '../../map/choropleth-map/marker-canvas';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 
@@ -186,6 +187,7 @@ export class ImageExportComponent {
     const theme = this.theme();
     const ink = chartInk(theme);
     const measure = measurer();
+    await markIconsReady((footer.layers ?? []).flatMap((l) => l.marks));
     let layout = layoutFooter(footer, body.width, measure, body.attribution);
     // A tall image (a place card) is drawn smaller, whole, to stay within the height limit; the footer says so.
     let scale = fitScale(body.height + layout.height, body.scale);
@@ -217,6 +219,8 @@ export class ImageExportComponent {
         ctx.strokeStyle = ink.axis;
         ctx.lineWidth = 0.5;
         ctx.strokeRect(item.x, item.y, item.size, item.size);
+      } else if (item.kind === 'mark') {
+        drawMark(ctx, item.mark, item.x, item.y, theme);
       } else {
         ctx.font = fontOf(item.style, item.style === 'title');
         ctx.fillStyle = item.style === 'small' ? ink.secondary : ink.primary;

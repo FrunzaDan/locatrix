@@ -4,14 +4,17 @@ import { timetableCatalog } from '../../../testing/test-timetable-catalog';
 import { TimetableClock } from './timetable-clock.service';
 import { GodsEyeTimetableComponent } from './gods-eye-timetable.component';
 
-async function render(published = true): Promise<{
+async function render(
+  published = true,
+  tracks = false,
+): Promise<{
   el: HTMLElement;
   clock: TimetableClock;
   fixture: ComponentFixture<GodsEyeTimetableComponent>;
 }> {
   TestBed.configureTestingModule({
     imports: [GodsEyeTimetableComponent],
-    providers: [...provideFakeData(published ? timetableCatalog() : undefined)],
+    providers: [...provideFakeData(published ? timetableCatalog(tracks) : undefined)],
   });
   const clock = TestBed.inject(TimetableClock);
   const fixture = TestBed.createComponent(GodsEyeTimetableComponent);
@@ -57,6 +60,17 @@ describe('GodsEyeTimetableComponent', () => {
     clock.pause();
     fixture.detectChanges();
     expect(count().getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('says what the dashed line is and credits the tracks only once they are loaded', async () => {
+    const straight = (await render()).el;
+    expect(straight.textContent).toContain('Straight line between its two stops, not the track');
+    expect(straight.textContent).not.toContain('Track mappers');
+    TestBed.resetTestingModule();
+    const { el } = await render(true, true);
+    expect(el.textContent).toContain('as mapped in OpenStreetMap');
+    expect(el.textContent).not.toContain('not the track');
+    expect(el.querySelector('lx-source-attribution')?.textContent).toContain('© Track mappers');
   });
 
   it('is absent where no timetable is published', async () => {

@@ -1,5 +1,6 @@
 import { RATING, RATING_DARK } from '../../../core/theme/palette';
-import { shownFilter, themedExpression } from './feature-style';
+import { shownFilter } from './feature-kinds';
+import { themedExpression } from './feature-style';
 import { MapFeatureLayer } from './map-types';
 
 describe('map colours in dark mode (D12)', () => {

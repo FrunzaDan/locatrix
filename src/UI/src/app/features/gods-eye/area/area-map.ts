@@ -51,6 +51,8 @@ export interface AreaDrawing {
   /** Whether the draft is a polygon's corners (else a circle's centre). */
   readonly draftPolygon: boolean;
   readonly measure: readonly LngLat[];
+  /** The point whose surroundings are listed. */
+  readonly around: LngLat | null;
 }
 
 /** The three layers of the drawing; none when nothing is drawn and no tool is on (`visible` false). */
@@ -89,6 +91,9 @@ export function areaLayers(drawing: AreaDrawing, visible: boolean): MapFeatureLa
       }),
     );
   }
+  if (drawing.around) {
+    points.push(feature('around', AROUND_NAME, '', { type: 'Point', coordinates: drawing.around }));
+  }
   const legs = measurePath(drawing.measure).legs;
   drawing.measure.forEach((p, i) =>
     points.push(feature(`measure-${i}`, pointName(i + 1), '', { type: 'Point', coordinates: p })),
@@ -109,6 +114,7 @@ export function areaLayers(drawing: AreaDrawing, visible: boolean): MapFeatureLa
   ];
 }
 
+const AROUND_NAME = $localize`:Tooltip title of the point on God's Eye's map whose surroundings are listed@@area.map.around:Your point`;
 const CENTRE_NAME = $localize`:Tooltip title of the centre clicked for a circle on God's Eye's map@@area.map.centre:Centre`;
 
 function cornerName(n: number): string {

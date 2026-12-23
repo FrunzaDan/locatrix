@@ -16,6 +16,7 @@ import { publishedValues } from '../../../shared/analytics/value-view';
 import { indicatorScale, quantileScale } from '../../../shared/colour/color-scale';
 import { compactLegend } from '../../../shared/colour/compact-legend';
 import { traitFormat } from '../../../shared/indicators/indicator-traits';
+import { indicatorIcon } from '../../../shared/indicators/topic-icons';
 import { SmallMapComponent } from '../../../shared/map/small-multiples/small-map.component';
 import { AppLink, datasetLink, exploreLink, placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -137,6 +138,13 @@ export class KeyMapCardComponent {
     return themedColor(color, this.theme());
   }
 
+  protected readonly icon = computed(() =>
+    indicatorIcon(
+      this.value().indicator.id,
+      this.value().dataset.category,
+      this.value().dataset.id,
+    ),
+  );
   protected readonly name = computed(() =>
     withKindLabel(this.value().indicator.name, this.value().indicator),
   );

@@ -16,6 +16,7 @@
   @if (noLevel()) {
     <lx-view-state
       kind="empty"
+      reason="no-data"
       message="No level has the boundaries and enough places to compare neighbours."
       i18n-message="Empty state of the Clusters tab; no level@@clusters.panel.noLevel"
     />
@@ -114,6 +115,7 @@
     @if (fileMissing()) {
       <lx-view-state
         kind="empty"
+        reason="no-data"
         message="No neighbours were published for this level."
         i18n-message="
           Shown when the build published no clusters file for the level@@clusters.panel.noFile"
@@ -128,6 +130,7 @@
       @if (!option()) {
         <lx-view-state
           kind="empty"
+          reason="no-data"
           message="No numeric indicator is published at this level."
           i18n-message="Empty state of the Clusters tab; no indicator@@clusters.panel.noIndicator"
         />
@@ -140,7 +143,8 @@
       } @else if (noValues()) {
         <lx-view-state
           kind="empty"
-          message="No place has a value of this indicator at this level."
+          reason="no-data"
+          message="No place has a value of this indicator at this level. Choose another indicator or level."
           i18n-message="Empty state of the Clusters tab; no values@@clusters.panel.empty"
         />
       } @else if (valuesLoading()) {
@@ -152,6 +156,7 @@
       } @else if (!moran()) {
         <lx-view-state
           kind="empty"
+          reason="no-data"
           message="Too few places have a value and a neighbour with a value, or every value is the same."
           i18n-message="Empty state of the Clusters tab; nothing to compute@@clusters.panel.tooFew"
         />

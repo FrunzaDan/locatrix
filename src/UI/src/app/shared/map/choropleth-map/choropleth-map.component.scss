@@ -205,6 +205,47 @@
   z-index: var(--lx-map-card-layer, 1);
 }
 
+/* The points of a group too near to part on the map (map-groups.ts): a list to choose from. */
+:host ::ng-deep .lx-map-group {
+  // Over the tooltip and the marks on the map.
+  z-index: 2;
+
+  ul {
+    margin: 4px -8px -4px;
+    padding: 0;
+    max-height: 208px;
+    overflow: auto;
+    list-style: none;
+  }
+  button {
+    display: grid;
+    gap: 1px;
+    width: 100%;
+    min-height: 28px;
+    align-content: center;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--lx-radius-sm);
+    background: none;
+    color: var(--lx-text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--lx-surface-muted);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--lx-accent);
+      outline-offset: -2px;
+    }
+  }
+  small {
+    color: var(--lx-text-secondary);
+    font-size: var(--lx-fs-xs);
+  }
+}
+
 /* The page's own controls: rendered here and moved into MapLibre's control corner when the map starts. Icons only, as
    the zoom buttons; the words are the accessible name and the tooltip. */
 .keys-button {

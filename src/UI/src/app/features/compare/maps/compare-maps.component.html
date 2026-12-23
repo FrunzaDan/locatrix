@@ -1,0 +1,170 @@
+<lx-link-notice [notices]="notices()" (dismissed)="notices.set([])" />
+<div class="controls">
+  <lx-indicator-select
+    class="indicator"
+    [groups]="groups()"
+    [value]="key()"
+    (valueChange)="setIndicator($event)"
+  />
+  @if (periodOptions().length > 1) {
+    <mat-form-field class="period">
+      <mat-label
+        i18n="Label of the period picker of the Compare page's maps@@comparePage.maps.period"
+        >Period</mat-label
+      >
+      <mat-select [value]="shownPeriod()" (valueChange)="setPeriod($event)">
+        @for (p of periodOptions(); track p.value) {
+          <mat-option [value]="p.value">{{ p.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+  @if (levelChoices().length > 1) {
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      [value]="mapLevel()"
+      (change)="setLevel($event.value)"
+      aria-label="Areas drawn"
+      i18n-aria-label="
+        Accessible name of the choice of level (counties, municipalities) of the Compare page's
+        maps@@comparePage.maps.level"
+    >
+      @for (l of levelChoices(); track l.id) {
+        <mat-button-toggle [value]="l.id">{{ l.name }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  }
+  @if (names().length > 1) {
+    <mat-slide-toggle
+      [checked]="together()"
+      (change)="together.set($event.checked)"
+      data-testid="compare-maps-together"
+      i18n="
+        Switch of the Compare page's maps; moving or zooming one map moves the others by as
+        much@@comparePage.maps.together"
+      >Move together</mat-slide-toggle
+    >
+  }
+</div>
+
+@if (failed()) {
+  <lx-view-state
+    kind="error"
+    message="The maps could not be loaded."
+    i18n-message="Error when the maps of the Compare page fail to load@@comparePage.maps.failed"
+  />
+} @else {
+  <ul class="maps" [attr.aria-busy]="loading()">
+    @for (m of maps(); track m.id) {
+      <li class="lx-card map-card" [attr.data-map-place]="m.id">
+        <p class="head">
+          <span class="tag" aria-hidden="true">{{ m.letter }}</span>
+          <strong class="name">{{ m.label }}</strong>
+          @if (option() && !loading()) {
+            <span class="value">
+              @if (m.value; as value) {
+                <span class="lx-num">{{ value }}</span>&ngsp;<span class="lx-muted"
+                  >({{ periodText() }})</span
+                >
+              } @else {
+                <span
+                  class="lx-muted"
+                  i18n="
+                    Over a map of the Compare page when the place itself has no published value of
+                    the indicator@@comparePage.maps.noValue"
+                  >No value of its own</span
+                >
+              }
+            </span>
+          }
+        </p>
+        @if (m.box; as box) {
+          <lx-choropleth-map
+            #map
+            class="map"
+            [cooperativeGestures]="true"
+            [boundaries]="boundaryCollection()"
+            [overlay]="overlay()"
+            [values]="values()"
+            [scale]="scale()"
+            [selectedId]="m.selected"
+            [bbox]="box"
+            [basemapStyle]="basemapStyle()"
+            [legendTitle]="legendTitle()"
+            [legendPlaces]="placesNoun()"
+            [showLegend]="false"
+            [highlight]="highlight()"
+            [valueNote]="kindNote()"
+            [format]="format()"
+            [flagOf]="flagOf()"
+            [direction]="ranksBy()"
+            [placeName]="placeName"
+            [attribution]="attribution()"
+            [ariaLabel]="m.ariaLabel"
+            [outlineWidth]="overlay() ? 0.4 : 1"
+            [hoverHint]="hoverHint"
+            [resetView]="true"
+            [cameraPartner]="$first ? null : leader()"
+            cameraLink="relative"
+            (entitySelected)="open($event)"
+            (placeRequested)="step(m.id, $event)"
+            (resetRequested)="reset(m.id)"
+            (viewChanged)="arrived(m.id)"
+            (boundaryTilesFailed)="onBoundaryTilesFailed($event)"
+          />
+        } @else {
+          <lx-view-state
+            kind="empty"
+            message="This place cannot be shown on a map."
+            i18n-message="
+              In place of a map of the Compare page when the place has no published
+              boundary@@comparePage.maps.noBox"
+          />
+        }
+      </li>
+    }
+  </ul>
+  @if (loading()) {
+    <lx-view-state
+      kind="loading"
+      message="Loading the maps…"
+      i18n-message="Shown while the maps of the Compare page load@@comparePage.maps.loading"
+    />
+  } @else if (empty()) {
+    <lx-view-state
+      kind="empty"
+      message="This indicator has no values here."
+      i18n-message="
+        Under the maps of the Compare page when the indicator has no values at the levels
+        drawn@@comparePage.maps.empty"
+    />
+  } @else {
+    <div class="foot">
+      <lx-map-legend
+        class="legend"
+        [scale]="scale()"
+        [title]="legendTitle()"
+        [format]="format()"
+        [values]="values()"
+        [places]="placesNoun()"
+        [direction]="ranksBy()"
+        (classHover)="highlight.set($event)"
+      />
+      <div class="about">
+        <p
+          class="lx-muted"
+          i18n="
+            Beside the legend of the Compare page's maps; places is the plural of the level drawn,
+            in lower case@@comparePage.maps.scale"
+        >
+          One colour scale for all the maps, made from all {{ placesNoun() }} of the country.
+        </p>
+        <lx-source-chip
+          [sources]="sources()"
+          [datasetId]="option()?.dataset?.id"
+          [indicatorId]="option()?.indicator?.id"
+        />
+      </div>
+    </div>
+  }
+}

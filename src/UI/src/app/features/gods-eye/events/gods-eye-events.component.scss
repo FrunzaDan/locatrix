@@ -20,6 +20,9 @@ ul {
   margin: 0;
   padding: 0;
 }
+.rows li.lx-pointed {
+  background: var(--lx-accent-soft);
+}
 .rows li + li {
   border-top: 1px solid var(--lx-divider);
 }
@@ -47,6 +50,11 @@ ul {
   }
   .what {
     font-weight: 600;
+  }
+  .kind {
+    margin-right: 2px;
+    vertical-align: text-bottom;
+    color: var(--lx-text-secondary);
   }
   .where,
   .chip {

@@ -29,6 +29,7 @@ const quake = (id: string, lng: number, lat: number, time: number, place = ''): 
 const source = (events: LiveEvent[]): LiveSource => ({
   id: 'quakes',
   title: 'Earthquakes now',
+  icon: 'earthquake',
   events,
   what: (v) => `M ${String(v['magnitude'])}`,
   name: (e) => `M ${String(e.values['magnitude'])}`,
@@ -77,6 +78,7 @@ describe('event feed building', () => {
       layerId: 'quakes',
       what: 'M 4.1',
       where: '12 km SE of X',
+      icon: 'earthquake',
       instant: true,
     });
     expect(rows[1].where).toBe('M 4.1');
@@ -106,6 +108,7 @@ describe('event feed building', () => {
       kind: 'overlay',
       layerId: 'xx-quakes',
       what: 'Alpha',
+      icon: null, // the layer does not say what its points are
       dateText: '2019-03-04',
       instant: false,
       lng: 0.2,
@@ -147,6 +150,7 @@ describe('event feed building', () => {
       layerId: layerTitle,
       layerTitle,
       featureId,
+      icon: null,
       time,
       instant: true,
       dateText: null,

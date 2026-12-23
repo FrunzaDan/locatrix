@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { COLOR_THEME } from '../../../core/theme/theme.service';
-import { themedColor } from '../../../core/theme/palette';
 import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
+import { IconName } from '../../../core/config/icons.constants';
+import { thingIcon } from '../../../shared/indicators/thing-icons';
+import { HeadingKeyComponent } from '../../../shared/map/heading-key/heading-key.component';
+import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
@@ -19,13 +21,19 @@ import { modeColors, modeName } from './transit-map';
 @Component({
   selector: 'lx-gods-eye-transit',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatSlideToggle, IconComponent, SourceAttributionComponent, ViewStateComponent],
+  imports: [
+    MatSlideToggle,
+    HeadingKeyComponent,
+    IconComponent,
+    MapMarkerComponent,
+    SourceAttributionComponent,
+    ViewStateComponent,
+  ],
   templateUrl: './gods-eye-transit.component.html',
   styleUrl: './gods-eye-transit.component.scss',
 })
 export class GodsEyeTransitComponent {
   protected readonly transit = inject(GodsEyeTransit);
-  private readonly theme = inject(COLOR_THEME);
 
   protected readonly inView = computed(() => this.transit.cities().filter((c) => c.inView));
 
@@ -47,17 +55,22 @@ export class GodsEyeTransitComponent {
     return $localize`:How many cities' timetable files are loaded (each loads when it first comes into view)@@transit.panel.loaded:City timetables loaded: ${formatNumber(loaded)}:loaded: of ${formatNumber(cities.length)}:total:`;
   });
 
-  /** Each mode of the index with its colour in the page's theme. */
+  /** Each mode of the index as the map draws it: its colour (the marker themes it) and its icon. */
   protected readonly legend = computed(() => {
     const modes = this.transit.modes();
     const colors = modeColors(modes);
-    const theme = this.theme();
     return modes.map((mode) => ({
       mode,
       name: modeName(mode),
-      color: themedColor(colors[mode], theme),
+      color: colors[mode],
+      icon: thingIcon(mode),
     }));
   });
+
+  /** The kinds of vehicles a city's timetable has, as icons beside its name (the legend below names them). */
+  protected cityIcons(city: TransitCity): readonly IconName[] {
+    return [...new Set(city.entry.modes.map(thingIcon).filter((icon) => icon !== null))];
+  }
 
   protected cityStatus(city: TransitCity): string {
     const state = city.state;
