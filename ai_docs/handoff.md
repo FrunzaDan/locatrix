@@ -7,7 +7,13 @@
 
 ## Where it stopped
 
-- **Nine ideas for visitors, 2026-12-23:** done and tested, uncommitted, unreleased. The owner reads the Romanian (494 texts and the
+- **"Getting there", 2026-12-23** (ADRs 0114–0117): done and tested, **not committed**, not released; the data is built locally. The owner's
+  decisions are taken (roadmap); the other choices marked **assumed** in the four ADRs stand until overturned. The Romanian of the new texts
+  awaits the owner (O1).
+- **Icons, trains on tracks, stations, compare maps and stories, 2026-12-23** (ADRs 0109–0113): committed in `6e2a12d3`; their
+  data is built locally (timetable `20261223-895598f8` with `passes`, its tracks, `ro-rail-traffic`, city shapes in all 29 feeds,
+  the icons of the CESTRIN layers). Not released: the pinned bundle is still 2026-12-22, so a fresh clone lacks this data.
+- **Nine ideas for visitors, 2026-12-23:** done and tested, committed, unreleased. The owner reads the Romanian (494 texts and the
   printed sentences of 34 places) in `../locatrix-wave-paused-2026-12-22/reports/`; delete that folder after that.
 - Relations wave: **no browser look** (first thing to do: the Relations tab and the 2D ladder on UATs,
   light/dark/phone/ro). Its owner items were decided 2026-12-17 (roadmap). Assumed choices: roadmap rows

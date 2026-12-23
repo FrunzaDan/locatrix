@@ -108,6 +108,20 @@
           "items": {
             "type": "string"
           }
+        },
+        "scheduled": {
+          "description": "Layers made from a timetable, which have no overlay id (ContentSchedules).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "live": {
+          "description": "Ids of the catalog's live layers it names (ADR-0050).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [

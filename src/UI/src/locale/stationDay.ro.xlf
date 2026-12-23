@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "stationDay" area (ADR-0026, ai_docs/i18n.md): ids start with "stationDay.". A railway station's first and last train and longest gap (ADR-0115). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="stationDay.day.heading">
+      <notes>
+        <note category="description">Heading of a railway station&apos;s first and last trains; a date</note>
+      </notes>
+      <segment>
+        <source>Trains on <ph id="0" equiv="date" disp="formatUtcDate(this.clock.date() ?? &apos;&apos;)"/></source>
+        <target>Trenurile din <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.count">
+      <notes>
+        <note category="description">How many trains leave a station in a day</note>
+      </notes>
+      <segment>
+        <source> Departures </source>
+        <target> Plecări </target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.gap">
+      <notes>
+        <note category="description">The longest time between two departures of a station in a day</note>
+      </notes>
+      <segment>
+        <source> Longest time without a departure </source>
+        <target> Cel mai lung timp fără plecări </target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.noGap">
+      <notes>
+        <note category="description">Instead of the longest gap when only one train leaves</note>
+      </notes>
+      <segment>
+        <source>only one train leaves</source>
+        <target>pleacă un singur tren</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.none">
+      <notes>
+        <note category="description">No train leaves a station in the day</note>
+      </notes>
+      <segment>
+        <source>No train leaves from here on this day.</source>
+        <target>În această zi nu pleacă niciun tren de aici.</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.noneLeft">
+      <notes>
+        <note category="description">No train leaves a station until the timetable ends</note>
+      </notes>
+      <segment>
+        <source>The timetable has none after it either.</source>
+        <target>Nici după această zi nu mai apare niciunul în mersul trenurilor.</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.rules">
+      <notes>
+        <note category="description">What a station&apos;s day counts; an hour such as 03:00, twice the same</note>
+      </notes>
+      <segment>
+        <source>Trains that leave from <ph id="0" equiv="INTERPOLATION" disp="{{ dayStart }}"/> to <ph id="1" equiv="INTERPOLATION" disp="{{ dayStart }}"/> the next day, by the timetable, not live. Buses that replace trains are not counted.</source>
+        <target>Trenurile care pleacă de la ora <ph id="0" equiv="INTERPOLATION"/> până la ora <ph id="1" equiv="INTERPOLATION"/> a zilei următoare, după mersul trenurilor, nu în timp real. Autobuzele care înlocuiesc trenuri nu sunt socotite.</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.doubled">
+      <notes>
+        <note category="description">Some trains have two numbers in the timetable</note>
+      </notes>
+      <segment>
+        <source>Some trains have two numbers (same times, same next stop): each number counts.</source>
+        <target>Unele trenuri au două numere (aceleași ore, aceeași oprire următoare): fiecare număr este socotit separat.</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.validity">
+      <notes>
+        <note category="description">A station&apos;s day at the first or last day of the timetable</note>
+      </notes>
+      <segment>
+        <source>The timetable begins or ends on this day: some trains may be missing.</source>
+        <target>Mersul trenurilor începe sau se încheie în această zi: unele trenuri pot lipsi.</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.first">
+      <notes>
+        <note category="description">The first train that leaves a station in a day</note>
+      </notes>
+      <segment>
+        <source>First train</source>
+        <target>Primul tren</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.last">
+      <notes>
+        <note category="description">The last train that leaves a station in a day</note>
+      </notes>
+      <segment>
+        <source>Last train</source>
+        <target>Ultimul tren</target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.next">
+      <notes>
+        <note category="description">Button that moves the clock to the next day a train leaves a station</note>
+      </notes>
+      <segment>
+        <source>Next day with a train: <ph id="0" equiv="date" disp="formatUtcDate(date)"/></source>
+        <target>Următoarea zi cu tren: <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="stationDay.day.nextDay">
+      <notes>
+        <note category="description">A time after midnight in a station&apos;s day</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="time" disp="time"/> (next day)</source>
+        <target><ph id="0" equiv="time"/> (a doua zi)</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

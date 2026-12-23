@@ -20,6 +20,7 @@ public sealed record GtfsTransitDefect(string Code, bool IsWarning, string What,
 /// <param name="TripsRead">Rows of <c>trips.txt</c>.</param>
 /// <param name="StopTimesRead">Rows of <c>stop_times.txt</c>.</param>
 /// <param name="Shapes">See <see cref="TransitFeedArtifact.Shapes"/>: the lines the trips' <see cref="TransitTrip.Way"/> refer to.</param>
+/// <param name="LeftOut">See <see cref="TransitFeedArtifact.LeftOut"/>.</param>
 /// <param name="Clipped">
 /// The feed's whole calendar when it is over ten years and only a window of it (<see cref="From"/>–<see cref="To"/>) was
 /// read (<see cref="GtfsCalendarSpan"/>); else null.
@@ -36,6 +37,7 @@ public sealed record GtfsTransitFeed(
     int StopTimesRead,
     IReadOnlyList<GtfsTransitDefect> Defects,
     IReadOnlyList<int[]> Shapes,
+    IReadOnlyList<TransitLeftOut> LeftOut,
     GtfsCalendarSpan? Clipped = null);
 
 /// <summary>
@@ -46,7 +48,8 @@ public sealed record GtfsTransitFeed(
 /// <item>A call's time is its departure (the arrival at the last stop), else the other one. A call without either is
 /// interpolated linearly by stop order between the timed calls around it, whether or not the feed marks it
 /// <c>timepoint=0</c> (approximate; the owner's decision for unmarked calls, ADR-0074), and reported either way; a trip
-/// whose first or last call has no time is left out. Times never decrease, or the trip is left out.</item>
+/// whose first or last call has no time is left out. Times never decrease, or the trip is left out. Each time keeps where
+/// it comes from (<see cref="TransitTimeKind"/>, ADR-0116).</item>
 /// <item>Trips left out (reported by reason): a route or service the feed does not define, a service that runs on no
 /// date, a trip of <c>frequencies.txt</c> (its times repeat at a headway, not a timetable), a missing or unreadable time,
 /// decreasing times, fewer than two stops with a position, unmarked blanks interpolated between timed calls that give an
@@ -60,6 +63,9 @@ public static class GtfsTransit
 {
     /// <summary>How many examples a defect lists.</summary>
     public const int ExampleCount = 10;
+
+    /// <summary>A city vehicle that takes longer than this between two stops is probably an error of the feed: reported, kept.</summary>
+    private const int LongGapSeconds = 3 * 3600;
 
     /// <summary>The mode of a GTFS <c>route_type</c> (basic and extended types); "other" for any other value.</summary>
     public static string Mode(string? routeType)
@@ -120,7 +126,7 @@ public static class GtfsTransit
     {
         ArgumentNullException.ThrowIfNull(zip);
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read, leaveOpen: true);
-        var defects = new Defects();
+        var defects = new GtfsTransitDefects();
 
         var zones = GtfsFeed.Rows(archive, "agency.txt", isRequired: true, "agency_timezone")
             .Select(r => r["agency_timezone"].Trim()).Where(z => z.Length > 0).Distinct(StringComparer.Ordinal).ToList();
@@ -152,6 +158,7 @@ public static class GtfsTransit
         // trips.txt: the trips that can be drawn, with their route, service and headsign.
         var trips = new Dictionary<string, TripRow>(StringComparer.Ordinal);
         var defined = new HashSet<string>(StringComparer.Ordinal);
+        var byHeadway = new Dictionary<string, TripRow>(StringComparer.Ordinal);
         var tripsRead = 0;
         foreach (var row in GtfsFeed.Rows(archive, "trips.txt", isRequired: true, "route_id", "service_id", "trip_id"))
         {
@@ -162,19 +169,25 @@ public static class GtfsTransit
                 continue;
             }
 
-            var reason = !routes.ContainsKey(row["route_id"]) ? Reason.UnknownRoute
-                : !runs.TryGetValue(row["service_id"], out var runsAtAll) ? Reason.UnknownService
-                : !runsAtAll ? Reason.NoDay
-                : frequent.Contains(id) ? Reason.Frequencies
-                : (Reason?)null;
+            var reason = !routes.ContainsKey(row["route_id"]) ? GtfsTransitReason.UnknownRoute
+                : !runs.TryGetValue(row["service_id"], out var runsAtAll) ? GtfsTransitReason.UnknownService
+                : !runsAtAll ? GtfsTransitReason.NoDay
+                : frequent.Contains(id) ? GtfsTransitReason.Frequencies
+                : (GtfsTransitReason?)null;
+            var headsign = (row.Optional("trip_headsign") ?? "").Trim();
+            var trip = new TripRow(row["route_id"], row["service_id"], headsign.Length > 0 ? headsign : null, (row.Optional("shape_id") ?? "").Trim(), []);
             if (reason is { } why)
             {
                 defects.LeftOut(why, id);
+                if (why == GtfsTransitReason.Frequencies)
+                {
+                    byHeadway[id] = trip;
+                }
+
                 continue;
             }
 
-            var headsign = (row.Optional("trip_headsign") ?? "").Trim();
-            trips[id] = new TripRow(row["route_id"], row["service_id"], headsign.Length > 0 ? headsign : null, (row.Optional("shape_id") ?? "").Trim(), []);
+            trips[id] = trip;
         }
 
         // stop_times.txt, streamed: the calls of the kept trips.
@@ -197,7 +210,7 @@ public static class GtfsTransit
                 continue;
             }
 
-            if (!trips.TryGetValue(tripId, out var trip))
+            if (!trips.TryGetValue(tripId, out var trip) && !byHeadway.TryGetValue(tripId, out trip))
             {
                 continue; // left out above, reported there
             }
@@ -215,21 +228,25 @@ public static class GtfsTransit
 
         // Each trip's times, then its placed calls.
         var placed = new List<PlacedTrip>();
+        var leftOut = byHeadway.Values.Select(t => (t, "headway")).ToList();
         var interpolated = new List<string>();
         var interpolatedUnmarked = new List<string>();
+        var longGaps = new List<string>();
         var callsDropped = new HashSet<string>(StringComparer.Ordinal);
         var callsDroppedCount = 0;
         foreach (var (id, trip) in trips)
         {
             trip.Calls.Sort((a, b) => a.Sequence.CompareTo(b.Sequence));
-            var (times, why, filled) = Times(trip.Calls);
+            var (times, kinds, why, filled) = Times(trip.Calls);
             if (why is { } reason)
             {
                 defects.LeftOut(reason, id);
+                leftOut.Add((trip, "times"));
                 continue;
             }
 
             var calls = new List<(string Stop, int Time)>();
+            var placedKinds = new List<char>();
             var travelled = new List<double>();
             for (var i = 0; i < trip.Calls.Count; i++)
             {
@@ -241,6 +258,7 @@ public static class GtfsTransit
                 }
 
                 calls.Add((trip.Calls[i].Stop, times[i]));
+                placedKinds.Add(kinds[i]);
                 if (trip.Calls[i].Travelled is { } metres)
                 {
                     travelled.Add(metres);
@@ -249,7 +267,7 @@ public static class GtfsTransit
 
             if (calls.Count < 2)
             {
-                defects.LeftOut(Reason.TooFewStops, id);
+                defects.LeftOut(GtfsTransitReason.TooFewStops, id);
                 continue;
             }
 
@@ -257,7 +275,8 @@ public static class GtfsTransit
             // speed (an error of the feed's timed calls) is left out rather than drawn crawling or flying (wave B, ADR-0074).
             if (filled == false && !PlausibleSpeed(calls, stops))
             {
-                defects.LeftOut(Reason.ImplausibleSpeed, id);
+                defects.LeftOut(GtfsTransitReason.ImplausibleSpeed, id);
+                leftOut.Add((trip, "times"));
                 continue;
             }
 
@@ -266,7 +285,13 @@ public static class GtfsTransit
                 (marked ? interpolated : interpolatedUnmarked).Add(id);
             }
 
-            placed.Add(new PlacedTrip(id, trip, calls, travelled.Count == calls.Count ? travelled : null));
+            if (calls.Zip(calls.Skip(1)).Any(p => p.Second.Time - p.First.Time > LongGapSeconds))
+            {
+                longGaps.Add(id);
+            }
+
+            var timeKinds = new string([.. placedKinds]);
+            placed.Add(new PlacedTrip(id, trip, calls, TransitTrips.AllGiven(timeKinds) ? null : timeKinds, travelled.Count == calls.Count ? travelled : null));
         }
 
         if (callsDropped.Count > 0)
@@ -289,10 +314,17 @@ public static class GtfsTransit
                 interpolatedUnmarked);
         }
 
+        if (longGaps.Count > 0)
+        {
+            defects.Add("transit.trip-long-gap", false, string.Create(CultureInfo.InvariantCulture,
+                $"trips take more than {LongGapSeconds / 3600} hours from one stop to the next by the feed's own times, probably an error of the feed: drawn and listed as published"),
+                longGaps);
+        }
+
         defects.ReportLeftOut();
         var (ways, shapes, shapeDefects) = TransitShapes.Fit(archive, [.. placed.Select(p => new ShapedTrip(
             p.Id, p.Trip.Shape, [.. p.Calls.Select(c => c.Stop)], [.. p.Calls.Select(c => stops[c.Stop].Position!)], [.. p.Calls.Select(c => c.Time)], p.Travelled))]);
-        return Assemble(zones[0], from, to, routes, stops, calendars, exceptions, placed, ways, tripsRead, stopTimes, [.. defects.All, .. shapeDefects]) with
+        return Assemble(zones[0], from, to, routes, stops, calendars, exceptions, placed, leftOut, ways, tripsRead, stopTimes, [.. defects.All, .. shapeDefects]) with
         {
             Shapes = shapes,
             Clipped = span.IsClipped ? span : null,
@@ -302,10 +334,15 @@ public static class GtfsTransit
     private static GtfsTransitFeed Assemble(
         string timeZone, DateOnly from, DateOnly to, Dictionary<string, TransitRoute> routes, Dictionary<string, StopRow> stops,
         List<GtfsFeed.CalendarRow> calendars, Dictionary<string, List<(DateOnly Date, bool Added)>> exceptions,
-        List<PlacedTrip> placed, IReadOnlyList<TransitWay?> ways, int tripsRead, int stopTimes, IReadOnlyList<GtfsTransitDefect> defects)
+        List<PlacedTrip> placed, List<(TripRow Trip, string Reason)> leftOut, IReadOnlyList<TransitWay?> ways, int tripsRead, int stopTimes, IReadOnlyList<GtfsTransitDefect> defects)
     {
         var routeIds = placed.Select(p => p.Trip.Route).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var stopIds = placed.SelectMany(p => p.Calls.Select(c => c.Stop)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        // The stops only trips that are left out serve, after the others, so that the page can say what is missing there.
+        var served = stopIds.ToHashSet(StringComparer.Ordinal);
+        var unserved = leftOut.SelectMany(t => t.Trip.Calls.Select(c => c.Stop)).Distinct(StringComparer.Ordinal)
+            .Where(id => stops[id].Position is not null && !served.Contains(id)).Order(StringComparer.Ordinal).ToList();
+        stopIds.AddRange(unserved);
         var serviceIds = placed.Select(p => p.Trip.Service).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
         var routeIndex = Indexes(routeIds);
         var stopIndex = Indexes(stopIds);
@@ -321,7 +358,7 @@ public static class GtfsTransit
         var trips = placed
             .Select((p, i) => (p.Id, Trip: new TransitTrip(
                 routeIndex[p.Trip.Route], serviceIndex[p.Trip.Service], p.Trip.Headsign,
-                [.. p.Calls.Select(c => stopIndex[c.Stop])], [.. p.Calls.Select(c => c.Time)], ways[i])))
+                [.. p.Calls.Select(c => stopIndex[c.Stop])], [.. p.Calls.Select(c => c.Time)], ways[i], p.TimeKinds)))
             .OrderBy(t => t.Trip.Route)
             .ThenBy(t => string.Join(",", t.Trip.Stops), StringComparer.Ordinal)
             .ThenBy(t => t.Trip.Times[0])
@@ -333,8 +370,22 @@ public static class GtfsTransit
             timeZone, from, to,
             [.. routeIds.Select(id => routes[id])],
             [.. stopIds.Select(id => stops[id].Position!)],
-            services, trips, tripsRead, stopTimes, defects, []);
+            services, trips, tripsRead, stopTimes, defects, [], LeftOut(leftOut, routes, stopIndex, [.. unserved]));
     }
+
+    /// <summary>
+    /// The trips left out, per line and reason, with the stops they leave from: not their last one, where nobody gets on,
+    /// unless no trip of the file serves it. A line whose trips have no such stop with a position is not listed.
+    /// </summary>
+    private static List<TransitLeftOut> LeftOut(
+        List<(TripRow Trip, string Reason)> leftOut, Dictionary<string, TransitRoute> routes, Dictionary<string, int> stopIndex, HashSet<string> unserved) =>
+        [.. leftOut
+            .GroupBy(t => (t.Trip.Route, t.Reason))
+            .OrderBy(g => g.Key.Route, StringComparer.Ordinal).ThenBy(g => g.Key.Reason, StringComparer.Ordinal)
+            .Select(g => new TransitLeftOut(routes[g.Key.Route].Name, routes[g.Key.Route].Mode, g.Key.Reason, g.Count(),
+                [.. g.SelectMany(t => t.Trip.Calls.OrderBy(c => c.Sequence).Where((c, i) => i < t.Trip.Calls.Count - 1 || unserved.Contains(c.Stop))).Select(c => stopIndex.GetValueOrDefault(c.Stop, -1))
+                    .Where(i => i >= 0).Distinct().Order()]))
+            .Where(l => l.Stops.Count > 0)];
 
     private static Dictionary<string, int> Indexes(List<string> ids) =>
         ids.Select((id, index) => (id, index)).ToDictionary(p => p.id, p => p.index, StringComparer.Ordinal);
@@ -346,12 +397,13 @@ public static class GtfsTransit
 
     /// <summary>
     /// One time per call (departure; arrival at the last; else the other), the calls without one interpolated by stop order
-    /// between the timed calls around them; or why the trip is left out. Filled is null when nothing was interpolated,
+    /// between the timed calls around them, and where each comes from; or why the trip is left out. Filled is null when nothing was interpolated,
     /// true when every interpolated call is marked <c>timepoint=0</c>, false when one is not.
     /// </summary>
-    private static (int[] Times, Reason? Why, bool? Filled) Times(List<Call> calls)
+    private static (int[] Times, char[] Kinds, GtfsTransitReason? Why, bool? Filled) Times(List<Call> calls)
     {
         var times = new int[calls.Count];
+        var kinds = calls.Select(c => c.Approximate ? TransitTimeKind.Approximate : TransitTimeKind.Given).ToArray();
         var known = new bool[calls.Count];
         for (var i = 0; i < calls.Count; i++)
         {
@@ -364,7 +416,7 @@ public static class GtfsTransit
 
             if (Seconds(text) is not { } seconds)
             {
-                return ([], Reason.MissingTime, null);
+                return ([], [], GtfsTransitReason.MissingTime, null);
             }
 
             (times[i], known[i]) = (seconds, true);
@@ -382,9 +434,10 @@ public static class GtfsTransit
             var after = Array.FindIndex(known, i, k => k);
             if (before < 0 || after < 0)
             {
-                return ([], Reason.MissingTime, null);
+                return ([], [], GtfsTransitReason.MissingTime, null);
             }
 
+            kinds[i] = TransitTimeKind.Interpolated;
             var share = (double)(i - before) / (after - before);
             times[i] = times[before] + (int)Math.Round((times[after] - times[before]) * share, MidpointRounding.AwayFromZero);
             filled = (filled ?? true) && calls[i].Approximate;
@@ -394,11 +447,11 @@ public static class GtfsTransit
         {
             if (times[i] < times[i - 1])
             {
-                return ([], Reason.TimeDecreasing, null);
+                return ([], [], GtfsTransitReason.TimeDecreasing, null);
             }
         }
 
-        return (times, null, filled);
+        return (times, kinds, null, filled);
     }
 
     /// <summary>Slowest and fastest average speed, km/h, of a trip with interpolated unmarked calls: walking pace, and
@@ -439,7 +492,7 @@ public static class GtfsTransit
 
     private static Dictionary<string, StopRow> ReadStops(ZipArchive archive)
     {
-        var raw = new Dictionary<string, (string Name, string Parent, (double Lat, double Lon)? Position)>(StringComparer.Ordinal);
+        var raw = new Dictionary<string, (string Name, string Parent, (double Lat, double Lon)? Position, string? Platform)>(StringComparer.Ordinal);
         foreach (var row in GtfsFeed.Rows(archive, "stops.txt", isRequired: true, "stop_id"))
         {
             var position = Numbers.TryParseFinite(row.Optional("stop_lat") ?? "", out var lat)
@@ -447,22 +500,23 @@ public static class GtfsTransit
                            && lat is >= -90 and <= 90 && lon is >= -180 and <= 180 && (lat != 0 || lon != 0)
                 ? (lat, lon)
                 : ((double, double)?)null;
-            raw.TryAdd(row["stop_id"], ((row.Optional("stop_name") ?? "").Trim(), (row.Optional("parent_station") ?? "").Trim(), position));
+            var platform = (row.Optional("platform_code") ?? "").Trim();
+            raw.TryAdd(row["stop_id"], ((row.Optional("stop_name") ?? "").Trim(), (row.Optional("parent_station") ?? "").Trim(), position, platform.Length > 0 ? platform : null));
         }
 
         var stops = new Dictionary<string, StopRow>(StringComparer.Ordinal);
-        foreach (var (id, (name, parentId, position)) in raw)
+        foreach (var (id, (name, parentId, position, platform)) in raw)
         {
             var hasParent = parentId.Length > 0 && raw.ContainsKey(parentId);
             var at = position ?? (hasParent ? raw[parentId].Position : null);
             var shown = name.Length > 0 ? name : hasParent ? raw[parentId].Name : "";
-            stops[id] = new StopRow(at is { } a ? new TransitStop(shown.Length > 0 ? shown : id, Math.Round(a.Lon, 6), Math.Round(a.Lat, 6)) : null);
+            stops[id] = new StopRow(at is { } a ? new TransitStop(shown.Length > 0 ? shown : id, Math.Round(a.Lon, 6), Math.Round(a.Lat, 6), id, platform) : null);
         }
 
         return stops;
     }
 
-    private static Dictionary<string, TransitRoute> ReadRoutes(ZipArchive archive, Defects defects)
+    private static Dictionary<string, TransitRoute> ReadRoutes(ZipArchive archive, GtfsTransitDefects defects)
     {
         var routes = new Dictionary<string, TransitRoute>(StringComparer.Ordinal);
         var unnamed = new List<string>();
@@ -492,64 +546,11 @@ public static class GtfsTransit
 
     private sealed record TripRow(string Route, string Service, string? Headsign, string Shape, List<Call> Calls);
 
-    /// <summary>A trip with a time at every placed call; <c>Travelled</c> only when every one of them has its distance.</summary>
-    private sealed record PlacedTrip(string Id, TripRow Trip, List<(string Stop, int Time)> Calls, List<double>? Travelled);
+    /// <summary>
+    /// A trip with a time at every placed call; <c>TimeKinds</c> null when the feed gives them all, <c>Travelled</c> only when
+    /// every one of them has its distance.
+    /// </summary>
+    private sealed record PlacedTrip(string Id, TripRow Trip, List<(string Stop, int Time)> Calls, string? TimeKinds, List<double>? Travelled);
 
     private sealed record Call(int Sequence, string Stop, string Arrival, string Departure, bool Approximate, double? Travelled);
-
-    private enum Reason
-    {
-        UnknownRoute,
-        UnknownService,
-        NoDay,
-        Frequencies,
-        MissingTime,
-        TimeDecreasing,
-        TooFewStops,
-        ImplausibleSpeed,
-    }
-
-    /// <summary>The defects of one feed, in a fixed order.</summary>
-    private sealed class Defects
-    {
-        private readonly List<GtfsTransitDefect> _all = [];
-        private readonly Dictionary<Reason, List<string>> _leftOut = [];
-
-        public IReadOnlyList<GtfsTransitDefect> All => _all;
-
-        public void Add(string code, bool isWarning, string what, List<string> items, int? count = null) =>
-            _all.Add(new GtfsTransitDefect(code, isWarning, what, count ?? items.Count, [.. items.Take(ExampleCount)]));
-
-        public void LeftOut(Reason reason, string tripId)
-        {
-            if (!_leftOut.TryGetValue(reason, out var list))
-            {
-                _leftOut[reason] = list = [];
-            }
-
-            list.Add(tripId);
-        }
-
-        public void ReportLeftOut()
-        {
-            foreach (var (reason, trips) in _leftOut.OrderBy(p => p.Key))
-            {
-                var (code, warning, what) = reason switch
-                {
-                    Reason.UnknownRoute => ("transit.trip-unknown-route", true, "trips name a route_id routes.txt does not define; not drawn"),
-                    Reason.UnknownService => ("transit.trip-unknown-service", true, "trips name a service_id neither calendar.txt nor calendar_dates.txt defines; not drawn"),
-                    Reason.NoDay => ("transit.trip-no-day", false, "trips run on no date of the calendar; not drawn"),
-                    Reason.Frequencies => ("transit.trip-frequencies", true,
-                        "trips are frequency-based (frequencies.txt: they repeat at a headway, with no timetable of their own); not drawn"),
-                    Reason.MissingTime => ("transit.trip-missing-time", true,
-                        "trips have an unreadable time, or no time at their first or last call; not drawn"),
-                    Reason.ImplausibleSpeed => ("transit.trip-implausible-speed", true, string.Create(CultureInfo.InvariantCulture,
-                        $"trips whose blank times were interpolated between timed calls that give an impossible average speed (under {MinSpeedKmh} or over {MaxSpeedKmh} km/h, straight lines between stops): the feed's timed calls are wrong; not drawn")),
-                    Reason.TimeDecreasing => ("transit.trip-time-decreasing", true, "trips have times that go back from one stop to the next; not drawn"),
-                    _ => ("transit.trip-too-few-stops", true, "trips call at fewer than two stops with a position; not drawn"),
-                };
-                Add(code, warning, what, trips);
-            }
-        }
-    }
 }

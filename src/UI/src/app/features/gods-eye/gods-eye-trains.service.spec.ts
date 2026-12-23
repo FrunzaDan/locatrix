@@ -2,7 +2,8 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TimetableClock } from './timetable/timetable-clock.service';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
+import { TIMETABLE_TRAINS_LAYER, TimetableClock } from './timetable/timetable-clock.service';
 import { provideFakeData } from '../../testing/fake-data-source';
 import { timetableCatalog } from '../../testing/test-timetable-catalog';
 import { GodsEyeComponent } from './gods-eye.component';
@@ -37,6 +38,7 @@ describe("God's Eye scheduled trains in the link", () => {
     await stable();
     const router = TestBed.inject(Router);
     return {
+      harness,
       el: harness.routeNativeElement as HTMLElement,
       router,
       stable,
@@ -68,6 +70,26 @@ describe("God's Eye scheduled trains in the link", () => {
     clock.chosenDate.set('2031-01-01');
     await stable();
     expect(notice(el)).toBe('');
+  });
+
+  it('keeps the trains a link asks for while a card follows one of them', async () => {
+    for (const asked of [false, true]) {
+      const { harness, stable, clock } = await openTrains('/gods-eye');
+      const follow = harness.fixture.debugElement
+        .query((e) => e.componentInstance instanceof GodsEyeComponent)
+        .injector.get(GodsEyeFollow);
+      follow.followFrom({ layerId: TIMETABLE_TRAINS_LAYER, featureId: 'x' }, () =>
+        clock.setEnabled(true),
+      );
+      expect(follow.trainsLent()).toBe(true);
+      if (asked) {
+        await harness.navigateByUrl('/gods-eye?trains=1');
+        await stable();
+      }
+      follow.clear();
+      expect(clock.enabled()).toBe(asked);
+      TestBed.resetTestingModule();
+    }
   });
 
   it('says nothing about a date the timetable covers', async () => {

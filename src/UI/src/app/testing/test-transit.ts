@@ -10,7 +10,7 @@ import { testCatalog } from './fake-data-source';
  */
 export const TEST_TRANSIT_HEAD: Omit<
   TransitFeedArtifact,
-  'patterns' | 'profiles' | 'trips' | 'shapes'
+  'patterns' | 'profiles' | 'trips' | 'shapes' | 'timeKinds' | 'profileTimeKinds'
 > = {
   schemaVersion: 5,
   version: '20261207-00000000',
@@ -25,9 +25,9 @@ export const TEST_TRANSIT_HEAD: Omit<
     { name: 'T2', mode: 'tram', color: '#C62828' },
   ],
   stops: [
-    { name: 'Market', longitude: 0.1, latitude: 0.5 },
-    { name: 'Station', longitude: 0.3, latitude: 0.5 },
-    { name: 'Park', longitude: 0.3, latitude: 0.7 },
+    { name: 'Market', longitude: 0.1, latitude: 0.5, id: 'm/1' },
+    { name: 'Station', longitude: 0.3, latitude: 0.5, id: 's' },
+    { name: 'Park', longitude: 0.3, latitude: 0.7, id: 'p' },
   ],
   services: [
     { calendars: [{ from: '2026-12-01', to: '2027-06-30', days: 127 }], added: [], removed: [] },

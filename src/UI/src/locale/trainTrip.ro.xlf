@@ -1,0 +1,612 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "trainTrip" area (ADR-0026, ai_docs/i18n.md): ids start with "trainTrip.". A trip by train between two stations (ADR-0115). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="trainTrip.page.card">
+      <notes>
+        <note category="description">Accessible name of the panel that plans a trip by train between two stations</note>
+      </notes>
+      <segment>
+        <source>Trip by train</source>
+        <target>Călătorie cu trenul</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.entry.more">
+      <notes>
+        <note category="description">Button under the way to one station: opens the trip planner with the two
+                stations</note>
+      </notes>
+      <segment>
+        <source>More trips there</source>
+        <target>Mai multe călătorii până acolo</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.entry.from">
+      <notes>
+        <note category="description">Button on a railway station&apos;s card: plans a trip that starts there</note>
+      </notes>
+      <segment>
+        <source>Trip from here</source>
+        <target>Călătorie de aici</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.entry.to">
+      <notes>
+        <note category="description">Button on a railway station&apos;s card: plans a trip that ends there</note>
+      </notes>
+      <segment>
+        <source>Trip to here</source>
+        <target>Călătorie până aici</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.entry.plan">
+      <notes>
+        <note category="description">Button in the layer panel, under the scheduled trains: opens the trip
+            planner</note>
+      </notes>
+      <segment>
+        <source>Plan a trip by train</source>
+        <target>Căutați o călătorie cu trenul</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.card.heading">
+      <notes>
+        <note category="description">Heading of the trip planner</note>
+      </notes>
+      <segment>
+        <source>Trip by train</source>
+        <target>Călătorie cu trenul</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.card.close">
+      <notes>
+        <note category="description">Close button of the trip planner</note>
+      </notes>
+      <segment>
+        <source>Close the trip</source>
+        <target>Închideți călătoria</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.from">
+      <notes>
+        <note category="description">Label of the station a trip starts from</note>
+      </notes>
+      <segment>
+        <source>From</source>
+        <target>De la</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.to">
+      <notes>
+        <note category="description">Label of the station a trip goes to</note>
+      </notes>
+      <segment>
+        <source>To</source>
+        <target>Până la</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.swap">
+      <notes>
+        <note category="description">Button that makes the return trip of a trip</note>
+      </notes>
+      <segment>
+        <source>Swap the two stations</source>
+        <target>Inversați stațiile</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.by">
+      <notes>
+        <note category="description">Accessible name of the choice between leaving after and arriving by a time</note>
+      </notes>
+      <segment>
+        <source>What the time is</source>
+        <target>Ce înseamnă ora</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.leave">
+      <notes>
+        <note category="description">Choice: the trip leaves at the chosen time or later</note>
+      </notes>
+      <segment>
+        <source>Leave after</source>
+        <target>Plecare după</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.form.arrive">
+      <notes>
+        <note category="description">Choice: the trip arrives at the chosen time or earlier</note>
+      </notes>
+      <segment>
+        <source>Arrive by</source>
+        <target>Sosire până la</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.held">
+      <notes>
+        <note category="description">The trips are not looked for again while the clock plays</note>
+      </notes>
+      <segment>
+        <source> While the clock plays, the trips stay those of <ph id="0" equiv="INTERPOLATION" disp="{{ time() }}"/>. </source>
+        <target> Cât timp merge ceasul, călătoriile rămân cele de la ora <ph id="0" equiv="INTERPOLATION"/>. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.earlier">
+      <notes>
+        <note category="description">Button over the list of trips</note>
+      </notes>
+      <segment>
+        <source>Earlier trips</source>
+        <target>Mai devreme</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.label">
+      <notes>
+        <note category="description">Accessible name of the list of trips by train</note>
+      </notes>
+      <segment>
+        <source>Trips</source>
+        <target>Călătorii</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.key">
+      <notes>
+        <note category="description">Key of the map marks where the trains of a trip change</note>
+      </notes>
+      <segment>
+        <source>On the map: where you change trains</source>
+        <target>Pe hartă: unde schimbați trenul</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.hint">
+      <notes>
+        <note category="description">Under the trains of a trip: what choosing one does</note>
+      </notes>
+      <segment>
+        <source> Choose a train to follow it on the map from where you get on. </source>
+        <target> Alegeți un tren ca să îl urmăriți pe hartă din stația în care urcați. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.later">
+      <notes>
+        <note category="description">Button under the list of trips</note>
+      </notes>
+      <segment>
+        <source>Later trips</source>
+        <target>Mai târziu</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.heading">
+      <notes>
+        <note category="description">Heading of what the trip planner assumes</note>
+      </notes>
+      <segment>
+        <source> What this counts on </source>
+        <target> Pe ce ne bazăm </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.scheduled">
+      <notes>
+        <note category="description">What the trip planner&apos;s times are</note>
+      </notes>
+      <segment>
+        <source> The times come from the published timetable, not from live data. A late train can break a change: check with the operator before you leave. </source>
+        <target> Orele sunt cele din mersul trenurilor publicat, nu în timp real. Dacă un tren întârzie, puteți pierde legătura: întrebați operatorul înainte de plecare. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.change">
+      <notes>
+        <note category="description">What the trip planner assumes for a change of trains; a number of
+          minutes</note>
+      </notes>
+      <segment>
+        <source> We assume that a change of trains needs at least <ph id="0" equiv="INTERPOLATION" disp="{{ changeMinutes }}"/> minutes. </source>
+        <target> Presupunem că o schimbare de tren cere cel puțin <ph id="0" equiv="INTERPOLATION"/> minute. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.trains">
+      <notes>
+        <note category="description">What the trip planner leaves out</note>
+      </notes>
+      <segment>
+        <source> Trains only: no buses, not even those that replace a train, and no walking from one station of a city to another. </source>
+        <target> Doar trenuri: fără autobuze, nici cele care înlocuiesc un tren, și fără mers pe jos între gările aceluiași oraș. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.listed">
+      <notes>
+        <note category="description">Which trips by train are listed; a number of hours, twice the same</note>
+      </notes>
+      <segment>
+        <source> We look <ph id="0" equiv="INTERPOLATION" disp="{{ hours }}"/> hours ahead (back, for “Arrive by”), for trips of up to <ph id="1" equiv="INTERPOLATION" disp="{{ hours }}"/> hours. A trip is left out when another one leaves no earlier, arrives no later and has no more trains. </source>
+        <target> Căutăm cu <ph id="0" equiv="INTERPOLATION"/> de ore înainte (înapoi, la „Sosire până la”), călătorii de cel mult <ph id="1" equiv="INTERPOLATION"/> de ore. O călătorie nu apare dacă alta nu pleacă mai devreme, nu ajunge mai târziu și nu are mai multe trenuri. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.prices">
+      <notes>
+        <note category="description">What the trip planner does not know</note>
+      </notes>
+      <segment>
+        <source> We have no prices and no free seats. </source>
+        <target> Nu avem prețuri și nu știm dacă mai sunt locuri libere. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.leavesOn">
+      <notes>
+        <note category="description">Beside a trip that leaves on another day than the one asked about</note>
+      </notes>
+      <segment>
+        <source>leaves on <ph id="0" equiv="date" disp="formatUtcDate(leavesOn)"/></source>
+        <target>pleacă pe <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.arrivesOn">
+      <notes>
+        <note category="description">Beside a trip that arrives on another day than it leaves</note>
+      </notes>
+      <segment>
+        <source>arrives on <ph id="0" equiv="date" disp="formatUtcDate(arrivesOn)"/></source>
+        <target>ajunge pe <ph id="0" equiv="date"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.choose">
+      <notes>
+        <note category="description">The trip planner before both stations are chosen</note>
+      </notes>
+      <segment>
+        <source>Choose the station you leave from and the one you go to.</source>
+        <target>Alegeți stația din care plecați și stația la care mergeți.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.same">
+      <notes>
+        <note category="description">The trip planner when a link has the same station twice</note>
+      </notes>
+      <segment>
+        <source>Choose two different stations.</source>
+        <target>Alegeți două stații diferite.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.noEarlier">
+      <notes>
+        <note category="description">The reader asked for earlier trips and there are none; a number of hours</note>
+      </notes>
+      <segment>
+        <source>The timetable has no trip in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours before these.</source>
+        <target>Mersul trenurilor nu are nicio călătorie în cele <ph id="0" equiv="hours"/> de ore dinaintea acestora.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.noLater">
+      <notes>
+        <note category="description">The reader asked for later trips and there are none; a number of hours</note>
+      </notes>
+      <segment>
+        <source>The timetable has no trip in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours after these.</source>
+        <target>Mersul trenurilor nu are nicio călătorie în cele <ph id="0" equiv="hours"/> de ore de după acestea.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.leaving">
+      <notes>
+        <note category="description">Over the list of trips by train; a time and a date</note>
+      </notes>
+      <segment>
+        <source>Next trips that leave from <ph id="0" equiv="time" disp="at"/> on <ph id="1" equiv="date" disp="on"/>.</source>
+        <target>Următoarele călătorii cu plecare de la ora <ph id="0" equiv="time"/>, pe <ph id="1" equiv="date"/>.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.arriving">
+      <notes>
+        <note category="description">Over the list of trips by train; a time and a date</note>
+      </notes>
+      <segment>
+        <source>Last trips that arrive by <ph id="0" equiv="time" disp="at"/> on <ph id="1" equiv="date" disp="on"/>.</source>
+        <target>Ultimele călătorii cu sosire până la ora <ph id="0" equiv="time"/>, pe <ph id="1" equiv="date"/>.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.noneAfter">
+      <notes>
+        <note category="description">No trip by train; a number of hours, a time and a date</note>
+      </notes>
+      <segment>
+        <source>The timetable has no trip that leaves in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours after <ph id="1" equiv="time" disp="at"/> on <ph id="2" equiv="date" disp="on"/>.</source>
+        <target>Mersul trenurilor nu are nicio călătorie cu plecare în cele <ph id="0" equiv="hours"/> de ore de după ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.status.noneBefore">
+      <notes>
+        <note category="description">No trip by train; a number of hours, a time and a date</note>
+      </notes>
+      <segment>
+        <source>The timetable has no trip that arrives in the <ph id="0" equiv="hours" disp="TRIP_HOURS"/> hours before <ph id="1" equiv="time" disp="at"/> on <ph id="2" equiv="date" disp="on"/>.</source>
+        <target>Mersul trenurilor nu are nicio călătorie cu sosire în cele <ph id="0" equiv="hours"/> de ore dinainte de ora <ph id="1" equiv="time"/>, pe <ph id="2" equiv="date"/>.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.someTrack">
+      <notes>
+        <note category="description">Under an opened trip, how its line is drawn on the map</note>
+      </notes>
+      <segment>
+        <source>On the map the trip runs along the railway line, as mapped in OpenStreetMap. The dashed parts are straight lines between stops, where the track is not known.</source>
+        <target>Pe hartă, călătoria urmează calea ferată, așa cum apare în OpenStreetMap. Porțiunile întrerupte sunt linii drepte între opriri, acolo unde nu știm traseul căii ferate.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.allTrack">
+      <notes>
+        <note category="description">Under an opened trip, how its line is drawn on the map</note>
+      </notes>
+      <segment>
+        <source>On the map the trip runs along the railway line, as mapped in OpenStreetMap.</source>
+        <target>Pe hartă, călătoria urmează calea ferată, așa cum apare în OpenStreetMap.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.noTrack">
+      <notes>
+        <note category="description">Under an opened trip, how its line is drawn on the map</note>
+      </notes>
+      <segment>
+        <source>On the map the dashed lines are straight, from stop to stop: they are not the track.</source>
+        <target>Pe hartă, liniile întrerupte sunt drepte, de la o oprire la alta: nu arată calea ferată.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.nothing">
+      <notes>
+        <note category="description">Under an opened trip whose stations have no known position</note>
+      </notes>
+      <segment>
+        <source>The trip cannot be drawn: the positions of its stations are not known.</source>
+        <target>Călătoria nu poate fi desenată: nu știm poziția stațiilor ei.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.unplaced">
+      <notes>
+        <note category="description">Under an opened trip; names of stations, separated by commas</note>
+      </notes>
+      <segment>
+        <source>Not on the map, because their position is not known: <ph id="0" equiv="stations" disp="drawing.unplaced.join(&apos;, &apos;)"/>.</source>
+        <target>Nu apar pe hartă, pentru că nu le știm poziția: <ph id="0" equiv="stations"/>.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.validity">
+      <notes>
+        <note category="description">Note near the first and last days of the timetable; the days it is valid</note>
+      </notes>
+      <segment>
+        <source>The timetable covers <ph id="0" equiv="from" disp="formatUtcDate(t.validFrom)"/> – <ph id="1" equiv="to" disp="formatUtcDate(t.validTo)"/>. Trains that start before or after are missing here.</source>
+        <target>Mersul trenurilor este valabil <ph id="0" equiv="from"/> – <ph id="1" equiv="to"/>. Trenurile care pornesc înainte sau după lipsesc de aici.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.next">
+      <notes>
+        <note category="description">Button that goes to the next trip when the hours asked about have none; a date and a time</note>
+      </notes>
+      <segment>
+        <source>Next trip: <ph id="0" equiv="date" disp="formatUtcDate(this.trip.dateOf(trip.departs))"/>, <ph id="1" equiv="time" disp="clockText(trip.departs)"/></source>
+        <target>Următoarea călătorie: <ph id="0" equiv="date"/>, <ph id="1" equiv="time"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.previous">
+      <notes>
+        <note category="description">Button that goes to the trip before when the hours asked about have none; a date and a time of arrival</note>
+      </notes>
+      <segment>
+        <source>Trip before: arrives on <ph id="0" equiv="date" disp="formatUtcDate(this.trip.dateOf(trip.arrives))"/>, <ph id="1" equiv="time" disp="clockText(trip.arrives)"/></source>
+        <target>Călătoria dinainte: ajunge pe <ph id="0" equiv="date"/>, <ph id="1" equiv="time"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.changes.none">
+      <notes>
+        <note category="description">A trip with one train</note>
+      </notes>
+      <segment>
+        <source>direct</source>
+        <target>direct</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.changes.one">
+      <notes>
+        <note category="description">How many times the trains of a trip change, plural form &quot;one&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> change</source>
+        <target><ph id="0" equiv="count"/> schimbare</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.changes.few">
+      <notes>
+        <note category="description">How many times the trains of a trip change, plural form &quot;few&quot; (Romanian 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> changes</source>
+        <target><ph id="0" equiv="count"/> schimbări</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.changes.other">
+      <notes>
+        <note category="description">How many times the trains of a trip change, plural form &quot;other&quot; (Romanian 20+, with &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="n"/> changes</source>
+        <target><ph id="0" equiv="count"/> de schimbări</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.link.badStation">
+      <notes>
+        <note category="description">Link notice; a station code from the link is not in the timetable</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="code" disp="code"/>” is not the code of a station in the timetable; choose the station of the trip by name.</source>
+        <target>„<ph id="0" equiv="code"/>” nu este codul unei stații din mersul trenurilor; alegeți stația după nume.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.link.badBy">
+      <notes>
+        <note category="description">Link notice; the tby parameter of the link is not &quot;arrival&quot;</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="value" disp="by"/>” is not a setting of the trip by train (arrival); the time is when the trip leaves.</source>
+        <target>„<ph id="0" equiv="value"/>” nu este o setare pentru călătoria cu trenul (arrival); ora este cea a plecării.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.image.title">
+      <notes>
+        <note category="description">Heading in a downloaded map image with a trip by train; from and to are stations</note>
+      </notes>
+      <segment>
+        <source>Trip by train from <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/> on <ph id="2" equiv="date" disp="formatUtcDate(date)"/>, by the timetable, not live</source>
+        <target>Călătorie cu trenul de la <ph id="0" equiv="from"/> la <ph id="1" equiv="to"/>, pe <ph id="2" equiv="date"/>, după mersul trenurilor, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.image.ends">
+      <notes>
+        <note category="description">Heading in a downloaded map image with the two stations of a trip by train while no trip is chosen</note>
+      </notes>
+      <segment>
+        <source>Stations of a trip by train: <ph id="0" equiv="from" disp="from"/>, <ph id="1" equiv="to" disp="to"/></source>
+        <target>Stațiile unei călătorii cu trenul: <ph id="0" equiv="from"/>, <ph id="1" equiv="to"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.end">
+      <notes>
+        <note category="description">Legend entry of a trip by train on the map</note>
+      </notes>
+      <segment>
+        <source>Start or end of the trip</source>
+        <target>Începutul sau sfârșitul călătoriei</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.change">
+      <notes>
+        <note category="description">Legend entry of a trip by train on the map</note>
+      </notes>
+      <segment>
+        <source>Change of trains</source>
+        <target>Schimbare de tren</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.track">
+      <notes>
+        <note category="description">Map tooltip of the line of one train of a trip, on the railway</note>
+      </notes>
+      <segment>
+        <source>Along the railway line, as mapped in OpenStreetMap</source>
+        <target>Pe calea ferată, așa cum apare în OpenStreetMap</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.straight">
+      <notes>
+        <note category="description">Map tooltip and legend of the dashed line of one train of a trip where the railway is not known</note>
+      </notes>
+      <segment>
+        <source>Straight line between the stops, not the track</source>
+        <target>Linie dreaptă între opriri, nu calea ferată</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.leaves">
+      <notes>
+        <note category="description">Map tooltip of the station a trip starts from; train is its name (IR 1644)</note>
+      </notes>
+      <segment>
+        <source>Leaves at <ph id="0" equiv="time" disp="clockText(ride.departs)"/> with <ph id="1" equiv="train" disp="trainLabel(ride.train)"/></source>
+        <target>Plecare la <ph id="0" equiv="time"/> cu <ph id="1" equiv="train"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.arrives">
+      <notes>
+        <note category="description">Map tooltip of the station a trip ends at; train is its name (IR 1644)</note>
+      </notes>
+      <segment>
+        <source>Arrives at <ph id="0" equiv="time" disp="clockText(ride.arrives)"/> with <ph id="1" equiv="train" disp="trainLabel(ride.train)"/></source>
+        <target>Sosire la <ph id="0" equiv="time"/> cu <ph id="1" equiv="train"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.map.changes">
+      <notes>
+        <note category="description">Map tooltip of the station where the trains of a trip change; trains are names (IR 1644)</note>
+      </notes>
+      <segment>
+        <source>Change of trains: <ph id="0" equiv="before" disp="trainLabel(before.train)"/> arrives at <ph id="1" equiv="arrives" disp="clockText(before.arrives)"/>, <ph id="2" equiv="next" disp="trainLabel(next.train)"/> leaves at <ph id="3" equiv="departs" disp="clockText(next.departs)"/></source>
+        <target>Schimbare de tren: <ph id="0" equiv="before"/> ajunge la <ph id="1" equiv="arrives"/>, <ph id="2" equiv="next"/> pleacă la <ph id="3" equiv="departs"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.field.name">
+      <notes>
+        <note category="description">Placeholder of a station&apos;s field in the trip planner</note>
+      </notes>
+      <segment>
+        <source>Name of a station</source>
+        <target>Numele unei stații</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.field.none">
+      <notes>
+        <note category="description">No station has the typed name in the trip planner</note>
+      </notes>
+      <segment>
+        <source>No station of the timetable has this name</source>
+        <target>Nicio stație din mersul trenurilor nu are acest nume</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.noneNext">
+      <notes>
+        <note category="description">No trip by train in the hours asked about nor later; a number of days</note>
+      </notes>
+      <segment>
+        <source>There is none in the <ph id="0" equiv="days" disp="NEAREST_DAYS"/> days after that either.</source>
+        <target>Nu este niciuna nici în următoarele <ph id="0" equiv="days"/> zile.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.list.nonePrevious">
+      <notes>
+        <note category="description">No trip by train in the hours asked about nor earlier; a number of days</note>
+      </notes>
+      <segment>
+        <source>There is none in the <ph id="0" equiv="days" disp="NEAREST_DAYS"/> days before that either.</source>
+        <target>Nu este niciuna nici în cele <ph id="0" equiv="days"/> zile dinainte.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.near.text">
+      <notes>
+        <note category="description">Another station close to the one chosen for a trip; the distance is rounded to 10 m</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="near" disp="station.name"/> is about <ph id="1" equiv="metres" disp="formatNumber(Math.max(10, Math.round(metres / 10) * 10))"/> m from <ph id="2" equiv="station" disp="own.name"/>, in a straight line.</source>
+        <target><ph id="0" equiv="near"/> este la circa <ph id="1" equiv="metres"/> m de <ph id="2" equiv="station"/>, în linie dreaptă.</target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.near.from">
+      <notes>
+        <note category="description">Button that makes a trip leave from the station close by</note>
+      </notes>
+      <segment>
+        <source>Leave from <ph id="0" equiv="near" disp="station.name"/></source>
+        <target>Plecați din <ph id="0" equiv="near"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.near.to">
+      <notes>
+        <note category="description">Button that makes a trip go to the station close by</note>
+      </notes>
+      <segment>
+        <source>Go to <ph id="0" equiv="near" disp="station.name"/></source>
+        <target>Mergeți la <ph id="0" equiv="near"/></target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.near">
+      <notes>
+        <note category="description">When the trip planner names another station beside the one chosen; a distance such as 1,000 m</note>
+      </notes>
+      <segment>
+        <source> When another station lies within <ph id="0" equiv="INTERPOLATION" disp="{{ nearMetres }}"/> m in a straight line, we name it. The way there is not part of any trip. </source>
+        <target> Dacă la cel mult <ph id="0" equiv="INTERPOLATION"/> m în linie dreaptă se află altă stație, îi spunem numele. Drumul până la ea nu face parte din nicio călătorie. </target>
+      </segment>
+    </unit>
+    <unit id="trainTrip.rules.operators">
+      <notes>
+        <note category="description">Trips by train with more than one operator</note>
+      </notes>
+      <segment>
+        <source> Trains of every category and operator count, also when a trip changes from one operator to another; one ticket may not cover such a trip. </source>
+        <target> Sunt luate în calcul trenurile de orice categorie și ale oricărui operator, chiar dacă pe drum se trece de la un operator la altul. Se poate ca un singur bilet să nu fie de ajuns pentru o astfel de călătorie. </target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

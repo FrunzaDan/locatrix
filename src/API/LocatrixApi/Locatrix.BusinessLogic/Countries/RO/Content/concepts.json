@@ -1803,6 +1803,21 @@
       ]
     },
     {
+      "id": "train-travel-time",
+      "name": { "en": "Train time to the capital and the county seat", "ro": "Timpul cu trenul până în capitală și la reședința de județ" },
+      "description": {
+        "en": "How long the shortest scheduled train trip takes to the capital and to the county seat.",
+        "ro": "Cât durează cea mai scurtă călătorie programată cu trenul până în capitală și până la reședința de județ."
+      },
+      "lead": [
+        { "dataset": "ro-rail-travel-time", "indicator": "train_minutes_to_county_seat" },
+        { "dataset": "ro-rail-travel-time", "indicator": "train_minutes_to_capital" }
+      ],
+      "indicators": [
+        { "dataset": "ro-rail-travel-time", "indicator": "*" }
+      ]
+    },
+    {
       "id": "public-transport",
       "name": { "en": "Public transport in towns", "ro": "Transport public local" },
       "description": {

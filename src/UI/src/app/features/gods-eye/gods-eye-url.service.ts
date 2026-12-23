@@ -29,6 +29,8 @@ import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeSceneState } from './gods-eye-scene-state.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeStation } from './station/gods-eye-station.service';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
+import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
@@ -68,6 +70,8 @@ export class GodsEyeUrl {
   private readonly trains = inject(GodsEyeTrains);
   private readonly transit = inject(GodsEyeTransit);
   private readonly station = inject(GodsEyeStation);
+  private readonly trip = inject(GodsEyeTrip);
+  private readonly stop = inject(GodsEyeStop);
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
   private readonly scenes = inject(GodsEyeSceneState);
@@ -165,6 +169,8 @@ export class GodsEyeUrl {
       ...this.transit.params(),
       // After the trains and the transit: a selected station writes the clock's `tdate` and `ttime` too.
       ...this.station.params(),
+      ...this.trip.params(),
+      ...this.stop.params(),
       ...this.area.params(),
       ...this.pins.params(),
       ...valueViewQuery(layerKey ? this.values.valueView() : PUBLISHED),

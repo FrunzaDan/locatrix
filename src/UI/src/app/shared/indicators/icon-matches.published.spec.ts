@@ -37,7 +37,7 @@ const READ: Readonly<Record<string, string>> = {
   society: 'pension',
   tourism: 'accommodation bed food restaurant tourist ski',
   transport:
-    'air airport aircraft rail road waterway sea motorway fuel charging car tram bus trolleybus railway electric hybrid expressway bypass',
+    'air airport aircraft rail train road waterway sea motorway fuel charging car tram bus trolleybus railway electric hybrid expressway bypass',
 };
 
 /** The same for the words of a dataset's id, which stand for its indicators whose own id names nothing. */

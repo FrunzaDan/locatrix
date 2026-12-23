@@ -16,6 +16,7 @@ import {
 } from '../../../shared/live/live-summary';
 import { MAP_INK } from '../../../core/theme/palette';
 import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
+import { LayerShortcuts } from '../finder/layer-shortcuts.service';
 import { LIVE_LAYER_PREFIX } from '../gods-eye-live-layers.service';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../shared/ui/new-tab-link/new-tab-link.component';
@@ -49,6 +50,7 @@ interface LiveEntry {
 })
 export class GodsEyeLiveComponent {
   private readonly catalog = inject(CatalogStore);
+  private readonly shortcuts = inject(LayerShortcuts);
   protected readonly live = inject(LiveLayerService);
 
   /** The country's live layers, in catalog order. */
@@ -61,6 +63,12 @@ export class GodsEyeLiveComponent {
   readonly countsInView = input<ReadonlyMap<string, number | null>>(new Map());
 
   readonly toggled = output<{ readonly id: string; readonly on: boolean }>();
+
+  protected switchLive(id: string, on: boolean): void {
+    this.shortcuts.switched(`live:${id}`, on);
+    this.toggled.emit({ id, on });
+  }
+
   readonly summary = output<void>();
 
   protected readonly entries = computed<readonly LiveEntry[]>(() => {

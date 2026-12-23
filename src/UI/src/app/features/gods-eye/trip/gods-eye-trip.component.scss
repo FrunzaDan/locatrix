@@ -1,0 +1,138 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+header,
+.form {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.form {
+  align-items: center;
+}
+.stations {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+h2 {
+  margin: 0 0 4px;
+  outline-offset: 2px;
+  border-radius: var(--lx-radius-sm);
+}
+h3 {
+  margin: 0;
+  font-size: var(--lx-fs-md);
+}
+p {
+  margin: 0;
+  font-size: var(--lx-fs-sm);
+}
+.near {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 999px;
+}
+mat-button-toggle {
+  flex: 1;
+}
+.status:empty {
+  display: none;
+}
+.step {
+  align-self: flex-start;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li + li {
+  border-top: 1px solid var(--lx-divider);
+}
+li.open {
+  background: var(--lx-surface-muted);
+  border-radius: var(--lx-radius-sm);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: var(--lx-radius-sm);
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--lx-fs-md);
+  text-align: left;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+}
+@media (pointer: coarse) {
+  .row {
+    min-height: 44px;
+  }
+}
+.times {
+  flex: none;
+}
+.what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  > .lx-muted {
+    font-size: var(--lx-fs-sm);
+  }
+}
+.arrow {
+  flex: none;
+  color: var(--lx-text-secondary);
+  li.open & {
+    transform: rotate(180deg);
+  }
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 4px 8px;
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rules {
+  padding-left: 18px;
+  list-style: disc;
+  font-size: var(--lx-fs-sm);
+  li + li {
+    margin-top: 4px;
+    border-top: 0;
+  }
+}

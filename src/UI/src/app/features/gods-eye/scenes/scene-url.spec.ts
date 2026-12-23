@@ -68,6 +68,10 @@ describe('scene-url', () => {
       pop: null,
       place: null,
       feature: null,
+      tfrom: null,
+      tto: null,
+      tby: null,
+      stop: null,
       scene: 'waters-edge',
     });
   });

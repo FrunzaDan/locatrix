@@ -3,20 +3,25 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { IconName } from '../../../core/config/icons.constants';
+import { MAP_INK } from '../../../core/theme/palette';
 import { thingIcon } from '../../../shared/indicators/thing-icons';
 import { HeadingKeyComponent } from '../../../shared/map/heading-key/heading-key.component';
 import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { LayerShortcuts } from '../finder/layer-shortcuts.service';
 import { GodsEyeTransit, TransitCity } from './gods-eye-transit.service';
+import { GodsEyeStop } from './stop/gods-eye-stop.service';
+import { StopFinderComponent } from './stop/stop-finder.component';
 import { modeColors, modeName } from './transit-map';
 
 /**
  * "Scheduled city transit" in God's Eye's overlays (wave B, ADR-0074): a switch, and while on the chip "Scheduled, not
  * live", the trains' clock's date and time it follows, the cities in view with the vehicles their timetables have under
- * way now (or why not: loading, failed, a date outside the feed's validity), how many city files are loaded, the modes'
- * legend and each city's source with its licence ("not stated" for most). The clock itself is the timeline's.
+ * way now (or why not: loading, failed, a date outside the feed's validity), the way to a stop (ADR-0116), how many city
+ * files are loaded, the modes' legend and each city's source with its licence ("not stated" for most). The clock itself
+ * is the timeline's.
  */
 @Component({
   selector: 'lx-gods-eye-transit',
@@ -27,6 +32,7 @@ import { modeColors, modeName } from './transit-map';
     IconComponent,
     MapMarkerComponent,
     SourceAttributionComponent,
+    StopFinderComponent,
     ViewStateComponent,
   ],
   templateUrl: './gods-eye-transit.component.html',
@@ -34,6 +40,14 @@ import { modeColors, modeName } from './transit-map';
 })
 export class GodsEyeTransitComponent {
   protected readonly transit = inject(GodsEyeTransit);
+  protected readonly stop = inject(GodsEyeStop);
+  protected readonly stopColor = MAP_INK.hatch;
+  private readonly shortcuts = inject(LayerShortcuts);
+
+  protected switchTransit(on: boolean): void {
+    this.shortcuts.switched('scheduled:transit', on);
+    this.transit.setEnabled(on);
+  }
 
   protected readonly inView = computed(() => this.transit.cities().filter((c) => c.inView));
 

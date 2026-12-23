@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { DestroyRef, signal, Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { OverlayCollection } from '../../../interfaces/catalog';
 import {
@@ -9,12 +9,19 @@ import { GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLink, GodsEyeQuery } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
-import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { CARD_PARAMS, GodsEyeCard, GodsEyeCards } from '../gods-eye-cards.service';
 import { AREA_LINES_LAYER, AREA_POINTS_LAYER, AREA_SHAPE_LAYER } from './area-map';
 import { GodsEyeArea } from './gods-eye-area.service';
 
 describe('GodsEyeArea', () => {
-  function setup(areaLink?: string) {
+  /** The link's parameters the area reads. */
+  const query = (area: Signal<string | undefined>, others: Record<string, string> = {}) =>
+    ({
+      area,
+      ...Object.fromEntries(CARD_PARAMS.map((p) => [p, signal(others[p])])),
+    }) as unknown as GodsEyeQuery;
+
+  function setup(areaLink?: string, others: Record<string, string> = {}) {
     const area = signal<string | undefined>(areaLink);
     const view = signal<MapView | null>({ center: [25, 45], zoom: 10, pitch: 0, bearing: 0 });
     const place = signal<string | null>(null);
@@ -25,12 +32,11 @@ describe('GodsEyeArea', () => {
         GodsEyeLink,
         { provide: GodsEyeLevels, useValue: { currentView: view } },
         { provide: GodsEyePlace, useValue: { selectedId: place } },
-        { provide: GodsEyeFollow, useValue: { clear: vi.fn() } },
         { provide: GodsEyeOverlays, useValue: { selectedFeature: feature } },
       ],
     });
     const link = TestBed.inject(GodsEyeLink);
-    link.bind({ area } as unknown as GodsEyeQuery);
+    link.bind(query(area, others));
     const service = TestBed.inject(GodsEyeArea);
     TestBed.tick();
     return { service, area, view, place, feature, link };
@@ -94,14 +100,35 @@ describe('GodsEyeArea', () => {
     expect(service.reportOpen()).toBe(true);
   });
 
-  it('takes the place of a vehicle card once an area is finished', () => {
+  it('takes the place of the card that is open once an area is finished or a point is asked about', () => {
     const { service } = setup();
-    const clear = TestBed.inject(GodsEyeFollow).clear;
+    const closed: GodsEyeCard[] = [];
+    for (const card of ['trip', 'stop', 'vehicle'] as const) {
+      TestBed.inject(GodsEyeCards).register(
+        card,
+        () => closed.push(card),
+        TestBed.inject(DestroyRef),
+      );
+    }
     service.start('circle');
     service.mapClick([25, 45]);
-    expect(clear).not.toHaveBeenCalled();
+    expect(closed).toEqual([]);
     service.mapClick([25, 45.1]);
-    expect(clear).toHaveBeenCalledTimes(1);
+    expect(closed).toEqual(['trip', 'stop', 'vehicle']);
+    expect(service.reportOpen()).toBe(true);
+    service.start('around');
+    service.mapClick([25, 45]);
+    expect(closed.length).toBe(6);
+    expect(service.aroundOpen()).toBe(true);
+  });
+
+  it('opens a linked area without its report when the link opens another card', () => {
+    for (const others of [{ tfrom: '1' }, { stop: 'city/2' }] as Record<string, string>[]) {
+      const { service } = setup('c:25,45,10', others);
+      service.followLink();
+      expect([service.shape() !== null, service.reportOpen()]).toEqual([true, false]);
+      TestBed.resetTestingModule();
+    }
   });
 
   it('finishes with Enter only with 3 corners not on one line; Escape drops an unfinished polygon', () => {
@@ -234,11 +261,10 @@ describe('GodsEyeArea', () => {
         GodsEyeLink,
         { provide: GodsEyeLevels, useValue: { currentView: signal(null) } },
         { provide: GodsEyePlace, useValue: { selectedId: signal('XX1') } },
-        { provide: GodsEyeFollow, useValue: { clear: vi.fn() } },
         { provide: GodsEyeOverlays, useValue: { selectedFeature: signal(null) } },
       ],
     });
-    TestBed.inject(GodsEyeLink).bind({ area } as unknown as GodsEyeQuery);
+    TestBed.inject(GodsEyeLink).bind(query(area));
     const service = TestBed.inject(GodsEyeArea);
     service.followLink();
     expect(service.shape()).not.toBeNull();

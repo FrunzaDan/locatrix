@@ -28,10 +28,11 @@ kinds, declared checks) · [geography](geography.md) (matching, ids, packs, tile
 [place-files](place-files.md) · [indicator-kind](indicator-kind.md) (observed vs modelled) ·
 [analytics-links](analytics-links.md) (`links` step, changes) · [relations](relations.md) (every tested indicator per level, ADR-0090) · [twins](twins.md) · [clusters](clusters.md)
 (neighbours, Moran's I) · [standouts](standouts.md) (size-and-wealth residuals) · [knowledge](knowledge.md) (concepts, relations, themes, ADR-0100) · [two-source-checks](two-source-checks.md) ·
-[business-registers](business-registers.md) (ONRC, MF).
+[business-registers](business-registers.md) (ONRC, MF) · [rail-travel-time](rail-travel-time.md) (train time to the capital and the county seat).
 
 Web: [web-structure](web-structure.md) (folders, rules, stores, UI kit) · [web-scroll](web-scroll.md) (what moves the page) · [web-map](web-map.md) ·
-[gods-eye](gods-eye.md), [console](gods-eye-console.md), [time](gods-eye-time.md), [stations](gods-eye-stations.md), [analyst](gods-eye-analyst.md) ·
+[gods-eye](gods-eye.md), [console](gods-eye-console.md), [time](gods-eye-time.md), [stations](gods-eye-stations.md), [train trips](gods-eye-trips.md), [city stops](gods-eye-city-stops.md),
+[layer finder](gods-eye-layer-finder.md), [analyst](gods-eye-analyst.md) ·
 [web-views](web-views.md) (player, images, embeds, Find, dashboard) · [web-value-views](web-value-views.md) ·
 [web-analytics](web-analytics.md) (URLs, Links found, downloads, About) · [web-correlation](web-correlation.md) · [evidence](evidence.md) (the evidence ladder, ADR-0091) · [web-relations](web-relations.md) (What goes with…, Explain…) ·
 [web-compare](web-compare.md) (`/compare`, up to three places) ·

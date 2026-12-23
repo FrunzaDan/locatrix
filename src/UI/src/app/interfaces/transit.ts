@@ -61,7 +61,28 @@ export interface TransitFeedArtifact {
    * the first point's longitude and latitude, then each next one's difference from the point before.
    */
   readonly shapes?: readonly (readonly number[])[];
+  /**
+   * Where a trip's times come from (ADR-0116), each case once: one letter per stop, `g` given by the feed, `a` given but
+   * marked approximate by the feed, `i` interpolated by the pipeline. Absent when every time is given.
+   */
+  readonly timeKinds?: readonly string[];
+  /** With `timeKinds`, one index into it per profile. */
+  readonly profileTimeKinds?: readonly number[];
+  /** Lines with trips the feed plans and the file does not have; absent when there are none. */
+  readonly leftOut?: readonly TransitLeftOut[];
   readonly credits?: ArtifactCredits;
+}
+
+/** Trips of a line that the file does not have (ADR-0116). */
+export interface TransitLeftOut {
+  /** The line's name; it may have no other trip in the file. */
+  readonly line: string;
+  readonly mode: string;
+  /** The feed only says how often they run; or their published times are missing or cannot be right. */
+  readonly reason: 'headway' | 'times';
+  readonly trips: number;
+  /** Indexes into `stops`: where they leave from, and every stop only such trips serve. */
+  readonly stops: readonly number[];
 }
 
 /** What trips share: their route, headsign, stops and way. */
@@ -77,7 +98,10 @@ export interface TransitPattern {
   readonly along?: readonly number[];
 }
 
-type FeedHead = Omit<TransitFeedArtifact, 'patterns' | 'profiles' | 'trips' | 'shapes'>;
+type FeedHead = Omit<
+  TransitFeedArtifact,
+  'patterns' | 'profiles' | 'trips' | 'shapes' | 'timeKinds' | 'profileTimeKinds'
+>;
 
 /** The same file in the contract before (version 4): each trip with its own stops and times. */
 export interface PreviousTransitFeedArtifact extends FeedHead {
@@ -108,6 +132,10 @@ export interface TransitStop {
   readonly name: string;
   readonly longitude: number;
   readonly latitude: number;
+  /** The feed's own id, which a link names. Absent in older files, which do not say either which times are approximate. */
+  readonly id?: string;
+  /** The feed's platform ("2"), when it gives one. */
+  readonly platform?: string;
 }
 
 /** Runs on dates a calendar covers on its days (bit 0 Monday … bit 6 Sunday), plus `added`, minus `removed`. */
@@ -130,6 +158,8 @@ export interface TransitTrip {
   readonly start: number;
   /** One per stop: seconds after `start` (0 at the first; the departure, at the last stop the arrival). */
   readonly offsets: readonly number[];
+  /** One letter per stop, as the file's `timeKinds`; absent when the feed gives every time (or the file is older). */
+  readonly timeKinds?: string;
   /** The route published with the timetable; absent when there is none: the way between the stops is not known. */
   readonly way?: TransitWay;
 }

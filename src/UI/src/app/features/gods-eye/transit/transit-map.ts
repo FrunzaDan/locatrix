@@ -11,6 +11,7 @@ import type { IconName } from '../../../core/config/icons.constants';
 import { CATEGORICAL, CATEGORY_OTHER } from '../../../core/theme/palette';
 import { FeatureIcons, thingIcon } from '../../../shared/indicators/thing-icons';
 import type { ScheduledVehicle, ScheduledVehicleStop } from '../timetable/scheduled-vehicle';
+import { timeKindAt } from './time-kinds';
 import type { PreparedFeed, RunningTrip } from './transit-schedule';
 import { legOf } from './transit-ways';
 
@@ -252,6 +253,7 @@ function tripStops(prepared: PreparedFeed, trip: number): readonly ScheduledVehi
         name: stop?.name ?? '',
         position: stop ? ([stop.longitude, stop.latitude] as const) : null,
         time: t.start + t.offsets[i],
+        ...(t.timeKinds ? { timeKind: timeKindAt(t.timeKinds, i) } : {}),
         ...(t.way && i > 0 ? { track: legOf(t.way, i - 1) } : {}),
       };
     });

@@ -16,6 +16,8 @@ What the less obvious specs in `src/UI/e2e/` cover (names not listed here say wh
 - `scroll-position`: a filter, row or tab leaves the reader in place; another page starts at its top, Back returns to the reader's place ([web-scroll](web-scroll.md)).
 - `compare-maps`: the Compare page's maps load when scrolled to, one per place, stacked at 360 px. `gods-eye-stories`: a story from the
   panel to its link, opened without the draft; a damaged link.
+- `train-trip`: the trip planner and a station's day, followed trains, the link. `city-stop`: a city stop's departures.
+  `layer-finder`: search, recent layers, sets. `rail-travel-time`: the indicator, places without a value, the doubtful-station flag.
 - `map-height`: a map in a short box (phone place page, small embed) leaves what is under it visible and clickable.
 - `gods-eye-layout`: the phone legend is a button; at 1024 and 1280 px the details stand under the table; value flags never
   break inside a word.

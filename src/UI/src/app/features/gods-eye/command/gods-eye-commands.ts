@@ -5,6 +5,7 @@ import { isTiled } from '../../../shared/map/geometry';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeBoundaries } from '../gods-eye-boundaries.service';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
+import { GodsEyeCards } from '../gods-eye-cards.service';
 import { GodsEyeLayerChoice } from '../gods-eye-layer-choice.service';
 import { DETAIL_ZOOM, GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLiveLayers } from '../gods-eye-live-layers.service';
@@ -21,6 +22,7 @@ import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyePins, PinRef } from '../pins/gods-eye-pins.service';
 import { CommandAction, CommandContext } from './command-parser';
 import { CoordinatePoint, inBox, placeAt } from './coordinates';
+import { LayerShortcuts } from '../finder/layer-shortcuts.service';
 import { layerWords } from './map-gaps';
 import { PlaceNames } from '../../../shared/geography/place-names';
 
@@ -46,7 +48,9 @@ export class GodsEyeCommands {
   private readonly placeNames = inject(PlaceNames);
   private readonly area = inject(GodsEyeArea);
   private readonly pins = inject(GodsEyePins);
+  private readonly cards = inject(GodsEyeCards);
   private readonly follow = inject(GodsEyeFollow);
+  private readonly shortcuts = inject(LayerShortcuts);
 
   /** The selected place or feature "pin" acts on, with its name (wave C, ADR-0075). */
   private readonly pinTarget = computed<{ ref: PinRef; name: string } | null>(() => {
@@ -127,6 +131,7 @@ export class GodsEyeCommands {
         this.goToPoint(action.point);
         break;
       case 'overlay':
+        this.shortcuts.switched(action.id, action.on);
         this.overlays.toggleOverlay(action.id, action.on);
         break;
       case 'indicator':
@@ -137,14 +142,17 @@ export class GodsEyeCommands {
         break;
       case 'live':
         for (const id of action.ids) {
+          this.shortcuts.switched(`live:${id}`, action.on);
           this.live.toggleLive({ id, on: action.on });
         }
         break;
       case 'trains':
-        this.clock.setEnabled(action.on);
+        this.switchTrains(action.on);
         break;
       case 'trainsTime':
-        this.clock.setEnabled(true);
+        if (!this.clock.enabled() || this.follow.trainsLent()) {
+          this.switchTrains(true);
+        }
         this.clock.chosenSeconds.set(action.seconds);
         break;
       case 'panel':
@@ -208,8 +216,7 @@ export class GodsEyeCommands {
         zoom,
         zoom,
       );
-    this.follow.clear();
-    this.area.closeReport();
+    this.cards.closeAll();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.set(id);
@@ -262,7 +269,14 @@ export class GodsEyeCommands {
       return false;
     }
     const on = !this.clock.enabled();
-    this.clock.setEnabled(on);
+    this.switchTrains(on);
     return on;
+  }
+
+  /** The reader's own switch: remembered by the layer finder, and not turned back when a followed train's card closes. */
+  private switchTrains(on: boolean): void {
+    this.shortcuts.switched('scheduled:trains', on);
+    this.follow.keepTrains();
+    this.clock.setEnabled(on);
   }
 }

@@ -30,8 +30,8 @@ public sealed class GtfsTransitTests
         Assert.Equal(("Europe/Bucharest", new DateOnly(2025, 11, 24), new DateOnly(2026, 12, 31)), (feed.TimeZone, feed.From, feed.To));
         Assert.Equal([new TransitRoute("13", "tram", "#00ADEF"), new TransitRoute("43", "bus", "#A2238E")], feed.Routes);
         Assert.Equal(51, feed.Stops.Count);
-        Assert.Contains(new TransitStop("Piața Unirii", 27.580803, 47.165551), feed.Stops);
-        Assert.Contains(new TransitStop("C.U.G. I", 27.576003, 47.134101), feed.Stops); // 27.57600344, 47.13410093 rounded to 6 decimals
+        Assert.Contains(new TransitStop("Piața Unirii", 27.580803, 47.165551, "7"), feed.Stops);
+        Assert.Contains(new TransitStop("C.U.G. I", 27.576003, 47.134101, "54"), feed.Stops); // 27.57600344, 47.13410093 rounded to 6 decimals
 
         // Services by id: LD (every day), LV (Monday–Friday), SD (weekend), from calendar.txt; no calendar_dates.txt.
         Assert.Equal([127, 31, 96], feed.Services.Select(s => s.Calendars.Single().Days));
@@ -61,7 +61,10 @@ public sealed class GtfsTransitTests
 
         // Published: A, B, C and P1 (placed at its parent station S, named after it); X has no position, S is never called at.
         Assert.Equal(
-            [new TransitStop("Alfa", 25.2, 45.2), new TransitStop("Beta", 25.3, 45.3), new TransitStop("Gamma", 25.4, 45.4), new TransitStop("Gara", 25.1, 45.1)],
+            [
+                new TransitStop("Alfa", 25.2, 45.2, "A"), new TransitStop("Beta", 25.3, 45.3, "B"), new TransitStop("Gamma", 25.4, 45.4, "C"),
+                new TransitStop("Gara", 25.1, 45.1, "P1", "2"),
+            ],
             feed.Stops);
         Assert.Equal([new TransitRoute("1", "bus", "#FF0000"), new TransitRoute("Linia lungă", "tram")], feed.Routes);
         Assert.Empty(feed.Services[0].Calendars); // EX: calendar_dates.txt only
@@ -78,6 +81,13 @@ public sealed class GtfsTransitTests
         Assert.Equal((1, 0, (string?)null), (feed.Trips[1].Route, feed.Trips[1].Service, feed.Trips[1].Headsign));
         Assert.Equal([0, 1, 2], feed.Trips[1].Stops);
         Assert.Equal([32400, 32700, 33000], feed.Trips[1].Times);
+        Assert.Equal([null, "gig"], feed.Trips.Select(t => t.TimeKinds));
+
+        // What a stop's board must say it lacks, per line and reason: TF runs at a headway from A; T3 (no last time) and T4
+        // (times going back) leave from A, T3 from B too. Trips on no day, or of a route or service unknown, are only reported.
+        Assert.Equal(
+            [("1", "headway", 1, "0"), ("1", "times", 1, "0"), ("R3", "times", 1, "0,1")],
+            feed.LeftOut.Select(l => (l.Line, l.Reason, l.Trips, string.Join(',', l.Stops))));
 
         var defects = feed.Defects.ToDictionary(d => d.Code, d => (d.Count, d.Examples.Count > 0 ? d.Examples[0] : null, d.IsWarning));
         Assert.Equal((2, "T2 at ZZ", true), defects["transit.stop-time-unknown"]);
@@ -110,11 +120,77 @@ public sealed class GtfsTransitTests
                 "U2,07:00:00,07:00:00,A,1\nU2,,,B,2\nU2,07:05:00,07:05:00,D,3\n")), BuildTime);
 
         Assert.Equal([21600, 22500, 23400, 24300], Assert.Single(feed.Trips).Times);
+        Assert.Equal("giig", feed.Trips[0].TimeKinds);
+        var leftOut = Assert.Single(feed.LeftOut);
+        Assert.Equal(("M1", "metro", "times", 1), (leftOut.Line, leftOut.Mode, leftOut.Reason, leftOut.Trips));
+        Assert.Equal([0, 1], leftOut.Stops);
         var defect = Assert.Single(feed.Defects, d => d.Code == "transit.interpolated-unmarked");
         Assert.Equal((1, "U1", false), (defect.Count, defect.Examples[0], defect.IsWarning));
         var implausible = Assert.Single(feed.Defects, d => d.Code == "transit.trip-implausible-speed");
         Assert.Equal((1, "U2", true), (implausible.Count, implausible.Examples[0], implausible.IsWarning));
         Assert.DoesNotContain(feed.Defects, d => d.Code is "transit.interpolated" or "transit.trip-missing-time");
+    }
+
+    [Fact]
+    public void Stops_only_trips_left_out_serve_are_kept_after_the_others_and_listed_with_their_line()
+    {
+        // Like the airport line of Cluj: it runs at a headway between AB, a stop of its own, and X, which has no position.
+        var feed = GtfsTransit.Read(Zip(
+            ("agency.txt", "agency_name,agency_timezone\nTest,Europe/Bucharest\n"),
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,45.2,25.2\nAA,Terminal,45.25,25.25\nAB,Aeroport,45.26,25.26\nB,Beta,45.3,25.3\nN,Nefolosită,45.4,25.4\nX,Nicăieri,,\n"),
+            ("routes.txt", "route_id,route_short_name,route_type\n1,1,3\nA1,A1,3\n"),
+            ("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20261207,20261213\n"),
+            ("trips.txt", "route_id,service_id,trip_id\n1,WK,T\nA1,WK,H\n"),
+            ("stop_times.txt",
+                "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nT,06:00:00,06:00:00,A,1\nT,06:20:00,06:20:00,B,2\n" +
+                "H,06:00:00,06:00:00,AB,1\nH,06:05:00,06:05:00,X,2\nH,06:10:00,06:10:00,B,3\nH,06:20:00,06:20:00,AA,4\n"),
+            ("frequencies.txt", "trip_id,start_time,end_time,headway_secs\nH,06:00:00,22:00:00,1200\n")), BuildTime);
+
+        // The stops of the trips keep their places; N is no trip's stop.
+        Assert.Equal(["A", "B", "AA", "AB"], feed.Stops.Select(s => s.Id));
+        Assert.Equal([0, 1], Assert.Single(feed.Trips).Stops);
+        var leftOut = Assert.Single(feed.LeftOut);
+        Assert.Equal(("A1", "headway", 1), (leftOut.Line, leftOut.Reason, leftOut.Trips));
+        Assert.Equal([1, 2, 3], leftOut.Stops); // AA too, where it only ends: nothing else would say why nothing leaves there
+    }
+
+    [Fact]
+    public void A_time_the_feed_gives_but_marks_approximate_keeps_that_mark()
+    {
+        // Like Timișoara: exact at the first stop, timepoint=0 at the next ones.
+        var feed = GtfsTransit.Read(Zip(
+            ("agency.txt", "agency_name,agency_timezone\nTest,Europe/Bucharest\n"),
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,45.2,25.2\nB,Beta,45.3,25.3\nC,Gamma,45.4,25.4\nX,Nicăieri,,\n"),
+            ("routes.txt", "route_id,route_short_name,route_type\n1,1,3\n"),
+            ("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20261207,20261213\n"),
+            ("trips.txt", "route_id,service_id,trip_id\n1,WK,T\n"),
+            ("stop_times.txt",
+                "trip_id,arrival_time,departure_time,stop_id,stop_sequence,timepoint\nT,06:00:00,06:00:00,A,1,1\nT,,,X,2,0\n" +
+                "T,06:20:00,06:20:00,B,3,0\nT,06:40:00,06:40:00,C,4,\n")), BuildTime);
+
+        var trip = Assert.Single(feed.Trips);
+        Assert.Equal([21600, 22800, 24000], trip.Times);
+        Assert.Equal("gag", trip.TimeKinds); // the stop without a position took its letter with it
+        Assert.Empty(feed.LeftOut);
+    }
+
+    [Fact]
+    public void A_trip_with_hours_between_two_stops_is_kept_as_published_and_reported()
+    {
+        // Like Arad's 05:55 to 23:25: LONG takes 17 hours over one step; SLOW's three hours are still believed.
+        var feed = GtfsTransit.Read(Zip(
+            ("agency.txt", "agency_name,agency_timezone\nTest,Europe/Bucharest\n"),
+            ("stops.txt", "stop_id,stop_name,stop_lat,stop_lon\nA,Alfa,45.2,25.2\nB,Beta,45.3,25.3\n"),
+            ("routes.txt", "route_id,route_short_name,route_type\n1,1,3\n"),
+            ("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20261207,20261213\n"),
+            ("trips.txt", "route_id,service_id,trip_id\n1,WK,LONG\n1,WK,SLOW\n"),
+            ("stop_times.txt",
+                "trip_id,arrival_time,departure_time,stop_id,stop_sequence\nLONG,05:55:00,05:55:00,A,1\nLONG,23:25:00,23:25:00,B,2\n" +
+                "SLOW,06:00:00,06:00:00,A,1\nSLOW,09:00:00,09:00:00,B,2\n")), BuildTime);
+
+        Assert.Equal([[21300, 84300], [21600, 32400]], feed.Trips.Select(t => t.Times));
+        var defect = Assert.Single(feed.Defects);
+        Assert.Equal(("transit.trip-long-gap", 1, "LONG", false), (defect.Code, defect.Count, defect.Examples[0], defect.IsWarning));
     }
 
     [Fact]
@@ -182,7 +258,7 @@ public sealed class GtfsTransitTests
     private static MemoryStream DefectFeed() => Zip(
         ("agency.txt", "agency_name,agency_timezone\nTest,Europe/Bucharest\n"),
         ("stops.txt",
-            "stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station\nS,Gara,45.1,25.1,1,\nP1,,,,0,S\nA,Alfa,45.2,25.2,0,\nB,Beta,45.3,25.3,0,\nC,Gamma,45.4,25.4,0,\nX,Fără poziție,,,0,\n"),
+            "stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code\nS,Gara,45.1,25.1,1,,\nP1,,,,0,S,2\nA,Alfa,45.2,25.2,0,,\nB,Beta,45.3,25.3,0,,\nC,Gamma,45.4,25.4,0,,\nX,Fără poziție,,,0,,\n"),
         ("routes.txt", "route_id,route_short_name,route_long_name,route_type,route_color\nR1,1,,3,FF0000\nR2,,Linia lungă,900,zzz\nR3,,,11,\n"),
         ("calendar.txt",
             "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20261207,20261213\nND,0,0,0,0,0,0,0,20261207,20261213\n"),

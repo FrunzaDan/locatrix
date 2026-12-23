@@ -8,6 +8,9 @@ build's catalog; a bad entry is left out and reported (`content.invalid`). Write
 
 `views/<view id>.json` (ADR-0104, schema `view.schema.json`): the figures and words of a written view of the app, named after
 its file; published as `views` in `content/<CC>.json`. A view with a problem is left out whole.
+A figure names map layers in `layers` (overlay ids), `scheduled` (`trains`, `transit`) and `live` (live layer ids);
+an id the catalog lacks is such a problem (ADR-0117). `views/layer-sets.json` is the ready-made sets of the layer panel:
+each figure is a set with `label`, `icon`, `texts.about` and the layers it switches on.
 
 No source of its own: editorial texts about published indicators. Texts ask and point, never state a result or a
 number. Build `--only content` and read the report for left-out entries.

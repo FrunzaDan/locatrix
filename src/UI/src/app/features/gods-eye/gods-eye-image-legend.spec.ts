@@ -19,6 +19,13 @@ describe("God's Eye layers in a downloaded image", () => {
     expect(marks[2].label).not.toBe(trainsImageLegend('2026-12-23', '08:15', false).marks[2].label);
   });
 
+  it('names the city stops only when the map shows them', () => {
+    const labels = (stops: boolean) =>
+      transitImageLegend(['bus'], '2026-12-23', '08:15', false, stops).marks.map((m) => m.label);
+    expect(labels(true)).toContain('City stop');
+    expect(labels(false)).not.toContain('City stop');
+  });
+
   it('gives each city mode its colour and icon', () => {
     const { marks } = transitImageLegend(['bus', 'tram'], '2026-12-23', '08:15', false);
     expect(marks.slice(0, 2).map((m) => m.icon)).toEqual(['directions_bus', 'tram']);

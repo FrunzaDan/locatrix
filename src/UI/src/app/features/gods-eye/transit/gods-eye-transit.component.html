@@ -2,7 +2,7 @@
   <div class="overlay-item">
     <mat-slide-toggle
       [checked]="transit.enabled()"
-      (change)="transit.setEnabled($event.checked)"
+      (change)="switchTransit($event.checked)"
       aria-describedby="transit-about"
     >
       <span class="name">
@@ -60,6 +60,24 @@
                 </li>
               }
             </ul>
+            <p class="lx-muted" data-testid="transit-stops">
+              @if (stop.closeEnough()) {
+                <ng-container
+                  i18n="
+                    Under the city transit switch, when the map shows the
+                    stops@@cityStop.panel.choose"
+                  >Choose a stop on the map for its next scheduled departures.</ng-container
+                >
+              } @else {
+                <ng-container
+                  i18n="
+                    Under the city transit switch, when the map is too far
+                    out@@cityStop.panel.zoomIn"
+                  >Zoom in to see the stops and their next departures.</ng-container
+                >
+              }
+            </p>
+            <lx-stop-finder />
           }
           <p class="lx-muted" data-testid="transit-loaded">{{ loadedText() }}</p>
           <ul class="legend lx-muted">
@@ -67,6 +85,15 @@
               <li>
                 <lx-map-marker [color]="m.color" [icon]="m.icon" [size]="18" />
                 {{ m.name }}
+              </li>
+            }
+            @if (stop.closeEnough()) {
+              <li>
+                <lx-map-marker [color]="stopColor" [outlined]="true" />
+                <ng-container
+                  i18n="Legend of the rings on the map, bus and tram stops@@cityStop.panel.legend"
+                  >City stop</ng-container
+                >
               </li>
             }
             <li><lx-heading-key [alongTrack]="transit.onRoutes()" /></li>

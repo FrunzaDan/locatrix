@@ -8,7 +8,8 @@ import type { TimetableStation, TimetableTrain } from '../../../interfaces/timet
 import { overlayFeatureIcons, thingIcon } from '../../../shared/indicators/thing-icons';
 import type { MapFeatureLayer } from '../../../shared/map/choropleth-map/map-types';
 import { clockText } from '../../../shared/timetable/timetable-days';
-import type { ReachedStation, ReachRide, TrainReach } from '../../../shared/timetable/train-reach';
+import type { TrainRide } from '../../../shared/timetable/connection-scan';
+import type { ReachedStation, TrainReach } from '../../../shared/timetable/train-reach';
 import { hasPosition } from '../timetable/timetable-clock';
 import { TRAIN_COLOR } from '../timetable/timetable-clock.service';
 
@@ -55,7 +56,7 @@ export function trainLabel(train: Pick<TimetableTrain, 'category' | 'number'>): 
 }
 
 /** The trains of a way: "IR 1644, R 3001". */
-export function trainsText(rides: readonly ReachRide[]): string {
+export function trainsText(rides: readonly TrainRide[]): string {
   return rides.map((r) => trainLabel(r.train)).join(', ');
 }
 
@@ -70,6 +71,11 @@ export function durationText(seconds: number): string {
   return m === 0
     ? $localize`:A duration in whole hours@@station.duration.hours:${h}:hours: h`
     : $localize`:A duration in hours and minutes@@station.duration.hoursMinutes:${h}:hours: h ${m}:minutes: min`;
+}
+
+/** The seconds between two times as they are shown, in whole minutes: so "10:00" to "10:06" is never "7 min". */
+export function shownSeconds(from: number, to: number): number {
+  return (Math.floor(to / 60) - Math.floor(from / 60)) * 60;
 }
 
 /** Whether a reached station can be drawn. */
@@ -141,7 +147,7 @@ export function reachPoints(reach: TrainReach): OverlayCollection {
 
 /** A line per train of a way, through the stops with a position between getting on and off. */
 export function wayLines(
-  rides: readonly ReachRide[],
+  rides: readonly TrainRide[],
   stations: ReadonlyMap<string, TimetableStation>,
 ): OverlayCollection {
   const features: OverlayFeature[] = rides.flatMap((ride, i) => {
@@ -171,7 +177,8 @@ export function wayLines(
   return { type: 'FeatureCollection', features };
 }
 
-const NOT_LIVE = $localize`:Map tooltip line of what the timetable says@@station.map.notLive:From the published timetable, not live`;
+/** Map tooltip line under whatever the timetable alone says. */
+export const NOT_LIVE = $localize`:Map tooltip line of what the timetable says@@station.map.notLive:From the published timetable, not live`;
 
 function describeReached(p: Readonly<Record<string, unknown>>): readonly string[] {
   return [

@@ -4,12 +4,15 @@ import {
   MapFeatureRef,
 } from '../../shared/map/choropleth-map/choropleth-map.component';
 import { GodsEyeBoundaries } from './gods-eye-boundaries.service';
+import { GodsEyeCards } from './gods-eye-cards.service';
 import { GodsEyeCamera } from './gods-eye-camera.service';
 import { LIVE_LAYER_PREFIX } from './gods-eye-live-layers.service';
 import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyePlace } from './gods-eye-place.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeStation } from './station/gods-eye-station.service';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
+import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { GodsEyeLevels } from './gods-eye-levels.service';
 import { GodsEyePanels } from './gods-eye-panels.service';
@@ -28,9 +31,12 @@ export class GodsEyeSelection {
   private readonly overlays = inject(GodsEyeOverlays);
   private readonly boundaries = inject(GodsEyeBoundaries);
   private readonly camera = inject(GodsEyeCamera);
+  private readonly cards = inject(GodsEyeCards);
   private readonly follow = inject(GodsEyeFollow);
   private readonly area = inject(GodsEyeArea);
   private readonly station = inject(GodsEyeStation);
+  private readonly trip = inject(GodsEyeTrip);
+  private readonly stop = inject(GodsEyeStop);
   private readonly levels = inject(GodsEyeLevels);
   private readonly panels = inject(GodsEyePanels);
 
@@ -39,9 +45,8 @@ export class GodsEyeSelection {
    * place's details, a click on that place shows them instead.
    */
   selectPlace(id: string): void {
-    const covered = this.area.cardOpen();
-    this.area.closeReport();
-    this.follow.clear();
+    const covered = this.area.cardOpen() || this.trip.open() || this.stop.open();
+    this.cards.closeAll();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.update((current) => (current === id && !covered ? null : id));
@@ -49,8 +54,7 @@ export class GodsEyeSelection {
 
   /** Selects a place (from the search, the dossier or the table) and moves the camera to it. */
   goToPlace(id: string): void {
-    this.area.closeReport();
-    this.follow.clear();
+    this.cards.closeAll();
     this.boundaries.releaseHold(id);
     this.overlays.selectedFeature.set(null);
     this.place.selectedId.set(id);
@@ -85,6 +89,18 @@ export class GodsEyeSelection {
       this.station.toggleWay(ref.featureId);
       return;
     }
+    if (this.trip.owns(ref.layerId)) {
+      this.trip.pick(ref.featureId);
+      return;
+    }
+    if (this.stop.owns(ref.layerId)) {
+      // A city stop (ADR-0116): its own card, one selection at a time.
+      this.place.selectedId.set(null);
+      this.overlays.selectedFeature.set(null);
+      this.cards.opening('stop');
+      this.stop.select(ref.featureId);
+      return;
+    }
     if (this.follow.owns(ref.layerId)) {
       // A scheduled train or city vehicle (wave B): its own card, one selection at a time.
       this.place.selectedId.set(null);
@@ -92,8 +108,7 @@ export class GodsEyeSelection {
       this.follow.select({ layerId: ref.layerId, featureId: ref.featureId });
       return;
     }
-    this.follow.clear();
-    this.area.closeReport();
+    this.cards.closeAll();
     this.place.selectedId.set(null);
     this.overlays.selectFeature(ref);
   }

@@ -13,7 +13,8 @@ GTFS exporter. `TimetablesStep` (`--only timetables`) writes `timetables/<CC>.js
 
 ## Builds
 
-Overlays `ro-rail-stations` and `ro-rail-traffic` (trains per line, ODbL), dataset `ro-rail-service`, the steps
+Overlays `ro-rail-stations` and `ro-rail-traffic` (trains per line, ODbL), datasets `ro-rail-service` and
+`ro-rail-travel-time` (ADR-0114: `RailTrips` on the trains of the published file, seats from `CountySeats`), the steps
 `timetables` and `timetable-tracks` (ODbL). Tracks: `RailPlaces` (puts misplaced stations right) → `RailTracks` (route and
 length check) → `RailTrackLegs` or `RailTraffic`.
 
@@ -28,9 +29,11 @@ length check) → `RailTrackLegs` or `RailTraffic`.
 - `OraP` wraps to 0 after midnight, `OraS` can pass 86,400: a time over 12 h before the previous one gets a day added.
 - Positions joined by station code; checked against railway km (12 suspect stretches) and OSM (`rail.position-osm`). 108
   stations are 500 m to 6.6 km off along the line (`timetables.position-off`); with the ends of the suspect stretches 119
-  carry `positionSuspect`. No OSM coordinate is copied into the timetable or the stations overlay.
+  carry `positionSuspect`; 74 may lie in another UAT and mark the train times that rest on them. No OSM coordinate is copied into the timetable or the stations overlay.
 - Metres given to the wrong side of a halt (Brăneț, Vicov, Pănade…): both maps agree on the place, the leg has no track.
 - Operators without a current timetable are reported, never counted.
+- 2026-27: buses replace the trains Drobeta-Turnu Severin – Caransebeș from 2027-02-16, so train times from the south-west to
+  Bucharest are the way round by Arad (`rail.travel-slower`). București Sud and Titan Sud lie in Cernica (ANCPI).
 
 ## Adding to it
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
+import { LayerShortcuts } from '../finder/layer-shortcuts.service';
 import { TimetableClock, TRAIN_COLOR } from './timetable-clock.service';
 import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { themedColor } from '../../../core/theme/palette';
@@ -33,6 +34,7 @@ import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.com
 export class GodsEyeTimetableComponent {
   protected readonly clock = inject(TimetableClock);
   private readonly theme = inject(COLOR_THEME);
+  private readonly shortcuts = inject(LayerShortcuts);
 
   /** The trains' colour as the layer has it: the marker draws it in the page's theme. */
   protected readonly trainMark = TRAIN_COLOR;
@@ -55,6 +57,11 @@ export class GodsEyeTimetableComponent {
       ? $localize`:Under the scheduled trains switch; the dates the timetable is valid@@timetable.panel.validity:Timetable ${t.period.replace('-', '–')}:period:, valid ${formatUtcDate(t.validFrom)}:from: – ${formatUtcDate(t.validTo)}:to:`
       : '';
   });
+
+  protected switchTrains(on: boolean): void {
+    this.shortcuts.switched('scheduled:trains', on);
+    this.clock.setEnabled(on);
+  }
 
   protected readonly countText = computed(() => {
     const all = this.clock.trains().length;

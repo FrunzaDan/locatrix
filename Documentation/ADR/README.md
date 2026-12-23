@@ -118,3 +118,7 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0111](0111-city-vehicles-on-the-routes-their-feeds-publish.md) | City vehicles run on the routes their feeds publish (`shapes.txt`); a line that does not fit its stops is refused, never bent | Accepted |
 | [0112](0112-a-story-is-its-link.md) | A story is its link: several God's Eye views with the author's captions in the address's fragment; no server, untrusted input | Accepted |
 | [0113](0113-reach-by-train-is-stations-by-the-timetable.md) | Reach by train: the stations reached within 1, 2 and 3 hours by the timetable, never areas; 5 minutes assumed for a change | Accepted |
+| [0114](0114-train-time-is-the-shortest-trip-of-the-median-weekday.md) | Train time to the capital and the county seat: the shortest scheduled trip of a day, on the median weekday of the timetable | Accepted |
+| [0115](0115-trips-between-stations-by-one-scan.md) | A trip between two stations and a station's day (03:00–03:00) by the published timetable: one scan with the reach, 5 minutes assumed for a change | Accepted |
+| [0116](0116-a-city-stops-departures-from-the-published-timetable.md) | A city stop's departures from the published timetable; approximate and worked-out times are marked, missing lines are named | Accepted |
+| [0117](0117-finding-a-map-layer.md) | Finding a map layer: one search over every switchable layer, the ones used lately, and ready-made sets as country content, checked by the build | Accepted |

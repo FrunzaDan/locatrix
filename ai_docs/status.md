@@ -4,11 +4,13 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Snapshot
 
+- God's Eye shows one card at a time through `GodsEyeCards` (a new card registers there); a card follows a vehicle through
+  `GodsEyeFollow.followFrom`, which gives the clock and the switch back.
 - Pipeline: .NET 10 modules ([modules](modules.md)), spec files ([spec-kinds](spec-kinds.md)), kept steps by
-  fingerprint. Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
+  fingerprint (321 steps now). Last measured full build (every step, 2026-12-23): 315 steps, 0 failed, 427 s (peak RSS 2.0 GB on 2026-12-21); a no-change plain build keeps 297 steps (geography and
   catalog texts always run).
-- Data (`src/UI/public/data`, 1.4 GB in 10,775 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 267 datasets,
-  2,464 indicators, 29 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
+- Data (`src/UI/public/data`, 1.5 GB in 10,786 files, contract 5 (ADR-0094); the pin is `data-bundle.json`: the release of 2026-12-22; the local data is newer, see below): 268 datasets,
+  2,466 indicators, 30 overlays, 101 sources, 7 scenes; levels country, 8 regions, 42 counties, 3,181 UATs; place
   files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
@@ -19,11 +21,21 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
 
 ## Last verified
 
+2026-12-23, "Getting there" (ADRs 0114–0117), not released: train time to the capital and the county seat ([rail-travel-time](rail-travel-time.md)),
+trips between two stations and a station's day ([gods-eye-trips](gods-eye-trips.md)), city stops ([gods-eye-city-stops](gods-eye-city-stops.md)), the
+layer finder ([gods-eye-layer-finder](gods-eye-layer-finder.md)). Scheduled times only. The 1,788 train times recomputed by separate code, 0 differences;
+21 pairs of places over 260 weekdays give the same in the planner and the indicator; 21,368 city departures against the raw feeds, 0 differences.
+No earlier dataset or overlay changed, `links.json` has the same links, place files differ by the new dataset only. .NET 3,177, web 3,604 (1 skipped), lint,
+format, schema, i18n, production build (on a copy: VS Code's Playwright server held `dist`, so `src/UI/dist` is still old: run `./build.sh`).
+Full e2e: 407 passed, 1 skipped, 1 failed: the download limit of God's Eye with the trains on (6.27 MB of data, 1.9 MB of it the railway tracks of
+ADR-0110). The owner raised it (8.11 MB, by the file's own rule); all 15 budget tests pass since. The full suite was not run again.
+Reviewed by an agent who wrote none of it: 18 findings, fixed. Seen in a browser: desktop, phone, dark, Romanian. Not seen there: the "time may be
+wrong" sentence on a followed vehicle's card (unit-tested). Not tried: a screen reader, a real phone.
+
 2026-12-23, the air at the nearest station (ADR-0108), not released: tested and reviewed. The review found stations registered again under a new
 code counted as closed (seven, 11 yearly means added); distances and limits are now compared as written. 513 station-year means against a separate
 reading of ANPM's files before that, 0 differences; datasets identical. .NET 3,064, web 3,212, lint, format, schema, i18n, production build; e2e only what
 this touches: 41 passed (`place-air`, `overlay-time`, `period-player`, childhood, train, here, dark mode). The full e2e suite was not run since the schools.
-Open: the pipeline does not check that a view's `layers` exist (a wrong id removes the view without a report; `place-air` would skip or fail).
 Drop-downs: a select opened again while its list still closes swallowed the click, or opened invisible with a key; fixed in `styles.scss`.
 
 2026-12-23, the ministry's schools on the map (ADR-0107), not released: three layers; datasets and the 26 earlier layers identical; 19,799 points
@@ -123,6 +135,10 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
 
 ## Known issues
 
+- City stops: trips with a single stop (Zalău, Bistrița, Dej, Oradea) are left out; the build report says so, the card does not. After the railway
+  timetable's last day (2027-12-11) following a later city departure stops the clock at that day. Bucharest's feed is named in English on Romanian pages.
+- 139 of 1,788 train times rest on a station whose position is doubtful (flag `station_place_doubtful`); a municipality that may have lost its
+  station to a neighbour has no mark.
 - Relations: the Relations tab loads `relations/RO/lau.json`, 8.0 MB raw / 2.5 MB gzip (3,181 places; nuts3 0.37 MB); the 2D correlation reads its small context file instead; identity shares in links: 76 of the 300 county links outside the vote pairings involve one (small groups marking
   cities, e.g. no religion × electric cars), pushing others out (owner chose a ~10-per-dataset cap on 2026-12-17; not built); the evidence ladder
   is not on 3D; per-inhabitant shuffle uses population by domicile even where a ratio divides by residents; Groups
@@ -145,9 +161,7 @@ place page and its JSON download (en, ro), 2D correlation, Compare, Explore, cit
   (calendar to 2080) averaged to 2027-06-18 (`gtfs.calendar-clipped`); Oradea has 14 stops in Hungary.
 - Business: MF 2025 still filling; MF 2025 by CAEN leaves 6.5 % of filers in no section (codes that mean two
   sections, flagged `caen_rev3`); closures follow registration codes.
-- Map icons (ADR-0109, 2026-12-23): the icons declared in the specs of `ro-cestrin-cnair-fuel-parking` and `ro-cestrin-parking` show
-  after those two are rebuilt; until then the first stays plain dots. On tiled or sized layers
-  (never grouped), where points overlap, the icon drawn can be the lower point's.
+- Map icons (ADR-0109): on tiled or sized layers (never grouped), where points overlap, the icon drawn can be the lower point's.
 - Data notes: population by domicile includes emigrants; UAT areas differ from INS's land fund by a median 0.46 %;
   OSM coverage is uneven; region boundaries are unions of counties.
 - Map and UI: image download CORS notice untested on a real basemap host. Never seen live: the 3D hover card and label (headless picking does not fire),

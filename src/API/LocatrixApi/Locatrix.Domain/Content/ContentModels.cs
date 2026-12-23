@@ -85,6 +85,8 @@ public sealed record ContentView(
 /// <param name="To">The end of what it covers; null with <paramref name="From"/>: and over.</param>
 /// <param name="Texts">Its other words, by key (<c>zero</c>, <c>none</c>, <c>note</c>), in every catalog language.</param>
 /// <param name="Layers">The map layers (overlay ids) that show where the things it counts are.</param>
+/// <param name="Scheduled">Layers made from a timetable, which have no overlay id (<see cref="ContentSchedules"/>).</param>
+/// <param name="Live">Ids of the catalog's live layers it names (ADR-0050).</param>
 public sealed record ContentFigure(
     string Id,
     IReadOnlyList<ContentIndicator> Refs,
@@ -96,7 +98,19 @@ public sealed record ContentFigure(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? From = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? To = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? Texts = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Layers = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Layers = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Scheduled = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Live = null);
+
+/// <summary>The layers the app makes from published timetables, as content names them (ADR-0117).</summary>
+public static class ContentSchedules
+{
+    /// <summary>The scheduled trains.</summary>
+    public const string Trains = "trains";
+
+    /// <summary>The scheduled city buses and trams.</summary>
+    public const string Transit = "transit";
+}
 
 /// <summary>
 /// A key event of the country's history that a time chart marks (ADR-0093): joining an alliance, a union, a border-free

@@ -58,6 +58,15 @@ dd.missing {
   font-weight: 400;
   color: var(--lx-text-secondary);
 }
+.doubt {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: var(--lx-fs-sm);
+  lx-icon {
+    flex: none;
+  }
+}
 .follow {
   align-self: flex-start;
 }

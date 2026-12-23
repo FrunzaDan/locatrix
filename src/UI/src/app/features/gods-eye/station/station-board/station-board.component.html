@@ -1,36 +1,5 @@
-@if (ownClock() && clock.timetable(); as t) {
-  <div class="clock">
-    <label>
-      <span class="lx-muted" i18n="Label of the date of the scheduled trains@@timetable.panel.date"
-        >Date</span
-      >
-      <input
-        #date
-        type="date"
-        data-testid="station-date"
-        [min]="t.validFrom"
-        [max]="t.validTo"
-        [value]="clock.date()"
-        (change)="onDate(date.value)"
-        (blur)="date.value = clock.date() ?? ''"
-      />
-    </label>
-    <label>
-      <span
-        class="lx-muted"
-        i18n="Label of the time a station's trains are listed from@@station.board.time"
-        >Time</span
-      >
-      <input
-        #time
-        type="time"
-        data-testid="station-time"
-        [value]="timeValue()"
-        (change)="onTime(time.value)"
-        (blur)="time.value = timeValue()"
-      />
-    </label>
-  </div>
+@if (ownClock()) {
+  <lx-clock-fields />
 }
 <mat-button-toggle-group
   [value]="kind()"

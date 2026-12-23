@@ -27,7 +27,13 @@ import { TimetableClock } from '../timetable/timetable-clock.service';
 import { clockText, formatClockTime, zonedNow } from '../timetable/timetable-clock';
 import { GodsEyeLink } from '../gods-eye-link.service';
 import { GodsEyeViewport } from '../gods-eye-viewport.service';
-import { prepareFeed, PreparedFeed, runningTrips, withinValidity } from './transit-schedule';
+import {
+  prepareFeed,
+  PreparedFeed,
+  runningTrip,
+  runningTrips,
+  withinValidity,
+} from './transit-schedule';
 import {
   allModes,
   destinationOf,
@@ -107,11 +113,21 @@ export class GodsEyeTransit {
   /** Whether the country publishes city transit. */
   readonly available = computed(() => !!this.catalog.country()?.transit);
 
-  /** The switch as the link sets it (`transit=1`); the echo of this page's own write keeps it as it is. */
+  /**
+   * The switch as the link sets it (`transit=1`, or a city stop, which is part of it); the echo of this page's own write
+   * keeps it as it is.
+   */
   private readonly asked = linkedSignal({
-    source: () => ({ link: { transit: this.link.query.transit() }, deps: null }),
-    computation: this.link.writes.follow<{ transit: string | undefined }, null, boolean>(
-      ({ transit }) => transit === '1',
+    source: () => ({
+      link: { transit: this.link.query.transit(), stop: this.link.query.stop() },
+      deps: null,
+    }),
+    computation: this.link.writes.follow<
+      { transit: string | undefined; stop: string | undefined },
+      null,
+      boolean
+    >(
+      ({ transit, stop }) => transit === '1' || !!stop,
       () => untracked(() => this.enabled()),
     ),
     equal: () => false,
@@ -129,6 +145,9 @@ export class GodsEyeTransit {
   );
   readonly loading = computed(() => this.indexFile.isLoading());
   readonly failed = computed(() => !!this.indexFile.error());
+
+  /** A city wanted wherever the map is: a stop of it is chosen. */
+  private readonly wantedCity = signal<string | null>(null);
 
   /** Each city's file by feed id, once it was wanted. */
   private readonly feeds = signal<ReadonlyMap<string, TransitFeedState>>(new Map());
@@ -151,6 +170,18 @@ export class GodsEyeTransit {
         )
       : [];
   });
+
+  /** The cities in view with their files loaded: the same object while they are the same, whatever the clock does. */
+  readonly drawnFeeds = computed(
+    () => {
+      const states = this.feeds();
+      return this.feedsInView().flatMap((entry) => {
+        const state = states.get(entry.id);
+        return state?.status === 'ready' ? [{ feed: state.prepared.feed, name: entry.name }] : [];
+      });
+    },
+    { equal: (a, b) => a.length === b.length && a.every((f, i) => f.feed === b[i].feed) },
+  );
 
   // ── The clock: the trains' (one clock, ADR-0074) ──
 
@@ -248,16 +279,31 @@ export class GodsEyeTransit {
   /** The vehicles under way in the cities drawn, for the follow card. */
   readonly vehicles = computed<ScheduledVehicle[]>(() => transitVehicles(this.runs()));
 
-  /** One vehicle under way by its id (`feed|trip|service date`), without building the others; null when it does not run now. */
+  /**
+   * One vehicle under way by its id (`feed|trip|service date`), without building the others, also when its city is not in
+   * view; null when it does not run now.
+   */
   vehicle(id: string): ScheduledVehicle | null {
-    for (const feed of this.runs()) {
-      for (const run of feed.runs) {
-        if (vehicleId(feed.prepared.feed, run) === id) {
-          return transitVehicle(feed.prepared, feed.name, feed.sourceId, run);
-        }
-      }
+    const entry = this.index()?.feeds.find((f) => id.startsWith(`${f.id}|`));
+    const state = entry ? this.feeds().get(entry.id) : undefined;
+    const date = this.date();
+    if (!this.enabled() || !entry || state?.status !== 'ready' || !date) {
+      return null;
     }
-    return null;
+    const { prepared } = state;
+    const [, trip, serviceDate] = id.split('|');
+    const run = runningTrip(prepared, Number(trip), serviceDate, date, this.seconds());
+    return run && transitVehicle(prepared, entry.name, entry.sourceId, run);
+  }
+
+  /** A city's file; undefined until it was wanted. */
+  feedState(id: string): TransitFeedState | undefined {
+    return this.feeds().get(id);
+  }
+
+  /** Loads a city's file although the map may be elsewhere (null: none any more). */
+  wantCity(id: string | null): void {
+    this.wantedCity.set(id);
   }
 
   /** Every city of the index with whether it is in view, its file's state and its vehicles now. */
@@ -309,7 +355,11 @@ export class GodsEyeTransit {
 
   constructor() {
     // A city's file is loaded the first time it comes into view, and kept.
-    effect(() => this.loadFeedsInView(this.feedsInView()));
+    effect(() => this.loadFeeds(this.feedsInView()));
+    effect(() => {
+      const id = this.wantedCity();
+      this.loadFeeds((this.index()?.feeds ?? []).filter((f) => f.id === id));
+    });
     // The clock outlives the page.
     this.destroyRef.onDestroy(() => this.clock.shared.set(false));
   }
@@ -355,7 +405,7 @@ export class GodsEyeTransit {
     this.enabled.set(on);
   }
 
-  private loadFeedsInView(entries: readonly TransitFeedEntry[]): void {
+  private loadFeeds(entries: readonly TransitFeedEntry[]): void {
     untracked(() => {
       const states = this.feeds();
       const wanted = entries.filter((e) => !states.has(e.id));

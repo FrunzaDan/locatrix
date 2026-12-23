@@ -98,29 +98,20 @@
             <lx-icon name="close" />
           </button>
         </header>
-        @if (way().length > 0) {
-          <ol>
-            @for (r of way(); track $index) {
-              @if (r.change) {
-                <li class="lx-muted">{{ r.change }}</li>
-              }
-              <li>
-                <button
-                  type="button"
-                  class="row"
-                  (click)="state.followTrain(r.ride.train, r.ride.serviceDate)"
-                >
-                  <span class="what">
-                    <span
-                      ><b class="lx-num">{{ r.departs }}</b> {{ r.ride.from.name }} →
-                      <b class="lx-num">{{ r.arrives }}</b> {{ r.ride.to.name }}</span
-                    >&ngsp;
-                    <span class="lx-muted">{{ r.train }} · {{ r.ride.train.operator }}</span>
-                  </span>
-                </button>
-              </li>
-            }
-          </ol>
+        @if (state.way(); as way) {
+          <lx-trip-rides
+            [rides]="way.rides"
+            (chosen)="state.followTrain($event.train, $event.serviceDate)"
+          />
+          <button matButton type="button" class="switch" (click)="planTrip(to.code)">
+            <lx-icon name="alt_route" matButtonIcon />
+            <ng-container
+              i18n="
+                Button under the way to one station: opens the trip planner with the two
+                stations@@trainTrip.entry.more"
+              >More trips there</ng-container
+            >
+          </button>
         } @else {
           <p i18n="The station of a link is not reached at this time@@station.reach.noWay">
             From this time, no scheduled trains get there within {{ maxHours }} hours.

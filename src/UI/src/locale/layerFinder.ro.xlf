@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "layerFinder" area (ADR-0026, ai_docs/i18n.md): ids start with "layerFinder.". Finding a map layer: search, recent ones, sets (ADR-0117). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="layerFinder.label">
+      <notes>
+        <note category="description">Label of the field that searches the map layers</note>
+      </notes>
+      <segment>
+        <source>Find a layer</source>
+        <target>Căutați un strat</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.results">
+      <notes>
+        <note category="description">Accessible name of the layer finder&apos;s results</note>
+      </notes>
+      <segment>
+        <source>Layers found</source>
+        <target>Straturi găsite</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.closest">
+      <notes>
+        <note category="description">Before the layer names nearest to a search that found none</note>
+      </notes>
+      <segment>
+        <source> Closest names: </source>
+        <target> Cele mai apropiate nume: </target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.clearHint">
+      <notes>
+        <note category="description">Under the layer finder&apos;s results</note>
+      </notes>
+      <segment>
+        <source> Clear the search (Esc) to see every layer, with its details and legend. </source>
+        <target> Ștergeți căutarea (Esc) ca să vedeți toate straturile, cu detaliile și legenda lor. </target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.title">
+      <notes>
+        <note category="description">Opens the ready-made sets of map layers</note>
+      </notes>
+      <segment>
+        <source>Ready-made sets</source>
+        <target>Seturi gata făcute</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.already">
+      <notes>
+        <note category="description">A ready-made set whose layers were all switched on some other
+                        way</note>
+      </notes>
+      <segment>
+        <source>All its layers are already on.</source>
+        <target>Toate straturile din set sunt deja pornite.</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.note">
+      <notes>
+        <note category="description">Under the ready-made sets</note>
+      </notes>
+      <segment>
+        <source> A set switches its layers on and leaves the others. Press it again to switch off what it switched on. The map does not move. </source>
+        <target> Un set pornește straturile lui și le lasă pe celelalte. Apăsați din nou ca să opriți ce a pornit. Harta nu se mută. </target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.recent.title">
+      <notes>
+        <note category="description">Opens the layers switched on lately</note>
+      </notes>
+      <segment>
+        <source>Switched on lately</source>
+        <target>Pornite de curând</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.recent.clear">
+      <notes>
+        <note category="description">Empties the list of layers switched on lately</note>
+      </notes>
+      <segment>
+        <source>Clear this list</source>
+        <target>Goliți lista</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.category.scheduled">
+      <notes>
+        <note category="description">Category of a layer made from a timetable, in the layer finder</note>
+      </notes>
+      <segment>
+        <source>Scheduled, not live</source>
+        <target>După orar, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.words.transit">
+      <notes>
+        <note category="description">Other words people look for the city transit layer by, comma-separated</note>
+      </notes>
+      <segment>
+        <source>bus, tram, trolleybus, metro, public transport</source>
+        <target>autobuz, tramvai, troleibuz, metrou, transport public</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.none">
+      <notes>
+        <note category="description">Layer finder, a search that found nothing</note>
+      </notes>
+      <segment>
+        <source>No layer found.</source>
+        <target>Niciun strat găsit.</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.countOne">
+      <notes>
+        <note category="description">Layer finder, count of results, plural form &quot;one&quot; (1)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> layer found</source>
+        <target><ph id="0" equiv="count" disp="count"/> strat găsit</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.countFew">
+      <notes>
+        <note category="description">Layer finder, count of results, plural form &quot;few&quot; (Romanian 0, 2–19; unused in English)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> layers found</source>
+        <target><ph id="0" equiv="count" disp="count"/> straturi găsite</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.countOther">
+      <notes>
+        <note category="description">Layer finder, count of results, plural form &quot;other&quot; (English 2+; Romanian 20+, which takes &quot;de&quot;)</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="count" disp="count"/> layers found</source>
+        <target><ph id="0" equiv="count" disp="count"/> de straturi găsite</target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.reason.kind">
+      <notes>
+        <note category="description">Under a layer found by one of its kinds</note>
+      </notes>
+      <segment>
+        <source>Has: <ph id="0" equiv="kind" disp="text"/></source>
+        <target>Conține: <ph id="0" equiv="kind" disp="text"/></target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.reason.word">
+      <notes>
+        <note category="description">Under a layer found by another word for it</note>
+      </notes>
+      <segment>
+        <source>Also called: <ph id="0" equiv="word" disp="text"/></source>
+        <target>I se mai spune: <ph id="0" equiv="word" disp="text"/></target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.reason.description">
+      <notes>
+        <note category="description">Under a layer found by its description</note>
+      </notes>
+      <segment>
+        <source>In its description: <ph id="0" equiv="text" disp="text"/></source>
+        <target>În descriere: <ph id="0" equiv="text" disp="text"/></target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.sizeUpTo">
+      <notes>
+        <note category="description">Size of a ready-made set of layers, some drawn from map tiles</note>
+      </notes>
+      <segment>
+        <source>Map layers: up to <ph id="0" equiv="size" disp="size"/></source>
+        <target>Straturi de hartă: cel mult <ph id="0" equiv="size" disp="size"/></target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.size">
+      <notes>
+        <note category="description">Size of a ready-made set of layers</note>
+      </notes>
+      <segment>
+        <source>Map layers: <ph id="0" equiv="size" disp="size"/></source>
+        <target>Straturi de hartă: <ph id="0" equiv="size" disp="size"/></target>
+      </segment>
+    </unit>
+    <unit id="layerFinder.sets.sizeAndMore">
+      <notes>
+        <note category="description">Size of a set that also has timetables or live feeds, whose size is not counted</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="total" disp="total"/>, not counting timetables or live data</source>
+        <target><ph id="0" equiv="total" disp="total"/>, fără orare și date live</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

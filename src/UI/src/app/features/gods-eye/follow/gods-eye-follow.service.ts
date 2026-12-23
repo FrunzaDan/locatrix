@@ -1,5 +1,6 @@
 import {
   computed,
+  DestroyRef,
   effect,
   inject,
   Injectable,
@@ -16,6 +17,7 @@ import type {
 } from '../../../shared/map/choropleth-map/choropleth-map.component';
 import { reducedMotion } from '../../../shared/ui/motion';
 import { GodsEyeCamera } from '../gods-eye-camera.service';
+import { GodsEyeCards } from '../gods-eye-cards.service';
 import { GodsEyeLevels } from '../gods-eye-levels.service';
 import type { ScheduledVehicle } from '../timetable/scheduled-vehicle';
 import { TIMETABLE_TRAINS_LAYER, TimetableClock } from '../timetable/timetable-clock.service';
@@ -42,6 +44,24 @@ const DESCRIBE_TRAIL: Readonly<Record<ScheduledVehicle['kind'], MapFeatureLayer[
   train: trailTexts(TRACK_TRAIL_TEXT),
   transit: trailTexts(ROUTE_TRAIL_TEXT),
 };
+
+/** The clock as the reader set it; null for today and now. */
+export interface AskedClock {
+  readonly date: string | null;
+  readonly seconds: number | null;
+}
+
+/** What a card changed to follow one of its vehicles, as it was before. */
+interface Lent {
+  /** Null once the reader has set the clock themselves. */
+  readonly clock: (AskedClock & { readonly speed: number }) | null;
+  /** The layer was off and was switched on for it. */
+  readonly trains: boolean;
+  readonly transit: boolean;
+}
+
+/** The longest step (schedule seconds) the running clock takes at once; a longer one is the reader's. */
+const LONGEST_STEP = 600;
 
 /**
  * Wave B (ADR-0074), agent B5: a scheduled train or city vehicle picked on God's Eye, its card, and the camera that
@@ -156,7 +176,29 @@ export class GodsEyeFollow {
   private easing = false;
   private eased = false;
 
+  private readonly lent = signal<Lent | null>(null);
+  /**
+   * While a card's vehicle is followed: the clock as the reader had set it, which that card and its link keep to. Null
+   * when no card has moved the clock, or once the reader has.
+   */
+  readonly askedClock = computed<AskedClock | null>(() => this.lent()?.clock ?? null);
+  /** The trains are on the map only because a card follows one of them. */
+  readonly trainsLent = computed(() => this.lent()?.trains ?? false);
+  /** Where the clock was when last looked at, and whether it ran: tells its own steps from the reader's. */
+  private seen: AskedClock & { readonly running: boolean } = {
+    date: null,
+    seconds: null,
+    running: false,
+  };
+
   constructor() {
+    inject(GodsEyeCards).register('vehicle', () => this.clear(), inject(DestroyRef));
+    effect(() => {
+      this.clock.chosenDate();
+      this.clock.chosenSeconds();
+      this.clock.playing();
+      untracked(() => this.watchClock());
+    });
     // Each clock change puts the followed vehicle at the centre.
     const target = computed(() =>
       this.following() && this.running() && !this.held()
@@ -217,9 +259,41 @@ export class GodsEyeFollow {
     this.picked.set(ref);
   }
 
+  /**
+   * Follows a vehicle of a card (a station's, a trip's, a city stop's). `prepare` switches its layer on and moves the
+   * clock; when the vehicle's card closes both are as they were before, unless the reader has changed them meanwhile.
+   */
+  followFrom(ref: MapFeatureRef, prepare: () => void): void {
+    this.watchClock();
+    const [trains, transit] = [this.clock.enabled(), this.transit.enabled()];
+    const clock = { ...this.clockNow(), speed: this.clock.speed() };
+    prepare();
+    this.seen = { ...this.clockNow(), running: this.clock.playing() };
+    // A clock that ran before and was left alone is not the card's to put back.
+    const moved = !sameClock(clock, this.seen) || clock.speed === 0;
+    this.lent.update(
+      (lent) =>
+        lent ?? {
+          clock: moved ? clock : null,
+          trains: !trains && this.clock.enabled(),
+          transit: !transit && this.transit.enabled(),
+        },
+    );
+    this.select(ref);
+    if (!this.following()) {
+      this.toggleFollow();
+    }
+  }
+
+  /** The reader switched the trains themselves: they are not switched off when the card closes. */
+  keepTrains(): void {
+    this.lent.update((lent) => lent && { ...lent, trains: false });
+  }
+
   clear(): void {
     this.stop();
     this.picked.set(null);
+    this.giveBack();
   }
 
   /** The camera stops following; the card stays. */
@@ -232,6 +306,48 @@ export class GodsEyeFollow {
     this.sent.length = 0;
     this.startView = this.levels.currentView();
     this.following.update((on) => !on);
+  }
+
+  private giveBack(): void {
+    this.watchClock();
+    const lent = untracked(this.lent);
+    if (!lent) {
+      return;
+    }
+    this.lent.set(null);
+    if (lent.trains && untracked(this.clock.enabled)) {
+      this.clock.setEnabled(false);
+    }
+    if (lent.transit && untracked(this.transit.enabled)) {
+      this.transit.setEnabled(false);
+    }
+    if (lent.clock) {
+      const { date, seconds, speed } = lent.clock;
+      this.clock.pause();
+      this.clock.chosenDate.set(date);
+      this.clock.chosenSeconds.set(seconds);
+      if (speed > 0) {
+        this.clock.play(speed);
+      }
+    }
+  }
+
+  /** A lent clock that moved otherwise than by running was set by the reader: it is theirs from then on. */
+  private watchClock(): void {
+    const now = this.clockNow();
+    const running = untracked(this.clock.playing);
+    const ran = (running || this.seen.running) && isStep(this.seen, now);
+    if (untracked(this.askedClock) && !sameClock(this.seen, now) && !ran) {
+      this.lent.update((lent) => lent && { ...lent, clock: null });
+    }
+    this.seen = { ...now, running };
+  }
+
+  private clockNow(): AskedClock {
+    return untracked(() => ({
+      date: this.clock.chosenDate(),
+      seconds: this.clock.chosenSeconds(),
+    }));
   }
 
   private isTransit(ref: MapFeatureRef): boolean {
@@ -265,4 +381,21 @@ export class GodsEyeFollow {
       this.sent.shift();
     }
   }
+}
+
+function sameClock(a: AskedClock, b: AskedClock): boolean {
+  return a.date === b.date && a.seconds === b.seconds;
+}
+
+/** Whether the running clock can have gone from one time to the other: a little ahead, or from "now" to its own time. */
+function isStep(from: AskedClock, to: AskedClock): boolean {
+  if (to.date === null || to.seconds === null) {
+    return false;
+  }
+  if (from.date === null || from.seconds === null) {
+    return true;
+  }
+  const days = (Date.parse(to.date) - Date.parse(from.date)) / 1000;
+  const step = days + to.seconds - from.seconds;
+  return step >= 0 && step <= LONGEST_STEP;
 }

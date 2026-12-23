@@ -45,6 +45,7 @@
     "live births": { "en": { "one": "live birth" }, "ro": { "one": "născut viu", "few": "născuți vii", "other": "de născuți vii" } },
     "local units": { "en": { "one": "local unit" }, "ro": { "one": "unitate locală", "few": "unități locale", "other": "de unități locale" } },
     "marriages": { "en": { "one": "marriage" }, "ro": { "one": "căsătorie", "few": "căsătorii", "other": "de căsătorii" } },
+    "minutes": { "en": { "one": "minute" }, "ro": { "one": "minut", "few": "minute", "other": "de minute" } },
     "monuments": { "en": { "one": "monument" }, "ro": { "one": "monument", "few": "monumente", "other": "de monumente" } },
     "museums": { "en": { "one": "museum" }, "ro": { "one": "muzeu", "few": "muzee", "other": "de muzee" } },
     "nights": { "en": { "one": "night" }, "ro": { "one": "înnoptare", "few": "înnoptări", "other": "de înnoptări" } },

@@ -8,8 +8,8 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { TimetableClock, TRAIN_COLOR } from '../timetable/timetable-clock.service';
-import { clockText } from '../timetable/timetable-clock';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
+import { aboutTimes, hasLongGap, kindTimeText, whyDoubtful } from '../transit/time-kinds';
 import { modeColors, modeName } from '../transit/transit-map';
 import { GodsEyeFollow } from './gods-eye-follow.service';
 import { shareOfWay } from './vehicle-progress';
@@ -88,7 +88,7 @@ export class GodsEyeVehicleCardComponent {
   });
   protected readonly next = computed(() => {
     const next = this.follow.progress()?.next;
-    return next ? `${next.name}, ${clockText(next.time)}` : null;
+    return next ? `${next.name}, ${kindTimeText(next.time, next.timeKind ?? 'given')}` : null;
   });
   /** No position: a stop of its run has none, so the map cannot place it. */
   protected readonly unplaced = computed(
@@ -102,12 +102,23 @@ export class GodsEyeVehicleCardComponent {
     const vehicle = this.vehicle();
     return vehicle ? shareOfWay(vehicle, this.follow.progress()?.where ?? null) : null;
   });
+  /** Why some of its times say "about" (ADR-0116). */
+  protected readonly aboutTimes = computed(() =>
+    aboutTimes((this.vehicle()?.stops ?? []).map((s) => s.timeKind ?? 'given')),
+  );
+  /** Why its times may be wrong: a city trip with a step no city vehicle takes (ADR-0116). */
+  protected readonly doubt = computed(() => {
+    const vehicle = this.vehicle();
+    return vehicle?.kind === 'transit' && hasLongGap(vehicle.stops.map((s) => s.time))
+      ? whyDoubtful()
+      : null;
+  });
   protected readonly stops = computed(() => {
     const vehicle = this.vehicle();
     const passed = this.passed();
     return (vehicle?.stops ?? []).map((s, i) => ({
       name: s.name,
-      time: clockText(s.time),
+      time: kindTimeText(s.time, s.timeKind ?? 'given'),
       passed: i < passed,
     }));
   });

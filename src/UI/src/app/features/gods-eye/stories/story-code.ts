@@ -75,6 +75,10 @@ const KEPT: Readonly<Record<keyof GodsEyeQuery, boolean>> = {
   transit: true,
   reach: true,
   way: true,
+  tfrom: true,
+  tto: true,
+  tby: true,
+  stop: true,
   area: true,
   pins: false,
 };

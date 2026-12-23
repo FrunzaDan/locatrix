@@ -12,9 +12,10 @@ import { formatUtcDate } from '../../../../core/i18n/format';
 import { CallKind, DatedCall, nextCalls } from '../../../../shared/timetable/station-calls';
 import { stationIndex } from '../../../../shared/timetable/timetable-days';
 import { GodsEyePanels } from '../../gods-eye-panels.service';
-import { formatClockTime, parseClockDate, parseClockTime } from '../../timetable/timetable-clock';
+import { formatClockTime } from '../../timetable/timetable-clock';
 import { TimetableClock } from '../../timetable/timetable-clock.service';
 import { GodsEyeTransit } from '../../transit/gods-eye-transit.service';
+import { ClockFieldsComponent } from '../clock-fields/clock-fields.component';
 import { GodsEyeStation } from '../gods-eye-station.service';
 import { TrainCallsComponent } from '../train-calls/train-calls.component';
 
@@ -25,7 +26,7 @@ const STEP = 6;
 @Component({
   selector: 'lx-station-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButton, MatButtonToggleModule, TrainCallsComponent],
+  imports: [ClockFieldsComponent, MatButton, MatButtonToggleModule, TrainCallsComponent],
   templateUrl: './station-board.component.html',
   styleUrl: './station-board.component.scss',
 })
@@ -71,22 +72,5 @@ export class StationBoardComponent {
 
   protected showMore(): void {
     this.count.update((n) => n + STEP);
-  }
-
-  /** A half-typed date or one outside the timetable is not taken. */
-  protected onDate(value: string): void {
-    const t = this.clock.timetable();
-    const date = parseClockDate(value);
-    if (t && date && t.validFrom <= date && date <= t.validTo) {
-      this.clock.chosenDate.set(date);
-    }
-  }
-
-  protected onTime(value: string): void {
-    const seconds = parseClockTime(value.replace(':', ''));
-    if (seconds !== null) {
-      this.clock.pause();
-      this.clock.chosenSeconds.set(seconds);
-    }
   }
 }

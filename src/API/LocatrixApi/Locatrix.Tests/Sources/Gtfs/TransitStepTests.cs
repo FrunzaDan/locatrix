@@ -105,15 +105,41 @@ public sealed class TransitStepTests
     }
 
     [Fact]
+    public void Trips_with_the_same_times_but_other_kinds_of_them_have_profiles_of_their_own()
+    {
+        TransitTrip[] trips =
+        [
+            new(0, 0, null, [0, 1, 2], [0, 60, 120]),
+            new(0, 0, null, [0, 1, 2], [600, 660, 720], null, "gig"),
+            new(0, 0, null, [0, 1, 2], [900, 960, 1020], null, "gig"),
+            new(0, 0, null, [0, 1, 2], [1200, 1290, 1320], null, "gig"),
+            new(0, 0, null, [0, 1], [1500, 1560], null, "ga"),
+        ];
+
+        var packed = TransitTrips.Pack(trips);
+
+        Assert.Equal([[60, 60], [60, 60], [90, 30], [60]], packed.Profiles);
+        Assert.Equal(["ggg", "gig", "ga"], packed.TimeKinds);
+        Assert.Equal([0, 1, 1, 2], packed.ProfileTimeKinds);
+        Assert.Equal([0, 1, 1, 2, 3], packed.Trips.Select(t => t[1]));
+        AssertSameTrips(trips, TransitTrips.Expand(Packed(packed)));
+        // A feed that gives every time says nothing about them.
+        Assert.Null(TransitTrips.Pack([trips[0]]).TimeKinds);
+        Assert.Null(TransitTrips.Pack([trips[0]]).ProfileTimeKinds);
+    }
+
+    [Fact]
     public void Trips_whose_stops_and_times_do_not_fit_are_refused()
     {
+        Assert.Throws<InvalidDataException>(() => TransitTrips.Pack([new TransitTrip(0, 0, null, [0, 1], [10, 20], null, "g")]));
         Assert.Throws<InvalidDataException>(() => TransitTrips.Pack([new TransitTrip(0, 0, null, [0, 1], [10])]));
         var file = Packed(new PackedTrips([new TransitPattern(0, null, [0, 1, 2])], [[60]], [[0, 0, 0, 10]]));
         Assert.Throws<InvalidDataException>(() => TransitTrips.Expand(file));
     }
 
     private static TransitFeedArtifact Packed(PackedTrips p) => new(
-        TransitFeedArtifact.CurrentSchemaVersion, "", "f", "F", "f", "Europe/Bucharest", "2026-01-01", "2026-12-31", [], [], [], p.Patterns, p.Profiles, p.Trips);
+        TransitFeedArtifact.CurrentSchemaVersion, "", "f", "F", "f", "Europe/Bucharest", "2026-01-01", "2026-12-31", [], [], [], p.Patterns, p.Profiles, p.Trips,
+        TimeKinds: p.TimeKinds, ProfileTimeKinds: p.ProfileTimeKinds);
 
     private static void AssertSameTrips(IReadOnlyList<TransitTrip> expected, IReadOnlyList<TransitTrip> actual)
     {
@@ -123,6 +149,7 @@ public sealed class TransitStepTests
             Assert.Equal((p.First.Route, p.First.Service, p.First.Headsign), (p.Second.Route, p.Second.Service, p.Second.Headsign));
             Assert.Equal(p.First.Stops, p.Second.Stops);
             Assert.Equal(p.First.Times, p.Second.Times);
+            Assert.Equal(p.First.TimeKinds, p.Second.TimeKinds);
         });
     }
 

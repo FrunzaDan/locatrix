@@ -152,7 +152,11 @@
               "src/locale/items.ro.xlf",
               "src/locale/valueDetails.ro.xlf",
               "src/locale/connectedData.ro.xlf",
-              "src/locale/station.ro.xlf"
+              "src/locale/station.ro.xlf",
+              "src/locale/trainTrip.ro.xlf",
+              "src/locale/cityStop.ro.xlf",
+              "src/locale/stationDay.ro.xlf",
+              "src/locale/layerFinder.ro.xlf"
             ]
           }
         }

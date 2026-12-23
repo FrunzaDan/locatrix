@@ -11,5 +11,8 @@
     "commercialUse": "allowed"
   },
   "attribution": "SIRUTA: INS, via data.gov.ro (CC BY 4.0)",
+  "comments": [
+    "Types (TIP) read from INS's own legend (Legenda SIRUTA.xml) and Metodologie.doc beside the register on data.gov.ro, 2026-12-23: 1 = municipality that is a county seat, 5 = town that is one, 9 among the UATs = Bucharest (Documentation/Research/02-geography.md)."
+  ],
   "logo": { "from": "https://insse.ro/cms/" }
 }

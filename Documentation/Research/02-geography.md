@@ -15,9 +15,13 @@ Every observation must resolve to a known place, or it is rejected and reported.
 | UAT | Municipiu, oraș, comună | 3,181 | `NIV=2`, `TIP` 1,2,3,4,5,9 | LAU `RO_<SIRUTA>` |
 | Locality / Bucharest sector | Localitate componentă, sat, sector | ~13,755 | `NIV=3`, `TIP` 6,9,10,11,17,18,19,22,23 | — |
 
-- `TIP` (official SIRUTA legend): 40 county; 1 county-seat municipality; 2 town; 3 commune; 4 other municipality;
+- `TIP`, from INS's legend "Legenda SIRUTA.xml" and "Metodologie.doc", published beside the register on data.gov.ro (read 2026-12-23:
+  https://data.gov.ro/dataset/06950cb3-41b7-48b8-91bb-4a329786d178/resource/8d5d8a77-d8bf-425d-a9f9-2514d751e84e/download/legenda-siruta.xml,
+  https://data.gov.ro/dataset/721c9059-5f87-4c79-9854-a1d5c18f58d5/resource/23602d4a-66d9-4ec6-b4fa-3291975d9b7f/download/metodologie.doc): 40 county; 1 county-seat municipality; 2 town; 3 commune; 4 other municipality;
   5 county-seat town; 6 Bucharest sector; 9 component locality that is the seat of a municipality (also Bucharest as a
   UAT); 10, 11, 17, 18, 19, 22, 23 localities and villages. `MED`: 1 urban, 3 rural. `SIRSUP`: parent SIRUTA code.
+- County seats (`CountySeats`, ADR-0114): in 2026-S1 40 UATs of `TIP` 1, one per county, none of `TIP` 5; the legend's tree has "Mun.
+  București, TIP=9" among the UATs. Ilfov has no UAT of either type, so the register names no seat there.
 - Source defect: `LAU` is `RO_<SIRUTA>` for every UAT except three rows of 2026-S1 (checked 2026-12-03 over the whole
   file): 16365 Dârmănești `RO__16365`, 93370 Dor Mărunt `RO93370`, 104635 Plătărești `RO104635`. Ids are therefore
   built from the `SIRUTA` column (ADR-0023).

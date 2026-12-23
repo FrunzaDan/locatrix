@@ -23,6 +23,8 @@ including the modularity layout (ADR-0062 amendment), the `-points` overlay name
 partitioning now" (ADR-0064).
 
 Leftovers from the waves:
+- **Getting there (2026-12-23):** city trips with a single stop are not mentioned on the stop's card (needs a third `leftOut` reason).
+  Bucharest's city feed ends 2027-01-05 and others from 2026-12-30: a new package is due in January.
 - **Ideas for visitors (2026-12-23):** raw station names in Bucharest's trains; a birth year out of range in the address is ignored
   silently; the swipe bar gives no warning if the years between fail to load; "Unnamed pharmacy" stays English in the downloaded
   file; "What is here" is about 1,100 px tall on a phone, before the map.
@@ -40,8 +42,7 @@ Leftovers from the waves:
 - **Efficiency (2026-12-21, contract 5, ADR-0094):** remove the readers of contract 4 after one release; a refresh of
   the sitting legislature only (an unfinished term asks for every page again); the rail timetable in the packed shape of
   the city feeds (~155 KB gzip less); `--changed` measured against live sources (calculated so far: 55 MB on a second run).
-- **Found on the way, not started:** datasets that publish the same figure twice should say "same figure as …"; map
-  layers are hard to find; a key figure's comparison counts published periods, so a missing month would shift the 12-month comparison (unemployment); Explore's swipe picker still filters by the
+- **Found on the way, not started:** datasets that publish the same figure twice should say "same figure as …"; a key figure's comparison counts published periods, so a missing month would shift the 12-month comparison (unemployment); Explore's swipe picker still filters by the
   dataset's levels, not the indicator's.
 - **From the owner's decisions of 2026-12-17** (to build; first check none was built as an assumed choice): a `match`
   flag on Groups examples (`gmatch`); OSM sums at county/country level flagged "lower bound", "none mapped" kept out of
@@ -52,8 +53,7 @@ Other candidates (each needs its licence checked by the agent):
 - **Data:** CORINE land cover shares (ADR-0069 proposed; EEA services answered 503, retry; CLMS login untried);
   business follow-ups (ANAF identification files 2018–2024, MF statements of NGOs, banks and insurers, ONRC
   authorised activities, insolvency bulletin, onrc.ro monthly statistics); Research 11's rest (ANRSC); noise contours.
-- **Pipeline:** consistency checks for schools, pharmacies and hospitals (Research 11); a city-transit departures
-  list; more cited targets (Romania's 2030 commitments, if the owner wants them).
+- **Pipeline:** consistency checks for schools, pharmacies and hospitals (Research 11); more cited targets (Romania's 2030 commitments, if the owner wants them).
 - **Site:** map questions (guided views that ask and point, never state a result); Explore's category filter in the
   link (only if the owner wants it).
 - **Release (owner-led):** a host (`Documentation/Hosting.md`, `tools/host/check-host.sh`); the owner's own review
@@ -88,6 +88,7 @@ Other candidates (each needs its licence checked by the agent):
 
 | # | Decision | Work |
 |---|---|---|
+| Getting there (2026-12-23) | The download limit of God's Eye with the trains on is raised for the railway tracks. Kept as built: marked doubtful train times stay in ranks; the capital's stations are those inside its boundary; replacement buses not counted; time to the capital not in Links found; city trips with over 3 hours between two stops listed and marked; the "Water and floods" set with its size shown | None |
 | Relations | At most 20 links per dataset per level (built 2026-12-22, ADR-0101; the owner raised it from ~10); a `match` flag on Groups examples; the referendum-by-mayor's-party and `civic-ballot-refusal-2019` titles stay as they are | Flag to build |
 | F3 | MF 2025: keep the strict CAEN rule (a code counts only where both readings agree); withhold local-budget totals printed smaller than their parts (reported, not published); the plain build stays offline (`--changed` finds new ONRC packages); keep the 10 short-form budget aliases | None |
 | Places | Payment and budget names that cannot be placed stay unplaced (kept in totals, `geo.unmatched`) | None |

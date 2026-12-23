@@ -1,0 +1,112 @@
+:host {
+  display: block;
+  // As every child of the layer panel: a full panel scrolls instead of squeezing it.
+  flex-shrink: 0;
+}
+.finder {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field {
+  width: 100%;
+}
+.count,
+.note,
+.closest-label {
+  margin: 0;
+  font-size: var(--lx-fs-xs);
+}
+/* The status stays in the page while empty, so a screen reader hears it fill. */
+.count:empty {
+  margin-top: -4px;
+}
+ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.layer-name {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.layer-icon {
+  flex: none;
+  color: var(--lx-text-secondary);
+}
+.layer-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.layer-facts,
+.layer-reason {
+  font-size: var(--lx-fs-xs);
+  line-height: 1.4;
+}
+/* A sentence of a description can be long: three lines of it (a screen reader reads it all). */
+.layer-reason {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  font-size: var(--lx-fs-sm);
+  font-weight: 600;
+  color: var(--lx-text-secondary);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.set {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  text-align: start;
+  background: none;
+  border: 1px solid var(--lx-border);
+  border-radius: var(--lx-radius);
+  &:hover {
+    background: var(--lx-chip);
+  }
+  &[aria-pressed='true'] {
+    background: var(--lx-chip);
+    border-color: currentcolor;
+  }
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+.set-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--lx-fs-xs);
+  line-height: 1.4;
+}
+.set-name {
+  font-size: var(--lx-fs-sm);
+  font-weight: 600;
+}
+.closest button,
+.link {
+  padding: 4px 0;
+  text-align: start;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  font-size: var(--lx-fs-sm);
+}

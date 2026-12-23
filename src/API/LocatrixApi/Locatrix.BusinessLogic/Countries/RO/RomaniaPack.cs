@@ -278,6 +278,8 @@ public sealed class RomaniaPack(CountyBoundaryBuilder counties, RegionBoundaryBu
             new("ro-voters-age-sex-referendum", "*"),
             new("ro-vote-*", "*other_share"),
             new("ro-vote-*", "*independents_share"),
+            // How far a place is from Bucharest: whatever differs between the regions goes with it, inside a county nothing does (ADR-0114).
+            new("ro-rail-travel-time", "train_minutes_to_capital"),
         ],
         MinimumShares =
         [

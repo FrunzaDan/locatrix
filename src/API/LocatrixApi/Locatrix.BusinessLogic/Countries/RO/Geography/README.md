@@ -5,7 +5,8 @@
 Romania's place model. `SirutaRegister` and `RomanianGeographyLoader` load SIRUTA (source `ins-siruta`); the county,
 region and UAT boundary builders build the levels; `DevelopmentRegions`, `RomanianGeoAliases` and `UatLocalities`
 (villages per UAT) support them. `RomanianCodes` declares the code schemes in published order (ADR-0063): `siruta`,
-`nuts`, `lau`, `county-code`, `ocha-pcode`.
+`nuts`, `lau`, `county-code`, `ocha-pcode`. `CountySeats`: the capital and the 40 county
+seats by the type column (Ilfov has none); another count stops the dataset that asks.
 
 `UatNameMatcher` (ADR-0046) places names without a SIRUTA code (`Match` reports, `Resolve` does not), in order:
 

@@ -13,8 +13,9 @@ import {
 import type { TimetableTrain } from '../../../interfaces/timetable';
 import type { MapFeatureLayer } from '../../../shared/map/choropleth-map/map-types';
 import { addDays, DAY_SECONDS, stationIndex } from '../../../shared/timetable/timetable-days';
+import { dayUnderWay } from '../../../shared/timetable/station-day';
 import { trainReach } from '../../../shared/timetable/train-reach';
-import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { AskedClock, GodsEyeFollow } from '../follow/gods-eye-follow.service';
 import { GodsEyeLink } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { formatClockTime } from '../timetable/timetable-clock';
@@ -69,6 +70,12 @@ export class GodsEyeStation {
 
   /** The clock's time in whole minutes, so the lists do not change with every frame while it plays. */
   readonly minute = computed(() => Math.floor(this.clock.seconds() / 60) * 60);
+
+  /** The date the station's day shown started on (ADR-0115): at 02:00 it is still the evening's. */
+  readonly dayDate = computed(() => {
+    const date = this.clock.date();
+    return date ? dayUnderWay(date, this.clock.seconds()) : null;
+  });
 
   // ── Reach by train ──
 
@@ -145,7 +152,7 @@ export class GodsEyeStation {
           active === this.document.body ||
           active.closest('lx-gods-eye-vehicle-card')
         ) {
-          this.focusNext('#station-board-title, #timetable-departures-title');
+          this.focusNext('#station-board-title, #timetable-departures-title, #train-trip-title');
         }
       }
     });
@@ -174,30 +181,36 @@ export class GodsEyeStation {
 
   /**
    * Follows a train on the map: the scheduled trains are switched on, the clock moves to the train's start if it has not
-   * left yet, and its card opens. The station stays selected, so its card is back when the train's is closed.
+   * left yet, and its card opens. The station stays selected, so its card is back when the train's is closed, with the
+   * clock and the switch as they were (`GodsEyeFollow.followFrom`). With `at`, a time of the train's own count, the clock
+   * moves there instead: when it leaves the station asked about.
    */
-  followTrain(train: TimetableTrain, serviceDate: string): void {
-    this.clock.setEnabled(true);
-    const date = this.clock.date();
-    const starts = train.stops[0]?.departure ?? 0;
-    if (!date || daysBetween(serviceDate, date) * DAY_SECONDS + this.clock.seconds() < starts) {
-      this.clock.chosenDate.set(addDays(serviceDate, Math.floor(starts / DAY_SECONDS)));
-      this.clock.chosenSeconds.set(starts % DAY_SECONDS);
-    }
-    this.follow.select({
-      layerId: TIMETABLE_TRAINS_LAYER,
-      featureId: trainId(train, serviceDate),
+  followTrain(train: TimetableTrain, serviceDate: string, at?: number): void {
+    const ref = { layerId: TIMETABLE_TRAINS_LAYER, featureId: trainId(train, serviceDate) };
+    this.follow.followFrom(ref, () => {
+      this.clock.setEnabled(true);
+      if (at !== undefined) {
+        this.clock.pause();
+        this.setClock(serviceDate, at);
+      }
+      const date = this.clock.date();
+      const starts = train.stops[0]?.departure ?? 0;
+      if (!date || daysBetween(serviceDate, date) * DAY_SECONDS + this.clock.seconds() < starts) {
+        this.setClock(serviceDate, starts);
+      }
     });
-    if (!this.follow.following()) {
-      this.follow.toggleFollow();
-    }
     // The row pressed goes with its card: the focus moves on to the train's.
     this.fromRow = true;
     this.focusNext('lx-gods-eye-vehicle-card button');
   }
 
+  private setClock(date: string, seconds: number): void {
+    this.clock.chosenDate.set(addDays(date, Math.floor(seconds / DAY_SECONDS)));
+    this.clock.chosenSeconds.set(seconds % DAY_SECONDS);
+  }
+
   /** Puts the focus on an element once the page has drawn it. */
-  private focusNext(selector: string): void {
+  focusNext(selector: string): void {
     afterNextRender(
       () => this.document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true }),
       { injector: this.injector },
@@ -211,15 +224,29 @@ export class GodsEyeStation {
     if (!this.selected()) {
       return own;
     }
-    // While the clock plays the link keeps the time it had: it is written once, when the clock pauses.
-    const read = () => ({ date: this.clock.chosenDate(), seconds: this.clock.chosenSeconds() });
-    const clock = this.clock.playing() ? untracked(read) : read();
-    return {
-      ...own,
-      tdate: clock.date,
-      ttime: clock.seconds !== null ? formatClockTime(clock.seconds) : null,
-    };
+    return { ...own, ...clockParams(this.clock, this.follow) };
   }
+}
+
+/**
+ * The clock the reader chose, for the link of a card that shows trains while the trains themselves are off. A train
+ * followed from the card moves the clock and switches the trains on for as long as it is looked at: the link keeps what
+ * was asked for.
+ */
+export function clockParams(clock: TimetableClock, follow: GodsEyeFollow): ClockParams {
+  const asked = follow.askedClock();
+  if (asked) {
+    return { ...clockText(asked), ...(follow.trainsLent() ? { trains: null } : {}) };
+  }
+  // While the clock plays the link keeps the time it had: it is written once, when the clock pauses.
+  const read = () => ({ date: clock.chosenDate(), seconds: clock.chosenSeconds() });
+  return clockText(clock.playing() ? untracked(read) : read());
+}
+
+type ClockParams = Record<'tdate' | 'ttime', string | null> & { readonly trains?: null };
+
+function clockText({ date, seconds }: AskedClock): ClockParams {
+  return { tdate: date, ttime: seconds !== null ? formatClockTime(seconds) : null };
 }
 
 /** Days from one `yyyy-MM-dd` date to another. */

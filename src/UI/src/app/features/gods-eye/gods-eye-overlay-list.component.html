@@ -14,7 +14,7 @@
         <div class="overlay-head">
           <mat-slide-toggle
             [checked]="o.active"
-            (change)="overlays.toggleOverlay(o.info.id, $event.checked)"
+            (change)="switchOverlay(o.info.id, $event.checked)"
             [aria-describedby]="'overlay-about-' + o.info.id"
           >
             <!-- What it shows (a hospital, a river) and what is drawn (points, lines, areas): pictures next to the name. -->

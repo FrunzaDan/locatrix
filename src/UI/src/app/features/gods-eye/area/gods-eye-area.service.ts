@@ -1,6 +1,7 @@
 import { formatNumber } from '../../../core/i18n/format';
 import {
   computed,
+  DestroyRef,
   effect,
   inject,
   Injectable,
@@ -24,7 +25,7 @@ import { GodsEyeLevels } from '../gods-eye-levels.service';
 import { GodsEyeLink } from '../gods-eye-link.service';
 import { GodsEyeOverlays } from '../gods-eye-overlays.service';
 import { GodsEyePlace } from '../gods-eye-place.service';
-import { GodsEyeFollow } from '../follow/gods-eye-follow.service';
+import { CARD_PARAMS, GodsEyeCards } from '../gods-eye-cards.service';
 import {
   AreaShape,
   areaKm2,
@@ -57,7 +58,7 @@ export class GodsEyeArea {
   private readonly levels = inject(GodsEyeLevels);
   private readonly place = inject(GodsEyePlace);
   private readonly overlays = inject(GodsEyeOverlays);
-  private readonly follow = inject(GodsEyeFollow);
+  private readonly cards = inject(GodsEyeCards);
 
   /** The tool drawing with the map's clicks; null when clicks select as usual. */
   readonly tool = signal<AreaTool | null>(null);
@@ -119,6 +120,7 @@ export class GodsEyeArea {
   });
 
   constructor() {
+    this.cards.register('area', () => this.closeReport(), inject(DestroyRef));
     // Selecting a place or a feature closes the report (the area stays): the dossier or the card takes its place.
     let last: { place: string | null; feature: unknown } | null = null;
     effect(() => {
@@ -222,16 +224,16 @@ export class GodsEyeArea {
   /** Lists again what is around the point asked for. */
   openAround(): void {
     if (this.aroundPoint() !== null) {
-      this.follow.clear();
+      this.cards.opening('area');
       this.reportShown.set(false);
       this.aroundShown.set(true);
     }
   }
 
-  /** Shows the area's report, in place of a followed vehicle's card. */
+  /** Shows the area's report, in place of the card that is open. */
   openReport(): void {
     if (this.shape() !== null) {
-      this.follow.clear();
+      this.cards.opening('area');
       this.aroundShown.set(false);
       this.reportShown.set(true);
     }
@@ -277,9 +279,13 @@ export class GodsEyeArea {
         this.tool.set(null);
         this.draft.set([]);
       }
-      // A link's area opens its report, unless the link also selects a place or a feature (that shows first).
+      // A link's area opens its report, unless the link also selects a place or a feature or opens another card (that
+      // shows first).
       this.reportShown.set(
-        asked !== null && !this.place.selectedId() && !this.overlays.selectedFeature(),
+        asked !== null &&
+          !this.place.selectedId() &&
+          !this.overlays.selectedFeature() &&
+          !CARD_PARAMS.some((param) => this.link.query[param]()),
       );
     });
   }

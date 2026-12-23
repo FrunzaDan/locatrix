@@ -13,6 +13,7 @@ import { OverlayEntry } from './overlay-entry';
 import { durationText, REACH_COLORS } from './station/station-map';
 import { TRAIN_COLOR } from './timetable/timetable-clock.service';
 import { clockText } from '../../shared/timetable/timetable-days';
+import { MAP_INK } from '../../core/theme/palette';
 import { modeColors, modeName } from './transit/transit-map';
 
 /**
@@ -127,12 +128,13 @@ export function trainsImageLegend(date: string, time: string, onTracks: boolean)
   };
 }
 
-/** The scheduled city vehicles, by mode, at the same clock. */
+/** The scheduled city vehicles, by mode, at the same clock, and the stops when the map shows them. */
 export function transitImageLegend(
   modes: readonly string[],
   date: string,
   time: string,
   onRoutes: boolean,
+  stops = false,
 ): FooterLayer {
   const colors = modeColors(modes);
   return {
@@ -144,6 +146,15 @@ export function transitImageLegend(
         icon: thingIcon(mode),
         label: modeName(mode),
       })),
+      ...(stops
+        ? [
+            {
+              shape: 'ring' as const,
+              color: MAP_INK.hatch,
+              label: $localize`:Legend of the rings on the map, bus and tram stops@@cityStop.panel.legend:City stop`,
+            },
+          ]
+        : []),
       // In no mode's colour: they are said once for all.
       ...scheduledMarks(OTHER_COLOR, onRoutes),
     ],

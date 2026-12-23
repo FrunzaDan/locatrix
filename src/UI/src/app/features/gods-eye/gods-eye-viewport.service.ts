@@ -10,6 +10,8 @@ import { GodsEyeOverlays } from './gods-eye-overlays.service';
 import { GodsEyeTrains } from './gods-eye-trains.service';
 import { GodsEyeArea } from './area/gods-eye-area.service';
 import { GodsEyeStation } from './station/gods-eye-station.service';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
+import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
 import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { TIMETABLE_TRAINS_LAYER } from './timetable/timetable-clock.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
@@ -29,6 +31,8 @@ export class GodsEyeViewport {
   private readonly follow = inject(GodsEyeFollow);
   private readonly area = inject(GodsEyeArea);
   private readonly station = inject(GodsEyeStation);
+  private readonly trip = inject(GodsEyeTrip);
+  private readonly stop = inject(GodsEyeStop);
 
   /**
    * The overlays, then the scheduled trains (ADR-0051), which change alone while the clock is scrubbed, then the live
@@ -36,8 +40,12 @@ export class GodsEyeViewport {
    */
   readonly featureLayers = computed<MapFeatureLayer[]>(() => [
     ...this.overlays.overlayLayers(),
-    // The stations reached by train (ADR-0113), above the overlays so that they get the click.
-    ...this.station.layers(),
+    // The stations reached by train (ADR-0113), above the overlays so that they get the click; not under a trip, whose
+    // card covers their legend.
+    ...(this.trip.open() ? [] : this.station.layers()),
+    // The trip by train planned (ADR-0115) and the city stops (ADR-0116).
+    ...this.trip.layers(),
+    ...this.stop.layers(),
     ...this.trains.layers(),
     // Scheduled city transit (wave B, ADR-0074), on the same clock as the trains.
     ...this.transit.layers(),

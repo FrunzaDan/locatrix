@@ -82,6 +82,20 @@ public sealed record TransitFeedEntry(
 /// gives none that fits.
 /// </param>
 /// <param name="Credits">The feed's credits (ADR-0025).</param>
+/// <param name="TimeKinds">
+/// Which of a trip's times the feed does not give exactly (ADR-0116), each case once: one letter per stop, <c>g</c> given
+/// by the feed, <c>a</c> given but marked approximate by the feed (<c>timepoint=0</c>), <c>i</c> not given, interpolated
+/// by us between the times around it. Absent when every time is given; a file whose stops have no id is older and does
+/// not say.
+/// </param>
+/// <param name="ProfileTimeKinds">
+/// With <paramref name="TimeKinds"/>, one index into it per profile: trips with the same times but other kinds have
+/// profiles of their own.
+/// </param>
+/// <param name="LeftOut">
+/// Lines with trips the file does not have although the feed plans them (ADR-0116), so that a stop's board can say so;
+/// absent when there are none.
+/// </param>
 public sealed record TransitFeedArtifact(
     int SchemaVersion,
     string Version,
@@ -98,7 +112,10 @@ public sealed record TransitFeedArtifact(
     IReadOnlyList<int[]> Profiles,
     IReadOnlyList<int[]> Trips,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<int[]>? Shapes = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ArtifactCredits? Credits = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? TimeKinds = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<int>? ProfileTimeKinds = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<TransitLeftOut>? LeftOut = null)
 {
     public const int CurrentSchemaVersion = ContractVersion.Current;
 }
@@ -113,7 +130,28 @@ public sealed record TransitRoute(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color = null);
 
 /// <summary>A stop with its position (WGS 84) as the feed gives it.</summary>
-public sealed record TransitStop(string Name, double Longitude, double Latitude);
+/// <param name="Id">The feed's own <c>stop_id</c>, which a link to the stop names (ADR-0116); absent in older files.</param>
+/// <param name="Platform">The feed's <c>platform_code</c> ("2"), when it gives one: it tells poles of one name apart.</param>
+public sealed record TransitStop(
+    string Name,
+    double Longitude,
+    double Latitude,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Id = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Platform = null);
+
+/// <summary>Trips of a line that the feed plans and the file does not have (ADR-0116).</summary>
+/// <param name="Line">The line's name, as <see cref="TransitRoute.Name"/>; it may have no other trip in the file.</param>
+/// <param name="Mode">As <see cref="TransitRoute.Mode"/>.</param>
+/// <param name="Reason">
+/// "headway": the feed only says how often they run (<c>frequencies.txt</c>); "times": their published times are missing,
+/// go back or give an impossible speed.
+/// </param>
+/// <param name="Trips">How many.</param>
+/// <param name="Stops">
+/// Indexes into <see cref="TransitFeedArtifact.Stops"/>, ascending: the stops they leave from, and those only trips left
+/// out serve, also where these end.
+/// </param>
+public sealed record TransitLeftOut(string Line, string Mode, string Reason, int Trips, IReadOnlyList<int> Stops);
 
 /// <summary>
 /// The dates a service runs: any date a calendar covers on its days (bit 0 Monday … bit 6 Sunday), plus the added dates,

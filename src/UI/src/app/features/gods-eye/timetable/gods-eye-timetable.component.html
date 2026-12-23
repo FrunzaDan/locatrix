@@ -2,7 +2,7 @@
   <div class="overlay-item">
     <mat-slide-toggle
       [checked]="clock.enabled()"
-      (change)="clock.setEnabled($event.checked)"
+      (change)="switchTrains($event.checked)"
       aria-describedby="timetable-about"
     >
       <span class="name">

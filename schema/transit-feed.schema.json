@@ -312,6 +312,29 @@
         "credits": {
           "description": "The feed's credits (ADR-0025).",
           "$ref": "#/$defs/ArtifactCredits"
+        },
+        "timeKinds": {
+          "description": "Which of a trip's times the feed does not give exactly (ADR-0116), each case once: one letter per stop, `g` given by the feed, `a` given but marked approximate by the feed (`timepoint=0`), `i` not given, interpolated by us between the times around it. Absent when every time is given; a file whose stops have no id is older and does not say.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[gai]{2,}$"
+          }
+        },
+        "profileTimeKinds": {
+          "description": "With TimeKinds, one index into it per profile: trips with the same times but other kinds have profiles of their own.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "leftOut": {
+          "description": "Lines with trips the file does not have although the feed plans them (ADR-0116), so that a stop's board can say so; absent when there are none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TransitLeftOut"
+          }
         }
       },
       "required": [
@@ -329,6 +352,49 @@
         "patterns",
         "profiles",
         "trips"
+      ],
+      "additionalProperties": false
+    },
+    "TransitLeftOut": {
+      "description": "Trips of a line that the feed plans and the file does not have (ADR-0116).",
+      "type": "object",
+      "properties": {
+        "line": {
+          "description": "The line's name, as TransitRoute.Name; it may have no other trip in the file.",
+          "type": "string"
+        },
+        "mode": {
+          "description": "As TransitRoute.Mode.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "\"headway\": the feed only says how often they run (`frequencies.txt`); \"times\": their published times are missing, go back or give an impossible speed.",
+          "type": "string",
+          "enum": [
+            "headway",
+            "times"
+          ]
+        },
+        "trips": {
+          "description": "How many.",
+          "type": "integer"
+        },
+        "stops": {
+          "description": "Indexes into TransitFeedArtifact.Stops, ascending: the stops they leave from, and those only trips left out serve, also where these end.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "line",
+        "mode",
+        "reason",
+        "trips",
+        "stops"
       ],
       "additionalProperties": false
     },
@@ -436,6 +502,14 @@
         },
         "latitude": {
           "type": "number"
+        },
+        "id": {
+          "description": "The feed's own `stop_id`, which a link to the stop names (ADR-0116); absent in older files.",
+          "type": "string"
+        },
+        "platform": {
+          "description": "The feed's `platform_code` (\"2\"), when it gives one: it tells poles of one name apart.",
+          "type": "string"
         }
       },
       "required": [

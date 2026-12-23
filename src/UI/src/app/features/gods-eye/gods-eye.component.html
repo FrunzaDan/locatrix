@@ -507,20 +507,27 @@
       >
         Borders
       </mat-slide-toggle>
-      <lx-gods-eye-overlay-list />
-
-      <lx-gods-eye-timetable />
-      <!-- Wave B (ADR-0074, agent B2): scheduled city transit. -->
-      <lx-gods-eye-transit />
-      @if (liveState.liveLayers().length > 0) {
-        <lx-gods-eye-live
-          [layers]="liveState.liveLayers()"
-          [countsInView]="viewport.countsInView()"
-          [mode]="liveState.liveMode()"
-          [summaryText]="liveState.liveSummaryText()"
-          (toggled)="liveState.toggleLive($event)"
-          (summary)="liveState.readLiveSummary()"
-        />
+      <!-- Finding a layer (ADR-0117): search, the ones used lately, ready-made sets. -->
+      <lx-gods-eye-layer-finder #finder />
+      <!-- While a layer is searched, the finder's results stand in for every layer switch below. -->
+      @if (!finder.searching()) {
+        <lx-gods-eye-overlay-list />
+        <lx-gods-eye-timetable />
+      }
+      <lx-gods-eye-trip-entry />
+      @if (!finder.searching()) {
+        <!-- Wave B (ADR-0074, agent B2): scheduled city transit. -->
+        <lx-gods-eye-transit />
+        @if (liveState.liveLayers().length > 0) {
+          <lx-gods-eye-live
+            [layers]="liveState.liveLayers()"
+            [countsInView]="viewport.countsInView()"
+            [mode]="liveState.liveMode()"
+            [summaryText]="liveState.liveSummaryText()"
+            (toggled)="liveState.toggleLive($event)"
+            (summary)="liveState.readLiveSummary()"
+          />
+        }
       }
       <!-- Wave C (ADR-0075): drawing tools (agent C1) and the watch list (agent C2). -->
       <lx-gods-eye-area-tools />
@@ -699,6 +706,31 @@
         details@@follow.page.vehicleDetails"
     >
       <lx-gods-eye-vehicle-card />
+    </aside>
+  } @else if (trip.open()) {
+    <!-- A trip by train between two stations (ADR-0115). -->
+    <aside
+      class="panel dossier trip"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="Trip by train"
+      i18n-aria-label="
+        Accessible name of the panel that plans a trip by train between two
+        stations@@trainTrip.page.card"
+    >
+      <lx-gods-eye-trip (closed)="closeTrip()" />
+    </aside>
+  } @else if (cityStop.open()) {
+    <!-- A city stop's next scheduled departures (ADR-0116). -->
+    <aside
+      class="panel dossier city-stop"
+      animate.enter="lx-enter-pop"
+      animate.leave="lx-leave-pop"
+      aria-label="Stop details"
+      i18n-aria-label="
+        Accessible name of the panel with a bus or tram stop's departures@@cityStop.page.card"
+    >
+      <lx-gods-eye-stop (closed)="closeStop()" />
     </aside>
   } @else if (areaState.reportOpen()) {
     <!-- Wave C (ADR-0075, agent C1): the report of the area drawn. -->

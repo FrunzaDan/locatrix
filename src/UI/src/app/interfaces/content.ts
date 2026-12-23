@@ -77,6 +77,10 @@ export interface ContentFigure {
   readonly to?: number;
   /** The map layers (overlay ids) that show where the things it counts are. */
   readonly layers?: readonly string[];
+  /** Layers made from a timetable, which have no overlay id (`trains`, `transit`; ADR-0117). */
+  readonly scheduled?: readonly string[];
+  /** Ids of the live layers it names. */
+  readonly live?: readonly string[];
   /** Its other words by key (`zero`, `none`, `note`). */
   readonly texts?: Readonly<Record<string, ContentText>>;
 }

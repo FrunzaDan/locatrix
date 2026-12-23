@@ -202,7 +202,8 @@ public sealed class TransitStep(IArtifactStore store, IReadOnlyList<TransitFeedS
         return new TransitFeedArtifact(
             TransitFeedArtifact.CurrentSchemaVersion, "", feed.Source.Id, name, feed.Source.Id, transit.TimeZone,
             Iso(transit.From), Iso(transit.To), transit.Routes, transit.Stops, transit.Services,
-            packed.Patterns, packed.Profiles, packed.Trips, transit.Shapes.Count > 0 ? transit.Shapes : null, Credits([feed.Source]));
+            packed.Patterns, packed.Profiles, packed.Trips, transit.Shapes.Count > 0 ? transit.Shapes : null, Credits([feed.Source]),
+            packed.TimeKinds, packed.ProfileTimeKinds, transit.LeftOut.Count > 0 ? transit.LeftOut : null);
     }
 
     /// <summary>A feed's entry in the index: its file, the extent of its stops, its calendar and counts, and its modes.</summary>

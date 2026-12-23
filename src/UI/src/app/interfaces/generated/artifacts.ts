@@ -610,6 +610,10 @@ export interface ContentFigure {
   readonly texts?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /** The map layers (overlay ids) that show where the things it counts are. */
   readonly layers?: readonly string[];
+  /** Layers made from a timetable, which have no overlay id (ContentSchedules). */
+  readonly scheduled?: readonly string[];
+  /** Ids of the catalog's live layers it names (ADR-0050). */
+  readonly live?: readonly string[];
 }
 
 /** A published indicator of a published dataset. */
@@ -3276,6 +3280,23 @@ export interface TransitFeedArtifact {
   readonly shapes?: readonly (readonly number[])[];
   /** The feed's credits (ADR-0025). */
   readonly credits?: ArtifactCredits;
+  /**
+   * Which of a trip's times the feed does not give exactly (ADR-0116), each case once: one letter per stop, `g` given
+   * by the feed, `a` given but marked approximate by the feed (`timepoint=0`), `i` not given, interpolated by us
+   * between the times around it. Absent when every time is given; a file whose stops have no id is older and does not
+   * say.
+   */
+  readonly timeKinds?: readonly string[];
+  /**
+   * With TimeKinds, one index into it per profile: trips with the same times but other kinds have profiles of their
+   * own.
+   */
+  readonly profileTimeKinds?: readonly number[];
+  /**
+   * Lines with trips the file does not have although the feed plans them (ADR-0116), so that a stop's board can say
+   * so; absent when there are none.
+   */
+  readonly leftOut?: readonly TransitLeftOut[];
 }
 
 /** One city transit feed in the index. */
@@ -3319,6 +3340,26 @@ export interface TransitIndexArtifact {
   readonly feeds: readonly TransitFeedEntry[];
   /** The sources' credits (ADR-0025): every feed's source and licence. */
   readonly credits?: ArtifactCredits;
+}
+
+/** Trips of a line that the feed plans and the file does not have (ADR-0116). */
+export interface TransitLeftOut {
+  /** The line's name, as TransitRoute.Name; it may have no other trip in the file. */
+  readonly line: string;
+  /** As TransitRoute.Mode. */
+  readonly mode: string;
+  /**
+   * "headway": the feed only says how often they run (`frequencies.txt`); "times": their published times are missing,
+   * go back or give an impossible speed.
+   */
+  readonly reason: 'headway' | 'times';
+  /** How many. */
+  readonly trips: number;
+  /**
+   * Indexes into TransitFeedArtifact.Stops, ascending: the stops they leave from, and those only trips left out
+   * serve, also where these end.
+   */
+  readonly stops: readonly number[];
 }
 
 /** The route, headsign, stops and way that trips share. */
@@ -3366,6 +3407,10 @@ export interface TransitStop {
   readonly name: string;
   readonly longitude: number;
   readonly latitude: number;
+  /** The feed's own `stop_id`, which a link to the stop names (ADR-0116); absent in older files. */
+  readonly id?: string;
+  /** The feed's `platform_code` ("2"), when it gives one: it tells poles of one name apart. */
+  readonly platform?: string;
 }
 
 /** A basis indicator and the published period of it the step used (the one nearest the start year). */

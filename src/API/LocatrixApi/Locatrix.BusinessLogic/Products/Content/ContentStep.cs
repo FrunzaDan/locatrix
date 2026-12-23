@@ -21,7 +21,7 @@ namespace Locatrix.BusinessLogic.Products.Content;
 /// <summary>
 /// Country content as published data (ADR-0063): each pack's <see cref="ICountryPack.ContentFolder"/>
 /// (<c>dashboard.json</c>, <c>correlations.json</c>, <c>groups.json</c>, <c>gaps.json</c>, <c>events.json</c>, <c>views/*.json</c>), every id checked against this build's catalog
-/// as scenes are (ADR-0043), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
+/// as scenes are (ADR-0043; the views' map layers against the overlays and live layers, ADR-0117), written to <c>content/&lt;CC&gt;.json</c> and, per catalog language,
 /// <c>content/&lt;CC&gt;.examples.&lt;language&gt;.json</c> (ADR-0065: plain texts, so a tab reads its language only); the
 /// catalog's country entry names the first, the first names the others. An entry with a problem (an unknown dataset, indicator, level or period, a
 /// missing text) is left out and reported as an error naming it, never published broken and never dropped silently.
@@ -97,7 +97,8 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     /// <summary>Every dataset an entry names (ADR-0034): a rebuilt dataset reruns the step.</summary>
     public IReadOnlySet<string> InputDatasetIds => InputIds();
 
-    public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) => InputDatasetIds;
+    public IReadOnlySet<string>? DependsOn(IReadOnlyList<IPipelineStep> steps) =>
+        InputDatasetIds.Union(InputLayerIds()).ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Not selected, its step is carried; kept when its inputs are unchanged (ADR-0038); otherwise run.</summary>
     public async Task ExecuteAsync(StepContext context, CancellationToken ct)
@@ -109,10 +110,10 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         }
 
         await context.Executor.KeepOrRunAsync(new StepWork(
-            StepId, StepId, Fingerprint(context.Datasets), Files, ReadsSources: false,
+            StepId, StepId, Fingerprint(context.Datasets, context.Overlays), Files, ReadsSources: false,
             reason => context.Logger.LogInformation("Publishing the country content ({Reason})", reason),
             ex => context.Logger.LogError(ex, "The country content step failed."),
-            (_, _) => Task.FromResult(Run(context.Datasets, context.BuildTime))), ct);
+            (_, _) => Task.FromResult(Run(context.Datasets, context.BuildTime, context.Overlays))), ct);
     }
 
     /// <summary>The country's content file when one is published.</summary>
@@ -127,12 +128,17 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
 
     /// <summary>
     /// What the files are made from (ADR-0038): the step's code, the content files, and the version and status of each
-    /// dataset an entry names ("-" when it is not in the catalog).
+    /// dataset an entry names ("-" when it is not in the catalog), and which of the named map layers are published.
     /// </summary>
-    public FingerprintParts Fingerprint(IReadOnlyList<DatasetInfo> datasets)
+    public FingerprintParts Fingerprint(IReadOnlyList<DatasetInfo> datasets, IReadOnlyList<OverlayInfo>? overlays = null)
     {
         ArgumentNullException.ThrowIfNull(datasets);
-        return new FingerprintParts(StepCode.HashOf(typeof(ContentStep)), $"{string.Join(" ", CountryCodes)} {string.Join(" ", _languages)}")
+        var named = InputLayerIds();
+        var layers = (overlays ?? []).Where(o => named.Contains(o.Id) && o.Status != DatasetStatus.Failed)
+            .Select(o => o.Id).Order(StringComparer.Ordinal);
+        return new FingerprintParts(
+            StepCode.HashOf(typeof(ContentStep)),
+            $"{string.Join(" ", CountryCodes)} {string.Join(" ", _languages)} {string.Join(" ", layers)}".TrimEnd())
         {
             Spec = _hash,
             Datasets = InputDatasetIds.ToDictionary(
@@ -140,8 +146,11 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         };
     }
 
-    /// <summary>Checks every country's content against <paramref name="datasets"/> and writes its files.</summary>
-    public BuildStepResult Run(IReadOnlyList<DatasetInfo> datasets, DateTimeOffset buildTime)
+    /// <summary>
+    /// Checks every country's content against <paramref name="datasets"/> and <paramref name="overlays"/> (null: no map
+    /// layer is published) and writes its files.
+    /// </summary>
+    public BuildStepResult Run(IReadOnlyList<DatasetInfo> datasets, DateTimeOffset buildTime, IReadOnlyList<OverlayInfo>? overlays = null)
     {
         ArgumentNullException.ThrowIfNull(datasets);
         var timer = Stopwatch.StartNew();
@@ -151,7 +160,10 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
         foreach (var code in CountryCodes)
         {
             var pack = CountryPacks.Of(_packs, code);
-            var catalog = new ContentCatalog(code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets, _languages);
+            var catalog = new ContentCatalog(
+                code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets, _languages,
+                [.. (overlays ?? []).Where(o => o.CountryCode == code && o.Status != DatasetStatus.Failed).Select(o => o.Id)],
+                [.. pack.LiveLayers.Select(l => l.Id)]);
             var (content, examples, entries, kept) = Build(code, catalog, issues);
             read += entries;
             published += kept;
@@ -298,6 +310,25 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
 
     private bool HasExamples(string code) =>
         _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups or ContentFiles.Gaps);
+
+    /// <summary>Every map layer a view names.</summary>
+    private HashSet<string> InputLayerIds()
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in _files.Where(f => ContentFiles.ViewIdOf(f) is not null))
+        {
+            try
+            {
+                ids.UnionWith(ContentFiles.Read<ViewContentFile>(file).Figures.SelectMany(f => f.Layers ?? []));
+            }
+            catch (InvalidDataException)
+            {
+                // Reported when the step runs.
+            }
+        }
+
+        return ids;
+    }
 
     private HashSet<string> InputIds()
     {

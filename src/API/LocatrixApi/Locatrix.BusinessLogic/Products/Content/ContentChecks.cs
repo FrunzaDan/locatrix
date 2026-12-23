@@ -7,11 +7,12 @@ using Locatrix.Domain.Content;
 namespace Locatrix.BusinessLogic.Products.Content;
 
 /// <summary>
-/// What a country's content is checked against: its level ids, the datasets this build publishes and the catalog's
-/// languages (English and the others; every text needs each).
+/// What a country's content is checked against: its level ids, the datasets this build publishes, the catalog's
+/// languages (English and the others; every text needs each), and the ids of its map layers and live layers.
 /// </summary>
 public sealed record ContentCatalog(
-    string CountryCode, IReadOnlyCollection<string> Levels, IReadOnlyList<DatasetInfo> Datasets, IReadOnlyCollection<string> Languages);
+    string CountryCode, IReadOnlyCollection<string> Levels, IReadOnlyList<DatasetInfo> Datasets, IReadOnlyCollection<string> Languages,
+    IReadOnlyCollection<string>? Layers = null, IReadOnlyCollection<string>? LiveLayers = null);
 
 /// <summary>
 /// The checks of one content entry (ADR-0063): its shape (ids, words, texts in every language, a known mode, theme,
@@ -27,6 +28,7 @@ public static partial class ContentChecks
     private static readonly HashSet<string> GapMeasures = ConstantsOf(typeof(GapsMeasures));
     private static readonly HashSet<string> GapChanges = ConstantsOf(typeof(GapsChanges));
     private static readonly HashSet<string> Ops = ConstantsOf(typeof(AxisOps));
+    private static readonly HashSet<string> Schedules = ConstantsOf(typeof(ContentSchedules));
 
     /// <summary>Problems of a text: no English, a language that is not the catalog's, a language missing or blank.</summary>
     public static IEnumerable<string> TextProblems(string role, IReadOnlyDictionary<string, string> text, ContentCatalog catalog)
@@ -86,7 +88,7 @@ public static partial class ContentChecks
 
     /// <summary>
     /// Problems of a written view (ADR-0104): kebab-case ids, each figure's once; every text in every language; at least one
-    /// published indicator or map layer per figure; a start before its end.
+    /// published indicator or map layer per figure; every layer it names in the catalog; a start before its end.
     /// </summary>
     public static IEnumerable<string> Problems(ContentView view, ContentCatalog catalog)
     {
@@ -102,14 +104,19 @@ public static partial class ContentChecks
     {
         var role = $"figure '{figure.Id}'";
         return That(IsId(figure.Id), $"{role}: its id must be lower-case words joined by '-'")
-            .Concat(That(figure.Refs.Count > 0 || figure.Layers is { Count: > 0 }, $"{role} names no indicator and no map layer"))
+            .Concat(That(figure.Refs.Count > 0 || NamesALayer(figure), $"{role} names no indicator and no map layer"))
             .Concat(That(figure.Icon is null || IconRegex().IsMatch(figure.Icon), $"{role}: icon '{figure.Icon}' is not an icon name"))
             .Concat(That(figure.From is null || figure.To is null || figure.From <= figure.To, $"{role}: from {figure.From} is after to {figure.To}"))
-            .Concat((figure.Layers ?? []).Where(l => !IsId(l)).Select(l => $"{role}: layer '{l}' is not a layer's id"))
+            .Concat((figure.Layers ?? []).Where(l => !(catalog.Layers?.Contains(l) ?? false)).Select(l => $"{role}: layer '{l}' is not a map layer in the catalog for {catalog.CountryCode}"))
+            .Concat((figure.Scheduled ?? []).Where(s => !Schedules.Contains(s)).Select(s => $"{role}: unknown scheduled layer '{s}'"))
+            .Concat((figure.Live ?? []).Where(l => !(catalog.LiveLayers?.Contains(l) ?? false)).Select(l => $"{role}: '{l}' is not a live layer of {catalog.CountryCode}"))
             .Concat(figure.Label is null ? [] : TextProblems($"{role} label", figure.Label, catalog))
             .Concat(TextsProblems($"{role} text", figure.Texts, catalog))
             .Concat(figure.Refs.SelectMany(r => IndicatorProblems(role, r, null, null, catalog)));
     }
+
+    private static bool NamesALayer(ContentFigure figure) =>
+        figure.Layers is { Count: > 0 } || figure.Scheduled is { Count: > 0 } || figure.Live is { Count: > 0 };
 
     private static IEnumerable<string> TextsProblems(
         string role, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? texts, ContentCatalog catalog) =>

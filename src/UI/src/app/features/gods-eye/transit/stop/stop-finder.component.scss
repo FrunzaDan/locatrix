@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--lx-fs-sm);
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: var(--lx-radius-sm);
+  background: var(--lx-surface);
+  color: inherit;
+  font: inherit;
+}
+p {
+  margin: 0;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li + li {
+  border-top: 1px solid var(--lx-divider);
+}
+button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--lx-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  &:hover {
+    background: var(--lx-row-hover);
+  }
+}
+@media (pointer: coarse) {
+  input,
+  button {
+    min-height: 44px;
+  }
+}

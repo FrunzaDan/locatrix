@@ -40,6 +40,13 @@ export interface GodsEyeQuery {
   readonly reach: Signal<string | undefined>;
   /** The station (its code) whose way by train is shown. */
   readonly way: Signal<string | undefined>;
+  /** The stations (their codes) of the trip by train planned (ADR-0115). */
+  readonly tfrom: Signal<string | undefined>;
+  readonly tto: Signal<string | undefined>;
+  /** "arrival" when the clock's time is when that trip arrives, not when it leaves. */
+  readonly tby: Signal<string | undefined>;
+  /** The city stop whose departures are shown (ADR-0116): `<feed id>/<stop>`. */
+  readonly stop: Signal<string | undefined>;
 }
 
 /**

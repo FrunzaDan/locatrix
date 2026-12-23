@@ -97,7 +97,7 @@ export class TimetableClock {
   readonly timetable = computed<TimetableArtifact | null>(() =>
     this.file.hasValue() ? (this.file.value() ?? null) : null,
   );
-  /** The tracks, asked for once the trains are first on the map; the departures of a place need none. */
+  /** The tracks, asked for once trains or a trip are first on the map; the departures of a place need none. */
   private readonly tracksWanted = signal(false);
   private readonly tracksFile = rxResource({
     params: () => {
@@ -126,7 +126,7 @@ export class TimetableClock {
     return [...own, ...this.trackSources().filter((s) => !own.some((o) => o.id === s.id))];
   });
   /** The tracks' credit on the map: each source and its licence, linked (ADR-0018). */
-  private readonly trackAttribution = computed(() =>
+  readonly trackAttribution = computed(() =>
     this.trackSources()
       .map((s) => licensedAttribution(s.licence, [s]))
       .join(' · '),
@@ -246,10 +246,15 @@ export class TimetableClock {
     this.wanted.set(true);
   }
 
+  /** Loads the tracks too (once): something is drawn along them. */
+  wantTracks(): void {
+    this.want();
+    this.tracksWanted.set(true);
+  }
+
   setEnabled(on: boolean): void {
     if (on) {
-      this.want();
-      this.tracksWanted.set(true);
+      this.wantTracks();
       this.now.set(new Date());
     } else if (!this.shared()) {
       // Nothing moves on the clock any more.

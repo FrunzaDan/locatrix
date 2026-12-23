@@ -1,0 +1,237 @@
+<header>
+  <div>
+    <div class="level">
+      <lx-map-marker [color]="ink" [icon]="icon()" [size]="20" />
+      @if (ready(); as state) {
+        {{ state.entry.name }}
+      } @else {
+        <ng-container i18n="Above a city stop's name before it is known@@cityStop.card.kind"
+          >City transit</ng-container
+        >
+      }
+    </div>
+    <h2 id="city-stop-title" tabindex="-1">{{ title() }}</h2>
+  </div>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close stop details"
+    i18n-aria-label="Close button of a city stop's card@@cityStop.card.close"
+    (click)="closed.emit()"
+  >
+    <lx-icon name="close" />
+  </button>
+</header>
+@if (stop.state()?.status === 'failed') {
+  <lx-view-state
+    kind="error"
+    message="The city's timetable could not be loaded."
+    i18n-message="A city stop's timetable file failed to load@@cityStop.card.failed"
+  />
+} @else if (!ready() || !transit.date()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading the city's timetable…"
+    i18n-message="Shown while a city stop's timetable file loads@@cityStop.card.loading"
+  />
+} @else {
+  <p class="chip" role="note">
+    <lx-icon name="schedule" [size]="16" />
+    <ng-container i18n="Chip of a city stop's departures: they are not live@@cityStop.card.chip"
+      >Scheduled, not live</ng-container
+    >
+  </p>
+  <section aria-labelledby="city-stop-lines">
+    <h3 id="city-stop-lines" i18n="Heading of the lines of a city stop@@cityStop.lines.heading">
+      Lines that stop here
+    </h3>
+    @if (departing().length > 1) {
+      <ul class="lines" [class.one-row]="panels.narrow()" data-testid="city-stop-lines">
+        <li>
+          <button type="button" [attr.aria-pressed]="line() === null" (click)="line.set(null)">
+            <ng-container i18n="Button that lists every line of a city stop@@cityStop.lines.all"
+              >All</ng-container
+            >
+          </button>
+        </li>
+        @for (l of departing(); track l.key) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="line() === l.key"
+              (click)="line.set(line() === l.key ? null : l.key)"
+            >
+              {{ l.label }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (departing().length === 1) {
+      <p data-testid="city-stop-lines">{{ departing()[0].label }}</p>
+    }
+    @if (ending(); as names) {
+      <p
+        data-testid="city-stop-ending"
+        i18n="
+          Under the lines that leave a city stop, the lines that only end
+          there@@cityStop.lines.ending"
+      >
+        Only ending here: {{ names }}
+      </p>
+    }
+    @if (withoutTimes(); as names) {
+      <p
+        data-testid="city-stop-without-times"
+        i18n="
+          Under the lines that leave a city stop, the lines without departure times
+          there@@cityStop.lines.withoutTimes"
+      >
+        Without departure times: {{ names }}
+      </p>
+    }
+  </section>
+  <section aria-labelledby="city-stop-departures">
+    <h3
+      id="city-stop-departures"
+      i18n="Heading of the next departures of a city stop@@cityStop.board.heading"
+    >
+      Next scheduled departures
+    </h3>
+    @if (panels.narrow()) {
+      <div class="clock">
+        <label>
+          <span
+            class="lx-muted"
+            i18n="Label of the date of a city stop's departures@@cityStop.board.date"
+            >Date</span
+          >
+          <input
+            #date
+            type="date"
+            data-testid="city-stop-date"
+            [min]="dates()?.from"
+            [max]="dates()?.to"
+            [value]="transit.date()"
+            (change)="onDate(date.value)"
+            (blur)="date.value = transit.date() ?? ''"
+          />
+        </label>
+        <label>
+          <span
+            class="lx-muted"
+            i18n="Label of the time a city stop's departures are listed from@@cityStop.board.time"
+            >Time</span
+          >
+          <input
+            #time
+            type="time"
+            data-testid="city-stop-time"
+            [value]="transit.timeText()"
+            (change)="onTime(time.value)"
+            (blur)="time.value = transit.timeText()"
+          />
+        </label>
+      </div>
+      @if (dates()?.note; as text) {
+        <p class="lx-muted" data-testid="city-stop-dates">{{ text }}</p>
+      }
+    }
+    <p class="lx-muted" data-testid="city-stop-when">{{ when() }}</p>
+    @if (outside(); as text) {
+      <p data-testid="city-stop-outside">{{ text }}</p>
+    }
+    @if (rows().length > 0) {
+      <p
+        class="lx-muted"
+        i18n="Said above a city stop's departures: what choosing one does@@cityStop.board.hint"
+      >
+        Choose a departure to follow its vehicle on the map. If it is not under way yet, the clock
+        moves to its start.
+      </p>
+      <ul class="rows" data-testid="city-stop-rows">
+        @for (row of rows(); track row.key) {
+          <li>
+            <button type="button" (click)="stop.followDeparture(row.departure)">
+              <span class="time">{{ row.time }}</span>&ngsp;
+              <span class="what">
+                <span>{{ row.title }}</span>&ngsp;
+                <span class="lx-muted">{{ row.detail }}</span>
+                @if (row.doubt) {
+                  &ngsp;<span class="doubt" data-testid="city-stop-row-doubt"
+                    ><lx-icon name="warning" [size]="16" />{{ row.doubt }}</span
+                  >
+                }</span
+              >&ngsp;
+              <span class="wait">{{ row.wait }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (more()) {
+        <button matButton type="button" class="more" (click)="showMore()">
+          <ng-container i18n="Button that lists more departures of a city stop@@cityStop.board.more"
+            >Show more departures</ng-container
+          >
+        </button>
+      }
+      @if (endsText(); as text) {
+        <p data-testid="city-stop-ends">{{ text }}</p>
+      }
+      @for (text of aboutTimes(); track text) {
+        <p class="lx-muted" data-testid="city-stop-about">{{ text }}</p>
+      }
+    } @else if (none(); as text) {
+      <p class="lx-muted" data-testid="city-stop-none">{{ text }}</p>
+    }
+    @if (day(); as d) {
+      <p class="lx-muted" data-testid="city-stop-day">{{ d.text }}</p>
+      @if (d.rule; as text) {
+        <p class="lx-muted" data-testid="city-stop-night">{{ text }}</p>
+      }
+    }
+    @if (doubt(); as text) {
+      <p data-testid="city-stop-doubt">{{ text }}</p>
+    }
+    @for (text of leftOut(); track text) {
+      <p class="lx-muted" data-testid="city-stop-left-out">{{ text }}</p>
+    }
+  </section>
+  @if (poles().length > 0) {
+    <section aria-labelledby="city-stop-poles">
+      <h3
+        id="city-stop-poles"
+        i18n="Heading of the other poles of a city stop@@cityStop.poles.heading"
+      >
+        Other stops with this name nearby
+      </h3>
+      <p
+        class="lx-muted"
+        i18n="What nearby means for the other poles of a city stop@@cityStop.poles.nearby"
+      >
+        Within {{ nearbyMetres }} m in a straight line.
+      </p>
+      <ul class="rows" data-testid="city-stop-poles">
+        @for (pole of poles(); track pole.id) {
+          <li>
+            <button type="button" (click)="stop.goTo(pole.id)">
+              <span class="what">
+                <span>{{ pole.title }}</span>&ngsp;
+                <span class="lx-muted">
+                  <ng-container
+                    i18n="Under another pole of a city stop, its lines@@cityStop.poles.lines"
+                    >Lines: {{ pole.lines }}</ng-container
+                  >
+                  @if (pole.towards) {
+                    → {{ pole.towards }}
+                  }
+                </span> </span
+              >&ngsp;
+              <span class="wait">{{ pole.metres }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <lx-source-attribution class="lx-muted" [sources]="sources()" />
+}

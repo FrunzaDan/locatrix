@@ -20,6 +20,8 @@ import { NO_LAYER, parseMeasureRefs, parseView } from './map-url-state';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { parseClockDate, parseClockTime } from './timetable/timetable-clock';
 import { TimetableClock } from './timetable/timetable-clock.service';
+import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
 
 /** A value from the opening link, quoted in a notice. */
 const quoted = (text: string): string =>
@@ -47,6 +49,8 @@ export class GodsEyeLinkNotices {
   private readonly live = inject(GodsEyeLiveLayers);
   private readonly pins = inject(GodsEyePins);
   private readonly clock = inject(TimetableClock);
+  private readonly trip = inject(GodsEyeTrip);
+  private readonly stop = inject(GodsEyeStop);
 
   readonly linkNotices = signal<readonly string[]>([]);
   private readonly linkChecked = signal(false);
@@ -90,6 +94,17 @@ export class GodsEyeLinkNotices {
       this.say([
         $localize`:Link notice; the timetable of the scheduled trains and transit does not cover the date from the link; from and to are the days it is valid@@timetable.link.dateOutside:The timetable does not cover ${formatUtcDate(asked)}:date: (it is valid ${formatUtcDate(timetable.validFrom)}:from: – ${formatUtcDate(timetable.validTo)}:to:); the scheduled clock shows ${formatUtcDate(shown)}:shown:.`,
       ]);
+    }
+  }
+
+  /** Says what the link asked of the trip by train or of a city stop and their files do not have (run in an effect). */
+  checkTripAndStop(): void {
+    for (const notice of [this.trip.linkNotice, this.stop.linkNotice]) {
+      const text = notice();
+      if (text) {
+        notice.set(null);
+        this.say([text]);
+      }
     }
   }
 

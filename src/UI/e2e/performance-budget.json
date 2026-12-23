@@ -53,18 +53,18 @@
       }
     },
     "gods-eye-trains": {
-      "comment": "Measured 2026-12-23: 92 requests, JS 3563580 B (1048221 gzip), data 3972339 B (555220 gzip), of which catalog 1062628 B (113224 gzip), DOMContentLoaded 62 ms, ready 1503 ms.",
+      "comment": "Measured 2026-12-23: 94 requests, JS 3659593 B (1074475 gzip), data 6267927 B (1024042 gzip), of which catalog 1066487 B (113885 gzip), DOMContentLoaded 48 ms, ready 1407 ms.",
       "budget": {
-        "jsRaw": 4098117,
-        "jsGzip": 1205455,
+        "jsRaw": 4208532,
+        "jsGzip": 1235647,
         "cssRaw": 124365,
         "cssGzip": 20281,
-        "dataRaw": 5471424,
-        "dataGzip": 734744,
-        "catalogRaw": 2125256,
-        "catalogGzip": 226448,
+        "dataRaw": 8114630,
+        "dataGzip": 1274451,
+        "catalogRaw": 2132974,
+        "catalogGzip": 227770,
         "otherRaw": 19617,
-        "requests": 106,
+        "requests": 109,
         "domContentLoadedMs": 3000,
         "readyMs": 15000
       }

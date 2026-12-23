@@ -174,20 +174,39 @@ public sealed class RailStationsOverlayBuilder(LowestLevelPlacing placing, OsmPo
         return new OverlayBuildOutput(draft, features);
     }
 
+    /// <summary>The note on the calendars' days, for everything read from them.</summary>
+    public const string CalendarNote =
+        "The calendar's weekdays are read as Monday to Sunday from the lowest bit (Monday) upward; the timetables' own entries of single dates confirm it (Sundays for the Sunday bit, Fridays for the Friday bit). Its other bits are not documented and not used.";
+
+    /// <summary>The note on what is left out of the timetables.</summary>
+    public const string LeftOutNote =
+        "Road vehicles replacing trains (services numbered \"Auto…\") and trains without a usable calendar are not counted; see the update report.";
+
+    /// <summary>The note on where the stations' positions come from.</summary>
+    public const string PositionsNote =
+        "Station positions come from the data.gov.ro GTFS exporter by Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, MIT License), matched by station code. Stations it does not place, and stretches whose positions disagree with the railway length, are listed in the update report.";
+
+    /// <summary>The note on the timetable's year, dates and operators.</summary>
+    public static string TimetableNote(RailNetwork network)
+    {
+        ArgumentNullException.ThrowIfNull(network);
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Timetable {network.Period.Replace('-', '–')}, valid from {network.ValidFrom:yyyy-MM-dd} to {network.ValidTo:yyyy-MM-dd}, of the operators: {string.Join(", ", network.Operators)}. Operators without a timetable for this year on data.gov.ro are not included.");
+    }
+
     /// <summary>The notes the overlay and the per-UAT dataset share: what is counted, how, and from where.</summary>
     public static IReadOnlyList<string> Notes(RailNetwork network)
     {
         ArgumentNullException.ThrowIfNull(network);
         return
         [
-            string.Create(CultureInfo.InvariantCulture,
-                $"Timetable {network.Period.Replace('-', '–')}, valid from {network.ValidFrom:yyyy-MM-dd} to {network.ValidTo:yyyy-MM-dd}, of the operators: {string.Join(", ", network.Operators)}. Operators without a timetable for this year on data.gov.ro are not included."),
+            TimetableNote(network),
             "A station is counted when at least one train is scheduled to stop there for passengers (stop type \"C\", or \"A\", which the timetables use only at large stations) or starts or ends there. Technical stops and stations passed without stopping are not counted.",
             string.Create(CultureInfo.InvariantCulture,
                 $"Train calls per weekday: for each train, the share of the {network.Weekdays} Monday–Friday dates of the timetable on which its calendar says it runs, summed over the trains stopping at the station. It is an average weekday: seasonal trains count for the part of the year they run, and public holidays are not treated apart."),
-            "The calendar's weekdays are read as Monday to Sunday from the lowest bit (Monday) upward; the timetables' own entries of single dates confirm it (Sundays for the Sunday bit, Fridays for the Friday bit). Its other bits are not documented and not used.",
-            "Road vehicles replacing trains (services numbered \"Auto…\") and trains without a usable calendar are not counted; see the update report.",
-            "Station positions come from the data.gov.ro GTFS exporter by Vasile Coțovanu (https://github.com/vasile/data.gov.ro-gtfs-exporter, MIT License), matched by station code. Stations it does not place, and stretches whose positions disagree with the railway length, are listed in the update report.",
+            CalendarNote,
+            LeftOutNote,
+            PositionsNote,
         ];
     }
 }

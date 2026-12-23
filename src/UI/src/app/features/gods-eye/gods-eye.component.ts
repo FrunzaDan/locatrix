@@ -103,6 +103,12 @@ import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
 import { GodsEyeStationComponent } from './station/gods-eye-station.component';
 import { GodsEyeStation } from './station/gods-eye-station.service';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
+import { GodsEyeTripComponent } from './trip/gods-eye-trip.component';
+import { GodsEyeTripEntryComponent } from './trip/gods-eye-trip-entry.component';
+import { GodsEyeStop } from './transit/stop/gods-eye-stop.service';
+import { GodsEyeStopComponent } from './transit/stop/gods-eye-stop.component';
+import { GodsEyeLayerFinderComponent } from './finder/gods-eye-layer-finder.component';
 import { GodsEyeStories } from './stories/gods-eye-stories.service';
 import { GodsEyeStoriesComponent } from './stories/gods-eye-stories.component';
 import { GodsEyeStoryBannerComponent } from './stories/gods-eye-story-banner.component';
@@ -142,6 +148,10 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeOverlayListComponent,
     GodsEyeScenesComponent,
     GodsEyeStationComponent,
+    GodsEyeTripComponent,
+    GodsEyeTripEntryComponent,
+    GodsEyeStopComponent,
+    GodsEyeLayerFinderComponent,
     GodsEyeStatusStripComponent,
     GodsEyeStoriesComponent,
     GodsEyeStoryBannerComponent,
@@ -208,6 +218,8 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     MapPointing,
     GodsEyeFollow,
     GodsEyeStation,
+    GodsEyeTrip,
+    GodsEyeStop,
     GodsEyeArea,
     GodsEyePins,
     GodsEyeSceneState,
@@ -273,6 +285,12 @@ export class GodsEyeComponent {
   readonly reach = input<string>();
   /** The station (its code) whose way by train is shown. */
   readonly way = input<string>();
+  /** The stations (their codes) of the trip by train planned (ADR-0115). */
+  readonly tfrom = input<string>();
+  readonly tto = input<string>();
+  readonly tby = input<string>();
+  /** The city stop whose departures are shown (ADR-0116). */
+  readonly stop = input<string>();
 
   // ── The page's state, one concern per service (named apart from the inputs above) ──
   private readonly link = inject(GodsEyeLink);
@@ -299,6 +317,9 @@ export class GodsEyeComponent {
   protected readonly areaState = inject(GodsEyeArea);
   private readonly pinState = inject(GodsEyePins);
   protected readonly follow = inject(GodsEyeFollow);
+  /** The trip by train planned (ADR-0115) and the city stop chosen (ADR-0116). */
+  protected readonly trip = inject(GodsEyeTrip);
+  protected readonly cityStop = inject(GodsEyeStop);
   protected readonly sceneState = inject(GodsEyeSceneState);
   protected readonly dossier = inject(GodsEyeDossier);
   protected readonly tableView = inject(GodsEyeTable);
@@ -343,6 +364,8 @@ export class GodsEyeComponent {
         !!this.placeState.selectedId() ||
         !!this.overlayState.selectedFeature() ||
         !!this.follow.selected() ||
+        this.trip.open() ||
+        this.cityStop.open() ||
         this.areaState.cardOpen(),
     );
     // Back and forward come from outside: a link value equal to what the page wrote last is then no echo of it.
@@ -359,6 +382,7 @@ export class GodsEyeComponent {
     // Judge the opening link once its data has loaded, before the URL is rewritten below.
     effect(() => this.notices.checkOnce());
     effect(() => this.notices.checkClockDate());
+    effect(() => this.notices.checkTripAndStop());
     effect(() => void this.storyState.followLink());
     // Live layers (ADR-0050): the page tells the polling service what is on, the window, the box and the time mode.
     effect(() => this.liveState.configure());
@@ -498,6 +522,16 @@ export class GodsEyeComponent {
   /** A card on the right closed by its button: the reader goes on from the map. */
   protected closeDossier(): void {
     this.placeState.selectedId.set(null);
+    this.focusMap();
+  }
+
+  protected closeTrip(): void {
+    this.trip.close();
+    this.focusMap();
+  }
+
+  protected closeStop(): void {
+    this.cityStop.close();
     this.focusMap();
   }
 

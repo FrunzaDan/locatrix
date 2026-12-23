@@ -25,8 +25,10 @@ import { GodsEyeValues } from './gods-eye-values.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { GodsEyeStation } from './station/gods-eye-station.service';
 import { REACH_LAYER } from './station/station-map';
+import { GodsEyeTrip } from './trip/gods-eye-trip.service';
 import { TIMETABLE_TRAINS_LAYER, TimetableClock } from './timetable/timetable-clock.service';
 import { GodsEyeTransit } from './transit/gods-eye-transit.service';
+import { TRANSIT_STOPS_LAYER } from './transit/stop/stop-map';
 import { TRANSIT_VEHICLES_LAYER } from './transit/transit-map';
 
 /**
@@ -49,6 +51,7 @@ export class GodsEyeCredits {
   private readonly clock = inject(TimetableClock);
   private readonly transit = inject(GodsEyeTransit);
   private readonly station = inject(GodsEyeStation);
+  private readonly trip = inject(GodsEyeTrip);
   private readonly viewport = inject(GodsEyeViewport);
 
   readonly sources = computed(() => {
@@ -107,6 +110,7 @@ export class GodsEyeCredits {
       ...(reach && drawn.has(REACH_LAYER)
         ? [reachImageLegend(reach, this.station.hiddenHours())]
         : []),
+      ...this.trip.imageLegend(),
       ...(date && drawn.has(TIMETABLE_TRAINS_LAYER)
         ? [trainsImageLegend(date, this.clock.timeText(), this.clock.tracks() !== null)]
         : []),
@@ -117,6 +121,7 @@ export class GodsEyeCredits {
               date,
               this.transit.timeText(),
               this.transit.onRoutes(),
+              drawn.has(TRANSIT_STOPS_LAYER),
             ),
           ]
         : []),

@@ -28,6 +28,7 @@ import { partialFileNote } from './overlays/overlay-file';
 import { OverlayTimeComponent } from './overlays/overlay-time/overlay-time.component';
 import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
+import { LayerShortcuts } from './finder/layer-shortcuts.service';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
 import { GodsEyeViewport } from './gods-eye-viewport.service';
 import { groupOverlays } from './overlay-groups';
@@ -65,6 +66,7 @@ export class GodsEyeOverlayListComponent {
   protected readonly overlays = inject(GodsEyeOverlays);
   protected readonly catalog = inject(CatalogStore);
   protected readonly viewport = inject(GodsEyeViewport);
+  private readonly shortcuts = inject(LayerShortcuts);
 
   /** The switches under their catalog category, in the catalog's order. */
   protected readonly groups = computed(() =>
@@ -85,6 +87,12 @@ export class GodsEyeOverlayListComponent {
   /** What a status other than "published" means, next to the overlay's status tag. */
   protected readonly staleText = $localize`:Overlay status explained, the latest build of the layer failed@@godsEye.overlay.stale:The latest update failed; the previous version is shown.`;
   protected readonly partialText = $localize`:Overlay status explained, some source records were left out@@godsEye.overlay.partial:Some source records could not be used; see the update report.`;
+
+  /** A switch turned by the reader: the layer finder remembers it (ADR-0117). */
+  protected switchOverlay(id: string, on: boolean): void {
+    this.shortcuts.switched(id, on);
+    this.overlays.toggleOverlay(id, on);
+  }
 
   /** Whether the map draws icons in the layer's points: its legend then shows the same discs. */
   protected hasIcons(info: OverlayInfo): boolean {

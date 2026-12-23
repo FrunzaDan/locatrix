@@ -21,6 +21,7 @@ vehicle. Never live: "scheduled, not live" wherever a vehicle or its time shows.
   `frequencies.txt` trips and expired feeds left out. Feeds without a stated licence credited "licence not stated".
 - One clock: `TimetableClock` (date + seconds) for trains and transit; `tdate`/`ttime` written on pause. A link's `tdate` outside
   the timetable moves to its nearest day and says so once the file is loaded (`checkClockDate`).
+- The stops and their departures: [gods-eye-city-stops](gods-eye-city-stops.md).
 - Transit (`transit=1`): a feed loads when its bbox first meets the view; colours by mode, never the trains' violet or red.
 - City vehicles run on the feed's own `shapes.txt` (ADR-0111): `TransitShapes.cs` finds each stop's metres along the line and
   refuses one that does not fit (`transit.shape-*`: straight lines then); file fields `shapes`, `patterns[].shape` and

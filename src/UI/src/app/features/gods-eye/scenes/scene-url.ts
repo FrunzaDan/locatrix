@@ -5,6 +5,7 @@ import {
   FormerIds,
   NO_FORMER_IDS,
 } from '../../../core/ids/former-ids';
+import { CARD_PARAMS } from '../gods-eye-cards.service';
 import { isAxisCandidate, mayCombine, TraitsOf } from '../../../shared/indicators/indicator-traits';
 
 /**
@@ -51,6 +52,8 @@ export function sceneMapQuery(scene: SceneInfo, ids: FormerIds = NO_FORMER_IDS):
     pop: null,
     place: view.place ?? null,
     feature: null,
+    // A card that is open would cover what the scene shows.
+    ...Object.fromEntries(CARD_PARAMS.map((param) => [param, null])),
     scene: scene.id,
   };
 }

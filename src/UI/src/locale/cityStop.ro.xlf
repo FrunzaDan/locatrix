@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Romanian translations of the "cityStop" area (ADR-0026, ai_docs/i18n.md): ids start with "cityStop.". A city stop's departures (ADR-0116). -->
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="ro">
+  <file id="ngi18n" original="ng.template">
+    <unit id="cityStop.page.card">
+      <notes>
+        <note category="description">Accessible name of the panel with a bus or tram stop's departures</note>
+      </notes>
+      <segment>
+        <source>Stop details</source>
+        <target>Detalii despre stație</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.panel.legend">
+      <notes>
+        <note category="description">Legend of the rings on the map, bus and tram stops</note>
+      </notes>
+      <segment>
+        <source>City stop</source>
+        <target>Stație</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.panel.choose">
+      <notes>
+        <note category="description">Under the city transit switch, when the map shows the stops</note>
+      </notes>
+      <segment>
+        <source>Choose a stop on the map for its next scheduled departures.</source>
+        <target>Alegeți o stație de pe hartă ca să vedeți următoarele plecări programate.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.panel.zoomIn">
+      <notes>
+        <note category="description">Under the city transit switch, when the map is too far out</note>
+      </notes>
+      <segment>
+        <source>Zoom in to see the stops and their next departures.</source>
+        <target>Apropiați harta ca să vedeți stațiile și următoarele lor plecări.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.kind">
+      <notes>
+        <note category="description">Above a city stop&apos;s name before it is known</note>
+      </notes>
+      <segment>
+        <source>City transit</source>
+        <target>Transport în oraș</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.close">
+      <notes>
+        <note category="description">Close button of a city stop&apos;s card</note>
+      </notes>
+      <segment>
+        <source>Close stop details</source>
+        <target>Închideți detaliile stației</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.failed">
+      <notes>
+        <note category="description">A city stop&apos;s timetable file failed to load</note>
+      </notes>
+      <segment>
+        <source>The city&apos;s timetable could not be loaded.</source>
+        <target>Orarul orașului nu a putut fi încărcat.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.loading">
+      <notes>
+        <note category="description">Shown while a city stop&apos;s timetable file loads</note>
+      </notes>
+      <segment>
+        <source>Loading the city&apos;s timetable…</source>
+        <target>Se încarcă orarul orașului…</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.chip">
+      <notes>
+        <note category="description">Chip of a city stop&apos;s departures: they are not live</note>
+      </notes>
+      <segment>
+        <source>Scheduled, not live</source>
+        <target>Programat, nu în timp real</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.lines.heading">
+      <notes>
+        <note category="description">Heading of the lines of a city stop</note>
+      </notes>
+      <segment>
+        <source> Lines that stop here </source>
+        <target> Linii care opresc aici </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.lines.all">
+      <notes>
+        <note category="description">Button that lists every line of a city stop</note>
+      </notes>
+      <segment>
+        <source>All</source>
+        <target>Toate</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.heading">
+      <notes>
+        <note category="description">Heading of the next departures of a city stop</note>
+      </notes>
+      <segment>
+        <source> Next scheduled departures </source>
+        <target> Următoarele plecări programate </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.date">
+      <notes>
+        <note category="description">Label of the date of a city stop&apos;s departures</note>
+      </notes>
+      <segment>
+        <source>Date</source>
+        <target>Data</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.time">
+      <notes>
+        <note category="description">Label of the time a city stop&apos;s departures are listed from</note>
+      </notes>
+      <segment>
+        <source>Time</source>
+        <target>Ora</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.hint">
+      <notes>
+        <note category="description">Said above a city stop&apos;s departures: what choosing one does</note>
+      </notes>
+      <segment>
+        <source> Choose a departure to follow its vehicle on the map. If it is not under way yet, the clock moves to its start. </source>
+        <target> Alegeți o plecare ca să urmăriți vehiculul pe hartă. Dacă nu este încă pe drum, ceasul trece la ora la care pornește. </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.more">
+      <notes>
+        <note category="description">Button that lists more departures of a city stop</note>
+      </notes>
+      <segment>
+        <source>Show more departures</source>
+        <target>Arătați mai multe plecări</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.endsHere">
+      <notes>
+        <note category="description">Every trip that calls at a city stop ends there</note>
+      </notes>
+      <segment>
+        <source>Every trip ends here, so nothing departs from this stop.</source>
+        <target>Toate cursele se termină aici, așa că din această stație nu pleacă niciun vehicul.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.noDepartures">
+      <notes>
+        <note category="description">Nothing leaves a city stop in the days after the chosen time</note>
+      </notes>
+      <segment>
+        <source>The timetable has no departures from here in the next <ph id="0" equiv="days" disp="formatNumber(BOARD_DAYS)"/> days.</source>
+        <target>Orarul nu are plecări de aici în următoarele <ph id="0" equiv="days"/> zile.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.poles.heading">
+      <notes>
+        <note category="description">Heading of the other poles of a city stop</note>
+      </notes>
+      <segment>
+        <source> Other stops with this name nearby </source>
+        <target> Alte stații din apropiere cu același nume </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.poles.nearby">
+      <notes>
+        <note category="description">What nearby means for the other poles of a city stop</note>
+      </notes>
+      <segment>
+        <source> Within <ph id="0" equiv="INTERPOLATION" disp="{{ nearbyMetres }}"/> m in a straight line. </source>
+        <target> La cel mult <ph id="0" equiv="INTERPOLATION"/> m, în linie dreaptă. </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.poles.lines">
+      <notes>
+        <note category="description">Under another pole of a city stop, its lines</note>
+      </notes>
+      <segment>
+        <source>Lines: <ph id="0" equiv="INTERPOLATION" disp="{{ pole.lines }}"/></source>
+        <target>Linii: <ph id="0" equiv="INTERPOLATION"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.time.about">
+      <notes>
+        <note category="description">A time that the city&apos;s timetable does not give exactly, as in &quot;about 8 o&apos;clock&quot;</note>
+      </notes>
+      <segment>
+        <source>about <ph id="0" equiv="time" disp="clockText(time)"/></source>
+        <target>circa <ph id="0" equiv="time"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.card.untitled">
+      <notes>
+        <note category="description">Heading of a city stop&apos;s card before its name is known</note>
+      </notes>
+      <segment>
+        <source>City stop</source>
+        <target>Stație</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.day">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures, one line&apos;s day there; LINE is its name (Bus 33), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="line" disp="line.label"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="formatUtcDate(day.date)"/> and <ph id="3" equiv="start" disp="start"/> the next day. Departures: <ph id="4" equiv="count" disp="formatNumber(day.count)"/>, the first at <ph id="5" equiv="first" disp="timeText(day.first)"/>, the last at <ph id="6" equiv="last" disp="timeText(day.last)"/>.</source>
+        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> a doua zi. Plecări: <ph id="4" equiv="count"/>, prima la <ph id="5" equiv="first"/>, ultima la <ph id="6" equiv="last"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.when">
+      <notes>
+        <note category="description">Under a city stop&apos;s name; the date and time its departures are listed from</note>
+      </notes>
+      <segment>
+        <source>Scheduled from <ph id="0" equiv="time" disp="clockText(this.minute())"/> on <ph id="1" equiv="date" disp="formatUtcDate(this.transit.date() ?? &apos;&apos;)"/>, not live.</source>
+        <target>Programate de la ora <ph id="0" equiv="time"/>, pe <ph id="1" equiv="date"/>, nu în timp real.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.time.approximate">
+      <notes>
+        <note category="description">Why some times of a city stop say &quot;about&quot;</note>
+      </notes>
+      <segment>
+        <source>“About”: the publisher itself marks these times as approximate.</source>
+        <target>„Circa”: chiar cel care publică orarul spune că aceste ore sunt aproximative.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.time.interpolated">
+      <notes>
+        <note category="description">Why some times of a city stop say &quot;about&quot;</note>
+      </notes>
+      <segment>
+        <source>“About”: the publisher gives these trips no time at this stop. We worked it out from the nearest stops with a time, as if every stop between them took equally long.</source>
+        <target>„Circa”: orarul publicat nu dă ora acestor curse în această stație. Am calculat-o din cele mai apropiate stații cu oră, ca și cum drumul dintre oricare două stații ar dura la fel.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.outside">
+      <notes>
+        <note category="description">A city stop&apos;s timetable does not cover the clock&apos;s date</note>
+      </notes>
+      <segment>
+        <source>This timetable is valid from <ph id="0" equiv="from" disp="formatUtcDate(state.entry.validFrom)"/> to <ph id="1" equiv="to" disp="formatUtcDate(state.entry.validTo)"/>. It has nothing for <ph id="2" equiv="date" disp="formatUtcDate(date)"/>.</source>
+        <target>Acest orar este valabil de pe <ph id="0" equiv="from"/> până pe <ph id="1" equiv="to"/>. Nu are nimic pentru <ph id="2" equiv="date"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.leftOut.headway">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures; LINES are lines whose timetable has no departure times</note>
+      </notes>
+      <segment>
+        <source>Trips missing here: <ph id="0" equiv="lines" disp="headway"/>. For some or all of them the publisher only says how often they run, not when.</source>
+        <target>Lipsesc curse de pe aceste linii: <ph id="0" equiv="lines"/>. Pentru unele dintre ele sau pentru toate, orarul publicat spune doar cât de des circulă, nu și la ce ore.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.leftOut.times">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures; LINES are lines with trips whose published times are wrong</note>
+      </notes>
+      <segment>
+        <source>Trips missing here: <ph id="0" equiv="lines" disp="times"/>. The published times of some of them cannot be right, so we leave those out.</source>
+        <target>Lipsesc curse de pe aceste linii: <ph id="0" equiv="lines"/>. Orele publicate pentru unele dintre ele nu pot fi corecte, așa că le lăsăm deoparte.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.poles.metres">
+      <notes>
+        <note category="description">How far another pole of the same stop is, in metres</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="metres" disp="formatNumber(metres)"/> m</source>
+        <target><ph id="0" equiv="metres"/> m</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.row.startsHere">
+      <notes>
+        <note category="description">Under a departure from a city stop, the line&apos;s first stop</note>
+      </notes>
+      <segment>
+        <source>starts here</source>
+        <target>pornește de aici</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.row.underWay">
+      <notes>
+        <note category="description">Under a departure from a city stop, the vehicle has left its first stop by the timetable</note>
+      </notes>
+      <segment>
+        <source>under way</source>
+        <target>pe drum</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.row.starts">
+      <notes>
+        <note category="description">Under a departure from a city stop, when the vehicle leaves its first stop</note>
+      </notes>
+      <segment>
+        <source>starts at <ph id="0" equiv="time" disp="timeText({ time: starts, kind: startsKind })"/></source>
+        <target>pornește la <ph id="0" equiv="time"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.row.now">
+      <notes>
+        <note category="description">How long until a departure, when it is this minute</note>
+      </notes>
+      <segment>
+        <source>now</source>
+        <target>acum</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.row.in">
+      <notes>
+        <note category="description">How long until a departure; DURATION is &quot;5 min&quot; or &quot;1 h 20 min&quot;</note>
+      </notes>
+      <segment>
+        <source>in <ph id="0" equiv="duration" disp="durationText(minutes * 60)"/></source>
+        <target>peste <ph id="0" equiv="duration"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.link.unknown">
+      <notes>
+        <note category="description">Link notice; the bus or tram stop from the link is in none of the timetables; stop is the link&apos;s own text</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="stop" disp="this.chosen()"/>” is not a stop of a city timetable on this map.</source>
+        <target>„<ph id="0" equiv="stop"/>” nu este o stație din orarele orașelor de pe această hartă.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.label">
+      <notes>
+        <note category="description">Label of the field that finds a bus or tram stop</note>
+      </notes>
+      <segment>
+        <source>Find a stop by name</source>
+        <target>Găsiți o stație după nume</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.detail">
+      <notes>
+        <note category="description">Under a stop found by its name; CITY is its city and operator, LINES its lines</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="city" disp="city"/> · Lines: <ph id="1" equiv="lines" disp="lines.map((l) =&gt; l.name).join(&apos;, &apos;)"/></source>
+        <target><ph id="0" equiv="city"/> · Linii: <ph id="1" equiv="lines"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.none">
+      <notes>
+        <note category="description">No stop has the name typed</note>
+      </notes>
+      <segment>
+        <source>No stop of the cities in view has this name.</source>
+        <target>Nicio stație din orașele din zona vizibilă nu are acest nume.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.first">
+      <notes>
+        <note category="description">How many stops have the name typed, more than are listed</note>
+      </notes>
+      <segment>
+        <source>Stops found: <ph id="0" equiv="count" disp="formatNumber(total)"/>. Showing the first <ph id="1" equiv="shown" disp="formatNumber(SHOWN)"/>.</source>
+        <target>Stații găsite: <ph id="0" equiv="count"/>. Sunt afișate primele <ph id="1" equiv="shown"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.count">
+      <notes>
+        <note category="description">How many stops have the name typed</note>
+      </notes>
+      <segment>
+        <source>Stops found: <ph id="0" equiv="count" disp="formatNumber(total)"/></source>
+        <target>Stații găsite: <ph id="0" equiv="count"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.map.hint">
+      <notes>
+        <note category="description">Map tooltip of a bus or tram stop, what a click does</note>
+      </notes>
+      <segment>
+        <source>Choose it for its scheduled departures</source>
+        <target>Alegeți-o ca să vedeți plecările programate</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.map.lines">
+      <notes>
+        <note category="description">Map tooltip of a bus or tram stop; LINES are the names of the lines that stop there, separated by commas</note>
+      </notes>
+      <segment>
+        <source>Lines: <ph id="0" equiv="lines" disp="p[&apos;lines&apos;]"/></source>
+        <target>Linii: <ph id="0" equiv="lines"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.name.platform">
+      <notes>
+        <note category="description">A stop&apos;s name with its platform, as in &quot;North Station, platform 2&quot;</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="stop" disp="name"/>, platform <ph id="1" equiv="platform" disp="platform"/></source>
+        <target><ph id="0" equiv="stop"/>, peronul <ph id="1" equiv="platform"/></target>
+      </segment>
+    </unit>
+    <unit id="cityStop.time.doubtful">
+      <notes>
+        <note category="description">On a departure from a city stop, and after a time in brackets; the trip&apos;s published times cannot all be right</note>
+      </notes>
+      <segment>
+        <source>time may be wrong</source>
+        <target>ora poate fi greșită</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.time.whyDoubtful">
+      <notes>
+        <note category="description">Why some departures of a city stop say &quot;time may be wrong&quot;; HOURS is a number of hours, 3</note>
+      </notes>
+      <segment>
+        <source>“Time may be wrong”: the timetable has this trip taking more than <ph id="0" equiv="hours" disp="hours"/> hours from one stop to the next, so one of its times is probably wrong. Check with the operator.</source>
+        <target>„Ora poate fi greșită”: după orar, această cursă face peste <ph id="0" equiv="hours"/> ore de la o stație la următoarea, așa că una dintre orele ei este probabil greșită. Întrebați operatorul.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.lines.ending">
+      <notes>
+        <note category="description">Under the lines that leave a city stop, the lines that only end there</note>
+      </notes>
+      <segment>
+        <source> Only ending here: <ph id="0" equiv="INTERPOLATION" disp="INTERPOLATION"/> </source>
+        <target> Doar se termină aici: <ph id="0" equiv="INTERPOLATION"/> </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.lines.withoutTimes">
+      <notes>
+        <note category="description">Under the lines that leave a city stop, the lines without departure times there</note>
+      </notes>
+      <segment>
+        <source> Without departure times: <ph id="0" equiv="INTERPOLATION" disp="INTERPOLATION"/> </source>
+        <target> Fără ore de plecare: <ph id="0" equiv="INTERPOLATION"/> </target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.withoutTimes">
+      <notes>
+        <note category="description">No trip with times leaves a city stop</note>
+      </notes>
+      <segment>
+        <source>We have no departure times for this stop.</source>
+        <target>Nu avem ore de plecare pentru această stație.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.ends">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures, when its timetable ends within the days looked at</note>
+      </notes>
+      <segment>
+        <source>This timetable ends on <ph id="0" equiv="date" disp="date"/>. What runs after that is not in it.</source>
+        <target>Acest orar se încheie pe <ph id="0" equiv="date"/>. Ce circulă după aceea nu este în el.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.noneBeforeEnd">
+      <notes>
+        <note category="description">Nothing leaves a city stop between the chosen time and the timetable&apos;s last day</note>
+      </notes>
+      <segment>
+        <source>No more departures are listed from here: this timetable ends on <ph id="0" equiv="date" disp="ends"/>. What runs after that is not in it.</source>
+        <target>Nu mai sunt plecări de aici: acest orar se încheie pe <ph id="0" equiv="date"/>. Ce circulă după aceea nu este în el.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.dates">
+      <notes>
+        <note category="description">Under the date field of a city stop&apos;s card on a phone, why it takes fewer days than the city&apos;s timetable has</note>
+      </notes>
+      <segment>
+        <source>You can choose a date from <ph id="0" equiv="from" disp="from"/> to <ph id="1" equiv="to" disp="to"/>, the days that are also in the railway timetable: city transit and trains share one clock.</source>
+        <target>Puteți alege o dată de pe <ph id="0" equiv="from"/> până pe <ph id="1" equiv="to"/>, adică zilele care sunt și în mersul trenurilor: transportul în oraș și trenurile au același ceas.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.nightLine">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures, the day of a line that runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="line" disp="line"/> runs through the night here, so it has no first or last departure. Departures between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>: <ph id="5" equiv="count" disp="count"/>.</source>
+        <target><ph id="0" equiv="line"/> circulă aici toată noaptea, așa că nu are o primă sau o ultimă plecare. Plecări între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>: <ph id="5" equiv="count"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.nightAfter">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures, a line that starts on this day and then runs all night; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="line" disp="line"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. Departures: <ph id="5" equiv="count" disp="count"/>, the first at <ph id="6" equiv="first" disp="first"/>. It then runs through the night, so there is no last one.</source>
+        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. Plecări: <ph id="5" equiv="count"/>, prima la <ph id="6" equiv="first"/>. Apoi circulă toată noaptea, așa că nu are o ultimă plecare.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.nightBefore">
+      <notes>
+        <note category="description">Under a city stop&apos;s departures, a line that ran all the night before and stops on this day; LINE is its name (Bus N1), START the hour the day starts and ends at (3 at night), COUNT how many departures</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="line" disp="line"/> from here between <ph id="1" equiv="start" disp="start"/> on <ph id="2" equiv="date" disp="date"/> and <ph id="3" equiv="start" disp="start"/> on <ph id="4" equiv="next" disp="next"/>. It ran through the night before, so there is no first departure. Departures: <ph id="5" equiv="count" disp="count"/>, the last at <ph id="6" equiv="last" disp="last"/>.</source>
+        <target><ph id="0" equiv="line"/> de aici, între ora <ph id="1" equiv="start"/> pe <ph id="2" equiv="date"/> și ora <ph id="3" equiv="start"/> pe <ph id="4" equiv="next"/>. A circulat toată noaptea dinainte, așa că nu are o primă plecare. Plecări: <ph id="5" equiv="count"/>, ultima la <ph id="6" equiv="last"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.board.nightRule">
+      <notes>
+        <note category="description">Under the day of a line that runs all night, when we say so; HOURS is a number of hours (2), START an hour (3 at night)</note>
+      </notes>
+      <segment>
+        <source>We say that a line runs through the night when its departures around <ph id="0" equiv="start" disp="start"/> are at most <ph id="1" equiv="hours" disp="hours"/> hours apart.</source>
+        <target>Spunem că o linie circulă toată noaptea când plecările ei din jurul orei <ph id="0" equiv="start"/> sunt la cel mult <ph id="1" equiv="hours"/> ore una de alta.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.indexFailed">
+      <notes>
+        <note category="description">Finding a stop by name, when the list of cities could not be read</note>
+      </notes>
+      <segment>
+        <source>The city timetables could not be loaded, so stops cannot be found.</source>
+        <target>Orarele orașelor nu au putut fi încărcate, așa că stațiile nu pot fi căutate.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.starting">
+      <notes>
+        <note category="description">Finding a stop by name before the map and the list of cities have loaded</note>
+      </notes>
+      <segment>
+        <source>The map is still loading. Stops can be found after that.</source>
+        <target>Harta încă se încarcă. După aceea puteți căuta stații.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.noCity">
+      <notes>
+        <note category="description">Finding a stop by name with the map away from every city that has a timetable</note>
+      </notes>
+      <segment>
+        <source>No city with a timetable is in view. Move the map to one to find its stops.</source>
+        <target>În zona vizibilă nu este niciun oraș cu orar. Mutați harta la unul ca să îi găsiți stațiile.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.loading">
+      <notes>
+        <note category="description">Finding a stop by name while the timetables of some cities load; CITIES are their names</note>
+      </notes>
+      <segment>
+        <source>Still loading: <ph id="0" equiv="cities" disp="cities"/>.</source>
+        <target>Se încarcă încă: <ph id="0" equiv="cities"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.failed">
+      <notes>
+        <note category="description">Finding a stop by name when the timetables of some cities could not be read; CITIES are their names</note>
+      </notes>
+      <segment>
+        <source>Not searched, because the timetable could not be loaded: <ph id="0" equiv="cities" disp="cities"/>.</source>
+        <target>Nu am căutat aici, pentru că orarul nu a putut fi încărcat: <ph id="0" equiv="cities"/>.</target>
+      </segment>
+    </unit>
+    <unit id="cityStop.find.older">
+      <notes>
+        <note category="description">Finding a stop by name when the files of some cities are too old to choose a stop in; CITIES are their names</note>
+      </notes>
+      <segment>
+        <source>Not searched, because the timetable file here is an older one: <ph id="0" equiv="cities" disp="cities"/>.</source>
+        <target>Nu am căutat aici, pentru că fișierul cu orarul este mai vechi: <ph id="0" equiv="cities"/>.</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

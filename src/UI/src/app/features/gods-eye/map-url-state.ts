@@ -4,7 +4,7 @@ import { MapFeatureRef, MapView } from '../../shared/map/choropleth-map/chorople
  * God's Eye keeps its state in the URL so any view can be shared:
  * `?layer=<dataset>/<indicator>|none&period=…&place=<geo id>&basemap=…&borders=0&opacity=0.6&view=lng,lat,zoom,pitch,bearing`
  * `&overlays=<overlay id>,…&ohide=<overlay id>:<kind>~<kind>,…&feature=<overlay id>/<feature id>&live=<live id>,…&trains=1`
- * `&reach=1&way=<station code>`.
+ * `&reach=1&way=<station code>&tfrom=<station code>&tto=<station code>&tby=arrival&stop=<feed id>/<stop>`.
  */
 export const NO_LAYER = 'none';
 /** The fill's opacity when the link names none (owner, UX wave: 20 %, so the basemap reads through). */

@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "getting-there",
+      "refs": [],
+      "label": {
+        "en": "Getting there",
+        "ro": "Cum ajungeți acolo"
+      },
+      "icon": "train",
+      "layers": [
+        "ro-rail-stations",
+        "ro-rail-traffic"
+      ],
+      "scheduled": [
+        "trains",
+        "transit"
+      ],
+      "texts": {
+        "about": {
+          "en": "Stations, how busy each railway is, and where the timetables put trains and city transit.",
+          "ro": "Gările, cât de circulate sunt căile ferate și unde pun orarele trenurile și transportul urban."
+        }
+      }
+    },
+    {
+      "id": "health-care",
+      "refs": [],
+      "label": {
+        "en": "Health care",
+        "ro": "Sănătate"
+      },
+      "icon": "local_hospital",
+      "layers": [
+        "ro-osm-hospitals-points",
+        "ro-osm-pharmacies-points"
+      ],
+      "texts": {
+        "about": {
+          "en": "Where the hospitals and pharmacies on the map are.",
+          "ro": "Unde sunt spitalele și farmaciile de pe hartă."
+        }
+      }
+    },
+    {
+      "id": "schools",
+      "refs": [],
+      "label": {
+        "en": "Going to school",
+        "ro": "La școală"
+      },
+      "icon": "school",
+      "layers": [
+        "ro-edu-schools",
+        "ro-edu-schools-high"
+      ],
+      "texts": {
+        "about": {
+          "en": "Schools up to grade 8, high schools and post-secondary schools.",
+          "ro": "Școli până la clasa a VIII-a, licee și școli postliceale."
+        }
+      }
+    },
+    {
+      "id": "water-floods",
+      "refs": [],
+      "label": {
+        "en": "Water and floods",
+        "ro": "Ape și inundații"
+      },
+      "icon": "flood",
+      "layers": [
+        "ro-rivers",
+        "ro-lakes",
+        "ro-flood-zones"
+      ],
+      "texts": {
+        "about": {
+          "en": "Rivers, lakes and the areas a 10-year flood would cover.",
+          "ro": "Râurile, lacurile și zonele acoperite de o inundație care revine o dată la 10 ani."
+        }
+      }
+    },
+    {
+      "id": "on-the-road",
+      "refs": [],
+      "label": {
+        "en": "On the road",
+        "ro": "La drum"
+      },
+      "icon": "directions_car",
+      "layers": [
+        "ro-cnair-main-roads",
+        "ro-road-programme",
+        "ro-osm-fuel-charging-points"
+      ],
+      "texts": {
+        "about": {
+          "en": "Main roads, roads planned or being built, and places to refuel or charge.",
+          "ro": "Drumurile principale, cele plănuite sau în lucru și unde puteți alimenta sau încărca."
+        }
+      }
+    },
+    {
+      "id": "earthquakes",
+      "refs": [],
+      "label": {
+        "en": "Earthquakes",
+        "ro": "Cutremure"
+      },
+      "icon": "earthquake",
+      "layers": [
+        "ro-earthquakes"
+      ],
+      "live": [
+        "ro-emsc-earthquakes"
+      ],
+      "texts": {
+        "about": {
+          "en": "Earthquakes recorded over the years, and the ones of the last hours.",
+          "ro": "Cutremurele înregistrate de-a lungul anilor și cele din ultimele ore."
+        }
+      }
+    }
+  ]
+}

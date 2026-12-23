@@ -4,15 +4,14 @@ import { formatNumber, formatUtcDate } from '../../../../core/i18n/format';
 import { KindLegendComponent } from '../../../../shared/map/kind-legend/kind-legend.component';
 import { MapMarkerComponent } from '../../../../shared/map/map-marker/map-marker.component';
 import { clockText } from '../../../../shared/timetable/timetable-days';
-import {
-  MIN_CHANGE_SECONDS,
-  REACH_HOURS,
-  ReachRide,
-} from '../../../../shared/timetable/train-reach';
+import { MIN_CHANGE_SECONDS } from '../../../../shared/timetable/connection-scan';
+import { REACH_HOURS } from '../../../../shared/timetable/train-reach';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { TimetableClock } from '../../timetable/timetable-clock.service';
+import { GodsEyeTrip } from '../../trip/gods-eye-trip.service';
+import { TripRidesComponent } from '../../trip/trip-rides/trip-rides.component';
 import { GodsEyeStation } from '../gods-eye-station.service';
-import { durationText, onMap, REACH_COLORS, trainLabel, trainsText } from '../station-map';
+import { durationText, onMap, REACH_COLORS, trainsText } from '../station-map';
 
 /** Stations listed before "Show all". */
 const FIRST_STATIONS = 10;
@@ -24,13 +23,21 @@ const FIRST_STATIONS = 10;
 @Component({
   selector: 'lx-station-reach',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, KindLegendComponent, MapMarkerComponent, MatButton, MatIconButton],
+  imports: [
+    IconComponent,
+    KindLegendComponent,
+    MapMarkerComponent,
+    MatButton,
+    MatIconButton,
+    TripRidesComponent,
+  ],
   templateUrl: './station-reach.component.html',
   styleUrl: './station-reach.component.scss',
 })
 export class StationReachComponent {
   protected readonly state = inject(GodsEyeStation);
   protected readonly clock = inject(TimetableClock);
+  private readonly trip = inject(GodsEyeTrip);
 
   protected readonly changeMinutes = MIN_CHANGE_SECONDS / 60;
   protected readonly maxHours = REACH_HOURS[REACH_HOURS.length - 1];
@@ -101,18 +108,6 @@ export class StationReachComponent {
       : $localize`:Result of the reach by train; hours and count are numbers@@station.reach.count:Stations reached within ${this.maxHours}:hours: hours from ${this.since()}:time: on ${formatUtcDate(reach.date)}:date:: ${n}:count:`;
   });
 
-  protected readonly way = computed(() => {
-    const way = this.state.way();
-    return way
-      ? way.rides.map((ride, i) => ({
-          ride,
-          departs: clockText(ride.departs),
-          arrives: clockText(ride.arrives),
-          train: trainLabel(ride.train),
-          change: i > 0 ? this.changeText(way.rides[i - 1], ride) : null,
-        }))
-      : [];
-  });
   /** What stands under the way's heading when there is none. */
   protected readonly wayAsked = computed(() => {
     const code = this.state.wayTo();
@@ -133,8 +128,9 @@ export class StationReachComponent {
     this.hiddenHours.set(REACH_HOURS.map(String).filter((v) => v !== value));
   }
 
-  private changeText(before: ReachRide, next: ReachRide): string {
-    return $localize`:Between two trains of a way; wait is a duration such as 12 min@@station.reach.change:Change at ${next.from.name}:station:, ${durationText(next.departs - before.arrives)}:wait: between trains`;
+  /** The trip planner, with the station and the one its way is shown to. */
+  protected planTrip(to: string): void {
+    this.trip.plan({ from: this.state.code(), to });
   }
 }
 

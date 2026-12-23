@@ -81,6 +81,24 @@ describe('a city transit file read into trips', () => {
     expect(feed).not.toHaveProperty('shapes');
   });
 
+  it('says which times are not given by the publisher, and nothing where all are or the file does not say', () => {
+    const file = {
+      ...TEST_TRANSIT_FILE,
+      timeKinds: ['ggg', 'gai', 'gg'],
+      profileTimeKinds: [1, 2],
+    };
+    const feed = readTransitFeed(file, 'current');
+    expect(feed.trips[0].timeKinds).toBe('gai');
+    expect('timeKinds' in feed.trips[1]).toBe(false);
+    expect(feed).not.toHaveProperty('profileTimeKinds');
+    expect(readTransitFeed(TEST_TRANSIT_FILE, 'current').trips.some((t) => 'timeKinds' in t)).toBe(
+      false,
+    );
+    for (const profileTimeKinds of [[2, 2], [9, 2], [1]]) {
+      expect(() => readTransitFeed({ ...file, profileTimeKinds }, 'current')).toThrow(/do not fit/);
+    }
+  });
+
   it('refuses a route that is not in the file or has another number of stops', () => {
     const broken = (way: { shape: number; along?: number[] }) => () =>
       readTransitFeed(

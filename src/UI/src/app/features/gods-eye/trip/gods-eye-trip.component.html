@@ -1,0 +1,257 @@
+<header>
+  <div>
+    <h2 id="train-trip-title" tabindex="-1">
+      <lx-icon class="lx-head-icon" name="alt_route" />
+      <ng-container i18n="Heading of the trip planner@@trainTrip.card.heading"
+        >Trip by train</ng-container
+      >
+    </h2>
+    <p class="chip" role="note">
+      <lx-icon name="schedule" [size]="16" />
+      <ng-container i18n="Chip of a scheduled vehicle: it is not live@@follow.card.chip"
+        >Scheduled, not live</ng-container
+      >
+    </p>
+  </div>
+  <button
+    matIconButton
+    type="button"
+    aria-label="Close the trip"
+    i18n-aria-label="Close button of the trip planner@@trainTrip.card.close"
+    (click)="close()"
+  >
+    <lx-icon name="close" />
+  </button>
+</header>
+
+@if (clock.failed()) {
+  <lx-view-state
+    kind="error"
+    message="The timetable could not be loaded."
+    i18n-message="The timetable file failed to load@@timetable.panel.failed"
+  />
+} @else if (!clock.timetable()) {
+  <lx-view-state
+    kind="loading"
+    message="Loading the timetable…"
+    i18n-message="Shown while the timetable file loads@@timetable.panel.loading"
+  />
+} @else {
+  <div class="form">
+    <div class="stations">
+      <lx-trip-station-field
+        data-testid="trip-from"
+        label="From"
+        i18n-label="Label of the station a trip starts from@@trainTrip.form.from"
+        [station]="trip.from()"
+        [entries]="entries()"
+        (chosen)="trip.choose('from', $event)"
+      />
+      <lx-trip-station-field
+        data-testid="trip-to"
+        label="To"
+        i18n-label="Label of the station a trip goes to@@trainTrip.form.to"
+        [station]="trip.to()"
+        [entries]="entries()"
+        (chosen)="trip.choose('to', $event)"
+      />
+    </div>
+    <button
+      matIconButton
+      type="button"
+      data-testid="trip-swap"
+      aria-label="Swap the two stations"
+      i18n-aria-label="Button that makes the return trip of a trip@@trainTrip.form.swap"
+      (click)="trip.swap()"
+    >
+      <lx-icon name="swap_vert" />
+    </button>
+  </div>
+  @for (n of near(); track n.key) {
+    <p class="near" data-testid="trip-near">
+      <span>{{ n.text }}</span>&ngsp;
+      <button matButton="outlined" type="button" (click)="trip.choose(n.end, n.code)">
+        {{ n.action }}
+      </button>
+    </p>
+  }
+  <mat-button-toggle-group
+    [value]="trip.by()"
+    (change)="trip.setBy($event.value)"
+    aria-label="What the time is"
+    i18n-aria-label="
+      Accessible name of the choice between leaving after and arriving by a time@@trainTrip.form.by"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle
+      value="departure"
+      i18n="Choice: the trip leaves at the chosen time or later@@trainTrip.form.leave"
+      >Leave after</mat-button-toggle
+    >
+    <mat-button-toggle
+      value="arrival"
+      i18n="Choice: the trip arrives at the chosen time or earlier@@trainTrip.form.arrive"
+      >Arrive by</mat-button-toggle
+    >
+  </mat-button-toggle-group>
+  <lx-clock-fields />
+  @if (clock.todayOutside()) {
+    <p
+      class="lx-muted"
+      i18n="Note when today is outside the timetable's validity@@timetable.panel.outside"
+    >
+      Today is outside the timetable's validity: the date starts at its nearest day.
+    </p>
+  }
+
+  <p class="status" role="status" data-testid="trip-status">{{ status() }}</p>
+  @if (clock.playing() && trip.search()) {
+    <p
+      class="lx-muted"
+      i18n="The trips are not looked for again while the clock plays@@trainTrip.list.held"
+    >
+      While the clock plays, the trips stay those of {{ time() }}.
+    </p>
+  }
+  @if (trip.nearest(); as nearest) {
+    <button
+      matButton="outlined"
+      type="button"
+      class="step"
+      data-testid="trip-nearest"
+      (click)="trip.goToNearest()"
+    >
+      {{ nearestText(nearest) }}
+    </button>
+  } @else if (trip.search()?.trips?.length === 0) {
+    <p data-testid="trip-none-near">{{ noneNearText() }}</p>
+  }
+
+  @if (rows().length > 0) {
+    <button
+      matButton
+      type="button"
+      class="step"
+      data-testid="trip-earlier"
+      (click)="trip.move('earlier')"
+    >
+      <lx-icon name="arrow_upward" matButtonIcon />
+      <ng-container i18n="Button over the list of trips@@trainTrip.list.earlier"
+        >Earlier trips</ng-container
+      >
+    </button>
+    <ul
+      aria-label="Trips"
+      i18n-aria-label="Accessible name of the list of trips by train@@trainTrip.list.label"
+      data-testid="trip-list"
+    >
+      @for (row of rows(); track row.key) {
+        <li [class.open]="row.open">
+          <button
+            type="button"
+            class="row"
+            [attr.aria-expanded]="row.open"
+            (click)="trip.toggle(row.trip)"
+          >
+            <span class="times"
+              ><b class="lx-num">{{ row.departs }}</b> →
+              <b class="lx-num">{{ row.arrives }}</b></span
+            >&ngsp;
+            <span class="what">
+              <span>{{ row.summary }}</span>&ngsp;
+              <span class="lx-muted">{{ row.detail }}</span>
+            </span>
+            <lx-icon class="arrow" name="expand_more" />
+          </button>
+          @if (row.open) {
+            <div class="detail">
+              <lx-trip-rides [rides]="row.trip.rides" (chosen)="trip.followRide($event)" />
+              <p class="lx-muted" data-testid="trip-line">{{ lineText() }}</p>
+              @if (hasChange()) {
+                <p class="lx-muted key">
+                  <lx-map-marker [color]="changeColor" [icon]="changeIcon" [size]="18" />
+                  <ng-container
+                    i18n="Key of the map marks where the trains of a trip change@@trainTrip.map.key"
+                    >On the map: where you change trains</ng-container
+                  >
+                </p>
+              }
+              <p
+                class="lx-muted"
+                i18n="Under the trains of a trip: what choosing one does@@trainTrip.list.hint"
+              >
+                Choose a train to follow it on the map from where you get on.
+              </p>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+    <button
+      matButton
+      type="button"
+      class="step"
+      data-testid="trip-later"
+      (click)="trip.move('later')"
+    >
+      <lx-icon name="arrow_downward" matButtonIcon />
+      <ng-container i18n="Button under the list of trips@@trainTrip.list.later"
+        >Later trips</ng-container
+      >
+    </button>
+  }
+
+  @if (trip.search()?.outsideValidity) {
+    <p class="lx-muted" data-testid="trip-validity">{{ validity() }}</p>
+  }
+
+  <section aria-labelledby="train-trip-rules">
+    <h3
+      id="train-trip-rules"
+      i18n="Heading of what the trip planner assumes@@trainTrip.rules.heading"
+    >
+      What this counts on
+    </h3>
+    <ul class="rules lx-muted">
+      <li i18n="What the trip planner's times are@@trainTrip.rules.scheduled">
+        The times come from the published timetable, not from live data. A late train can break a
+        change: check with the operator before you leave.
+      </li>
+      <li
+        i18n="
+          What the trip planner assumes for a change of trains; a number of
+          minutes@@trainTrip.rules.change"
+      >
+        We assume that a change of trains needs at least {{ changeMinutes }} minutes.
+      </li>
+      <li i18n="What the trip planner leaves out@@trainTrip.rules.trains">
+        Trains only: no buses, not even those that replace a train, and no walking from one station
+        of a city to another.
+      </li>
+      <li
+        i18n="
+          When the trip planner names another station beside the one chosen; a distance such as
+          1,000 m@@trainTrip.rules.near"
+      >
+        When another station lies within {{ nearMetres }} m in a straight line, we name it. The way
+        there is not part of any trip.
+      </li>
+      <li i18n="Trips by train with more than one operator@@trainTrip.rules.operators">
+        Trains of every category and operator count, also when a trip changes from one operator to
+        another; one ticket may not cover such a trip.
+      </li>
+      <li
+        i18n="
+          Which trips by train are listed; a number of hours, twice the same@@trainTrip.rules.listed"
+      >
+        We look {{ hours }} hours ahead (back, for “Arrive by”), for trips of up to {{ hours }}
+        hours. A trip is left out when another one leaves no earlier, arrives no later and has no
+        more trains.
+      </li>
+      <li i18n="What the trip planner does not know@@trainTrip.rules.prices">
+        We have no prices and no free seats.
+      </li>
+    </ul>
+  </section>
+  <lx-source-attribution class="lx-muted" [sources]="clock.sources()" />
+}

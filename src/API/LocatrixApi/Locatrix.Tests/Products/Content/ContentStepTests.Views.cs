@@ -1,5 +1,9 @@
+using Locatrix.BusinessLogic.Core.Pipeline;
+using Locatrix.BusinessLogic.Countries.RO;
 using Locatrix.BusinessLogic.Products.Content;
+using Locatrix.Domain.Catalog;
 using Locatrix.Domain.Content;
+using Locatrix.Tests.Schema;
 
 namespace Locatrix.Tests.Products.Content;
 
@@ -50,7 +54,7 @@ public partial class ContentStepTests
         var store = new Store();
         var figure = Figure().Replace("[{\"datasetId\": \"xf-people\", \"indicatorId\": \"people\"}]", "[]" + layers, StringComparison.Ordinal);
 
-        var result = ViewStep(store, figure).Run([Dataset("xf-people", "people")], BuildTime);
+        var result = ViewStep(store, figure).Run([Dataset("xf-people", "people")], BuildTime, [Overlay("xf-stations")]);
 
         var views = Read<CountryContentArtifact>(store, "content/XF.json").Views!;
         if (problem is null)
@@ -64,6 +68,61 @@ public partial class ContentStepTests
             Assert.Empty(views);
         }
     }
+
+    /// <summary>A wrong layer id used to remove a view in the app with nothing said: now the build says it (ADR-0117).</summary>
+    [Theory]
+    [InlineData("\"layers\": [\"xf-statoins\"]", "layer 'xf-statoins' is not a map layer in the catalog for XF")]
+    [InlineData("\"layers\": [\"xf-broken\"]", "layer 'xf-broken' is not a map layer in the catalog for XF")]
+    [InlineData("\"live\": [\"xf-nothing\"]", "'xf-nothing' is not a live layer of XF")]
+    [InlineData("\"scheduled\": [\"boats\"]", "unknown scheduled layer 'boats'")]
+    public void A_view_naming_a_layer_that_is_not_published_is_left_out_and_reported(string member, string problem)
+    {
+        var store = new Store();
+        var figure = Figure().Replace("\"icon\"", member + ", \"icon\"", StringComparison.Ordinal);
+
+        var result = ViewStep(store, figure).Run(
+            [Dataset("xf-people", "people")], BuildTime, [Overlay("xf-stations"), Overlay("xf-broken", DatasetStatus.Failed)]);
+
+        var issue = Assert.Single(result.Issues);
+        Assert.Contains(problem, issue.Message, StringComparison.Ordinal);
+        Assert.Equal(ContentStep.InvalidCode, issue.Code);
+        Assert.Empty(Read<CountryContentArtifact>(store, "content/XF.json").Views!);
+    }
+
+    [Fact]
+    public void A_view_of_map_layers_and_timetables_is_published_and_depends_on_its_layers()
+    {
+        var store = new Store();
+        var figure = "{\"id\": \"set\", \"refs\": [], \"layers\": [\"xf-stations\"], \"scheduled\": [\"trains\", \"transit\"]}";
+        var step = ViewStep(store, figure);
+
+        var result = step.Run([], BuildTime, [Overlay("xf-stations")]);
+
+        Assert.Empty(result.Issues);
+        var published = Assert.Single(Assert.Single(Read<CountryContentArtifact>(store, "content/XF.json").Views!).Figures);
+        Assert.Equal(["trains", "transit"], published.Scheduled!);
+        Assert.Contains("xf-stations", ((IPipelineStep)step).DependsOn([])!);
+        Assert.NotEqual(step.Fingerprint([], []).Geography, step.Fingerprint([], [Overlay("xf-stations")]).Geography);
+    }
+
+    /// <summary>Romania's views name only layers the published catalog has.</summary>
+    [Fact]
+    public void Romanias_views_name_published_layers()
+    {
+        var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.ViewIdOf(f) is not null).ToList();
+        var store = new Store();
+
+        var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files)
+            .Run(RepoPaths.Catalog.Datasets, BuildTime, RepoPaths.Catalog.Overlays);
+
+        Assert.Empty(result.Issues);
+        var sets = Read<CountryContentArtifact>(store, "content/RO.json").Views!.Single(v => v.Id == "layer-sets").Figures;
+        Assert.InRange(sets.Count, 4, 6);
+        Assert.All(sets, s => Assert.InRange((s.Layers?.Count ?? 0) + (s.Scheduled?.Count ?? 0) + (s.Live?.Count ?? 0), 2, 5));
+    }
+
+    private static OverlayInfo Overlay(string id, string status = DatasetStatus.Published) =>
+        RepoPaths.Catalog.Overlays![0] with { Id = id, CountryCode = "XF", Status = status };
 
     private static ContentStep ViewStep(Store store, string figure) => new(
         store, [new Pack()], [new("XF", "Countries/XF/Content/views/what-is-here.json", $"{{\"figures\": [{figure}]}}")]);

@@ -152,6 +152,85 @@ describe('GodsEyeFollow', () => {
     expect(follow.following()).toBe(false);
   });
 
+  describe('from a card', () => {
+    const at = (clock: TimetableClock) => [
+      clock.enabled(),
+      clock.chosenDate(),
+      clock.chosenSeconds(),
+    ];
+
+    /** The trains off, 07:00 asked for, and a train followed from 09:00 on. */
+    async function lend() {
+      const { follow, clock } = await setup();
+      clock.setEnabled(false);
+      clock.chosenSeconds.set(7 * 3600);
+      TestBed.tick();
+      follow.followFrom(REF, () => {
+        clock.setEnabled(true);
+        clock.chosenSeconds.set(9 * 3600);
+      });
+      TestBed.tick();
+      expect([follow.picked(), follow.following()]).toEqual([REF, true]);
+      expect(at(clock)).toEqual([true, '2026-12-14', 9 * 3600]);
+      expect(follow.askedClock()?.seconds).toBe(7 * 3600);
+      return { follow, clock };
+    }
+
+    it('puts the clock and the switch back when the card closes', async () => {
+      const { follow, clock } = await lend();
+      follow.clear();
+      expect(at(clock)).toEqual([false, '2026-12-14', 7 * 3600]);
+      expect(follow.askedClock()).toBeNull();
+    });
+
+    it('puts them back after the clock has run', async () => {
+      const { follow, clock } = await lend();
+      clock.speed.set(60);
+      TestBed.tick();
+      clock.advance(30);
+      TestBed.tick();
+      clock.advance(30);
+      clock.pause();
+      TestBed.tick();
+      expect(follow.askedClock()).not.toBeNull();
+      follow.clear();
+      expect(at(clock)).toEqual([false, '2026-12-14', 7 * 3600]);
+    });
+
+    it('keeps a time the reader set meanwhile, also "now" and one set just before closing', async () => {
+      for (const seconds of [10 * 3600, null]) {
+        const { follow, clock } = await lend();
+        clock.chosenSeconds.set(seconds);
+        expect(at(clock)[2]).toBe(seconds);
+        follow.clear();
+        expect(at(clock)).toEqual([false, '2026-12-14', seconds]);
+        TestBed.resetTestingModule();
+      }
+    });
+
+    it('keeps the trains the reader switched on or off meanwhile', async () => {
+      const on = await lend();
+      on.follow.keepTrains();
+      on.follow.clear();
+      expect(at(on.clock)).toEqual([true, '2026-12-14', 7 * 3600]);
+      TestBed.resetTestingModule();
+      const off = await lend();
+      off.clock.setEnabled(false);
+      TestBed.tick();
+      expect(off.follow.picked()).toBeNull();
+      expect(at(off.clock)).toEqual([false, '2026-12-14', 7 * 3600]);
+    });
+
+    it('leaves trains that were on, and a clock that ran before and was not moved', async () => {
+      const { follow, clock } = await setup();
+      clock.speed.set(60);
+      follow.followFrom(REF, () => clock.setEnabled(true));
+      clock.advance(60);
+      follow.clear();
+      expect(at(clock)).toEqual([true, '2026-12-14', 5460]);
+    });
+  });
+
   it('waits while the pointer is down on the map, and goes on after a click', async () => {
     const { follow, clock, map, currentView } = await setup();
     follow.select(REF);

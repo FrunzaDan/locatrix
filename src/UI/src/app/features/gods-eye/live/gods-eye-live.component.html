@@ -22,10 +22,7 @@
         {{ unknownKindText(e.info.title, e.info.feed) }}
       </p>
     } @else {
-      <mat-slide-toggle
-        [checked]="!!e.view"
-        (change)="toggled.emit({ id: e.info.id, on: $event.checked })"
-      >
+      <mat-slide-toggle [checked]="!!e.view" (change)="switchLive(e.info.id, $event.checked)">
         <span class="live-name">
           <lx-icon class="live-kind" [name]="e.adapter.icon" [size]="16" />
           {{ e.info.title }}

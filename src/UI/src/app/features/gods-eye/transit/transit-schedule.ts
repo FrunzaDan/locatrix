@@ -138,6 +138,24 @@ export function runningTrips(prepared: PreparedFeed, date: string, seconds: numb
   return running;
 }
 
+/** The run of one trip that started on `serviceDate`, as {@link runningTrips} has it; null when it is not under way. */
+export function runningTrip(
+  prepared: PreparedFeed,
+  trip: number,
+  serviceDate: string,
+  date: string,
+  seconds: number,
+): RunningTrip | null {
+  const service = prepared.feed.trips[trip]?.service;
+  const days = [date, addDays(date, -1)].indexOf(serviceDate);
+  if (service === undefined || days < 0 || servicesOn(prepared, serviceDate)[service] !== 1) {
+    return null;
+  }
+  const time = seconds + days * DAY_SECONDS;
+  const at = tripPosition(prepared.feed, trip, time);
+  return at && { trip, serviceDate, time, ...at };
+}
+
 function collect(
   prepared: PreparedFeed,
   serviceDate: string,

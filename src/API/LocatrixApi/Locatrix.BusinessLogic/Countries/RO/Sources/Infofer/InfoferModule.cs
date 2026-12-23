@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Locatrix.BusinessLogic.Countries.RO.Sources.Infofer;
 
 /// <summary>
-/// The railways (Infofer): stations per UAT, the stations overlay, the scheduled trains step (ADR-0051) and the step that
-/// finds their track (ADR-0110).
+/// The railways (Infofer): stations per UAT, the train time to the capital and the county seat (ADR-0114), the stations
+/// overlay, the scheduled trains step (ADR-0051) and the step that finds their track (ADR-0110).
 /// </summary>
 public sealed class InfoferModule : IPipelineModule
 {
@@ -21,6 +21,7 @@ public sealed class InfoferModule : IPipelineModule
     public void Register(IServiceCollection services, DatasetSpecs specs)
     {
         services.AddSingleton<IDatasetBuilder, RailPerUatBuilder>();
+        services.AddSingleton<IDatasetBuilder, RailTravelTimeBuilder>();
         services.AddSingleton<IOverlayBuilder, RailStationsOverlayBuilder>();
         services.AddSingleton<IOverlayBuilder, RailTrafficOverlayBuilder>();
         services.AddSingleton<ITimetableSource, RailTimetableSource>();

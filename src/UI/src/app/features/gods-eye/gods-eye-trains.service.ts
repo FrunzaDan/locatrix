@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, linkedSignal, untracked } from '@angular/core';
+import { GodsEyeFollow } from './follow/gods-eye-follow.service';
 import { TimetableClock } from './timetable/timetable-clock.service';
 import { formatClockTime, parseClockDate, parseClockTime } from './timetable/timetable-clock';
 import { GodsEyeLink } from './gods-eye-link.service';
@@ -12,6 +13,7 @@ import { GodsEyeLink } from './gods-eye-link.service';
 export class GodsEyeTrains {
   private readonly timetable = inject(TimetableClock);
   private readonly link = inject(GodsEyeLink);
+  private readonly follow = inject(GodsEyeFollow);
 
   /**
    * The scheduled trains on (`trains=1`): the link sets the clock's switch; the echo of this page's write keeps the
@@ -76,6 +78,10 @@ export class GodsEyeTrains {
   followSwitch(): void {
     const on = this.trainsAsked();
     untracked(() => {
+      // A link that asks for the trains while a card has them on for the train it follows: they stay on after it.
+      if (this.link.query.trains() === '1') {
+        this.follow.keepTrains();
+      }
       if (this.timetable.enabled() !== on) {
         this.timetable.setEnabled(on);
       }

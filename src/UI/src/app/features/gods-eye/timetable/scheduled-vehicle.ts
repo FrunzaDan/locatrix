@@ -1,4 +1,5 @@
 import type { MapPosition } from '../../../shared/map/choropleth-map/choropleth-map.component';
+import type { TimeKind } from '../transit/time-kinds';
 
 /**
  * A vehicle the timetables schedule (wave B, ADR-0074): a train (ADR-0051) or a city bus or tram (city transit), as the
@@ -34,6 +35,8 @@ export interface ScheduledVehicleStop {
   readonly name: string;
   readonly position: MapPosition | null;
   readonly time: number;
+  /** Where its time comes from (ADR-0116); absent: the publisher gives it. */
+  readonly timeKind?: TimeKind;
   /** The track from the stop before to this one, in the order passed; absent where it is not known. */
   readonly track?: readonly MapPosition[];
 }

@@ -1,15 +1,19 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { formatUtcDate } from '../../../core/i18n/format';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { TimetableClock } from '../timetable/timetable-clock.service';
 import { GodsEyeStation } from './gods-eye-station.service';
 import { StationBoardComponent } from './station-board/station-board.component';
+import { StationDayComponent } from './station-day/station-day.component';
+import { GodsEyeTripEntryComponent } from '../trip/gods-eye-trip-entry.component';
 import { StationReachComponent } from './station-reach/station-reach.component';
 
 /**
- * What the published timetable says of the railway station selected on the map (ADR-0113): its next trains, and the
- * stations reached from it. Part of the station's card; nothing for any other feature.
+ * What the published timetable says of the railway station selected on the map (ADR-0113, ADR-0115): its first and last
+ * train of the day, a trip from or to it, its next trains, and the stations reached from it. Part of the station's card;
+ * nothing for any other feature.
  */
 @Component({
   selector: 'lx-gods-eye-station',
@@ -17,12 +21,24 @@ import { StationReachComponent } from './station-reach/station-reach.component';
   imports: [
     IconComponent,
     SourceAttributionComponent,
+    GodsEyeTripEntryComponent,
     StationBoardComponent,
+    StationDayComponent,
     StationReachComponent,
     ViewStateComponent,
   ],
   template: `
     @if (state.selected()) {
+      @if (state.station()) {
+        <section aria-labelledby="station-day-title">
+          <h3 id="station-day-title">
+            <lx-icon class="lx-head-icon" name="schedule" />
+            {{ dayTitle() }}
+          </h3>
+          <lx-station-day />
+        </section>
+        <lx-gods-eye-trip-entry [station]="state.code()" />
+      }
       <section aria-labelledby="station-board-title">
         <h3 id="station-board-title" tabindex="-1">
           <lx-icon class="lx-head-icon" name="train" />
@@ -97,4 +113,8 @@ import { StationReachComponent } from './station-reach/station-reach.component';
 export class GodsEyeStationComponent {
   protected readonly state = inject(GodsEyeStation);
   protected readonly clock = inject(TimetableClock);
+  protected readonly dayTitle = computed(
+    () =>
+      $localize`:Heading of a railway station's first and last trains; a date@@stationDay.day.heading:Trains on ${formatUtcDate(this.state.dayDate() ?? '')}:date:`,
+  );
 }

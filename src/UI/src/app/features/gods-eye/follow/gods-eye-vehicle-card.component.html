@@ -58,6 +58,12 @@
       >
     </p>
   }
+  @if (doubt(); as text) {
+    <p class="doubt" data-testid="vehicle-doubt">
+      <lx-icon name="warning" [size]="16" />
+      <span>{{ text }}</span>
+    </p>
+  }
   <button
     matButton="outlined"
     type="button"
@@ -142,6 +148,9 @@
         >
       }
     </p>
+    @for (text of aboutTimes(); track text) {
+      <p class="lx-muted">{{ text }}</p>
+    }
     <lx-source-chip [sources]="sources()" />
     <lx-source-attribution [sources]="sources()" />
   </section>

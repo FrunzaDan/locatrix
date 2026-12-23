@@ -86,8 +86,14 @@ describe('a railway station on God’s Eye', () => {
     ]);
     expect([follow.selected()?.label, follow.following()]).toEqual(['R 100', true]);
     expect(document.activeElement?.closest('lx-gods-eye-vehicle-card')).not.toBeNull();
+    page.detect();
+    await page.stable();
+    // The link keeps what was asked for.
+    expect(page.router.url).toContain('ttime=0050');
+    expect(page.router.url).not.toContain('trains=1');
     follow.clear();
     await page.stable();
+    expect([clock.enabled(), clock.timeText()]).toEqual([false, '00:50']);
     expect(rows(page.el).length).toBeGreaterThan(0);
     // The keyboard goes on from the list it came from.
     expect(document.activeElement?.id).toBe('station-board-title');

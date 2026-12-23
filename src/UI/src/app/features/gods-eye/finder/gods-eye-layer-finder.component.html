@@ -1,0 +1,145 @@
+<div class="finder">
+  <mat-form-field subscriptSizing="dynamic" class="field">
+    <mat-label i18n="Label of the field that searches the map layers@@layerFinder.label"
+      >Find a layer</mat-label
+    >
+    <input
+      #field
+      matInput
+      type="search"
+      autocomplete="off"
+      [value]="query()"
+      (input)="query.set(field.value)"
+      (keydown.escape)="clearOnEscape($event)"
+    />
+  </mat-form-field>
+  <p class="count lx-muted" role="status">{{ countText() }}</p>
+
+  @if (searching()) {
+    @if (results().length > 0) {
+      <ul
+        class="layers-found"
+        aria-label="Layers found"
+        i18n-aria-label="Accessible name of the layer finder's results@@layerFinder.results"
+      >
+        @for (r of results(); track r.layer.key) {
+          <li data-testid="finder-result">
+            <mat-slide-toggle [checked]="r.layer.on" (change)="toggle(r.layer.key, $event.checked)">
+              <span class="layer-name">
+                <lx-icon class="layer-icon" [name]="r.layer.icon" [size]="16" />
+                <span class="layer-words">
+                  <span>{{ r.layer.title }}</span>
+                  <span class="layer-facts lx-muted">
+                    {{ r.layer.note ?? r.layer.category }}
+                    @if (sizeText(r.layer); as size) {
+                      · {{ size }}
+                    }
+                  </span>
+                  @if (r.reason; as reason) {
+                    <span class="layer-reason lx-muted">{{ reasonText(reason) }}</span>
+                  }
+                </span>
+              </span>
+            </mat-slide-toggle>
+          </li>
+        }
+      </ul>
+    } @else if (closest().length > 0) {
+      <p
+        class="lx-muted closest-label"
+        i18n="Before the layer names nearest to a search that found none@@layerFinder.closest"
+      >
+        Closest names:
+      </p>
+      <ul class="closest">
+        @for (name of closest(); track name) {
+          <li>
+            <button type="button" (click)="search(name)">{{ name }}</button>
+          </li>
+        }
+      </ul>
+    }
+    <p class="lx-muted note" i18n="Under the layer finder's results@@layerFinder.clearHint">
+      Clear the search (Esc) to see every layer, with its details and legend.
+    </p>
+  } @else {
+    @if (sets().length > 0) {
+      <details class="lx-details sets">
+        <summary>
+          <ng-container i18n="Opens the ready-made sets of map layers@@layerFinder.sets.title"
+            >Ready-made sets</ng-container
+          >
+          <lx-icon name="expand_more" class="lx-chevron" [size]="16" />
+        </summary>
+        <ul>
+          @for (s of sets(); track s.set.id) {
+            <li>
+              <button
+                type="button"
+                class="set"
+                [attr.data-set]="s.set.id"
+                [attr.aria-pressed]="s.state === 'on'"
+                [attr.aria-disabled]="s.state === 'already' ? true : null"
+                (click)="press(s.set)"
+              >
+                <lx-icon [name]="s.state === 'off' ? s.set.icon : 'check'" [size]="18" />
+                <span class="set-words">
+                  <span class="set-name">{{ s.set.label }}</span>
+                  <span class="lx-muted">{{ s.set.about }}</span>
+                  <span class="lx-muted set-layers">{{ s.names }}</span>
+                  @if (s.size) {
+                    <span class="lx-muted">{{ s.size }}</span>
+                  }
+                  @if (s.state === 'already') {
+                    <span
+                      class="set-already"
+                      i18n="
+                        A ready-made set whose layers were all switched on some other
+                        way@@layerFinder.sets.already"
+                      >All its layers are already on.</span
+                    >
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+        <p class="lx-muted note" i18n="Under the ready-made sets@@layerFinder.sets.note">
+          A set switches its layers on and leaves the others. Press it again to switch off what it
+          switched on. The map does not move.
+        </p>
+      </details>
+    }
+    @if (recent().length > 0) {
+      <details class="lx-details recent">
+        <summary>
+          <ng-container i18n="Opens the layers switched on lately@@layerFinder.recent.title"
+            >Switched on lately</ng-container
+          >
+          <lx-icon name="expand_more" class="lx-chevron" [size]="16" />
+        </summary>
+        <ul class="layers-found">
+          @for (layer of recent(); track layer.key) {
+            <li data-testid="finder-recent">
+              <mat-slide-toggle
+                [checked]="layer.on"
+                (change)="toggleRecent(layer.key, $event.checked)"
+              >
+                <span class="layer-name">
+                  <lx-icon class="layer-icon" [name]="layer.icon" [size]="16" />
+                  <span class="layer-words">{{ layer.title }}</span>
+                </span>
+              </mat-slide-toggle>
+            </li>
+          }
+        </ul>
+        <button type="button" class="link" (click)="clearRecent()">
+          <ng-container
+            i18n="Empties the list of layers switched on lately@@layerFinder.recent.clear"
+            >Clear this list</ng-container
+          >
+        </button>
+      </details>
+    }
+  }
+</div>

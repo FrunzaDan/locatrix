@@ -357,6 +357,10 @@ public static partial class ArtifactSchemas
             trip["items"]!["minimum"] = 0;
             return s;
         },
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.TimeKinds))] = (_, s) => { s["items"]!["pattern"] = "^[gai]{2,}$"; return s; },
+        [(typeof(TransitFeedArtifact), nameof(TransitFeedArtifact.ProfileTimeKinds))] = (_, s) => { s["items"]!["minimum"] = 0; return s; },
+        [(typeof(TransitLeftOut), nameof(TransitLeftOut.Reason))] = (_, s) => { s["enum"] = new JsonArray("headway", "times"); return s; },
+        [(typeof(TransitLeftOut), nameof(TransitLeftOut.Stops))] = (_, s) => { s["items"]!["minimum"] = 0; s["minItems"] = 1; return s; },
         [(typeof(TransitPattern), nameof(TransitPattern.Stops))] = (_, s) => { s["minItems"] = 2; return s; },
         [(typeof(TransitPattern), nameof(TransitPattern.Along))] = (_, s) => { s["items"]!["minimum"] = 0; return s; },
         [(typeof(TransitFeedEntry), nameof(TransitFeedEntry.ValidFrom))] = Value(CalendarDate),

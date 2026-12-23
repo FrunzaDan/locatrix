@@ -3,6 +3,7 @@ import { formatNumber, formatUtcDate } from '../../../core/i18n/format';
 import { pluralCategory } from '../../../core/i18n/locale';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { FeatureTableComponent } from '../feature-table/feature-table.component';
+import { StopFinderComponent } from './stop/stop-finder.component';
 import { GodsEyeTransit } from './gods-eye-transit.service';
 
 /**
@@ -13,7 +14,7 @@ import { GodsEyeTransit } from './gods-eye-transit.service';
 @Component({
   selector: 'lx-gods-eye-transit-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FeatureTableComponent, IconComponent],
+  imports: [FeatureTableComponent, IconComponent, StopFinderComponent],
   template: `
     @if (transit.enabled() && transit.index()) {
       <h3>
@@ -24,6 +25,7 @@ import { GodsEyeTransit } from './gods-eye-transit.service';
         >
       </h3>
       <p class="lx-muted">{{ when() }}</p>
+      <lx-stop-finder />
       <lx-feature-table
         [columns]="columns"
         [rows]="transit.rows()"
