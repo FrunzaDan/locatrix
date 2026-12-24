@@ -6,10 +6,14 @@ import { categoryIcon } from '../../../shared/indicators/data-icons';
 import { isRanked, isSensitive, rankDirection } from '../../../shared/indicators/indicator-traits';
 import { search, searchEntry } from '../../../shared/indicators/search';
 import {
+  distinct,
   FingerprintDot,
   FingerprintRow,
   keyMetrics,
+  NamedFigure,
+  overviewScore,
   sectionRows,
+  withNamed,
 } from '../overview/place-overview';
 import { RowView } from '../place-dataset.component';
 import { SectionView } from '../place-page.views';
@@ -182,13 +186,14 @@ function rowKey(view: RowView): string {
   return `${view.row.dataset.id}/${view.row.indicator.id}`;
 }
 
-/** At most this many values per category, as on the Overview. */
+/** At most this many values per category, as on the Overview, unless the country's content names more. */
 export const VERSUS_PER_CATEGORY = 3;
 
 /**
  * Per category (in `order`, the catalog's), the values both places are shown with: the Overview's key values of
  * each (`keyMetrics`, the page's place's first), those both places have before the others, one per dataset, at most
- * {@link VERSUS_PER_CATEGORY}. A category without a ranked key value shows up to two plain values (categorical, not
+ * {@link VERSUS_PER_CATEGORY}. The figures the country's content names (`named`, ADR-0127) come after the populations
+ * here too, each once: from the first of its datasets both places are in, else either. A category without a ranked key value shows up to two plain values (categorical, not
  * sensitive), side by side and never compared. Categories with nothing to show are left out.
  */
 export function versusCategories(
@@ -196,6 +201,7 @@ export function versusCategories(
   b: readonly SectionView[],
   order: readonly string[],
   latestYear: number,
+  named: readonly NamedFigure[] = [],
 ): VersusCategory[] {
   const ids = [...new Set([...a.map((s) => s.id), ...b.map((s) => s.id)])];
   const rank = (id: string) => {
@@ -212,12 +218,25 @@ export function versusCategories(
       ...(sa ? keyMetrics(sa, latestYear, 6) : []),
       ...(sb ? keyMetrics(sb, latestYear, 6) : []),
     ];
-    let picked = pickOnePerDataset(keyed, (v) => rowsA.has(rowKey(v)) && rowsB.has(rowKey(v)));
+    const both = (key: string) => rowsA.has(key) && rowsB.has(key);
+    const wanted = named.flatMap((refs) => {
+      const found = refs
+        .map((r) => `${r.datasetId}/${r.indicatorId}`)
+        .map((key) => ({ key, view: rowsA.get(key) ?? rowsB.get(key) }))
+        .filter((f) => f.view && overviewScore(f.view, latestYear) !== null);
+      const view = (found.find((f) => both(f.key)) ?? found[0])?.view;
+      return view ? [view] : [];
+    });
+    let picked = withNamed(
+      sharedFirst(keyed, (v) => both(rowKey(v))),
+      wanted,
+      VERSUS_PER_CATEGORY,
+    );
     if (picked.length === 0) {
       const plain = [...rowsA.values(), ...rowsB.values()].filter(
         (v) => v.latest && !isRanked(v.row.indicator) && !isSensitive(v.row.indicator),
       );
-      picked = pickOnePerDataset(plain, () => true, 2);
+      picked = distinct(plain).slice(0, 2);
     }
     if (picked.length === 0) {
       return [];
@@ -241,23 +260,10 @@ export function versusCategories(
   });
 }
 
-/** `views` without repeats, those `first` accepts before the others (order kept), one per dataset, at most `max`. */
-function pickOnePerDataset(
-  views: readonly RowView[],
-  first: (v: RowView) => boolean,
-  max = VERSUS_PER_CATEGORY,
-): RowView[] {
+/** `views` without repeats, those `first` accepts before the others (order kept). */
+function sharedFirst(views: readonly RowView[], first: (v: RowView) => boolean): RowView[] {
   const unique = [...new Map(views.map((v) => [rowKey(v), v] as const)).values()];
-  const ordered = [...unique.filter(first), ...unique.filter((v) => !first(v))];
-  const datasets = new Set<string>();
-  const picked: RowView[] = [];
-  for (const v of ordered) {
-    if (picked.length < max && !datasets.has(v.row.dataset.id)) {
-      datasets.add(v.row.dataset.id);
-      picked.push(v);
-    }
-  }
-  return picked;
+  return [...unique.filter(first), ...unique.filter((v) => !first(v))];
 }
 
 /** The indicator "Compare in Analytics" opens: the first pair both places have and may be ranked, else the first. */

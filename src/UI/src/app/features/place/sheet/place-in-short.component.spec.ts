@@ -62,6 +62,13 @@ describe('PlaceInShortComponent', () => {
     expect(host(f).querySelectorAll('lx-source-chip a').length).toBeGreaterThan(0);
   });
 
+  it('leads each sentence to the row of its figure, named after it, and keeps the rest of the address', async () => {
+    const f = await render(view(registered));
+    const links = [...host(f).querySelectorAll('[data-testid="in-short-lead"]')];
+    expect(links.map((a) => a.textContent?.trim())).toEqual(['Population']);
+    expect(links[0].getAttribute('href')).toBe('/#value-xx-population/population');
+  });
+
   it('shows no card when nothing can be said: no figure, or fewer than 20 people', async () => {
     expect(host(await render(view())).querySelector('section')).toBeNull();
     TestBed.resetTestingModule();

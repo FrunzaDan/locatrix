@@ -20,9 +20,18 @@
         <target>Set de date</target>
       </segment>
     </unit>
+    <unit id="sources.chip.all">
+      <notes>
+        <note category="description">Button in place of the names of three or more sources, which it opens; COUNT is how many, e.g. 16</note>
+      </notes>
+      <segment>
+        <source>Sources (<ph id="0" equiv="COUNT" disp="{{       folded().length // i18n(ph=&quot;count&quot;)     }}"/>)</source>
+        <target>Surse (<ph id="0" equiv="COUNT" disp="{{       folded().length // i18n(ph=&quot;count&quot;)     }}"/>)</target>
+      </segment>
+    </unit>
     <unit id="sources.chip.more">
       <notes>
-        <note category="description">After the first source&apos;s name in a short source line, how many other sources the value has; they are listed on the dataset page</note>
+        <note category="description">After the first source&apos;s name in a short source line: the button that opens the names of the value&apos;s other sources</note>
       </notes>
       <segment>
         <source>{VAR_PLURAL, plural, =1 {and 1 more source} other {and <ph id="0" equiv="INTERPOLATION"/> more sources}}</source>

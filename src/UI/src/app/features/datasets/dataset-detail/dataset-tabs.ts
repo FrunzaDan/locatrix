@@ -1,4 +1,5 @@
 import { IconName } from '../../../core/config/icons.constants';
+import { FLAGS_ANCHOR, flagAnchor } from '../../../shared/url/app-links';
 import { PageTab } from '../../../core/stores/page-tabs.service';
 
 /**
@@ -52,7 +53,8 @@ export function activeTab(tabs: readonly DatasetTab[], asked: string | null | un
 
 /**
  * The tab that holds what a link's `#fragment` points at: an indicator's row (`#indicator-<id>`, `datasetLink`) or its
- * connected data (`#connected-<id>`, `connectedLink`) opens Indicators, the sections their tabs; null for an unknown fragment.
+ * connected data (`#connected-<id>`, `connectedLink`) opens Indicators, a status flag (`#flag-<code>`, `flagLink`) Details, the
+ * sections their tabs; null for an unknown fragment.
  */
 export function tabOfFragment(fragment: string | null | undefined): string | null {
   if (!fragment) {
@@ -61,11 +63,15 @@ export function tabOfFragment(fragment: string | null | undefined): string | nul
   if (fragment.startsWith('indicator-') || fragment.startsWith('connected-')) {
     return INDICATORS_TAB;
   }
+  if (fragment.startsWith(flagAnchor(''))) {
+    return DETAILS_TAB;
+  }
   switch (fragment) {
     case 'dataset-sources':
       return SOURCES_TAB;
     case 'dataset-details':
     case 'dataset-provenance':
+    case FLAGS_ANCHOR:
       return DETAILS_TAB;
     default:
       return null;

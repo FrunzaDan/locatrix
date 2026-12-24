@@ -9,6 +9,7 @@ import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
 import { RowView } from '../../place-dataset.component';
 import { SparklineComponent } from '../../../../shared/charts/sparkline/sparkline.component';
+import { PopulationWhoComponent } from '../population-who.component';
 import { TrendTile } from '../place-overview';
 
 /**
@@ -20,7 +21,13 @@ import { TrendTile } from '../place-overview';
 @Component({
   selector: 'lx-place-trend-tiles',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink, SparklineComponent, ValueFlagComponent],
+  imports: [
+    IconComponent,
+    RouterLink,
+    SparklineComponent,
+    PopulationWhoComponent,
+    ValueFlagComponent,
+  ],
   templateUrl: './place-trend-tiles.component.html',
   styleUrl: './place-trend-tiles.component.scss',
 })

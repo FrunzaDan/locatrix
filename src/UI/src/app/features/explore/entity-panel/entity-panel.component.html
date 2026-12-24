@@ -5,7 +5,11 @@
     @if (detail().context) {
       <div class="context lx-muted">{{ detail().context }}</div>
     }
-    <a class="place-link" [routerLink]="['/places', detail().id]" [lxPlacePreview]="detail().id"
+    <a
+      class="place-link"
+      [routerLink]="placePage().commands"
+      [fragment]="placePage().fragment"
+      [lxPlacePreview]="detail().id"
       ><ng-container
         i18n="
           Link from the selected place's panel to the place's own
@@ -104,6 +108,13 @@
     [indicatorId]="ind.indicatorId"
   />
   <lx-open-in [indicator]="ind" [period]="period()" [place]="detail().id" />
+  <lx-analytics-links
+    [indicator]="ind"
+    [level]="level()"
+    [values]="measuredCount()"
+    [period]="period()"
+    [place]="detail().id"
+  />
 }
 @if (!categorical() && detail().series.length > 0 && detail().series[0].points.length > 1) {
   <h3>

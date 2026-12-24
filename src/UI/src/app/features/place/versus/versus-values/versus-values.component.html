@@ -69,6 +69,7 @@
         } @else {
           <span class="lx-num strong">{{ v.value }}</span>
         }
+        <lx-population-who [concept]="v.row.indicator.concept" />
         @if (v.flag; as flag) {
           <lx-value-flag [flag]="flag" />
         }

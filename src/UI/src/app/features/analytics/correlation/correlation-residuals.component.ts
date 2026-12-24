@@ -62,6 +62,7 @@ import {
 } from './residual-texts';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { PlaceNames } from '../../../shared/geography/place-names';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 /**
  * "Above or below the trend" under the 2D correlation chart (wave 19, agent R): a collapsible map of the level's places
@@ -74,6 +75,7 @@ import { PlaceNames } from '../../../shared/geography/place-names';
   selector: 'lx-correlation-residuals',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     ScrollHintDirective,
     ChoroplethMapComponent,
     IconComponent,

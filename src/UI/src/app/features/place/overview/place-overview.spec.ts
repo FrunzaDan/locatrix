@@ -109,6 +109,41 @@ describe('the Overview’s choices', () => {
     expect(picked).toEqual(['a1', 'b', 'c']);
   });
 
+  it('takes each kind of population once, though two datasets publish the same one (ADR-0127)', () => {
+    const living = row('a', { id: 'on-1-january', concept: 'population.resident' });
+    const again = row('b', { id: 'residents', concept: 'population.resident' });
+    const registered = row('c', { id: 'domicile', concept: 'population.domicile' });
+    const births = row('d', { id: 'births', unit: '%' });
+    expect(
+      keyMetrics(section('s', [births, living, again, registered]), 2026).map(
+        (m) => m.row.indicator.id,
+      ),
+    ).toEqual(['on-1-january', 'domicile', 'births']);
+  });
+
+  it('puts the figures the country names after the populations, each from the first dataset that has it', () => {
+    const people = row('p', { id: 'people', concept: 'population.domicile' });
+    const better = row('b', { id: 'better', aggregation: 'none', direction: 'higher-is-better' });
+    // The same dataset as the population: named, it still gets its place.
+    const births = row('p', { id: 'births', unit: '%' });
+    const old = row('o', { id: 'old', unit: '%' });
+    const all = section('s', [better, old, births, people]);
+    const named = [
+      [
+        { datasetId: 'local', indicatorId: 'births' },
+        { datasetId: 'p', indicatorId: 'births' },
+      ],
+      [{ datasetId: 'o', indicatorId: 'old' }],
+      [{ datasetId: 'none', indicatorId: 'none' }],
+    ];
+    const ids = (max?: number) => keyMetrics(all, 2026, max, named).map((m) => m.row.indicator.id);
+    expect(ids()).toEqual(['people', 'births', 'old']);
+    expect(ids(4)).toEqual(['people', 'births', 'old', 'better']);
+    // Named figures are never held back by the card's size.
+    expect(ids(1)).toEqual(['people', 'births', 'old']);
+    expect(keyMetrics(section('t', [better]), 2026, 3, named)).toEqual([better]);
+  });
+
   it('charts the first key value with a position of each category, and finds the facts and the trend', () => {
     const people = row('p', { id: 'people', concept: 'population.domicile' }, { points: 8 });
     const area = row('ar', { id: 'area', concept: 'area.km2' }, { meter: null });

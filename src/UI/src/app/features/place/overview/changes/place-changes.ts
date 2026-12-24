@@ -16,7 +16,8 @@ import { keyMetrics } from '../place-overview';
  * Rules:
  * - Candidates: the place's key values, the ones the Overview's category cards show (`keyMetrics`: rows whose
  *   `overviewScore` is not null, so no ancestor's, sensitive, categorical, modelled or band-bound value; at most three
- *   per category, one per dataset), in page order. Every row of the place would let tiny budget lines dominate (a
+ *   per category, one per dataset), in page order. Not the ones only the country's content names (`key-values`): the
+ *   births of a village jump from year to year and would fill the timeline. Every row of the place would let tiny budget lines dominate (a
  *   line going from 22 thousand to 17 million lei is a +78,000 % move).
  * - Each pair of neighbouring published values of a row's series is a possible move. Left out, and counted by reason
  *   (in this order): the later value carries a `seriesBreak` flag (a break falls between them); either value carries

@@ -58,6 +58,8 @@ import {
 import { PlacePreviewDirective } from '../../place-preview/place-preview.directive';
 import { ValueDetailsButtonComponent } from '../../value-details/value-details-button.component';
 import { ScrollHintDirective } from '../scroll-hint/scroll-hint.directive';
+import { IndicatorRef } from '../../../interfaces/catalog';
+import { PointsAtDirective } from '../../pointed-place/points-at.directive';
 
 export interface GeoValueRow {
   readonly id: string;
@@ -103,6 +105,7 @@ export interface SecondValue {
   selector: 'lx-geo-value-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     ScrollHintDirective,
     PlacePreviewDirective,
     MatTableModule,
@@ -138,6 +141,8 @@ export class GeoValueTableComponent {
   readonly selectable = input(true);
   /** Each name gets a link to the place's page next to the select button (UX wave). */
   readonly placeLinks = input(false);
+  /** The values' indicator, also when they are computed from it: a place's page opens at it. */
+  readonly linkTo = input<IndicatorRef | null>(null);
   readonly entityLabel = input(
     $localize`:Default noun for the rows of a places table@@places.geoValueTable.entities:entities`,
   );
@@ -183,10 +188,6 @@ export class GeoValueTableComponent {
   readonly details = input<GeoValueDetails | null>(null);
 
   readonly rowSelected = output<string>();
-  /** The place whose row is under the pointer or holds focus (null when it leaves): the page outlines it on its map. */
-  readonly rowHovered = output<string | null>();
-  /** The place under the map's pointer: its row is lit, if it is on the page shown (idea 3). */
-  readonly hoveredId = input<string | null>(null);
 
   /** Whether the rows are ranked at all (ADR-0048). */
   protected readonly ranked = computed(() => {
@@ -413,7 +414,7 @@ export class GeoValueTableComponent {
   }
 
   protected placeLinkOf(id: string) {
-    return placeLink(id);
+    return placeLink(id, this.linkTo());
   }
 
   protected format(value: number | null): string {

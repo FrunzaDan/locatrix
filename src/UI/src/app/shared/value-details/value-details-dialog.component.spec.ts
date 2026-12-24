@@ -6,11 +6,17 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { Catalog, DatasetInfo, IndicatorDefinition } from '../../interfaces/catalog';
 import { ItemsArtifact } from '../../interfaces/items';
-import { FakeDataSource, testDataset } from '../../testing/fake-data-source';
+import {
+  FakeDataSource,
+  TEST_CONTENT,
+  testDataset,
+  testOverlay,
+} from '../../testing/fake-data-source';
 import { placeCatalog } from '../../testing/place-fixture';
 import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { TEST_CONFIG } from '../../testing/fake-data-source';
 import { TEST_KNOWLEDGE } from '../../testing/test-knowledge';
+import { COUNT_LAYERS_VIEW } from '../map/count-layers';
 import { ValueDetailsData } from './value-details';
 import { ValueDetailsDialogComponent } from './value-details-dialog.component';
 
@@ -91,7 +97,7 @@ async function open(data: ValueDetailsData, source = new ItemsSource(catalog()))
     providers: [
       { provide: APP_CONFIG, useValue: TEST_CONFIG },
       { provide: LocatrixDataSource, useValue: source },
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
       { provide: DIALOG_DATA, useValue: data },
       { provide: DialogRef, useValue: { close: vi.fn() } },
     ],
@@ -132,8 +138,32 @@ describe('ValueDetailsDialogComponent (ADR-0084)', () => {
     ).not.toBeNull();
     const links = [...el.querySelectorAll('nav.onward a')].map((a) => a.getAttribute('href'));
     expect(links[0]).toBe('/datasets/xx-population#indicator-population');
-    expect(links[1]).toContain('/analytics?tab=compare');
-    expect(links[1]).toContain('places=XX1');
+    expect(links[1]).toContain('/explore?');
+    expect(links[2]).toContain('/gods-eye?');
+    expect(links[3]).toContain('/analytics?tab=compare');
+    expect(links[3]).toContain('places=XX1');
+  });
+
+  it('leads to the value on the place’s page and to both maps with the place and period (ADR-0118)', async () => {
+    const data = {
+      datasetId: 'xx-population',
+      indicatorId: 'population',
+      placeId: 'XX1',
+      period: '2024',
+      value: 100,
+    };
+    const el = await open(data);
+    const hrefs = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    expect(hrefs).toContain('/places/XX1#value-xx-population/population');
+    expect(testId(el, 'value-details-map')?.getAttribute('href')).toBe(
+      '/explore?dataset=xx-population&indicator=population&level=nuts3&period=2024&place=XX1',
+    );
+    expect(testId(el, 'value-details-gods-eye')?.getAttribute('href')).toMatch(
+      /^\/gods-eye\?layer=xx-population(\/|%2F)population&period=2024&place=XX1$/,
+    );
+    TestBed.resetTestingModule();
+    // The country is no place on a map of places.
+    expect(testId(await open({ ...data, placeId: 'XX' }), 'value-details-map')).toBeNull();
   });
 
   it('shows another source’s register as that source’s, with both counts and periods', async () => {
@@ -188,6 +218,46 @@ describe('ValueDetailsDialogComponent (ADR-0084)', () => {
       'https://stats.example/TUR102C',
     );
     expect(el.querySelector('lx-items-list')).toBeNull();
+  });
+
+  it('shows the records on the map, for the count itself and for a related register (ADR-0120)', async () => {
+    const source = () => {
+      const s = new ItemsSource({ ...catalog(), overlays: [testOverlay({ id: 'xx-units' })] });
+      s.contentValue = {
+        ...TEST_CONTENT,
+        views: [
+          {
+            id: COUNT_LAYERS_VIEW,
+            figures: [
+              {
+                id: 'units',
+                refs: [{ datasetId: 'xx-register', indicatorId: 'listed' }],
+                layers: ['xx-units'],
+                texts: { partial: { en: 'Some have no position.' } },
+              },
+            ],
+          },
+        ],
+      };
+      return s;
+    };
+    const own = { datasetId: 'xx-register', indicatorId: 'listed', period: '2025', value: 2 };
+    const el = await open({ ...own, placeId: 'XX1' }, source());
+    const link = testId(el, 'value-details-things-on-map') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/gods-eye?overlays=xx-units&place=XX1');
+    expect(text(testId(el, 'value-details-things-partial'))).toBe('Some have no position.');
+    link.click();
+    expect(TestBed.inject(DialogRef).close).toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    // The country: the whole map.
+    const all = await open({ ...own, placeId: 'XX', value: 3 }, source());
+    expect(testId(all, 'value-details-things-on-map')?.getAttribute('href')).toBe(
+      '/gods-eye?overlays=xx-units',
+    );
+    TestBed.resetTestingModule();
+    const totals = { datasetId: 'xx-totals', indicatorId: 'units', period: '2024', value: 26 };
+    const related = await open({ ...totals, placeId: 'XX1' }, source());
+    expect(testId(related, 'value-details-things-on-map')).not.toBeNull();
   });
 
   it('lists the dataset’s own records and says they make up the value', async () => {

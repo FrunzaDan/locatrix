@@ -24,11 +24,12 @@ Title and close button stay; the parts scroll. "Connected data: N" under the tit
 2. What it measures: description (catalog descriptions), direction, trait notes, dataset notes (catalog details).
 3. Which ones (`whichOnes`): own records → `lx-items-list`; else `listing.related` → the other source's list, headed as
    that source's with both counts and periods; else `listing` → "Only the total for each place is published here" +
-   table link; nothing for non-counts.
+   table link; nothing for non-counts. "Show them on the map" and a link per record where a layer shows them (ADR-0120, [items](items.md)).
 4. Connected data (`lx-connected-data`, [knowledge](knowledge.md)): what the value is made from, its other sources, what
-   it goes with, each with this place's own figure and period.
-5. Sources: sources, licences, `table` link, first 5 `sourceUrls`, retrieved / updated, version, dataset page, Over
-   time (Analytics), CSV.
+   it goes with, each with this place's own figure and period. Links keep the place (ADR-0118): its own row, or the
+   correlation with it picked out (`cplace`).
+5. Sources: sources, licences, `table` link, first 5 `sourceUrls`, retrieved / updated, version, dataset page, On
+   the map (Explore) and In God's Eye (same place and period; levels with boundaries only), Over time (Analytics), CSV.
 
 ## Where
 Place page rows (`RowView.place`), Compare cells, Explore place panel (published value even under a computed view),

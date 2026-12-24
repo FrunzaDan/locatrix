@@ -34,8 +34,8 @@
         <note category="description">Link from Explore to the same indicator in Analytics, Compare</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparare</target>
+        <source>Over time</source>
+        <target>În timp</target>
       </segment>
     </unit>
     <unit id="exploreUx.openIn.dataset">

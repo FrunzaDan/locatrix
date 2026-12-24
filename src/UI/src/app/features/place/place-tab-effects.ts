@@ -14,36 +14,44 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { bringStartIntoView, stickyBottom } from '../../shared/ui/tab-bar/tab-start';
 import { swipeBetweenTabs } from '../../shared/ui/tab-bar/tab-swipe';
-import { DATA_TAB, PlaceTab, tabOfFragment, tabQuery } from './place-tabs';
+import { DATA_TAB, FragmentTarget, PlaceTab, tabQuery, targetOfFragment } from './place-tabs';
 
 /** The place page's effects around its tabs (2026-12-09); each runs in the page's injection context. */
 
+/** The address's fragment and where it leads on the page ({@link targetOfFragment}), as its `sections` load. */
+export function fragmentTarget(sections: Signal<Parameters<typeof targetOfFragment>[1]>): {
+  readonly fragment: Signal<string | null | undefined>;
+  readonly target: Signal<FragmentTarget | null>;
+} {
+  const fragment = toSignal(inject(ActivatedRoute).fragment);
+  return { fragment, target: computed(() => targetOfFragment(fragment(), sections())) };
+}
+
 /**
- * A link from before the tabs (`#place-category-economy`) opens the tab that holds what it points at, once the page
- * has its tabs (`ready`); the address then names the tab and keeps the fragment, so the shell still scrolls to it.
- * Returns the address's fragment.
+ * A link that names what to show and no tab (a figure, ADR-0118; an address from before the tabs,
+ * `#place-category-economy`) opens the tab that holds it, once the page has its tabs (`ready`); the address then names
+ * the tab and the element, so the shell still scrolls to it.
  */
 export function openTabOfFragment(
   tab: Signal<string | undefined>,
+  target: Signal<FragmentTarget | null>,
   ready: Signal<boolean>,
-): Signal<string | null | undefined> {
+): void {
   const router = inject(Router);
-  const fragment = toSignal(inject(ActivatedRoute).fragment);
   effect(() => {
-    const wanted = tabOfFragment(fragment());
+    const wanted = target();
     if (wanted && tab() === undefined && ready()) {
       untracked(
         () =>
           void router.navigate([], {
-            queryParams: { tab: tabQuery(wanted) },
+            queryParams: { tab: tabQuery(wanted.tab) },
             queryParamsHandling: 'merge',
-            preserveFragment: true,
+            fragment: wanted.fragment,
             replaceUrl: true,
           }),
       );
     }
   });
-  return fragment;
 }
 
 /**

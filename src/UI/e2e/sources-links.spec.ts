@@ -27,8 +27,13 @@ test('a dataset page names its sources with a link to About, and its indicators 
   await expect(page).toHaveURL(new RegExp(`\\?tab=indicators#indicator-${indicator.id}$`));
   await expect(page.locator(`#indicator-${indicator.id}`)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
-  const chip = page.locator('lx-source-chip a.source').first();
-  await chip.click();
+  // Three or more sources are folded (ADR-0124): the dataset picked may have any number.
+  const line = page.locator('lx-source-chip.title-sources');
+  const more = line.locator('button.more');
+  if (await more.isVisible()) {
+    await more.click();
+  }
+  await line.locator('a.source').first().click();
   await expect(page).toHaveURL(/\/about#source-/);
   await expect(page.locator('[id^="source-"]').first()).toBeVisible();
 });

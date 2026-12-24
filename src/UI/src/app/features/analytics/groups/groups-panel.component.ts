@@ -23,7 +23,7 @@ import { GeoLevel } from '../../../interfaces/geography';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { AnalyticsQuery, PanelUrlReport } from '../analytics-url-state';
-import { placeLink } from '../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../shared/url/app-links';
 import {
   creditLines,
   credits,
@@ -461,8 +461,9 @@ export class GroupsPanelComponent {
     return this.catalog.levelCount(this.level(), n);
   }
 
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
+  /** A place's page, at its value of the indicator. */
+  protected placeLink(id: string): AppLink {
+    return placeLink(id, this.option()?.ref);
   }
 
   protected cellText(cell: BandCell): string {

@@ -23,7 +23,7 @@ import { versusQuery } from '../versus';
       i18n="
         Short link next to another place's name that shows it side by side with this
         place@@placeVersus.link.text"
-      >Compare</span
+      >Side by side</span
     ></a
   >`,
   styles: `
@@ -69,6 +69,6 @@ export class VersusLinkComponent {
   protected readonly query = computed(() => versusQuery(this.other()));
   protected readonly label = computed(() => {
     const name = this.name();
-    return $localize`:Accessible name of the link that shows another place side by side with this one, e.g. Compare with Cluj side by side@@placeVersus.link.label:Compare with ${name}:name: side by side`;
+    return $localize`:Accessible name of the link that shows another place side by side with this one, e.g. Side by side with Cluj@@placeVersus.link.label:Side by side with ${name}:name:`;
   });
 }

@@ -5,14 +5,13 @@ import {
   ElementRef,
   inject,
   input,
-  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { GeoEntity } from '../../../interfaces/geography';
 import { PlaceArtifact } from '../../../interfaces/place';
-import { IconName } from '../../../core/config/icons.constants';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { ContentStore } from '../../../core/stores/content-store.service';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
@@ -26,12 +25,12 @@ import {
 } from '../../../shared/charts/line-chart/line-chart.component';
 import { CompositionBarComponent } from '../../../shared/ui/composition-bar/composition-bar.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
-import { KpiCardComponent } from '../../../shared/ui/kpi-card/kpi-card.component';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { bringStartIntoView, scrollTopOf } from '../../../shared/ui/tab-bar/tab-start';
 import { ChildPlace } from '../place-children-table.component';
 import { RowView } from '../place-dataset.component';
 import { SectionView, StandOutView } from '../place-page.views';
+import { isHigh } from '../place-tab-views';
 import { AROUND_TAB, STAND_OUT_TAB, tabQuery } from '../place-tabs';
 import {
   CategoryHighlight,
@@ -43,6 +42,8 @@ import {
   ProfileRow,
   trendTiles,
 } from './place-overview';
+import { defaultFigure, FIGURE_PARAM, figureKey, figureRows } from './place-figure';
+import { groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { PlaceCategoryCardsComponent } from './category-cards/place-category-cards.component';
 import { PlaceOverviewMapComponent } from './place-overview-map.component';
 import { RankPlotComponent, RankPlotRow } from './rank-plot.component';
@@ -54,21 +55,13 @@ import { PlaceThemesComponent } from './themes/place-themes.component';
 import { PlaceHereComponent } from './here/place-here.component';
 import { PlaceInShortComponent } from '../sheet/place-in-short.component';
 import { PlaceViewLinksComponent } from '../views/place-view-links.component';
+import { PopulationWhoComponent } from './population-who.component';
 import { PlaceStatStripComponent } from './stat-strip/place-stat-strip.component';
 import { PlaceTrendTilesComponent } from './trend-tiles/place-trend-tiles.component';
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { MorphLinkDirective } from '../../../shared/ui/view-transition/view-transition.directives';
 import { PlaceNames } from '../../../shared/geography/place-names';
-
-/** A headline value as the page works it out (the catalog's featured KPIs). */
-export interface OverviewHeadline {
-  readonly label: string;
-  readonly icon: IconName | null;
-  readonly value: string;
-  readonly caption: string;
-  readonly flag: ValueFlag | null;
-  readonly view: RowView;
-}
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 /** A phone: the map and the facts beside it are stacked and fill two screens. */
 const NARROW_QUERY = '(max-width: 600px)';
@@ -89,11 +82,11 @@ const STAND_OUTS_SHOWN = 4;
   selector: 'lx-place-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     MorphLinkDirective,
     PlacePreviewDirective,
     CompositionBarComponent,
     IconComponent,
-    KpiCardComponent,
     LineChartComponent,
     PlaceCategoryCardsComponent,
     PlaceFingerprintComponent,
@@ -107,6 +100,7 @@ const STAND_OUTS_SHOWN = 4;
     PlaceInShortComponent,
     PlaceViewLinksComponent,
     PlaceTrendTilesComponent,
+    PopulationWhoComponent,
     RankPlotComponent,
     RouterLink,
     SourceChipComponent,
@@ -126,7 +120,6 @@ export class PlaceOverviewComponent {
   readonly sections = input.required<readonly SectionView[]>();
   readonly highlights = input.required<readonly CategoryHighlight[]>();
   readonly profile = input.required<readonly ProfileRow[]>();
-  readonly headlines = input<readonly OverviewHeadline[]>([]);
   readonly standOuts = input<readonly StandOutView[]>([]);
   readonly neighbours = input<readonly ChildPlace[]>([]);
   /** How many places lie inside this one, every level counted. */
@@ -147,6 +140,9 @@ export class PlaceOverviewComponent {
   private readonly content = inject(ContentStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly theme = inject(COLOR_THEME);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly query = toSignal(this.route.queryParamMap);
   private readonly mapFrame = viewChild<ElementRef<HTMLElement>>('mapFrame');
 
   /** The country publishes its knowledge (ADR-0100), so the themes may show. */
@@ -162,11 +158,26 @@ export class PlaceOverviewComponent {
   protected readonly tabQuery = tabQuery;
   protected readonly standOutTab = STAND_OUT_TAB;
   protected readonly aroundTab = AROUND_TAB;
-  /** A click on another place on the map opens its page at its Overview (the default tab). */
-  protected readonly keepQuery: Record<string, string> = {};
+  /** A click on another place on the map opens its page at its Overview (the default tab), on the same figure. */
+  protected readonly keepQuery = computed<Record<string, string>>(() => {
+    const picked = this.picked();
+    const kept: Record<string, string> = {};
+    if (picked) {
+      kept[FIGURE_PARAM] = figureKey(picked);
+    }
+    return kept;
+  });
 
   protected readonly glance = computed(() => glanceRows(this.sections()));
-  protected readonly trend = computed(() => featuredTrend(this.highlights()));
+  /** The series drawn large: the figure's, once the reader picked one with a line to draw; else the longest key series. */
+  protected readonly trend = computed(() => {
+    const picked = this.picked();
+    return picked
+      ? picked.row.series.length > 1
+        ? picked
+        : null
+      : featuredTrend(this.highlights());
+  });
   protected readonly compositions = computed(() => overviewCompositions(this.sections()));
 
   protected readonly profileRows = computed<RankPlotRow[]>(() =>
@@ -180,10 +191,29 @@ export class PlaceOverviewComponent {
     })),
   );
 
-  /** The value the map is coloured by: the reader's pick, else the population, else the first ranked key value. */
-  protected readonly mapRow = linkedSignal<RowView | null>(() => {
-    const population = this.glance().population;
-    return population?.explore ? population : (this.profile()[0]?.view ?? null);
+  /** The figure the address names (ADR-0121), as it names it; null for none. */
+  private readonly asked = computed(() => this.query()?.get(FIGURE_PARAM) ?? null);
+  private readonly figures = computed(() => figureRows(this.sections()));
+  /** The figure the reader picked; null for none, and for one the place has no value of its own for. */
+  private readonly picked = computed(() => this.figures().get(this.asked() ?? '') ?? null);
+  private readonly unpicked = computed(() =>
+    defaultFigure(this.glance().population, this.profile()),
+  );
+  /** The value the map is coloured by, which its neighbours and the distribution show too. */
+  protected readonly mapRow = computed<RowView | null>(() => this.picked() ?? this.unpicked());
+  /** What the picker offers: every figure of the place the map can draw. */
+  protected readonly figureGroups = computed(() => {
+    const figures = this.figures();
+    return groupIndicators(
+      this.catalog.indicatorOptions().filter((o) => figures.has(o.key) || o.key === this.mapKey()),
+    );
+  });
+  /** The figure a link asked for that the place has no value of its own for, by name. */
+  protected readonly notHere = computed(() => {
+    const asked = this.asked();
+    return asked && !this.picked() && this.sections().length > 0
+      ? (this.catalog.indicatorOptions().find((o) => o.key === asked)?.indicator.name ?? null)
+      : null;
   });
   protected readonly mapIndicator = computed(() => {
     const row = this.mapRow();
@@ -207,6 +237,11 @@ export class PlaceOverviewComponent {
       { top: 0, bottom: 0, ranked: 0 },
     ),
   );
+  /** Which of the two lists of Stands out the page has: a number leads to its own list only when it is there. */
+  protected readonly standOutLists = computed(() => ({
+    top: this.standOuts().some((s) => isHigh(s.view)),
+    bottom: this.standOuts().some((s) => !isHigh(s.view)),
+  }));
   /** Values, categories and datasets on the page, and the share of the level's datasets with a value here. */
   protected readonly coverage = computed(() => {
     const highlights = this.highlights();
@@ -228,7 +263,9 @@ export class PlaceOverviewComponent {
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor?: (value: number) => string;
     readonly unranked?: ReadonlySet<string>;
-  }>({ period: null, values: new Map() });
+    readonly flag?: (id: string) => ValueFlag | null;
+    readonly loading: boolean;
+  }>({ period: null, values: new Map(), loading: true });
   /** A value's colour on the overview map, in the theme on screen. */
   protected readonly mapColor = computed(() => {
     const { colorFor } = this.mapValues();
@@ -242,6 +279,11 @@ export class PlaceOverviewComponent {
       this.neighbours(),
     ),
   );
+  /** The neighbours the source gives no value for, by name; none while the values load. */
+  protected readonly neighboursWithout = computed(() => {
+    const { values, loading } = this.mapValues();
+    return loading ? [] : this.neighbours().filter((n) => !values.has(n.id));
+  });
   protected readonly neighbourPeriod = computed(() =>
     formatPeriod(this.mapValues().period ?? undefined),
   );
@@ -251,6 +293,8 @@ export class PlaceOverviewComponent {
     readonly values: ReadonlyMap<string, number>;
     readonly colorFor: (value: number) => string;
     readonly unranked?: ReadonlySet<string>;
+    readonly flag: (id: string) => ValueFlag | null;
+    readonly loading: boolean;
   }): void {
     this.mapValues.set(shown);
   }
@@ -284,9 +328,20 @@ export class PlaceOverviewComponent {
     return this.catalog.sources(view.row.dataset.sourceIds);
   }
 
+  /** Puts the figure in the address, from where the map, the neighbours, the distribution and the trend take it. */
+  protected pickFigure(key: string): void {
+    const unpicked = this.unpicked();
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [FIGURE_PARAM]: unpicked && figureKey(unpicked) === key ? null : key },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   /** Colours the map by a row's indicator and brings the map into view. */
   protected showOnMap(view: RowView): void {
-    this.mapRow.set(view);
+    this.pickFigure(figureKey(view));
     const frame = this.mapFrame()?.nativeElement;
     if (frame) {
       bringStartIntoView(frame, scrollTopOf(frame));

@@ -1,0 +1,28 @@
+@for (g of views(); track g.id) {
+  <section class="group" [attr.data-category]="g.id">
+    <div class="head">
+      <h4>
+        <lx-icon [name]="g.icon" [size]="18" />
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ tab: tabQuery(g.id), twins: null }"
+          queryParamsHandling="merge"
+          >{{ g.name }}</a
+        >
+      </h4>
+      <span class="count lx-num">{{ g.count }}</span>
+    </div>
+    <lx-place-rank-plot [rows]="g.rows" [scale]="$first" />
+    @if (!g.whole) {
+      <button
+        matButton
+        type="button"
+        class="all"
+        [attr.aria-label]="g.showAllName"
+        (click)="showAll(g.id)"
+      >
+        {{ g.showAll }}
+      </button>
+    }
+  </section>
+}

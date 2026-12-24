@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ValueFlag } from '../../analytics/flags';
 import { flagIcon, ValueFlagComponent } from './value-flag.component';
 
@@ -26,5 +27,37 @@ describe('ValueFlagComponent', () => {
     expect(el.textContent).toContain('break in series');
     expect(el.getAttribute('title')).toContain('“b”');
     expect(el.querySelector('lx-icon')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('leads to its explanation when the flag knows its dataset, without choosing the row it is in', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '**', children: [] }])],
+    });
+    const fixture = TestBed.createComponent(ValueFlagComponent);
+    fixture.componentRef.setInput('flag', {
+      code: 'p',
+      label: 'provisional',
+      described: true,
+      explained: { datasetId: 'xx-gdp', code: 'p' },
+    } satisfies ValueFlag);
+    await fixture.whenStable();
+    let followed = 0;
+    let row = 0;
+    fixture.componentInstance.followed.subscribe(() => followed++);
+    const el = fixture.nativeElement as HTMLElement;
+    el.addEventListener('click', () => row++);
+    const link = el.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('/datasets/xx-gdp#flag-p');
+    expect(link.textContent.trim()).toBe('Source flag: provisional');
+    link.click();
+    await fixture.whenStable();
+    expect([followed, row]).toEqual([1, 0]);
+  });
+
+  it('stays plain words when no page explains it', async () => {
+    const fixture = TestBed.createComponent(ValueFlagComponent);
+    fixture.componentRef.setInput('flag', { code: 'x', label: 'flag “x”', described: false });
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('a')).toBeNull();
   });
 });

@@ -17,11 +17,8 @@ import { formatPeriod } from '../../../core/i18n/format';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { defaultPeriod } from '../../../core/data/indicator-kind';
-import {
-  isAxisCandidate,
-  isCategorical,
-  isForbiddenPair,
-} from '../../../shared/indicators/indicator-traits';
+import { inGroups, MIN_GROUP_PLACES } from '../../../shared/analytics/analytics-questions';
+import { isCategorical, isForbiddenPair } from '../../../shared/indicators/indicator-traits';
 import { mapLevels } from '../../../shared/map/map-levels';
 import { yearOf } from '../../../core/data/observation-parts';
 import { parentLevelOf } from '../place-groups';
@@ -36,8 +33,6 @@ import {
 import { matchUnavailable } from './groups-match-texts';
 import { capitaUnavailable, GROUPING_LABELS, regionLabel, withinUnavailable } from './groups-texts';
 
-/** A level needs this many places to be offered. */
-const MIN_PLACES = 3;
 /** The value view "per inhabitant" in the URL (`gvalues=capita`). */
 export const CAPITA = 'capita';
 
@@ -95,14 +90,11 @@ export class GroupsSelection {
     }
     return (this.catalog.country()?.levels ?? [])
       .map((l) => l.id)
-      .filter((l) => (counts.get(l) ?? 0) >= MIN_PLACES);
+      .filter((l) => (counts.get(l) ?? 0) >= MIN_GROUP_PLACES);
   });
   /** Indicators offered: the axis candidates (no categorical one: its codes are not quantities). */
   readonly indicatorGroups = computed(() =>
-    groupIndicators(
-      this.catalog.indicatorOptions().filter((o) => isAxisCandidate(o.indicator)),
-      this.comparableLevels(),
-    ),
+    groupIndicators(this.catalog.indicatorOptions().filter(inGroups), this.comparableLevels()),
   );
   readonly keys = computed(() =>
     this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),

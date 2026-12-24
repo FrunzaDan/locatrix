@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { SourceInfo } from '../../../interfaces/catalog';
 import {
   CompositionPart,
   CompositionSegment,
@@ -9,7 +8,6 @@ import { formatNumber, formatPercent } from '../../../core/i18n/format';
 import { categoryValueColor, themedColor } from '../../../core/theme/palette';
 import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { legendLabels } from './legend-labels';
-import { SourceAttributionComponent } from '../source-attribution/source-attribution.component';
 
 /** A segment as drawn: its colour and the words said for it. */
 interface SegmentView extends CompositionSegment {
@@ -30,12 +28,11 @@ interface SegmentView extends CompositionSegment {
  * colours (`palette.ts` `categoryValueColor`, never a meaning), none singled out: no "largest", no highlight. Each
  * part's count and its share of the source's total (computed in the browser, marked as computed, ADR-0030). Segments
  * are keyboard reachable and say their text; a visually hidden table holds the same figures for screen readers, a
- * visible key the labels and shares, and the sources are credited under the bar.
+ * visible key the labels and shares. The page credits the sources, once for all its bars (ADR-0124).
  */
 @Component({
   selector: 'lx-composition-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SourceAttributionComponent],
   templateUrl: './composition-bar.component.html',
   styleUrl: './composition-bar.component.scss',
 })
@@ -48,8 +45,6 @@ export class CompositionBarComponent {
   readonly caption = input.required<string>();
   /** Decimals of the counts (0 for persons). */
   readonly decimals = input(0);
-  /** The sources of the values, credited under the bar (licence obligations); none: no line. */
-  readonly sources = input<readonly SourceInfo[]>([]);
 
   private readonly theme = inject(COLOR_THEME);
   /** The segment focused or hovered, whose text the line under the bar says; null: none. */

@@ -5,6 +5,8 @@
     [options]="options()"
     [theme]="echartsTheme()"
     (chartInit)="chart.set($event)"
+    (chartMouseOver)="pointAt($event)"
+    (chartMouseOut)="pointAt(null)"
     (chartFinished)="labelsSoon()"
     [style.height.px]="height()"
   ></div>

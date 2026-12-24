@@ -24,7 +24,8 @@ import { LocatrixDataSource } from '../../core/data/data-source.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
 import { formatNumber, formatPercent, formatPeriod } from '../../core/i18n/format';
-import { placeHeadlines, STAND_OUT_MIN_PEERS, STAND_OUT_SHARE } from './place-file';
+import { STAND_OUT_MIN_PEERS, STAND_OUT_SHARE } from './place-file';
+import { placeExploreQuery } from './place-explore-query';
 import {
   AncestorPlace,
   ancestorsToLoad,
@@ -33,12 +34,11 @@ import {
   sectionDatasets,
 } from './place-sections';
 import { categoryIcon } from '../../shared/indicators/data-icons';
-import { indicatorIcon } from '../../shared/indicators/topic-icons';
-import { isRanked } from '../../shared/indicators/indicator-traits';
 import { appLanguage } from '../../core/i18n/locale';
 import {
   builtTabs,
   followTabChanges,
+  fragmentTarget,
   openTabOfFragment,
   printedSources,
 } from './place-tab-effects';
@@ -48,6 +48,7 @@ import { listInWords, lowerFirst } from '../../core/i18n/text';
 import { PlaceHeaderActionsComponent } from './header-actions/place-header-actions.component';
 import { DataDisclaimerComponent } from '../../shared/ui/data-disclaimer/data-disclaimer.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { OnThisPageComponent } from '../../shared/ui/on-this-page/on-this-page.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { SourceAttributionComponent } from '../../shared/ui/source-attribution/source-attribution.component';
 import { SourceChipComponent } from '../../shared/ui/source-chip/source-chip.component';
@@ -76,16 +77,17 @@ import {
 import { VersusLinkComponent } from './versus/versus-link/versus-link.component';
 import { VersusPanelComponent } from './versus/versus-panel.component';
 import { pageVersus, versusTabName } from './versus/versus-effects';
-import { PlaceOverviewComponent, OverviewHeadline } from './overview/place-overview.component';
+import { PlaceOverviewComponent } from './overview/place-overview.component';
 import { categoryHighlights, rankProfile } from './overview/place-overview';
 import { RankPlotComponent } from './overview/rank-plot.component';
+import { StandOutGroupsComponent } from './stand-out-groups/stand-out-groups.component';
 import { placeCardFooters } from './place-card-footers';
 import {
   categoryCountText,
   categoryKeyRows,
   childGroups,
   sectionDatasetLinks,
-  standOutRows,
+  standOutGroups,
   standOutViews,
 } from './place-tab-views';
 import { PageTabsService } from '../../core/stores/page-tabs.service';
@@ -99,10 +101,11 @@ import { ImageExportComponent } from '../../shared/export/image-export/image-exp
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 import { closeInSize } from './close-in-size';
 import { PlaceNames } from '../../shared/geography/place-names';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
 /**
  * A place's page (`/places/:id`, roadmap D1): everything the published datasets say about one place, read from its
- * place file (ADR-0037): headline values, every indicator by category with its period, flag, verdict against its
+ * place file (ADR-0037): key values, every indicator by category with its period, flag, verdict against its
  * reference, rank, percentile and rank among places of a similar size, a sparkline of its series, where it stands
  * out, its neighbours and the places inside it, the datasets without a value, the sources and the downloads. A
  * former id opens the current place; without place files for the level the page says so and links to the maps.
@@ -120,6 +123,7 @@ import { PlaceNames } from '../../shared/geography/place-names';
     PlaceJsonExportComponent,
     DataDisclaimerComponent,
     IconComponent,
+    OnThisPageComponent,
     PageHeaderComponent,
     PlaceBreadcrumbsComponent,
     PlaceChildrenTableComponent,
@@ -134,12 +138,14 @@ import { PlaceNames } from '../../shared/geography/place-names';
     TabBarComponent,
     PlaceOverviewComponent,
     RankPlotComponent,
+    StandOutGroupsComponent,
     SourceAttributionComponent,
     SourceChipComponent,
     ViewStateComponent,
     VersusLinkComponent,
     VersusPanelComponent,
   ],
+  providers: [PointedPlace],
   templateUrl: './place-page.component.html',
   styleUrl: './place-page.component.scss',
 })
@@ -290,7 +296,7 @@ export class PlacePageComponent {
       categories: this.catalog.catalog()?.categories ?? [],
     });
   });
-  /** The place's own table rows, in page order: headline values, stand-outs and Explore's link read them. */
+  /** The place's own table rows, in page order: stand-outs and Explore's link read them. */
   private readonly rows = computed(() =>
     sectionDatasets(this.sectionData())
       .filter((d) => !d.from)
@@ -340,23 +346,6 @@ export class PlacePageComponent {
       .filter((d) => !d.from)
       .flatMap((d) => d.rows),
   );
-
-  protected readonly headlines = computed<OverviewHeadline[]>(() => {
-    const views = new Map(this.views().map((v) => [v.row, v] as const));
-    // Sensitive and categorical values are never headline values (ADR-0048).
-    const ranked = this.rows().filter((r) => isRanked(r.indicator));
-    return placeHeadlines(ranked, this.catalog.featured()?.kpis ?? []).map((h) => {
-      const view = views.get(h.row)!;
-      return {
-        label: h.label,
-        icon: indicatorIcon(h.row.indicator.id, h.row.dataset.category, h.row.dataset.id),
-        value: view.value,
-        flag: view.flag,
-        view,
-        caption: [view.period, view.rank].filter((t): t is string => !!t).join(' · '),
-      };
-    });
-  });
 
   /** The population band the place is ranked in among places of a similar size ("Similar size, population 1,512–2,480 (2026)"). */
   protected readonly populationBand = computed(() => {
@@ -419,13 +408,14 @@ export class PlacePageComponent {
       versus: versusTabName(this.versus()),
     }),
   );
+  private readonly linked = fragmentTarget(this.sections);
   /**
    * The tab shown: the address's `tab` (a sub-category's opens its parent's), "Around" when the link asks for the
-   * places that started alike (`twins`), else the Overview.
+   * places that started alike (`twins`), the one that holds what the fragment names, else the Overview.
    */
   protected readonly active = computed(() => {
     const tabs = this.tabs();
-    const asked = this.tab();
+    const asked = this.tab() ?? this.linked.target()?.tab;
     if (this.twins() !== undefined && !asked) {
       return activeTab(tabs, AROUND_TAB);
     }
@@ -444,16 +434,20 @@ export class PlacePageComponent {
   protected readonly tabQuery = tabQuery;
   private readonly tabPanels = viewChild<ElementRef<HTMLElement>>('tabPanels');
 
+  /** The figures the country's content wants on their category's card, such as births (view `key-values`, ADR-0127). */
+  protected readonly namedFigures = computed(
+    () => this.content.view('key-values')?.figures.map((f) => f.refs) ?? [],
+  );
   /** The Overview's cards: each category's key values (picked, never computed). */
   protected readonly highlights = computed(() =>
-    categoryHighlights(this.sections(), new Date().getFullYear()),
+    categoryHighlights(this.sections(), new Date().getFullYear(), this.namedFigures()),
   );
   protected readonly profile = computed(() => rankProfile(this.highlights()));
   /** A category tab's key values with a position among peers, drawn at its top like the Overview's chart. */
   protected readonly categoryKeyRows = computed(() => categoryKeyRows(this.highlights()));
-  /** The stand-outs as the chart draws them: the best (or highest) first, then the worst (or lowest). */
-  protected readonly standOutRows = computed(() =>
-    standOutRows(this.standOuts(), (id) => this.catalog.categoryName(id)),
+  /** The stand-outs as the tab lists them: the best (or highest) first, then the worst (or lowest), by category. */
+  protected readonly standOutGroups = computed(() =>
+    standOutGroups(this.standOuts(), this.sections()),
   );
   /** The places inside this one, counted per level in words: "55 municipalities". */
   protected readonly childrenText = computed(() =>
@@ -519,31 +513,9 @@ export class PlacePageComponent {
     return e && this.mapLevel() ? { place: e.id } : {};
   });
 
-  /**
-   * Explore with the place selected on an indicator it has: a headline one, else the first on the page, else the
-   * first dataset published at its level. No place when the map does not draw its level.
-   */
-  protected readonly exploreQuery = computed(() => {
-    const e = this.entity();
-    const level = this.mapLevel();
-    const query: Record<string, string> = {};
-    if (!e || !level) {
-      return query;
-    }
-    const ranked = this.rows().filter((r) => isRanked(r.indicator));
-    const fromFile =
-      placeHeadlines(ranked, this.catalog.featured()?.kpis ?? [])[0]?.row ?? this.rows()[0];
-    const dataset =
-      fromFile?.dataset ?? this.catalog.datasets().find((d) => d.geoLevels.includes(level));
-    const indicator = fromFile?.indicator ?? dataset?.indicators[0];
-    if (dataset && indicator) {
-      query['dataset'] = dataset.id;
-      query['indicator'] = indicator.id;
-    }
-    query['level'] = level;
-    query['place'] = e.id;
-    return query;
-  });
+  protected readonly exploreQuery = computed(() =>
+    placeExploreQuery(this.entity()?.id, this.mapLevel(), this.rows(), this.catalog),
+  );
 
   constructor() {
     // The search palette's "On this page" (ADR-0079).
@@ -559,15 +531,16 @@ export class PlacePageComponent {
         })),
       ),
     );
-    const fragment = openTabOfFragment(
+    openTabOfFragment(
       this.tab,
+      this.linked.target,
       computed(() => !!this.place()),
     );
     followTabChanges({
       active: this.active,
       tabs: this.tabs,
       panels: this.tabPanels,
-      fragment,
+      fragment: this.linked.fragment,
       direction: this.direction,
     });
     // A former id (ADR-0023) opens the current place; the address then names the current id.

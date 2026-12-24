@@ -35,6 +35,7 @@ import {
   sameSpots,
   textWidth,
 } from './scatter-labels';
+import { PointedPlace } from '../../pointed-place/pointed-place.service';
 
 export interface ScatterPoint {
   readonly id: string;
@@ -153,11 +154,24 @@ export class ScatterChartComponent implements ImageTarget {
   private placedFor = '';
   private placeFrame = 0;
 
+  /**
+   * The place the page points at (ADR-0123), brought out like {@link focus}. Not where `positions` is off: sensitive
+   * data does not single a place out among the others (ADR-0048).
+   */
+  private readonly pointed = inject(PointedPlace, { optional: true });
+  private readonly pointedElsewhere = computed(() => {
+    const id = this.positions() ? this.pointed?.elsewhere(this) : null;
+    return id ? [id] : null;
+  });
+
   constructor() {
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.placeFrame));
+    inject(DestroyRef).onDestroy(() => {
+      cancelAnimationFrame(this.placeFrame);
+      this.pointed?.point(this, null);
+    });
     effect(() => {
       const chart = this.chart();
-      const focus = this.focus();
+      const focus = this.focus() ?? this.pointedElsewhere();
       const points = this.points();
       if (!chart) {
         return;
@@ -171,6 +185,12 @@ export class ScatterChartComponent implements ImageTarget {
         }
       }
     });
+  }
+
+  /** The dot under the pointer, told to the page's other views; null when it leaves. */
+  protected pointAt(event: { readonly data?: unknown } | null): void {
+    const id = (event?.data as { readonly id?: unknown } | undefined)?.id;
+    this.pointed?.point(this, this.positions() && typeof id === 'string' ? id : null);
   }
 
   /** After a render has settled (ECharts' `finished`): place the names again in the next frame, if anything moved. */

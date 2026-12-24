@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../core/i18n/format';
 import { fold } from '../../core/i18n/text';
@@ -9,6 +17,7 @@ import { parentNameOf } from '../hover-card/parent-name';
 import { PlacePreviewDirective } from '../place-preview/place-preview.directive';
 import { IconComponent } from '../ui/icon/icon.component';
 import { SourceChipComponent } from '../ui/source-chip/source-chip.component';
+import { CountLayers, recordMapLink } from '../map/count-layers';
 import { placeLink } from '../url/app-links';
 import { itemFields, itemTitle, safeHref } from './item-fields';
 import { ItemsSelection, itemMatches } from './items-select';
@@ -34,6 +43,12 @@ export class ItemsListComponent {
   /** The dataset that lists the records: its sources are credited under the list. */
   readonly datasetId = input.required<string>();
   readonly indicatorId = input.required<string>();
+  /** The period the records are counted in. */
+  readonly period = input.required<string>();
+  /** The map layers that show them (ADR-0120); null: none does. */
+  readonly onMap = input<CountLayers | null>(null);
+  /** A link of the list was followed: what holds the list closes. */
+  readonly followed = output<void>();
 
   private readonly catalog = inject(CatalogStore);
   private readonly geography = inject(GeographyStore);
@@ -71,6 +86,7 @@ export class ItemsListComponent {
             fields: itemFields(item, title.used),
             url: safeHref(item.url),
             ref: item.ref ?? null,
+            map: this.mapLink(item.ref, id),
             weight:
               item.weight !== undefined && item.weight !== 1 ? formatNumber(item.weight) : null,
           };
@@ -99,7 +115,21 @@ export class ItemsListComponent {
     this.showAll() ? 0 : Math.max(0, this.shownCount() - FIRST),
   );
   protected readonly manyPlaces = computed(() => this.selection().places > 1);
-  protected readonly placeLink = placeLink;
+  /** A place of the list, at the count its records make up. */
+  protected readonly link = (id: string) =>
+    placeLink(id, { datasetId: this.datasetId(), indicatorId: this.indicatorId() });
+
+  /** The map with one record selected, framed on its place when the map draws that; null when no layer has it. */
+  private mapLink(ref: string | undefined, placeId: string) {
+    const onMap = this.onMap();
+    const level = this.geography.entity(placeId)?.level;
+    const drawn = level && this.catalog.boundaryLevels().includes(level) ? placeId : null;
+    return onMap && ref ? recordMapLink(onMap, this.period(), ref, drawn) : null;
+  }
+
+  protected mapLabel(record: string): string {
+    return $localize`:Accessible name of the link from a record in the list behind a count to its point on the map; RECORD its name@@items.dialog.onMapLabel:On the map: ${record}:record:`;
+  }
 
   protected onFilter(event: Event): void {
     this.filter.set((event.target as HTMLInputElement).value);

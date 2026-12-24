@@ -1,29 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { APP_CONFIG } from '../../../core/config/app-config.constants';
-import { TEST_CONFIG } from '../../../testing/fake-data-source';
-import { SourceInfo } from '../../../interfaces/catalog';
 import { CompositionBarComponent } from './composition-bar.component';
 
-const source = {
-  id: 'ins-census',
-  name: 'Census 2021',
-  publisher: 'INS',
-  url: 'https://example.org',
-  attribution: 'Source: INS, Census 2021',
-  licence: {
-    id: 'OGL-ROU-1.0',
-    name: 'OGL-ROU-1.0',
-    url: 'https://example.org/ogl',
-    commercialUse: 'allowed',
-  },
-} as unknown as SourceInfo;
-
 describe('CompositionBarComponent (ADR-0048 full bars)', () => {
-  // The credit line draws the publisher's icon from the data folder.
-  beforeEach(() =>
-    TestBed.configureTestingModule({ providers: [{ provide: APP_CONFIG, useValue: TEST_CONFIG }] }),
-  );
-
   const parts = [
     { id: 'ro', label: 'Romanians', value: 600 },
     { id: 'hu', label: 'Hungarians', value: 300 },
@@ -36,7 +14,6 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
     fixture.componentRef.setInput('parts', parts);
     fixture.componentRef.setInput('total', total);
     fixture.componentRef.setInput('caption', 'Ethnicity, census 2021');
-    fixture.componentRef.setInput('sources', [source]);
     await fixture.whenStable();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -69,7 +46,7 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
     expect(el.querySelector('.focus-line')?.textContent).toContain('Romanians: 600');
   });
 
-  it('holds the counts and computed shares in a table for screen readers, and credits the source', async () => {
+  it('holds the counts and computed shares in a table for screen readers', async () => {
     const { el } = await render();
     const table = el.querySelector('.lx-visually-hidden table')!;
     expect(table.querySelector('caption')?.textContent?.trim()).toBe('Ethnicity, census 2021');
@@ -84,9 +61,6 @@ describe('CompositionBarComponent (ADR-0048 full bars)', () => {
     expect(cells[1]).toEqual(['Hungarians', '300', '30.0%']);
     expect(cells[2]).toEqual(['Not declared', 'no value', '–']);
     expect(el.querySelector('.note')?.textContent).toContain('computed by Clar');
-    expect(el.querySelector('lx-source-attribution')?.textContent).toContain(
-      'Source: INS, Census 2021',
-    );
   });
 
   it('shows no shares without the source total', async () => {

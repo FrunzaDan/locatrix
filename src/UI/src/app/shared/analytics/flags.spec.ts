@@ -2,6 +2,7 @@ import { flaggedCatalog, seriesBreakCatalog } from '../../testing/flagged-data';
 import { testDataset } from '../../testing/fake-data-source';
 import {
   changeFlags,
+  explainedTogether,
   flaggedSeries,
   flagLegend,
   flagLookup,
@@ -17,16 +18,32 @@ const option = { dataset, indicator: dataset.indicators[0] };
 
 describe('value flags', () => {
   it('names a flag in the words the catalog gives it', () => {
-    expect(valueFlag(dataset, 'p')).toEqual({ code: 'p', label: 'provisional', described: true });
+    expect(valueFlag(dataset, 'p')).toEqual({
+      code: 'p',
+      label: 'provisional',
+      described: true,
+      explained: { datasetId: dataset.id, code: 'p' },
+    });
     expect(valueFlag(dataset, null)).toBeNull();
     expect(valueFlag(dataset, '')).toBeNull();
   });
 
   it('keeps a code the source did not describe, saying so', () => {
     const flag = valueFlag(dataset, 'x')!;
-    expect(flag).toEqual({ code: 'x', label: 'flag “x”', described: false });
+    expect(flag).toMatchObject({ code: 'x', label: 'flag “x”', described: false });
     expect(flagTitle(flag)).toBe('Source flag “x”, not described by the source');
     expect(valueFlag(testDataset(), 'p')?.described).toBe(false); // a catalog without flags
+  });
+
+  it('knows where flags shown as one are explained: together only in one dataset', () => {
+    const [p, e] = [valueFlag(dataset, 'p')!, valueFlag(dataset, 'e')!];
+    const other = { ...e, explained: { datasetId: 'xx-other', code: 'e' } };
+    expect(explainedTogether([p, p])).toEqual({
+      explained: { datasetId: dataset.id, code: 'p' },
+    });
+    expect(explainedTogether([p, e])).toEqual({ explained: { datasetId: dataset.id } });
+    expect(explainedTogether([p, other])).toEqual({});
+    expect(explainedTogether([p, valueFlag(dataset, 'q')!])).toEqual({}); // no page lists "q"
   });
 
   it('writes the flag after the value and explains each code once', () => {
@@ -54,13 +71,13 @@ describe('value flags', () => {
     const e = valueFlag(dataset, 'e');
     expect(changeFlags({ period: '2014', flag: null }, { period: '2024', flag: null })).toEqual([]);
     expect(changeFlags({ period: '2014', flag: null }, { period: '2024', flag: p })).toEqual([
-      { code: 'p', label: 'provisional, 2024', described: true },
+      { ...p, label: 'provisional, 2024' },
     ]);
     expect(
       changeFlags({ period: '2014', flag: e }, { period: '2024', flag: p }).map((f) => f.label),
     ).toEqual(['estimated, 2014', 'provisional, 2024']);
     expect(changeFlags({ period: '2023', flag: p }, { period: '2024', flag: p })).toEqual([
-      { code: 'p', label: 'provisional, 2023 and 2024', described: true },
+      { ...p, label: 'provisional, 2023 and 2024' },
     ]);
   });
 
@@ -111,6 +128,7 @@ describe('value flags', () => {
       label: 'break in time series',
       described: true,
       seriesBreak: true,
+      explained: { datasetId: breaking.id, code: 'b' },
     });
     expect(valueFlag(breaking, 'p')?.seriesBreak).toBeUndefined();
     const index = new ObservationIndex({

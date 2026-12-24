@@ -32,6 +32,7 @@ import { CorrelationChart } from './correlation-chart.service';
 import { CorrelationNotices } from './correlation-notices.service';
 import { CorrelationExport } from './correlation-export.service';
 import { AxisKey } from './correlation-model';
+import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
 
 /**
  * An axis's computed value as the link keeps it (ADR-0092): the operation as chosen (kept while B is being picked), B
@@ -79,6 +80,7 @@ function combineState<K extends AxisKey>(
   selector: 'lx-correlation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
+    PointedPlace,
     CorrelationSelection,
     CorrelationData,
     CorrelationExamples,
@@ -113,6 +115,8 @@ export class CorrelationPanelComponent {
   readonly y = input<string>();
   readonly yperiod = input<string>();
   readonly level = input<string>();
+  /** A place to pick out on the 2D chart (ADR-0118). */
+  readonly cplace = input<string>();
   /** Third indicator and its period (3D mode only). */
   readonly z = input<string>();
   readonly zperiod = input<string>();
@@ -149,6 +153,7 @@ export class CorrelationPanelComponent {
   private readonly selection = inject(CorrelationSelection);
   private readonly data = inject(CorrelationData);
   private readonly gallery = inject(CorrelationExamples);
+  private readonly link = inject(CorrelationLink);
   private readonly notices = inject(CorrelationNotices);
 
   protected readonly is3d = this.selection.is3d;
@@ -206,6 +211,7 @@ export class CorrelationPanelComponent {
       zwith: this.zwith,
       zwithperiod: this.zwithperiod,
     });
+    this.link.connect(this.cplace);
     effect(() => {
       if (!this.data.ready()) {
         return;
@@ -216,6 +222,7 @@ export class CorrelationPanelComponent {
         y: this.y(),
         yperiod: this.yperiod(),
         level: this.level(),
+        cplace: this.cplace(),
         z: this.z(),
         zperiod: this.zperiod(),
         xfrom: this.xfrom(),
@@ -246,6 +253,7 @@ export class CorrelationPanelComponent {
         y: s.yKey(),
         yPeriod: s.yPeriod() ?? null,
         level: s.chosenLevel(),
+        place: this.link.linkedPlace(),
         z: is3d ? s.zKey() : (this.z() ?? null),
         zPeriod: is3d ? (s.zPeriod() ?? null) : (this.zperiod() ?? null),
         xFrom: s.xChange()?.from ?? null,

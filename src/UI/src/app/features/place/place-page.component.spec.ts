@@ -167,7 +167,35 @@ describe('PlacePageComponent', () => {
     window.history.replaceState(null, '', before);
   });
 
-  it('shows the header, headline values and every value by category in catalog order', async () => {
+  it('opens at the figure a link names, in the tab that holds it (ADR-0118)', async () => {
+    const catalog = placeCatalog();
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideFakeData(catalog),
+        { provide: LocatrixDataSource, useValue: new PlaceSource(catalog) },
+        provideRouter(
+          [{ path: 'places/:id', component: PlacePageComponent }],
+          withComponentInputBinding(),
+        ),
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/places/XX1#value-xx-income/income');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/places/XX1?tab=economy#value-xx-income/income');
+    const row = document.getElementById('value-xx-income/income');
+    expect(row?.tagName).toBe('TR');
+    expect(row?.closest<HTMLElement>('.tab-panel')?.hidden).toBe(false);
+    // A figure the place does not have: its Overview, the address as it came.
+    await harness.navigateByUrl('/places/XX1#value-xx-none/none');
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/places/XX1#value-xx-none/none');
+    expect(
+      harness.routeNativeElement?.querySelector<HTMLElement>('[data-tab-panel="overview"]')?.hidden,
+    ).toBe(false);
+  });
+
+  it('shows the header and every value by category in catalog order', async () => {
     const { el } = await open('XX1');
     const h1 = el.querySelectorAll('h1');
     expect(h1).toHaveLength(1);
@@ -203,8 +231,8 @@ describe('PlacePageComponent', () => {
       '/explore?dataset=xx-population&indicator=population&level=nuts3&place=XX1',
     );
 
-    // The catalog's featured indicator (population) with the place's value.
-    expect(text(el.querySelector('lx-kpi-card'))).toContain('100 people');
+    // The catalog's featured indicators have no tiles of their own here (ADR-0127): they are among the key values.
+    expect(el.querySelector('lx-kpi-card')).toBeNull();
 
     expect([...el.querySelectorAll('.category-head h2')].map(text)).toEqual([
       'Economy',
@@ -444,6 +472,12 @@ describe('PlacePageComponent', () => {
       'Among the best or highest',
       'Among the worst or lowest',
     ]);
+    // Each category is named once, with a link to its tab, and the ends of the track once per list (ADR-0126).
+    expect(panel.querySelectorAll('.group h4 a').length).toBe(
+      panel.querySelectorAll('.group').length,
+    );
+    expect(panel.querySelectorAll('.row a.sub')).toHaveLength(0);
+    expect(panel.querySelectorAll('.scale')).toHaveLength(2);
     const items = [...panel.querySelectorAll('lx-place-rank-plot .row')];
     expect(items.map(text)).toEqual([
       expect.stringContaining('Income per person'),
@@ -673,9 +707,8 @@ describe('PlacePageComponent', () => {
       expect(
         grants.querySelector('a[aria-label="Show Grants paid on the map"]')?.getAttribute('href'),
       ).toBe('/explore?dataset=xx-grants&indicator=grants_paid&level=nuts3&period=2024&place=XX1');
-      // The place's own values are not labelled, and the county's never are its headline value.
+      // The place's own values are not labelled.
       expect(rowOf(el, 'Population, census').querySelector('.from')).toBeNull();
-      expect(el.querySelector('lx-kpi-card')).toBeNull();
       // The county's sources are in the page's sources.
       expect(text(el.querySelector('section[aria-labelledby="place-sources"]'))).toContain(
         'Source: Test office',

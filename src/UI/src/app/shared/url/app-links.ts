@@ -23,9 +23,19 @@ function params(
   return kept.length > 0 ? Object.fromEntries(kept) : undefined;
 }
 
-/** A place's page: `/places/<id>`. */
-export function placeLink(placeId: string): AppLink {
-  return { commands: ['/places', placeId] };
+/** The id of a figure's row on a place's page (`#value-<dataset>/<indicator>`, ADR-0118). */
+export function placeValueAnchor(ref: IndicatorRef): string {
+  return `value-${indicatorKey(ref)}`;
+}
+
+/**
+ * A place's page: `/places/<id>`; with the figure the reader was looking at, the page at that figure (ADR-0118): it opens
+ * the tab that holds it. Bind the `fragment` too. A place without the figure opens at its Overview.
+ */
+export function placeLink(placeId: string, ref?: IndicatorRef | null): AppLink {
+  return ref
+    ? { commands: ['/places', placeId], fragment: placeValueAnchor(ref) }
+    : { commands: ['/places', placeId] };
 }
 
 /** A category's page: `/categories/<id>` (UX wave 3, ADR-0079); a sub-category's id opens its own page. */
@@ -71,6 +81,8 @@ export function correlationLink(
     readonly level?: string | null;
     readonly xPeriod?: string | null;
     readonly yPeriod?: string | null;
+    /** The place the reader comes from: picked out on the chart (ADR-0118). */
+    readonly place?: string | null;
   } = {},
 ): AppLink {
   return {
@@ -82,7 +94,24 @@ export function correlationLink(
       y: indicatorKey(y),
       yperiod: view.yPeriod,
       level: view.level,
+      cplace: view.place,
     }),
+  };
+}
+
+/** The id of the list of a dataset's status flags on its page (`#dataset-flags`, ADR-0122). */
+export const FLAGS_ANCHOR = 'dataset-flags';
+
+/** The id of a status flag's explanation on its dataset page (`#flag-<code>`, ADR-0122). */
+export function flagAnchor(code: string): string {
+  return `flag-${code}`;
+}
+
+/** A dataset's page at the explanation of one of its status flags; without a code, at the list of them. */
+export function flagLink(at: { readonly datasetId: string; readonly code?: string }): AppLink {
+  return {
+    commands: ['/datasets', at.datasetId],
+    fragment: at.code === undefined ? FLAGS_ANCHOR : flagAnchor(at.code),
   };
 }
 
@@ -100,11 +129,39 @@ export interface IndicatorView {
   readonly place?: string | null;
 }
 
-/** God's Eye on a place with these map layers on. */
-export function mapLayersLink(layerIds: readonly string[], placeId: string): AppLink {
+/** What of its map layers a God's Eye link shows: the kinds switched off (`ohide=`), the year of each (`otime=`). */
+export interface LayersShown {
+  readonly ohide?: string | null;
+  readonly otime?: string | null;
+}
+
+/** God's Eye with these map layers on, framed on a place (none: the whole country). */
+export function mapLayersLink(
+  layerIds: readonly string[],
+  placeId: string | null,
+  shown: LayersShown = {},
+): AppLink {
   return {
     commands: ['/gods-eye'],
-    queryParams: params({ overlays: layerIds.join(','), place: placeId }),
+    queryParams: params({ overlays: layerIds.join(','), ...shown, place: placeId }),
+  };
+}
+
+/** God's Eye with one feature of a map layer selected (`feature=<layer>/<feature>`), framed on the place it lies in. */
+export function featureLink(
+  layerId: string,
+  featureId: string,
+  placeId: string | null,
+  shown: LayersShown = {},
+): AppLink {
+  return {
+    commands: ['/gods-eye'],
+    queryParams: params({
+      overlays: layerId,
+      ...shown,
+      feature: `${layerId}/${featureId}`,
+      place: placeId,
+    }),
   };
 }
 
@@ -142,6 +199,53 @@ export function compareLink(ref: IndicatorRef, placeIds: readonly string[] = [])
       tab: 'compare',
       indicator: indicatorKey(ref),
       places: placeIds.length > 0 ? placeIds.join(',') : undefined,
+    }),
+  };
+}
+
+/** Analytics → Relations: the figure against every other one of the level (`?tab=relations&rind&rlevel`, ADR-0125). */
+export function relationsLink(ref: IndicatorRef, level?: string | null): AppLink {
+  return {
+    commands: ['/analytics'],
+    queryParams: params({ tab: 'relations', rlevel: level, rind: indicatorKey(ref) }),
+  };
+}
+
+/** Analytics → Groups on one figure (`?tab=groups&gind&glevel&gperiod`, ADR-0125). */
+export function groupsLink(ref: IndicatorRef, view: IndicatorView = {}): AppLink {
+  return {
+    commands: ['/analytics'],
+    queryParams: params({
+      tab: 'groups',
+      gind: indicatorKey(ref),
+      glevel: view.level,
+      gperiod: view.period,
+    }),
+  };
+}
+
+/** Analytics → Gaps on one figure (`?tab=gaps&gapind&gaplevel&gapperiod`, ADR-0125). */
+export function gapsLink(ref: IndicatorRef, view: IndicatorView = {}): AppLink {
+  return {
+    commands: ['/analytics'],
+    queryParams: params({
+      tab: 'gaps',
+      gapind: indicatorKey(ref),
+      gaplevel: view.level,
+      gapperiod: view.period,
+    }),
+  };
+}
+
+/** Analytics → Clusters on one figure (`?tab=clusters&clind&cllevel&clperiod`, ADR-0125). */
+export function clustersLink(ref: IndicatorRef, view: IndicatorView = {}): AppLink {
+  return {
+    commands: ['/analytics'],
+    queryParams: params({
+      tab: 'clusters',
+      clind: indicatorKey(ref),
+      cllevel: view.level,
+      clperiod: view.period,
     }),
   };
 }

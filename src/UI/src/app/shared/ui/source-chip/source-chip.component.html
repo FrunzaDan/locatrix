@@ -1,35 +1,54 @@
 @if (links().length > 0 || dataset()) {
   <lx-icon name="info" [size]="14" class="icon" />
   @if (links().length > 0) {
-    <span
-      class="label"
-      [class.lx-visually-hidden]="compact()"
-      i18n="Before the names of the sources of a value or chart@@sources.chip.label"
-      >Source:</span
-    >&ngsp;
-    @for (l of shown(); track l.source.id; let last = $last) {
-      <a
-        class="source"
-        [routerLink]="l.link.commands"
-        [fragment]="l.link.fragment"
-        [matTooltip]="l.tooltip"
-        >{{ l.source.name }}</a
-      >
-      @if (!last) {
-        <span class="sep">,</span>&ngsp;
-      }
+    @if (named().length > 0) {
+      <span
+        class="label"
+        [class.lx-visually-hidden]="compact()"
+        i18n="Before the names of the sources of a value or chart@@sources.chip.label"
+        >Source:</span
+      >&ngsp;
+      <ng-container [ngTemplateOutlet]="names" [ngTemplateOutletContext]="{ $implicit: named() }" />
     }
-    @if (more(); as n) {
-      &ngsp;<span class="more"
-        ><span aria-hidden="true">+{{ n }}</span
-        ><span
-          class="lx-visually-hidden"
-          i18n="
-            After the first source's name in a short source line, how many other sources the value
-            has; they are listed on the dataset page@@sources.chip.more"
-          >{n, plural, =1 {and 1 more source} other {and {{ n }} more sources}}</span
-        ></span
+    @if (folded().length > 0) {
+      &ngsp;<button
+        type="button"
+        class="more"
+        [attr.aria-expanded]="open()"
+        (click)="toggle($event)"
       >
+        @if (named().length > 0) {
+          <span aria-hidden="true">+{{ folded().length }}</span
+          ><span
+            class="lx-visually-hidden"
+            i18n="
+              After the first source's name in a short source line: the button that opens the names
+              of the value's other sources@@sources.chip.more"
+            >{folded().length, plural,
+              =1 {and 1 more source}
+              other {and {{ folded().length }} more sources}
+            }</span
+          >
+        } @else {
+          <span
+            i18n="
+              Button in place of the names of three or more sources, which it opens; COUNT is how
+              many, e.g. 16@@sources.chip.all"
+            >Sources ({{
+              folded().length  // i18n(ph="count")
+            }})</span
+          >
+        }
+        <lx-icon class="lx-chevron" name="expand_more" [size]="14" /></button
+      >&ngsp;
+      @if (open()) {
+        <ng-container
+          [ngTemplateOutlet]="names"
+          [ngTemplateOutletContext]="{ $implicit: folded() }"
+        />
+      } @else {
+        <span class="printed">{{ foldedNames() }}</span>
+      }
     }
   }
   @if (dataset(); as d) {
@@ -45,3 +64,18 @@
     >
   }
 }
+
+<ng-template #names let-list>
+  @for (l of list; track l.source.id; let last = $last) {
+    <a
+      class="source"
+      [routerLink]="l.link.commands"
+      [fragment]="l.link.fragment"
+      [matTooltip]="l.tooltip"
+      >{{ l.source.name }}</a
+    >
+    @if (!last) {
+      <span class="sep">,</span>&ngsp;
+    }
+  }
+</ng-template>

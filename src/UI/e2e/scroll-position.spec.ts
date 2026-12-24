@@ -80,6 +80,52 @@ test('a tab of a place is read from its start, just under the bars', async ({ pa
     .toBeLessThan(40);
 });
 
+test('Back and Forward between two tabs of a place return to where each was read', async ({
+  page,
+}) => {
+  await page.goto(`places/${published.entity('nuts3', 'Cluj').id}`);
+  await page.locator('[data-testid="place-tabs"]').waitFor();
+  const read = page.locator('lx-place-fingerprint');
+  await scrollTo(page, read);
+  const left = await scrollY(page);
+  await openPlaceTab(page, 'health');
+  await expect.poll(async () => Math.abs((await scrollY(page)) - left)).toBeGreaterThan(100);
+  await page.waitForTimeout(800);
+  const health = await scrollY(page);
+  await page.goBack();
+  await expect(read).toBeVisible();
+  await expect.poll(async () => Math.abs((await topOf(read)) - TOP)).toBeLessThan(40);
+  // Held there: the tab's own start does not pull the page back.
+  await stays(page, read);
+  await page.goForward();
+  await expect.poll(async () => Math.abs((await scrollY(page)) - health)).toBeLessThan(40);
+});
+
+test('Back pressed while the page still glides to a section returns to the link pressed', async ({
+  page,
+}) => {
+  await page.goto(`places/${published.entity('nuts3', 'Cluj').id}`);
+  const link = page.locator('lx-place-stat-strip a[href*="#place-stand-out"]').first();
+  await scrollTo(page, link);
+  for (const wait of [40, 120, 200]) {
+    // In the page: the time between the first movement and Back is then not the test runner's.
+    await link.evaluate(async (el, ms) => {
+      const from = window.scrollY;
+      (el as HTMLElement).click();
+      const start = performance.now();
+      while (Math.abs(window.scrollY - from) < 2 && performance.now() - start < 8000) {
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      await new Promise((r) => setTimeout(r, ms));
+      history.back();
+    }, wait);
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    await expect(link).toBeVisible();
+    await page.waitForTimeout(1000);
+    expect(Math.abs((await topOf(link)) - TOP), `Back after ${wait} ms`).toBeLessThan(40);
+  }
+});
+
 test('a link far down one Analytics tab shows the tab it opens from its start', async ({
   page,
 }) => {

@@ -126,6 +126,7 @@
             [place]="e"
             [target]="versus()"
             [sections]="sections()"
+            [named]="namedFigures()"
             [active]="active() === versusTab"
           />
         </div>
@@ -137,7 +138,6 @@
           [sections]="sections()"
           [highlights]="highlights()"
           [profile]="profile()"
-          [headlines]="headlines()"
           [standOuts]="standOuts()"
           [neighbours]="neighbours()"
           [childrenText]="childrenText()"
@@ -181,8 +181,8 @@
                 }}.
               </p>
               @if (standOuts().length > 0) {
-                @if (standOutRows().top.length > 0) {
-                  <h3 class="group-head">
+                @if (standOutGroups().top.length > 0) {
+                  <h3 class="group-head list-head" id="place-stand-out-top" data-page-section>
                     <lx-icon name="trending_up" [size]="18" />
                     <ng-container
                       i18n="
@@ -191,10 +191,14 @@
                       >Among the best or highest</ng-container
                     >
                   </h3>
-                  <lx-place-rank-plot [rows]="standOutRows().top" />
+                  <lx-place-stand-out-groups
+                    side="top"
+                    [placeId]="e.id"
+                    [groups]="standOutGroups().top"
+                  />
                 }
-                @if (standOutRows().bottom.length > 0) {
-                  <h3 class="group-head">
+                @if (standOutGroups().bottom.length > 0) {
+                  <h3 class="group-head list-head" id="place-stand-out-bottom" data-page-section>
                     <lx-icon name="trending_down" [size]="18" />
                     <ng-container
                       i18n="
@@ -203,7 +207,11 @@
                       >Among the worst or lowest</ng-container
                     >
                   </h3>
-                  <lx-place-rank-plot [rows]="standOutRows().bottom" />
+                  <lx-place-stand-out-groups
+                    side="bottom"
+                    [placeId]="e.id"
+                    [groups]="standOutGroups().bottom"
+                  />
                 }
               } @else {
                 <p
@@ -299,17 +307,25 @@
                 </ul>
               }
               @for (d of c.datasets; track d.dataset.id) {
-                <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                <div
+                  class="dataset"
+                  [id]="'place-ds-' + d.dataset.id"
+                  [attr.data-page-section]="d.dataset.title"
+                >
                   <lx-place-dataset [view]="d" />
                 </div>
               }
               @for (child of c.children; track child.id) {
                 <section class="subsection" [attr.aria-labelledby]="'place-category-' + child.id">
-                  <h3 [id]="'place-category-' + child.id">
+                  <h3 [id]="'place-category-' + child.id" data-page-section>
                     <lx-icon [name]="iconOf(child.id)" [size]="18" />{{ child.name }}
                   </h3>
                   @for (d of child.datasets; track d.dataset.id) {
-                    <div class="dataset" [id]="'place-ds-' + d.dataset.id">
+                    <div
+                      class="dataset"
+                      [id]="'place-ds-' + d.dataset.id"
+                      [attr.data-page-section]="d.dataset.title"
+                    >
                       <lx-place-dataset [view]="d" />
                     </div>
                   }
@@ -482,6 +498,7 @@
         </section>
       </div>
     </div>
+    <lx-on-this-page [within]="tabPanels" />
   } @else if (place() === null) {
     <ng-container [ngTemplateOutlet]="around" />
   }

@@ -171,7 +171,7 @@ export function rowView(
       : null,
     mapLabel: $localize`:Accessible name of the link that maps an indicator in Explore, e.g. Show Population on the map@@placePage.page.mapIndicator:Show ${name}:indicator: on the map`,
     godsEyeLabel: $localize`:Accessible name of the link that opens an indicator on God's Eye with the place, e.g. Show Population in God's Eye@@placeUx.row.godsEye:Show ${name}:indicator: in God’s Eye`,
-    compareLabel: $localize`:Accessible name of the link that compares an indicator for the place and its parent, e.g. Compare Population@@placeUx.row.compare:Compare ${name}:indicator:`,
+    compareLabel: $localize`:Accessible name of the link that opens an indicator over time for the place and its parent, e.g. Show Population over time@@placeUx.row.compare:Show ${name}:indicator: over time`,
     indicatorLink: datasetLink(dataset.id, indicator.id),
     computed: indicator.formula
       ? 'formula'

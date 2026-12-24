@@ -55,6 +55,7 @@
       } @else {
         @defer (when started()) {
           <lx-dataset-overview-map
+            [indicator]="ref()"
             [level]="lv"
             [values]="values()"
             [scale]="scale()"
@@ -220,6 +221,7 @@
     </h2>
     <p class="sub lx-muted">{{ caption() }}</p>
     <lx-dataset-spread
+      [indicator]="ref()"
       [bins]="bins()"
       [categories]="categories()"
       [format]="format()"
@@ -240,6 +242,7 @@
     @if (ends(); as e) {
       <p class="sub lx-muted">{{ caption() }}</p>
       <lx-dataset-ends
+        [indicator]="ref()"
         [top]="e.top"
         [bottom]="e.bottom"
         [total]="placeCount()"

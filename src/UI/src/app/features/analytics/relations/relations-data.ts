@@ -1,6 +1,7 @@
 import { IndicatorSensitivity } from '../../../interfaces/generated/artifacts';
 import { LinkControl } from '../../../interfaces/links';
 import { RelationIndicator, RelationsArtifact } from '../../../interfaces/relations';
+import { MIN_PAIR_PLACES } from '../../../shared/analytics/analytics-questions';
 import { partialCorrelation, spearman } from '../../../shared/analytics/stats';
 import { isMeasuredByControl } from '../../../shared/analytics/evidence-relations';
 import { EvidenceGrade, EvidenceInput, EvidencePoint } from '../../../shared/analytics/evidence';
@@ -16,8 +17,6 @@ import { isForbiddenPair } from '../../../shared/indicators/indicator-traits';
  * indicators × 3,181 places).
  */
 
-/** Fewest places with both values for a pair to be computed (as the relations file's own rule). */
-export const MIN_PAIR_PLACES = 30;
 /** |ρ| from which a row is a near-copy of a row listed above it. */
 export const NEAR_COPY_RHO = 0.95;
 

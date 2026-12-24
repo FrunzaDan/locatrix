@@ -38,7 +38,7 @@ export class DatasetCoverageComponent {
   protected explore(row: CoverageRow<GeoLevel>): AppLink {
     const places = this.geography.atLevel(row.level);
     return places.length === 1
-      ? placeLink(places[0].id)
+      ? placeLink(places[0].id, this.indicator())
       : exploreLink(this.indicator(), { level: row.level, period: row.latest?.period });
   }
 

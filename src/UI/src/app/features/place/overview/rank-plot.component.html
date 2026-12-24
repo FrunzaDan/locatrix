@@ -1,22 +1,24 @@
-<div class="scale" aria-hidden="true">
-  <span
-    i18n="
-      Left end of the chart of where a place's values sit among places of its level: the lowest or
-      worst places@@placeOverview.rank.low"
-    >Lowest or worst</span
-  >
-  <span
-    i18n="
-      Middle of the chart of where a place's values sit: the median place@@placeOverview.rank.mid"
-    >Middle</span
-  >
-  <span
-    i18n="
-      Right end of the chart of where a place's values sit among places of its level: the highest or
-      best places@@placeOverview.rank.high"
-    >Highest or best</span
-  >
-</div>
+@if (scale()) {
+  <div class="scale" aria-hidden="true">
+    <span
+      i18n="
+        Left end of the chart of where a place's values sit among places of its level: the lowest or
+        worst places@@placeOverview.rank.low"
+      >Lowest or worst</span
+    >
+    <span
+      i18n="
+        Middle of the chart of where a place's values sit: the median place@@placeOverview.rank.mid"
+      >Middle</span
+    >
+    <span
+      i18n="
+        Right end of the chart of where a place's values sit among places of its level: the highest
+        or best places@@placeOverview.rank.high"
+      >Highest or best</span
+    >
+  </div>
+}
 <ul class="rows">
   @for (r of rows(); track r.key) {
     <li
@@ -88,6 +90,7 @@
         } @else {
           <span class="lx-num strong">{{ r.view.value }}</span>
         }
+        <lx-population-who [concept]="r.view.row.indicator.concept" />
         @if (r.view.flag; as flag) {
           <lx-value-flag [flag]="flag" />
         }

@@ -18,6 +18,9 @@ export const OVERVIEW_TAB = 'overview';
 export const STAND_OUT_TAB = 'stand-out';
 export const AROUND_TAB = 'around';
 export const DATA_TAB = 'data';
+/** The two lists of the Stands out tab: where the place is among the best (or highest), and the worst (or lowest). */
+export const STAND_OUT_TOP = 'place-stand-out-top';
+export const STAND_OUT_BOTTOM = 'place-stand-out-bottom';
 /** Two places side by side (UX wave 4): shown while the address names another place (`?vs=<id>`). */
 export const VERSUS_TAB = 'versus';
 
@@ -92,9 +95,9 @@ export function tabOfFragment(fragment: string | null | undefined): string | nul
     return category[1];
   }
   switch (fragment) {
-    case 'place-headlines':
-      return OVERVIEW_TAB;
     case 'place-stand-out':
+    case STAND_OUT_TOP:
+    case STAND_OUT_BOTTOM:
       return STAND_OUT_TAB;
     case 'place-neighbours':
     case 'place-children':
@@ -109,6 +112,58 @@ export function tabOfFragment(fragment: string | null | undefined): string | nul
     default:
       return null;
   }
+}
+
+/** The heading of the key values by category on the Overview. */
+const KEY_VALUES = 'place-overview-categories';
+
+/** What {@link targetOfFragment} reads of a section's datasets. */
+interface TargetDataset {
+  readonly dataset: { readonly id: string };
+  readonly rows: readonly { readonly row: { readonly indicator: { readonly id: string } } }[];
+}
+interface TargetSection {
+  readonly id: string;
+  readonly datasets: readonly TargetDataset[];
+  readonly children: readonly { readonly datasets: readonly TargetDataset[] }[];
+}
+
+/** Where a link's `#fragment` leads on the page: the tab that holds it and the element to scroll to. */
+export interface FragmentTarget {
+  readonly tab: string;
+  readonly fragment: string;
+}
+
+/**
+ * The tab and element of an address's `#fragment`: a figure (`#value-<dataset>/<indicator>`, ADR-0118) or a dataset
+ * (`#place-ds-<dataset>`) opens the category that holds it, the others go by {@link tabOfFragment}. A figure drawn in
+ * a bar of parts has no row of its own: its dataset is shown. Null while the place has no such data (its files may
+ * still be loading) and for an unknown fragment.
+ */
+export function targetOfFragment(
+  fragment: string | null | undefined,
+  sections: readonly TargetSection[],
+): FragmentTarget | null {
+  if (fragment === 'place-headlines') {
+    // The tiles that stood here are gone (ADR-0127): an old link leads to the key values.
+    return { tab: OVERVIEW_TAB, fragment: KEY_VALUES };
+  }
+  const [, datasetId, indicatorId] =
+    /^value-([^/]+)\/(.+)$/.exec(fragment ?? '') ?? /^place-ds-(.+)$/.exec(fragment ?? '') ?? [];
+  if (!fragment || !datasetId) {
+    const tab = tabOfFragment(fragment);
+    return fragment && tab ? { tab, fragment } : null;
+  }
+  for (const section of sections) {
+    const found = [...section.datasets, ...section.children.flatMap((c) => c.datasets)].filter(
+      (d) => d.dataset.id === datasetId,
+    );
+    if (found.length > 0) {
+      const row = found.some((d) => d.rows.some((r) => r.row.indicator.id === indicatorId));
+      return { tab: section.id, fragment: row ? fragment : `place-ds-${datasetId}` };
+    }
+  }
+  return null;
 }
 
 /** The address's `tab` for a tab: none for the Overview, so the page's plain address is its Overview. */

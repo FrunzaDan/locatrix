@@ -1281,6 +1281,17 @@ main#main-content {
 }
 
 /*
+ * The place the reader points at, in the page's other views (ADR-0123, `lxPointsAt`): a row, a chip or a column takes the
+ * accent tint, a card an accent edge. Ahead of a component's own background, behind a selected row's.
+ */
+html body .lx-pointed:not(.selected, .lx-card) {
+  background: var(--lx-accent-soft);
+}
+html body .lx-card.lx-pointed {
+  border-color: var(--lx-accent);
+}
+
+/*
  * Reduced motion (WCAG 2.3.3): no transitions or looping animations, no page transitions, no chart animations
  * (`chartMotion()`). MapLibre makes its own camera moves (fly-to, keyboard pans) instant under the same preference.
  */

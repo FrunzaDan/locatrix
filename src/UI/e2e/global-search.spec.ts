@@ -121,7 +121,8 @@ test('finds pages and categories, and previews a dataset with its sources', asyn
     .hover();
   const preview = dialog(page).getByRole('region', { name: dataset.title });
   await expect(preview).toBeVisible();
-  await expect(preview.getByText('Source:')).toBeVisible();
+  // One or two sources by name, more behind their count (ADR-0124).
+  await expect(preview.getByText(/^(Source:|Sources \(\d+\))$/)).toBeVisible();
 });
 
 test('/ and Ctrl+K open the palette, except / while typing in another field', async ({ page }) => {

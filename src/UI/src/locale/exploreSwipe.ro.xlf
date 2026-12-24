@@ -8,8 +8,8 @@
               compare</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparați</target>
+        <source>Split map</source>
+        <target>Hartă împărțită</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.exportOff">
@@ -18,8 +18,8 @@
               compared</note>
       </notes>
       <segment>
-        <source>Stop comparing to download the map as an image.</source>
-        <target>Pentru a descărca harta ca imagine, opriți mai întâi comparația.</target>
+        <source>Close the split map to download the map as an image.</source>
+        <target>Pentru a descărca harta ca imagine, închideți mai întâi harta împărțită.</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.legend.shared">
@@ -117,8 +117,8 @@
         <note category="description">Button that ends the swipe comparison</note>
       </notes>
       <segment>
-        <source>Stop comparing</source>
-        <target>Opriți comparația</target>
+        <source>Close split map</source>
+        <target>Închideți harta împărțită</target>
       </segment>
     </unit>
     <unit id="exploreSwipe.legend.left">

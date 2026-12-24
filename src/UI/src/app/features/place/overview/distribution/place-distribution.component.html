@@ -84,6 +84,14 @@
               {{ m.text }}
             </text>
           }
+          @if (tip(); as t) {
+            <circle
+              class="pointed"
+              [attr.cx]="t.dot.x"
+              [attr.cy]="t.dot.y"
+              [attr.r]="t.dot.radius"
+            />
+          }
           <text class="end" [attr.x]="d.pad" [attr.y]="d.height - 4" text-anchor="start">
             {{ d.minText }}
           </text>
@@ -94,7 +102,12 @@
         @if (tip(); as t) {
           <div class="tip" [style.left.px]="t.left" [style.top.px]="t.top">
             @if (t.pinned) {
-              <a [routerLink]="t.link" [lxPlacePreview]="t.id">{{ t.name }}</a>
+              <a
+                [routerLink]="t.link.commands"
+                [fragment]="t.link.fragment"
+                [lxPlacePreview]="t.id"
+                >{{ t.name }}</a
+              >
             } @else {
               <span>{{ t.name }}</span>
             }
@@ -166,8 +179,14 @@
             >
             <ul>
               @for (p of n.above; track p.id) {
-                <li>
-                  <a [routerLink]="p.link" [lxPlacePreview]="p.id" lxMorph>{{ p.name }}</a>
+                <li [lxPointsAt]="p.id">
+                  <a
+                    [routerLink]="p.link.commands"
+                    [fragment]="p.link.fragment"
+                    [lxPlacePreview]="p.id"
+                    lxMorph
+                    >{{ p.name }}</a
+                  >
                   <span class="lx-num">{{ p.value }}</span>
                 </li>
               }
@@ -185,8 +204,14 @@
             >
             <ul>
               @for (p of n.below; track p.id) {
-                <li>
-                  <a [routerLink]="p.link" [lxPlacePreview]="p.id" lxMorph>{{ p.name }}</a>
+                <li [lxPointsAt]="p.id">
+                  <a
+                    [routerLink]="p.link.commands"
+                    [fragment]="p.link.fragment"
+                    [lxPlacePreview]="p.id"
+                    lxMorph
+                    >{{ p.name }}</a
+                  >
                   <span class="lx-num">{{ p.value }}</span>
                 </li>
               }

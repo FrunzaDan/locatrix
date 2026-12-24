@@ -24,21 +24,32 @@ import {
 } from '../../core/i18n/format';
 import { lowerFirst } from '../../core/i18n/text';
 import { CatalogStore } from '../../core/stores/catalog-store.service';
+import { ContentStore } from '../../core/stores/content-store.service';
 import { GeographyStore } from '../../core/stores/geography-store.service';
 import { PlaceStore } from '../../core/stores/place-store.service';
 import { valueOf } from '../../core/stores/resource-value';
 import { percentileWords } from '../analytics/distribution';
+import { flagMeaning } from '../analytics/flag-meaning';
 import { flagTitle, valueFlag } from '../analytics/flags';
 import { rankOrder } from '../analytics/insights';
 import { categoryLabel, isRanked, traitNotes, rankDirection } from '../indicators/indicator-traits';
 import { ItemsListComponent } from '../items/items-list.component';
 import { itemParts, ItemsSelection, placeAndInside, selectItems } from '../items/items-select';
+import { COUNT_LAYERS_VIEW, countLayers, countMapLink } from '../map/count-layers';
 import { ConnectionsService } from '../knowledge/connections.service';
+import { AnalyticsLinksComponent } from '../ui/analytics-links/analytics-links.component';
 import { ConnectedDataComponent } from '../ui/connected-data/connected-data.component';
 import { IconComponent } from '../ui/icon/icon.component';
 import { ValueFlagComponent } from '../ui/value-flag/value-flag.component';
 import { ViewStateComponent } from '../ui/view-state/view-state.component';
-import { compareLink, datasetLink, placeLink, sourceLink } from '../url/app-links';
+import {
+  compareLink,
+  datasetLink,
+  exploreLink,
+  godsEyeLink,
+  placeLink,
+  sourceLink,
+} from '../url/app-links';
 import {
   directionWords,
   placeRank,
@@ -65,6 +76,7 @@ const URLS = 5;
   selector: 'lx-value-details-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AnalyticsLinksComponent,
     ConnectedDataComponent,
     IconComponent,
     ItemsListComponent,
@@ -81,6 +93,7 @@ export class ValueDetailsDialogComponent {
   private readonly dialog = inject<DialogRef<unknown>>(DialogRef);
   private readonly dataSource = inject(LocatrixDataSource);
   private readonly catalog = inject(CatalogStore);
+  private readonly content = inject(ContentStore);
   private readonly geography = inject(GeographyStore);
   private readonly placeNames = inject(PlaceNames);
   private readonly places = inject(PlaceStore);
@@ -108,6 +121,11 @@ export class ValueDetailsDialogComponent {
     }),
   );
   protected readonly place = computed(() => this.geography.entity(this.data.placeId));
+  /** The place when the maps draw its level; else null. */
+  private readonly drawnPlace = computed(() => {
+    const place = this.place();
+    return place && this.catalog.boundaryLevels().includes(place.level) ? place : null;
+  });
   protected readonly placeName = computed(() => this.placeNames.name(this.data.placeId));
   protected readonly title = computed(() => {
     const indicator = this.option()?.indicator.name ?? this.data.indicatorId;
@@ -147,6 +165,18 @@ export class ValueDetailsDialogComponent {
     },
     stream: ({ params }) => this.places.place(params.level, params.id),
   });
+  /** The same file for every figure, ranked or not: how many places of the level have a value. */
+  private readonly levelFile = rxResource({
+    params: () => (this.option() ? this.place() : undefined),
+    stream: ({ params }) => this.places.place(params.level, params.id),
+  });
+  /** What the links into Analytics need (ADR-0125); null while unknown, or where the file does not have the figure. */
+  protected readonly valuesAtLevel = computed(
+    () =>
+      valueOf(this.levelFile)
+        ?.datasets.find((d) => d.id === this.data.datasetId)
+        ?.indicators.find((i) => i.id === this.data.indicatorId)?.latest?.of ?? null,
+  );
   /** "3rd highest of 42" and "Higher than 95 % of counties"; null when the value has no rank. */
   protected readonly rank = computed(() => {
     const o = this.option();
@@ -252,6 +282,27 @@ export class ValueDetailsDialogComponent {
       selection: period ? selectItems(file, l.indicator.id, period, inside) : null,
     };
   });
+  /** The map layers that show the listed records (ADR-0120); null when none does. */
+  protected readonly onMap = computed(() => {
+    const l = this.listed();
+    return l
+      ? countLayers(
+          this.content.view(COUNT_LAYERS_VIEW),
+          { datasetId: l.dataset.id, indicatorId: l.indicator.id },
+          this.catalog.overlays(),
+        )
+      : null;
+  });
+  /** The map with the listed things of the place, and why some are not on it. */
+  protected readonly thingsOnMap = computed(() => {
+    const onMap = this.onMap();
+    const l = this.list();
+    if (!onMap || !l?.period || !l.selection?.items.length) {
+      return null;
+    }
+    const link = countMapLink(onMap, l.period, this.drawnPlace()?.id ?? null);
+    return link ? { link, partial: onMap.partial } : null;
+  });
   /** "3 records: the published value is 3." (own records) */
   protected readonly ownSummary = computed(() => {
     const l = this.list();
@@ -345,13 +396,27 @@ export class ValueDetailsDialogComponent {
     { datasetId: this.data.datasetId, indicatorId: this.data.indicatorId },
     [this.data.placeId],
   );
-  protected readonly placePage = placeLink(this.data.placeId);
+  protected readonly placePage = placeLink(this.data.placeId, this.data);
+  /** Every place's value on the maps, this place selected; null when the maps do not draw its level. */
+  protected readonly maps = computed(() => {
+    const place = this.drawnPlace();
+    if (!place) {
+      return null;
+    }
+    const { period } = this.data;
+    return {
+      explore: exploreLink(this.data, { level: place.level, period, place: place.id }),
+      godsEye: godsEyeLink(this.data, { period, place: place.id }),
+    };
+  });
   protected readonly closeLabel = $localize`:Accessible name of the button that closes a value's details@@valueDetails.dialog.close:Close`;
 
   /** "Open the source table TUR101C". */
   protected tableLabel(code: string): string {
     return $localize`:In a value's details, link to the source's own table the value comes from; CODE e.g. TUR101C@@valueDetails.which.openTable:Open the source table ${code}:code:`;
   }
+
+  protected readonly flagMeaning = flagMeaning;
 
   protected close(): void {
     this.dialog.close();

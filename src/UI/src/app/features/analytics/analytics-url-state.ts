@@ -33,7 +33,8 @@ import {
  * Analytics keeps its state in the URL so a comparison or a correlation can be shared:
  * `?tab=compare|correlation&indicator=<dataset>/<indicator>&places=<geo id>,…` (up to {@link MAX_COMPARED})
  * `&x=<dataset>/<indicator>&xperiod=<period>&y=<dataset>/<indicator>&yperiod=<period>&level=<level id>` (the level
- * whose places are correlated, one of the catalog's levels both indicators are published at), and for the 3D tab
+ * whose places are correlated, one of the catalog's levels both indicators are published at), `&cplace=<geo id>` (2D only:
+ * a place picked out on the chart; one that is not on it is ignored), and for the 3D tab
  * `&z=<dataset>/<indicator>&zperiod=<period>` (ADR-0028). The two correlation tabs share X, Y and the level.
  * Correlation options (both tabs unless said): `xfrom`/`yfrom` (`zfrom` on the 3D tab) = the earlier period of a % change
  * computed in the browser (ADR-0030), the axis's own period being the later one; `logx=1`/`logy=1` (`logz=1` on 3D) =
@@ -114,7 +115,11 @@ export interface CorrelationOptions {
 }
 
 /** Everything a correlation tab keeps in the URL. */
-export type CorrelationView = CorrelationUrlState & CorrelationOptions;
+export type CorrelationView = CorrelationUrlState &
+  CorrelationOptions & {
+    /** The place a link picks out on the 2D chart (`cplace`, ADR-0118); null: none, or no longer picked out. */
+    readonly place: string | null;
+  };
 
 /** What a panel resolved from its query parameters, and why parts of them were not used. */
 export interface PanelUrlReport<T> {
@@ -142,6 +147,7 @@ export interface AnalyticsQuery
   readonly y?: string;
   readonly yperiod?: string;
   readonly level?: string;
+  readonly cplace?: string;
   readonly z?: string;
   readonly zperiod?: string;
   readonly xfrom?: string;
@@ -213,6 +219,7 @@ export function parseCorrelation(query: AnalyticsQuery): CorrelationView {
     y: query.y || null,
     yPeriod: query.yperiod || null,
     level: query.level || null,
+    place: query.cplace || null,
     z: query.z || null,
     zPeriod: query.zperiod || null,
     xFrom: query.xfrom || null,
@@ -264,6 +271,7 @@ export function toQueryParams(
     y: correlation.y,
     yperiod: correlation.yPeriod,
     level: correlation.level,
+    cplace: correlation.place,
     z: correlation.z,
     zperiod: correlation.zPeriod,
     xfrom: correlation.xFrom,

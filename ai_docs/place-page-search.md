@@ -14,10 +14,13 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
   sources), shared `lx-tab-bar`; a panel is built on first open and
   waits for the catalog and content (`loading`). "What is here" comes before the map if the page opens at 600 px or less. Breadcrumbs from `GeographyStore` parents.
 - Overview (`features/place/overview/README.md`): map, "Understand this place" (themes, [knowledge](knowledge.md)), key values, where it ranks, among all places, what changed
-  (the only computed figure, said so), time under the map.
+  (the only computed figure, said so), time under the map. The map, neighbours, distribution and trend show one figure, `?figure=`
+  (ADR-0121), picked in the neighbours card. Each population is there once, with whom it counts (`lx-population-who`, ADR-0127).
 - Sections (`place-sections.ts`): values by top-level category (ADR-0047) with verdict, rank, percentile, band rank,
   sparkline; parts of a whole as one composition bar; unranked rows get no rank or comparison; an ancestor's value
   shown as "<County>’s value", never compared. "Two sources" lists the place's `checks.json` findings.
+- Stands out (`stand-out-groups/`, ADR-0126): best and worst lists by category (`standOutGroups`), 3 of each and "Show all"; ties: rates before
+  totals, then one value per dataset. What was opened is kept in memory (`OpenedStandOuts`) for Back.
 - Counts behind a share (ADR-0103, `shared/analytics/small-groups.ts`): "3 of 11 candidates" from the indicator's `counts`,
   three years together for a small group. A count under 20 is never a low stand-out (`standOutEnd`).
 - Around: neighbours, small maps of the places inside, points nearby (nothing loads until a layer is ticked; a ticked layer says what it lacks, view `map-gaps`).
@@ -33,7 +36,8 @@ old place ids and position words. Pipeline side: [place-files](place-files.md).
 - Old ids from a link go through `GeographyStore.currentId()` (`formerIds`, ADR-0023): the URL is rewritten.
 - Position words (`shared/analytics/distribution.ts`: `positionOf`, `percentileWords`, `bandRankWords`) rank like the
   place files; `lx-distribution-strip` ends the map legend and Explore's entity panel.
-- In short (`sheet/place-in-short.component`): the printed summary's sentences on the Overview under What is here, with notes and sources;
+- In short (`sheet/place-in-short.component`): the printed summary's sentences on the Overview under What is here, with notes, sources and
+  links to the figure's row or the written view each sums up;
   both read `sheet/place-words.ts`.
 - What is here (`overview/here/README.md`, view `what-is-here`): a locality's doctors, pharmacies, pupils, networks and trains, under the map
   card, on a phone before it; 0, missing and old values each in words. A figure's `layers` give its row "Show on the map" (the schools).

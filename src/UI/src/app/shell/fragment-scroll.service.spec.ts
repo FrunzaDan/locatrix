@@ -9,6 +9,7 @@ import {
   SETTLE_MS,
   whenElement,
 } from './fragment-scroll.service';
+import { PageScrollService } from './page-scroll.service';
 
 describe('whenElement', () => {
   afterEach(() => (document.body.innerHTML = ''));
@@ -73,6 +74,27 @@ describe('FragmentScrollService', () => {
     (router.events as Subject<unknown>).next(new Scroll(end as never, null, 'source-x'));
     await Promise.resolve();
     await Promise.resolve();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the page alone when Back returned the reader to where they were', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    document.body.innerHTML = '<section id="source-x">Source</section>';
+    const scroll = vi.fn();
+    document.getElementById('source-x')!.scrollIntoView = scroll;
+    TestBed.inject(FragmentScrollService);
+    const returned = vi.spyOn(TestBed.inject(PageScrollService), 'returnedBy');
+    const send = async () => {
+      const event = new Scroll({} as never, null, 'source-x');
+      (TestBed.inject(Router).events as Subject<unknown>).next(event);
+      await Promise.resolve();
+      await Promise.resolve();
+    };
+    returned.mockReturnValue(true);
+    await send();
+    expect(scroll).not.toHaveBeenCalled();
+    returned.mockReturnValue(false);
+    await send();
     expect(scroll).toHaveBeenCalledOnce();
   });
 

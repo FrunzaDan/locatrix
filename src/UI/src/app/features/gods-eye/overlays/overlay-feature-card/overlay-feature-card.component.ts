@@ -6,7 +6,6 @@ import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { NewTabLinkComponent } from '../../../../shared/ui/new-tab-link/new-tab-link.component';
 import { SourceAttributionComponent } from '../../../../shared/ui/source-attribution/source-attribution.component';
 import { StatusTagComponent } from '../../../../shared/ui/status-tag/status-tag.component';
-import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { featureIcon, overlayFeatureIcons } from '../../../../shared/indicators/thing-icons';
 import { placeLink } from '../../../../shared/url/app-links';
 import { cardProperties, overlayValueText } from '../../../../shared/map/overlay-format';
@@ -33,7 +32,6 @@ const PLACE_NAME_PROPERTY = 'municipality';
   selector: 'lx-overlay-feature-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    SourceChipComponent,
     RouterLink,
     NewTabLinkComponent,
     MatIconButton,

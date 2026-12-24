@@ -741,5 +741,14 @@
         <target>Indisponibil</target>
       </segment>
     </unit>
+    <unit id="maps.countedIn.label">
+      <notes>
+        <note category="description">In a map point's details card, before the link to the count the point is part of (Pharmacies, Giurgiu)</note>
+      </notes>
+      <segment>
+        <source>Counted in:</source>
+        <target>Numărat în:</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

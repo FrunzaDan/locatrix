@@ -1,0 +1,29 @@
+// No box of its own: with nothing to show it takes no room in the panel or dialog that holds it.
+:host {
+  display: contents;
+}
+nav {
+  margin: 8px 0;
+  font-size: var(--lx-fs-md);
+}
+.label {
+  color: var(--lx-text-secondary);
+}
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+  lx-icon {
+    flex: none;
+  }
+}

@@ -8,7 +8,7 @@
       </notes>
       <segment>
         <source> At a glance </source>
-        <target> Pe scurt </target>
+        <target> Date generale </target>
       </segment>
     </unit>
     <unit id="placeOverview.glance.parent">
@@ -70,8 +70,8 @@
                   parent</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparați</target>
+        <source>Over time, with other places</source>
+        <target>În timp, cu alte locuri</target>
       </segment>
     </unit>
     <unit id="placeOverview.parts.heading">
@@ -129,8 +129,35 @@
         <note category="description">How a place&apos;s overview picks the key values it shows</note>
       </notes>
       <segment>
-        <source> Up to three values per category, one per dataset: a population first, then values where it is known which side is better, rates and shares, and long, recent series. Each category’s tab lists every value with its sources. </source>
-        <target> Cel mult trei valori pe categorie, câte una din fiecare set de date: întâi o populație, apoi valorile la care se știe ce înseamnă „mai bine”, ratele, ponderile și seriile lungi și recente. În fila fiecărei categorii găsiți toate valorile, cu sursele lor. </target>
+        <source> Up to three values per category, one per dataset: a population first, each kind once, then values where it is known which side is better, rates and shares, and long, recent series. In some categories a few values are always shown, so there may be four. Each category’s tab lists every value with its sources. </source>
+        <target> Cel mult trei valori pe categorie, câte una din fiecare set de date: întâi populația, fiecare fel o singură dată, apoi valorile la care se știe ce înseamnă „mai bine”, ratele, ponderile și seriile lungi și recente. La unele categorii, câteva valori apar mereu, așa că pot fi și patru. În fila fiecărei categorii găsiți toate valorile, cu sursele lor. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.population.registered">
+      <notes>
+        <note category="description">After a number of people counted by their official address (domicile), e.g. 497,221 people registered here</note>
+      </notes>
+      <segment>
+        <source>registered here</source>
+        <target>cu domiciliul aici</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.population.living">
+      <notes>
+        <note category="description">After a number of people who usually live in the place, e.g. 365,977 people living here</note>
+      </notes>
+      <segment>
+        <source>living here</source>
+        <target>care locuiesc aici</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.population.why">
+      <notes>
+        <note category="description">Under a place&apos;s two populations, by official address and by who usually lives there, why they differ</note>
+      </notes>
+      <segment>
+        <source> People registered here have their official address here, but some live elsewhere, in the country or abroad. People living here usually live here, wherever they are registered. </source>
+        <target> Cei cu domiciliul aici au adresa din actul de identitate aici, dar unii stau în altă parte, în țară sau în străinătate. Cei care locuiesc aici stau de obicei aici, oriunde ar avea domiciliul. </target>
       </segment>
     </unit>
     <unit id="placeOverview.card.valuesOne">
@@ -323,8 +350,8 @@
         it</note>
       </notes>
       <segment>
-        <source> — the value on the map; pick another with a map button.</source>
-        <target> — valoarea arătată pe hartă; pentru alta, apăsați un buton al hărții.</target>
+        <source> — the map shows it too.</source>
+        <target> — apare și pe hartă.</target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.heading">
@@ -333,8 +360,8 @@
       overview</note>
       </notes>
       <segment>
-        <source> In numbers </source>
-        <target> În cifre </target>
+        <source> How much data there is </source>
+        <target> Câte date sunt </target>
       </segment>
     </unit>
     <unit id="placeOverview.stats.values">
@@ -413,6 +440,78 @@
       <segment>
         <source> Key values with the longest series: the first and the latest published value, and the line between them. Where the method changed, they start with the first value of the new method. The arrow says only which way the value went. </source>
         <target> Valorile-cheie cu cele mai lungi serii: prima și cea mai recentă valoare publicată, cu linia dintre ele. Dacă metoda s-a schimbat, prima valoare este cea de după schimbare. Săgeata arată doar dacă valoarea a crescut sau a scăzut. </target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.figure">
+      <notes>
+        <note category="description">Label of the field in a place's neighbours card that picks the figure compared</note>
+      </notes>
+      <segment>
+        <source>Figure to compare</source>
+        <target>Cifra de comparat</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.without">
+      <notes>
+        <note category="description">Under a place's neighbours chart, the neighbours the source gives no value for; NAMES is a list of places</note>
+      </notes>
+      <segment>
+        <source>No value for <ph id="0" equiv="names" disp="names"/>.</source>
+        <target>Fără valoare pentru <ph id="0" equiv="names"/>.</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.notHere">
+      <notes>
+        <note category="description">In a place's neighbours card when a link asked for a figure the place has no value for; FIGURE its name</note>
+      </notes>
+      <segment>
+        <source>“<ph id="0" equiv="figure" disp="figure"/>” has no value for this place, so another figure is shown.</source>
+        <target>„<ph id="0" equiv="figure"/>” nu are o valoare pentru acest loc, așa că apare altă cifră.</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.compareLabel">
+      <notes>
+        <note category="description">Accessible name of the link that compares one figure of a place with a neighbour's over time; FIGURE e.g. Population, NAME the neighbour</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="figure" disp="figure"/> over time, with <ph id="1" equiv="name" disp="name"/></source>
+        <target><ph id="0" equiv="figure" disp="figure"/> în timp, cu <ph id="1" equiv="name" disp="name"/></target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.compare">
+      <notes>
+        <note category="description">Short link beside a neighbour's value: the figure of both places over time</note>
+      </notes>
+      <segment>
+        <source>Over time</source>
+        <target>În timp</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.loading">
+      <notes>
+        <note category="description">In a place's neighbours card while the values of the picked figure load</note>
+      </notes>
+      <segment>
+        <source>Loading the neighbours’ values…</source>
+        <target>Se încarcă valorile vecinilor…</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.none">
+      <notes>
+        <note category="description">In a place's neighbours card when the place and its neighbours have no two values of the picked figure</note>
+      </notes>
+      <segment>
+        <source>There is nothing to compare: fewer than two of these places have a value.</source>
+        <target>Nu este nimic de comparat: mai puțin de două dintre aceste locuri au o valoare.</target>
+      </segment>
+    </unit>
+    <unit id="placeOverview.neighbours.belowZero">
+      <notes>
+        <note category="description">Under a place's neighbours chart</note>
+      </notes>
+      <segment>
+        <source>A value below zero has no bar.</source>
+        <target>O valoare sub zero nu are bară.</target>
       </segment>
     </unit>
   </file>

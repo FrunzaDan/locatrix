@@ -62,17 +62,17 @@
         place</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparați</target>
+        <source>Side by side</source>
+        <target>Față în față</target>
       </segment>
     </unit>
     <unit id="placeVersus.link.label">
       <notes>
-        <note category="description">Accessible name of the link that shows another place side by side with this one, e.g. Compare with Cluj side by side</note>
+        <note category="description">Accessible name of the link that shows another place side by side with this one, e.g. Side by side with Cluj</note>
       </notes>
       <segment>
-        <source>Compare with <ph id="0" equiv="name" disp="name"/> side by side</source>
-        <target>Comparați cu <ph id="0" equiv="name"/>, față în față</target>
+        <source>Side by side with <ph id="0" equiv="name" disp="name"/></source>
+        <target>Față în față cu <ph id="0" equiv="name" disp="name"/></target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.heading">
@@ -109,8 +109,8 @@
               places</note>
       </notes>
       <segment>
-        <source>Compare in Analytics</source>
-        <target>Comparați în Analize</target>
+        <source>Both over time</source>
+        <target>Ambele în timp</target>
       </segment>
     </unit>
     <unit id="placeVersus.panel.change">

@@ -4,9 +4,11 @@ import { RouterLink } from '@angular/router';
 import { IconName } from '../../../../core/config/icons.constants';
 import { formatNumber } from '../../../../core/i18n/format';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
-import { placeLink } from '../../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../../shared/url/app-links';
 import { PlaceValue } from '../dataset-overview';
 import { PlaceNames } from '../../../../shared/geography/place-names';
+import { IndicatorRef } from '../../../../interfaces/catalog';
+import { PointsAtDirective } from '../../../../shared/pointed-place/points-at.directive';
 
 /** How a value compares with the map's reference, in colour, icon and words; null without a cited direction. */
 export interface EndTone {
@@ -37,11 +39,13 @@ interface EndRow {
 @Component({
   selector: 'lx-dataset-ends',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, NgTemplateOutlet, RouterLink],
+  imports: [PointsAtDirective, IconComponent, NgTemplateOutlet, RouterLink],
   templateUrl: './dataset-ends.component.html',
   styleUrl: './dataset-ends.component.scss',
 })
 export class DatasetEndsComponent {
+  /** The indicator shown: a place opens at its value of it. */
+  readonly indicator = input<IndicatorRef | null>(null);
   readonly top = input.required<readonly PlaceValue[]>();
   readonly bottom = input.required<readonly PlaceValue[]>();
   /** How many places have a value (the last position). */
@@ -77,8 +81,8 @@ export class DatasetEndsComponent {
     };
   }
 
-  protected link(id: string): readonly string[] {
-    return placeLink(id).commands;
+  protected link(id: string): AppLink {
+    return placeLink(id, this.indicator());
   }
 
   protected number(n: number): string {

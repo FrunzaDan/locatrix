@@ -179,6 +179,14 @@ dd {
 tr[id^='indicator-'] {
   scroll-margin-top: var(--lx-scroll-top, 72px);
 }
+.flags li {
+  margin-bottom: 6px;
+}
+/* What the flag means for reading the value, under its name. */
+.flag-means {
+  display: block;
+  color: var(--lx-text-secondary);
+}
 tr[id^='indicator-']:target td {
   background: var(--lx-surface-muted);
   animation: row-flash var(--lx-motion-slow) var(--lx-ease-out) backwards;

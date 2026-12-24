@@ -34,9 +34,15 @@
 </div>
 
 <ng-template #row let-r let-i="i">
-  <li [style.--lx-i]="i" [value]="r.position">
+  <li [style.--lx-i]="i" [value]="r.position" [lxPointsAt]="r.id">
     <span class="position lx-num" aria-hidden="true">{{ number(r.position) }}</span>
-    <a class="name" [attr.title]="r.name" [routerLink]="link(r.id)">{{ r.name }}</a>
+    <a
+      class="name"
+      [attr.title]="r.name"
+      [routerLink]="link(r.id).commands"
+      [fragment]="link(r.id).fragment"
+      >{{ r.name }}</a
+    >
     <span class="value lx-num">{{ r.value }}</span>
     @if (r.tone; as t) {
       <span class="tone" [class]="t.cls" [attr.title]="t.words">

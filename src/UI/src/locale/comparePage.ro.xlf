@@ -9,7 +9,7 @@
       </notes>
       <segment>
         <source>Compare places · Clar</source>
-        <target>Comparați localități sau județe · Clar</target>
+        <target>Comparați localități · Clar</target>
       </segment>
     </unit>
     <unit id="comparePage.nav.compare">
@@ -17,8 +17,8 @@
         <note category="description">Name of the page that shows up to three places side by side, in the navigation</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparare</target>
+        <source>Compare places</source>
+        <target>Comparați localități</target>
       </segment>
     </unit>
     <unit id="comparePage.page.title">
@@ -27,7 +27,7 @@
       </notes>
       <segment>
         <source>Compare places</source>
-        <target>Comparați localități sau județe</target>
+        <target>Comparați localități</target>
       </segment>
     </unit>
     <unit id="comparePage.page.subtitle">

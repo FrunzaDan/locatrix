@@ -182,6 +182,7 @@ export class PlaceStandoutsComponent {
           place.level,
           period,
           s.z > 0 ? 'above' : 'below',
+          place.id,
         ),
       };
     });

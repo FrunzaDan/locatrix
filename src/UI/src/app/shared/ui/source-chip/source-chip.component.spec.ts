@@ -65,7 +65,10 @@ describe('SourceChipComponent', () => {
     expect(element.textContent?.trim()).toBe('');
   });
 
-  it('names only the first source when compact, says how many more, and keeps the dataset link', async () => {
+  const more = (element: HTMLElement) => element.querySelector<HTMLButtonElement>('button.more')!;
+  const words = (element: Element) => element.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('names only the first source when compact; "+1" opens the other in place', async () => {
     const { fixture, element, links } = await render();
     fixture.componentInstance.compact.set(true);
     await fixture.whenStable();
@@ -74,11 +77,53 @@ describe('SourceChipComponent', () => {
       '/datasets/xx-pop#indicator-total',
     ]);
     expect(element.querySelector('lx-source-chip')?.classList).toContain('compact');
-    expect(element.querySelector('.more')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      '+1and 1 more source',
-    );
+    expect(words(more(element))).toBe('+1and 1 more source');
     // The word "Source:" stays for screen readers.
     expect(element.querySelector('.label')?.classList).toContain('lx-visually-hidden');
+    more(element).click();
+    await fixture.whenStable();
+    expect(links().map((a) => a.textContent?.trim())).toEqual(['Alpha', 'Beta', 'Dataset']);
+  });
+
+  it('folds three or more sources behind their count, and folds them again for other sources', async () => {
+    const { fixture, element, links } = await render();
+    const three = [source('a', 'Alpha'), source('b', 'Beta'), source('c', 'Gamma')];
+    fixture.componentInstance.sources.set(three);
+    await fixture.whenStable();
+    expect(words(more(element))).toBe('Sources (3)');
+    expect(more(element).getAttribute('aria-expanded')).toBe('false');
+    expect(links().map((a) => a.textContent?.trim())).toEqual(['Dataset']);
+    // Paper cannot be opened: the names are there for print.
+    expect(words(element.querySelector('.printed')!)).toBe('Alpha, Beta, Gamma');
+
+    more(element).click();
+    await fixture.whenStable();
+    expect(more(element).getAttribute('aria-expanded')).toBe('true');
+    expect(links().map((a) => a.getAttribute('href'))).toEqual([
+      '/about#source-a',
+      '/about#source-b',
+      '/about#source-c',
+      '/datasets/xx-pop#indicator-total',
+    ]);
+    expect(element.querySelector('.printed')).toBeNull();
+
+    // The same sources in a new list keep it open.
+    fixture.componentInstance.sources.set([...three]);
+    await fixture.whenStable();
+    expect(more(element).getAttribute('aria-expanded')).toBe('true');
+    fixture.componentInstance.sources.set([...three, source('d', 'Delta')]);
+    await fixture.whenStable();
+    expect(more(element).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('does not pass its click on to the row or tile it sits in', async () => {
+    const { fixture, element } = await render();
+    fixture.componentInstance.compact.set(true);
+    await fixture.whenStable();
+    const outer = vi.fn();
+    element.addEventListener('click', outer);
+    more(element).click();
+    expect(outer).not.toHaveBeenCalled();
   });
 
   it('has nothing more to say when compact with one source', async () => {

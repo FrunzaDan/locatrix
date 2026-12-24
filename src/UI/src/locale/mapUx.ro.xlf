@@ -55,8 +55,8 @@
         <note category="description">Menu item: this place compared with others on the indicator, in Analytics</note>
       </notes>
       <segment>
-        <source>Compare this place with others</source>
-        <target>Comparați cu altele de același fel</target>
+        <source>This place over time</source>
+        <target>Evoluția în timp</target>
       </segment>
     </unit>
     <unit id="mapUx.dossier.dataset">

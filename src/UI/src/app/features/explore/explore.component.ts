@@ -8,7 +8,6 @@ import {
   inject,
   Injector,
   input,
-  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -34,6 +33,7 @@ import { ImageExportComponent } from '../../shared/export/image-export/image-exp
 import { IndicatorDescriptionComponent } from '../../shared/indicators/indicator-description/indicator-description.component';
 import { IndicatorSelectComponent } from '../../shared/indicators/indicator-select/indicator-select.component';
 import { LinkNoticeComponent } from '../../shared/ui/link-notice/link-notice.component';
+import { AnalyticsLinksComponent } from '../../shared/ui/analytics-links/analytics-links.component';
 import { OpenInComponent } from '../../shared/ui/open-in/open-in.component';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header.component';
 import { PeriodPlayerComponent } from '../../shared/ui/period-player/period-player.component';
@@ -61,6 +61,7 @@ import type { HoverTrendOf } from '../../shared/map/choropleth-map/map-spots';
 import { placeTrend } from './explore-hover';
 import { ExploreTopBottomComponent } from './top-bottom/explore-top-bottom.component';
 import { PlaceNames } from '../../shared/geography/place-names';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
 /**
  * Map Explorer: pick an indicator and period, map it by the coarse boundary level or, where the dataset and the
@@ -98,6 +99,7 @@ import { PlaceNames } from '../../shared/geography/place-names';
     GeoValueTableComponent,
     SourceAttributionComponent,
     SourceChipComponent,
+    AnalyticsLinksComponent,
     OpenInComponent,
     ViewStateComponent,
     ValueFlagComponent,
@@ -108,6 +110,7 @@ import { PlaceNames } from '../../shared/geography/place-names';
     SwipeBarComponent,
   ],
   providers: [
+    PointedPlace,
     FORM_FIELD_DEFAULTS,
     ExploreQuery,
     ExploreSelection,
@@ -231,6 +234,8 @@ export class ExploreComponent {
   protected readonly decimals = this.valueState.decimals;
   protected readonly formatFn = this.valueState.formatFn;
   protected readonly nationalValue = this.valueState.nationalValue;
+  /** How many places have a measured value: what the links into Analytics need (ADR-0125). */
+  protected readonly measuredCount = computed(() => this.valueState.measured().measured.size);
   protected readonly playBusy = this.valueState.playBusy;
   protected readonly playPrepare = this.valueState.playPrepare;
   protected readonly setValueView = this.valueState.setValueView.bind(this.valueState);
@@ -273,8 +278,6 @@ export class ExploreComponent {
   });
   protected readonly hoverHint = $localize`:Last line of a place's hover card on Explore's map@@hoverCard.explore.hint:Click for its details`;
   private readonly placeFiles = inject(PlaceStore);
-  /** The place pointed at on the map, in the ranking table or in Top and bottom: lit in all three (idea 3). */
-  protected readonly hoveredPlace = signal<string | null>(null);
   protected readonly fineNoun = this.words.fineNoun;
   protected readonly fineNounOne = this.words.fineNounOne;
   protected readonly subtitle = this.words.subtitle;

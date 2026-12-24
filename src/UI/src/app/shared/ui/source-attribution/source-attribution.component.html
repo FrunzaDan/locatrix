@@ -2,7 +2,15 @@
   <span>
     <!-- The space after the icon separates it from the credit; without an icon it falls at the line's start. -->
     <lx-source-logo kind="icon" [source]="s" />
-    {{ s.attribution }} ·
+    @if (linked()) {
+      @let about = linkOf(s.id);
+      &ngsp;<a class="credit" [routerLink]="about.commands" [fragment]="about.fragment">{{
+        s.attribution
+      }}</a>
+    } @else {
+      {{ s.attribution }}
+    }
+    ·
     <a lxNewTab [href]="s.licence.url">{{ s.licence.name }}</a>
   </span>
 }

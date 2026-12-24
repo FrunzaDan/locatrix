@@ -101,6 +101,7 @@ import { SHEET } from './panel-room';
 import { GodsEyePinButtonComponent } from './pins/gods-eye-pin-button.component';
 import { GodsEyePins } from './pins/gods-eye-pins.service';
 import { GodsEyePinsComponent } from './pins/gods-eye-pins.component';
+import { CountedInComponent } from './overlays/counted-in.component';
 import { GodsEyeStationComponent } from './station/gods-eye-station.component';
 import { GodsEyeStation } from './station/gods-eye-station.service';
 import { GodsEyeTrip } from './trip/gods-eye-trip.service';
@@ -120,6 +121,7 @@ import { CoordinatePoint } from './command/coordinates';
 import { GodsEyeStatusStripComponent } from './status-strip/gods-eye-status-strip.component';
 import { MapControlsClearanceDirective } from './map-controls-clearance.directive';
 import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summary.component';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
 /**
  * God's Eye (Documentation/Research/05-gods-eye.md): one zoomable OpenStreetMap-based map with every published indicator as
@@ -147,6 +149,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     GodsEyeLiveComponent,
     GodsEyeOverlayListComponent,
     GodsEyeScenesComponent,
+    CountedInComponent,
     GodsEyeStationComponent,
     GodsEyeTripComponent,
     GodsEyeTripEntryComponent,
@@ -196,6 +199,7 @@ import { GodsEyeViewSummaryComponent } from './view-summary/gods-eye-view-summar
     ViewStateComponent,
   ],
   providers: [
+    PointedPlace,
     FORM_FIELD_DEFAULTS,
     // Live layers (ADR-0050) poll only while this page is open.
     LiveLayerService,

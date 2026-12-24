@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -10,8 +10,7 @@ import {
   exploreLink,
   placeLink,
 } from '../../../shared/url/app-links';
-import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
-import { DatasetInfo, SourceInfo } from '../../../interfaces/catalog';
+import { DatasetInfo, parseIndicatorKey, SourceInfo } from '../../../interfaces/catalog';
 import { ProfileGroup, ProfileRow } from '../../../shared/analytics/place-profile';
 import { GeoLevel } from '../../../interfaces/geography';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
@@ -99,7 +98,6 @@ export interface DossierGroup extends ProfileGroup {
     MatMenuItem,
     MatMenuTrigger,
     RouterLink,
-    SourceChipComponent,
     MatButton,
     MatIconButton,
     IconComponent,
@@ -139,10 +137,12 @@ export class PlaceDossierComponent {
 
   private readonly appName = inject(APP_CONFIG).appName;
 
-  /** The place's own page (the name in the header links there). */
-  protected placePage(): AppLink {
-    return placeLink(this.place().id);
-  }
+  /** The place's own page (the name in the header links there), at the indicator on the map when it has it. */
+  protected readonly placePage = computed<AppLink>(() => {
+    const active = this.activeKey();
+    const shown = this.groups().some((g) => g.rows.some((r) => this.key(g.dataset, r) === active));
+    return placeLink(this.place().id, active && shown ? parseIndicatorKey(active) : null);
+  });
 
   /** An indicator's other views, for its "Other views" menu: Explore and Compare at this place, its dataset page. */
   protected views(dataset: DatasetInfo, row: ProfileRow): RowViews {

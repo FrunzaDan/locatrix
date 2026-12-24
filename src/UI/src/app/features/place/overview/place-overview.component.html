@@ -12,7 +12,7 @@
           <lx-place-overview-map
             [place]="place()"
             [indicator]="mapIndicator()"
-            [keepQuery]="keepQuery"
+            [keepQuery]="keepQuery()"
             (valuesShown)="onMapValues($event)"
           />
         } @placeholder {
@@ -43,6 +43,7 @@
               @for (v of [p.value]; track v) {
                 <span class="fact-value lx-num lx-enter-up">{{ v }}</span>
               }
+              <lx-population-who [concept]="p.row.indicator.concept" />
               <span class="fact-meta"
                 >{{ p.period }}
                 @if (p.rank) {
@@ -117,6 +118,7 @@
                     class="chip"
                     [routerLink]="['/places', n.id]"
                     [lxPlacePreview]="n.id"
+                    [lxPointsAt]="n.id"
                     lxMorph
                     >{{ n.name }}</a
                   >
@@ -187,38 +189,12 @@
     }
   }
 
-  <lx-place-stat-strip [coverage]="coverage()" [tenths]="tenths()" [places]="levelNoun()" />
-
-  @if (headlines().length > 0) {
-    <section class="kpis" aria-labelledby="place-headlines">
-      <h2 id="place-headlines" class="lx-visually-hidden">
-        <lx-icon class="lx-head-icon" name="numbers" /><ng-container
-          i18n="Heading of a place's headline values@@placePage.page.headlines"
-        >
-          Headline values
-        </ng-container>
-      </h2>
-      @for (h of headlines(); track h.label; let i = $index) {
-        <lx-kpi-card
-          class="lx-enter-up"
-          [style.animation-delay.ms]="i * 60"
-          [label]="h.label"
-          [icon]="h.icon"
-          [value]="h.value"
-          [caption]="h.caption"
-          [flag]="h.flag"
-          [link]="h.view.indicatorLink"
-        >
-          <lx-source-chip
-            [compact]="true"
-            [sources]="sourcesOf(h.view)"
-            [datasetId]="h.view.row.dataset.id"
-            [indicatorId]="h.view.row.indicator.id"
-          />
-        </lx-kpi-card>
-      }
-    </section>
-  }
+  <lx-place-stat-strip
+    [coverage]="coverage()"
+    [tenths]="tenths()"
+    [lists]="standOutLists()"
+    [places]="levelNoun()"
+  />
 
   @if (profileRows().length > 0) {
     <section class="lx-card" aria-labelledby="place-overview-ranks">
@@ -265,7 +241,7 @@
     />
   }
 
-  @if (trend() || neighbourBars().length > 0) {
+  @if (trend() || (hasMap() && neighbours().length > 0)) {
     <div class="duo">
       @if (trend(); as t) {
         <section class="lx-card trend" aria-labelledby="place-overview-trend">
@@ -276,7 +252,9 @@
                 t.row.indicator.name
               }}</a>
             </h2>
-            <span class="lx-muted small">{{ t.row.indicator.unit }}</span>
+            <span class="lx-muted small"
+              >{{ t.row.indicator.unit }} <lx-population-who [concept]="t.row.indicator.concept"
+            /></span>
           </div>
           <!-- The chart library (about 200 kB gzipped) loads when the trend nears the screen, not with the page. -->
           @defer (on viewport) {
@@ -317,18 +295,25 @@
                 i18n="
                   Link under a place's trend chart to compare it with its
                   parent@@placeOverview.trend.compare"
-                >Compare</a
+                >Over time, with other places</a
               >
             }
           </div>
         </section>
       }
-      @if (neighbourBars().length > 0 && mapRow(); as m) {
+      @if (hasMap() && neighbours().length > 0 && mapRow(); as m) {
         <lx-place-neighbour-bars
           [bars]="neighbourBars()"
+          [placeId]="place().id"
           [view]="m"
+          [figures]="figureGroups()"
+          [notHere]="notHere()"
+          [without]="neighboursWithout()"
+          [loading]="mapValues().loading"
+          [flagOf]="mapValues().flag"
           [period]="neighbourPeriod()"
           [color]="mapColor()"
+          (figurePicked)="pickFigure($event)"
         />
       }
     </div>

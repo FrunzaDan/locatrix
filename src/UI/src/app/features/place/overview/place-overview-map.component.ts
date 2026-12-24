@@ -30,6 +30,7 @@ import { COLOR_THEME } from '../../../core/theme/theme.service';
 import { IndicatorRef } from '../../../interfaces/catalog';
 import { Bounds, GeoEntity, GeoLevel } from '../../../interfaces/geography';
 import { splitCoverageGaps, withCoverageGaps } from '../../../shared/analytics/coverage-gaps';
+import { ValueFlag } from '../../../shared/analytics/flags';
 import { sameYearsRequest, yearsRequest } from '../../../shared/analytics/dataset-outline';
 import { ObservationStore } from '../../../shared/analytics/observation-store.service';
 import { PlayScale } from '../../../shared/analytics/period-range';
@@ -117,6 +118,10 @@ export class PlaceOverviewMapComponent {
     readonly colorFor: (value: number) => string;
     /** The places that get no position in words (coverage gaps, small groups). */
     readonly unranked?: ReadonlySet<string>;
+    /** A place's flag on its value (provisional, a coverage gap). */
+    readonly flag: (id: string) => ValueFlag | null;
+    /** The values are on their way: none yet is not the same as none published. */
+    readonly loading: boolean;
   }>();
 
   private readonly catalog = inject(CatalogStore);
@@ -151,7 +156,10 @@ export class PlaceOverviewMapComponent {
       const period = this.coloured() ? (this.shownPeriod() ?? null) : null;
       const { colorFor } = this.scale();
       const unranked = unrankedIds(this.scale());
-      untracked(() => this.valuesShown.emit({ period, values, colorFor, unranked }));
+      const viewed = this.viewed();
+      const flag = (id: string) => viewed?.flag(id) ?? null;
+      const loading = this.loading();
+      untracked(() => this.valuesShown.emit({ period, values, colorFor, unranked, flag, loading }));
     });
     // Fetch the period after the one shown while the reader looks (the next step is then at once); one at a time.
     effect(() => {

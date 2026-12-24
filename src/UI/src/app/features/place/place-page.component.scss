@@ -275,6 +275,16 @@ h4 {
     color: var(--lx-accent);
   }
 }
+// Over the categories of one list of the Stands out tab: a step above their names.
+.list-head {
+  margin: 20px 0 12px;
+  font-size: var(--lx-fs-lg);
+}
+lx-place-stand-out-groups + .list-head {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--lx-border);
+}
 .key-values .group-head {
   margin-top: 0;
 }

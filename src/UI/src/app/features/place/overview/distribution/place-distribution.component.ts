@@ -30,7 +30,7 @@ import { isRanked, rankDirection } from '../../../../shared/indicators/indicator
 import { PlacePreviewDirective } from '../../../../shared/place-preview/place-preview.directive';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
-import { placeLink } from '../../../../shared/url/app-links';
+import { AppLink, placeLink } from '../../../../shared/url/app-links';
 import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-transition.directives';
 import { RowView } from '../../place-dataset.component';
 import {
@@ -47,6 +47,8 @@ import {
   swarm,
 } from './place-distribution';
 import { PlaceNames } from '../../../../shared/geography/place-names';
+import { PointedPlace } from '../../../../shared/pointed-place/pointed-place.service';
+import { PointsAtDirective } from '../../../../shared/pointed-place/points-at.directive';
 
 /** Fewest places worth a strip. */
 const MIN_PLACES = 3;
@@ -90,8 +92,10 @@ interface Tip {
   readonly value: string;
   readonly left: number;
   readonly top: number;
+  /** The dot itself, for its ring. */
+  readonly dot: { readonly x: number; readonly y: number; readonly radius: number };
   readonly pinned: boolean;
-  readonly link: readonly string[];
+  readonly link: AppLink;
 }
 
 /**
@@ -106,6 +110,7 @@ interface Tip {
   selector: 'lx-place-distribution',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     IconComponent,
     MorphLinkDirective,
     PlacePreviewDirective,
@@ -136,7 +141,13 @@ export class PlaceDistributionComponent {
   private readonly svg = viewChild<ElementRef<SVGSVGElement>>('strip');
 
   protected readonly width = signal(720);
-  private readonly hover = signal<{ id: string; pinned: boolean } | null>(null);
+  private readonly own = signal<{ id: string; pinned: boolean } | null>(null);
+  private readonly pointed = inject(PointedPlace, { optional: true });
+  /** The dot named: the one pointed at here, else the one another view points at (ADR-0123). */
+  private readonly hover = computed(() => {
+    const id = this.pointed?.elsewhere(this);
+    return this.own() ?? (id ? { id, pinned: false } : null);
+  });
   private pointerType = 'mouse';
 
   protected readonly sources = computed(() =>
@@ -318,7 +329,7 @@ export class PlaceDistributionComponent {
       id: n.id,
       name: this.nameOf(n.id),
       value: this.format(n.value),
-      link: placeLink(n.id).commands,
+      link: this.linkOf(n.id),
     });
     return { above: nearest.above.map(name), below: nearest.below.map(name) };
   });
@@ -337,8 +348,9 @@ export class PlaceDistributionComponent {
       value: this.format(dot.value),
       left: Math.min(Math.max(PAD + dot.x, 70), width - 70),
       top: drawing.axisY + dot.y - drawing.radius - 4,
+      dot: { x: PAD + dot.x, y: drawing.axisY + dot.y, radius: drawing.radius + 2.5 },
       pinned: hover.pinned,
-      link: placeLink(dot.id).commands,
+      link: this.linkOf(dot.id),
     };
   });
 
@@ -361,7 +373,13 @@ export class PlaceDistributionComponent {
       observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
-    destroy.onDestroy(() => this.hover.set(null));
+    destroy.onDestroy(() => this.setOwn(null));
+  }
+
+  /** Another place's page, at the value the strip draws. */
+  private linkOf(id: string): AppLink {
+    const { dataset, indicator } = this.view().row;
+    return placeLink(id, { datasetId: dataset.id, indicatorId: indicator.id });
   }
 
   /** The dot under a pointer event, by its position in the strip's own units. */
@@ -378,6 +396,11 @@ export class PlaceDistributionComponent {
     return nearestDot(this.byX(), x, y, reachFor(this.pointerType));
   }
 
+  private setOwn(hover: { id: string; pinned: boolean } | null): void {
+    this.own.set(hover);
+    this.pointed?.point(this, hover?.id ?? null);
+  }
+
   protected onDown(event: PointerEvent): void {
     this.pointerType = event.pointerType || 'mouse';
   }
@@ -388,28 +411,29 @@ export class PlaceDistributionComponent {
     }
     this.pointerType = event.pointerType || 'mouse';
     const dot = this.dotAt(event);
-    this.hover.set(dot ? { id: dot.id, pinned: false } : null);
+    this.setOwn(dot ? { id: dot.id, pinned: false } : null);
   }
 
   protected onLeave(): void {
-    if (!this.hover()?.pinned) {
-      this.hover.set(null);
+    if (!this.own()?.pinned) {
+      this.setOwn(null);
     }
   }
 
   protected onClick(event: MouseEvent): void {
     const dot = this.dotAt(event);
     if (!dot) {
-      this.hover.set(null);
+      this.setOwn(null);
       return;
     }
     // A finger first names the place (a link then offers the page); a pointer opens it at once.
-    if (this.pointerType === 'touch' && this.hover()?.id !== dot.id) {
-      this.hover.set({ id: dot.id, pinned: true });
+    if (this.pointerType === 'touch' && this.own()?.id !== dot.id) {
+      this.setOwn({ id: dot.id, pinned: true });
       return;
     }
     if (dot.id !== this.place().id) {
-      void this.router.navigate(placeLink(dot.id).commands as string[]);
+      const { commands, fragment } = this.linkOf(dot.id);
+      void this.router.navigate(commands, { fragment });
     }
   }
 }

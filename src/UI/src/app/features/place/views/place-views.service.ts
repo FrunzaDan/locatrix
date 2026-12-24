@@ -5,6 +5,7 @@ import { PlaceArtifact } from '../../../interfaces/place';
 import {
   FINEST_LEVEL_VIEWS,
   hasPlaceView,
+  PLACE_VIEW_ANCHORS,
   PLACE_VIEW_ICONS,
   PLACE_VIEW_IDS,
   PlaceViewLink,
@@ -34,7 +35,15 @@ export class PlaceViewsService {
         this.catalog.overlays(),
       );
       return tab && hasPlaceView(view, file)
-        ? [{ id, tab, title: placeViewTitle(id), icon: PLACE_VIEW_ICONS[id] }]
+        ? [
+            {
+              id,
+              tab,
+              title: placeViewTitle(id),
+              icon: PLACE_VIEW_ICONS[id],
+              anchor: PLACE_VIEW_ANCHORS[id],
+            },
+          ]
         : [];
     });
   }

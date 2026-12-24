@@ -1,4 +1,4 @@
-# Handoff (2026-12-23)
+# Handoff (2026-12-24)
 
 ## Opening prompt for the next session
 
@@ -7,7 +7,31 @@
 
 ## Where it stopped
 
-- **"Getting there", 2026-12-23** (ADRs 0114–0117): done and tested, **not committed**, not released; the data is built locally. The owner's
+- **Links that keep the figure and the place, 2026-12-23** (ADR-0118, ADR-0099 amended): built, **not committed**; web only, no
+  data changed. Two Romanian texts await the owner (O1): "Pe hartă", "În God's Eye" in the value details.
+- **"On this page" (ADR-0119) and counts ↔ map (ADR-0120), 2026-12-23**: built, **not committed**. New content view `count-layers` in
+  `content/RO.json` (built locally, not released); no dataset or layer changed. Romanian awaiting the owner (O1): `nav.onThisPage.*`,
+  `items.dialog.onMap*`, `valueDetails.which.onMap`, `maps.countedIn.label`, `partial` of the school units.
+- **Neighbours card for any figure (ADR-0121), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
+  `placeOverview.neighbours.*`.
+- **Links on the sentences of "In short", 2026-12-23**: built, **not committed**; web only, no new texts.
+- **Flags that open their explanation (ADR-0122), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
+  `valueDetails.flag.*`, `datasets.datasetDetail.flagsIntro`.
+- **The place pointed at, marked in every view (ADR-0123), 2026-12-23**: built, **not committed**; web only, no new texts.
+- **Source names once, many folded (ADR-0124), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the owner (O1):
+  `sources.chip.all`.
+- **A name for each "Compare", 2026-12-23** ([language](language.md)): built, **not committed**; web only. Romanian awaiting the owner (O1):
+  "Comparați localități", "În timp", "Hartă împărțită", "Față în față" and the links that use them.
+- **Questions that lead into the Analytics tabs (ADR-0125), 2026-12-23**: built, **not committed**; web only. Romanian awaiting the
+  owner (O1): `analyticsTabs.questions.*`.
+- **Stand-outs by category (ADR-0126), 2026-12-24**: built, **not committed**; web only. Romanian awaiting the owner (O1):
+  `placeTabs.standOut.shownOf` ("3 din 58"). Assumed: 3 values first, up to 5 whole, rates before totals among equals.
+- **One "Pe scurt" on a place's Overview, 2026-12-24**: built, **not committed**; one Romanian heading. Awaiting the owner (O1):
+  `placeOverview.glance.heading` ("Date generale").
+- **Each population once, the headline tiles gone (ADR-0127), 2026-12-24**: built, **not committed**. New content view `key-values` in
+  `content/RO.json` (births and people aged 65+ on the Demographics card and Side by side; built locally, not released). Romanian awaiting the owner
+  (O1): `placeOverview.population.*`, `placeOverview.stats.heading` ("Câte date sunt"), `placeOverview.card.how`.
+- **"Getting there", 2026-12-23** (ADRs 0114–0117): done and tested, not released; the data is built locally. The owner's
   decisions are taken (roadmap); the other choices marked **assumed** in the four ADRs stand until overturned. The Romanian of the new texts
   awaits the owner (O1).
 - **Icons, trains on tracks, stations, compare maps and stories, 2026-12-23** (ADRs 0109–0113): committed in `6e2a12d3`; their

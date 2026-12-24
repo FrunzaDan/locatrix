@@ -9,11 +9,25 @@
       </ng-container>
     </h2>
     <ul>
-      @for (s of said(); track s.text) {
+      @for (s of sentences(); track s.text) {
         <li>
           <p>{{ s.text }}</p>
           @if (s.note) {
             <p class="note">{{ s.note }}</p>
+          }
+          @if (s.leads.length > 0) {
+            <p class="leads no-print">
+              @for (l of s.leads; track l.fragment) {
+                <a
+                  [routerLink]="[]"
+                  [queryParams]="l.query"
+                  queryParamsHandling="merge"
+                  [fragment]="l.fragment"
+                  data-testid="in-short-lead"
+                  >{{ l.text }}<lx-icon class="lx-nudge" name="arrow_forward" [size]="16"
+                /></a>
+              }
+            </p>
           }
         </li>
       }

@@ -1,0 +1,33 @@
+<nav
+  #list
+  id="lx-on-this-page"
+  class="list lx-enter-up"
+  aria-label="On this page"
+  i18n-aria-label="
+    Accessible name of the list of a page's sections, opened by the button of the same
+    name@@nav.onThisPage.list"
+>
+  <ol>
+    @for (s of sections(); track s.id) {
+      <li [class.nested]="s.nested" [class.current]="s.id === current()">
+        <a
+          [routerLink]="[]"
+          queryParamsHandling="preserve"
+          [fragment]="s.id"
+          [attr.aria-current]="s.id === current() ? 'location' : null"
+          (click)="done.emit()"
+          >{{ s.label }}</a
+        >
+        <button
+          type="button"
+          class="copy"
+          [class.done]="copied() === s.id"
+          [attr.aria-label]="copyLabel(s.label)"
+          (click)="copy(s.id)"
+        >
+          <lx-icon [name]="copied() === s.id ? 'check' : 'link'" [size]="18" />
+        </button>
+      </li>
+    }
+  </ol>
+</nav>

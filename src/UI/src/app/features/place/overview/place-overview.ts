@@ -18,7 +18,7 @@ import { standOutEnd } from '../../../shared/analytics/small-groups';
  * here: it only picks rows the page already shows in full on the category's tab, by rules the tab says in words.
  */
 
-/** The most values shown per category on the Overview. */
+/** The most values shown per category on the Overview, unless the country's content names more ({@link keyMetrics}). */
 export const OVERVIEW_PER_CATEGORY = 3;
 /** A series this long (or longer) is drawn as a trend on the Overview. */
 export const TREND_MIN_POINTS = 5;
@@ -77,29 +77,72 @@ export function overviewScore(view: RowView, latestYear: number): number | null 
   return score;
 }
 
+/** A figure the country's content names for its category's card: the same thing in one or more datasets, best first. */
+export type NamedFigure = readonly {
+  readonly datasetId: string;
+  readonly indicatorId: string;
+}[];
+
+const isPopulation = (view: RowView): boolean =>
+  !!view.row.indicator.concept?.startsWith('population');
+
 /**
- * The key values of a section: the best-scored rows, one per dataset (so one table does not fill the card), ties kept
- * in page order.
+ * The key values of a section: the best-scored rows, one per dataset (so one table does not fill the card) and one per
+ * `concept` (two datasets may publish the same population, ADR-0127), ties kept in page order. The figures the
+ * country's content names (`named`, ADR-0127) come right after the populations, whatever their score, each as the
+ * first of its datasets the place has a value in; a card with them may hold more than `max`.
  */
 export function keyMetrics(
   section: SectionView,
   latestYear: number,
   max = OVERVIEW_PER_CATEGORY,
+  named: readonly NamedFigure[] = [],
 ): RowView[] {
   const scored = sectionRows(section)
     .map((view, order) => ({ view, order, score: overviewScore(view, latestYear) }))
     .filter((s): s is { view: RowView; order: number; score: number } => s.score !== null)
-    .sort((a, b) => b.score - a.score || a.order - b.order);
-  const picked: RowView[] = [];
-  const datasets = new Set<string>();
-  for (const s of scored) {
-    if (picked.length >= max) {
-      break;
+    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .map((s) => s.view);
+  const wanted = named.flatMap((refs) => {
+    const found = refs
+      .map((r) =>
+        scored.find(
+          (v) => v.row.dataset.id === r.datasetId && v.row.indicator.id === r.indicatorId,
+        ),
+      )
+      .find((v) => v !== undefined);
+    return found ? [found] : [];
+  });
+  return withNamed(scored, wanted, max);
+}
+
+/**
+ * The populations of `views`, then the `wanted` ones, then the others in their order, one per dataset and per concept:
+ * at most `max`, or as many as the populations and the wanted ones are.
+ */
+export function withNamed(
+  views: readonly RowView[],
+  wanted: readonly RowView[],
+  max: number,
+): RowView[] {
+  const populations = distinct(views.filter(isPopulation)).slice(0, max);
+  const first = [...populations, ...wanted.filter((v) => !populations.includes(v))];
+  return distinct(views, first).slice(0, Math.max(max, first.length));
+}
+
+/** `first`, then the `views` of a dataset and a concept not there yet. */
+export function distinct(views: readonly RowView[], first: readonly RowView[] = []): RowView[] {
+  const picked = [...first];
+  const datasets = new Set(first.map((v) => v.row.dataset.id));
+  const concepts = new Set(first.map((v) => v.row.indicator.concept));
+  for (const view of views) {
+    const { dataset, indicator } = view.row;
+    if (datasets.has(dataset.id) || (indicator.concept && concepts.has(indicator.concept))) {
+      continue;
     }
-    if (!datasets.has(s.view.row.dataset.id)) {
-      datasets.add(s.view.row.dataset.id);
-      picked.push(s.view);
-    }
+    datasets.add(dataset.id);
+    concepts.add(indicator.concept);
+    picked.push(view);
   }
   return picked;
 }
@@ -108,6 +151,7 @@ export function keyMetrics(
 export function categoryHighlights(
   sections: readonly SectionView[],
   latestYear: number,
+  named: readonly NamedFigure[] = [],
 ): CategoryHighlight[] {
   return sections.map((s) => {
     const datasets = [...s.datasets, ...s.children.flatMap((c) => c.datasets)];
@@ -115,7 +159,7 @@ export function categoryHighlights(
       id: s.id,
       name: s.name,
       icon: categoryIcon(s.id),
-      metrics: keyMetrics(s, latestYear),
+      metrics: keyMetrics(s, latestYear, OVERVIEW_PER_CATEGORY, named),
       valueCount: datasets.reduce((n, d) => n + d.rows.length, 0),
       datasetCount: datasets.length,
     };

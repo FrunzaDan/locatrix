@@ -653,11 +653,11 @@
     </unit>
     <unit id="datasets.datasetDetail.flagsIntro">
       <notes>
-        <note category="description">What the source&apos;s value flags are</note>
+        <note category="description">What a dataset&apos;s value flags are</note>
       </notes>
       <segment>
-        <source> The source marks some values with these flags; they are shown next to the values and in the CSV. </source>
-        <target>Sursa pune aceste marcaje la unele valori. Ele apar lângă valori și în fișierul CSV.</target>
+        <source> Some values carry one of these flags. It is shown next to the value and in the CSV. </source>
+        <target>Unele valori au unul dintre aceste marcaje. El apare lângă valoare și în fișierul CSV.</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.flagUndescribed">
@@ -676,15 +676,6 @@
       <segment>
         <source>{VAR_PLURAL, plural, =1 {1 value} other {<ph id="0" equiv="INTERPOLATION"/> values}}</source>
         <target>{VAR_PLURAL, plural, =1 {1 valoare} few {<ph id="0" equiv="INTERPOLATION"/> valori} other {<ph id="0" equiv="INTERPOLATION"/> de valori}}</target>
-      </segment>
-    </unit>
-    <unit id="datasets.datasetDetail.flagBreak">
-      <notes>
-        <note category="description">A flag that marks a break in the time series</note>
-      </notes>
-      <segment>
-        <source>drawn as a break in series on trend charts</source>
-        <target>afișat ca întrerupere a seriei pe graficele de evoluție</target>
       </segment>
     </unit>
     <unit id="datasets.datasetDetail.urls">

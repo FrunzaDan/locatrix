@@ -68,9 +68,16 @@ test('a village prints on at most two pages, from what the page has already load
 }) => {
   const village = published.entity('lau', 'Biertan');
   const { first, last, year } = registered(village.id);
+  let latest = Date.now();
+  const heard = () => (latest = Date.now());
+  page.on('request', heard);
+  const map = page.waitForRequest(/\.pmtiles/);
   await page.goto(`places/${village.id}`);
   await expect(page.getByTestId('place-overview')).toBeVisible();
-  await page.waitForLoadState('networkidle');
+  // On a slow computer the network is idle before the map asks for its first tiles: they are not the print's.
+  await map;
+  await expect.poll(() => Date.now() - latest, { timeout: 30_000 }).toBeGreaterThan(2500);
+  page.off('request', heard);
   await expect(sheet(page)).toHaveCount(0);
 
   const asked: string[] = [];
@@ -101,7 +108,9 @@ test('the Overview says the same on screen, with what is counted and the sources
   const sentences = card.locator('li > p:first-child');
   await expect(sentences).toHaveCount(5);
   await expect(card.locator('.note')).toHaveCount(3);
-  await expect(card.locator('lx-source-chip a').first()).toBeVisible();
+  await expect(
+    card.locator('lx-source-chip').locator('a.source, button.more').first(),
+  ).toBeVisible();
   const box = (await card.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(360);
   await audit(page, card);

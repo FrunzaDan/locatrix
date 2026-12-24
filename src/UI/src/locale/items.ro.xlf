@@ -243,5 +243,23 @@
         <target>Magnitudine <ph id="0" equiv="magnitude"/></target>
       </segment>
     </unit>
+    <unit id="items.dialog.onMap">
+      <notes>
+        <note category="description">Link from a record in the list behind a count (a pharmacy) to its point on the map</note>
+      </notes>
+      <segment>
+        <source>On the map</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="items.dialog.onMapLabel">
+      <notes>
+        <note category="description">Accessible name of the link from a record in the list behind a count to its point on the map; RECORD its name</note>
+      </notes>
+      <segment>
+        <source>On the map: <ph id="0" equiv="record" disp="record"/></source>
+        <target>Pe hartă: <ph id="0" equiv="record"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

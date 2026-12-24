@@ -26,7 +26,7 @@
       Accessible name of the list of places on the Compare page@@comparePage.places.label"
   >
     @for (h of heads(); track h.id) {
-      <article class="lx-card place" [attr.data-place]="h.id">
+      <article class="lx-card place" [attr.data-place]="h.id" [lxPointsAt]="h.id">
         <span class="letter" aria-hidden="true">{{ h.letter }}</span>
         <div class="who">
           <a class="name" [routerLink]="placeLink(h.id).commands" [lxPlacePreview]="h.id">{{

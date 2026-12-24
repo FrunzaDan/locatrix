@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "pharmacies",
+      "refs": [{ "datasetId": "ro-osm-pharmacies", "indicatorId": "pharmacies" }],
+      "layers": ["ro-osm-pharmacies-points"]
+    },
+    {
+      "id": "hospitals",
+      "refs": [{ "datasetId": "ro-osm-health-facilities", "indicatorId": "hospitals" }],
+      "layers": ["ro-osm-hospitals-points"]
+    },
+    {
+      "id": "mapped-schools",
+      "refs": [{ "datasetId": "ro-osm-schools", "indicatorId": "schools" }],
+      "layers": ["ro-osm-schools-points"],
+      "group": "school"
+    },
+    {
+      "id": "mapped-kindergartens",
+      "refs": [{ "datasetId": "ro-osm-schools", "indicatorId": "kindergartens" }],
+      "layers": ["ro-osm-schools-points"],
+      "group": "kindergarten"
+    },
+    {
+      "id": "education-units",
+      "refs": [{ "datasetId": "ro-school-network", "indicatorId": "education_units" }],
+      "layers": ["ro-edu-kindergartens", "ro-edu-schools", "ro-edu-schools-high"],
+      "texts": {
+        "partial": {
+          "en": "Schools and kindergartens without a published position are not on the map.",
+          "ro": "Școlile și grădinițele fără o poziție publicată nu apar pe hartă."
+        }
+      }
+    },
+    {
+      "id": "fuel-stations",
+      "refs": [{ "datasetId": "ro-osm-fuel-charging", "indicatorId": "fuel_stations" }],
+      "layers": ["ro-osm-fuel-charging-points"],
+      "group": "fuel"
+    },
+    {
+      "id": "charging-stations",
+      "refs": [{ "datasetId": "ro-osm-fuel-charging", "indicatorId": "ev_charging_stations" }],
+      "layers": ["ro-osm-fuel-charging-points"],
+      "group": "charging"
+    },
+    {
+      "id": "rail-stations",
+      "refs": [
+        { "datasetId": "ro-rail-service", "indicatorId": "rail_stations" },
+        { "datasetId": "ro-rail-service", "indicatorId": "rail_train_calls_weekday" }
+      ],
+      "layers": ["ro-rail-stations"]
+    },
+    {
+      "id": "monuments",
+      "refs": [{ "datasetId": "ro-wikidata-monuments-count", "indicatorId": "monuments_on_wikidata" }],
+      "layers": ["ro-wikidata-monuments"]
+    },
+    {
+      "id": "earthquakes",
+      "refs": [{ "datasetId": "ro-earthquakes-uat", "indicatorId": "earthquakes" }],
+      "layers": ["ro-earthquakes"]
+    }
+  ]
+}

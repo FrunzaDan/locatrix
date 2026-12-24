@@ -36,6 +36,9 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     /// <summary>Error: a content file that cannot be read, or an entry left out.</summary>
     public const string InvalidCode = "content.invalid";
 
+    /// <summary>Warning: a count whose map layer does not show what it counts is left out of <c>count-layers</c> (ADR-0120).</summary>
+    public const string CountLayerCode = "content.count-layer";
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -134,8 +137,10 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     {
         ArgumentNullException.ThrowIfNull(datasets);
         var named = InputLayerIds();
+        // The points of a count's layers are read (ADR-0120): a new version of one reruns the step. Of the others only the id counts.
+        var read = InputLayerIds(CountLayers.ViewId);
         var layers = (overlays ?? []).Where(o => named.Contains(o.Id) && o.Status != DatasetStatus.Failed)
-            .Select(o => o.Id).Order(StringComparer.Ordinal);
+            .Select(o => read.Contains(o.Id) ? $"{o.Id}@{o.Version}" : o.Id).Order(StringComparer.Ordinal);
         return new FingerprintParts(
             StepCode.HashOf(typeof(ContentStep)),
             $"{string.Join(" ", CountryCodes)} {string.Join(" ", _languages)} {string.Join(" ", layers)}".TrimEnd())
@@ -164,7 +169,9 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
                 code, [.. pack.Levels(new Dictionary<string, string>()).Select(l => l.Id)], datasets, _languages,
                 [.. (overlays ?? []).Where(o => o.CountryCode == code && o.Status != DatasetStatus.Failed).Select(o => o.Id)],
                 [.. pack.LiveLayers.Select(l => l.Id)]);
-            var (content, examples, entries, kept) = Build(code, catalog, issues);
+            var countLayers = new CountLayers(
+                _store, datasets, [.. (overlays ?? []).Where(o => o.CountryCode == code && o.Status != DatasetStatus.Failed)]);
+            var (content, examples, entries, kept) = Build(code, catalog, countLayers, issues);
             read += entries;
             published += kept;
             Write(FilePath(code), content, buildTime);
@@ -185,7 +192,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     /// has no example files); the count of entries read and published.
     /// </summary>
     private (CountryContentArtifact Content, IReadOnlyList<ContentExamplesArtifact> Examples, int Read, int Published) Build(
-        string code, ContentCatalog catalog, IssueLog issues)
+        string code, ContentCatalog catalog, CountLayers countLayers, IssueLog issues)
     {
         var files = _files.Where(f => f.CountryCode == code).ToList();
         var counter = new EntryCounter(issues);
@@ -216,7 +223,7 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
                 ? null
                 : [.. counter.KeepExamples(files, ContentFiles.Events, events.Events, e => e.Id, e => ContentChecks.Problems(e, catalog), "event")
                     .OrderBy(e => e.Date, StringComparer.Ordinal)],
-            Views(files, catalog, counter, issues));
+            Views(files, catalog, countLayers, counter, issues));
         if (!hasExamples)
         {
             return (content, [], counter.Read, counter.Published);
@@ -236,15 +243,35 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     }
 
     /// <summary>The written views (ADR-0104) without a problem; one with a problem is left out whole. Null without view files.</summary>
-    private static List<ContentView>? Views(IReadOnlyList<ContentFileText> files, ContentCatalog catalog, EntryCounter counter, IssueLog issues)
+    private static List<ContentView>? Views(
+        IReadOnlyList<ContentFileText> files, ContentCatalog catalog, CountLayers countLayers, EntryCounter counter, IssueLog issues)
     {
         var views = files.Where(f => ContentFiles.ViewIdOf(f) is not null).ToList();
         return views.Count == 0
             ? null
             : [.. views.SelectMany(file => counter.Keep<ContentView>(
                 file.Path, "view", Load<ViewContentFile>(file, issues) is { } v ? [new(ContentFiles.ViewIdOf(file)!, v.Figures, v.Texts)] : [],
-                (v, _) => $"'{v.Id}'", v => ContentChecks.Problems(v, catalog)))];
+                (v, _) => $"'{v.Id}'", v => ContentChecks.Problems(v, catalog)))
+                .Select(v => v.Id == CountLayers.ViewId ? Held(v, countLayers, issues) : v)];
     }
+
+    /// <summary>The counts whose layers do show what they count (ADR-0120); each other one is left out alone and reported.</summary>
+    private static ContentView Held(ContentView view, CountLayers countLayers, IssueLog issues) => view with
+    {
+        Figures =
+        [
+            .. view.Figures.Where(figure =>
+            {
+                var problems = countLayers.Problems(figure).ToList();
+                if (problems.Count > 0)
+                {
+                    issues.Warning(CountLayerCode, $"The count '{figure.Id}' gets no link to the map: {string.Join("; ", problems)}.");
+                }
+
+                return problems.Count == 0;
+            }),
+        ],
+    };
 
     private static T? Load<T>(IReadOnlyList<ContentFileText> files, string name, IssueLog issues)
         where T : class =>
@@ -311,11 +338,11 @@ public sealed partial class ContentStep : IPipelineStep, ICountryFileStep
     private bool HasExamples(string code) =>
         _files.Any(f => f.CountryCode == code && ContentFiles.NameOf(f) is ContentFiles.Correlations or ContentFiles.Groups or ContentFiles.Gaps);
 
-    /// <summary>Every map layer a view names.</summary>
-    private HashSet<string> InputLayerIds()
+    /// <summary>Every map layer a view names, or the view <paramref name="viewId"/> alone.</summary>
+    private HashSet<string> InputLayerIds(string? viewId = null)
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in _files.Where(f => ContentFiles.ViewIdOf(f) is not null))
+        foreach (var file in _files.Where(f => ContentFiles.ViewIdOf(f) is { } id && (viewId is null || id == viewId)))
         {
             try
             {

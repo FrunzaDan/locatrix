@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: inline-flex;
   align-items: flex-start;
   box-sizing: border-box;
@@ -14,12 +15,13 @@
   font-size: var(--lx-fs-xs);
   font-weight: 600;
   line-height: 16px;
+  text-align: start; // beside its icon also in a column of numbers
   white-space: normal;
   // Between words; inside one only where it alone is wider than its box. Not `anywhere`: a table's column would then
   // squeeze the label down to a few letters a line.
   overflow-wrap: break-word;
   vertical-align: middle;
-  cursor: help;
+  cursor: help; // a link's own pointer where it is one
   animation: lx-pop var(--lx-motion-medium) var(--lx-ease-spring) backwards;
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
@@ -30,4 +32,37 @@
 lx-icon {
   flex: none;
   margin-top: 2px;
+}
+/*
+ * As a link the flag takes 24 px of height, the least a finger needs (WCAG 2.5.8), 4 px of it above and below the pill.
+ * The room is real (the margin), so the link never covers the one on the line above or below.
+ */
+:host(.leads) {
+  margin-block: 4px;
+}
+a {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 24px;
+  margin-block: -4px;
+  padding-block: 4px;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  &:hover {
+    text-decoration-style: solid;
+  }
+  &:focus-visible {
+    outline: none;
+    &::after {
+      outline: 2px solid var(--lx-accent);
+    }
+  }
 }

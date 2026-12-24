@@ -19,7 +19,8 @@ import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { didNotLoad, isNotPublished } from '../../../core/data/catalog-files';
 import { LocatrixDataSource } from '../../../core/data/data-source.service';
 import { creditLines, credits, datasetCredit } from '../../../core/data/download-credits';
-import { defaultPeriod, isModelled } from '../../../core/data/indicator-kind';
+import { inStandouts } from '../../../shared/analytics/analytics-questions';
+import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { formatNumber, formatPeriod, formatValue } from '../../../core/i18n/format';
 import { lowerFirst } from '../../../core/i18n/text';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
@@ -61,9 +62,9 @@ import { PlaceNames } from '../../../shared/geography/place-names';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
-import { isRanked, sidesOf, traitNotes } from '../../../shared/indicators/indicator-traits';
+import { sidesOf, traitNotes } from '../../../shared/indicators/indicator-traits';
 import { mapLevels } from '../../../shared/map/map-levels';
-import { placeLink } from '../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
@@ -86,6 +87,8 @@ import {
   standoutRows,
   standoutsCsv,
 } from './standouts-report';
+import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 const SIDES = ['above', 'below'] as const;
 type Side = (typeof SIDES)[number];
@@ -103,6 +106,7 @@ type Side = (typeof SIDES)[number];
   selector: 'lx-standouts-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     IconComponent,
     IndicatorSelectComponent,
     MatButton,
@@ -116,6 +120,7 @@ type Side = (typeof SIDES)[number];
     StandoutsMapComponent,
     ViewStateComponent,
   ],
+  providers: [PointedPlace],
   templateUrl: './standouts-panel.component.html',
   styleUrl: './standouts-panel.component.scss',
 })
@@ -189,12 +194,7 @@ export class StandoutsPanelComponent {
     groupIndicators(
       this.catalog
         .indicatorOptions()
-        .filter(
-          (o) =>
-            isRanked(o.indicator) &&
-            !isModelled(o.indicator) &&
-            this.fittableLevels(o.dataset).length > 0,
-        ),
+        .filter((o) => inStandouts(o) && this.fittableLevels(o.dataset).length > 0),
       this.fitLevels(),
     ),
   );
@@ -548,7 +548,8 @@ export class StandoutsPanelComponent {
     return themedColor(standoutClassOf(p.z, this.classes())?.color ?? '', this.theme());
   }
 
-  protected readonly placeCommands = (id: string): readonly string[] => placeLink(id).commands;
+  /** A place's page, at its value of the indicator. */
+  protected readonly placeLink = (id: string): AppLink => placeLink(id, this.option()?.ref);
 
   // ---- Download ----
 

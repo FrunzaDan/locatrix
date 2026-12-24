@@ -12,7 +12,7 @@
           class="place"
           [attr.d]="s.d"
           [attr.fill]="fills().get(s.id)"
-          (pointerenter)="active.set(s.id)"
+          (pointerenter)="enter(s.id)"
           (pointerleave)="leave(s.id)"
           (click)="open(s.id)"
         />

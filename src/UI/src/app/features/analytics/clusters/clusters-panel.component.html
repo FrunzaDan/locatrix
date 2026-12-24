@@ -359,9 +359,13 @@
               </thead>
               <tbody>
                 @for (r of rows(); track r.id) {
-                  <tr>
+                  <tr [lxPointsAt]="r.id">
                     <th scope="row">
-                      <a [routerLink]="placeCommands(r.id)">{{ r.name }}</a>
+                      <a
+                        [routerLink]="placeLink(r.id).commands"
+                        [fragment]="placeLink(r.id).fragment"
+                        >{{ r.name }}</a
+                      >
                     </th>
                     <td class="num lx-num">{{ formatValue(r.value) }}</td>
                     <td class="num lx-num">{{ formatValue(r.neighboursMean) }}</td>

@@ -49,6 +49,8 @@ ADR-0083. A count such as "3 museums" opens the list of the three museums, with 
 - Records are shown in the value details dialog ([value-details](value-details.md), ADR-0084) through `lx-items-list`
   (grouped by place, filter above 10, first 100 then "Show more"). A nameless record is titled by `itemTitle`
   (magnitude and date, else kind, category, date).
+- On the map (ADR-0120): the view `count-layers` pairs a count with the layers that show exactly its records; the build checks
+  each pair (`Products/Content/CountLayers.cs`, `content.count-layer`). `shared/map/count-layers.ts` makes the links.
 - Translation area `items` (`src/locale/items.ro.xlf`).
 
 ## Tests

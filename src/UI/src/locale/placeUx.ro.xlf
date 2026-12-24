@@ -22,11 +22,11 @@
     </unit>
     <unit id="placeUx.row.compare">
       <notes>
-        <note category="description">Accessible name of the link that compares an indicator for the place and its parent, e.g. Compare Population</note>
+        <note category="description">Accessible name of the link that opens an indicator over time for the place and its parent, e.g. Show Population over time</note>
       </notes>
       <segment>
-        <source>Compare <ph id="0" equiv="indicator" disp="name"/></source>
-        <target>Comparați: <ph id="0" equiv="indicator"/></target>
+        <source>Show <ph id="0" equiv="indicator" disp="name"/> over time</source>
+        <target>Arătați <ph id="0" equiv="indicator" disp="name"/> în timp</target>
       </segment>
     </unit>
   </file>

@@ -78,6 +78,7 @@ export type {
   MapTileSource,
   MapView,
 } from './map-types';
+import { PointedPlace } from '../../pointed-place/pointed-place.service';
 export { isTiled } from '../geometry';
 
 let nextMapId = 0;
@@ -226,16 +227,12 @@ export class ChoroplethMapComponent implements ImageTarget {
   readonly cameraPartner = input<ChoroplethMapComponent | null>(null);
   /** With a partner: one camera for both, or (`relative`) each its own place, moved by the same amount on screen. */
   readonly cameraLink = input<CameraLink>('same');
-  /** A place pointed at outside the map (a row, a bar: idea 3), outlined unless the pointer is on the map. */
-  readonly hoverPlace = input<string | null>(null);
   /** The hover card's last line, what a click on a place does ("Click to open"); null: none (idea 1). */
   readonly hoverHint = input<string | null>(null);
   /** A place's recent trend for its hover card, from the page (the place's file); null: no trend. */
   readonly hoverTrend = input<HoverTrendOf | null>(null);
   /** The card's second line: the place's parent, unless that is the country (idea 1). */
   readonly parentName = inject(PARENT_NAME);
-  /** The place under the pointer as it changes (null when it leaves every place), for the page to light its row. */
-  readonly placeHovered = output<string | null>();
   /** The point or line under the pointer as it changes (null when it leaves every one), for the page to light its row. */
   readonly featurePointed = output<MapFeatureRef | null>();
 
@@ -292,7 +289,9 @@ export class ChoroplethMapComponent implements ImageTarget {
     this.hoverTrend,
     this.values,
   );
-  private readonly hoverLink = new MapHoverLink(this.places, (id) => this.placeHovered.emit(id));
+  /** The place the page points at (ADR-0123): told from here, outlined here when another view points at it. */
+  private readonly pointed = inject(PointedPlace, { optional: true });
+  private readonly hoverLink = new MapHoverLink(this.places, this.pointed);
   /** The last feature picked here, or found in its tiles: where a tiled point is, for its ring. */
   private readonly picked = signal<MapFeaturePick | null>(null);
   private readonly pick = (pick: MapFeaturePick) => {
@@ -343,6 +342,7 @@ export class ChoroplethMapComponent implements ImageTarget {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.hoverLink.end());
 
     afterNextRender(() => {
       let map: MapLibreMap;
@@ -400,7 +400,7 @@ export class ChoroplethMapComponent implements ImageTarget {
         pointed: (feature) => this.featurePointed.emit(feature),
       });
       this.keyboard.register(map, popup);
-      this.hoverLink.register(map, (point) => this.spots.placeAt(map, point), this.hoverPlace);
+      this.hoverLink.register(map, (point) => this.spots.placeAt(map, point));
       this.map = map;
       this.created.set(map);
 
@@ -408,9 +408,8 @@ export class ChoroplethMapComponent implements ImageTarget {
     });
 
     effect(() => frameIfUnplaced(this.created(), this.bbox()));
-
-    // A place pointed at outside the map is outlined as if hovered, unless the pointer is on a place of the map.
-    effect(() => this.hoverLink.follow(this.created(), this.hoverPlace()));
+    // A place pointed at in another view is outlined as if hovered, unless the pointer is on a place of the map.
+    effect(() => this.hoverLink.follow(this.created()));
 
     // Re-sync whenever any input changes.
     effect(() => {

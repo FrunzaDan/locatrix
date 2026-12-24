@@ -14,12 +14,36 @@ Current state only. Next and owner decisions: `Documentation/Roadmap/roadmap.md`
   files, links, relations (ADR-0090), the knowledge file ([knowledge](knowledge.md): 149 concepts, 1,674 relations, 4 themes), twins, checks, content and examples, MPs, rail timetables, 29 city GTFS feeds, a station-to-place index, feature search index,
   two live earthquake layers (browser-direct).
 - Pages: Dashboard (My places, saved views), Check a claim, Explore, God's Eye, Datasets, category pages, place pages ("Understand this place"), Find,
-  Compare (up to three places), Analytics (compare, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
+  Compare places (up to three), Analytics (Over time, correlation 2D/3D with computed axes and the evidence ladder, Groups, Links found, Gaps, Clusters,
   Stand-outs, Relations), About, Data
   operations, embeds, search palette.
 - Cross-cutting: every view in the URL; keyboard maps; WCAG 2.2 AA by axe; dark mode; English and Romanian.
 
 ## Last verified
+
+2026-12-24, each population once and whom it counts, births and people aged 65+ on the Demographics card and Side by side (ADR-0127), **not committed, not
+released**: new content view `key-values` (content rebuilt locally, no issue reported); the headline tiles are gone from the place page. .NET 3,189, web 3,681
+(1 skipped), lint, format, i18n, production build (on a copy). Full e2e on the final code: 472 passed, 2 skipped, 0 failed. Seen: desktop in English,
+dark phone size in Romanian. Not tried: a screen reader, a real phone. Not reviewed by a second reader.
+
+2026-12-24, one "Pe scurt" on a place's Overview, **not committed, not released**: the Romanian heading of "At a glance" is now "Date generale"; "In short" stays
+"Pe scurt", and so does the dataset page's only such heading. New e2e test: no two sections share a name (failed in Romanian on the old build). Web 3,677 (1 skipped),
+lint, format, i18n, production build (on a copy). E2e: the 33 spec files that open the Romanian site or a place page, 139 passed; not the full suite.
+Seen: the section list in Romanian, desktop and dark phone size.
+
+2026-12-24, a place's stand-outs by category (ADR-0126), **not committed, not released**: web only, no data changed. Vaslui 846 → 152 links, Bucharest
+3,118 → 184; the counts by category still add up to every value (266, 998). Web 3,677 (1 skipped), lint, format, i18n, production build (on a copy, as below).
+Full e2e: 462 passed, 2 skipped, 0 failed; the run before had 1 failure, the audit helper waiting for an animation that had ended (`e2e/axe.ts`, fixed).
+Seen: desktop, dark phone size in Romanian. Not tried: a screen reader, a real phone. Not reviewed by a second reader.
+
+2026-12-23, linking the pages better (ADRs 0118–0125, ADR-0099 amended), **not committed, not released**: links that keep the figure and the place, Back,
+"On this page", counts ↔ map, the neighbours card for any figure, links on "In short", flags that explain themselves, one pointed place in every view,
+folded sources, a name for each "Compare", questions that lead into Analytics. No dataset or layer changed; new content view `count-layers`.
+.NET 3,189 (3,188, then the one file over its length limit fixed and run again), web 3,673 (1 skipped; after the last scroll fix only the shell's 97), lint, format, i18n,
+production build (on a copy: VS Code's Playwright server held `dist`, so `src/UI/dist` is still old: run `./build.sh`). Full e2e on the final code: 460 passed, 2 skipped, 0 failed.
+The full runs found three real faults, fixed: a jump during a smooth scroll landed off (`shared/ui/jump.ts`), its check undid a scroll on the site's first page,
+and value links on Side by side were under 24 px. The rule for the Analytics links against every published figure at county and UAT level (3,487): no link to Relations that it
+refuses. Seen: desktop, phone size, dark, Romanian. Not tried: a screen reader, a real phone. Not reviewed by a second reader.
 
 2026-12-23, "Getting there" (ADRs 0114–0117), not released: train time to the capital and the county seat ([rail-travel-time](rail-travel-time.md)),
 trips between two stations and a station's day ([gods-eye-trips](gods-eye-trips.md)), city stops ([gods-eye-city-stops](gods-eye-city-stops.md)), the

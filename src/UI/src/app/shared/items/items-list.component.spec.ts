@@ -7,8 +7,10 @@ import {
   provideFakeData,
   testCatalog,
   testDataset,
+  testOverlay,
 } from '../../testing/fake-data-source';
 import { withSameNames } from '../../testing/same-names';
+import { CountLayers } from '../map/count-layers';
 import { ItemsListComponent } from './items-list.component';
 import { selectItems } from './items-select';
 
@@ -36,13 +38,18 @@ const FILE: Pick<ItemsArtifact, 'entries'> = {
   ],
 };
 
-async function render(places: readonly string[], period: string, source?: FakeDataSource) {
+async function render(
+  places: readonly string[],
+  period: string,
+  source?: FakeDataSource,
+  onMap: CountLayers | null = null,
+) {
   TestBed.configureTestingModule({
     imports: [ItemsListComponent],
     providers: [
       ...provideFakeData(testCatalog([testDataset()])),
       ...(source ? [{ provide: LocatrixDataSource, useValue: source }] : []),
-      provideRouter([]),
+      provideRouter([{ path: '**', children: [] }]),
     ],
   });
   const fixture = TestBed.createComponent(ItemsListComponent);
@@ -52,10 +59,15 @@ async function render(places: readonly string[], period: string, source?: FakeDa
   );
   fixture.componentRef.setInput('datasetId', 'xx-population');
   fixture.componentRef.setInput('indicatorId', 'population');
+  fixture.componentRef.setInput('period', period);
+  fixture.componentRef.setInput('onMap', onMap);
+  fixture.componentInstance.followed.subscribe(followed);
   await fixture.whenStable();
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
+
+const followed = vi.fn();
 
 const text = (el: Element | null | undefined) =>
   (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -95,6 +107,36 @@ describe('ItemsListComponent', () => {
     const el = await render(['XX', 'XX1', 'XX2'], '2024');
     expect([...el.querySelectorAll('.group h4 a')].map(text)).toEqual(['North', 'South']);
     expect(el.querySelectorAll('[data-testid="items-item"]').length).toBe(3);
+  });
+
+  it('leads each record with a source id to its point on the map, and says when a link is followed', async () => {
+    const layers = [testOverlay({ id: 'halls' })];
+    const el = await render(['XX', 'XX1', 'XX2'], '2024', undefined, {
+      layers,
+      kind: null,
+      partial: '',
+    });
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('[data-testid="items-map"]')];
+    expect(links.map((a) => a.getAttribute('aria-label'))).toEqual(['On the map: Hall A']);
+    expect(decodeURIComponent(links[0].getAttribute('href')!)).toBe(
+      '/gods-eye?overlays=halls&feature=halls/1&place=XX1',
+    );
+    followed.mockClear();
+    links[0].click();
+    el.querySelector<HTMLAnchorElement>('.group h4 a')!.click();
+    expect(followed).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives no record a map link when no layer shows them, or some are not on it', async () => {
+    const none = await render(['XX1'], '2024');
+    expect(none.querySelector('[data-testid="items-map"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const some = await render(['XX1'], '2024', undefined, {
+      layers: [testOverlay()],
+      kind: null,
+      partial: 'Some have no position.',
+    });
+    expect(some.querySelector('[data-testid="items-map"]')).toBeNull();
   });
 
   it('gives places of the same name their parent, only when the list holds both', async () => {

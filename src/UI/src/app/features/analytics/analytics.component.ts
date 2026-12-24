@@ -64,7 +64,7 @@ import {
 } from './analytics-url-state';
 
 const TAB_LABELS: Record<AnalyticsTab, string> = {
-  compare: $localize`:Analytics tab with the time comparison of places@@data.analytics.tabCompare:Compare over time`,
+  compare: $localize`:Analytics tab with the time comparison of places@@data.analytics.tabCompare:Over time`,
   correlation: $localize`:Analytics tab with the two-indicator scatter@@data.analytics.tabCorrelation2d:Correlation (2D)`,
   correlation3d: $localize`:Analytics tab with the three-indicator scatter@@data.analytics.tabCorrelation3d:Correlation (3D)`,
   groups: $localize`:Analytics tab that splits the places into groups (region, size, mayor's party) and compares one indicator across them@@analyticsTabs.analytics.tabGroups:Groups`,
@@ -135,6 +135,7 @@ export class AnalyticsComponent {
   readonly y = input<string>();
   readonly yperiod = input<string>();
   readonly level = input<string>();
+  readonly cplace = input<string>();
   readonly z = input<string>();
   readonly zperiod = input<string>();
   readonly xfrom = input<string>();
@@ -271,6 +272,7 @@ export class AnalyticsComponent {
         y: this.y(),
         yperiod: this.yperiod(),
         level: this.level(),
+        cplace: this.cplace(),
         z: this.z(),
         zperiod: this.zperiod(),
         xfrom: this.xfrom(),

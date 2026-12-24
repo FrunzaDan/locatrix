@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, Signal, signal } from '@angular/core';
 import { isSensitive } from '../../../../shared/indicators/indicator-traits';
 import { CorrelationData } from '../correlation-data.service';
 import { CorrelationReading } from '../correlation-reading.service';
@@ -26,9 +26,23 @@ export class CorrelationLink {
   /** Whether places can be selected: the 2D chart, nothing sensitive. */
   readonly allowed = computed(() => !this.selection.is3d() && !this.sensitive());
 
-  private readonly picked = linkedSignal<string | null, ReadonlySet<string>>({
-    source: () => this.selection.chosenLevel() ?? null,
-    computation: () => new Set<string>(),
+  /** The place the address picks out (`cplace`, ADR-0118), set by the panel. */
+  private readonly address = signal<Signal<string | undefined> | null>(null);
+  private readonly asked = computed(() => this.address()?.() ?? null);
+
+  /** A link's place is picked out as it arrives; from then on the reader adds, removes and clears as they like. */
+  private readonly picked = linkedSignal<
+    { readonly level: string | null; readonly asked: string | null },
+    ReadonlySet<string>
+  >({
+    source: () => ({ level: this.selection.chosenLevel() ?? null, asked: this.asked() }),
+    computation: ({ level, asked }, previous) => {
+      const sameLevel = previous?.source.level === level;
+      if (asked && !(sameLevel && previous?.source.asked === asked)) {
+        return new Set([asked]);
+      }
+      return previous && sameLevel ? previous.value : new Set<string>();
+    },
   });
   /** The selected places that are on the chart now. */
   readonly selected = computed<ReadonlySet<string>>(() => {
@@ -43,6 +57,14 @@ export class CorrelationLink {
         .map((p) => p.id),
     );
   });
+  /**
+   * The address's place while it is still picked out, for the address to keep; null once the reader removed it or when it
+   * is not on the chart. Where nothing can be picked out (3D, sensitive data) it is passed through.
+   */
+  readonly linkedPlace = computed(() => {
+    const asked = this.asked();
+    return asked && (!this.allowed() || this.selected().has(asked)) ? asked : null;
+  });
   /** The chart's dot ids in selection order: the chart's input. */
   readonly selectedIds = computed(() => [...this.selected()]);
   /** Drawing a box on the chart selects (instead of the tooltips). */
@@ -53,6 +75,10 @@ export class CorrelationLink {
   readonly summary = computed(() => linkSummary(this.data.points(), this.selected()));
   /** The trend presets need the chart's own fit (none for two sources or too few places). */
   readonly hasTrend = computed(() => this.reading.residualView() !== null);
+
+  connect(place: Signal<string | undefined>): void {
+    this.address.set(place);
+  }
 
   /** The places of a box drawn on the chart; Shift adds them to the selection. */
   boxed(ids: readonly string[], add: boolean): void {

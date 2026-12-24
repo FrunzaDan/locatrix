@@ -39,8 +39,8 @@ levels, basemap, tiled boundaries, overlays and attribution. Colours: [web-colou
   them, removing first what was drawn.
 - Own licence (ADR-0018): `mapAttribution()` adds "© OpenStreetMap contributors" for ODbL data. Credits are compact:
   on a map under 1,200 px they show on load, then fold to (i) after 6 s or the first pointer move (`createMap`).
-- Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with rows
-  or another chart. Legend entries count their places and `highlight` dims the others.
+- Hover: `place-text` `card()` → `shared/hover-card` (bar, rank, parent, trend); `MapHoverLink` links a map with the
+  page's rows and charts through `PointedPlace` (ADR-0123). Legend entries count their places and `highlight` dims the others.
 - Height: at least 360 px by default. In a box that sets the height (embed, place page) the host's `.map` needs
   `min-height: 0`, or the map runs over what is under it. The docked legend under a narrow map is
   `min(172px, 45%)` high, so a short embed keeps its map and buttons (`e2e/map-height.spec.ts`).

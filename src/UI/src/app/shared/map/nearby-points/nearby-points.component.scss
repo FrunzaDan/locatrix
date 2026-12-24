@@ -87,15 +87,9 @@ li {
   margin: 0 0 8px;
 }
 
-/* Room around the credit's links, so each keeps a 24 px target (WCAG 2.5.8) next to "Show more". */
-lx-source-chip {
-  display: block;
-  margin: 6px 0;
-}
-
+/* Room above the credit's links, so each keeps a 24 px target (WCAG 2.5.8) next to "Show more". */
 .credit {
-  display: block;
-  margin-top: 6px;
+  margin-top: 12px;
   font-size: var(--lx-fs-sm);
 }
 

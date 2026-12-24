@@ -463,9 +463,10 @@ export class CompareMapsComponent {
       error: () => undefined, // the place stays picked out; the camera does not move
     });
   }
-  /** A click on a place opens its page, as on a place's own map. */
+  /** A click on a place opens its page at the value on the map. */
   protected open(id: string): void {
-    void this.router.navigate(placeLink(id).commands);
+    const { commands, fragment } = placeLink(id, this.option()?.ref);
+    void this.router.navigate(commands, { fragment });
   }
 
   // ── Words ──

@@ -2,12 +2,13 @@ import { computed, Directive, inject, input } from '@angular/core';
 import { formatValue } from '../../../core/i18n/format';
 import { CatalogStore } from '../../../core/stores/catalog-store.service';
 import { ContentStore } from '../../../core/stores/content-store.service';
-import { WrittenView } from '../../../core/stores/country-content';
+import { WrittenFigure, WrittenView } from '../../../core/stores/country-content';
 import { GeographyStore } from '../../../core/stores/geography-store.service';
 import { GeoEntity } from '../../../interfaces/geography';
 import { PlaceArtifact } from '../../../interfaces/place';
 import { countOfText, countUnit, pooledText } from '../../../shared/analytics/small-groups';
 import { budgetSums, budgetYears, fileReader, topBudgetParts } from '../views/budget/budget';
+import { PlaceViewId } from '../views/place-views';
 import { agesOf, examResults, plainReading, registeredPeople, Used } from './one-page';
 import {
   agesSentence,
@@ -26,6 +27,10 @@ const BUDGET_PARTS = 6;
 /** How many of them the sentence names. */
 const BUDGET_SAID = 3;
 
+/** What on the place's page a sentence sums up: figures with a row each, or a written view. */
+export type SaidOf =
+  { readonly figures: readonly WrittenFigure[] } | { readonly view: PlaceViewId };
+
 /** One subject of a place, said in words. */
 export interface Said {
   readonly text: string;
@@ -33,6 +38,7 @@ export interface Said {
   readonly note: string;
   /** The datasets and years its numbers come from. */
   readonly used: readonly Used[];
+  readonly of: SaidOf;
 }
 
 /**
@@ -122,8 +128,12 @@ export abstract class PlaceWords {
     const counted = view.figures.filter((f) => COUNTED.includes(f.group ?? ''));
     const countedIn = plainReading(view, COUNTED[0], this.file(), this.datasets())?.period;
     const budgetId = this.budgetView()?.figures[0]?.refs[0]?.datasetId;
-    const say = (text: string | null | undefined, note: string, used: readonly Used[]): Said[] =>
-      text ? [{ text: text.replaceAll(' %', '\u00a0%'), note, used }] : [];
+    const say = (
+      text: string | null | undefined,
+      note: string,
+      used: readonly Used[],
+      of: SaidOf,
+    ): Said[] => (text ? [{ text: text.replaceAll(' %', '\u00a0%'), note, used, of }] : []);
     return [
       ...say(
         first &&
@@ -136,20 +146,25 @@ export abstract class PlaceWords {
             .join(' '),
         view.text('registered'),
         people ? [people.used] : [],
+        { figures: view.figures.filter((f) => f.group === 'people').slice(0, 1) },
       ),
-      ...say(ages && agesSentence(ages), '', ages ? [ages.used] : []),
+      ...say(ages && agesSentence(ages), '', ages ? [ages.used] : [], { view: 'generations' }),
       ...say(
         this.birthsDeaths(),
         '',
         counted.flatMap((f) =>
           f.refs.map((r) => ({ datasetId: r.datasetId, periods: countedIn ? [countedIn] : [] })),
         ),
+        { figures: counted },
       ),
-      ...say(exam?.said, view.text('exams'), exam ? [exam.exam.used] : []),
+      ...say(exam?.said, view.text('exams'), exam ? [exam.exam.used] : [], {
+        figures: exam ? [exam.exam.figure] : [],
+      }),
       ...say(
         budget?.said,
         budget?.notes.join(' ') ?? '',
         budget && budgetId ? [{ datasetId: budgetId, periods: budget.years }] : [],
+        { view: 'budget' },
       ),
     ];
   });

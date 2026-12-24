@@ -775,6 +775,7 @@
         (pointSelected)="selection.selectFeature($event)"
         (closed)="closeFeature()"
       >
+        <lx-counted-in [overlay]="card.overlay" [feature]="card.feature" />
         <lx-gods-eye-station />
       </lx-overlay-feature-card>
     </aside>

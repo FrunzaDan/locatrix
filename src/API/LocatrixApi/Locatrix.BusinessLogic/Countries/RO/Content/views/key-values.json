@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../Products/Content/view.schema.json",
+  "figures": [
+    {
+      "id": "births",
+      "refs": [
+        { "datasetId": "ro-vital-rates-uat", "indicatorId": "live_births_per_1000" },
+        { "datasetId": "ro-population-change-nuts3", "indicatorId": "crude_birth_rate" }
+      ]
+    },
+    {
+      "id": "older-people",
+      "refs": [
+        { "datasetId": "ro-population-age-structure", "indicatorId": "share_65_plus" },
+        { "datasetId": "ro-population-structure-nuts3", "indicatorId": "share_aged_65_plus" }
+      ]
+    }
+  ]
+}

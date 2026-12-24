@@ -82,6 +82,11 @@
     &:focus-within {
       background: var(--lx-surface-muted);
     }
+    // The row a link led to keeps the arrival wash until the reader goes elsewhere: the timed one ends with the scroll.
+    &:focus {
+      background: var(--lx-flash);
+      animation: none;
+    }
   }
   .indicator-name {
     display: inline-block;

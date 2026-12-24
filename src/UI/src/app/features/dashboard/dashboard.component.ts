@@ -96,11 +96,13 @@ import {
 import { changeRating, moverIcon, moverText, moverTone, rating } from './dashboard-ratings';
 import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transition.directives';
 import { PlaceNames } from '../../shared/geography/place-names';
+import { OnThisPageComponent } from '../../shared/ui/on-this-page/on-this-page.component';
 
 @Component({
   selector: 'lx-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OnThisPageComponent,
     MorphLinkDirective,
     PageHeaderComponent,
     KpiCardComponent,
@@ -312,6 +314,7 @@ export class DashboardComponent {
         return [];
       }
       const card = {
+        id: `ranking-${spec.ref.datasetId}-${spec.ref.indicatorId}-${spec.mode}`,
         icon: indicatorIcon(option.indicator.id, option.dataset.category, option.dataset.id),
         title: spec.title,
         link: { dataset: spec.ref.datasetId, indicator: spec.ref.indicatorId },
@@ -350,7 +353,7 @@ export class DashboardComponent {
             items: ranked.map((r) => ({
               id: r.geoId,
               label: this.placeNames.name(r.geoId),
-              link: placeLink(r.geoId),
+              link: placeLink(r.geoId, spec.ref),
               value: r.value,
               display: formatValue(r.value, option.indicator.unit, option.indicator.decimals),
               flags: [flagOf(r.geoId, period)].filter((f): f is ValueFlag => f !== null),
@@ -390,7 +393,7 @@ export class DashboardComponent {
           items: selected.map((r) => ({
             id: r.geoId,
             label: this.placeNames.name(r.geoId),
-            link: placeLink(r.geoId),
+            link: placeLink(r.geoId, spec.ref),
             value: Math.abs(r.value),
             display: formatDelta(r.value, '%'),
             flags: flagsOfChange(
@@ -515,7 +518,7 @@ export class DashboardComponent {
         return {
           id: m.geoId,
           label: this.placeNames.name(m.geoId),
-          link: placeLink(m.geoId),
+          link: placeLink(m.geoId, { datasetId: dataset.id, indicatorId: indicator.id }),
           value: Math.abs(m.change),
           display: formatDelta(m.change, '%'),
           flags: flagsOfChange(
@@ -555,10 +558,7 @@ export class DashboardComponent {
     return exploreLink({ datasetId: link.dataset, indicatorId: link.indicator });
   }
 
-  /** The place names of a bar list, each linked to its place page. */
-  protected datasetOf(id: string): AppLink {
-    return datasetLink(id);
-  }
+  protected readonly datasetOf = (id: string): AppLink => datasetLink(id);
 
   constructor() {
     this.freshnessStore.loadChangelog();

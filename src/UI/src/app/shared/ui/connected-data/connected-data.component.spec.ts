@@ -95,6 +95,13 @@ describe('ConnectedDataComponent (ADR-0100)', () => {
     const { el } = await render(new ConnectedSource(), income, 'XX2');
     expect(text(group(el, 'made-from')?.querySelector('.here'))).toContain('2024');
     expect(text(group(el, 'goes-with')?.querySelector('.here'))).toContain('No value here');
+    // The place is kept where it has the figure (ADR-0118); a place without a value is not on the chart.
+    expect(group(el, 'made-from')!.querySelector('a')!.getAttribute('href')).toBe(
+      '/places/XX2#value-xx-population/population',
+    );
+    expect(group(el, 'goes-with')!.querySelector('a')!.getAttribute('href')).not.toContain(
+      'cplace',
+    );
     expect(el.querySelector('.fit')).toBeNull();
   });
 
@@ -138,6 +145,8 @@ describe('ConnectedDataComponent (ADR-0100)', () => {
     expect(text(row.querySelector('.years'))).toBe('Both figures are from 2024.');
     expect(text(row.querySelector('.then'))).toMatch(/^Here, this figure was 90.* in 2024\.$/);
     expect(text(row.querySelector('.here'))).toMatch(/^1\b.*2024$/);
+    // The pattern opens with the place picked out.
+    expect(row.querySelector('a')!.getAttribute('href')).toContain('cplace=XX1');
     expect(text(el.querySelector('[data-testid="connected-data-caveat"]'))).toContain(
       'A place fits a pattern when',
     );

@@ -6,6 +6,7 @@ import { SourceInfo } from '../../../../interfaces/catalog';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { SourceChipComponent } from '../../../../shared/ui/source-chip/source-chip.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
+import { PopulationWhoComponent } from '../../overview/population-who.component';
 import { RowView } from '../../place-dataset.component';
 import { tabQuery } from '../../place-tabs';
 import { findingText, VersusCategory, VersusPair } from '../versus';
@@ -36,7 +37,14 @@ interface CategoryView {
 @Component({
   selector: 'lx-versus-values',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, NgTemplateOutlet, RouterLink, SourceChipComponent, ValueFlagComponent],
+  imports: [
+    IconComponent,
+    NgTemplateOutlet,
+    PopulationWhoComponent,
+    RouterLink,
+    SourceChipComponent,
+    ValueFlagComponent,
+  ],
   templateUrl: './versus-values.component.html',
   styleUrl: './versus-values.component.scss',
 })

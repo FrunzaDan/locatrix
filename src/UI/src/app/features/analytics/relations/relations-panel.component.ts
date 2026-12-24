@@ -28,6 +28,7 @@ import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst } from '../../../shared/indicators/indicator-groups';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
+import { MIN_PAIR_PLACES } from '../../../shared/analytics/analytics-questions';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import {
   MAX_EXPLAIN,
@@ -38,7 +39,6 @@ import {
 } from '../relations-url-state';
 import {
   FILTER_GRADES,
-  MIN_PAIR_PLACES,
   hasParents,
   prepareRelations,
   PreparedRelations,

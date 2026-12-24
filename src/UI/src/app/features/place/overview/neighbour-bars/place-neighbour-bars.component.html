@@ -22,19 +22,50 @@
         After the indicator's name above the neighbours bar chart: what changes
         it@@placeOverview.neighbours.hint"
     >
-      — the value on the map; pick another with a map button.</span
+      — the map shows it too.</span
     >
   </p>
+  <lx-indicator-select
+    class="figure no-print"
+    [groups]="figures()"
+    [value]="figure()"
+    [label]="pickerLabel"
+    (valueChange)="figurePicked.emit($event)"
+  />
+  @if (notHereText(); as text) {
+    <p class="lx-muted small" role="status" data-testid="neighbours-not-here">{{ text }}</p>
+  }
+  @if (bars().length === 0) {
+    @if (loading()) {
+      <lx-view-state
+        kind="loading"
+        message="Loading the neighbours’ values…"
+        i18n-message="
+          In a place's neighbours card while the values of the picked figure
+          load@@placeOverview.neighbours.loading"
+      />
+    } @else {
+      <lx-view-state
+        kind="empty"
+        reason="no-data"
+        message="There is nothing to compare: fewer than two of these places have a value."
+        i18n-message="
+          In a place's neighbours card when the place and its neighbours have no two values of the
+          picked figure@@placeOverview.neighbours.none"
+      />
+    }
+  }
   <ul class="bars">
     @for (b of bars(); track b.id; let i = $index) {
-      <li class="bar-row" [class.me]="b.isPlace" [style.--lx-i]="i">
+      <li class="bar-row" [class.me]="b.isPlace" [lxPointsAt]="b.id" [style.--lx-i]="i">
         @if (b.isPlace) {
           <strong class="bar-name" [attr.title]="b.name">{{ b.name }}</strong>
         } @else {
           <a
             class="bar-name"
             [attr.title]="b.name"
-            [routerLink]="['/places', b.id]"
+            [routerLink]="link(b.id).commands"
+            [fragment]="link(b.id).fragment"
             [lxPlacePreview]="b.id"
             lxMorph
             >{{ b.name }}</a
@@ -47,10 +78,43 @@
             [style.background]="color()(b.value)"
           ></span>
         </span>
-        <span class="bar-value lx-num">{{ format(b.value) }}</span>
+        <span class="bar-value lx-num"
+          >{{ format(b.value) }}
+          @if (flagOf()?.(b.id); as flag) {
+            <lx-value-flag [flag]="flag" />
+          }
+        </span>
+        @if (!b.isPlace) {
+          <a
+            class="bar-compare no-print"
+            [routerLink]="compare(b.id).commands"
+            [queryParams]="compare(b.id).queryParams"
+            [attr.aria-label]="compareLabel(b.name)"
+            [title]="compareLabel(b.name)"
+            data-testid="neighbour-compare"
+            ><lx-icon name="show_chart" [size]="16" /><span
+              class="word"
+              i18n="
+                Short link beside a neighbour's value: the figure of both places over
+                time@@placeOverview.neighbours.compare"
+              >Over time</span
+            ></a
+          >
+        }
       </li>
     }
   </ul>
+  @if (belowZero()) {
+    <p
+      class="lx-muted small"
+      i18n="Under a place's neighbours chart@@placeOverview.neighbours.belowZero"
+    >
+      A value below zero has no bar.
+    </p>
+  }
+  @if (bars().length > 0 && withoutText(); as text) {
+    <p class="lx-muted small" data-testid="neighbours-without">{{ text }}</p>
+  }
   <lx-source-chip
     [compact]="true"
     [sources]="sources()"

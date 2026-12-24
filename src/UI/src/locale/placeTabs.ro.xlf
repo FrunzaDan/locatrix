@@ -22,6 +22,15 @@
         <target>Printre cele mai slabe sau cele mai mici</target>
       </segment>
     </unit>
+    <unit id="placeTabs.standOut.shownOf">
+      <notes>
+        <note category="description">Beside a category&apos;s name in the list of values where a place stands out, how many are shown of how many, e.g. 3 of 58</note>
+      </notes>
+      <segment>
+        <source><ph id="0" equiv="shown"/> of <ph id="1" equiv="total"/></source>
+        <target><ph id="0" equiv="shown"/> din <ph id="1" equiv="total"/></target>
+      </segment>
+    </unit>
     <unit id="placeTabs.category.keyValues">
       <notes>
         <note category="description">Heading of a category&apos;s key values at the top of its tab on a place&apos;s

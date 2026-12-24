@@ -39,6 +39,7 @@
                     } @else {
                       <span class="lx-num">{{ m.value }}</span>
                     }
+                    <lx-population-who [concept]="m.row.indicator.concept" />
                     @if (m.flag; as flag) {
                       <lx-value-flag [flag]="flag" />
                     }
@@ -98,6 +99,18 @@
               </li>
             }
           </ul>
+          @if (hasBothPopulations(h)) {
+            <p
+              class="lx-muted small who"
+              i18n="
+                Under a place's two populations, by official address and by who usually lives there,
+                why they differ@@placeOverview.population.why"
+            >
+              People registered here have their official address here, but some live elsewhere, in
+              the country or abroad. People living here usually live here, wherever they are
+              registered.
+            </p>
+          }
         } @else {
           <p
             class="lx-muted small"
@@ -123,8 +136,9 @@
     class="lx-muted small how"
     i18n="How a place's overview picks the key values it shows@@placeOverview.card.how"
   >
-    Up to three values per category, one per dataset: a population first, then values where it is
-    known which side is better, rates and shares, and long, recent series. Each category’s tab lists
+    Up to three values per category, one per dataset: a population first, each kind once, then
+    values where it is known which side is better, rates and shares, and long, recent series. In
+    some categories a few values are always shown, so there may be four. Each category’s tab lists
     every value with its sources.
   </p>
 </section>

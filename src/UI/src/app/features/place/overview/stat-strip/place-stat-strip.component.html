@@ -5,7 +5,7 @@
         Hidden heading of the big numbers under a place's map on its
         overview@@placeOverview.stats.heading"
     >
-      In numbers
+      How much data there is
     </ng-container>
   </h2>
   <ul class="stat-list lx-stagger">
@@ -33,6 +33,7 @@
           [routerLink]="[]"
           [queryParams]="{ tab: standOutTab }"
           queryParamsHandling="merge"
+          [fragment]="topList()"
           [matTooltip]="topHint()"
         >
           <span class="stat-icon"><lx-icon name="trending_up" [size]="22" /></span>
@@ -48,6 +49,7 @@
           [routerLink]="[]"
           [queryParams]="{ tab: standOutTab }"
           queryParamsHandling="merge"
+          [fragment]="bottomList()"
           [matTooltip]="bottomHint()"
         >
           <span class="stat-icon"><lx-icon name="trending_down" [size]="22" /></span>

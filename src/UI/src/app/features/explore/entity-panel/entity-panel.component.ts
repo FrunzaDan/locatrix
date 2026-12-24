@@ -18,6 +18,7 @@ import {
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { MatButton } from '@angular/material/button';
 import { otherPeriodWithValue } from './other-period';
+import { AnalyticsLinksComponent } from '../../../shared/ui/analytics-links/analytics-links.component';
 import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
 import { DistributionStripComponent } from '../../../shared/charts/distribution-strip/distribution-strip.component';
 import { ValueFlag } from '../../../shared/analytics/flags';
@@ -31,6 +32,7 @@ import {
 import { PlacePreviewDirective } from '../../../shared/place-preview/place-preview.directive';
 import { ValueDetailsButtonComponent } from '../../../shared/value-details/value-details-button.component';
 import { publishedValueAt } from './items-value';
+import { placeLink } from '../../../shared/url/app-links';
 
 export interface EntityDetail {
   readonly id: string;
@@ -91,6 +93,7 @@ export interface EntityDistribution {
     RouterLink,
     SourceChipComponent,
     MatButton,
+    AnalyticsLinksComponent,
     OpenInComponent,
     ValueDetailsButtonComponent,
   ],
@@ -113,6 +116,11 @@ export class EntityPanelComponent {
   /** The indicator shown: its sources and "Open in…" links (UX wave); null: neither is shown. */
   readonly indicator = input<IndicatorRef | null>(null);
   readonly sources = input<readonly SourceInfo[]>([]);
+  /** The level the map shows and how many of its places have a value: what the links into Analytics need (ADR-0125). */
+  readonly level = input<string | null>(null);
+  readonly measuredCount = input<number | null>(null);
+  /** The place's page, at its value of the indicator. */
+  protected readonly placePage = computed(() => placeLink(this.detail().id, this.indicator()));
   /** Where the value sits among the places shown; null: no strip (no value, a coverage gap, fewer than two places). */
   readonly distribution = input<EntityDistribution | null>(null);
   /** The rank among places of a similar size, in words, from the place file (ADR-0037); null when none. */

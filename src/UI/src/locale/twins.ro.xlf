@@ -148,8 +148,8 @@
         <note category="description">Link to Analytics comparing the place and its twins</note>
       </notes>
       <segment>
-        <source>Compare these places in Analytics</source>
-        <target>Comparați-le în Analize</target>
+        <source>All of them over time</source>
+        <target>Toate în timp</target>
       </segment>
     </unit>
     <unit id="twins.loading">

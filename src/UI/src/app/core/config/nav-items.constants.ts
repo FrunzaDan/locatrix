@@ -43,7 +43,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     path: '/compare',
     shortcutKey: 'c',
-    label: $localize`:Name of the page that shows up to three places side by side, in the navigation@@comparePage.nav.compare:Compare`,
+    label: $localize`:Name of the page that shows up to three places side by side, in the navigation@@comparePage.nav.compare:Compare places`,
     icon: 'compare_arrows',
   },
   {

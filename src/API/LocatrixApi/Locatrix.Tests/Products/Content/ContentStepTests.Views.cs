@@ -110,7 +110,7 @@ public partial class ContentStepTests
     public void Romanias_views_name_published_layers()
     {
         var files = ContentFiles.EmbeddedFiles([new RomaniaPack(null!, null!, null!)]).Where(f => ContentFiles.ViewIdOf(f) is not null).ToList();
-        var store = new Store();
+        var store = new Store { Published = RepoPaths.PublishedData };
 
         var result = new ContentStep(store, [new RomaniaPack(null!, null!, null!)], files)
             .Run(RepoPaths.Catalog.Datasets, BuildTime, RepoPaths.Catalog.Overlays);
@@ -118,6 +118,8 @@ public partial class ContentStepTests
         Assert.Empty(result.Issues);
         var sets = Read<CountryContentArtifact>(store, "content/RO.json").Views!.Single(v => v.Id == "layer-sets").Figures;
         Assert.InRange(sets.Count, 4, 6);
+        // Every count the country pairs with a layer is on it, record by record (ADR-0120).
+        Assert.Equal(10, Read<CountryContentArtifact>(store, "content/RO.json").Views!.Single(v => v.Id == "count-layers").Figures.Count);
         Assert.All(sets, s => Assert.InRange((s.Layers?.Count ?? 0) + (s.Scheduled?.Count ?? 0) + (s.Live?.Count ?? 0), 2, 5));
     }
 

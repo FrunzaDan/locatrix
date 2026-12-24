@@ -18,6 +18,14 @@ export interface ValueFlag {
   readonly coverageGap?: true;
   /** Present when the catalog marks the code as a small group: a real value, but never ranked or judged (ADR-0103). */
   readonly smallGroup?: true;
+  /** Where the flag is explained (ADR-0122); absent when no page lists it, or for two flags of two datasets. */
+  readonly explained?: FlagPlace;
+}
+
+/** A dataset's page that explains a flag: at the flag itself, or at the list of flags for two joined into one. */
+export interface FlagPlace {
+  readonly datasetId: string;
+  readonly code?: string;
 }
 
 /** A point of a time series with its source flag (trend charts). */
@@ -33,7 +41,7 @@ export interface SeriesBreak {
 
 /** The flag of a value of `dataset`, or null when the value has none. */
 export function valueFlag(
-  dataset: Pick<DatasetInfo, 'flags'> | null | undefined,
+  dataset: (Pick<DatasetInfo, 'flags'> & Partial<Pick<DatasetInfo, 'id'>>) | null | undefined,
   code: string | null | undefined,
 ): ValueFlag | null {
   if (!code) {
@@ -52,6 +60,18 @@ export function valueFlag(
     ...(entry?.seriesBreak ? { seriesBreak: true as const } : {}),
     ...(entry?.coverageGap ? { coverageGap: true as const } : {}),
     ...(entry?.smallGroup ? { smallGroup: true as const } : {}),
+    ...(entry && dataset?.id ? { explained: { datasetId: dataset.id, code } } : {}),
+  };
+}
+
+/** Where two or more flags shown as one are explained: together, when one dataset lists them all; else nowhere. */
+export function explainedTogether(flags: readonly ValueFlag[]): Pick<ValueFlag, 'explained'> {
+  const [first, ...rest] = flags.map((f) => f.explained);
+  if (!first || rest.some((e) => e?.datasetId !== first.datasetId)) {
+    return {};
+  }
+  return {
+    explained: rest.every((e) => e?.code === first.code) ? first : { datasetId: first.datasetId },
   };
 }
 

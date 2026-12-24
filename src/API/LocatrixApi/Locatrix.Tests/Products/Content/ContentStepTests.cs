@@ -584,7 +584,11 @@ public partial class ContentStepTests
 
         public bool Exists(string relativePath) => Files.ContainsKey(relativePath);
 
-        public byte[]? Read(string relativePath) => Files.GetValueOrDefault(relativePath);
+        /// <summary>A folder read where <see cref="Files"/> has nothing (the published data); never written.</summary>
+        public string? Published { get; init; }
+
+        public byte[]? Read(string relativePath) => Files.GetValueOrDefault(relativePath)
+            ?? (Published is not null && File.Exists(Path.Combine(Published, relativePath)) ? File.ReadAllBytes(Path.Combine(Published, relativePath)) : null);
 
         public void Write(string relativePath, byte[] bytes) => Files[relativePath] = bytes;
 

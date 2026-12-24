@@ -38,6 +38,7 @@
             <span class="tile-value lx-num">{{ t.view.value }}</span>
           }
         </div>
+        <lx-population-who [concept]="t.view.row.indicator.concept" />
         <lx-sparkline
           class="tile-spark"
           [points]="t.view.row.series"

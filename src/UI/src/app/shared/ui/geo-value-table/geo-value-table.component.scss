@@ -141,8 +141,8 @@ tr.mat-mdc-row td {
   transition: background-color var(--lx-motion-fast) var(--lx-ease-out);
 }
 tr.clickable:not(.selected):hover td,
-// The place under the map's pointer (idea 3).
-tr.pointed:not(.selected) td {
+// The place another view points at (ADR-0123).
+tr.lx-pointed:not(.selected) td {
   background: var(--lx-accent-soft);
 }
 tr.mat-mdc-row:hover .place-link,

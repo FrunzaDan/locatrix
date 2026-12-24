@@ -36,7 +36,7 @@
       <p class="value">
         <span class="lx-num" data-testid="value-details-value">{{ value() }}</span>
         @if (flag(); as f) {
-          <lx-value-flag [flag]="f" />
+          <lx-value-flag [flag]="f" (followed)="close()" />
         }
       </p>
       <dl class="facts">
@@ -45,7 +45,12 @@
             Place
           </dt>
           <dd>
-            <a [routerLink]="placePage.commands" (click)="close()">{{ placeName() }}</a>
+            <a
+              [routerLink]="placePage.commands"
+              [fragment]="placePage.fragment"
+              (click)="close()"
+              >{{ placeName() }}</a
+            >
           </dd>
         </div>
         <div>
@@ -92,15 +97,10 @@
             </dt>
             <dd>
               {{ text }}
-              @if (flag()?.coverageGap) {
-                <span
-                  class="lx-muted"
-                  i18n="
-                    In a value's details, after a flag that marks a coverage gap
-                    (ADR-0027)@@valueDetails.value.gap"
-                  >Not a measured value: it has no rank and is left out of the map's colour
-                  classes.</span
-                >
+              @if (flag(); as f) {
+                <span class="flag-means lx-muted" data-testid="value-details-flag-means">{{
+                  flagMeaning(f)
+                }}</span>
               }
             </dd>
           </div>
@@ -263,11 +263,35 @@
               }
             }
           }
+          @if (thingsOnMap(); as map) {
+            <p class="summary">
+              <a
+                [routerLink]="map.link.commands"
+                [queryParams]="map.link.queryParams"
+                (click)="close()"
+                data-testid="value-details-things-on-map"
+                ><lx-icon name="location_on" [size]="16" /><ng-container
+                  i18n="
+                    In a value's details, under Which ones, link to the map with the things counted
+                    (the pharmacies of a town)@@valueDetails.which.onMap"
+                  >Show them on the map</ng-container
+                ></a
+              >
+              @if (map.partial) {
+                <span class="lx-muted" data-testid="value-details-things-partial">{{
+                  map.partial
+                }}</span>
+              }
+            </p>
+          }
           @if (l.selection; as s) {
             <lx-items-list
               [selection]="s"
               [datasetId]="l.datasetId"
               [indicatorId]="l.indicatorId"
+              [period]="l.period ?? ''"
+              [onMap]="onMap()"
+              (followed)="close()"
             />
           }
         }
@@ -278,6 +302,14 @@
       look="part"
       [indicator]="data"
       [placeId]="data.placeId"
+      (followed)="close()"
+    />
+    <lx-analytics-links
+      [indicator]="data"
+      [level]="place()?.level"
+      [values]="valuesAtLevel()"
+      [period]="data.period"
+      [place]="data.placeId"
       (followed)="close()"
     />
 
@@ -425,6 +457,32 @@
             >Dataset page</ng-container
           ></a
         >
+        @if (maps(); as m) {
+          <a
+            [routerLink]="m.explore.commands"
+            [queryParams]="m.explore.queryParams"
+            (click)="close()"
+            data-testid="value-details-map"
+            ><lx-icon name="map" [size]="16" /><ng-container
+              i18n="
+                In a value's details, link to the map of every place's value of the same figure, in
+                Explore@@valueDetails.sources.map"
+              >On the map</ng-container
+            ></a
+          >
+          <a
+            [routerLink]="m.godsEye.commands"
+            [queryParams]="m.godsEye.queryParams"
+            (click)="close()"
+            data-testid="value-details-gods-eye"
+            ><lx-icon name="public" [size]="16" /><ng-container
+              i18n="
+                In a value's details, link to the same figure on the full-screen map, whose name is
+                God's Eye@@valueDetails.sources.godsEye"
+              >In God’s Eye</ng-container
+            ></a
+          >
+        }
         <a [routerLink]="overTime.commands" [queryParams]="overTime.queryParams" (click)="close()"
           ><lx-icon name="show_chart" [size]="16" /><ng-container
             i18n="

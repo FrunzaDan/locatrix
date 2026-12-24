@@ -125,7 +125,7 @@
                       } @else {
                         <span class="value lx-num">{{ here.value }}</span>
                         @if (here.flag; as f) {
-                          <lx-value-flag [flag]="f" />
+                          <lx-value-flag [flag]="f" (followed)="followed.emit()" />
                         }
                         <span class="period">{{ here.period }}</span>
                       }

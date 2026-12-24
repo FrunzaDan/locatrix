@@ -173,6 +173,11 @@
   font-size: var(--lx-fs-md);
   min-width: 0;
 }
+/* 24 px high, clear of the flag that may stand on the line below (WCAG 2.5.8). */
+a.strong {
+  display: inline-block;
+  line-height: 24px;
+}
 .strong {
   font-weight: 700;
   font-size: var(--lx-fs-lg);

@@ -4,7 +4,7 @@ import { APP_CONFIG } from '../../core/config/app-config.constants';
 import { IconName } from '../../core/config/icons.constants';
 import { DatasetInfo, SourceInfo } from '../../interfaces/catalog';
 import { PlaceLatest } from '../../interfaces/place';
-import { AppLink } from '../../shared/url/app-links';
+import { AppLink, placeValueAnchor } from '../../shared/url/app-links';
 import { ValueDetailsButtonComponent } from '../../shared/value-details/value-details-button.component';
 import { ValueFlag } from '../../shared/analytics/flags';
 import { CompositionPart } from '../../shared/indicators/indicator-traits';
@@ -122,4 +122,12 @@ export class PlaceDatasetComponent {
   protected readonly appName = inject(APP_CONFIG).appName;
   /** "Modelled (RCP4.5)" under a modelled indicator's name; null when observed (ADR-0041). */
   protected readonly kindOf = kindLabel;
+
+  /** Where a link to the figure lands (ADR-0118). */
+  protected anchorOf(r: RowView): string {
+    return placeValueAnchor({
+      datasetId: this.view().dataset.id,
+      indicatorId: r.row.indicator.id,
+    });
+  }
 }

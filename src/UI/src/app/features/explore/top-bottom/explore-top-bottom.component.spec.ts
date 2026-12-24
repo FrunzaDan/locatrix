@@ -1,3 +1,4 @@
+import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideFakeData } from '../../../testing/fake-data-source';
@@ -80,16 +81,17 @@ describe('ExploreTopBottomComponent', () => {
     expect(el.querySelector('section')).toBeNull();
   });
 
-  it('says which bar is pointed at, and marks the place the map points at (hover wave, idea 3)', async () => {
+  it('points at the place of a bar, and lights the bar of the place the map points at (ADR-0123)', async () => {
+    const pointed = new PointedPlace();
+    TestBed.configureTestingModule({ providers: [{ provide: PointedPlace, useValue: pointed }] });
     const { fixture, el } = await render([1, 2, 3]);
-    const said: (string | null)[] = [];
-    fixture.componentInstance.hovered.subscribe((id) => said.push(id));
-    fixture.componentRef.setInput('hoveredId', 'XX2');
+    pointed.point({}, 'XX2');
     await fixture.whenStable();
     const bar = (id: string) => el.querySelector<HTMLElement>(`[data-bar="${id}"]`)!;
-    expect(bar('XX2').classList).toContain('pointed');
+    expect(bar('XX2').classList).toContain('lx-pointed');
     bar('XX0').dispatchEvent(new MouseEvent('mouseenter'));
+    expect(pointed.id()).toBe('XX0');
     bar('XX0').dispatchEvent(new MouseEvent('mouseleave'));
-    expect(said).toEqual(['XX0', null]);
+    expect(pointed.id()).toBeNull();
   });
 });

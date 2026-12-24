@@ -35,7 +35,8 @@ the accessibility rules (WCAG 2.2 AA, ADR-0024). Motion: [web-motion](web-motion
 ## Flags, breaks, gaps
 
 - Source flags (ADR-0009): `ObservationIndex.flag()`, `shared/analytics/flags.ts`, `lx-value-flag` (word + code) in
-  tables, tooltips, dossier, CSVs and cards. Never a hard-coded code.
+  tables, tooltips, dossier, CSVs and cards. Never a hard-coded code. It is a link to its meaning (ADR-0122: `flagLink`,
+  `flagMeaning()`, `#flag-<code>` on the dataset page), so never inside a link or button.
 - Series (`shared/analytics/series-segments.ts`, ADR-0080): a `seriesBreak` splits the line and is said in words; a
   missing expected period keeps its room ("No value for 2020"); other flagged values are hollow points.
   A break counts for every place shown, also one without a value in the break's period (ADR-0106).

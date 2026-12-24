@@ -1,0 +1,25 @@
+@if (rows().length > 0) {
+  <nav [attr.aria-labelledby]="headingId" data-testid="analytics-links">
+    <span
+      class="label"
+      [id]="headingId"
+      i18n="
+        Before the links from a figure to what the Analytics tabs say about
+        it@@analyticsTabs.questions.label"
+      >Find out more in Analytics:</span
+    >
+    <ul>
+      @for (r of rows(); track r.question) {
+        <li>
+          <a
+            [routerLink]="r.link.commands"
+            [queryParams]="r.link.queryParams"
+            [attr.data-question]="r.question"
+            (click)="followed.emit()"
+            ><lx-icon [name]="r.icon" [size]="14" /><span>{{ r.text }}</span></a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+}

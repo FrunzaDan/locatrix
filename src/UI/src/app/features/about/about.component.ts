@@ -48,6 +48,7 @@ import { StatusTagComponent } from '../../shared/ui/status-tag/status-tag.compon
 import { SourceLogoComponent } from '../../shared/ui/source-logo/source-logo.component';
 import { ViewStateComponent } from '../../shared/ui/view-state/view-state.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
+import { OnThisPageComponent } from '../../shared/ui/on-this-page/on-this-page.component';
 
 /**
  * Words that mark a provenance note about values withheld for privacy, in the catalog's source language (English):
@@ -67,6 +68,7 @@ const LOCAL_PRIVACY_TERMS = $localize`:Words, separated by a vertical bar, that 
   selector: 'lx-about-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OnThisPageComponent,
     ScrollHintDirective,
     RouterLink,
     MatButton,

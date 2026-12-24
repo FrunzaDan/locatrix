@@ -56,6 +56,7 @@ import { DatasetEndsComponent, EndTone } from './ends/dataset-ends.component';
 import { DatasetIndicatorCardsComponent } from './indicator-cards/dataset-indicator-cards.component';
 import { DatasetOverviewMapComponent } from './overview-map/dataset-overview-map.component';
 import { DatasetSpreadComponent } from './spread/dataset-spread.component';
+import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
 
 /**
  * The dataset page's Overview tab (UX wave 3, ADR-0079): a map of one indicator's latest period at one level (picker
@@ -79,6 +80,7 @@ import { DatasetSpreadComponent } from './spread/dataset-spread.component';
     SourceChipComponent,
     ViewStateComponent,
   ],
+  providers: [PointedPlace],
   templateUrl: './dataset-overview.component.html',
   styleUrl: './dataset-overview.component.scss',
 })

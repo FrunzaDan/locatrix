@@ -405,7 +405,7 @@ describe('Analytics page URL state', () => {
     expect(param('tab')).toBe('compare');
     expect(param('places')).toBe('XX1');
     expect(el.querySelector('lx-compare-panel')).not.toBeNull();
-    expect(notice()).toContain('“map” is not a tab of this page; showing Compare over time.');
+    expect(notice()).toContain('“map” is not a tab of this page; showing Over time.');
   });
 
   it('restores a correlation and replaces a period without data by the latest one', async () => {

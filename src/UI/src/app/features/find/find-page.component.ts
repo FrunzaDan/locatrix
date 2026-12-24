@@ -56,6 +56,7 @@ import { nearCount, nearProblemText, nothingNear, unknownText } from './near/nea
 import { FindResultsComponent } from './results/find-results.component';
 import { FindColumn, FindRow } from './results/find-table';
 import { rankDirection } from '../../shared/indicators/indicator-traits';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
 /** Nothing loaded for a condition whose values failed or are missing: no place can be told. */
 const NO_VALUES: IndicatorValues = {
@@ -94,7 +95,7 @@ const NO_VALUES: IndicatorValues = {
     RouterLink,
     ViewStateComponent,
   ],
-  providers: [FORM_FIELD_DEFAULTS, FindCatalog],
+  providers: [PointedPlace, FORM_FIELD_DEFAULTS, FindCatalog],
   templateUrl: './find-page.component.html',
   styleUrl: './find-page.component.scss',
 })

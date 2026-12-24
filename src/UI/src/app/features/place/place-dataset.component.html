@@ -57,7 +57,7 @@
       </thead>
       <tbody>
         @for (r of v.rows; track r.row.indicator.id) {
-          <tr [class.ancestor]="!!r.from">
+          <tr [class.ancestor]="!!r.from" [id]="anchorOf(r)">
             <th scope="row">
               <a
                 class="indicator-name"
@@ -252,12 +252,11 @@
         }
       </p>
     }
-    <lx-composition-bar
-      [parts]="c.parts"
-      [total]="c.total"
-      [caption]="c.caption"
-      [sources]="v.sources"
+    <lx-composition-bar [parts]="c.parts" [total]="c.total" [caption]="c.caption" />
+    <lx-source-chip
+      [sources]="v.rows.length > 0 ? [] : v.sources"
+      [datasetId]="v.dataset.id"
+      [indicatorId]="c.key"
     />
-    <lx-source-chip [sources]="v.sources" [datasetId]="v.dataset.id" [indicatorId]="c.key" />
   </div>
 }

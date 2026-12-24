@@ -5,6 +5,7 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
 import { RowView } from '../place-dataset.component';
 import { tabQuery } from '../place-tabs';
+import { PopulationWhoComponent } from './population-who.component';
 
 /** One row of the plot: what it is about (a category or an indicator) and the value's row. */
 export interface RankPlotRow {
@@ -30,12 +31,14 @@ export interface RankPlotRow {
 @Component({
   selector: 'lx-place-rank-plot',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink, ValueFlagComponent],
+  imports: [IconComponent, PopulationWhoComponent, RouterLink, ValueFlagComponent],
   templateUrl: './rank-plot.component.html',
   styleUrl: './rank-plot.component.scss',
 })
 export class RankPlotComponent {
   readonly rows = input.required<readonly RankPlotRow[]>();
+  /** Name the ends of the track above the rows; off where a plot above already does. */
+  readonly scale = input(true);
   /** Offer "colour the map" on each row. */
   readonly pickable = input(false);
   /** The key of the row the map shows now. */

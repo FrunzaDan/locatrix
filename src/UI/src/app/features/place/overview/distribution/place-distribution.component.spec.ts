@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { GeoEntity } from '../../../../interfaces/geography';
 import { FakeDataSource, provideFakeData, testDataset } from '../../../../testing/fake-data-source';
 import { RowView } from '../../place-dataset.component';
+import { PointedPlace } from '../../../../shared/pointed-place/pointed-place.service';
 import { PlaceDistributionComponent } from './place-distribution.component';
 import { LocatrixDataSource } from '../../../../core/data/data-source.service';
 import { withSameNames } from '../../../../testing/same-names';
@@ -75,8 +76,8 @@ describe('PlaceDistributionComponent', () => {
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.near a')].map((a) =>
       a.getAttribute('href'),
     );
-    expect(links).toContain('/places/XX2');
-    expect(links).toContain('/places/XX5');
+    expect(links).toContain('/places/XX2#value-xx-population/population');
+    expect(links).toContain('/places/XX5#value-xx-population/population');
     expect(text()).toContain('Just above');
     expect(text()).toContain('Just below');
   });
@@ -96,6 +97,21 @@ describe('PlaceDistributionComponent', () => {
     expect(el.querySelector('.ref-label')?.textContent).toContain('300');
     expect(text()).toContain('in 2024');
     expect(el.querySelector('lx-source-chip')?.textContent).toContain('Test statistics');
+  });
+
+  it('rings and names the dot another view points at, and points at a near place from its link', async () => {
+    const pointed = new PointedPlace();
+    TestBed.configureTestingModule({ providers: [{ provide: PointedPlace, useValue: pointed }] });
+    const { el, fixture } = await render(VALUES);
+    expect(el.querySelector('circle.pointed')).toBeNull();
+    const map = {};
+    pointed.point(map, 'XX4');
+    await fixture.whenStable();
+    expect(el.querySelector('circle.pointed')).not.toBeNull();
+    expect(el.querySelector('.tip')?.textContent).toContain('400');
+    pointed.point(map, null);
+    el.querySelector('.near li')!.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(pointed.elsewhere(map)).toBe('XX2');
   });
 
   it('names the parent’s places in the legend', async () => {

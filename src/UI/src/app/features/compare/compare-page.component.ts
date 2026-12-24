@@ -48,6 +48,8 @@ import { CompareMapQuery } from './maps/compare-maps';
 import { CompareMapsComponent } from './maps/compare-maps.component';
 import { ScrollHintDirective } from '../../shared/ui/scroll-hint/scroll-hint.directive';
 import { PlaceNames } from '../../shared/geography/place-names';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
+import { PointsAtDirective } from '../../shared/pointed-place/points-at.directive';
 
 /** The letter that stands for each place in the tables, in order. */
 const LETTERS = ['A', 'B', 'C'] as const;
@@ -74,6 +76,7 @@ interface PlaceHead {
   selector: 'lx-compare-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     CompareMapsComponent,
     ScrollHintDirective,
     PlacePickerComponent,
@@ -89,6 +92,7 @@ interface PlaceHead {
     ValueFlagComponent,
     ViewStateComponent,
   ],
+  providers: [PointedPlace],
   templateUrl: './compare-page.component.html',
   styleUrl: './compare-page.component.scss',
 })

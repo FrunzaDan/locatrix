@@ -266,7 +266,7 @@
                       [attr.aria-label]="compareLabel(i.name)"
                       i18n="
                         Link from an indicator row to the compare view@@datasetsUx.detail.rowCompare"
-                      >Compare</a
+                      >Over time</a
                     >
                   </div>
                 }
@@ -550,7 +550,7 @@
           </ul>
         }
         @if (d.flags?.length) {
-          <h3>
+          <h3 [id]="flagsAnchor">
             <lx-icon class="lx-head-icon" name="flag" /><ng-container
               i18n="Heading of the list of the source's value flags@@datasets.datasetDetail.flags"
               >Status flags</ng-container
@@ -558,14 +558,13 @@
           </h3>
           <p
             class="lx-muted"
-            i18n="What the source's value flags are@@datasets.datasetDetail.flagsIntro"
+            i18n="What a dataset's value flags are@@datasets.datasetDetail.flagsIntro"
           >
-            The source marks some values with these flags; they are shown next to the values and in
-            the CSV.
+            Some values carry one of these flags. It is shown next to the value and in the CSV.
           </p>
           <ul class="notes flags">
             @for (f of d.flags; track f.code) {
-              <li>
+              <li [id]="flagAnchor(f.code)" data-testid="dataset-flag">
                 <code>{{ f.code }}</code>
                 @if (f.label !== undefined) {
                   {{ f.label }}
@@ -585,14 +584,7 @@
                     other {{{ number(f.count) }} values}
                   }</ng-container
                 >
-                @if (f.seriesBreak) {
-                  ·
-                  <ng-container
-                    i18n="
-                      A flag that marks a break in the time series@@datasets.datasetDetail.flagBreak"
-                    >drawn as a break in series on trend charts</ng-container
-                  >
-                }
+                <span class="flag-means">{{ flagMeaning(f) }}</span>
               </li>
             }
           </ul>
@@ -628,6 +620,7 @@
       </section>
     </div>
   </div>
+  <lx-on-this-page [within]="tabPanels" />
 } @else if (catalog.error()) {
   <lx-view-state
     kind="error"

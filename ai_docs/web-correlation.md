@@ -26,6 +26,7 @@ picking out places. URL keys: [web-analytics](web-analytics.md).
 - Matrix (`correlation/matrix/`): ≤ 12 indicators, Spearman ρ from n ≥ 10, forbidden pairs "×", blue/orange by
   sign (never better/worse), a cell opens 2D.
 - Pick out places (2D, `correlation/linked/`): box, above/below trend, top fifth; a linked map; off for sensitive.
+  `cplace=<geo id>` (ADR-0118) picks out one place from a link; dropped once cleared or not on the chart.
 - Hover: dots show the shared hover card (2D and 3D; 3D `cardOf3d`, no position bars when any axis is sensitive); the
   colour key's sides focus their dots.
 - Names (ADR-0081): `label-order.ts` orders the places (reading's places, ends of each axis, most set apart; sensitive:

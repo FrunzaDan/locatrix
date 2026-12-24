@@ -3,7 +3,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
-import { DATA_TAB, STAND_OUT_TAB } from '../../place-tabs';
+import { DATA_TAB, STAND_OUT_BOTTOM, STAND_OUT_TAB, STAND_OUT_TOP } from '../../place-tabs';
 
 /** What the strip counts: the place's values on the page and the level's datasets. */
 export interface OverviewCoverage {
@@ -24,7 +24,7 @@ export interface OverviewTenths {
 
 /**
  * The big numbers under the Overview's map (2026-12-09): the values and categories on the page, how many values are
- * in the top and bottom tenth (counts of published positions, linking to Stands out), and how many of the level's
+ * in the top and bottom tenth (counts of published positions, each linking to its list in Stands out), and how many of the level's
  * datasets have a value here (a ring, linking to Data and sources).
  */
 @Component({
@@ -37,11 +37,20 @@ export interface OverviewTenths {
 export class PlaceStatStripComponent {
   readonly coverage = input.required<OverviewCoverage>();
   readonly tenths = input.required<OverviewTenths>();
+  /** Whether the Stands out tab has a list of each side: its number leads straight to it, else to the tab. */
+  readonly lists = input<{ readonly top: boolean; readonly bottom: boolean }>({
+    top: false,
+    bottom: false,
+  });
   /** The places of the level in the plural, e.g. "counties". */
   readonly places = input.required<string>();
 
   protected readonly standOutTab = STAND_OUT_TAB;
   protected readonly dataTab = DATA_TAB;
+  protected readonly topList = computed(() => (this.lists().top ? STAND_OUT_TOP : undefined));
+  protected readonly bottomList = computed(() =>
+    this.lists().bottom ? STAND_OUT_BOTTOM : undefined,
+  );
   protected readonly formatCount = (n: number): string => formatNumber(n);
 
   protected readonly topText = computed(() => {

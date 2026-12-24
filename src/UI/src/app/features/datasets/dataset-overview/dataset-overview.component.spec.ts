@@ -89,7 +89,9 @@ describe('DatasetOverviewComponent', () => {
     const { el } = await render();
     const rows = [...el.querySelectorAll('lx-dataset-ends li')];
     expect(rows.map((r) => r.querySelector('a')?.textContent)).toEqual(['South', 'North']);
-    expect(rows[0].querySelector('a')?.getAttribute('href')).toBe('/places/XX2');
+    expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
+      '/places/XX2#value-xx-population/population',
+    );
     // A total of something bad (ADR-0097) against the average: more is red, less green, the words only higher or lower.
     expect(rows[0].querySelector('.tone')?.classList).toContain('lx-verdict-worse');
     expect(rows[0].querySelector('.tone')?.textContent).toContain('Higher than');
@@ -122,7 +124,7 @@ describe('DatasetOverviewComponent', () => {
     expect(filled[1].getAttribute('aria-pressed')).toBe('true');
     const listed = el.querySelector('lx-dataset-spread .list a');
     expect(listed?.textContent).toBe('South');
-    expect(listed?.getAttribute('href')).toBe('/places/XX2');
+    expect(listed?.getAttribute('href')).toBe('/places/XX2#value-xx-population/population');
   });
 
   it('counts the places with a value per level and period', async () => {

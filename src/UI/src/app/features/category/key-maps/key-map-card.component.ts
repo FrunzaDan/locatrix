@@ -159,7 +159,11 @@ export class KeyMapCardComponent {
     datasetLink(this.value().dataset.id, this.value().indicator.id),
   );
   protected readonly sources = computed(() => this.catalog.sources(this.value().dataset.sourceIds));
-  protected readonly placeLink = (id: string): AppLink => placeLink(id);
+  protected readonly placeLink = (id: string): AppLink =>
+    placeLink(id, {
+      datasetId: this.value().dataset.id,
+      indicatorId: this.value().indicator.id,
+    });
   protected readonly mapLabel = computed(() => {
     const places = this.catalog.levelPlural(this.level());
     const indicator = this.name();

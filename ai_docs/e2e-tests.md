@@ -36,6 +36,8 @@ The Playwright suite in `src/UI/e2e`: how it runs, its tiers and conventions. Wh
   so a data change selects it. Exhaustive loops belong in unit tests over `public/data`.
 - `audit(page, part…)` audits parts: a spec about one part of a big page (place page, ~100k elements with every tab
   shown) audits that part; `place-page.spec.ts` audits the whole page (a county and a municipality).
+- Wait for animations by `playState`, never by `finished`: Chromium leaves that promise open now and then for one that has ended, and
+  the audit of a county's page hung on it until its 6-minute limit (2026-12-24).
 - `audit` runs axe in the page (`setLegacyMode()`) keeping only violation nodes (`resultTypes`, set before
   `withTags`: `options()` replaces them); the default `runPartial` ran a worker out of heap on the whole place page.
   Legacy mode skips cross-origin iframes; the app draws none.

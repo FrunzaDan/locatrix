@@ -181,7 +181,7 @@
               </thead>
               <tbody>
                 @for (p of rows(); track p.id) {
-                  <tr>
+                  <tr [lxPointsAt]="p.id">
                     <th scope="row">
                       <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
                     </th>

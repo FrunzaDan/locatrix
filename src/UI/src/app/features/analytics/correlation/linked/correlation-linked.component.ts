@@ -32,6 +32,7 @@ import { CorrelationSelection } from '../correlation-selection.service';
 import { LinkPreset } from './correlation-linked';
 import { CorrelationLink } from './correlation-link.service';
 import { PlaceNames } from '../../../../shared/geography/place-names';
+import { PointsAtDirective } from '../../../../shared/pointed-place/points-at.directive';
 
 /** How many picked places are named before "and N more". */
 const NAMED = 24;
@@ -49,6 +50,7 @@ const NOT_PICKED = CHART_INK.axis;
   selector: 'lx-correlation-linked',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     ChoroplethMapComponent,
     IconComponent,
     MatButton,

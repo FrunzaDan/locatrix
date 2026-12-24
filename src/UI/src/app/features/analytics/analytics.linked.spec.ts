@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEchartsCore } from 'ngx-echarts';
 import { Observable, of } from 'rxjs';
@@ -143,6 +143,24 @@ describe('Correlation: pick out places', () => {
     button('Above the trend').click();
     await settle();
     expect(text()).toMatch(/[1-9] of 10 regions picked out\./);
+  });
+
+  it('picks out the place of a link, and the address forgets it once cleared (ADR-0118)', async () => {
+    const { settle, text, button, section } = await open(`${PLAIN}&cplace=XX3`);
+    const router = TestBed.inject(Router);
+    expect(text()).toContain('1 of 10 regions picked out.');
+    expect(section()!.querySelector('.names a')?.textContent?.trim()).toBe('Region 3');
+    expect(router.url).toContain('cplace=XX3');
+    button('Clear').click();
+    await settle();
+    expect(text()).toContain('No place picked out.');
+    expect(router.url).not.toContain('cplace');
+  });
+
+  it('ignores a place that is not on the chart', async () => {
+    const { text } = await open(`${PLAIN}&cplace=XX99`);
+    expect(text()).toContain('No place picked out.');
+    expect(TestBed.inject(Router).url).not.toContain('cplace');
   });
 
   it('is off for sensitive data, and says why', async () => {

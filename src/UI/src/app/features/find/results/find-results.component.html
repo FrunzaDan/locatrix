@@ -73,9 +73,14 @@
     </thead>
     <tbody #body>
       @for (row of visible(); track row.id) {
-        <tr>
+        <tr [lxPointsAt]="row.id">
           <th scope="row">
-            <a [routerLink]="link(row.id).commands" [lxPlacePreview]="row.id">{{ row.name }}</a>
+            <a
+              [routerLink]="link(row.id).commands"
+              [fragment]="link(row.id).fragment"
+              [lxPlacePreview]="row.id"
+              >{{ row.name }}</a
+            >
           </th>
           @if (parentHeading()) {
             <td class="parent">{{ row.parentName }}</td>

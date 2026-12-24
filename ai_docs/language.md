@@ -55,6 +55,10 @@ this number, is it high, can I trust it, where next.
 | layer; dossier; pin | strat; fișa locului; a fixa | |
 | share of | ponderea; cât la sută din | proporția |
 | stand-outs; fingerprint; side by side | ieșiri din tipar; profil pe categorii; față în față | amprentă |
+| At a glance (facts beside a place's map); In short (its summary sentences) | Date generale; Pe scurt | "Pe scurt" for both |
+| registered here; living here (after a number of people) | cu domiciliul aici; care locuiesc aici | a bare "population" where both are shown |
+| Compare places (the page); Side by side (a place's tab) | Comparați localități; Față în față | a bare "Compare" / "Comparați" |
+| Over time (one figure over the years, Analytics); Split map (Explore) | În timp; Hartă împărțită | a bare "Compare" / "Comparați" |
 | trend line; size band; lag | linie de tendință; clasă de mărime; decalaj | |
 | flag (on a value); left out | marcaj; lăsat deoparte | steag |
 | snapshot (of a register) | copie a registrului; situația din … | instantaneu (only in an official title) |
@@ -70,6 +74,9 @@ or the level can also be a region or the country.
 
 "God's Eye" and the app's name stay. Names of datasets, indicators and tables stay close to the source's own, so people can
 find them there; only their descriptions become plain. English dataset and indicator names do not change.
+
+**"Compare" (owner, 2026-12-23).** Never alone on a link or button: say which of the four above it opens. Inside a sentence that says
+with what ("Compare with the other counties"), it stays a verb.
 
 ## Keep technically
 

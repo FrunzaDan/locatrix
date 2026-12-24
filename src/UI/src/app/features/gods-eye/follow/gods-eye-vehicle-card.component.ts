@@ -6,7 +6,6 @@ import { thingIcon } from '../../../shared/indicators/thing-icons';
 import { MapMarkerComponent } from '../../../shared/map/map-marker/map-marker.component';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
-import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { TimetableClock, TRAIN_COLOR } from '../timetable/timetable-clock.service';
 import { GodsEyeTransit } from '../transit/gods-eye-transit.service';
 import { aboutTimes, hasLongGap, kindTimeText, whyDoubtful } from '../transit/time-kinds';
@@ -27,7 +26,6 @@ import { shareOfWay } from './vehicle-progress';
     MatIconButton,
     IconComponent,
     MapMarkerComponent,
-    SourceChipComponent,
     SourceAttributionComponent,
   ],
   templateUrl: './gods-eye-vehicle-card.component.html',

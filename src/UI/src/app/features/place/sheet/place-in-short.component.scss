@@ -25,3 +25,16 @@ p {
   font-size: var(--lx-fs-sm);
   color: var(--lx-text-secondary);
 }
+.leads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: var(--lx-fs-sm);
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+  }
+}

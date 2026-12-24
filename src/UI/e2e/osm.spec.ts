@@ -28,6 +28,7 @@ test('shows an OSM pharmacy with its municipality, the ODbL attribution and the 
   // The municipality links its place page (ADR-0013, 2026-12-04 amendment: every point names its UAT).
   const placeLink = card(page).getByRole('link', {
     name: String(pharmacy.properties['municipality']),
+    exact: true,
   });
   await expect(placeLink).toHaveAttribute(
     'href',

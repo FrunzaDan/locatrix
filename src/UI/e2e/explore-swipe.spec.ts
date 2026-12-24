@@ -36,8 +36,8 @@ test('compares the earliest period beside the latest, moves the divider by keybo
   await mapReady(page);
 
   const card = page.locator('.map-card');
-  await card.getByRole('button', { name: 'Compare', exact: true }).click();
-  await expect(card.getByRole('button', { name: 'Compare', exact: true })).toHaveAttribute(
+  await card.getByRole('button', { name: 'Split map', exact: true }).click();
+  await expect(card.getByRole('button', { name: 'Split map', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -83,7 +83,7 @@ test('compares the earliest period beside the latest, moves the divider by keybo
   await audit(page, card);
 
   // Stopping removes the second map and the comparison from the address.
-  await card.getByRole('button', { name: 'Stop comparing' }).click();
+  await card.getByRole('button', { name: 'Close split map' }).click();
   await expect(card.locator('canvas.maplibregl-canvas')).toHaveCount(1);
   await expect.poll(() => param(page, 'swipe')).toBeNull();
   expect(param(page, 'split')).toBeNull();
@@ -95,7 +95,7 @@ test('compares two indicators of the same period, each with its own legend and s
   await page.goto(`explore?dataset=${DATASET}&indicator=${INDICATOR}`);
   await mapReady(page);
   const card = page.locator('.map-card');
-  await card.getByRole('button', { name: 'Compare', exact: true }).click();
+  await card.getByRole('button', { name: 'Split map', exact: true }).click();
   await card.getByRole('radio', { name: 'Two indicators' }).click();
   await expect.poll(() => param(page, 'swipe')).toMatch(/^[\w-]+\.\w+$/);
   const legends = card.locator('lx-explore-swipe-bar lx-map-legend');

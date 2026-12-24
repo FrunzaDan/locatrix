@@ -1,0 +1,24 @@
+@if (sections().length >= minSections) {
+  <button
+    #button
+    type="button"
+    class="toggle"
+    data-testid="on-this-page"
+    aria-controls="lx-on-this-page"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <lx-icon name="toc" [size]="20" />
+    <ng-container
+      i18n="
+        Floating button on a long page that opens the list of its sections@@nav.onThisPage.label"
+      >On this page</ng-container
+    >
+  </button>
+  <!-- Its own download, asked for when the reader reaches for the button: the message after a copy brings the dialogs' code. -->
+  @defer (when open(); prefetch on hover(button)) {
+    @if (open()) {
+      <lx-on-this-page-list [sections]="sections()" [root]="root()" (done)="close()" />
+    }
+  }
+}

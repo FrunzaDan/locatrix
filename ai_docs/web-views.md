@@ -32,6 +32,8 @@ dataset page. Computed values: [web-value-views](web-value-views.md).
   player slides them.
 - Across a series break (`explore-breaks.ts` `breaksWithin`, ADR-0106) top and bottom shows no moves and the swipe bar says the two
   periods cannot be compared; the years between are loaded for it, only for datasets with breaks.
+- One pointed place per page (ADR-0123, `shared/pointed-place/`): the page or panel provides `PointedPlace`; maps, small maps, the strip
+  and scatter charts join by themselves, a row or bar with `[lxPointsAt]="id"`. It marks only: nothing scrolls or pans to follow.
 - Explore remembers the query it last wrote, so a late router echo never undoes a newer change.
 
 ## Dashboard (`features/dashboard`)

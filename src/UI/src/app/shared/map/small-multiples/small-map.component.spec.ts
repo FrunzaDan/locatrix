@@ -4,6 +4,7 @@ import { BoundaryFeature } from '../../../interfaces/geography';
 import { provideFakeData } from '../../../testing/fake-data-source';
 import { quantileScale } from '../../colour/color-scale';
 import { placeLink } from '../../url/app-links';
+import { PointedPlace } from '../../pointed-place/pointed-place.service';
 import { SmallMapComponent } from './small-map.component';
 
 const square = (id: string, name: string, x: number): BoundaryFeature => ({
@@ -110,5 +111,23 @@ describe('SmallMapComponent', () => {
     const { el } = await render(false);
     expect(el.querySelectorAll('ul.list a')).toHaveLength(0);
     expect(el.querySelectorAll('ul.list [data-feature]')).toHaveLength(3);
+  });
+
+  it('shows the place another view points at with its value here, and tells the one under the pointer', async () => {
+    const pointed = new PointedPlace();
+    TestBed.configureTestingModule({ providers: [{ provide: PointedPlace, useValue: pointed }] });
+    const { el, fixture } = await render();
+    const table = {};
+    pointed.point(table, 'A');
+    await fixture.whenStable();
+    expect(el.querySelector('.tip')?.textContent).toContain('10 u');
+    pointed.point(table, null);
+    const [first] = [...el.querySelectorAll('path.place')];
+    first.dispatchEvent(new MouseEvent('pointerenter'));
+    expect(pointed.id()).toBe('B');
+    first.dispatchEvent(new MouseEvent('pointerleave'));
+    await fixture.whenStable();
+    expect(pointed.id()).toBeNull();
+    expect(el.querySelector('.tip')).toBeNull();
   });
 });

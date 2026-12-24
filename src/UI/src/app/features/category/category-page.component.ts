@@ -42,6 +42,8 @@ import {
   MorphLinkDirective,
   PageTitleDirective,
 } from '../../shared/ui/view-transition/view-transition.directives';
+import { OnThisPageComponent } from '../../shared/ui/on-this-page/on-this-page.component';
+import { PointedPlace } from '../../shared/pointed-place/pointed-place.service';
 
 /** One number of the hero, with where it leads. */
 interface HeroStat {
@@ -64,6 +66,7 @@ interface HeroStat {
   selector: 'lx-category-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OnThisPageComponent,
     MorphLinkDirective,
     PageTitleDirective,
     CategoryConceptsComponent,
@@ -75,6 +78,7 @@ interface HeroStat {
     SourceChipComponent,
     ViewStateComponent,
   ],
+  providers: [PointedPlace],
   templateUrl: './category-page.component.html',
   styleUrl: './category-page.component.scss',
 })

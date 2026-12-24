@@ -94,7 +94,7 @@ describe('NearbyPointsComponent', () => {
     expect(items(el)).toEqual(["Hilltop · Synoptic · inside the place's bounding box"]);
     expect(el.textContent).toContain('1 point within 10 km (straight-line)');
     // The overlay's source with its licence link.
-    expect(el.textContent).toContain('Test statistics');
+    expect(el.textContent).toContain('Source: Test office');
     const licence = Array.from(el.querySelectorAll('a')).find((a) =>
       a.textContent?.includes('CC BY 4.0'),
     );

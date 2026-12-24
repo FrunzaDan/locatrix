@@ -114,9 +114,9 @@
       </table>
       <p class="names">
         @for (p of named().shown; track p.id; let last = $last) {
-          <a [routerLink]="placeCommands(p.id)" [lxPlacePreview]="p.id">{{ p.name }}</a>{{
-            last ? '' : named().separator
-          }}
+          <a [routerLink]="placeCommands(p.id)" [lxPlacePreview]="p.id" [lxPointsAt]="p.id">{{
+            p.name
+          }}</a>{{ last ? '' : named().separator }}
         }
         @if (moreText()) {
           {{ moreText() }}

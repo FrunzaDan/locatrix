@@ -10,6 +10,7 @@
       class="column"
       [class.on]="chosen() === i"
       [class.far]="c.farOut"
+      [class.lx-pointed]="pointedColumn() === i"
       [style.--lx-i]="i"
       [style.--h]="c.height"
       [style.--c]="c.color"
@@ -46,8 +47,10 @@
     <p class="list-head">{{ c.label }}</p>
     <ul>
       @for (p of listed(); track p.id) {
-        <li>
-          <a [routerLink]="link(p.id)">{{ name(p.id) }}</a>
+        <li [lxPointsAt]="p.id">
+          <a [routerLink]="link(p.id).commands" [fragment]="link(p.id).fragment">{{
+            name(p.id)
+          }}</a>
           @if (!categorical()) {
             <span class="value lx-num">{{ format()(p.value) }}</span>
           }

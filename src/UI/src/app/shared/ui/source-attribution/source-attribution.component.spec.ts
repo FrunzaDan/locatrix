@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { APP_CONFIG } from '../../../core/config/app-config.constants';
 import { SourceInfo } from '../../../interfaces/catalog';
 import { TEST_CONFIG } from '../../../testing/fake-data-source';
@@ -23,20 +24,24 @@ const source = (id: string, extra: Partial<SourceInfo> = {}): SourceInfo => ({
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SourceAttributionComponent],
-  template: `<lx-source-attribution [sources]="sources()" />`,
+  template: `<lx-source-attribution [sources]="sources()" [linked]="linked()" />`,
 })
 class HostComponent {
   readonly sources = signal<readonly SourceInfo[]>([]);
+  readonly linked = signal(false);
 }
 
 describe('SourceAttributionComponent', () => {
   beforeEach(() =>
-    TestBed.configureTestingModule({ providers: [{ provide: APP_CONFIG, useValue: TEST_CONFIG }] }),
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: APP_CONFIG, useValue: TEST_CONFIG }],
+    }),
   );
 
-  async function render(sources: readonly SourceInfo[]) {
+  async function render(sources: readonly SourceInfo[], linked = false) {
     const fixture = TestBed.createComponent(HostComponent);
     fixture.componentInstance.sources.set(sources);
+    fixture.componentInstance.linked.set(linked);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -57,5 +62,13 @@ describe('SourceAttributionComponent', () => {
     // A source with a logo but no icon draws nothing: a logo at 16 px would be unreadable.
     expect(lines[1].querySelector('img')).toBeNull();
     expect(lines[1].querySelector('a')?.getAttribute('href')).toBe('https://example.org/l');
+  });
+
+  it('opens the source on About from its credit, where asked to', async () => {
+    const element = await render([source('a')], true);
+    const [credit, licence] = element.querySelectorAll('a');
+    expect(credit.textContent?.trim()).toBe('Source: a');
+    expect(credit.getAttribute('href')).toBe('/about#source-a');
+    expect(licence.getAttribute('href')).toBe('https://example.org/l');
   });
 });

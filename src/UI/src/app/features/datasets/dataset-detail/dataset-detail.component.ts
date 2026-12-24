@@ -51,6 +51,7 @@ import {
   downloadCredits,
 } from '../../../core/data/download-credits';
 import { DataDisclaimerComponent } from '../../../shared/ui/data-disclaimer/data-disclaimer.component';
+import { flagMeaning } from '../../../shared/analytics/flag-meaning';
 import { valueFlag } from '../../../shared/analytics/flags';
 import {
   formatDate,
@@ -68,6 +69,8 @@ import {
   compareLink,
   connectedAnchor,
   exploreLink,
+  flagAnchor,
+  FLAGS_ANCHOR,
   godsEyeLink,
   indicatorAnchor,
   sourceLink,
@@ -88,6 +91,7 @@ import {
   SOURCES_TAB,
 } from './dataset-tabs';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { OnThisPageComponent } from '../../../shared/ui/on-this-page/on-this-page.component';
 
 const CSV_HEADER = [
   'indicator',
@@ -110,6 +114,7 @@ const CSV_HEADER = [
   selector: 'lx-dataset-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    OnThisPageComponent,
     ScrollHintDirective,
     NewTabLinkComponent,
     CopyLinkComponent,
@@ -241,7 +246,7 @@ export class DatasetDetailComponent {
     return $localize`:Accessible name of the link that shows an indicator in God's Eye@@datasetsUx.detail.godsEyeLabel:God's Eye ${indicator}:indicator:`;
   }
   protected compareLabel(indicator: string): string {
-    return $localize`:Accessible name of the link that compares an indicator across places@@datasetsUx.detail.compareLabel:Compare ${indicator}:indicator:`;
+    return $localize`:Accessible name of the link that compares an indicator across places@@datasetsUx.detail.compareLabel:${indicator}:indicator: over time`;
   }
   protected aboutSourceLabel(source: string): string {
     return $localize`:Accessible name of the link to a source's entry on the About page@@datasetsUx.detail.aboutSourceLabel:About this source: ${source}:source:`;
@@ -409,6 +414,10 @@ export class DatasetDetailComponent {
       this.csvBusy.set(false);
     }
   }
+
+  protected readonly flagsAnchor = FLAGS_ANCHOR;
+  protected readonly flagAnchor = flagAnchor;
+  protected readonly flagMeaning = flagMeaning;
 
   private csvName(): string {
     const d = this.dataset();

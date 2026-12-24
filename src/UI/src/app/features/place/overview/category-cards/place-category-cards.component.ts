@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
 import { pluralCategory } from '../../../../core/i18n/locale';
+import { POPULATION_CONCEPTS } from '../../../../shared/indicators/indicator-concepts';
 import { SparklineComponent } from '../../../../shared/charts/sparkline/sparkline.component';
 import { IconComponent } from '../../../../shared/ui/icon/icon.component';
 import { ValueFlagComponent } from '../../../../shared/ui/value-flag/value-flag.component';
@@ -9,6 +10,7 @@ import { MorphLinkDirective } from '../../../../shared/ui/view-transition/view-t
 import { RowView } from '../../place-dataset.component';
 import { tabQuery } from '../../place-tabs';
 import { CategoryHighlight } from '../place-overview';
+import { PopulationWhoComponent } from '../population-who.component';
 
 /**
  * The Overview's card per category (split out of the Overview to keep its styles within the budget): the category's
@@ -17,7 +19,14 @@ import { CategoryHighlight } from '../place-overview';
 @Component({
   selector: 'lx-place-category-cards',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, MorphLinkDirective, RouterLink, SparklineComponent, ValueFlagComponent],
+  imports: [
+    IconComponent,
+    MorphLinkDirective,
+    RouterLink,
+    SparklineComponent,
+    PopulationWhoComponent,
+    ValueFlagComponent,
+  ],
   templateUrl: './place-category-cards.component.html',
   styleUrl: './place-category-cards.component.scss',
 })
@@ -34,6 +43,11 @@ export class PlaceCategoryCardsComponent {
 
   protected showOnMap(view: RowView): void {
     this.mapIt.emit(view);
+  }
+
+  /** The card shows people registered here and people living here: two numbers that need a word on why they differ. */
+  protected hasBothPopulations(h: CategoryHighlight): boolean {
+    return POPULATION_CONCEPTS.every((c) => h.metrics.some((m) => m.row.indicator.concept === c));
   }
 
   protected countValues(n: number): string {

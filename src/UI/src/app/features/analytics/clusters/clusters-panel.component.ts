@@ -56,7 +56,7 @@ import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
 import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { placeLink } from '../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../shared/url/app-links';
 import { AnalyticsQuery, choiceNotice, PanelUrlReport } from '../analytics-url-state';
 import { CorrelationStatComponent } from '../correlation/correlation-stat.component';
 import { STAT_ICONS } from '../correlation/correlation-icons';
@@ -83,6 +83,8 @@ import {
   QUEEN_NOTE,
   SIGNIFICANCE_NOUN,
 } from './clusters-texts';
+import { PointedPlace } from '../../../shared/pointed-place/pointed-place.service';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 /**
  * The Analytics "Clusters" tab (ADR-0086): are neighbouring places alike on one indicator? For one numeric indicator,
@@ -98,6 +100,7 @@ import {
   selector: 'lx-clusters-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     ClustersListComponent,
     ClustersMapComponent,
     CorrelationStatComponent,
@@ -114,7 +117,7 @@ import {
     SourceChipComponent,
     ViewStateComponent,
   ],
-  providers: [FORM_FIELD_DEFAULTS, ClustersSelection],
+  providers: [PointedPlace, FORM_FIELD_DEFAULTS, ClustersSelection],
   templateUrl: './clusters-panel.component.html',
   styleUrl: './clusters-panel.component.scss',
 })
@@ -443,8 +446,9 @@ export class ClustersPanelComponent {
     return formatNumber(r.pseudoP, 3);
   }
 
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
+  /** A place's page, at its value of the indicator. */
+  protected placeLink(id: string): AppLink {
+    return placeLink(id, this.option()?.ref);
   }
 
   /** A place's tooltip lines on the map. */

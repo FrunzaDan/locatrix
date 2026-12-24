@@ -358,8 +358,8 @@
         <note category="description">Link from an indicator card to Analytics compare</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparare</target>
+        <source>Over time</source>
+        <target>În timp</target>
       </segment>
     </unit>
     <unit id="datasetOverview.cards.mapIt">

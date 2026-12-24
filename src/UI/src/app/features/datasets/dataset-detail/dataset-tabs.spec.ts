@@ -36,6 +36,8 @@ describe('dataset tabs', () => {
     expect(tabOfFragment('dataset-sources')).toBe(SOURCES_TAB);
     expect(tabOfFragment('dataset-provenance')).toBe(DETAILS_TAB);
     expect(tabOfFragment('dataset-details')).toBe(DETAILS_TAB);
+    expect(tabOfFragment('dataset-flags')).toBe(DETAILS_TAB);
+    expect(tabOfFragment('flag-p')).toBe(DETAILS_TAB);
     expect(tabOfFragment('something-else')).toBeNull();
     expect(tabOfFragment(null)).toBeNull();
     expect(tabOfFragment('')).toBeNull();

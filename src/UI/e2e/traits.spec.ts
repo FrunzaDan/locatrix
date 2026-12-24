@@ -166,7 +166,13 @@ test('a full bar of every part in the dossier: keyboard text, table fallback and
     'Count',
     'Share of the total (computed)',
   ]);
-  await expect(bar.locator('lx-source-attribution')).toContainText(sourceOf(PARTS).attribution);
+  // Credited once for the dataset's group, not under each bar (ADR-0124).
+  await expect(
+    page
+      .locator('lx-place-dossier section')
+      .filter({ has: page.locator('lx-composition-bar .key .label', { hasText: parts[0].name }) })
+      .locator('lx-source-attribution'),
+  ).toContainText(sourceOf(PARTS).attribution);
   await audit(page);
 });
 

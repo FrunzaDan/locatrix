@@ -31,7 +31,7 @@ import {
 } from '../../knowledge/connections';
 import { ConnectionsService } from '../../knowledge/connections.service';
 import { KnowledgeService } from '../../knowledge/knowledge.service';
-import { AppLink, correlationLink, datasetLink } from '../../url/app-links';
+import { AppLink, correlationLink, datasetLink, placeLink } from '../../url/app-links';
 import { IconComponent } from '../icon/icon.component';
 import { reducedMotion } from '../motion';
 import { ValueFlagComponent } from '../value-flag/value-flag.component';
@@ -80,7 +80,8 @@ let nextId = 0;
 /**
  * "Connected data" (ADR-0100): what a figure belongs with, in groups in plain words (other sources of the same thing,
  * patterns across places, what it is worked out from…), each row one step onward. With a place, each row also shows the
- * place's own value (for a pattern, in the pattern's year: ADR-0101) and whether the place fits the pattern. Names come from the knowledge file, the
+ * place's own value (for a pattern, in the pattern's year: ADR-0101) and whether the place fits the pattern, and its link
+ * keeps the place (ADR-0118). Names come from the knowledge file, the
  * patterns' numbers from `links.json`, the place's values from its file: nothing is computed but `patternFit`. The files
  * load when the panel is first drawn; it draws nothing where the country publishes no knowledge or nothing is
  * connected. Patterns are associations across places, and the panel says so.
@@ -206,6 +207,7 @@ export class ConnectedDataComponent {
     const { dataset, indicator } = option;
     const sources = this.catalog.sources(dataset.sourceIds).map((s) => s.name);
     const fit = this.fit(c, option);
+    const here = this.here(c, option);
     return {
       key: c.key,
       name: indicator.name,
@@ -213,14 +215,7 @@ export class ConnectedDataComponent {
         kind === 'other-source' && sources.length > 0
           ? `${dataset.title} · ${sources.join(', ')}`
           : dataset.title,
-      link:
-        kind === 'goes-with' || kind === 'asked-with'
-          ? correlationLink(this.indicator(), c.ref, {
-              level: c.level,
-              xPeriod: c.periods?.own,
-              yPeriod: c.periods?.other,
-            })
-          : datasetLink(dataset.id, indicator.id),
+      link: this.linkOf(kind, c, here),
       pattern: c.link
         ? patternSentence(
             this.catalog.levelCount(c.level as GeoLevel | null, c.link.n),
@@ -230,8 +225,25 @@ export class ConnectedDataComponent {
       years: c.periods ? yearsNote(c.periods.own, c.periods.other) : null,
       ownThen: this.ownThen(c),
       fit: fit ? FIT_LABELS[fit] : null,
-      here: this.here(c, option),
+      here,
     };
+  }
+
+  /**
+   * One step onward, the place kept (ADR-0118): a pattern opens the correlation with the place picked out, another
+   * figure the place's own value of it, or the dataset's page when no place is given or it has no value.
+   */
+  private linkOf(kind: ConnectionKind, c: Connection, here: Row['here']): AppLink {
+    const place = here && here !== 'none' ? this.place() : undefined;
+    if (kind === 'goes-with' || kind === 'asked-with') {
+      return correlationLink(this.indicator(), c.ref, {
+        level: c.level,
+        xPeriod: c.periods?.own,
+        yPeriod: c.periods?.other,
+        place: place && (!c.level || c.level === place.level) ? place.id : null,
+      });
+    }
+    return place ? placeLink(place.id, c.ref) : datasetLink(c.ref.datasetId, c.ref.indicatorId);
   }
 
   /** The place's value of the figure listed: in the pattern's year where it has one, else its latest. */

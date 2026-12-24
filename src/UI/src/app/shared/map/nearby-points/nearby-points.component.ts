@@ -31,7 +31,6 @@ import { PointsAtDirective } from '../map-pointing';
 import { drawnTest, hiddenKinds } from '../overlay-kinds';
 import { yearFilter } from '../overlay-time';
 import { SourceAttributionComponent } from '../../ui/source-attribution/source-attribution.component';
-import { SourceChipComponent } from '../../ui/source-chip/source-chip.component';
 import { IconComponent } from '../../ui/icon/icon.component';
 import { IconName } from '../../../core/config/icons.constants';
 import {
@@ -96,7 +95,6 @@ function withIcons(
     IconComponent,
     PointsAtDirective,
     SourceAttributionComponent,
-    SourceChipComponent,
   ],
   templateUrl: './nearby-points.component.html',
   styleUrl: './nearby-points.component.scss',

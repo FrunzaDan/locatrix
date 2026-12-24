@@ -32,7 +32,13 @@
     <section class="group" [attr.aria-label]="g.name">
       @if (manyPlaces()) {
         <h4>
-          <a [routerLink]="placeLink(g.id).commands" [lxPlacePreview]="g.id">{{ g.name }}</a>
+          <a
+            [routerLink]="link(g.id).commands"
+            [fragment]="link(g.id).fragment"
+            [lxPlacePreview]="g.id"
+            (click)="followed.emit()"
+            >{{ g.name }}</a
+          >
           <span class="lx-muted count">{{ g.items.length }}</span>
         </h4>
       }
@@ -71,6 +77,21 @@
             }
             @if (it.url || it.ref) {
               <p class="refs lx-muted">
+                @if (it.map; as map) {
+                  <a
+                    [routerLink]="map.commands"
+                    [queryParams]="map.queryParams"
+                    [attr.aria-label]="mapLabel(it.title)"
+                    data-testid="items-map"
+                    (click)="followed.emit()"
+                    ><lx-icon name="location_on" [size]="14" /><span
+                      i18n="
+                        Link from a record in the list behind a count (a pharmacy) to its point on
+                        the map@@items.dialog.onMap"
+                      >On the map</span
+                    ></a
+                  >
+                }
                 @if (it.ref) {
                   <span
                     i18n="

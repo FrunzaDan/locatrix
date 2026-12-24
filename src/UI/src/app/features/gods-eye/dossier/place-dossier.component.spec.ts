@@ -139,7 +139,7 @@ describe('PlaceDossierComponent accessibility', () => {
 
   it('says that a source’s licence link opens a new tab', async () => {
     const el = await render();
-    const link = el.querySelector<HTMLAnchorElement>('lx-source-attribution a')!;
+    const link = el.querySelector<HTMLAnchorElement>('lx-source-attribution a[target]')!;
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener');
     expect(link.textContent?.replace(/\s+/g, ' ').trim()).toBe('CC BY 4.0 (opens in a new tab)');
@@ -160,12 +160,12 @@ describe('PlaceDossierComponent links (UX wave)', () => {
   it('links the place name to its page and gives each group its source line', async () => {
     const el = (await render()).nativeElement as HTMLElement;
     expect(el.querySelector('h2 a')?.getAttribute('href')).toBe('/places/XX1');
-    const chips = el.querySelectorAll('lx-source-chip');
-    expect(chips).toHaveLength(2);
-    expect(chips[0].textContent).toContain(source.name);
-    expect(chips[0].querySelector('a.dataset')?.getAttribute('href')).toBe(
-      '/datasets/xx-pharmacies',
-    );
+    // Each block names its dataset in its title and its sources in their credit, once (ADR-0124).
+    expect(el.querySelector('section h3 a')?.getAttribute('href')).toBe('/datasets/xx-pharmacies');
+    expect(el.querySelectorAll('lx-source-attribution')).toHaveLength(2);
+    const credit = el.querySelector('lx-source-attribution a.credit')!;
+    expect(credit.textContent).toContain(source.attribution);
+    expect(credit.getAttribute('href')).toBe(`/about#source-${source.id}`);
   });
 
   it('offers each indicator in Explore and Compare at this place, and on its dataset page', async () => {
@@ -179,7 +179,7 @@ describe('PlaceDossierComponent links (UX wave)', () => {
     const items = [...document.querySelectorAll<HTMLAnchorElement>('a[mat-menu-item]')];
     expect(items.map((a) => a.textContent?.trim())).toEqual([
       'Open in Explore',
-      'Compare this place with others',
+      'This place over time',
       'Dataset page',
     ]);
     expect(items[0].getAttribute('href')).toBe(

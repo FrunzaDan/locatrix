@@ -159,7 +159,7 @@
       <article class="lx-card" [style.--lx-i]="i + 2">
         <header class="card-head">
           <div>
-            <h2><lx-icon class="lx-head-icon" [name]="r.icon" />{{ r.title }}</h2>
+            <h2 [id]="r.id"><lx-icon class="lx-head-icon" [name]="r.icon" />{{ r.title }}</h2>
             <p class="lx-card-subtitle">{{ r.subtitle }}</p>
           </div>
           <a
@@ -369,8 +369,8 @@
 
   <lx-data-checks-tile />
 
-  <section class="lx-card freshness">
-    <h2>
+  <section class="lx-card freshness" aria-labelledby="freshness-heading">
+    <h2 id="freshness-heading">
       <lx-icon class="lx-head-icon" name="update" /><ng-container
         i18n="Heading of the table of datasets and their dates@@places.dashboard.freshness"
         >Data freshness</ng-container
@@ -421,4 +421,5 @@
       </table>
     </div>
   </section>
+  <lx-on-this-page />
 }

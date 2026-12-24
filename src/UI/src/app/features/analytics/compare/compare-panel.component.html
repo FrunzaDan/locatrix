@@ -226,9 +226,13 @@
                 }
               </span>
               <span class="mover-body">
-                <a [routerLink]="placeCommands(m.id)" [lxPlacePreview]="m.id" class="mover-name">{{
-                  moverName(m.id)
-                }}</a>
+                <a
+                  [routerLink]="placeLink(m.id).commands"
+                  [fragment]="placeLink(m.id).fragment"
+                  [lxPlacePreview]="m.id"
+                  class="mover-name"
+                  >{{ moverName(m.id) }}</a
+                >
                 <span class="mover-text"
                   ><strong>{{ moverText(m.places) }}</strong></span
                 >
@@ -311,7 +315,12 @@
             @for (s of rankSeries(); track s.id) {
               <th scope="col" class="num">
                 <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-                ><a [routerLink]="placeCommands(s.id)" [lxPlacePreview]="s.id">{{ s.name }}</a>
+                ><a
+                  [routerLink]="placeLink(s.id).commands"
+                  [fragment]="placeLink(s.id).fragment"
+                  [lxPlacePreview]="s.id"
+                  >{{ s.name }}</a
+                >
               </th>
             }
           </tr>
@@ -359,7 +368,12 @@
             @for (s of series(); track s.id) {
               <th scope="col" class="num">
                 <span class="swatch" [style.background]="ink(s.color)" aria-hidden="true"></span
-                ><a [routerLink]="placeCommands(s.id)" [lxPlacePreview]="s.id">{{ s.name }}</a>
+                ><a
+                  [routerLink]="placeLink(s.id).commands"
+                  [fragment]="placeLink(s.id).fragment"
+                  [lxPlacePreview]="s.id"
+                  >{{ s.name }}</a
+                >
               </th>
             }
           </tr>
@@ -402,15 +416,9 @@
       <lx-icon [name]="categoryIconName()" [size]="16" /><span>{{ categoryText() }}</span>
     </p>
   }
-  <lx-source-chip
-    class="chip"
-    [sources]="sources()"
-    [datasetId]="o.dataset.id"
-    [indicatorId]="o.indicator.id"
-  />
   <lx-open-in
     [indicator]="{ datasetId: o.dataset.id, indicatorId: o.indicator.id }"
     [showCompare]="false"
   />
 }
-<lx-source-attribution class="attribution" [sources]="sources()" />
+<lx-source-attribution class="attribution" [sources]="sources()" [linked]="true" />

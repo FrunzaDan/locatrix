@@ -1,4 +1,12 @@
-import { activeTab, placeTabs, tabOfFragment, tabQuery } from './place-tabs';
+import {
+  activeTab,
+  placeTabs,
+  STAND_OUT_BOTTOM,
+  STAND_OUT_TOP,
+  tabOfFragment,
+  tabQuery,
+  targetOfFragment,
+} from './place-tabs';
 
 describe('place tabs', () => {
   const sections = [
@@ -60,9 +68,15 @@ describe('place tabs', () => {
   it('opens the tab an old fragment pointed at', () => {
     expect(tabOfFragment('place-category-economy')).toBe('economy');
     expect(tabOfFragment('place-stand-out')).toBe('stand-out');
+    expect(tabOfFragment(STAND_OUT_TOP)).toBe('stand-out');
+    expect(tabOfFragment(STAND_OUT_BOTTOM)).toBe('stand-out');
     expect(tabOfFragment('place-neighbours')).toBe('around');
     expect(tabOfFragment('place-downloads')).toBe('data');
-    expect(tabOfFragment('place-headlines')).toBe('overview');
+    // The tiles are gone (ADR-0127): their old address leads to the key values.
+    expect(targetOfFragment('place-headlines', [])).toEqual({
+      tab: 'overview',
+      fragment: 'place-overview-categories',
+    });
     expect(tabOfFragment('something-else')).toBeNull();
     expect(tabOfFragment(null)).toBeNull();
   });
@@ -70,5 +84,54 @@ describe('place tabs', () => {
   it('leaves the Overview out of the address', () => {
     expect(tabQuery('overview')).toBeNull();
     expect(tabQuery('economy')).toBe('economy');
+  });
+});
+
+describe('targetOfFragment', () => {
+  const dataset = (id: string, ...indicators: string[]) => ({
+    dataset: { id },
+    rows: indicators.map((i) => ({ row: { indicator: { id: i } } })),
+  });
+  const sections = [
+    { id: 'economy', datasets: [dataset('gdp', 'total', 'per_head')], children: [] },
+    {
+      id: 'society',
+      datasets: [],
+      children: [{ datasets: [dataset('votes', 'turnout'), dataset('votes')] }],
+    },
+  ];
+
+  it('opens the tab that holds a figure, a sub-category’s too', () => {
+    expect(targetOfFragment('value-gdp/per_head', sections)).toEqual({
+      tab: 'economy',
+      fragment: 'value-gdp/per_head',
+    });
+    expect(targetOfFragment('value-votes/turnout', sections)?.tab).toBe('society');
+  });
+
+  it('shows the dataset for a figure without a row of its own (a part in a bar)', () => {
+    expect(targetOfFragment('value-gdp/industry', sections)).toEqual({
+      tab: 'economy',
+      fragment: 'place-ds-gdp',
+    });
+  });
+
+  it('opens the tab of a dataset’s link, and of the other sections as before', () => {
+    expect(targetOfFragment('place-ds-votes', sections)).toEqual({
+      tab: 'society',
+      fragment: 'place-ds-votes',
+    });
+    expect(targetOfFragment('place-gaps', sections)).toEqual({
+      tab: 'data',
+      fragment: 'place-gaps',
+    });
+  });
+
+  it('is null for data the place does not have and for an unknown or no fragment', () => {
+    expect(targetOfFragment('value-crime/thefts', sections)).toBeNull();
+    expect(targetOfFragment('value-gdp/total', [])).toBeNull();
+    expect(targetOfFragment('value-gdp', sections)).toBeNull();
+    expect(targetOfFragment('something-else', sections)).toBeNull();
+    expect(targetOfFragment(null, sections)).toBeNull();
   });
 });

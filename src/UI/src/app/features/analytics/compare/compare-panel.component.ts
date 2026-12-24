@@ -49,9 +49,8 @@ import {
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { IndicatorSelectComponent } from '../../../shared/indicators/indicator-select/indicator-select.component';
 import { RouterLink } from '@angular/router';
-import { SourceChipComponent } from '../../../shared/ui/source-chip/source-chip.component';
 import { OpenInComponent } from '../../../shared/ui/open-in/open-in.component';
-import { placeLink } from '../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../shared/url/app-links';
 import { SourceAttributionComponent } from '../../../shared/ui/source-attribution/source-attribution.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
 import { ValueFlagComponent } from '../../../shared/ui/value-flag/value-flag.component';
@@ -129,7 +128,6 @@ type CompareView = 'values' | 'ranks';
     RankChartComponent,
     RouterLink,
     SourceAttributionComponent,
-    SourceChipComponent,
     OpenInComponent,
     ValueFlagComponent,
     ViewStateComponent,
@@ -177,8 +175,9 @@ export class ComparePanelComponent {
   protected readonly option = computed(() =>
     this.catalog.indicatorOption(parseIndicatorKey(this.indicatorKey() ?? '')),
   );
-  protected placeCommands(id: string): readonly string[] {
-    return placeLink(id).commands;
+  /** A place's page, at its value of the indicator. */
+  protected placeLink(id: string): AppLink {
+    return placeLink(id, this.option()?.ref);
   }
 
   protected readonly sources = computed(() =>

@@ -122,3 +122,13 @@ the detail lives in `ai_docs/` or the module READMEs. There is no ADR-0067.
 | [0115](0115-trips-between-stations-by-one-scan.md) | A trip between two stations and a station's day (03:00–03:00) by the published timetable: one scan with the reach, 5 minutes assumed for a change | Accepted |
 | [0116](0116-a-city-stops-departures-from-the-published-timetable.md) | A city stop's departures from the published timetable; approximate and worked-out times are marked, missing lines are named | Accepted |
 | [0117](0117-finding-a-map-layer.md) | Finding a map layer: one search over every switchable layer, the ones used lately, and ready-made sets as country content, checked by the build | Accepted |
+| [0118](0118-a-link-to-a-place-keeps-the-figure.md) | A link to a place keeps the figure: it opens that figure's row; connected data and value details keep the place | Accepted |
+| [0119](0119-on-this-page.md) | "On this page": a floating button opens the list of a long page's sections, read from the page, each with a link to copy | Accepted |
+| [0120](0120-from-a-count-to-its-things-on-the-map.md) | From a count to the things it counted on the map, and back: pairs of count and layer as country content, checked record by record by the build | Accepted |
+| [0121](0121-one-figure-on-the-overview.md) | One figure on a place's Overview, picked in the neighbours card and kept in the address (`figure`) | Accepted |
+| [0122](0122-a-flag-leads-to-what-it-means.md) | A value's flag is a link to what it means, in the list of flags on its dataset's page | Accepted |
+| [0123](0123-one-pointed-place-in-every-view.md) | The place pointed at in a map, chart or list is marked in the page's other views (`PointedPlace`, `lxPointsAt`) | Accepted |
+| [0124](0124-source-names-once-and-folded.md) | Three or more sources fold into "Sources (16)"; a block names its sources once; licence credits stay in full | Accepted |
+| [0125](0125-questions-that-lead-into-analytics.md) | A figure leads to the Analytics tabs that can answer something about it, by one rule shared with the tabs | Accepted |
+| [0126](0126-stand-outs-by-category.md) | A place's stand-outs are listed by category, the first few of each, with "Show all" | Accepted |
+| [0127](0127-each-population-once-and-whom-it-counts.md) | A place's Overview shows each population once and says whom it counts; the headline tiles are gone from it | Accepted |

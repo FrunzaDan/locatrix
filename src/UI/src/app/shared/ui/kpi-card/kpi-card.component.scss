@@ -55,6 +55,10 @@
     line-height: 1.25;
   }
 }
+/* The flag leads to its explanation: above the stretched link. */
+lx-value-flag {
+  z-index: 1;
+}
 .delta {
   display: flex;
   align-items: center;

@@ -57,6 +57,13 @@ h2 {
     fill-opacity: 0.9;
   }
 }
+/* The dot pointed at here or in another view. */
+.pointed {
+  fill: none;
+  stroke: var(--lx-text);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
 .me-ring {
   fill: none;
   stroke: var(--lx-brand-from);

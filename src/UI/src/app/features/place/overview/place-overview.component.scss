@@ -199,12 +199,6 @@ h2 {
   }
 }
 
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
-
 // The trend and the full bars side by side on a wide screen.
 .duo {
   display: grid;

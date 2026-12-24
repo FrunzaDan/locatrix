@@ -119,5 +119,32 @@
         <target>Închideți meniul</target>
       </segment>
     </unit>
+    <unit id="nav.onThisPage.label">
+      <notes>
+        <note category="description">Floating button on a long page that opens the list of its sections</note>
+      </notes>
+      <segment>
+        <source>On this page</source>
+        <target>Pe această pagină</target>
+      </segment>
+    </unit>
+    <unit id="nav.onThisPage.list">
+      <notes>
+        <note category="description">Accessible name of the list of a page's sections, opened by the button of the same name</note>
+      </notes>
+      <segment>
+        <source>On this page</source>
+        <target>Pe această pagină</target>
+      </segment>
+    </unit>
+    <unit id="nav.onThisPage.copy">
+      <notes>
+        <note category="description">Accessible name of the button beside a section in the "On this page" list that copies the section's own address</note>
+      </notes>
+      <segment>
+        <source>Copy the link to <ph id="0" equiv="section" disp="section"/></source>
+        <target>Copiați linkul către <ph id="0" equiv="section" disp="section"/></target>
+      </segment>
+    </unit>
   </file>
 </xliff>

@@ -6,7 +6,8 @@ behind them, on one A4 page for most places and at most two. Other tabs print th
 - `one-page.ts`: the numbers, from the place's own file: published values, sums, differences and shares of them.
 - `sheet-sentences.ts`: the sentences, each a pure function that returns null when it cannot be said.
 - `place-words.ts`: the base of both views: the numbers, and `said`, each sentence with its note and the datasets and years it used.
-- `place-in-short.component`: "In short" on the Overview, the same sentences on screen with their notes and sources.
+- `place-in-short.component`: "In short" on the Overview, the same sentences on screen with their notes, their sources and links to
+  what each sums up (`Said.of`): a figure's row (ADR-0118) or a written view, named after it. Not on paper.
 - `place-sheet.component`: the page. `place-print.component`: chooses the summary or the open tab, adds date and address.
 - `sheet-print.service.ts`: the button. `beforeprint` builds the page in the same moment, `afterprint` removes it. It asks
   for nothing: what the page has not loaded (twins) is not on it. Its code is part of the place page's chunk, because

@@ -1,6 +1,6 @@
 import { percentChange, percentChanges, PERCENT_CHANGE_FORMULA } from './computed-values';
 import { splitCoverageGaps } from './coverage-gaps';
-import { ValueFlag, valueFlag } from './flags';
+import { explainedTogether, ValueFlag, valueFlag } from './flags';
 import { formatNumber, formatPeriod, formatValue } from '../../core/i18n/format';
 import { pluralCategory } from '../../core/i18n/locale';
 import { ObservationIndex } from './observation-index';
@@ -246,5 +246,6 @@ export function oneFlag(flags: readonly ValueFlag[]): ValueFlag | null {
     ...(flags.some((f) => f.seriesBreak) ? { seriesBreak: true as const } : {}),
     ...(flags.some((f) => f.coverageGap) ? { coverageGap: true as const } : {}),
     ...(flags.some((f) => f.smallGroup) ? { smallGroup: true as const } : {}),
+    ...explainedTogether(flags),
   };
 }

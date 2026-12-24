@@ -10,9 +10,12 @@ import {
 import { RouterLink } from '@angular/router';
 import { formatNumber } from '../../../../core/i18n/format';
 import { rangeText } from '../../../../core/i18n/range-text';
-import { placeLink } from '../../../../shared/url/app-links';
+import { placeLink, AppLink } from '../../../../shared/url/app-links';
 import { PlaceValue, SpreadBin } from '../dataset-overview';
 import { PlaceNames } from '../../../../shared/geography/place-names';
+import { IndicatorRef } from '../../../../interfaces/catalog';
+import { PointsAtDirective } from '../../../../shared/pointed-place/points-at.directive';
+import { PointedPlace } from '../../../../shared/pointed-place/pointed-place.service';
 
 /** One column of the spread as drawn: its places, its words and its height. */
 interface SpreadColumn {
@@ -41,11 +44,13 @@ const LISTED = 60;
 @Component({
   selector: 'lx-dataset-spread',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, RouterLink],
+  imports: [PointsAtDirective, IconComponent, RouterLink],
   templateUrl: './dataset-spread.component.html',
   styleUrl: './dataset-spread.component.scss',
 })
 export class DatasetSpreadComponent {
+  /** The indicator shown: a place opens at its value of it. */
+  readonly indicator = input<IndicatorRef | null>(null);
   readonly bins = input<readonly SpreadBin[]>([]);
   /** A categorical indicator's places per category (`categoryCounts`); null for a numeric one. */
   readonly categories = input<
@@ -60,6 +65,14 @@ export class DatasetSpreadComponent {
   readonly label = input.required<string>();
 
   private readonly placeNames = inject(PlaceNames);
+  private readonly pointed = inject(PointedPlace, { optional: true });
+
+  /** The column that holds the place another view points at (ADR-0123); null: none. */
+  protected readonly pointedColumn = computed(() => {
+    const id = this.pointed?.id();
+    const at = id ? this.columns().findIndex((c) => c.places.some((p) => p.id === id)) : -1;
+    return at < 0 ? null : at;
+  });
 
   protected readonly columns = computed<SpreadColumn[]>(() => {
     const categories = this.categories();
@@ -125,8 +138,8 @@ export class DatasetSpreadComponent {
     return this.placeNames.name(id);
   }
 
-  protected link(id: string): readonly string[] {
-    return placeLink(id).commands;
+  protected link(id: string): AppLink {
+    return placeLink(id, this.indicator());
   }
 
   protected number(n: number): string {

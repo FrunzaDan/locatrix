@@ -67,8 +67,7 @@
       }
     </ul>
   }
-  <lx-source-chip [sources]="sources()" />
-  <lx-source-attribution [sources]="sources()" />
+  <lx-source-attribution [sources]="sources()" [linked]="true" />
 </section>
 @if (nearbyBox(); as box) {
   <lx-nearby-points

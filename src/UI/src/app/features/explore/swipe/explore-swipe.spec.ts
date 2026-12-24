@@ -175,7 +175,7 @@ describe('Explore swipe map (ADR-0080)', () => {
     const clip = el.querySelector<HTMLElement>('lx-explore-swipe-map .clip')!;
     expect(clip.style.clipPath).toMatch(/^inset\(0(px)? 70% 0(px)? 0(px)?\)$/);
     // The map image is off while comparing, and says why.
-    expect(el.querySelector('.export-note')?.textContent).toContain('Stop comparing');
+    expect(el.querySelector('.export-note')?.textContent).toContain('Close the split map');
     expect(url()).toBe(`${base}&swipe=2022&split=30`);
   });
 

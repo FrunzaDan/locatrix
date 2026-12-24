@@ -13,7 +13,7 @@ import { LocatrixDataSource } from '../../../../core/data/data-source.service';
 import { CatalogStore } from '../../../../core/stores/catalog-store.service';
 import { GeographyStore } from '../../../../core/stores/geography-store.service';
 import { valueOf } from '../../../../core/stores/resource-value';
-import { IndicatorDirection } from '../../../../interfaces/catalog';
+import { IndicatorDirection, IndicatorRef } from '../../../../interfaces/catalog';
 import { GeoLevel } from '../../../../interfaces/geography';
 import { ColorScale } from '../../../../shared/colour/color-scale';
 import { BasemapService } from '../../../../shared/map/basemap.service';
@@ -40,6 +40,8 @@ import { PlaceNames } from '../../../../shared/geography/place-names';
 })
 export class DatasetOverviewMapComponent {
   readonly level = input.required<GeoLevel>();
+  /** The indicator drawn: a place opens at its value of it. */
+  readonly indicator = input<IndicatorRef | null>(null);
   readonly values = input.required<ReadonlyMap<string, number>>();
   readonly scale = input.required<ColorScale>();
   readonly format = input.required<(value: number) => string>();
@@ -89,7 +91,8 @@ export class DatasetOverviewMapComponent {
 
   /** A click on a place (or Enter on the focused map): its page. */
   protected open(id: string): void {
-    void this.router.navigate(placeLink(id).commands);
+    const { commands, fragment } = placeLink(id, this.indicator());
+    void this.router.navigate(commands, { fragment });
   }
 
   /** The level's tiles could not be read: the GeoJSON instead (as Explore). */

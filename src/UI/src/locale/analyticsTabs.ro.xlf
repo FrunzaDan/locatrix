@@ -29,5 +29,59 @@
         <target>Această filă nu a putut fi încărcată. Reîncărcați pagina pentru a încerca din nou.</target>
       </segment>
     </unit>
+    <unit id="analyticsTabs.questions.label">
+      <notes>
+        <note category="description">Before the links from a figure to what the Analytics tabs say about it</note>
+      </notes>
+      <segment>
+        <source>Find out more in Analytics:</source>
+        <target>Aflați mai mult în Analize:</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.questions.relations">
+      <notes>
+        <note category="description">Link from a figure to the Analytics tab Relations, on that figure</note>
+      </notes>
+      <segment>
+        <source>Relations: what goes with it?</source>
+        <target>Relații: cu ce merge împreună?</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.questions.groups">
+      <notes>
+        <note category="description">Link from a figure to the Analytics tab Groups, on that figure</note>
+      </notes>
+      <segment>
+        <source>Groups: does it differ by size or region?</source>
+        <target>Grupuri: diferă după mărime sau regiune?</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.questions.gaps">
+      <notes>
+        <note category="description">Link from a figure to the Analytics tab Gaps, on that figure</note>
+      </notes>
+      <segment>
+        <source>Gaps: how far apart are places?</source>
+        <target>Decalaje: cât de mari sunt diferențele dintre locuri?</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.questions.clusters">
+      <notes>
+        <note category="description">Link from a figure to the Analytics tab Clusters, on that figure</note>
+      </notes>
+      <segment>
+        <source>Clusters: are neighbours alike?</source>
+        <target>Grupări: seamănă vecinii între ei?</target>
+      </segment>
+    </unit>
+    <unit id="analyticsTabs.questions.standouts">
+      <notes>
+        <note category="description">Link from a place's figure to the Analytics tab Stand-outs, on that figure and place</note>
+      </notes>
+      <segment>
+        <source>Stand-outs: how unusual is the value in <ph id="0" equiv="place"/>?</source>
+        <target>Ieșiri din tipar: cât de neobișnuită este valoarea din <ph id="0" equiv="place"/>?</target>
+      </segment>
+    </unit>
   </file>
 </xliff>

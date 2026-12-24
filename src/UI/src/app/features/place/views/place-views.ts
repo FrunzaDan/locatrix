@@ -25,6 +25,8 @@ export interface PlaceViewLink {
   readonly icon: IconName;
   /** The category tab it is on. */
   readonly tab: string;
+  /** The id of its heading: the `#fragment` that opens it on its tab. */
+  readonly anchor: string;
 }
 
 /** The view's title, as its card and the link to it say it. */
@@ -49,6 +51,15 @@ export const PLACE_VIEW_ICONS: Readonly<Record<PlaceViewId, IconName>> = {
   childhood: 'thermostat',
   air: 'sensors',
   'train-to-work': 'train',
+};
+
+/** The ids of the views' headings, as their cards have them. */
+export const PLACE_VIEW_ANCHORS: Readonly<Record<PlaceViewId, string>> = {
+  budget: 'place-budget-heading',
+  generations: 'place-generations',
+  childhood: 'place-childhood',
+  air: 'place-air',
+  'train-to-work': 'place-train',
 };
 
 /** Views that make sense only in one locality: not for a county, a region or the country. */

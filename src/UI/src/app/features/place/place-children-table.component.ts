@@ -20,6 +20,7 @@ import {
 } from '../../core/i18n/paginator-intl';
 import { PlacePreviewDirective } from '../../shared/place-preview/place-preview.directive';
 import { MorphLinkDirective } from '../../shared/ui/view-transition/view-transition.directives';
+import { PointsAtDirective } from '../../shared/pointed-place/points-at.directive';
 
 /** A place inside the page's place, linked to its own page. */
 export interface ChildPlace {
@@ -34,7 +35,14 @@ export interface ChildPlace {
 @Component({
   selector: 'lx-place-children-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MorphLinkDirective, PlacePreviewDirective, MatTableModule, MatPaginator, RouterLink],
+  imports: [
+    PointsAtDirective,
+    MorphLinkDirective,
+    PlacePreviewDirective,
+    MatTableModule,
+    MatPaginator,
+    RouterLink,
+  ],
   providers: [TablePaginatorIntl, { provide: MatPaginatorIntl, useExisting: TablePaginatorIntl }],
   templateUrl: './place-children-table.component.html',
   styleUrl: './place-children-table.component.scss',

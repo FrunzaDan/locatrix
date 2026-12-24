@@ -117,7 +117,7 @@ test('is left out while two maps are compared, and loads one year of people, onc
   expect(asked, 'nothing before the bars are on screen').toHaveLength(0);
   await shownBars(page);
   expect(asked).toHaveLength(1);
-  await page.locator('.map-card').getByRole('button', { name: 'Compare' }).click();
+  await page.locator('.map-card').getByRole('button', { name: 'Split map' }).click();
   await expect(bars(page)).toHaveCount(0);
 });
 

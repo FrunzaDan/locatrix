@@ -47,6 +47,7 @@ li {
   // Bars slide over their neighbours while they change rank.
   position: relative;
   background: var(--lx-surface);
+  border-radius: var(--lx-radius-sm);
 }
 .rank {
   text-align: right;
@@ -94,10 +95,4 @@ li {
   color: var(--lx-text-secondary);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-// The place under the map's pointer, or under this pointer (idea 3).
-li.pointed,
-li:hover {
-  background: var(--lx-accent-soft);
-  border-radius: var(--lx-radius-sm);
 }

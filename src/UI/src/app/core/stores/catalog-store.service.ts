@@ -240,7 +240,7 @@ export class CatalogStore {
 
   /**
    * The active country's headline indicators (KPIs, then rankings): the one reader seam for them (ADR-0065; dashboard,
-   * place-page headlines, the Compare, Correlation and Groups default pickers). The country content's tiles and
+   * the place page's link to Explore, the Compare, Correlation and Groups default pickers). The country content's tiles and
    * rankings (`content/<CC>.json`); a catalog of contract 3 has no content and carries its own (`countries[].featured`,
    * ADR-0029); undefined when neither is published.
    */

@@ -480,7 +480,11 @@
             @for (p of placeRows(); track p.id) {
               <tr>
                 <td>
-                  <a [routerLink]="placeCommands(p.id)">{{ p.name }}</a>
+                  <a
+                    [routerLink]="placeLink(p.id).commands"
+                    [fragment]="placeLink(p.id).fragment"
+                    >{{ p.name }}</a
+                  >
                 </td>
                 <td>{{ p.group }}</td>
                 <td class="num lx-num">{{ format(p.value) }}</td>

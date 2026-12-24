@@ -43,6 +43,7 @@ by the page (folder `README.md`, ADR-0062). Map base: [web-map](web-map.md). Con
   and counts neither as shown nor as missing. Tiled layers list every category.
 - Pointing (`shared/map/map-pointing.ts`): `[lxPointsAt]` on a list row and the map's `pointedFeature`/`featurePointed`
   mark each other; mouse and keyboard focus only, never scrolls. Without the page's `MapPointing` the rows do nothing.
+- A point's card says which count it is part of (`overlays/counted-in.component`, ADR-0120): the place's page at that row.
 - What is around here (`area/gods-eye-around.component`): a tool of "Draw and measure" (one click, command `around`): the
   nearest of each kind (one per icon, `nearestOfKinds`) in a straight line. Every untiled, undated point layer; one not
   loaded yet is fetched only by its button, with its size. Known gaps (`map-gaps`) are said. Not in the link.

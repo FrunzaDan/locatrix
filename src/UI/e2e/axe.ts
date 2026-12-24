@@ -12,20 +12,17 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  * page only the open tab's panel (the others carry `hidden`) is audited, so a spec opens each tab it audits.
  */
 export async function audit(page: Page, ...within: Locator[]): Promise<void> {
-  // Contrast is judged on the settled page: wait for enter animations (fades) to end; spinners loop and are skipped.
-  // Again while new ones start (rows that render after their data, staggered): up to 10 rounds, two frames apart.
+  // Contrast is judged on the settled page: wait for enter animations (fades) to end, those of rows that render after
+  // their data too; spinners loop and are skipped. It asks each animation's state: Chromium leaves the `finished`
+  // promise of an animation open now and then though it has ended, and the audit hung on it (2026-12-24).
   await page.evaluate(async () => {
-    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
-    for (let round = 0; round < 10; round++) {
-      const running = document
+    const moving = () =>
+      document
         .getAnimations()
-        .filter((a) => a.playState !== 'finished' && a.effect?.getTiming().iterations !== Infinity);
-      if (running.length === 0) {
-        return;
-      }
-      await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
-      await frame();
-      await frame();
+        .some((a) => a.playState !== 'finished' && a.effect?.getTiming().iterations !== Infinity);
+    const until = performance.now() + 30_000;
+    while (moving() && performance.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   });
   // At the top of the page nothing has scrolled under the sticky top bar, which axe would count as a covered target;

@@ -92,6 +92,7 @@
         <a
           class="place-link"
           [routerLink]="placeLinkOf(row.id).commands"
+          [fragment]="placeLinkOf(row.id).fragment"
           [lxPlacePreview]="row.id"
           aria-label="Place page"
           i18n-aria-label="
@@ -254,12 +255,8 @@
       *matRowDef="let row; columns: columns()"
       [class.selected]="row.id === selectedId()"
       [class.clickable]="selectable()"
-      [class.pointed]="row.id === hoveredId()"
+      [lxPointsAt]="row.id"
       (click)="selectable() && rowSelected.emit(row.id)"
-      (mouseenter)="rowHovered.emit(row.id)"
-      (mouseleave)="rowHovered.emit(null)"
-      (focusin)="rowHovered.emit(row.id)"
-      (focusout)="rowHovered.emit(null)"
     ></tr>
     <tr class="mat-mdc-row" *matNoDataRow>
       <td class="mat-mdc-cell lx-muted" [attr.colspan]="columns().length">

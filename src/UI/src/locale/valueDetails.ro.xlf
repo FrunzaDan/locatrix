@@ -86,12 +86,38 @@
     </unit>
     <unit id="valueDetails.value.gap">
       <notes>
-        <note category="description">In a value&apos;s details, after a flag that marks a coverage gap
-                  (ADR-0027)</note>
+        <note category="description">What a flag that marks a coverage gap means (ADR-0027), in a value&apos;s details and on its dataset&apos;s page</note>
       </notes>
       <segment>
         <source>Not a measured value: it has no rank and is left out of the map&apos;s colour classes.</source>
         <target>Nu este o valoare măsurată: nu are loc în clasament și nu contează la împărțirea culorilor de pe hartă.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.flag.smallGroup">
+      <notes>
+        <note category="description">What a flag on a share or rate of too few people or firms means (ADR-0103)</note>
+      </notes>
+      <segment>
+        <source>Too few people or firms stand behind the value: it is shown and coloured, but has no rank and is not called better or worse.</source>
+        <target>Valoarea se bazează pe prea puține persoane sau firme: este afișată și colorată, dar nu are loc în clasament și nu este numită mai bună sau mai slabă.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.flag.seriesBreak">
+      <notes>
+        <note category="description">What a flag that marks a break in the time series means</note>
+      </notes>
+      <segment>
+        <source>Values from this period on are not fully comparable with earlier ones: trend charts break the line here, and no change is worked out across it.</source>
+        <target>Valorile din această perioadă și de după ea nu se pot compara pe deplin cu cele de dinainte: graficele de evoluție întrerup linia aici și nu se calculează nicio schimbare peste întrerupere.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.flag.status">
+      <notes>
+        <note category="description">What a source&apos;s status flag (estimated, provisional) means for reading the value</note>
+      </notes>
+      <segment>
+        <source>The source&apos;s own note on the value. It is shown as published, and ranked and compared like any other.</source>
+        <target>Nota sursei despre această valoare. Este afișată așa cum a fost publicată și intră în clasamente și comparații ca oricare alta.</target>
       </segment>
     </unit>
     <unit id="valueDetails.value.kind">
@@ -321,6 +347,26 @@
         <target>Pagina setului de date</target>
       </segment>
     </unit>
+    <unit id="valueDetails.sources.map">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the map of every place&apos;s value of the same figure, in
+                Explore</note>
+      </notes>
+      <segment>
+        <source>On the map</source>
+        <target>Pe hartă</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.sources.godsEye">
+      <notes>
+        <note category="description">In a value&apos;s details, link to the same figure on the full-screen map, whose name is
+                God&apos;s Eye</note>
+      </notes>
+      <segment>
+        <source>In God’s Eye</source>
+        <target>În God’s Eye</target>
+      </segment>
+    </unit>
     <unit id="valueDetails.sources.overTime">
       <notes>
         <note category="description">In a value&apos;s details, link to the place&apos;s values over time in
@@ -438,6 +484,15 @@
       <segment>
         <source>Neither side is better: a higher value is only higher.</source>
         <target>Nici mai mult, nici mai puțin nu înseamnă mai bine: o valoare mai mare este doar mai mare.</target>
+      </segment>
+    </unit>
+    <unit id="valueDetails.which.onMap">
+      <notes>
+        <note category="description">In a value's details, under Which ones, link to the map with the things counted (the pharmacies of a town)</note>
+      </notes>
+      <segment>
+        <source>Show them on the map</source>
+        <target>Arată-le pe hartă</target>
       </segment>
     </unit>
   </file>

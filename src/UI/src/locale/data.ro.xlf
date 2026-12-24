@@ -458,8 +458,8 @@
         <note category="description">Analytics tab with the time comparison of places</note>
       </notes>
       <segment>
-        <source>Compare over time</source>
-        <target>Comparație în timp</target>
+        <source>Over time</source>
+        <target>În timp</target>
       </segment>
     </unit>
     <unit id="data.analytics.unknownTab">

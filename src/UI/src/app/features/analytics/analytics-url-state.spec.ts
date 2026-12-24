@@ -49,6 +49,7 @@ describe('Analytics URL state', () => {
       y: 'xx-gdp/gdp',
       yPeriod: '2023-Q4',
       level: 'lau',
+      place: 'XX1',
       z: 'xx-doctors/doctors',
       zPeriod: '2022',
       xFrom: '2014',
@@ -163,6 +164,7 @@ describe('Analytics URL state', () => {
       y: 'xx-gdp/gdp',
       yperiod: '2023-Q4',
       level: 'lau',
+      cplace: 'XX1',
       z: 'xx-doctors/doctors',
       zperiod: '2022',
       xfrom: '2014',
@@ -204,6 +206,7 @@ describe('Analytics URL state', () => {
     );
     expect(params).toEqual({
       clind: null,
+      cplace: null,
       cllevel: null,
       clperiod: null,
       clp: null,
@@ -295,6 +298,7 @@ describe('Analytics URL state', () => {
       y: null,
       yPeriod: null,
       level: null,
+      place: null,
       z: null,
       zPeriod: null,
       xFrom: null,

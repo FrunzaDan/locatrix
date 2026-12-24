@@ -2,7 +2,9 @@
   <div>
     <div class="level">{{ place().levelLabel }}</div>
     <h2>
-      <a class="place-name" [routerLink]="placePage().commands">{{ place().name }}</a>
+      <a class="place-name" [routerLink]="placePage().commands" [fragment]="placePage().fragment">{{
+        place().name
+      }}</a>
     </h2>
   </div>
   <button
@@ -33,7 +35,12 @@
   >
     <lx-icon name="download" matButtonIcon /> CSV
   </button>
-  <a matButton="outlined" class="place-page" [routerLink]="['/places', place().id]">
+  <a
+    matButton="outlined"
+    class="place-page"
+    [routerLink]="placePage().commands"
+    [fragment]="placePage().fragment"
+  >
     <lx-icon name="arrow_forward" class="lx-nudge" matButtonIcon />
     <ng-container
       i18n="
@@ -218,14 +225,12 @@
         [total]="c.total"
         [caption]="c.caption"
         [decimals]="c.decimals"
-        [sources]="g.sources"
       />
     }
     @for (note of notes(g); track note) {
       <p class="trait-note lx-muted">{{ note }}</p>
     }
-    <lx-source-chip class="source" [sources]="g.sources" [datasetId]="g.dataset.id" />
-    <lx-source-attribution [sources]="g.sources" />
+    <lx-source-attribution [sources]="g.sources" [linked]="true" />
   </section>
 }
 
@@ -246,7 +251,7 @@
       i18n="
         Menu item: this place compared with others on the indicator, in
         Analytics@@mapUx.dossier.compare"
-      >Compare this place with others</a
+      >This place over time</a
     >
     <a
       mat-menu-item

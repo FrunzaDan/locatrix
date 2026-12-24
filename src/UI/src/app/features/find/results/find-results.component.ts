@@ -22,6 +22,7 @@ import { placeLink } from '../../../shared/url/app-links';
 import { FindSortKey, sortRows } from '../find-conditions';
 import { FindColumn, findCsv, FindRow, ROWS_PER_PAGE } from './find-table';
 import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.directive';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 /**
  * The table of the places meeting a search (UX wave 7, ADR-0080): the place (a link with its preview card), its parent,
@@ -34,6 +35,7 @@ import { ScrollHintDirective } from '../../../shared/ui/scroll-hint/scroll-hint.
   selector: 'lx-find-results',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PointsAtDirective,
     ScrollHintDirective,
     IconComponent,
     MatButtonModule,
@@ -79,7 +81,9 @@ export class FindResultsComponent {
     const count = formatNumber(this.more());
     return $localize`:Button under the results table that draws more rows; count how many@@placeFinder.results.more:Show ${count}:count: more`;
   });
-  protected readonly link = placeLink;
+  /** A search by one condition opens a place at that value; by several, or none, at its Overview. */
+  protected readonly link = (id: string) =>
+    placeLink(id, this.columns().length === 1 ? this.columns()[0] : null);
   protected readonly regionLabel = computed(() =>
     this.unknown()
       ? $localize`:Accessible name of the scrolling table of the places a missing value leaves open@@findNear.unknownTable:Places with a value missing`

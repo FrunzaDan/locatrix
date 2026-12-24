@@ -117,15 +117,6 @@
         <target>Deschideți <ph id="0" equiv="PLACE"/> în Explorare</target>
       </segment>
     </unit>
-    <unit id="placePage.page.headlines">
-      <notes>
-        <note category="description">Heading of a place&apos;s headline values</note>
-      </notes>
-      <segment>
-        <source> Headline values </source>
-        <target>Valori principale</target>
-      </segment>
-    </unit>
     <unit id="placePage.page.standOut">
       <notes>
         <note category="description">Heading of the values where a place stands out</note>

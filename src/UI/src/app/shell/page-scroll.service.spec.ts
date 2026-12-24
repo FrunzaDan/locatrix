@@ -128,6 +128,9 @@ describe('PageScrollService, Back and Forward', () => {
     vi.restoreAllMocks();
   });
 
+  /** The frames in which a jump still takes a movement for the rest of a smooth scroll (`jump`). */
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 150));
+
   /** The dataset list read down to 6,000 px, then a dataset opened from it. */
   async function leaveList() {
     TestBed.configureTestingModule({
@@ -160,9 +163,13 @@ describe('PageScrollService, Back and Forward', () => {
     });
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/datasets');
+    // The site just opened: a scroll in its first frames stays.
     y = 6000;
+    await settled();
+    expect(y).toBe(6000);
     await harness.navigateByUrl('/datasets/a');
     expect(y).toBe(0);
+    await settled();
     const go = async (delta: -1 | 1) => {
       const before = ended.count;
       TestBed.inject(Location).historyGo(delta);
@@ -182,13 +189,34 @@ describe('PageScrollService, Back and Forward', () => {
 
   it('returns past a filter or tab changed on the way', async () => {
     const { router, go } = await leaveList();
+    y = 400;
     await router.navigateByUrl('/datasets/a?tab=details');
+    // The tab itself moves nothing; the reader goes on.
+    expect(y).toBe(400);
     y = 900;
     await go(-1);
-    // The same page: it stays.
-    expect(y).toBe(900);
+    expect(y).toBe(400);
     await go(-1);
     expect(y).toBe(6000);
+  });
+
+  it('undoes a jump to a section: back to the link pressed, forward to where it was read', async () => {
+    const { router, go } = await leaveList();
+    y = 1100;
+    await router.navigateByUrl('/datasets/a#notes');
+    y = 5000; // revealed by `FragmentScrollService`, then read on
+    await go(-1);
+    expect(y).toBe(1100);
+    await go(1);
+    expect(y).toBe(5000);
+  });
+
+  it('returns to the top of the page shown too', async () => {
+    const { router, go } = await leaveList();
+    await router.navigateByUrl('/datasets/a#notes');
+    y = 5000;
+    await go(-1);
+    expect(y).toBe(0);
   });
 
   it('waits at the top until the page is tall enough, and holds the place while it grows', async () => {
@@ -220,10 +248,22 @@ describe('PageScrollService, Back and Forward', () => {
   it('leaves the page to a reader who drags the scroll bar', async () => {
     const { go } = await leaveList();
     await go(-1);
+    await settled();
     y = 4000;
     window.dispatchEvent(new Event('scroll'));
     grow(9000);
     expect(y).toBe(4000);
+  });
+
+  it('undoes the last step of a smooth scroll that Back cut short, and still holds the place', async () => {
+    const { go } = await leaveList();
+    await go(-1);
+    y = 6468;
+    window.dispatchEvent(new Event('scroll'));
+    await settled();
+    expect(y).toBe(6000);
+    grow(12_000);
+    expect(y).toBe(6000);
   });
 
   it('is not moved by the late `Scroll` event of the page already left', async () => {
@@ -256,12 +296,21 @@ describe('PageScrollService, Back and Forward', () => {
     expect(y).toBe(0);
   });
 
-  it('leaves an address with a named element to that element', async () => {
+  it('returns to where the reader was, not to the element the address names, and says so', async () => {
     const { router, go } = await leaveList();
+    const service = TestBed.inject(PageScrollService);
+    const returned: boolean[] = [];
+    router.events.subscribe((e) => {
+      if ((e as unknown) instanceof Scroll) {
+        returned.push(service.returnedBy(e as unknown as Scroll));
+      }
+    });
     await router.navigateByUrl('/datasets#filters');
     y = 700;
     await router.navigateByUrl('/datasets/b');
+    expect(returned).toEqual([false, false]);
     await go(-1);
-    expect(y).toBe(0);
+    expect(y).toBe(700);
+    expect(returned).toEqual([false, false, true]);
   });
 });

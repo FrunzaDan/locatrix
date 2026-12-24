@@ -58,6 +58,7 @@ describe('coverage gaps (ADR-0027)', () => {
       label: 'none recorded in the volunteer map',
       described: true,
       coverageGap: true,
+      explained: { datasetId: dataset.id, code: 'gap' },
     });
   });
 

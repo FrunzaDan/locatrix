@@ -1,4 +1,5 @@
 import { Map as MapLibreMap } from 'maplibre-gl';
+import { PointedPlace } from '../../pointed-place/pointed-place.service';
 import { roundedPosition } from './map-camera';
 import { MapPosition } from './map-types';
 import { PlaceLayers } from './place-layers';
@@ -30,41 +31,50 @@ export function reportPointer(
 }
 
 /**
- * The hover shared with the page (idea 3): the place under the pointer is told when it changes (null when it leaves
- * every place), and a place the page points at (a table row, a bar) is outlined as if hovered while the pointer is
- * not on a place of the map.
+ * The map's part in the place the page points at (`PointedPlace`, ADR-0123): the place under the pointer is told when it
+ * changes (null when it leaves every place), and the place another view points at (a table row, a bar, another map) is
+ * outlined as if hovered while the pointer is not on a place of this map. Without one, the map keeps to itself.
  */
 export class MapHoverLink {
   private pointerPlace: string | null = null;
 
   constructor(
     private readonly places: PlaceLayers,
-    private readonly told: (id: string | null) => void,
+    private readonly pointed: PointedPlace | null,
   ) {}
 
   register(
     map: MapLibreMap,
     placeAt: (point: { x: number; y: number }) => string | undefined,
-    outside: () => string | null,
   ): void {
     map.on('mousemove', (e) => this.point(placeAt(e.point) ?? null));
     map.on('mouseout', () => {
       this.point(null);
-      this.places.setHovered(map, outside());
+      this.places.setHovered(map, this.elsewhere());
     });
   }
 
-  /** Outlines the place the page points at, unless the pointer is on a place. */
-  follow(map: MapLibreMap | null, id: string | null): void {
+  /** Outlines the place another view points at, unless the pointer is on a place here. Reads the signal first. */
+  follow(map: MapLibreMap | null): void {
+    const id = this.elsewhere();
     if (map && this.pointerPlace === null) {
       this.places.setHovered(map, id);
     }
   }
 
+  /** The map goes away: it points at nothing. */
+  end(): void {
+    this.point(null);
+  }
+
+  private elsewhere(): string | null {
+    return this.pointed?.elsewhere(this) ?? null;
+  }
+
   private point(id: string | null): void {
     if (id !== this.pointerPlace) {
       this.pointerPlace = id;
-      this.told(id);
+      this.pointed?.point(this, id);
     }
   }
 }

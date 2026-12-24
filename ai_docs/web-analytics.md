@@ -14,10 +14,12 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   the outline. Until that has loaded no boundaries are fetched. The picker lists municipality-only datasets too.
 - Analytics URL (`features/analytics/analytics-url-state.ts`): `tab=compare|correlation|correlation3d|groups|links|gaps|clusters|standouts|relations`.
   Each panel parses its own keys and reports `{state, notices, query}`; the page owns the URL (`replaceUrl`).
-  Correlation `x/xperiod/y/yperiod/level` (+ `z` on 3D), `xfrom`, `logx`, `lag`, `size`, matrix `cview=matrix…`
+  Correlation `x/xperiod/y/yperiod/level` (+ `z` on 3D), `cplace` (2D), `xfrom`, `logx`, `lag`, `size`, matrix `cview=matrix…`
   ([web-correlation](web-correlation.md)); Groups `g*` ([web-groups](web-groups.md)); Gaps `gap*`
   ([web-gaps](web-gaps.md)); Links found `l*`; Clusters `cl*`
   ([web-clusters](web-clusters.md)); Stand-outs `so*` ([web-standouts](web-standouts.md)); Relations `r*` ([web-relations](web-relations.md)).
+- Into the tabs: `lx-analytics-links` (Explore's side panel, a value's details; ADR-0125), one question per tab that can show the figure.
+  Which can: `shared/analytics/analytics-questions.ts`, used by the tabs' pickers too; never filter in only one of them.
 - Links found (`features/analytics/links/`): reads `links.json` ([analytics-links](analytics-links.md)); verdicts
   per control (holds/weakens/vanishes/flips); computed chips only, never a finding sentence; a row opens 2D or 3D. Change chips (ADR-0088): "Changes
   <from>→<to>: ρ, n" and a verdict (moves together: same sign, |ρ| ≥ 0.2; not in changes: |ρ| < 0.2; opposite);
@@ -32,5 +34,7 @@ URL state of Explore and Analytics, the Analytics tabs, copy link, bad-link noti
   notes, disclaimer. CSV: table first, then `#,<text>` note rows; split into parts past Excel's row limit
   (ADR-0025). JSON/GeoJSON: top-level `attribution`, `licence`, `sources`, `contents`, `disclaimer`.
 - About (`features/about`, `methodology.ts`): every list from the catalog (flags, directions, formulas, licences).
-- Source chips (`lx-source-chip`) and `lx-open-in` links (ADR-0056) next to every indicator; table names link to
-  `/places/<id>`.
+- Source chips (`lx-source-chip`; three or more sources fold into "Sources (16)", none beside a licence credit, ADR-0124) and `lx-open-in`
+  links (ADR-0056) next to every indicator. Table names link to the place at
+  the figure shown: `placeLink(id, ref)` → `/places/<id>#value-<dataset>/<indicator>` (ADR-0118; bind `[fragment]` too). The
+  page finds the tab (`targetOfFragment`, `place-tabs.ts`).

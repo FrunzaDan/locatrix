@@ -21,7 +21,7 @@ import { PlacePreviewDirective } from '../../../shared/place-preview/place-previ
 import { compareLink, comparePlacesLink, placeLink } from '../../../shared/url/app-links';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
 import { ViewStateComponent } from '../../../shared/ui/view-state/view-state.component';
-import { fingerprint } from '../overview/place-overview';
+import { fingerprint, NamedFigure } from '../overview/place-overview';
 import { PlaceViewContext } from '../place-row-view';
 import { placeSections } from '../place-sections';
 import { SectionView } from '../place-page.views';
@@ -74,6 +74,8 @@ export class VersusPanelComponent {
   readonly target = input.required<VersusTarget>();
   /** The page's sections, already built (A's rows). */
   readonly sections = input.required<readonly SectionView[]>();
+  /** The figures the country's content wants on their category (view `key-values`). */
+  readonly named = input<readonly NamedFigure[]>([]);
   /** The tab is shown: the other place's file loads the first time it is. */
   readonly active = input(false);
 
@@ -149,6 +151,7 @@ export class VersusPanelComponent {
           this.otherSections(),
           this.order(),
           new Date().getFullYear(),
+          this.named(),
         )
       : [],
   );

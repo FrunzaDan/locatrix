@@ -208,6 +208,32 @@ describe('side by side (versus)', () => {
     expect(analyticsIndicator(categories)).toEqual({ datasetId: 'income', indicatorId: 'income' });
   });
 
+  it('shows the figures the country names after the populations, each once, from a dataset both places are in', () => {
+    const people = row('pop', { id: 'population', concept: 'population.domicile' });
+    const local = row('local', { id: 'births', unit: '%' });
+    const wide = row('wide', { id: 'births', unit: '%' });
+    const better = ['x', 'y', 'z'].map((id) =>
+      row(id, { id, aggregation: 'none', direction: 'higher-is-better' }),
+    );
+    const older = row('older', { id: 'share', unit: '%' });
+    const named = [
+      [
+        { datasetId: 'local', indicatorId: 'births' },
+        { datasetId: 'wide', indicatorId: 'births' },
+      ],
+      [{ datasetId: 'older', indicatorId: 'share' }],
+    ];
+    const keys = (a: RowView[], b: RowView[], names = named) =>
+      versusCategories([section('s', a)], [section('s', b)], [], 2026, names)[0].pairs.map(
+        (p) => p.key,
+      );
+    const all = [...better, people, older, wide];
+    // Only one place is in the local dataset: births come from the one both are in.
+    expect(keys([...all, local], all)).toEqual(['pop/population', 'wide/births', 'older/share']);
+    expect(keys([people, local], [people])).toEqual(['pop/population', 'local/births']);
+    expect(keys(all, all, [])).toEqual(['pop/population', 'x/x', 'y/y']);
+  });
+
   it('shows a category without a ranked key value by its plain values, never a sensitive one', () => {
     const categorical = row('party', { id: 'party', categories: [{ code: 1, label: 'A' }] });
     const sensitive = row('ethnic', { id: 'share', sensitivity: 'identity' });

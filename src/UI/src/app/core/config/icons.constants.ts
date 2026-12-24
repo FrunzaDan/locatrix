@@ -256,6 +256,7 @@ export const MORE_ICON_NAMES = [
   'theater_comedy',
   'thermostat',
   'timer',
+  'toc',
   'today',
   'train',
   'tram',

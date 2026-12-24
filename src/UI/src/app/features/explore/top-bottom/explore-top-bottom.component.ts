@@ -9,7 +9,6 @@ import {
   inject,
   Injector,
   input,
-  output,
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -21,6 +20,8 @@ import { GeoValueRow } from '../../../shared/ui/geo-value-table/geo-value-table.
 import { reducedMotion } from '../../../shared/ui/motion';
 import { placeLink } from '../../../shared/url/app-links';
 import { RankMoves, topBottom, TopBottomBar } from './top-bottom';
+import { IndicatorRef } from '../../../interfaces/catalog';
+import { PointsAtDirective } from '../../../shared/pointed-place/points-at.directive';
 
 /** How long a bar takes to slide to its new rank or length (`--lx-motion-slow`). */
 const MOVE_MS = 420;
@@ -36,13 +37,15 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 @Component({
   selector: 'lx-explore-top-bottom',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconComponent, NgTemplateOutlet, RouterLink, PlacePreviewDirective],
+  imports: [PointsAtDirective, IconComponent, NgTemplateOutlet, RouterLink, PlacePreviewDirective],
   templateUrl: './explore-top-bottom.component.html',
   styleUrl: './explore-top-bottom.component.scss',
 })
 export class ExploreTopBottomComponent {
   /** The ranking table's rows (the places at the map level). */
   readonly rows = input.required<readonly GeoValueRow[]>();
+  /** The indicator shown: a place opens at its value of it. */
+  readonly indicator = input<IndicatorRef | null>(null);
   /** The period shown. */
   readonly period = input<string | null>(null);
   /** The ranks moves are counted from (the period shown before); null when there are none to count. */
@@ -55,10 +58,6 @@ export class ExploreTopBottomComponent {
   readonly color = input.required<(v: number) => string>();
   /** The places' noun, plural ("Counties"). */
   readonly placesNoun = input('');
-  /** The place under the map's pointer: its bar is lit (idea 3). */
-  readonly hoveredId = input<string | null>(null);
-  /** The place whose bar is under the pointer or holds focus; null when it leaves. */
-  readonly hovered = output<string | null>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -92,7 +91,7 @@ export class ExploreTopBottomComponent {
       ? $localize`:Heading of the list of the worst ranked places in Explore's top and bottom chart@@exploreRace.heading.worst:Worst`
       : $localize`:Heading of the list of the lowest ranked places in Explore's top and bottom chart@@exploreRace.heading.lowest:Lowest`,
   );
-  protected readonly placeLink = placeLink;
+  protected readonly placeLink = (id: string) => placeLink(id, this.indicator());
 
   /** Where each bar was and how long it was at the last render: the start of its slide. */
   private readonly last = new Map<string, { top: number; share: number }>();

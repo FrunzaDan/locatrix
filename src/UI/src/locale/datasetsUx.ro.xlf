@@ -106,8 +106,8 @@
         <note category="description">Accessible name of the link that compares an indicator across places</note>
       </notes>
       <segment>
-        <source>Compare <ph id="0" equiv="indicator" disp="indicator"/></source>
-        <target>Comparați: <ph id="0" equiv="indicator"/></target>
+        <source><ph id="0" equiv="indicator" disp="indicator"/> over time</source>
+        <target><ph id="0" equiv="indicator" disp="indicator"/> în timp</target>
       </segment>
     </unit>
     <unit id="datasetsUx.detail.godsEyeLabel">
@@ -124,8 +124,8 @@
         <note category="description">Link from an indicator row to the compare view</note>
       </notes>
       <segment>
-        <source>Compare</source>
-        <target>Comparați</target>
+        <source>Over time</source>
+        <target>În timp</target>
       </segment>
     </unit>
     <unit id="datasetsUx.detail.rowExplore">

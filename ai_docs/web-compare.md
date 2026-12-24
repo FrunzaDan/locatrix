@@ -3,7 +3,7 @@
 ## What it is
 
 `/compare?places=<id>,<id>,<id>`: up to three places of one level side by side, every published value by category,
-read from the place files ([place-files](place-files.md)). Not Analytics → Compare (one indicator over time).
+read from the place files ([place-files](place-files.md)). Not Analytics → Over time (one indicator over the years). Names: [language](language.md).
 
 ## Key files / paths
 

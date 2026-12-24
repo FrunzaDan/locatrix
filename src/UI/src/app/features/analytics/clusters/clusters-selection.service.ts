@@ -25,11 +25,8 @@ import {
   groupIndicators,
   rankedFirst,
 } from '../../../shared/indicators/indicator-groups';
-import { isAxisCandidate, offeredInPickers } from '../../../shared/indicators/indicator-traits';
+import { inClusters, MIN_CLUSTER_PLACES } from '../../../shared/analytics/analytics-questions';
 import { Choice, resolveChoice } from '../analytics-url-state';
-
-/** Fewest places a level needs for the build to publish its neighbours (ADR-0086). */
-export const MIN_CLUSTER_PLACES = 30;
 
 /** The query parameters of the Clusters tab, as the router binds them to the panel's inputs. */
 export interface ClustersLink {
@@ -83,12 +80,7 @@ export class ClustersSelection {
     const levels = this.eligibleLevels();
     return this.catalog
       .indicatorOptions()
-      .filter(
-        (o) =>
-          isAxisCandidate(o.indicator) &&
-          offeredInPickers(o) &&
-          o.dataset.geoLevels.some((l) => levels.includes(l)),
-      );
+      .filter((o) => inClusters(o) && o.dataset.geoLevels.some((l) => levels.includes(l)));
   });
   /** The link's indicator when it is one of the candidates (it narrows the levels). */
   private readonly linkOption = computed(() => {

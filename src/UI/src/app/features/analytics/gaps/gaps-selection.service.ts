@@ -11,6 +11,7 @@ import {
   sameYearsRequest,
   yearsRequest,
 } from '../../../shared/analytics/dataset-outline';
+import { inGaps } from '../../../shared/analytics/analytics-questions';
 import { MIN_INEQUALITY_PLACES, ratioBasis } from '../../../shared/analytics/inequality';
 import { defaultPeriod } from '../../../core/data/indicator-kind';
 import { formatPeriod } from '../../../core/i18n/format';
@@ -21,7 +22,6 @@ import { SeriesBreak } from '../../../shared/analytics/flags';
 import { splitCoverageGaps } from '../../../shared/analytics/coverage-gaps';
 import { isDenominator } from '../../../shared/indicators/indicator-concepts';
 import { featuredFirst, groupIndicators } from '../../../shared/indicators/indicator-groups';
-import { isRanked } from '../../../shared/indicators/indicator-traits';
 import { mapLevels } from '../../../shared/map/map-levels';
 import { Choice, ON, resolveChoice } from '../analytics-url-state';
 import { populationPeriod } from '../correlation/correlation-options';
@@ -86,10 +86,7 @@ export class GapsSelection {
   });
   /** Ranked indicators only (ADR-0048): sensitive and categorical ones are never offered. */
   readonly indicatorGroups = computed(() =>
-    groupIndicators(
-      this.catalog.indicatorOptions().filter((o) => isRanked(o.indicator)),
-      this.comparableLevels(),
-    ),
+    groupIndicators(this.catalog.indicatorOptions().filter(inGaps), this.comparableLevels()),
   );
   readonly keys = computed(() =>
     this.indicatorGroups().flatMap((g) => g.items.map((i) => i.value)),

@@ -338,14 +338,15 @@ export function placeStandouts(artifact: StandoutsArtifact, placeId: string): Pl
 }
 
 /**
- * Analytics → Stand-outs on one indicator, level and period; `side` opens the list the place is in (the tab has no
- * place key: the place shows in that list, and the map).
+ * Analytics → Stand-outs on one indicator, level and period; `side` opens the list the place is in, `place` picks it out
+ * on the map.
  */
 export function standoutsLink(
   ref: IndicatorRef,
   level: string,
   period?: string | null,
   side?: 'above' | 'below' | null,
+  place?: string | null,
 ): AppLink {
   return {
     commands: ['/analytics'],
@@ -355,6 +356,7 @@ export function standoutsLink(
       solevel: level,
       ...(period ? { soperiod: period } : {}),
       ...(side ? { sodir: side } : {}),
+      ...(place ? { soplace: place } : {}),
     },
   };
 }

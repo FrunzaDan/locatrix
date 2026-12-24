@@ -7,7 +7,7 @@ import { ChildGroup, SectionView, StandOutView } from './place-page.views';
 import { GeoEntity, GeoLevel } from '../../interfaces/geography';
 import { lowerFirst } from '../../core/i18n/text';
 import { verdictClass, verdictIcon, comparisonSense } from '../../shared/colour/color-scale';
-import { isRanked, rankDirection } from '../../shared/indicators/indicator-traits';
+import { isRanked, isRate, rankDirection } from '../../shared/indicators/indicator-traits';
 import { percentileWords } from '../../shared/analytics/distribution';
 import { PlaceIndicatorRow, standOuts } from './place-file';
 import { ChildPlace } from './place-children-table.component';
@@ -39,27 +39,71 @@ export function categoryKeyRows(
   );
 }
 
+/** The stand-outs of one category in one list of the Stands out tab, the ones to read first on top. */
+export interface StandOutGroup {
+  /** The category, which is also its tab. */
+  readonly id: string;
+  readonly name: string;
+  readonly rows: readonly RankPlotRow[];
+}
+
 /**
- * The stand-outs as the Stands out tab draws them, under their category's name: the best (or highest) ones, then the
- * worst (or lowest).
+ * The stand-outs as the Stands out tab draws them: the best (or highest) ones, then the worst (or lowest), each by the
+ * page's category tabs, in their order (ADR-0126).
  */
-export function standOutRows(
+export function standOutGroups(
   standOuts: readonly StandOutView[],
-  categoryName: (id: string) => string,
-): { readonly top: RankPlotRow[]; readonly bottom: RankPlotRow[] } {
-  const rows = standOuts.map<RankPlotRow>((s) => ({
+  sections: readonly SectionView[],
+): { readonly top: StandOutGroup[]; readonly bottom: StandOutGroup[] } {
+  const groups = (side: readonly StandOutView[]) =>
+    sections.flatMap((section) => {
+      const datasets = new Set(sectionDatasetLinks(section).map((d) => d.id));
+      const own = side.filter((s) => datasets.has(s.view.row.dataset.id));
+      return own.length > 0
+        ? [{ id: section.id, name: section.name, rows: mostTelling(own).map(standOutRow) }]
+        : [];
+    });
+  return {
+    top: groups(standOuts.filter((s) => isHigh(s.view))),
+    bottom: groups(standOuts.filter((s) => !isHigh(s.view))),
+  };
+}
+
+/**
+ * The most extreme first, as they come. Many tie (a big city is the highest in every total): among equals the shares
+ * and rates come before the totals, then each dataset's first value before any dataset's second.
+ */
+function mostTelling(standOuts: readonly StandOutView[]): StandOutView[] {
+  const seen = new Map<string, number>();
+  return standOuts
+    .map((s) => {
+      const { dataset, indicator } = s.view.row;
+      const extreme = Math.abs((s.view.meter ?? 0.5) - 0.5);
+      const total = isRate(indicator) ? 0 : 1;
+      const tie = `${extreme}/${total}/${dataset.id}`;
+      const nth = seen.get(tie) ?? 0;
+      seen.set(tie, nth + 1);
+      return { s, extreme, total, nth };
+    })
+    .sort((a, b) => b.extreme - a.extreme || a.total - b.total || a.nth - b.nth)
+    .map(({ s }) => s);
+}
+
+function standOutRow(s: StandOutView): RankPlotRow {
+  return {
     key: rowKey(s.view),
     title: s.view.row.indicator.name,
     icon: s.icon,
     tone: s.tone,
     tab: null,
-    subtitle: categoryName(s.view.row.dataset.category),
+    subtitle: null,
     view: s.view,
-  }));
-  return {
-    top: rows.filter((r) => (r.view.meter ?? 0) >= 0.5),
-    bottom: rows.filter((r) => (r.view.meter ?? 0) < 0.5),
   };
+}
+
+/** Whether a stand-out value is among the best or highest; the others are among the worst or lowest. */
+export function isHigh(view: RowView): boolean {
+  return (view.meter ?? 0) >= 0.5;
 }
 
 /** The datasets of a category, for its tab's "jump to" links, in page order. */

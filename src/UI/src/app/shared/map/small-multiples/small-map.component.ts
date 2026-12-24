@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  OnDestroy,
   output,
   signal,
 } from '@angular/core';
@@ -22,6 +23,7 @@ import {
   SmallMapShape,
   tooltipAnchor,
 } from './small-map';
+import { PointedPlace } from '../../pointed-place/pointed-place.service';
 
 /**
  * A small map drawn as SVG (UX wave 3, ADR-0079): every feature of a boundary file filled with the colour `scale`
@@ -41,7 +43,7 @@ import {
   templateUrl: './small-map.component.html',
   styleUrl: './small-map.component.scss',
 })
-export class SmallMapComponent {
+export class SmallMapComponent implements OnDestroy {
   /** The boundary features (each with `id` and `name`); the same array for several maps is projected once. */
   readonly features = input.required<readonly BoundaryFeature[]>();
   /** The value of each feature id; a feature without one is drawn as no data. */
@@ -97,7 +99,10 @@ export class SmallMapComponent {
   protected readonly separator = computed(() => themedColor(MAP_INK.separator, this.theme()));
 
   /** The feature under the pointer or focused in the list. */
-  protected readonly active = signal<string | null>(null);
+  private readonly own = signal<string | null>(null);
+  private readonly pointed = inject(PointedPlace, { optional: true });
+  /** The feature picked out with its value: the one pointed at here, else the one another view points at (ADR-0123). */
+  protected readonly active = computed(() => this.own() ?? this.pointed?.elsewhere(this) ?? null);
   protected readonly activeShape = computed(() => this.shapeOf(this.active()));
   protected readonly selectedShape = computed(() => this.shapeOf(this.selected()));
   protected readonly ring = computed(() => {
@@ -138,14 +143,20 @@ export class SmallMapComponent {
     }
   }
 
+  protected enter(id: string): void {
+    this.own.set(id);
+    this.pointed?.point(this, id);
+  }
+
   protected leave(id: string): void {
-    if (this.active() === id) {
-      this.active.set(null);
+    if (this.own() === id) {
+      this.own.set(null);
+      this.pointed?.point(this, null);
     }
   }
 
   protected focused(id: string, index: number): void {
-    this.active.set(id);
+    this.enter(id);
     this.focusIndex.set(index);
   }
 
@@ -160,6 +171,10 @@ export class SmallMapComponent {
     }
     event.preventDefault();
     items[to]?.focus();
+  }
+
+  ngOnDestroy(): void {
+    this.pointed?.point(this, null);
   }
 
   private shapeOf(id: string | null): SmallMapShape | null {

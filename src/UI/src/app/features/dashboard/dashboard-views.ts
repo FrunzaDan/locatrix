@@ -84,6 +84,8 @@ export const MOVERS_LIMIT = 3;
 export const NEWEST_LIMIT = 5;
 
 export interface RankingView {
+  /** Its heading's id, for links to the card ("On this page"). */
+  readonly id: string;
   readonly icon: IconName;
   readonly title: string;
   readonly subtitle: string;

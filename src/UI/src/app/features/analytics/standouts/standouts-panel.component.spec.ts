@@ -132,7 +132,7 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     expect(above[0]).toBe('North');
     expect(
       element.querySelector('[data-testid="standouts-above"] tbody th a')?.getAttribute('href'),
-    ).toBe('/places/XX1');
+    ).toBe('/places/XX1#value-xx-doctors/doctors');
     expect(element.querySelector('[data-testid="standouts-below"]')).not.toBeNull();
     expect(element.querySelectorAll('[data-testid="standouts-table"] tbody tr').length).toBe(32);
     // Ask and point: the caution, never a verdict word.
@@ -172,7 +172,9 @@ describe('StandoutsPanelComponent (ADR-0087)', () => {
     expect(reports.at(-1)?.state.place).toBe('XX3');
     const selected = element.querySelectorAll('[data-testid="standouts-table"] tr.selected');
     expect(selected.length).toBe(1);
-    expect(selected[0].querySelector('th a')?.getAttribute('href')).toBe('/places/XX3');
+    expect(selected[0].querySelector('th a')?.getAttribute('href')).toBe(
+      '/places/XX3#value-xx-doctors/doctors',
+    );
     // The button of another place selects it; the same one again clears the selection.
     const buttons = element.querySelectorAll<HTMLButtonElement>(
       '[data-testid="standouts-table"] button.pick',

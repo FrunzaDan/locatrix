@@ -15,21 +15,26 @@ h2 {
   flex-wrap: wrap;
   margin-bottom: 4px;
 }
-// Next to its neighbours: horizontal bars in the map's colours, the place in bold.
+// Next to its neighbours: horizontal bars in the map's colours, the place in bold. One grid for every row (subgrid), so
+// a bar's full length is the same in each, however long its value is written.
 .bars {
   list-style: none;
   margin: 8px 0 12px;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) 1fr auto auto;
+  gap: 6px 12px;
 }
 .bar-row {
+  grid-column: 1 / -1;
   min-height: 28px;
   display: grid;
-  grid-template-columns: minmax(90px, 150px) 1fr auto;
-  gap: 12px;
+  grid-template-columns: subgrid;
   align-items: center;
+  // Room around the row for its mark when it is pointed at (ADR-0123).
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: var(--lx-radius-md);
   font-size: var(--lx-fs-md);
   animation: lx-fade-up var(--lx-motion-medium) var(--lx-ease-out) backwards;
   animation-delay: calc(min(var(--lx-i, 0), 12) * var(--lx-stagger-step));
@@ -70,7 +75,37 @@ a.bar-name {
     font-weight: 700;
   }
 }
+.bar-compare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: var(--lx-fs-sm);
+  color: var(--lx-chip-text);
+  background: var(--lx-chip);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--lx-accent);
+    background: var(--lx-accent-soft);
+  }
+}
+// A phone has room for the icon only: its name is in the link's label.
+@media (max-width: 600px) {
+  .bar-compare .word {
+    display: none;
+  }
+}
+.figure {
+  display: block;
+  margin: 8px 0;
+}
 .bar-value {
   font-weight: 600;
   white-space: nowrap;
+  text-align: end;
 }

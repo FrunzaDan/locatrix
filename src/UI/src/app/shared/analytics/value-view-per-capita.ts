@@ -1,5 +1,5 @@
 import { IndicatorRef, indicatorKey } from '../../interfaces/catalog';
-import { ValueFlag, valueFlag } from './flags';
+import { explainedTogether, ValueFlag, valueFlag } from './flags';
 import { formatNumber, formatPeriod, formatValue, unitLabel } from '../../core/i18n/format';
 import {
   ConceptIndicator,
@@ -331,6 +331,7 @@ function combinedFlag(
     described: parts.every((p) => p.flag.described),
     ...(gap ? { coverageGap: true as const } : {}),
     ...(parts.some((p) => p.flag.smallGroup) ? { smallGroup: true as const } : {}),
+    ...explainedTogether(parts.map((p) => p.flag)),
   };
 }
 

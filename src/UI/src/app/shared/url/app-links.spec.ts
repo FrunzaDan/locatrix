@@ -16,6 +16,14 @@ describe('app links', () => {
     expect(placeLink('XX_1')).toEqual({ commands: ['/places', 'XX_1'] });
   });
 
+  it('links a place at the figure the reader was looking at (ADR-0118)', () => {
+    expect(placeLink('XX_1', ref)).toEqual({
+      commands: ['/places', 'XX_1'],
+      fragment: 'value-xx-pop/total',
+    });
+    expect(placeLink('XX_1', null)).toEqual({ commands: ['/places', 'XX_1'] });
+  });
+
   it('links a category page', () => {
     expect(categoryLink('economy')).toEqual({ commands: ['/categories', 'economy'] });
   });
